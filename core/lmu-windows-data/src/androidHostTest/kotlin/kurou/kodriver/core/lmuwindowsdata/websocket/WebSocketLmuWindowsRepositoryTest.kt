@@ -47,6 +47,7 @@ class WebSocketLmuWindowsRepositoryTest {
     private val telemetryResponses = LinkedBlockingQueue<MockResponse>()
     private val openedSockets = CopyOnWriteArrayList<WebSocket>()
     private val openedSocketChannel = Channel<WebSocket>(Channel.UNLIMITED)
+    private val disconnectedSocketChannel = Channel<WebSocket>(Channel.UNLIMITED)
 
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -256,6 +257,9 @@ class WebSocketLmuWindowsRepositoryTest {
                     firstJob.cancelAndJoin()
                     secondJob.cancelAndJoin()
 
+                    // 再購読の前に、全購読の解除で最初の接続が切断されることを確認する。
+                    assertEquals(socket, disconnectedSocketChannel.receive())
+
                     val resubscribed = launch { repository.telemetryStream().collect {} }
                     openedSocketChannel.receive()
                     assertEquals(2, server.requestCount)
@@ -311,6 +315,22 @@ class WebSocketLmuWindowsRepositoryTest {
                 ) {
                     openedSockets.add(webSocket)
                     openedSocketChannel.trySend(webSocket)
+                }
+
+                override fun onClosing(
+                    webSocket: WebSocket,
+                    code: Int,
+                    reason: String,
+                ) {
+                    disconnectedSocketChannel.trySend(webSocket)
+                }
+
+                override fun onFailure(
+                    webSocket: WebSocket,
+                    t: Throwable,
+                    response: Response?,
+                ) {
+                    disconnectedSocketChannel.trySend(webSocket)
                 }
             },
         )
