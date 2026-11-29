@@ -1,6 +1,6 @@
 # other-wake-word-hotkey-detail
 
-その他タブのマイク設定「ウェイクワードホットキー」の詳細ペイン。タイトルと説明に加えて、Windows デスクトップ版では「ホットキー」カードを表示する（Android・macOS・Linux では説明のみで、`ViewModel` も作らない）。ホットキーの押下は `:feature:main` の `SpeechRecognitionViewModel` が受け取り、呼びかけを待っていればコマンドの受付を始め、音声認識が停止中なら ON にする。
+その他タブのマイク設定「ウェイクワードホットキー」の詳細ペイン。タイトルと説明に加えて、Windows デスクトップ版では「ホットキー」カードを表示する（Android・macOS・Linux では説明のみで、`ViewModel` も作らない。macOS・Linux は開発用の[疑似ホットキー](../../docs/build-commands.md)を有効にした場合を除く）。ホットキーの押下は `:feature:main` の `SpeechRecognitionViewModel` が受け取り、呼びかけを待っていればコマンドの受付を始め、音声認識が停止中なら ON にする。
 
 - 数字0–9または英字A–Zと、修飾キー（Ctrl + Alt（初期値）/ Ctrl + Shift / Alt + Shift）を組み合わせて割り当てる。キー未割り当てが OFF にあたる。
 - 全シミュレーターの手動読み上げセットと同じ「修飾キー＋キー」は保存せず、使用中のシミュレーターとセットを表示する。手動読み上げ側の重複確認は `:feature:manual-readout-detail` が行う。
