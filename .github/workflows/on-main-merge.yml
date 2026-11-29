@@ -45,6 +45,9 @@ jobs:
   desktop-screenshot-test-verify:
     runs-on: ubuntu-latest
     timeout-minutes: 32
+    # PR がこのキャッシュを復元できるよう、_screenshot-test-verify.yml と同じ値にする
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: screenshot-verify-Jvm
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,6 +63,9 @@ jobs:
   android-screenshot-test-verify:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    # PR がこのキャッシュを復元できるよう、_screenshot-test-verify.yml と同じ値にする
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: screenshot-verify-AndroidHost
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

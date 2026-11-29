@@ -90,7 +90,7 @@ jobs:
 
       - name: Run Maestro flow on Android emulator
         id: maestro
-        uses: reactivecircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         continue-on-error: true # エミュレーターのダウンロード・起動失敗等の一時的な障害に備え、失敗時は1回だけ再実行する
         with:
           api-level: ${{ steps.api.outputs.level }}
@@ -110,7 +110,7 @@ jobs:
 
       - name: Retry Maestro flow on Android emulator
         if: steps.maestro.outcome == 'failure'
-        uses: reactivecircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ steps.api.outputs.level }}
           target: google_apis
