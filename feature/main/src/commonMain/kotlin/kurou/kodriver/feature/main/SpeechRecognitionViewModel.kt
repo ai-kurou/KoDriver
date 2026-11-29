@@ -42,7 +42,7 @@ import kurou.kodriver.domain.usecase.ObserveSpeechPlaybackActiveUseCase
  * 音声認識の聞き取りを開始・停止し、認識状況を確認用に保持する。
  *
  * ウェイクワードを待つ→検出したらコマンドを [SPEECH_RECOGNITION_COMMAND_TIMEOUT_MS] だけ待つ→ウェイクワード待ちへ戻る、
- * の順に動く。ウェイクワードホットキーの押下は、ウェイクワードの検出と同じに扱う。コマンドは待っている間だけ読み上げ項目の語句と照合する。読み上げ中は自分の音声を拾わないよう聞き取りを止める。
+ * の順に動く。ウェイクワードホットキーの押下は、ウェイクワード待ちの間はウェイクワードの検出と同じに扱い、停止中は聞き取りを始めるだけにする。コマンドは待っている間だけ読み上げ項目の語句と照合する。読み上げ中は自分の音声を拾わないよう聞き取りを止める。
  */
 @Suppress("LongParameterList")
 internal class SpeechRecognitionViewModel(
@@ -116,7 +116,7 @@ internal class SpeechRecognitionViewModel(
         viewModelScope.launchCapturingErrors {
             observeWakeWordHotkeyPresses().collect { onWakeWordHotkeyPressed() }
         }
-        // 他の画面が、ホットキーに反応しない状態（音声認識の OFF）を案内できるよう共有する
+        // 他の画面が、音声認識が OFF の間のホットキーの動作（押すと ON になる）を案内できるよう共有する
         viewModelScope.launchCapturingErrors {
             uiState.map { it.enabled }.distinctUntilChanged().collect { reportSpeechRecognitionEnabled(it) }
         }
@@ -328,7 +328,10 @@ internal class SpeechRecognitionViewModel(
     /** ホットキーで聞き取りを始める。権限の要求はできないため、未許可なら何もしない。 */
     private fun startByHotkey() {
         cancelLaunch()
-        if (checkRecordAudioPermissionGranted()) start()
+        if (!checkRecordAudioPermissionGranted()) return
+        // 起動時の自動開始より先に押された場合に、後の onAppLaunched が聞き取りをやり直さないようにする
+        launchHandled = true
+        start()
     }
 
     private suspend fun onEvent(event: SpeechRecognitionEvent) {

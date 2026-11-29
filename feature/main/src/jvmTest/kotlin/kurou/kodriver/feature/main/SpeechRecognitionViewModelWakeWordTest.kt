@@ -611,6 +611,8 @@ class SpeechRecognitionViewModelWakeWordTest {
         assertEquals(SpeechRecognitionStatus.Starting, status)
         assertEquals(true, viewModel?.uiState?.value?.enabled)
         assertEquals(emptyList(), chimePlayer.played)
+        verify(exactly = 2) { speechRepository.observeRecognition() }
+        confirmVerified(speechRepository)
     }
 
     @Test
@@ -623,6 +625,8 @@ class SpeechRecognitionViewModelWakeWordTest {
         pressHotkey()
 
         assertEquals(SpeechRecognitionStatus.Stopped, status)
+        assertEquals(false, viewModel.uiState.value.enabled)
+        assertEquals(false, enabledRepository.enabled.value)
         assertEquals(emptyList(), modeRepository.modes)
         assertEquals(emptyList(), chimePlayer.played)
     }

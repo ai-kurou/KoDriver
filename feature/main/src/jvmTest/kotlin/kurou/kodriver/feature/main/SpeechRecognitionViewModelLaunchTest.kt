@@ -210,7 +210,22 @@ class SpeechRecognitionViewModelLaunchTest {
         viewModel.onAppLaunched()
 
         hotkeyRepository.presses.tryEmit(Unit)
+        // 自動開始が一覧の取得を待っている間に、押下だけで ON になる
+        assertTrue(viewModel.uiState.value.enabled)
         gate.complete(Unit)
+
+        assertTrue(viewModel.uiState.value.enabled)
+        verify(exactly = 1) { speechRepository.observeRecognition() }
+        confirmVerified(speechRepository)
+    }
+
+    @Test
+    fun `起動時の処理より先にホットキーで始めた場合は自動開始でやり直さない`() {
+        selectedRepository.saved.value = "Mic B"
+        val viewModel = createViewModel()
+
+        hotkeyRepository.presses.tryEmit(Unit)
+        viewModel.onAppLaunched()
 
         assertTrue(viewModel.uiState.value.enabled)
         verify(exactly = 1) { speechRepository.observeRecognition() }
