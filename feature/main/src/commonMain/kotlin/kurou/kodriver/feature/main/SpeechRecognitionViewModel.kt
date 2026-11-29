@@ -313,11 +313,22 @@ internal class SpeechRecognitionViewModel(
             }
     }
 
-    /** ホットキーの押下は、ウェイクワード待ちの間だけ受け付ける（停止中・準備中・コマンド待ち・読み上げ中は無視する）。 */
+    /**
+     * 停止中（失敗による停止を含む）の押下は聞き取りを始めるだけで、コマンド待ちにはしない。
+     * 聞き取り中の押下は、ウェイクワード待ちの間だけウェイクワードの検出と同じに扱う（準備中・コマンド待ち・読み上げ中は無視する）。
+     */
     private fun onWakeWordHotkeyPressed() {
-        if (uiState.value.status == SpeechRecognitionStatus.Listening && !commandWait.paused) {
-            commandWait.startCommandWait()
+        val state = uiState.value
+        when {
+            !state.enabled -> startByHotkey()
+            state.status == SpeechRecognitionStatus.Listening && !commandWait.paused -> commandWait.startCommandWait()
         }
+    }
+
+    /** ホットキーで聞き取りを始める。権限の要求はできないため、未許可なら何もしない。 */
+    private fun startByHotkey() {
+        cancelLaunch()
+        if (checkRecordAudioPermissionGranted()) start()
     }
 
     private suspend fun onEvent(event: SpeechRecognitionEvent) {

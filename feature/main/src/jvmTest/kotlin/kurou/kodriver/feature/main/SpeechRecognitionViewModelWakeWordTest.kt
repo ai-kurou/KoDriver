@@ -580,10 +580,45 @@ class SpeechRecognitionViewModelWakeWordTest {
     }
 
     @Test
-    fun `停止中はホットキーを無視する`() {
+    fun `停止中にホットキーを押すと聞き取りを始めるだけでコマンドは受け付けない`() {
         val viewModel = createListeningViewModel()
         viewModel.stop()
         modeRepository.modes.clear()
+
+        pressHotkey()
+
+        assertEquals(SpeechRecognitionStatus.Starting, status)
+        assertEquals(true, enabledRepository.enabled.value)
+
+        events.tryEmit(SpeechRecognitionEvent.Listening)
+
+        assertEquals(SpeechRecognitionStatus.Listening, status)
+        assertEquals(listOf(SpeechRecognitionMode.WakeWord), modeRepository.modes)
+        assertEquals(emptyList(), chimePlayer.played)
+
+        pressHotkey()
+
+        assertEquals(SpeechRecognitionStatus.CommandWaiting, status)
+    }
+
+    @Test
+    fun `失敗で停止した後にホットキーを押すと聞き取りをやり直す`() {
+        createListeningViewModel()
+        events.tryEmit(SpeechRecognitionEvent.Failed(SpeechRecognitionFailureReason.MicrophoneUnavailable))
+
+        pressHotkey()
+
+        assertEquals(SpeechRecognitionStatus.Starting, status)
+        assertEquals(true, viewModel?.uiState?.value?.enabled)
+        assertEquals(emptyList(), chimePlayer.played)
+    }
+
+    @Test
+    fun `マイクの権限がなければ停止中にホットキーを押しても始めない`() {
+        val viewModel = createListeningViewModel()
+        viewModel.stop()
+        modeRepository.modes.clear()
+        every { permissionRepository.isGranted() } returns false
 
         pressHotkey()
 
