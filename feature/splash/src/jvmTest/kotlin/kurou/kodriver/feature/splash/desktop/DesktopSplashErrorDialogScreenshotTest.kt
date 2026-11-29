@@ -26,4 +26,17 @@ class DesktopSplashErrorDialogScreenshotTest {
             }
             onNode(isDialog()).captureRoboImage()
         }
+
+    @Test
+    fun `サーバー起動エラー`() =
+        composeScreenshotTest {
+            setContent {
+                KoDriverTheme {
+                    Box(modifier = Modifier.requiredSize(600.dp, 500.dp)) {
+                        DesktopSplashServerErrorDialog(onConfirm = {})
+                    }
+                }
+            }
+            onNode(isDialog()).captureRoboImage()
+        }
 }
