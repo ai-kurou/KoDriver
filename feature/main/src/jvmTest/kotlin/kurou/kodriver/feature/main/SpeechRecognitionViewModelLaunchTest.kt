@@ -22,6 +22,7 @@ import kurou.kodriver.domain.microphone.usecase.ObserveMicrophoneCutQuietSoundLe
 import kurou.kodriver.domain.speechrecognition.model.SpeechRecognitionEvent
 import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionRepository
 import kurou.kodriver.domain.speechrecognition.usecase.ObserveSpeechRecognitionUseCase
+import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyPressesUseCase
 import kurou.kodriver.domain.speechrecognition.usecase.PlaySpeechRecognitionChimeUseCase
 import kurou.kodriver.domain.speechrecognition.usecase.ReportSpeechRecognitionTranscriptUseCase
 import kurou.kodriver.domain.speechrecognition.usecase.SetSpeechRecognitionModeUseCase
@@ -43,6 +44,7 @@ class SpeechRecognitionViewModelLaunchTest {
     private val deviceRepository =
         FakeAudioInputDeviceRepository(listOf(AudioInputDevice("Mic A"), AudioInputDevice("Mic B")))
     private val selectedRepository = FakeSelectedAudioInputDevicePreferencesRepository()
+    private val hotkeyRepository = FakeWakeWordHotkeyRepository()
     private var viewModel: SpeechRecognitionViewModel? = null
 
     @BeforeTest
@@ -71,7 +73,7 @@ class SpeechRecognitionViewModelLaunchTest {
             observeSpeechPlaybackActive = ObserveSpeechPlaybackActiveUseCase(FakeSpeechPlaybackStateRepository()),
             observeSelectedSimulator = ObserveSelectedSimulatorUseCase(FakeSelectedSimulatorRepository()),
             playChime = PlaySpeechRecognitionChimeUseCase(FakeSpeechRecognitionChimePlayer()),
-            observeWakeWordHotkeyPresses = fakeObserveWakeWordHotkeyPresses(),
+            observeWakeWordHotkeyPresses = ObserveWakeWordHotkeyPressesUseCase(hotkeyRepository),
             reportSpeechRecognitionEnabled = fakeReportSpeechRecognitionEnabled(),
             reportSpeechRecognitionTranscript =
                 ReportSpeechRecognitionTranscriptUseCase(FakeSpeechRecognitionTranscriptRepository()),
@@ -194,6 +196,36 @@ class SpeechRecognitionViewModelLaunchTest {
 
         viewModel.onEnabledChange(true) {}
         gate.complete(Unit)
+
+        assertTrue(viewModel.uiState.value.enabled)
+        verify(exactly = 1) { speechRepository.observeRecognition() }
+        confirmVerified(speechRepository)
+    }
+
+    @Test
+    fun `起動時の一覧の取得中にホットキーを押した場合は一度だけ始める`() {
+        selectedRepository.saved.value = "Mic B"
+        val gate = CompletableDeferred<Unit>().also { deviceRepository.gate = it }
+        val viewModel = createViewModel()
+        viewModel.onAppLaunched()
+
+        hotkeyRepository.presses.tryEmit(Unit)
+        // 自動開始が一覧の取得を待っている間に、押下だけで ON になる
+        assertTrue(viewModel.uiState.value.enabled)
+        gate.complete(Unit)
+
+        assertTrue(viewModel.uiState.value.enabled)
+        verify(exactly = 1) { speechRepository.observeRecognition() }
+        confirmVerified(speechRepository)
+    }
+
+    @Test
+    fun `起動時の処理より先にホットキーで始めた場合は自動開始でやり直さない`() {
+        selectedRepository.saved.value = "Mic B"
+        val viewModel = createViewModel()
+
+        hotkeyRepository.presses.tryEmit(Unit)
+        viewModel.onAppLaunched()
 
         assertTrue(viewModel.uiState.value.enabled)
         verify(exactly = 1) { speechRepository.observeRecognition() }
