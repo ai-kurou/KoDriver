@@ -40,7 +40,8 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesApi(projects.core.domain)
+    testFixturesImplementation(projects.core.domain)
+    // testFixturesApi の行は、app のテストコンパイルに型を中継するために必要
     testFixturesApi(projects.core.telemetryLogDomain)
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)

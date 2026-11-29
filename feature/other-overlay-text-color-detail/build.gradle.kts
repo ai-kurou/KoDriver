@@ -26,8 +26,8 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesApi(projects.core.domain)
-    testFixturesApi(projects.core.overlayDomain)
+    testFixturesImplementation(projects.core.domain)
+    testFixturesImplementation(projects.core.overlayDomain)
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

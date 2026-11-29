@@ -50,9 +50,9 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesApi(projects.core.domain)
-    testFixturesApi(projects.core.serverConnectionDomain)
-    testFixturesApi(projects.core.gt7Ps5Domain)
+    testFixturesImplementation(projects.core.domain)
+    testFixturesImplementation(projects.core.serverConnectionDomain)
+    testFixturesImplementation(projects.core.gt7Ps5Domain)
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

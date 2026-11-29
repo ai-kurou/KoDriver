@@ -88,8 +88,9 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesApi(projects.core.domain)
-    testFixturesApi(projects.core.gt7Ps5Domain)
+    testFixturesImplementation(projects.core.domain)
+    testFixturesImplementation(projects.core.gt7Ps5Domain)
+    // testFixturesApi の行は、app のテストコンパイルに型を中継するために必要
     testFixturesApi(projects.core.aceWindowsDomain)
     testFixturesApi(projects.core.debugDomain)
     testFixturesImplementation(projects.core.speechRecognitionDomain)
