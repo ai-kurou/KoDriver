@@ -91,13 +91,14 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesApi(projects.core.domain)
+    testFixturesImplementation(projects.core.domain)
+    // testFixturesApi の行は、app のテストコンパイルに型を中継するために必要
     testFixturesApi(projects.core.autoReadoutDomain)
-    testFixturesApi(projects.core.telemetryLogDomain)
+    testFixturesImplementation(projects.core.telemetryLogDomain)
     testFixturesApi(projects.core.serverConnectionDomain)
     testFixturesApi(projects.core.manualReadoutDomain)
     testFixturesApi(projects.core.microphoneDomain)
-    testFixturesApi(projects.core.gt7Ps5Domain)
+    testFixturesImplementation(projects.core.gt7Ps5Domain)
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

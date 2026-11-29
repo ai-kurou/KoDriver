@@ -25,6 +25,7 @@ compose.resources {
 }
 
 dependencies {
+    // testFixturesApi の行は、app のテストコンパイルに型を中継するために必要
     testFixturesApi(projects.core.domain)
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
