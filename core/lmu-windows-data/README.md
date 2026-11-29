@@ -62,7 +62,7 @@ server は `/ws/lmu_windows/class_car_gap` で同一値も継続配信する。A
 
 `LmuWindowsRemainingFuelPreferences` は閾値%と自由文言を `lmu_windows_auto_remaining_fuel_preferences.pb` に保存する。既定値・文言置換は ACE 燃料警告と同じ。燃料テレメトリ自体は新規Repositoryを作らず `LmuWindowsRepository.telemetryStream()` から取得する。
 
-Android では `WebSocketLmuWindowsRepository` が timing と fuel を WebSocket で受信して補う。fuel 未受信時および実受信から5秒間更新がない場合は容量0の値で timing の配信を継続する。再接続後に新しい fuel を受信すると復帰する。fuel の実受信時刻は通信に含めないローカルなメタデータとして保持し、timing の更新で鮮度を延長しない。
+Android では `WebSocketLmuWindowsRepository` が timing と fuel を WebSocket で受信して補う。fuel 未受信時および実受信から5秒間更新がない場合は容量0の値で timing の配信を継続する。再接続後に新しい fuel を受信すると復帰する。`telemetryStream()` は全購読で1本の WebSocket 接続を共有し、購読がなくなると切断する。後からの購読には過去の値を流さず、次の受信から配信する。処理が追いつかない購読は、他の購読を止めないよう古い値から捨てる。fuel の実受信時刻は通信に含めないローカルなメタデータとして保持し、timing の更新で鮮度を延長しない。
 
 
 LMUピットタイミングの燃料は `LmuWindowsReadoutItemKey.PitTiming.Fuel`（`lmu_windows_auto_pit_timing_fuel`）で保存する。

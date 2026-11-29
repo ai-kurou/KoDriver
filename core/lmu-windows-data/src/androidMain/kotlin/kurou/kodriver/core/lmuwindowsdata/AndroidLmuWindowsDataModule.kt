@@ -1,6 +1,9 @@
 package kurou.kodriver.core.lmuwindowsdata
 
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kurou.kodriver.core.lmuwindowsdata.preferences.LmuWindowsPitTimingPreferencesRepositories
 import kurou.kodriver.core.lmuwindowsdata.preferences.LmuWindowsTyreTemperaturePreferencesRepositories
 import kurou.kodriver.core.lmuwindowsdata.preferences.LmuWindowsVehicleApproachPreferencesRepositories
@@ -92,7 +95,13 @@ public fun androidLmuWindowsDataModule(context: Context): Module =
             )
         } bind AutoReadoutSettingsResetter::class
         includes(androidLmuWindowsPreferencesDataModule(context))
-        single<LmuWindowsRepository> { WebSocketLmuWindowsRepository(serverIpRepository = get(), client = get()) }
+        single<LmuWindowsRepository> {
+            WebSocketLmuWindowsRepository(
+                serverIpRepository = get(),
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                client = get(),
+            )
+        }
         single<LmuWindowsFlagRepository> {
             WebSocketLmuWindowsFlagRepository(
                 serverIpRepository = get(),
