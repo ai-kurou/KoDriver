@@ -335,4 +335,28 @@ class LmuWindowsDebugStateDetailPaneScreenshotTest {
             }
             onRoot().captureRoboImage()
         }
+
+    @Test
+    fun `全カードにデータ取得済み 最下部までスクロール`() =
+        composeScreenshotTest {
+            setContent {
+                KoDriverTheme {
+                    Surface {
+                        Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                            LmuWindowsDebugStateDetailPaneContent(
+                                uiState = allCardsFilledUiState,
+                                canNavigateBack = true,
+                                onBack = {},
+                            )
+                        }
+                    }
+                }
+            }
+            // 縦に長く1080dpに収まらないため、最後のカードまでスクロールして撮影する。
+            // 先頭の固定カード（デバッグ読み上げ）の分だけ index がずれる。
+            val lastIndex = allCardsFilledUiState.cardOrder.size
+            onNodeWithTag(DEBUG_STATE_GRID_TEST_TAG).performScrollToIndex(lastIndex)
+            waitForIdle()
+            onRoot().captureRoboImage()
+        }
 }
