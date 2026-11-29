@@ -24,6 +24,10 @@ jobs:
     timeout-minutes: ${{ inputs.timeoutMinutes }}
     permissions:
       contents: write
+    # 再利用ワークフローのジョブIDは Desktop・Android とも verify になるため、taskSuffix ごとにキャッシュ枠を分ける。
+    # PR は main が保存したキャッシュを復元するので、on-main-merge.yml のスクリーンショット verify と同じ値にする。
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: screenshot-verify-${{ inputs.taskSuffix }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
