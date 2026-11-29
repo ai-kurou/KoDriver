@@ -304,6 +304,7 @@ class LmuWindowsDebugStateDetailPaneScreenshotTest {
                     virtualEnergy = sampleVirtualEnergy,
                     virtualEnergyBaseline = LmuWindowsVirtualEnergyBaseline(1.0, 0),
                     tyreWearBaseline = LmuWindowsTyreWearBaseline(1.0, 0),
+                    fuelBaseline = LmuWindowsFuelBaseline(72.5, 0),
                     telemetry = sampleLmuWindowsTelemetry,
                     vehicleApproach = sampleVehicleApproach,
                     sideBySideDurations = sampleSideBySideDurations,
