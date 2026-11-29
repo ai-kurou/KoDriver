@@ -2,8 +2,15 @@
 
 package kurou.kodriver.core.lmuwindowsdata.websocket
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +46,9 @@ class WebSocketLmuWindowsRepositoryTest {
 
     private val telemetryResponses = LinkedBlockingQueue<MockResponse>()
     private val openedSockets = CopyOnWriteArrayList<WebSocket>()
+    private val openedSocketChannel = Channel<WebSocket>(Channel.UNLIMITED)
+
+    private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     @BeforeTest
     fun setUp() {
@@ -62,6 +72,7 @@ class WebSocketLmuWindowsRepositoryTest {
 
     @AfterTest
     fun tearDown() {
+        repositoryScope.cancel()
         openedSockets.forEach { it.close(1000, "done") }
         server.shutdown()
     }
@@ -69,6 +80,7 @@ class WebSocketLmuWindowsRepositoryTest {
     private fun buildRepository(currentTimeMs: () -> Long = System::currentTimeMillis) =
         WebSocketLmuWindowsRepository(
             serverIpRepository = fakeIpRepository,
+            scope = repositoryScope,
             port = server.port,
             retryDelayMs = 3_000L,
             currentTimeMs = currentTimeMs,
@@ -214,6 +226,94 @@ class WebSocketLmuWindowsRepositoryTest {
                 job.cancel()
             }
         }
+
+    @Test
+    fun `複数の購読は1本の接続を共有し全購読の解除後は再接続する`() =
+        runTest {
+            repeat(2) { telemetryResponses.add(socketCapturingResponse()) }
+            fakeIpRepository.setIp("127.0.0.1")
+            val repository = buildRepository()
+            val first = Channel<LmuWindowsTelemetryData>(Channel.UNLIMITED)
+            val second = Channel<LmuWindowsTelemetryData>(Channel.UNLIMITED)
+
+            withContext(Dispatchers.IO) {
+                withTimeout(10_000) {
+                    val firstJob = launch { repository.telemetryStream().collect { first.send(it) } }
+                    val secondJob = launch { repository.telemetryStream().collect { second.send(it) } }
+                    val socket = openedSocketChannel.receive()
+                    // 後からの購読に過去の値は流れないため、両方に届くまで送り直す。
+                    val sender =
+                        launch {
+                            while (true) {
+                                socket.send(TELEMETRY_JSON)
+                                delay(50)
+                            }
+                        }
+                    assertEquals(123456L, first.receive().timestampMs)
+                    assertEquals(123456L, second.receive().timestampMs)
+                    assertEquals(1, server.requestCount)
+                    sender.cancelAndJoin()
+                    firstJob.cancelAndJoin()
+                    secondJob.cancelAndJoin()
+
+                    val resubscribed = launch { repository.telemetryStream().collect {} }
+                    openedSocketChannel.receive()
+                    assertEquals(2, server.requestCount)
+                    resubscribed.cancelAndJoin()
+                }
+            }
+        }
+
+    @Test
+    fun `処理が止まった購読があっても他の購読は受信を続ける`() =
+        runTest {
+            telemetryResponses.add(socketCapturingResponse())
+            fakeIpRepository.setIp("127.0.0.1")
+            val repository = buildRepository()
+            val stalledStarted = CompletableDeferred<Unit>()
+            val activeLatest = MutableStateFlow(0L)
+
+            withContext(Dispatchers.IO) {
+                withTimeout(10_000) {
+                    val stalled =
+                        launch {
+                            repository.telemetryStream().collect {
+                                stalledStarted.complete(Unit)
+                                awaitCancellation()
+                            }
+                        }
+                    val active =
+                        launch {
+                            repository.telemetryStream().collect { telemetry ->
+                                activeLatest.update { telemetry.timestampMs }
+                            }
+                        }
+                    val socket = openedSocketChannel.receive()
+                    while (!stalledStarted.isCompleted || activeLatest.value == 0L) {
+                        socket.send(TELEMETRY_JSON)
+                        delay(50)
+                    }
+                    repeat(500) { socket.send(TELEMETRY_JSON) }
+                    socket.send(TELEMETRY_JSON.replace("123456", "999999"))
+                    activeLatest.first { it == 999999L }
+                    stalled.cancelAndJoin()
+                    active.cancelAndJoin()
+                }
+            }
+        }
+
+    private fun socketCapturingResponse(): MockResponse =
+        MockResponse().withWebSocketUpgrade(
+            object : WebSocketListener() {
+                override fun onOpen(
+                    webSocket: WebSocket,
+                    response: Response,
+                ) {
+                    openedSockets.add(webSocket)
+                    openedSocketChannel.trySend(webSocket)
+                }
+            },
+        )
 
     private fun webSocketResponse(json: String): MockResponse =
         MockResponse().withWebSocketUpgrade(
