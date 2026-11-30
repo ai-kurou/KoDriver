@@ -17,7 +17,7 @@ import kotlin.time.Clock
  * 余裕を持たせた [GRAPHICS_SEGMENT_SIZE_BYTES] でマッピングする。
  */
 internal class AceWindowsGraphicsSharedMemorySource(
-    pollingIntervalMs: Long = 16L,
+    pollingIntervalMs: Long = 25L,
     reconnectIntervalMs: Long = 1_000L,
     readerFactory: (segmentName: String, sizeBytes: Int) -> SharedMemoryReader =
         { segmentName, sizeBytes ->
