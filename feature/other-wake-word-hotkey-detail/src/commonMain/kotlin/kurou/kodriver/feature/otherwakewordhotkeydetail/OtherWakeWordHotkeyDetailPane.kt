@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
+import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
@@ -98,7 +99,7 @@ internal fun OtherWakeWordHotkeyDetailContent(
                         onSelectModifiers = onSelectModifiers,
                         onOpenGuide = { uriHandler.openUri(SIMHUB_HOTKEY_SETUP_URL) },
                     )
-                    if (uiState.showSpeechRecognitionOffNotice) {
+                    KoDriverCollapsibleVisibility(visible = uiState.showSpeechRecognitionOffNotice) {
                         Text(
                             text = stringResource(Res.string.wake_word_hotkey_speech_recognition_off),
                             style = MaterialTheme.typography.bodyMedium,

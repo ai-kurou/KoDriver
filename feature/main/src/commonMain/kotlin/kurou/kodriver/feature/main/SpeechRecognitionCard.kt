@@ -1,8 +1,12 @@
 package kurou.kodriver.feature.main
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,6 +68,10 @@ import org.jetbrains.compose.resources.stringResource
 
 /** 認識途中の文字列と履歴を表示する領域の最大の高さ。超えた分はスクロールする。 */
 private val HISTORY_MAX_HEIGHT = 120.dp
+
+/** 認識履歴の新しい行の出現アニメーション時間(ミリ秒)。フェードと縦方向の展開で別々に指定する。 */
+private const val RECOGNIZED_ROW_FADE_MILLIS = 180
+private const val RECOGNIZED_ROW_EXPAND_MILLIS = 220
 
 /** 入力音量ゲージの高さ。 */
 private val LEVEL_GAUGE_HEIGHT = 12.dp
@@ -225,6 +234,9 @@ private fun SpeechRecognitionHistory(
     partialText: String,
     recognized: List<List<String>>,
 ) {
+    // 行の同一性は内容ではなく参照で判定する。同じ内容の発話が続いても別の行として扱う。
+    val rowKeys = remember { RecognizedRowKeys(recognized) }
+    val keys = rowKeys.update(recognized)
     // 履歴が長くなっても下のセット一覧の領域を奪わないよう、高さを抑えてスクロールさせる。
     Column(
         modifier =
@@ -241,20 +253,72 @@ private fun SpeechRecognitionHistory(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        recognized.forEach { candidates ->
-            // 1行が1回の発話。候補はチップで並べ、幅を超える分は折り返す
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-                verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-            ) {
-                candidates.forEach {
-                    KoDriverPhraseChip(
-                        text = it.replace(VOSK_UNKNOWN_WORD, unknownWord),
-                        muted = it.contains(VOSK_UNKNOWN_WORD),
-                    )
+        recognized.forEachIndexed { index, candidates ->
+            val rowKey = keys[index]
+            key(rowKey) {
+                RecognizedRowEntry(animate = rowKey !in rowKeys.initialKeys) {
+                    // 1行が1回の発話。候補はチップで並べ、幅を超える分は折り返す
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+                        verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+                    ) {
+                        candidates.forEach {
+                            KoDriverPhraseChip(
+                                text = it.replace(VOSK_UNKNOWN_WORD, unknownWord),
+                                muted = it.contains(VOSK_UNKNOWN_WORD),
+                            )
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+/**
+ * 履歴の1行(1回の発話)。履歴欄が表示された時点で既にあった行は動かさず、後から追加された行だけフェードしながら縦に展開する。
+ * [animate] が false の行は最初から表示する。
+ */
+@Composable
+private fun RecognizedRowEntry(
+    animate: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val visibleState = remember { MutableTransitionState(!animate).apply { targetState = true } }
+    AnimatedVisibility(
+        visibleState = visibleState,
+        enter =
+            fadeIn(tween(RECOGNIZED_ROW_FADE_MILLIS)) +
+                expandVertically(tween(RECOGNIZED_ROW_EXPAND_MILLIS), expandFrom = Alignment.Top),
+    ) {
+        content()
+    }
+}
+
+/**
+ * 認識履歴の行に安定したキーを割り当てる。ViewModel は既存の行の要素を参照のまま並べ替えずに足し引きするため、
+ * 同じ参照の行は前回と同じキーを引き継ぎ、新しい参照の行だけ新しいキーを得る。同じ参照が複数あっても出現ごとに別のキーにする。
+ */
+private class RecognizedRowKeys(
+    initial: List<List<String>>,
+) {
+    private var rows: List<Pair<Long, List<String>>> =
+        initial.mapIndexed { index, candidates -> index.toLong() to candidates }
+    private var nextKey = initial.size.toLong()
+
+    /** 履歴欄の初回表示時点で既にあった行のキー。ここに無いキーの行は後から追加されたものとしてアニメーションする。 */
+    val initialKeys: Set<Long> = rows.map { it.first }.toSet()
+
+    /** [recognized] の各行に対応するキーを返し、次回の照合に備えて保持する。 */
+    fun update(recognized: List<List<String>>): List<Long> {
+        val unused = rows.toMutableList()
+        val keys =
+            recognized.map { candidates ->
+                val index = unused.indexOfFirst { it.second === candidates }
+                if (index >= 0) unused.removeAt(index).first else nextKey++
+            }
+        rows = keys.zip(recognized)
+        return keys
     }
 }
 

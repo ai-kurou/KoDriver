@@ -125,6 +125,10 @@ internal fun ManualReadoutListPaneContent(
                 onAddSet()
             }
         }
+    // 退場アニメーション中も一覧が空にならないよう、最後に空でなかったセットを保持する。シミュレーターが変わったら捨てる
+    var lastSets by remember(simulatorId) { mutableStateOf(uiState.sets) }
+    lastSets = uiState.sets.ifEmpty { lastSets }
+    val listContent = listContentOf(uiState)
     KoDriverListEntrance(modifier = modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().padding(vertical = KoDriverSpacing.large)) {
@@ -137,11 +141,11 @@ internal fun ManualReadoutListPaneContent(
                     modifier = Modifier.padding(horizontal = KoDriverSpacing.small),
                 )
                 Crossfade(
-                    targetState = uiState.playButtonLayoutEnabled,
+                    targetState = listContent,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     label = "manualReadoutPlayLayout",
-                ) { playButtonLayout ->
-                    if (playButtonLayout) {
+                ) { content ->
+                    if (content == ManualReadoutListContent.PlayButtonGrid) {
                         val tileHeightsPx = remember { mutableStateMapOf<String, Int>() }
                         val density = LocalDensity.current
                         LazyVerticalGrid(
@@ -233,7 +237,7 @@ internal fun ManualReadoutListPaneContent(
                                 }
                             }
                         }
-                    } else if (uiState.sets.isEmpty()) {
+                    } else if (content == ManualReadoutListContent.Empty) {
                         Box(
                             modifier = Modifier.fillMaxSize().padding(KoDriverSpacing.extraLarge),
                             contentAlignment = Alignment.Center,
@@ -246,6 +250,7 @@ internal fun ManualReadoutListPaneContent(
                             )
                         }
                     } else {
+                        val sets = uiState.sets.ifEmpty { lastSets }
                         LazyColumn(
                             state = listState,
                             modifier =
@@ -264,7 +269,7 @@ internal fun ManualReadoutListPaneContent(
                             contentPadding =
                                 PaddingValues(bottom = 56.dp + KoDriverSpacing.large + bottomEndOverlayInset),
                         ) {
-                            itemsIndexed(uiState.sets, key = { _, set -> set.id }) { index, set ->
+                            itemsIndexed(sets, key = { _, set -> set.id }) { index, set ->
                                 ManualReadoutSetEntry(
                                     animate = additionBaseline?.let { set.id !in it } == true,
                                     setId = set.id,
@@ -332,6 +337,16 @@ internal fun ManualReadoutListPaneContent(
 
 /** 再生ボタン表示のグリッドの列数。 */
 private const val PLAY_BUTTON_GRID_COLUMNS = 2
+
+/** 一覧エリアの表示内容。表示の切り替えはこの単位で Crossfade する。 */
+private enum class ManualReadoutListContent { PlayButtonGrid, Empty, Rows }
+
+private fun listContentOf(uiState: ManualReadoutListUiState): ManualReadoutListContent =
+    when {
+        uiState.playButtonLayoutEnabled -> ManualReadoutListContent.PlayButtonGrid
+        uiState.sets.isEmpty() -> ManualReadoutListContent.Empty
+        else -> ManualReadoutListContent.Rows
+    }
 
 /** グリッド末尾の「セットを追加」タイルの項目キー。セットのIDとは重ならない。 */
 private const val ADD_SET_TILE_KEY = "add-set"

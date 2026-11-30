@@ -1,15 +1,18 @@
 package kurou.kodriver.feature.otherwakewordhotkeydetail
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import kurou.kodriver.core.designsystem.KoDriverTheme
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class OtherWakeWordHotkeyDetailPaneTest {
     @get:Rule
@@ -49,5 +52,48 @@ class OtherWakeWordHotkeyDetailPaneTest {
         rule.onNodeWithContentDescription("戻る").performClick()
 
         assertEquals(1, backCount)
+    }
+
+    @Test
+    fun `音声認識OFFの案内は現れる時と消える時に展開しながら出入りする`() {
+        val uiState =
+            mutableStateOf(
+                OtherWakeWordHotkeyDetailUiState(hotkeyVirtualKeyCode = 0x41, speechRecognitionEnabled = true),
+            )
+        rule.setContent {
+            KoDriverTheme {
+                OtherWakeWordHotkeyDetailContent(uiState = uiState.value, canNavigateBack = true, onBack = {})
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText(NOTICE_TEXT).assertDoesNotExist()
+
+        rule.mainClock.autoAdvance = false
+        uiState.value = uiState.value.copy(speechRecognitionEnabled = false)
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithText(NOTICE_TEXT).assertExists()
+        val enteringHeight =
+            rule
+                .onNodeWithText(NOTICE_TEXT)
+                .fetchSemanticsNode()
+                .boundsInRoot.height
+        rule.mainClock.advanceTimeBy(400)
+        rule.onNodeWithText(NOTICE_TEXT).assertIsDisplayed()
+        val settledHeight =
+            rule
+                .onNodeWithText(NOTICE_TEXT)
+                .fetchSemanticsNode()
+                .boundsInRoot.height
+        assertTrue(enteringHeight < settledHeight)
+
+        uiState.value = uiState.value.copy(speechRecognitionEnabled = true)
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithText(NOTICE_TEXT).assertExists()
+        rule.mainClock.advanceTimeBy(400)
+        rule.onNodeWithText(NOTICE_TEXT).assertDoesNotExist()
+    }
+
+    private companion object {
+        const val NOTICE_TEXT = "音声認識がOFFです。押すと音声認識がONになります"
     }
 }
