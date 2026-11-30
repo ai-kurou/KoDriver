@@ -75,6 +75,9 @@ internal class LmuWindowsSharedMemorySource(
             }
         }
 
+    /** いずれかの領域が更新された時の変換結果を、購読の数によらず1回の変換で共有する。 */
+    fun <T : Any> sharedMappedFlow(transform: (ByteBuffer) -> T?): Flow<T> = pollingSource.sharedMappedFlow(transform)
+
     suspend fun isConnected(): Boolean =
         pollingSource.withReaderLock { reader ->
             // 存在確認の前に自分のマッピングを解放することが必須。LMU が終了している場合、

@@ -14,6 +14,7 @@ import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -184,6 +185,86 @@ class SharedMemoryPollingSourceTest {
             closeGate.countDown()
 
             assertNull(received)
+        }
+
+    @Test
+    fun `sharedMappedFlow は購読が複数でも変換を1回だけ実行する`() =
+        runBlocking {
+            val source = makeSource(FakeSharedMemoryReader(initialOpen = true))
+            val transformCount = AtomicInteger(0)
+            val mapped = source.sharedMappedFlow { "value-${transformCount.incrementAndGet()}" }
+            val values = CopyOnWriteArrayList<String>()
+            val job = launch { mapped.collect { values.add(it) } }
+            withTimeout(5_000) { while (values.isEmpty()) delay(1) }
+
+            val late = withTimeout(5_000) { mapped.first() }
+            job.cancelAndJoin()
+
+            assertEquals("value-1", late)
+            assertEquals(1, transformCount.get())
+        }
+
+    @Test
+    fun `sharedMappedFlow は変換結果が null の場合は配信しない`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val mapped = source.sharedMappedFlow { buffer -> buffer.getInt(0).takeIf { it > 0 } }
+            val values = CopyOnWriteArrayList<Int>()
+            val job = launch { mapped.collect { values.add(it) } }
+            awaitReads(reader, 5)
+
+            reader.value = 1
+            withTimeout(5_000) { while (values.isEmpty()) delay(1) }
+            job.cancelAndJoin()
+
+            assertEquals(listOf(1), values.toList())
+        }
+
+    @Test
+    fun `sharedMappedFlow は変換の例外を購読側へ送出する`() =
+        runBlocking {
+            val source = makeSource(FakeSharedMemoryReader(initialOpen = true))
+            val mapped = source.sharedMappedFlow<Int> { error("変換失敗") }
+
+            val failure = withTimeout(5_000) { runCatching { mapped.first() } }
+
+            assertEquals("変換失敗", failure.exceptionOrNull()?.message)
+        }
+
+    @Test
+    fun `sharedMappedFlow は読み取れなくなった後の購読に切断前の値を配信しない`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val mapped = source.sharedMappedFlow { it.getInt(0) }
+            val job = launch { mapped.collect { } }
+            awaitReads(reader, 2)
+
+            reader.returnNullBuffer = true
+            // 保持値の置き換えは配信側へ非同期に伝わるため、届かなくなるまで待つ。
+            withTimeout(5_000) {
+                while (withTimeoutOrNull(50) { mapped.first() } != null) delay(1)
+            }
+            awaitReads(reader, 5)
+            val received = withTimeoutOrNull(50) { mapped.first() }
+            job.cancelAndJoin()
+
+            assertNull(received)
+        }
+
+    @Test
+    fun `sharedMappedFlow は全購読の解除後に解除前の値を配信しない`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val mapped = source.sharedMappedFlow { it.getInt(0) }
+            assertEquals(0, withTimeout(5_000) { mapped.first() })
+            withTimeout(5_000) { while (!reader.closeCalled) delay(1) }
+
+            reader.value = 1
+
+            assertEquals(1, withTimeout(5_000) { mapped.first() })
         }
 
     private suspend fun awaitReads(
