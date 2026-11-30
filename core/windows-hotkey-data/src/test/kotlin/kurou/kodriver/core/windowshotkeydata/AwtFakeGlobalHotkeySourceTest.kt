@@ -12,6 +12,7 @@ import java.awt.Component
 import java.awt.KeyEventDispatcher
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
+import java.beans.PropertyChangeEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -20,9 +21,11 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class AwtFakeGlobalHotkeySourceTest {
     private val dispatchers = mutableListOf<KeyEventDispatcher>()
+    private val focusLostCallbacks = mutableListOf<() -> Unit>()
     private val source =
-        AwtFakeGlobalHotkeySource { dispatcher ->
+        AwtFakeGlobalHotkeySource { dispatcher, onFocusLost ->
             dispatchers += dispatcher
+            focusLostCallbacks += onFocusLost
             { dispatchers -= dispatcher }
         }
     private val ctrlAlt = InputEvent.CTRL_DOWN_MASK or InputEvent.ALT_DOWN_MASK
@@ -53,6 +56,29 @@ class AwtFakeGlobalHotkeySourceTest {
 
             assertEquals(listOf(registered, GlobalHotkeyEvent.Pressed, GlobalHotkeyEvent.Pressed), events)
         }
+
+    @Test
+    fun `キーを離すイベントが届かずにフォーカスを失っても次の押下を通知する`() =
+        runTest {
+            val events = collectEvents(hotkey)
+            assertTrue(dispatch(KeyEvent.KEY_PRESSED, KeyEvent.VK_A, ctrlAlt))
+
+            focusLostCallbacks.single()()
+            assertTrue(dispatch(KeyEvent.KEY_PRESSED, KeyEvent.VK_A, ctrlAlt))
+
+            assertEquals(listOf(registered, GlobalHotkeyEvent.Pressed, GlobalHotkeyEvent.Pressed), events)
+        }
+
+    @Test
+    fun `フォーカスを持つウィンドウがなくなったときだけフォーカス喪失を通知する`() {
+        var lostCount = 0
+        val listener = focusLostListener { lostCount++ }
+
+        listener.propertyChange(PropertyChangeEvent(this, "focusedWindow", null, Any()))
+        assertEquals(0, lostCount)
+        listener.propertyChange(PropertyChangeEvent(this, "focusedWindow", Any(), null))
+        assertEquals(1, lostCount)
+    }
 
     @Test
     fun `キーか修飾キーが違う入力は通知も消費もしない`() =

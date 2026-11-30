@@ -10,6 +10,7 @@ import java.awt.KeyEventDispatcher
 import java.awt.KeyboardFocusManager
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
+import java.beans.PropertyChangeListener
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -19,10 +20,10 @@ import java.util.concurrent.ConcurrentHashMap
  * `RegisterHotKey` に合わせ、同じホットキーの二重登録は `Conflict` を通知し、一致した押下は他の部品へ渡さず、
  * 長押しでは1回だけ通知する。仮想キーコードは数字と英字で Windows と AWT の値が同じため、そのまま比較する。
  *
- * [addDispatcher] はキー入力の受け口を登録し、解除する関数を返す。
+ * [addDispatcher] はキー入力の受け口と、アプリがフォーカスを失ったときに呼ぶ関数を登録し、両方を解除する関数を返す。
  */
 internal class AwtFakeGlobalHotkeySource(
-    private val addDispatcher: (KeyEventDispatcher) -> () -> Unit = ::addToKeyboardFocusManager,
+    private val addDispatcher: (KeyEventDispatcher, () -> Unit) -> () -> Unit = ::addToKeyboardFocusManager,
 ) : GlobalHotkeySource {
     private val registeredHotkeys: MutableSet<GlobalHotkey> = ConcurrentHashMap.newKeySet()
 
@@ -33,8 +34,8 @@ internal class AwtFakeGlobalHotkeySource(
                 close()
                 return@callbackFlow
             }
-            val removeDispatcher =
-                addDispatcher(HotkeyDispatcher(hotkey) { trySend(GlobalHotkeyEvent.Pressed) })
+            val dispatcher = HotkeyDispatcher(hotkey) { trySend(GlobalHotkeyEvent.Pressed) }
+            val removeDispatcher = addDispatcher(dispatcher, dispatcher::release)
             trySend(GlobalHotkeyEvent.Registration(HotkeyRegistrationState.Registered))
             awaitClose {
                 removeDispatcher()
@@ -52,13 +53,18 @@ private class HotkeyDispatcher(
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode != hotkey.virtualKeyCode) return false
-        if (event.id == KeyEvent.KEY_RELEASED) held = false
+        if (event.id == KeyEvent.KEY_RELEASED) release()
         val matched = event.id == KeyEvent.KEY_PRESSED && event.windowsModifiers() == hotkey.modifiers
         if (matched && !held) {
             held = true
             onPressed()
         }
         return matched
+    }
+
+    /** キーを離した扱いにする。フォーカスを失うと、キーを離したイベントが届かないことがある。 */
+    fun release() {
+        held = false
     }
 }
 
@@ -77,8 +83,22 @@ private val WINDOWS_MODIFIERS_BY_AWT_MASK =
         InputEvent.META_DOWN_MASK to 0x8,
     )
 
-private fun addToKeyboardFocusManager(dispatcher: KeyEventDispatcher): () -> Unit {
+private fun addToKeyboardFocusManager(
+    dispatcher: KeyEventDispatcher,
+    onFocusLost: () -> Unit,
+): () -> Unit {
     val manager = KeyboardFocusManager.getCurrentKeyboardFocusManager()
+    val focusListener = focusLostListener(onFocusLost)
     manager.addKeyEventDispatcher(dispatcher)
-    return { manager.removeKeyEventDispatcher(dispatcher) }
+    manager.addPropertyChangeListener(FOCUSED_WINDOW_PROPERTY, focusListener)
+    return {
+        manager.removeKeyEventDispatcher(dispatcher)
+        manager.removePropertyChangeListener(FOCUSED_WINDOW_PROPERTY, focusListener)
+    }
 }
+
+/** フォーカスを持つウィンドウがなくなったときに [onFocusLost] を呼ぶ。 */
+internal fun focusLostListener(onFocusLost: () -> Unit): PropertyChangeListener =
+    PropertyChangeListener { event -> if (event.newValue == null) onFocusLost() }
+
+private const val FOCUSED_WINDOW_PROPERTY = "focusedWindow"
