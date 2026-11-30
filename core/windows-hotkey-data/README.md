@@ -4,6 +4,8 @@ Windowsグローバルホットキーを検出するJVM専用のI/O基盤です�
 `GlobalHotkey` で修飾キーと仮想キーコードを指定し、
 `GlobalHotkeySource.observe()` から登録結果と押下の `GlobalHotkeyEvent` を受け取ります。
 非 Windows 環境ではネイティブ API を読み込まず `Unsupported` を通知します。
+ただし開発用の疑似ホットキーを有効にした場合（`:core:manual-readout-domain` の `isFakeHotkeyEnabled()`）は、
+`AwtFakeGlobalHotkeySource` がアプリのウィンドウで受け取ったキー入力を押下として通知します。使い方は [ビルド・実行コマンド](../../docs/build-commands.md) を参照してください。
 `windowsHotkeyDataModule` はドメインの `ManualReadoutHotkeyRepository` と `WakeWordHotkeyRepository` をデスクトップアプリに提供します。
 
 `WakeWordHotkeyRepositoryImpl` は `WakeWordHotkeyPreferencesRepository` に保存された割り当てを監視して1件だけ登録します。

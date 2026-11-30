@@ -19,7 +19,9 @@ class IsManualReadoutHotkeySupportedTest {
     }
 
     @Test
-    fun `ホットキー対応は実行OSのWindows判定と一致する`() {
-        assertEquals(isWindowsOsName(System.getProperty("os.name")), isManualReadoutHotkeySupported())
+    fun `ホットキー対応は実行OSのWindows判定か疑似ホットキーの有効判定と一致する`() {
+        val expected = isWindowsOsName(System.getProperty("os.name")) || isFakeHotkeyEnabled()
+
+        assertEquals(expected, isManualReadoutHotkeySupported())
     }
 }

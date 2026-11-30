@@ -4,6 +4,9 @@
 # デスクトップアプリ起動（通常）
 ./gradlew :app:desktopApp:run
 
+# デスクトップアプリ起動（Windows 以外でホットキーを動作確認する。詳細は下の「疑似ホットキー」）
+KODRIVER_FAKE_HOTKEY=true ./gradlew :app:desktopApp:run
+
 # デスクトップアプリ起動（ホットリロード）
 ./gradlew :app:desktopApp:hotRun --auto
 
@@ -50,6 +53,14 @@
 # 特定モジュールだけを確認する場合
 ./gradlew :<module-path>:jvmTest
 ```
+
+## 疑似ホットキー（Windows 以外の動作確認用）
+
+環境変数 `KODRIVER_FAKE_HOTKEY=true` を付けて開発起動すると、macOS / Linux でもホットキーの画面を表示し、キーを割り当てて押下を確認できる。Windows では指定しても本物のホットキーを使い、配布版では有効にならない。
+
+- 反応するのは KoDriver のウィンドウが手前にある場合だけ。画面の文言は本物と同じ「登録済み」などになる。
+- 修飾キーの Alt は、Mac では Option キーを使う。
+- 確認できないもの: OS への登録、ほかのアプリとのキーの競合、ゲーム中など KoDriver が手前にないときの動作。これらは Windows で確認する。
 
 GitHub Actions ワークフローの一覧・詳細な挙動・権限設計は [`docs/ci-workflows.md`](ci-workflows.md) を参照。
 

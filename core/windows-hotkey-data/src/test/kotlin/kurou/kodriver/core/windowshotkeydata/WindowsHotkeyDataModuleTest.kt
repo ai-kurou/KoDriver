@@ -8,9 +8,21 @@ import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyReposito
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.test.Test
+import kotlin.test.assertIs
+import kotlin.test.assertIsNot
 import kotlin.test.assertSame
 
 class WindowsHotkeyDataModuleTest {
+    @Test
+    fun `疑似ホットキーが有効なら疑似実装を作る`() {
+        assertIs<AwtFakeGlobalHotkeySource>(createGlobalHotkeySource(useFakeHotkey = true))
+    }
+
+    @Test
+    fun `疑似ホットキーが無効なら疑似実装を作らない`() {
+        assertIsNot<AwtFakeGlobalHotkeySource>(createGlobalHotkeySource(useFakeHotkey = false))
+    }
+
     @Test
     fun `ウェイクワードホットキーのRepositoryを単一インスタンスで解決できる`() {
         val preferences =
