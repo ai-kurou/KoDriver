@@ -6,6 +6,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -80,11 +81,18 @@ public class SharedMemoryPollingSource(
     /**
      * バッファへの [transform] を購読の数によらず1回だけ実行し、結果を共有する Flow を返す。
      * 返す Flow ごとに共有するため、呼び出し側は戻り値を保持して使い回すこと。
+     * [distinctKey] を指定すると、そのキーが前回配信したバッファと同じ間は [transform] も配信も行わない
+     * （キーは [changeKey] と違い、変換結果に影響する値だけを返せばよい）。読み取れない状態（null）は常に通し、
+     * ポーリングが再開した場合（[PollingRun] が変わった場合）は同じキーでも通す。
      * [transform] は [scope] のディスパッチャで実行し、null を返した場合は配信しない。例外は各購読側へ送出する。
      * 後から購読した側への配信と、読み取れない状態や全購読の解除後の破棄は [bufferFlow] と同じ。
      */
-    public fun <T : Any> sharedMappedFlow(transform: (ByteBuffer) -> T?): Flow<T> =
+    public fun <T : Any> sharedMappedFlow(
+        distinctKey: ((ByteBuffer) -> Any)? = null,
+        transform: (ByteBuffer) -> T?,
+    ): Flow<T> =
         frames
+            .distinctFramesBy(distinctKey)
             .map { frame -> frame?.let { Mapped(runCatching { transform(it.buffer) }, it.run) } }
             .shareIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
             .mapNotNull { mapped -> mapped?.takeUnless { it.run.isStopped }?.result?.getOrThrow() }
@@ -105,6 +113,14 @@ public class SharedMemoryPollingSource(
     )
 
     private fun readNativeBuffer(): ByteBuffer? = if (!reader.isOpen() && !reader.open()) null else reader.readBuffer()
+
+    // distinctKey が null の場合は何も除かない。null フレームは毎回異なるキーにして必ず通す。
+    private fun Flow<Frame?>.distinctFramesBy(distinctKey: ((ByteBuffer) -> Any)?): Flow<Frame?> =
+        if (distinctKey == null) {
+            this
+        } else {
+            distinctUntilChangedBy { frame -> frame?.let { distinctKey(it.buffer) to it.run } ?: Any() }
+        }
 
     // ヒープ上のバッファへコピーする。下流がネイティブメモリを参照したままにならないため、
     // withReaderLock の呼び出し側が Windows でアクセス違反を起こすことなく安全にリーダーをアンマップ・再マップできる。

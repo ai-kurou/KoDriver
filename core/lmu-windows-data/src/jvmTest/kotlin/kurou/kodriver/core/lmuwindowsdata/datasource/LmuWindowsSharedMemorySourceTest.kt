@@ -12,6 +12,7 @@ import kotlinx.coroutines.withTimeout
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -175,6 +176,32 @@ class LmuWindowsSharedMemorySourceTest {
             delay(100)
 
             assertTrue(reader.closeCalled)
+        }
+
+    // -------------------------------------------------------------------------
+    // sharedScoringMappedFlow
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun `sharedScoringMappedFlow は Telemetry 更新では変換せず Scoring 更新で変換する`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true, currentEt = 1.0)
+            val source = makeSource(reader)
+            // 1700 は mCurrentET の位置（FakeSharedMemoryReader と同じ）。変換時に読んだ Scoring の ET を記録する。
+            val transformedScoringEts = CopyOnWriteArrayList<Double>()
+            val mapped =
+                source.sharedScoringMappedFlow { buffer ->
+                    buffer.getDouble(1700).also { transformedScoringEts.add(it) }
+                }
+            val job = launch { mapped.collect { } }
+            withTimeout(5_000) { while (transformedScoringEts.isEmpty()) delay(1) }
+
+            reader.telemetryElapsedTime = 2.0
+            reader.currentEt = 2.0
+            withTimeout(5_000) { while (transformedScoringEts.size < 2) delay(1) }
+            job.cancelAndJoin()
+
+            assertEquals(listOf(1.0, 2.0), transformedScoringEts.toList())
         }
 
     // -------------------------------------------------------------------------
