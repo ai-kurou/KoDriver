@@ -5,7 +5,9 @@ Windows共有メモリ（`OpenFileMappingA` / `MapViewOfFile`）を読み取る�
 Windows共有メモリからテレメトリを取得する各データモジュールに共通の下層基盤として使われます。
 
 `SharedMemoryPollingSource` は、`SharedMemoryReader` を一定間隔でポーリングして `Flow<ByteBuffer>` として配信する
-共通ロジック（open/close・再接続・排他制御・heap バッファへのコピー）を提供します。接続判定など reader への
+共通ロジック（open/close・再接続・排他制御・heap バッファへのコピー）を提供します。
+呼び出し元が渡す `changeKey`（LMU は Scoring と自車 Telemetry の経過時間、ACE は `packetId`）が前回コピーしたバッファと同じ間は、
+コピーも配信もしません。後から購読した側には最後にコピーしたバッファを配信し、読み取れない状態や全購読の解除後は破棄します。接続判定など reader への
 追加操作が必要な呼び出し元は `withReaderLock` を使うことで、ポーリングループと同じ排他制御の下で安全に実行できます。
 
 <!-- MODULE-GRAPH-START -->

@@ -7,10 +7,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SharedMemoryPollingSourceTest {
@@ -22,6 +26,7 @@ class SharedMemoryPollingSourceTest {
         reader = reader,
         pollingIntervalMs = pollingIntervalMs,
         reconnectIntervalMs = reconnectIntervalMs,
+        changeKey = { it.getInt(0) },
         scope = CoroutineScope(SupervisorJob()),
     )
 
@@ -64,6 +69,109 @@ class SharedMemoryPollingSourceTest {
         }
 
     @Test
+    fun `判定値が同じ間はポーリングを続けても再配信しない`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val values = CopyOnWriteArrayList<Int>()
+            val job = launch { source.bufferFlow.collect { values.add(it.getInt(0)) } }
+
+            awaitReads(reader, 5)
+
+            assertEquals(listOf(0), values.toList())
+            reader.value = 1
+            withTimeout(5_000) { while (values.size < 2) delay(1) }
+            awaitReads(reader, 5)
+            job.cancelAndJoin()
+            assertEquals(listOf(0, 1), values.toList())
+        }
+
+    @Test
+    fun `判定値の確認後にコピーまでで値が変わった場合はコピーした値を基準にする`() =
+        runBlocking {
+            // 1回目の読み取りでは確認時に 0、コピー時に 1 になる。
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val keys = CopyOnWriteArrayList<Int>()
+            val source =
+                SharedMemoryPollingSource(
+                    reader = reader,
+                    pollingIntervalMs = 1L,
+                    reconnectIntervalMs = 1L,
+                    changeKey = { buffer ->
+                        val key = buffer.getInt(0)
+                        if (keys.isEmpty()) {
+                            buffer.putInt(0, 1)
+                            reader.value = 1
+                        }
+                        keys.add(key)
+                        key
+                    },
+                    scope = CoroutineScope(SupervisorJob()),
+                )
+            val values = CopyOnWriteArrayList<Int>()
+            val job = launch { source.bufferFlow.collect { values.add(it.getInt(0)) } }
+
+            awaitReads(reader, 5)
+            job.cancelAndJoin()
+
+            assertEquals(listOf(1), values.toList())
+        }
+
+    @Test
+    fun `値が変わらない間に後から購読しても最後のバッファを受け取る`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val job = launch { source.bufferFlow.collect { } }
+            awaitReads(reader, 5)
+
+            val late = withTimeout(5_000) { source.bufferFlow.first() }
+            job.cancelAndJoin()
+
+            assertEquals(0, late.getInt(0))
+        }
+
+    @Test
+    fun `読み取れなくなった後に後から購読しても切断前のバッファは届かず復帰後に再配信する`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val values = CopyOnWriteArrayList<Int>()
+            val job = launch { source.bufferFlow.collect { values.add(it.getInt(0)) } }
+            awaitReads(reader, 2)
+
+            reader.returnNullBuffer = true
+            awaitReads(reader, 5)
+            assertNull(withTimeoutOrNull(50) { source.bufferFlow.first() })
+
+            reader.returnNullBuffer = false
+            withTimeout(5_000) { while (values.size < 2) delay(1) }
+            job.cancelAndJoin()
+            assertEquals(listOf(0, 0), values.toList())
+        }
+
+    @Test
+    fun `全購読の解除後に再購読すると解除前のバッファではなく現在の値を受け取る`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            assertEquals(0, withTimeout(5_000) { source.bufferFlow.first() }.getInt(0))
+            withTimeout(5_000) { while (!reader.closeCalled) delay(1) }
+
+            reader.value = 1
+
+            assertEquals(1, withTimeout(5_000) { source.bufferFlow.first() }.getInt(0))
+        }
+
+    private suspend fun awaitReads(
+        reader: FakeSharedMemoryReader,
+        count: Int,
+    ) {
+        val target = reader.readCount + count
+        withTimeout(5_000) { while (reader.readCount < target) delay(1) }
+    }
+
+    @Test
     fun `withReaderLock は reader を渡して block を実行する`() =
         runBlocking {
             val reader = FakeSharedMemoryReader(initialOpen = true)
@@ -78,22 +186,35 @@ class SharedMemoryPollingSourceTest {
 private class FakeSharedMemoryReader(
     initialOpen: Boolean = false,
     private val openResult: Boolean = true,
-    private val returnNullBuffer: Boolean = false,
 ) : SharedMemoryReader {
     private var opened = initialOpen
+
+    @Volatile
     var closeCalled = false
+
+    @Volatile
+    var returnNullBuffer = false
+
+    @Volatile
+    var value = 0
+
+    @Volatile
+    var readCount = 0
+        private set
 
     override fun open(): Boolean {
         opened = openResult
         return openResult
     }
 
-    override fun readBuffer(): ByteBuffer? =
-        if (opened && !returnNullBuffer) {
-            ByteBuffer.allocate(8_192).order(ByteOrder.LITTLE_ENDIAN)
+    override fun readBuffer(): ByteBuffer? {
+        readCount++
+        return if (opened && !returnNullBuffer) {
+            ByteBuffer.allocate(8_192).order(ByteOrder.LITTLE_ENDIAN).putInt(0, value)
         } else {
             null
         }
+    }
 
     override fun isOpen(): Boolean = opened
 

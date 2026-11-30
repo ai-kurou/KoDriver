@@ -37,6 +37,7 @@ internal class AceWindowsGraphicsSharedMemorySource(
             reader = reader,
             pollingIntervalMs = pollingIntervalMs,
             reconnectIntervalMs = reconnectIntervalMs,
+            changeKey = { it.getInt(PACKET_ID_OFFSET) },
             scope = scope,
         )
     private var lastKnownPacketId: Int? = null

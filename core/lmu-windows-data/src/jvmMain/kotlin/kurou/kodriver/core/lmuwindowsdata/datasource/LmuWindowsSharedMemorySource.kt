@@ -30,6 +30,11 @@ internal class LmuWindowsSharedMemorySource(
             reader = reader,
             pollingIntervalMs = pollingIntervalMs,
             reconnectIntervalMs = reconnectIntervalMs,
+            // 下流の Flow はどちらかの ET が変わった時だけ配信するため、両方が同じ間はコピーしない。
+            changeKey = { buffer ->
+                buffer.getDouble(CURRENT_ET_OFFSET).toBits() to
+                    LmuWindowsMapper.readTelemetryElapsedTime(buffer)?.toBits()
+            },
             scope = scope,
         )
     private var lastKnownEt: Double = Double.NaN
