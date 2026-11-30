@@ -121,6 +121,9 @@ import java.net.URI
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 class ApplicationTest {
     @Test
@@ -1179,12 +1182,14 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/lmu_windows/tyre_carcass_temperature") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(tyreCarcassTemperatureData1)
-                    repository.emit(tyreCarcassTemperatureData1)
-                    repository.emit(tyreCarcassTemperatureData2)
-
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(tyreCarcassTemperatureData1)
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
+                    repository.emit(tyreCarcassTemperatureData2)
                     val third = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals(TYRE_CARCASS_TEMPERATURE_JSON_1, first)
@@ -1337,12 +1342,14 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/lmu_windows/brake_temperature") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(brakeTemperatureData1)
-                    repository.emit(brakeTemperatureData1)
-                    repository.emit(brakeTemperatureData2)
-
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(brakeTemperatureData1)
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
+                    repository.emit(brakeTemperatureData2)
                     val third = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals(BRAKE_TEMPERATURE_JSON_1, first)
@@ -1645,12 +1652,14 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/lmu_windows/tyre_wear") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(tyreWearData1)
-                    repository.emit(tyreWearData1)
-                    repository.emit(tyreWearData2)
-
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(tyreWearData1)
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
+                    repository.emit(tyreWearData2)
                     val third = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals(TYRE_WEAR_JSON_1, first)
@@ -1797,12 +1806,14 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/lmu_windows/virtual_energy") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(virtualEnergyData1)
-                    repository.emit(virtualEnergyData1)
-                    repository.emit(virtualEnergyData2)
-
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(virtualEnergyData1)
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
+                    repository.emit(virtualEnergyData2)
                     val third = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals(VIRTUAL_ENERGY_JSON_1, first)
@@ -1951,12 +1962,14 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/lmu_windows/car_gap") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(carGapData1)
-                    repository.emit(carGapData1)
-                    repository.emit(carGapData2)
-
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(carGapData1)
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
+                    repository.emit(carGapData2)
                     val third = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals(CAR_GAP_JSON_1, first)
@@ -2109,12 +2122,14 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/lmu_windows/class_car_gap") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(classCarGapData1)
-                    repository.emit(classCarGapData1)
-                    repository.emit(classCarGapData2)
-
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(classCarGapData1)
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
+                    repository.emit(classCarGapData2)
                     val third = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals(CLASS_CAR_GAP_JSON_1, first)
@@ -3559,11 +3574,14 @@ class ApplicationTest {
                         fuel = LmuWindowsFuelData(LmuWindowsFuelUnit(42.0), LmuWindowsFuelUnit(100.0)),
                         vehicle = LmuWindowsVehicleData(1.0, 2.0, 50.0, 100.0, 200.0, 300.0),
                     )
+                val sendStarted = TimeSource.Monotonic.markNow()
                 repeat(2) {
                     repository.emit(telemetry)
                     val message = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
                     assertEquals(telemetry, serverJson.decodeFromString<LmuWindowsTelemetryData>(message))
                 }
+                // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
             }
         }
 
