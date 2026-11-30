@@ -11,11 +11,13 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
 import kurou.kodriver.core.windowssharedmemory.datasource.FakeWindowsSharedMemoryReader
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTelemetryData
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class LmuWindowsRepositoryImplTest {
@@ -144,6 +146,26 @@ class LmuWindowsRepositoryImplTest {
             job.cancelAndJoin()
 
             assertEquals(2, emissionCount.get())
+        }
+
+    @Test
+    fun `同時の購読には同じ変換結果を配信する`() =
+        runBlocking {
+            val fake =
+                FakeWindowsSharedMemoryReader(
+                    initialOpen = true,
+                    bufferSize = 135_000,
+                    configureBuffer = ::withPlayerVehicle,
+                )
+            val repo = LmuWindowsRepositoryImpl(source = makeSource(fake, pollingIntervalMs = 1))
+            val first = CompletableDeferred<LmuWindowsTelemetryData>()
+            val job = launch { repo.telemetryStream().collect { first.complete(it) } }
+            val received = withTimeout(1_000) { first.await() }
+
+            val second = withTimeout(1_000) { repo.telemetryStream().first() }
+            job.cancelAndJoin()
+
+            assertSame(received, second)
         }
 
     @Test
