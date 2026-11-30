@@ -2,6 +2,7 @@ package kurou.kodriver.core.lmuwindowsrestapidata.repository
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockEngineConfig
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
@@ -11,9 +12,14 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.core.lmuwindowsrestapidata.datasource.LmuWindowsRestApiRepairAndRefuelDataSource
 import kurou.kodriver.domain.model.BrakeThicknessMeters
@@ -26,6 +32,7 @@ import kotlin.test.assertNull
 
 private const val BODY = """{"wearables":{"brakes":[0.036,0.035,0.032,0.031]}}"""
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class LmuWindowsRestApiBrakeWearRepositoryTest {
     @Test
     fun `wearables_brakesを4輪分のブレーキ残り厚さとして流す`() =
@@ -73,6 +80,43 @@ class LmuWindowsRestApiBrakeWearRepositoryTest {
         }
 
     @Test
+    fun `既定のポーリング間隔は3秒で再取得する`() =
+        runTest {
+            var calls = 0
+            val repository =
+                virtualTimeRepository(testScheduler) {
+                    calls++
+                    plainText(BODY)
+                }
+
+            val results = repository.brakeWearStream().take(2).toList()
+
+            assertNotNull(results[0])
+            assertNotNull(results[1])
+            assertEquals(2, calls)
+            assertEquals(3_000L, testScheduler.currentTime)
+        }
+
+    @Test
+    fun `応答時間はポーリング間隔に上乗せしない`() =
+        runTest {
+            val repository =
+                virtualTimeRepository(testScheduler) {
+                    delay(1_500L)
+                    plainText(BODY)
+                }
+
+            val receivedAt =
+                repository
+                    .brakeWearStream()
+                    .take(2)
+                    .map { testScheduler.currentTime }
+                    .toList()
+
+            assertEquals(listOf(1_500L, 4_500L), receivedAt)
+        }
+
+    @Test
     fun `取得中のCancellationExceptionは握りつぶさず再スローする`() =
         runTest {
             val repository = repository { throw CancellationException("cancelled") }
@@ -88,6 +132,20 @@ class LmuWindowsRestApiBrakeWearRepositoryTest {
             dataSource = LmuWindowsRestApiRepairAndRefuelDataSource(client),
             pollIntervalMillis = 1_000L,
         )
+    }
+
+    /** 既定のポーリング間隔の Repository を、[scheduler] の仮想時間上で応答する MockEngine と組み合わせる。 */
+    private fun virtualTimeRepository(
+        scheduler: TestCoroutineScheduler,
+        handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+    ): LmuWindowsRestApiBrakeWearRepository {
+        val config =
+            MockEngineConfig().apply {
+                dispatcher = StandardTestDispatcher(scheduler)
+                addHandler(handler)
+            }
+        val client = HttpClient(MockEngine(config)) { expectSuccess = true }
+        return LmuWindowsRestApiBrakeWearRepository(LmuWindowsRestApiRepairAndRefuelDataSource(client))
     }
 
     private fun MockRequestHandleScope.plainText(body: String): HttpResponseData =
