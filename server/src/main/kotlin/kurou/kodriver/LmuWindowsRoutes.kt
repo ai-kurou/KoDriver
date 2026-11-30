@@ -3,9 +3,21 @@ package kurou.kodriver
 import io.ktor.server.routing.Route
 import kurou.kodriver.domain.model.KoDriverServerFeature
 import kurou.kodriver.domain.model.Simulator
+import kotlin.time.Duration.Companion.milliseconds
+
+/**
+ * 共有メモリのフレーム更新（最大で毎秒40回）のたびに同一値も送るエンドポイントの、送信間隔の下限。
+ * 1接続・1エンドポイントあたり毎秒10回までに抑える。
+ */
+private val LMU_CONTINUOUS_TELEMETRY_MIN_SEND_INTERVAL = 100.milliseconds
 
 internal fun Route.lmuWindowsRoutes(useCases: KoDriverServerUseCases) {
-    telemetryWebSocket(KoDriverServerFeature.TELEMETRY, Simulator.LmuWindows, distinct = false) {
+    telemetryWebSocket(
+        KoDriverServerFeature.TELEMETRY,
+        Simulator.LmuWindows,
+        distinct = false,
+        minSendInterval = LMU_CONTINUOUS_TELEMETRY_MIN_SEND_INTERVAL,
+    ) {
         useCases.lmuWindows.observeLmuWindows()
     }
     telemetryWebSocket(KoDriverServerFeature.FLAGS, Simulator.LmuWindows) {
@@ -17,19 +29,39 @@ internal fun Route.lmuWindowsRoutes(useCases: KoDriverServerUseCases) {
     telemetryWebSocket(KoDriverServerFeature.DAMAGE, Simulator.LmuWindows) {
         useCases.lmuWindows.observeLmuWindowsVehicleDamage()
     }
-    telemetryWebSocket(KoDriverServerFeature.TYRE_CARCASS_TEMPERATURE, Simulator.LmuWindows, distinct = false) {
+    telemetryWebSocket(
+        KoDriverServerFeature.TYRE_CARCASS_TEMPERATURE,
+        Simulator.LmuWindows,
+        distinct = false,
+        minSendInterval = LMU_CONTINUOUS_TELEMETRY_MIN_SEND_INTERVAL,
+    ) {
         useCases.lmuWindows.observeLmuWindowsTyreCarcassTemperature()
     }
-    telemetryWebSocket(KoDriverServerFeature.BRAKE_TEMPERATURE, Simulator.LmuWindows, distinct = false) {
+    telemetryWebSocket(
+        KoDriverServerFeature.BRAKE_TEMPERATURE,
+        Simulator.LmuWindows,
+        distinct = false,
+        minSendInterval = LMU_CONTINUOUS_TELEMETRY_MIN_SEND_INTERVAL,
+    ) {
         useCases.lmuWindows.observeLmuWindowsBrakeTemperature()
     }
     telemetryWebSocket(KoDriverServerFeature.VEHICLE_CLASS, Simulator.LmuWindows) {
         useCases.lmuWindows.observeLmuWindowsVehicleClass()
     }
-    telemetryWebSocket(KoDriverServerFeature.TYRE_WEAR, Simulator.LmuWindows, distinct = false) {
+    telemetryWebSocket(
+        KoDriverServerFeature.TYRE_WEAR,
+        Simulator.LmuWindows,
+        distinct = false,
+        minSendInterval = LMU_CONTINUOUS_TELEMETRY_MIN_SEND_INTERVAL,
+    ) {
         useCases.lmuWindows.observeLmuWindowsTyreWear()
     }
-    telemetryWebSocket(KoDriverServerFeature.VIRTUAL_ENERGY, Simulator.LmuWindows, distinct = false) {
+    telemetryWebSocket(
+        KoDriverServerFeature.VIRTUAL_ENERGY,
+        Simulator.LmuWindows,
+        distinct = false,
+        minSendInterval = LMU_CONTINUOUS_TELEMETRY_MIN_SEND_INTERVAL,
+    ) {
         useCases.lmuWindows.observeLmuWindowsVirtualEnergy()
     }
     telemetryWebSocket(KoDriverServerFeature.PIT_STATUS, Simulator.LmuWindows) {
@@ -41,10 +73,20 @@ internal fun Route.lmuWindowsRoutes(useCases: KoDriverServerUseCases) {
     telemetryWebSocket(KoDriverServerFeature.TYRE_DETACHED, Simulator.LmuWindows) {
         useCases.lmuWindows.observeLmuWindowsTyreDetached()
     }
-    telemetryWebSocket(KoDriverServerFeature.CAR_GAP, Simulator.LmuWindows, distinct = false) {
+    telemetryWebSocket(
+        KoDriverServerFeature.CAR_GAP,
+        Simulator.LmuWindows,
+        distinct = false,
+        minSendInterval = LMU_CONTINUOUS_TELEMETRY_MIN_SEND_INTERVAL,
+    ) {
         useCases.lmuWindows.observeLmuWindowsCarGap()
     }
-    telemetryWebSocket(KoDriverServerFeature.CLASS_CAR_GAP, Simulator.LmuWindows, distinct = false) {
+    telemetryWebSocket(
+        KoDriverServerFeature.CLASS_CAR_GAP,
+        Simulator.LmuWindows,
+        distinct = false,
+        minSendInterval = LMU_CONTINUOUS_TELEMETRY_MIN_SEND_INTERVAL,
+    ) {
         useCases.lmuWindows.observeLmuWindowsClassCarGap()
     }
 }
