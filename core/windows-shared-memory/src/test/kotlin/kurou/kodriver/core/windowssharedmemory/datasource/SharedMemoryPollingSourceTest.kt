@@ -267,6 +267,66 @@ class SharedMemoryPollingSourceTest {
             assertEquals(1, withTimeout(5_000) { mapped.first() })
         }
 
+    @Test
+    fun `sharedMappedFlow は distinctKey が同じ間は変換も配信もしない`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val transformCount = AtomicInteger(0)
+            val mapped =
+                source.sharedMappedFlow(distinctKey = { 0 }) { buffer ->
+                    transformCount.incrementAndGet()
+                    buffer.getInt(0)
+                }
+            val values = CopyOnWriteArrayList<Int>()
+            val job = launch { mapped.collect { values.add(it) } }
+            withTimeout(5_000) { while (values.isEmpty()) delay(1) }
+
+            // changeKey は値の変化ごとにコピーを作るが、distinctKey が同じ間は変換されない。
+            reader.value = 1
+            awaitReads(reader, 5)
+            job.cancelAndJoin()
+
+            assertEquals(listOf(0), values.toList())
+            assertEquals(1, transformCount.get())
+        }
+
+    @Test
+    fun `sharedMappedFlow は distinctKey が変わったら変換して配信する`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val mapped = source.sharedMappedFlow(distinctKey = { it.getInt(0) }) { it.getInt(0) }
+            val values = CopyOnWriteArrayList<Int>()
+            val job = launch { mapped.collect { values.add(it) } }
+            withTimeout(5_000) { while (values.isEmpty()) delay(1) }
+
+            reader.value = 1
+            withTimeout(5_000) { while (values.size < 2) delay(1) }
+            job.cancelAndJoin()
+
+            assertEquals(listOf(0, 1), values.toList())
+        }
+
+    @Test
+    fun `sharedMappedFlow は切断後の再接続で distinctKey が同じでも配信する`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val mapped = source.sharedMappedFlow(distinctKey = { it.getInt(0) }) { it.getInt(0) }
+            val values = CopyOnWriteArrayList<Int>()
+            val job = launch { mapped.collect { values.add(it) } }
+            withTimeout(5_000) { while (values.isEmpty()) delay(1) }
+
+            reader.returnNullBuffer = true
+            awaitReads(reader, 5)
+            reader.returnNullBuffer = false
+            withTimeout(5_000) { while (values.size < 2) delay(1) }
+            job.cancelAndJoin()
+
+            assertEquals(listOf(0, 0), values.toList())
+        }
+
     private suspend fun awaitReads(
         reader: FakeSharedMemoryReader,
         count: Int,

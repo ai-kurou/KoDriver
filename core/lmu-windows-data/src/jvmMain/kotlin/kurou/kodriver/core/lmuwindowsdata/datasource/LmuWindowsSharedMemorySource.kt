@@ -76,7 +76,15 @@ internal class LmuWindowsSharedMemorySource(
         }
 
     /** いずれかの領域が更新された時の変換結果を、購読の数によらず1回の変換で共有する。 */
-    fun <T : Any> sharedMappedFlow(transform: (ByteBuffer) -> T?): Flow<T> = pollingSource.sharedMappedFlow(transform)
+    fun <T : Any> sharedMappedFlow(transform: (ByteBuffer) -> T?): Flow<T> =
+        pollingSource.sharedMappedFlow(transform = transform)
+
+    /** Scoring領域が更新された時の変換結果を、購読の数によらず1回の変換で共有する。 */
+    fun <T : Any> sharedScoringMappedFlow(transform: (ByteBuffer) -> T?): Flow<T> =
+        pollingSource.sharedMappedFlow(
+            distinctKey = { buffer -> buffer.getDouble(CURRENT_ET_OFFSET).toBits() },
+            transform = transform,
+        )
 
     suspend fun isConnected(): Boolean =
         pollingSource.withReaderLock { reader ->

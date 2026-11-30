@@ -1,16 +1,22 @@
 package kurou.kodriver.core.lmuwindowsdata.repository
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.charset.StandardCharsets
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 class LmuWindowsVehicleClassRepositoryImplTest {
     private fun makeSource(
@@ -52,6 +58,25 @@ class LmuWindowsVehicleClassRepositoryImplTest {
             val result = repo.vehicleClassStream().first()
 
             assertEquals("LMP2", result.name)
+        }
+
+    @Test
+    fun `複数の購読は1回の変換結果を共有する`() =
+        runBlocking {
+            // 既知のクラスは data object で常に同一になるため、変換ごとに生成される未知のクラスで確認する。
+            val reader =
+                FakeVehicleClassMemoryReader(
+                    buildVehicleClassBuffer(VehicleClassBufferConfig(vehicleClass = "UNKNOWN_CLASS")),
+                )
+            val repo = LmuWindowsVehicleClassRepositoryImpl(source = makeSource(reader))
+            val first = CompletableDeferred<LmuWindowsVehicleClassData>()
+            val job = launch { repo.vehicleClassStream().collect { first.complete(it) } }
+            val received = withTimeout(5_000) { first.await() }
+
+            val second = withTimeout(5_000) { repo.vehicleClassStream().first() }
+            job.cancelAndJoin()
+
+            assertSame(received, second)
         }
 
     @Test
