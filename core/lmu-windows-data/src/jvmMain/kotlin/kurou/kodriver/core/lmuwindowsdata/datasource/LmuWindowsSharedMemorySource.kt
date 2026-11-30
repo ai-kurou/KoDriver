@@ -14,7 +14,7 @@ import java.nio.ByteBuffer
 import kotlin.time.Clock
 
 internal class LmuWindowsSharedMemorySource(
-    pollingIntervalMs: Long = 16L,
+    pollingIntervalMs: Long = 25L,
     reconnectIntervalMs: Long = 1_000L,
     internal val reader: SharedMemoryReader =
         WindowsSharedMemoryReader(
