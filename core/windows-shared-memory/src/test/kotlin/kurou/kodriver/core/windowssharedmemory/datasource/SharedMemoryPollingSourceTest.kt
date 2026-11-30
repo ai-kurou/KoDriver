@@ -12,6 +12,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -141,6 +143,10 @@ class SharedMemoryPollingSourceTest {
             awaitReads(reader, 2)
 
             reader.returnNullBuffer = true
+            // 保持値の置き換えは配信側へ非同期に伝わるため、届かなくなるまで待つ。
+            withTimeout(5_000) {
+                while (withTimeoutOrNull(50) { source.bufferFlow.first() } != null) delay(1)
+            }
             awaitReads(reader, 5)
             assertNull(withTimeoutOrNull(50) { source.bufferFlow.first() })
 
@@ -161,6 +167,23 @@ class SharedMemoryPollingSourceTest {
             reader.value = 1
 
             assertEquals(1, withTimeout(5_000) { source.bufferFlow.first() }.getInt(0))
+        }
+
+    @Test
+    fun `停止の完了前に購読しても解除前のバッファは届かない`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val source = makeSource(reader)
+            val closeGate = CountDownLatch(1)
+            // close を止めることで、停止が完了せず保持値がまだ破棄されていない状態を作る。
+            reader.onClose = { closeGate.await(5, TimeUnit.SECONDS) }
+            withTimeout(5_000) { source.bufferFlow.first() }
+            withTimeout(5_000) { while (!reader.closeCalled) delay(1) }
+
+            val received = withTimeoutOrNull(100) { source.bufferFlow.first() }
+            closeGate.countDown()
+
+            assertNull(received)
         }
 
     private suspend fun awaitReads(
@@ -193,6 +216,9 @@ private class FakeSharedMemoryReader(
     var closeCalled = false
 
     @Volatile
+    var onClose: () -> Unit = {}
+
+    @Volatile
     var returnNullBuffer = false
 
     @Volatile
@@ -221,5 +247,6 @@ private class FakeSharedMemoryReader(
     override fun close() {
         closeCalled = true
         opened = false
+        onClose()
     }
 }

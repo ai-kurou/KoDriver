@@ -6,9 +6,9 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -33,7 +33,8 @@ public class SharedMemoryPollingSource(
 
     /** 後から購読した側にも、最後にコピーしたバッファを配信する。読み取れない状態では何も配信しない。 */
     public val bufferFlow: Flow<ByteBuffer> =
-        flow {
+        flow<Frame?> {
+            val run = PollingRun()
             try {
                 var copiedKey: Any? = null
                 while (true) {
@@ -49,7 +50,7 @@ public class SharedMemoryPollingSource(
                             }
                             true
                         }
-                    changed?.let { emit(it) }
+                    changed?.let { emit(Frame(it, run)) }
                     if (isReadable) {
                         delay(pollingIntervalMs)
                     } else {
@@ -62,13 +63,25 @@ public class SharedMemoryPollingSource(
                     }
                 }
             } finally {
+                // shareIn が保持値を消すのは停止の完了後なので、その前に購読されても届かないようここで無効にする。
+                run.isStopped = true
                 withContext(NonCancellable) {
                     readerMutex.withLock { reader.close() }
                 }
             }
         }.flowOn(Dispatchers.IO)
             .shareIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
-            .filterNotNull()
+            .mapNotNull { frame -> frame?.takeUnless { it.run.isStopped }?.buffer }
+
+    private class PollingRun {
+        @Volatile
+        var isStopped = false
+    }
+
+    private class Frame(
+        val buffer: ByteBuffer,
+        val run: PollingRun,
+    )
 
     private fun readNativeBuffer(): ByteBuffer? = if (!reader.isOpen() && !reader.open()) null else reader.readBuffer()
 
