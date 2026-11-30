@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -200,6 +201,7 @@ import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -3169,6 +3171,20 @@ class LmuWindowsNarratorViewModelTest {
             assertEquals(null, trackingFromLastLog().lastValidLapConsumption)
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "laps"))
             assertEquals("タイヤ摩耗の残り周回数はデータがありません", spoken.last().narratedText)
+        }
+
+    @Test
+    fun `車両クラスの購読はNarrator内の判定とブレーキ残量の計算の2つにまとめる`() =
+        runTest(testDispatcher) {
+            val subscriptionCount = AtomicInteger(0)
+            createViewModel(
+                ttsEngine = mockTts(mutableListOf()),
+                vehicleClassStream =
+                    MutableStateFlow<LmuWindowsVehicleClassData>(LmuWindowsVehicleClassData.P3)
+                        .onStart { subscriptionCount.incrementAndGet() },
+            )
+
+            assertEquals(2, subscriptionCount.get())
         }
 
     @Test

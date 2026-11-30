@@ -136,7 +136,7 @@ internal class LmuWindowsNarratorViewModel(
         narratorFlow
             .vehicleClass {
                 tyreTemperatureUseCases.observeVehicleClass()
-            }
+            }.shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
 
     private val energySourceFlow =
         narratorFlow
