@@ -14,6 +14,7 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeWearRepository
  *
  * 取得に失敗（LMU 未起動・HTTP エラー・JSON 不正など）した回、または 4 輪分が揃っていない回は null を流し、
  * 次の周期で再取得する。失敗周期を省略すると下流が直前の正常値を最新値として扱い続けるため、null も通知する。
+ * ポーリング間隔は手動読み上げの鮮度期限（NARRATOR_CURRENT_VALUE_MAX_AGE_MS: 5秒）より短く保つ必要がある。
  */
 internal class LmuWindowsRestApiBrakeWearRepository(
     private val dataSource: LmuWindowsRestApiRepairAndRefuelDataSource,
@@ -38,6 +39,6 @@ internal class LmuWindowsRestApiBrakeWearRepository(
         }
 
     private companion object {
-        const val POLL_INTERVAL_MILLIS = 1_000L
+        const val POLL_INTERVAL_MILLIS = 3_000L
     }
 }

@@ -11,6 +11,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -26,6 +27,7 @@ import kotlin.test.assertNull
 
 private const val BODY = """{"wearables":{"brakes":[0.036,0.035,0.032,0.031]}}"""
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class LmuWindowsRestApiBrakeWearRepositoryTest {
     @Test
     fun `wearables_brakesを4輪分のブレーキ残り厚さとして流す`() =
@@ -70,6 +72,27 @@ class LmuWindowsRestApiBrakeWearRepositoryTest {
             assertNull(results[0])
             assertNotNull(results[1])
             assertEquals(2, calls)
+        }
+
+    @Test
+    fun `既定のポーリング間隔は3秒で再取得する`() =
+        runTest {
+            var calls = 0
+            val client =
+                HttpClient(
+                    MockEngine {
+                        calls++
+                        plainText(BODY)
+                    },
+                ) { expectSuccess = true }
+            val repository = LmuWindowsRestApiBrakeWearRepository(LmuWindowsRestApiRepairAndRefuelDataSource(client))
+
+            val results = repository.brakeWearStream().take(2).toList()
+
+            assertNotNull(results[0])
+            assertNotNull(results[1])
+            assertEquals(2, calls)
+            assertEquals(3_000L, testScheduler.currentTime)
         }
 
     @Test
