@@ -17,11 +17,15 @@
 
 Le Mans Ultimate（LMU）、Gran Turismo 7（GT7 PS5）、Assetto Corsa EVO（ACE）の走行情報に応じて、開始音の WAV 再生や OS 標準の音声合成（TTS）による自由文言の読み上げをリアルタイムに行う Compose Multiplatform アプリ。
 
-https://github.com/user-attachments/assets/87a7efa0-51ff-41f2-8bc2-a045154fa264
+| 動画 |
+| -- |
+| https://github.com/user-attachments/assets/87a7efa0-51ff-41f2-8bc2-a045154fa264 |
 
-| | | |
-| -- | -- | -- |
-| <img width="1340" height="845" alt="スクリーンショット 2026-11-23 23 54 34" src="https://github.com/user-attachments/assets/cb522c19-0bb0-44e9-9c3d-cf2e544cb621" /> | <img width="1340" height="845" alt="スクリーンショット 2026-11-23 23 55 52" src="https://github.com/user-attachments/assets/8f665824-7944-4a79-aa97-c9b59738b544" /> | <img width="1340" height="845" alt="スクリーンショット 2026-11-23 23 56 22" src="https://github.com/user-attachments/assets/021deb7e-3702-4676-8f44-484df8ec422f" /> |
+| スクリーンショット |
+| -- |
+| <img width="1340" height="845" alt="スクリーンショット 2026-11-23 23 54 34" src="https://github.com/user-attachments/assets/cb522c19-0bb0-44e9-9c3d-cf2e544cb621" /> | 
+| <img width="1340" height="845" alt="スクリーンショット 2026-11-23 23 55 52" src="https://github.com/user-attachments/assets/8f665824-7944-4a79-aa97-c9b59738b544" /> | 
+| <img width="1340" height="845" alt="スクリーンショット 2026-11-23 23 56 22" src="https://github.com/user-attachments/assets/021deb7e-3702-4676-8f44-484df8ec422f" /> |
 
 ## 機能
 
