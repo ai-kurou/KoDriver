@@ -154,7 +154,7 @@ class SpeechRecognitionListPaneTest {
             }
         }
 
-        rule.onNodeWithText("2語", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("2通り", useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -198,6 +198,22 @@ class SpeechRecognitionListPaneTest {
         val items = (1..30).map { SpeechCommandGuideItem("item-$it", "項目$it", listOf("語句$it")) }
         val groups = listOf(SpeechCommandGuideGroup(ManualReadoutItemCategory.FUEL, items))
         var uiState by mutableStateOf(SpeechRecognitionListUiState(groups = groups))
+        rule.setContent {
+            KoDriverTheme { SpeechRecognitionListPaneContent(uiState, recognitionCard = { Text("認識カード") }) }
+        }
+
+        uiState = uiState.copy(highlight = SpeechPhraseHighlight("item-15", "語句15", 1))
+        rule.waitForIdle()
+
+        rule.onNodeWithText("語句15", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("語句14", useUnmergedTree = true).assertIsNotDisplayed()
+    }
+
+    @Test
+    fun `ACE選択中も、強調の指示では対象の項目が先頭に来るまでスクロールし、1つ手前の項目は画面の外に出る`() {
+        val items = (1..30).map { SpeechCommandGuideItem("item-$it", "項目$it", listOf("語句$it")) }
+        val groups = listOf(SpeechCommandGuideGroup(ManualReadoutItemCategory.FUEL, items))
+        var uiState by mutableStateOf(SpeechRecognitionListUiState(groups = groups, isAceSelected = true))
         rule.setContent {
             KoDriverTheme { SpeechRecognitionListPaneContent(uiState, recognitionCard = { Text("認識カード") }) }
         }
