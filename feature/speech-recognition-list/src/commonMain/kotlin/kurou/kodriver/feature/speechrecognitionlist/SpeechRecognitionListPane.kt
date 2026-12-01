@@ -62,8 +62,8 @@ import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_c
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_time
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_tyre
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_virtual_energy
-import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_longest_phrase_note
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_phrase_count
+import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_say_to_end_note
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_step_chime
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_step_phrase
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_step_readout
@@ -241,7 +241,7 @@ private fun WakeWordGuide() {
                 }
             }
             Text(
-                text = stringResource(Res.string.speech_command_guide_longest_phrase_note),
+                text = stringResource(Res.string.speech_command_guide_say_to_end_note),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
