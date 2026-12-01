@@ -25,8 +25,8 @@ class SpeechRecognitionListPaneTest {
     val rule = createComposeRule()
 
     private companion object {
-        const val LONGEST_PHRASE_NOTE =
-            "語句の一部だけでなく、できるだけ最後まではっきり言ってください。「タイヤ残り」より「タイヤ残り周回」のように、長い語句のほうが優先されます。"
+        const val SAY_TO_END_NOTE =
+            "語句の一部だけでなく、できるだけ最後まではっきり言ってください。"
     }
 
     private val fuelGroup =
@@ -44,7 +44,7 @@ class SpeechRecognitionListPaneTest {
         rule.onNodeWithText("「コドライバー」").assertIsDisplayed()
         listOf("確認音", "下の語句を言う", "読み上げ").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
         rule.onNodeWithText("確認音のあと約6秒以内に言ってください。時間切れになると下降音が鳴ります。").assertIsDisplayed()
-        rule.onNodeWithText(LONGEST_PHRASE_NOTE).assertIsDisplayed()
+        rule.onNodeWithText(SAY_TO_END_NOTE).assertIsDisplayed()
     }
 
     @Test
