@@ -43,6 +43,7 @@ class SpeechRecognitionListPaneTest {
         rule.onNodeWithText("まずはこう呼びかけます").assertIsDisplayed()
         rule.onNodeWithText("「コドライバー」").assertIsDisplayed()
         listOf("確認音", "下の語句を言う", "読み上げ").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
+        rule.onNodeWithText("確認音のあと約6秒以内に言ってください。時間切れになると下降音が鳴ります。").assertIsDisplayed()
         rule.onNodeWithText(SAY_TO_END_NOTE).assertIsDisplayed()
     }
 
