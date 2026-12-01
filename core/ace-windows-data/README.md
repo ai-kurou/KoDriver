@@ -2,6 +2,8 @@
 
 Assetto Corsa EVO 向けのデータ実装を提供する Kotlin Multiplatform モジュール（JVM + Android）です。`jvmMain` は Windows 共有メモリ読み取りと ACE 固有の構造体パース、`jvmAndroidMain` は DataStore による設定永続化、`androidMain` は KoDriver サーバーの WebSocket クライアントを担当します。`jvmTest` は JVM 向けユニットテスト、`androidHostTest` は Android WebSocket クライアントのホストテストを担当します。共有メモリI/Oの汎用部分は `:core:windows-shared-memory` にあります（JVM source set のみで利用）。
 
+`jvmMain` の各 Repository は、共有メモリのバッファの変換を購読側のスレッド（デスクトップの Narrator では UI スレッド）で実行しないため、変換の後ろに `convertOnDefaultDispatcher()` を適用します。結果は購読側で受け取り、遅い購読側に古い値が滞留しないようバッファは持たせません。Repository を追加する場合も適用してください。
+
 `AceWindowsAutoReadoutSettingsResetter` は ACE の自動読み上げ設定・自由文言を端末ローカルで既定値に戻し、Desktop / Android で `AutoReadoutSettingsResetter` として登録します。
 
 ## DataStore helper の複製
