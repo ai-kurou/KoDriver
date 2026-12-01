@@ -52,6 +52,7 @@ import kurou.kodriver.domain.util.SPEECH_RECOGNITION_CORRECTIONS
 import kurou.kodriver.feature.main.generated.resources.Res
 import kurou.kodriver.feature.main.generated.resources.speech_recognition_corrections_info_description
 import kurou.kodriver.feature.main.generated.resources.speech_recognition_level_description
+import kurou.kodriver.feature.main.generated.resources.speech_recognition_start_hint
 import kurou.kodriver.feature.main.generated.resources.speech_recognition_status_command_waiting
 import kurou.kodriver.feature.main.generated.resources.speech_recognition_status_listening
 import kurou.kodriver.feature.main.generated.resources.speech_recognition_status_microphone_unavailable
@@ -87,6 +88,7 @@ private val LEVEL_THRESHOLD_LINE_OVERHANG = 3.dp
 /**
  * 音声タブの一覧に置く、音声認識の状態カード。聞き取りの状態・入力デバイス選択（デスクトップのみ）・入力音量・認識結果を並べる。
  * 有効/無効の切り替えは右下のチップ（[SpeechRecognitionChip]）のタップで行うため、このカードにはスイッチを置かない。
+ * 停止中は、ヘッダーの状態の下に右下のチップで聞き取りを始める案内を出す。
  */
 @Composable
 internal fun SpeechRecognitionCard(
@@ -213,6 +215,13 @@ private fun SpeechRecognitionCardHeader(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (uiState.status == SpeechRecognitionStatus.Stopped) {
+                Text(
+                    text = stringResource(Res.string.speech_recognition_start_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         IconButton(
             onClick = {
