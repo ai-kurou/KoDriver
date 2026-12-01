@@ -54,6 +54,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
+import kurou.kodriver.domain.speechrecognition.model.SPEECH_RECOGNITION_COMMAND_TIMEOUT_MS
 import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideGroup
 import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideItem
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.Res
@@ -67,6 +68,7 @@ import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_c
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_step_chime
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_step_phrase
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_step_readout
+import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_timeout_note
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_title
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_word
 import org.jetbrains.compose.resources.stringResource
@@ -79,6 +81,7 @@ private val STRIPE_WIDTH = 5.dp
 private val CATEGORY_ICON_SIZE = 18.dp
 private val STEP_NUMBER_SIZE = 20.dp
 private const val FLOW_LINE_ALPHA = 0.35f
+private const val MILLIS_PER_SECOND = 1_000L
 private const val BLINK_COUNT = 3
 private const val BLINK_HALF_PERIOD_MS = 300
 
@@ -236,6 +239,14 @@ private fun WakeWordGuide() {
                     WakeStep(number = index + 1, label = step)
                 }
             }
+            Text(
+                text =
+                    stringResource(
+                        Res.string.speech_command_guide_wake_timeout_note,
+                        (SPEECH_RECOGNITION_COMMAND_TIMEOUT_MS / MILLIS_PER_SECOND).toInt(),
+                    ),
+                style = MaterialTheme.typography.bodySmall,
+            )
             Text(
                 text = stringResource(Res.string.speech_command_guide_longest_phrase_note),
                 style = MaterialTheme.typography.bodySmall,
