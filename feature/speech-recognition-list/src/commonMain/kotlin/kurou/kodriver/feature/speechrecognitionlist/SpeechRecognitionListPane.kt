@@ -114,7 +114,9 @@ internal fun SpeechRecognitionListPaneContent(
     val listState = rememberLazyListState()
     val highlight = uiState.highlight
     LaunchedEffect(highlight) {
-        if (highlight != null) listState.scrollToSpeechCommandItem(uiState.groups, highlight.itemKey)
+        if (highlight != null) {
+            listState.scrollToSpeechCommandItem(uiState.groups, highlight.itemKey, uiState.isAceSelected)
+        }
     }
     ScrollToTopEffect(scrollToTopRequest = scrollToTopRequest) {
         listState.animateScrollToItem(0)
@@ -162,9 +164,11 @@ private fun speechCommandItemListKey(itemKey: String) = "item-$itemKey"
 private suspend fun LazyListState.scrollToSpeechCommandItem(
     groups: List<SpeechCommandGuideGroup>,
     itemKey: String,
+    isAceSelected: Boolean,
 ) {
-    // 先頭は呼びかけの案内と音声認識の状態カード（スロットが空でも item は残る）、続いて種類ごとに「見出し + 項目」が並ぶ
-    var index = 2
+    // 先頭は（ACE選択中のみ）正式リリース前の案内、呼びかけの案内、音声認識の状態カード（スロットが空でも item は残る）。
+    // その後に種類ごとに「見出し + 項目」が並ぶ
+    var index = if (isAceSelected) 3 else 2
     for (group in groups) {
         index += 1
         val offset = group.items.indexOfFirst { it.key == itemKey }

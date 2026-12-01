@@ -209,6 +209,22 @@ class SpeechRecognitionListPaneTest {
     }
 
     @Test
+    fun `ACE選択中も、強調の指示では対象の項目が先頭に来るまでスクロールし、1つ手前の項目は画面の外に出る`() {
+        val items = (1..30).map { SpeechCommandGuideItem("item-$it", "項目$it", listOf("語句$it")) }
+        val groups = listOf(SpeechCommandGuideGroup(ManualReadoutItemCategory.FUEL, items))
+        var uiState by mutableStateOf(SpeechRecognitionListUiState(groups = groups, isAceSelected = true))
+        rule.setContent {
+            KoDriverTheme { SpeechRecognitionListPaneContent(uiState, recognitionCard = { Text("認識カード") }) }
+        }
+
+        uiState = uiState.copy(highlight = SpeechPhraseHighlight("item-15", "語句15", 1))
+        rule.waitForIdle()
+
+        rule.onNodeWithText("語句15", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("語句14", useUnmergedTree = true).assertIsNotDisplayed()
+    }
+
+    @Test
     fun `読み上げられた項目が既に見えているなら、スクロールせず強調だけ行う`() {
         var uiState by mutableStateOf(SpeechRecognitionListUiState(groups = listOf(fuelGroup)))
         rule.setContent { KoDriverTheme { SpeechRecognitionListPaneContent(uiState) } }
