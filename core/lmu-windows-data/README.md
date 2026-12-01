@@ -3,6 +3,8 @@
 Le Mans Ultimate 向けのデータ実装を提供する Kotlin Multiplatform モジュール（JVM + Android）です。
 `jvmMain` は Windows 共有メモリ読み取りと LMU 固有の構造体パース、`jvmAndroidMain` は DataStore による設定永続化、`androidMain` は KoDriver サーバーの WebSocket クライアントを担当します。共有メモリI/Oの汎用部分は `:core:windows-shared-memory` にあります（JVM source set のみで利用）。
 
+`jvmMain` の各 Repository は、共有メモリのバッファの変換を購読側のスレッド（デスクトップの Narrator では UI スレッド）で実行しないため、変換の後ろに `convertOnDefaultDispatcher()` を適用します。結果は購読側で受け取り、遅い購読側に古い値が滞留しないようバッファは持たせません。Repository を追加する場合も適用してください。`sharedMappedFlow` / `sharedScoringMappedFlow` を使う変換は、共有用スコープで実行するため不要です。
+
 共有メモリに含まれない情報（天候予報、Virtual Energy消費履歴、ピットメニューの状態等）をLMU内蔵のローカルREST APIから補えないかを調査した資料が [`docs/lmu-windows-rest-api.md`](../../docs/lmu-windows-rest-api.md) にあります（未統合の調査メモ）。
 
 `LmuWindowsAutoReadoutSettingsResetter` は LMU の自動読み上げ設定・自由文言を端末ローカルで既定値に戻し、Desktop / Android で `AutoReadoutSettingsResetter` として登録します。PitTiming・TyreTemperature・VehicleApproach の設定と文言は共有 DataStore を設定側から一度だけリセットします。

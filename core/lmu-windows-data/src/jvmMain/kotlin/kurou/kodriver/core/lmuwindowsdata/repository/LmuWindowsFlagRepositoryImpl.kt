@@ -3,6 +3,7 @@ package kurou.kodriver.core.lmuwindowsdata.repository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
+import kurou.kodriver.core.lmuwindowsdata.datasource.convertOnDefaultDispatcher
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MAX_SCORING_VEHICLES
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRaceFlagsData
 import kurou.kodriver.domain.lmuwindows.model.PrimaryFlag
@@ -15,7 +16,11 @@ import java.nio.ByteBuffer
 internal class LmuWindowsFlagRepositoryImpl(
     private val source: LmuWindowsSharedMemorySource,
 ) : LmuWindowsFlagRepository {
-    override fun flagStream(): Flow<LmuWindowsRaceFlagsData> = source.scoringBufferFlow.mapNotNull { readFlags(it) }
+    override fun flagStream(): Flow<LmuWindowsRaceFlagsData> =
+        source.scoringBufferFlow
+            .mapNotNull {
+                readFlags(it)
+            }.convertOnDefaultDispatcher()
 
     private fun readFlags(buffer: ByteBuffer): LmuWindowsRaceFlagsData? {
         val vehicleCount = buffer.getInt(SCORING_BASE + OFF_NUM_VEHICLES).coerceIn(0, LMU_WINDOWS_MAX_SCORING_VEHICLES)

@@ -3,6 +3,7 @@ package kurou.kodriver.core.lmuwindowsdata.repository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
+import kurou.kodriver.core.lmuwindowsdata.datasource.convertOnDefaultDispatcher
 import kurou.kodriver.core.lmuwindowsdata.mapper.LmuWheelDoubleField
 import kurou.kodriver.core.lmuwindowsdata.mapper.LmuWindowsMapper
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
@@ -14,7 +15,7 @@ internal class LmuWindowsTyreCarcassTemperatureRepositoryImpl(
     private val source: LmuWindowsSharedMemorySource,
 ) : LmuWindowsTyreCarcassTemperatureRepository {
     override fun tyreCarcassTemperatureStream(): Flow<LmuWindowsTyreCarcassTemperatureData> =
-        source.telemetryBufferFlow.mapNotNull { readTyreCarcassTemperature(it) }
+        source.telemetryBufferFlow.mapNotNull { readTyreCarcassTemperature(it) }.convertOnDefaultDispatcher()
 
     private fun readTyreCarcassTemperature(buffer: ByteBuffer): LmuWindowsTyreCarcassTemperatureData? {
         val vehicleBase = LmuWindowsMapper.findPlayerVehicleBase(buffer) ?: return null

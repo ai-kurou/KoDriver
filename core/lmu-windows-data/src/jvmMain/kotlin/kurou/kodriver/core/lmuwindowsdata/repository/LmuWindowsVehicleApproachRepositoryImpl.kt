@@ -3,6 +3,7 @@ package kurou.kodriver.core.lmuwindowsdata.repository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
+import kurou.kodriver.core.lmuwindowsdata.datasource.convertOnDefaultDispatcher
 import kurou.kodriver.core.lmuwindowsdata.mapper.LmuWindowsMapper
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_LATERAL_THRESHOLD_METERS_MAX
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_LONGITUDINAL_THRESHOLD_METERS_MAX
@@ -20,16 +21,17 @@ internal class LmuWindowsVehicleApproachRepositoryImpl(
     private val source: LmuWindowsSharedMemorySource,
 ) : LmuWindowsVehicleApproachRepository {
     override fun nearbyVehiclesStream(): Flow<LmuWindowsNearbyVehiclesData> =
-        source.telemetryBufferFlow.mapNotNull { buffer ->
-            val maxCount = maxVehicleCount(buffer)
-            val activeVehicles = LmuWindowsMapper.readActiveVehicleCount(buffer).coerceAtMost(maxCount)
-            val playerIdx = LmuWindowsMapper.readPlayerVehicleIdx(buffer)
-            if (LmuWindowsMapper.readPlayerHasVehicle(buffer) && playerIdx < activeVehicles) {
-                readNearbyVehicles(buffer, activeVehicles, playerIdx)
-            } else {
-                null
-            }
-        }
+        source.telemetryBufferFlow
+            .mapNotNull { buffer ->
+                val maxCount = maxVehicleCount(buffer)
+                val activeVehicles = LmuWindowsMapper.readActiveVehicleCount(buffer).coerceAtMost(maxCount)
+                val playerIdx = LmuWindowsMapper.readPlayerVehicleIdx(buffer)
+                if (LmuWindowsMapper.readPlayerHasVehicle(buffer) && playerIdx < activeVehicles) {
+                    readNearbyVehicles(buffer, activeVehicles, playerIdx)
+                } else {
+                    null
+                }
+            }.convertOnDefaultDispatcher()
 
     private fun readNearbyVehicles(
         buffer: ByteBuffer,
