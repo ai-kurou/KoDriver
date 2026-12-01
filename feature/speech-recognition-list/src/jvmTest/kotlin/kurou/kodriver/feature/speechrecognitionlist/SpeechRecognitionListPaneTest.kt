@@ -153,7 +153,7 @@ class SpeechRecognitionListPaneTest {
             }
         }
 
-        rule.onNodeWithText("2語", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("2通り", useUnmergedTree = true).assertExists()
     }
 
     @Test
