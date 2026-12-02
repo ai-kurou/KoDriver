@@ -21,7 +21,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -38,13 +37,16 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalMediaQueryApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.mediaQuery
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -335,6 +337,7 @@ internal fun ConnectionSnackbarEffect(
     }
 }
 
+@OptIn(ExperimentalMediaQueryApi::class)
 @Composable
 internal fun AppScreenContent(
     darkTheme: Boolean = false,
@@ -392,8 +395,8 @@ internal fun AppScreenContent(
         speechRecognitionChipOverlayInset,
     ) {
         AppTheme(darkTheme = darkTheme, dynamicColor = dynamicColorEnabled) {
-            val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-            val resolvedLayoutType = layoutType ?: windowSizeClass.resolveNavigationSuiteType()
+            val windowWidth = mediaQuery { windowWidth }
+            val resolvedLayoutType = layoutType ?: resolveNavigationSuiteType(windowWidth)
             KeepScreenOnEffect(keepScreenOn)
             Box {
                 AppScreenScaffold(
@@ -608,9 +611,9 @@ private fun AppScreenScaffold(
     }
 }
 
-internal fun WindowSizeClass.resolveNavigationSuiteType(): NavigationSuiteType =
+internal fun resolveNavigationSuiteType(windowWidth: Dp): NavigationSuiteType =
     when {
-        isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) -> {
+        windowWidth >= WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND.dp -> {
             NavigationSuiteType.NavigationRail
         }
 

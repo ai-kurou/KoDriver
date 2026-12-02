@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
 import org.junit.Rule
@@ -177,10 +178,7 @@ class AppScreenContentTest {
     @Test
     fun `expanded幅ではNavigationRailを使用する`() {
         val layoutType =
-            WindowSizeClass(
-                minWidthDp = WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
-                minHeightDp = 0,
-            ).resolveNavigationSuiteType()
+            resolveNavigationSuiteType((WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND).dp)
 
         assertEquals(NavigationSuiteType.NavigationRail, layoutType)
     }
@@ -188,10 +186,7 @@ class AppScreenContentTest {
     @Test
     fun `medium幅ではNavigationRailを使用する`() {
         val layoutType =
-            WindowSizeClass(
-                minWidthDp = WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND,
-                minHeightDp = 0,
-            ).resolveNavigationSuiteType()
+            resolveNavigationSuiteType((WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND).dp)
 
         assertEquals(NavigationSuiteType.NavigationRail, layoutType)
     }
@@ -199,10 +194,7 @@ class AppScreenContentTest {
     @Test
     fun `compact幅ではNavigationBarを使用する`() {
         val layoutType =
-            WindowSizeClass(
-                minWidthDp = WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND - 1,
-                minHeightDp = 0,
-            ).resolveNavigationSuiteType()
+            resolveNavigationSuiteType((WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND - 1).dp)
 
         assertEquals(NavigationSuiteType.NavigationBar, layoutType)
     }
