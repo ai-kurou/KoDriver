@@ -78,8 +78,8 @@ class JavaSoundAudioInputSourceTest {
         val line = mockk<TargetDataLine>(relaxed = true)
         every { AudioSystem.getLine(match { it is DataLine.Info }) } returns line
         every { line.isOpen } returnsMany listOf(true, false)
-        every { line.read(any<ByteArray>(), 0, 4) } returns 4
         val buffer = ByteArray(4)
+        every { line.read(buffer, 0, 4) } returns 4
 
         val capture = assertNotNull(source.open(null))
 
@@ -88,8 +88,11 @@ class JavaSoundAudioInputSourceTest {
         capture.close()
         verify(exactly = 1) { line.open(match { true }) }
         verify(exactly = 1) { line.start() }
+        verify(exactly = 2) { line.isOpen }
+        verify(exactly = 1) { line.read(buffer, 0, 4) }
         verify(exactly = 1) { line.stop() }
         verify(exactly = 1) { line.close() }
+        confirmVerified(line)
     }
 
     @Test
@@ -119,8 +122,11 @@ class JavaSoundAudioInputSourceTest {
         supportedMixer(second, working)
 
         assertNotNull(source.open("マイクA"))
+        verify(exactly = 1) { failing.open(match { true }) }
         verify(exactly = 1) { failing.close() }
+        verify(exactly = 1) { working.open(match { true }) }
         verify(exactly = 1) { working.start() }
+        confirmVerified(failing, working)
     }
 
     @Test
