@@ -46,6 +46,7 @@ import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import java.awt.Dimension
+import java.io.File
 
 private const val SENTRY_DSN =
     "https://93dc09daf8552c39b0eea61b4f1319ee@o4511575800676352.ingest.us.sentry.io/4511575816667136"
@@ -63,6 +64,20 @@ private suspend fun startKoDriverServer(koin: Koin): KoDriverServer =
     }
 
 /**
+ * 多重起動するとサーバーのポート・ホットキー・読み上げが競合するため、2つ目以降は何もせず終了させる。
+ * 起動を続ける場合は確保したロックを返し、続行できなければ `null` を返す。
+ * 匿名IDの生成が並行して走らないよう、IDの取得より先にロックを確保する。
+ */
+private fun acquireSingleInstanceLock(): SingleInstanceLock? {
+    val lock = SingleInstanceLock(File(kodriverDirectory))
+    if (!acquireSingleInstance(lock::tryAcquire, Sentry::captureException)) return null
+    Sentry.setUser(
+        User().apply { id = AnonymousUserId.getOrCreate(kodriverDirectory) },
+    )
+    return lock
+}
+
+/**
  * アプリケーションを起動するエントリーポイント。
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -72,9 +87,7 @@ public fun main() {
         options.dsn = SENTRY_DSN
         options.environment = "desktop"
     }
-    Sentry.setUser(
-        User().apply { id = AnonymousUserId.getOrCreate(kodriverDirectory) },
-    )
+    val singleInstanceLock = acquireSingleInstanceLock() ?: return
 
     var koin: Koin? = null
     var server: KoDriverServer? = null
@@ -170,6 +183,10 @@ public fun main() {
             }
         }
     } finally {
-        server?.stop()
+        try {
+            server?.stop()
+        } finally {
+            singleInstanceLock.release()
+        }
     }
 }
