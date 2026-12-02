@@ -1,6 +1,9 @@
 package kurou.kodriver.presentation
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -81,6 +84,51 @@ class DefaultOtherDetailContentTest {
                     }
                 },
             ).around(rule)
+
+    @Test
+    fun `詳細ペインを持たない項目を選択しても何も表示しない`() {
+        val noDetailTypes =
+            listOf(
+                OtherListItemType.DeleteAllLogs,
+                OtherListItemType.ResetAutoReadoutSettings,
+                OtherListItemType.ResetManualReadoutSettings,
+                OtherListItemType.OverlayTextColor,
+                OtherListItemType.OverlayVisible,
+                OtherListItemType.KeepScreenOn,
+                OtherListItemType.ReadoutStartSound,
+                OtherListItemType.Theme,
+                OtherListItemType.OverlayTextSize,
+                OtherListItemType.DynamicColor,
+                OtherListItemType.HapticFeedback,
+                OtherListItemType.Startup,
+                OtherListItemType.GitHubRepository,
+                OtherListItemType.ReleasePage,
+                OtherListItemType.AccessLocalNetworkPermission,
+                OtherListItemType.TtsEngineMissing,
+                OtherListItemType.TtsLanguageDataMissing,
+                OtherListItemType.WindowsSpeechUnavailable,
+            )
+        var itemType by mutableStateOf<OtherListItemType>(noDetailTypes.first())
+        var onBackCount = 0
+        rule.setContent {
+            MaterialTheme {
+                DefaultOtherDetailContent(
+                    itemType = itemType,
+                    selectedSimulatorId = "",
+                    canNavigateBack = false,
+                    onBack = { onBackCount++ },
+                    feedbackTelemetryLogId = null,
+                    feedbackAttachRequestId = 0L,
+                )
+            }
+        }
+
+        noDetailTypes.forEach { type ->
+            rule.runOnIdle { itemType = type }
+            rule.waitForIdle()
+        }
+        assertEquals(0, onBackCount)
+    }
 
     @Test
     fun `音声の用途を選択すると用途の選択肢を表示する`() {
