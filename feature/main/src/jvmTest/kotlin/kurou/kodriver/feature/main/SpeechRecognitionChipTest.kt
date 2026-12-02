@@ -60,6 +60,18 @@ class SpeechRecognitionChipTest {
     }
 
     @Test
+    fun `チップの形はコマンド待ちだけ星形にし、それ以外は円にする`() {
+        assertEquals(1f, SpeechRecognitionChipState.CommandWaiting.shapeMorphProgress())
+        listOf(
+            SpeechRecognitionChipState.Off,
+            SpeechRecognitionChipState.On,
+            SpeechRecognitionChipState.Error,
+        ).forEach {
+            assertEquals(0f, it.shapeMorphProgress())
+        }
+    }
+
+    @Test
     fun `停止中は停止中の説明を付けて表示する`() {
         rule.setContent { KoDriverTheme { SpeechRecognitionChip(uiState = SpeechRecognitionUiState()) } }
 
