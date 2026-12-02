@@ -11,7 +11,7 @@ internal interface SpeechTranscriber : AutoCloseable {
 
     /**
      * 認識の対象を切り替える。生成直後は [SpeechRecognitionMode.WakeWord]。
-     * [SpeechRecognitionMode.WakeWord] はウェイクワードに語彙を絞り、[SpeechRecognitionMode.Command] は絞らない。
+     * [SpeechRecognitionMode.WakeWord] はウェイクワードに語彙を絞り、[SpeechRecognitionMode.Command] は手動読み上げの語句に絞る（語句を語彙で表せないときは絞らない）。
      * [SpeechRecognitionMode.Paused] の間は [accept] が常に null を返す。切り替え前の途中経過は引き継がない。
      */
     fun setMode(mode: SpeechRecognitionMode)

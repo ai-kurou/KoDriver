@@ -3,8 +3,8 @@ package kurou.kodriver.core.speechrecognitiondata.speech
 import kurou.kodriver.domain.speechrecognition.model.SPEECH_RECOGNITION_WAKE_WORDS
 import kurou.kodriver.domain.speechrecognition.model.SPEECH_RECOGNITION_WAKE_WORD_GRAMMAR_PHRASES
 
-/** ウェイクワード以外の音を受け止める、Voskの文法上の未知語。これが無いと別の語がウェイクワードに誤認される。 */
-private const val VOSK_UNKNOWN_WORD = "[unk]"
+/** 文法の語彙以外の音を受け止める、Voskの文法上の未知語。これが無いと別の語が文法の語に誤認される。 */
+internal const val VOSK_UNKNOWN_WORD = "[unk]"
 
 /**
  * ウェイクワードに語彙を絞るVoskの文法（JSONの文字列配列）。
