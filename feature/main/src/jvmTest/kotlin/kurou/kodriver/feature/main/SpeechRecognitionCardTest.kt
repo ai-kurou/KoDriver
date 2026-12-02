@@ -42,6 +42,26 @@ class SpeechRecognitionCardTest {
     }
 
     @Test
+    fun `停止中は始め方の案内を表示し停止中以外では表示しない`() {
+        val status = mutableStateOf(SpeechRecognitionStatus.Stopped)
+        rule.setContent {
+            KoDriverTheme {
+                SpeechRecognitionCard(
+                    uiState = SpeechRecognitionUiState(status = status.value),
+                    onDeviceMenuOpen = {},
+                    onDeviceSelected = {},
+                )
+            }
+        }
+
+        rule.onNodeWithText("右下のマイクボタンを押すと聞き取りを始めます").assertExists()
+        SpeechRecognitionStatus.entries.filter { it != SpeechRecognitionStatus.Stopped }.forEach { expectedStatus ->
+            status.value = expectedStatus
+            rule.onNodeWithText("右下のマイクボタンを押すと聞き取りを始めます").assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun `音量が閾値以上のときだけ認識に使われる`() {
         assertEquals(true, isLevelUsed(level = 0.3f, cutThreshold = 0.3f))
         assertEquals(true, isLevelUsed(level = 0.5f, cutThreshold = 0.3f))
