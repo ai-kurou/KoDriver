@@ -89,6 +89,7 @@ class TabletopPostureLayoutTest {
     ) {
         rule.setContent {
             Box(
+                propagateMinConstraints = true,
                 modifier =
                     Modifier.layout { measurable, _ ->
                         val placeable =
