@@ -6,6 +6,10 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import kurou.kodriver.domain.microphone.model.MICROPHONE_CHANNEL_COUNT
+import kurou.kodriver.domain.microphone.model.MICROPHONE_SAMPLE_RATE_HZ
+import kurou.kodriver.domain.microphone.model.MICROPHONE_SAMPLE_SIZE_BITS
+import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.DataLine
 import javax.sound.sampled.Line
@@ -25,6 +29,13 @@ class JavaSoundAudioInputSourceTest {
     private class FakeMixerInfo(
         name: String,
     ) : Mixer.Info(name, "test", "test", "1")
+
+    private fun isExpectedFormat(format: AudioFormat): Boolean =
+        format.sampleRate == MICROPHONE_SAMPLE_RATE_HZ.toFloat() &&
+            format.sampleSizeInBits == MICROPHONE_SAMPLE_SIZE_BITS &&
+            format.channels == MICROPHONE_CHANNEL_COUNT &&
+            format.encoding == AudioFormat.Encoding.PCM_SIGNED &&
+            !format.isBigEndian
 
     @BeforeTest
     fun setUp() {
@@ -86,7 +97,7 @@ class JavaSoundAudioInputSourceTest {
         assertEquals(4, capture.read(buffer))
         assertEquals(-1, capture.read(buffer))
         capture.close()
-        verify(exactly = 1) { line.open(match { true }) }
+        verify(exactly = 1) { line.open(match { isExpectedFormat(it) }) }
         verify(exactly = 1) { line.start() }
         verify(exactly = 2) { line.isOpen }
         verify(exactly = 1) { line.read(buffer, 0, 4) }
@@ -116,15 +127,35 @@ class JavaSoundAudioInputSourceTest {
         val second = FakeMixerInfo("マイクA")
         val failing = mockk<TargetDataLine>(relaxed = true)
         val working = mockk<TargetDataLine>(relaxed = true)
-        every { failing.open(match { true }) } throws LineUnavailableException()
+        every { failing.open(match { isExpectedFormat(it) }) } throws LineUnavailableException()
         every { AudioSystem.getMixerInfo() } returns arrayOf(first, second)
         supportedMixer(first, failing)
         supportedMixer(second, working)
 
         assertNotNull(source.open("マイクA"))
-        verify(exactly = 1) { failing.open(match { true }) }
+        verify(exactly = 1) { failing.open(match { isExpectedFormat(it) }) }
         verify(exactly = 1) { failing.close() }
-        verify(exactly = 1) { working.open(match { true }) }
+        verify(exactly = 1) { working.open(match { isExpectedFormat(it) }) }
+        verify(exactly = 1) { working.start() }
+        confirmVerified(failing, working)
+    }
+
+    @Test
+    fun `開始後に失敗したラインも閉じて次の同名ミキサーを試す`() {
+        val first = FakeMixerInfo("マイクA")
+        val second = FakeMixerInfo("マイクA")
+        val failing = mockk<TargetDataLine>(relaxed = true)
+        val working = mockk<TargetDataLine>(relaxed = true)
+        every { failing.start() } throws IllegalArgumentException()
+        every { AudioSystem.getMixerInfo() } returns arrayOf(first, second)
+        supportedMixer(first, failing)
+        supportedMixer(second, working)
+
+        assertNotNull(source.open("マイクA"))
+        verify(exactly = 1) { failing.open(match { isExpectedFormat(it) }) }
+        verify(exactly = 1) { failing.start() }
+        verify(exactly = 1) { failing.close() }
+        verify(exactly = 1) { working.open(match { isExpectedFormat(it) }) }
         verify(exactly = 1) { working.start() }
         confirmVerified(failing, working)
     }
@@ -133,12 +164,12 @@ class JavaSoundAudioInputSourceTest {
     fun `開始時の引数エラーでもラインを閉じてnullになる`() {
         val info = FakeMixerInfo("マイクA")
         val line = mockk<TargetDataLine>(relaxed = true)
-        every { line.open(match { true }) } throws IllegalArgumentException()
+        every { line.open(match { isExpectedFormat(it) }) } throws IllegalArgumentException()
         every { AudioSystem.getMixerInfo() } returns arrayOf(info)
         supportedMixer(info, line)
 
         assertNull(source.open("マイクA"))
-        verify(exactly = 1) { line.open(match { true }) }
+        verify(exactly = 1) { line.open(match { isExpectedFormat(it) }) }
         verify(exactly = 1) { line.close() }
         confirmVerified(line)
     }
@@ -156,7 +187,7 @@ class JavaSoundAudioInputSourceTest {
         assertNotNull(source.open("マイクA"))
         verify(exactly = 1) { firstMixer.isLineSupported(match { it is DataLine.Info }) }
         verify(exactly = 1) { firstMixer.getLine(match { it is DataLine.Info }) }
-        verify(exactly = 1) { working.open(match { true }) }
+        verify(exactly = 1) { working.open(match { isExpectedFormat(it) }) }
         verify(exactly = 1) { working.start() }
         confirmVerified(firstMixer, working)
     }
