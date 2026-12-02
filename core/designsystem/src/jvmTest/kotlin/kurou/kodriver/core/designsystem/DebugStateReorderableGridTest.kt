@@ -86,6 +86,11 @@ class DebugStateReorderableGridTest {
         rule.mainClock.advanceTimeBy(1_000)
         grid.performTouchInput {
             repeat(10) { step -> moveTo(from + Offset(0f, (to.y - from.y) * (step + 1) / 10)) }
+            // Compose 1.13 では、移動先に着いた後も時間を空けた移動イベントが続かないと入れ替わりが確定しない。
+            repeat(2) {
+                advanceEventTime(100)
+                moveBy(Offset(0f, 1f))
+            }
             up()
         }
         rule.waitForIdle()
@@ -120,6 +125,11 @@ class DebugStateReorderableGridTest {
         rule.mainClock.advanceTimeBy(1_000)
         grid.performTouchInput {
             repeat(10) { step -> moveTo(from + Offset(0f, (to.y - from.y) * (step + 1) / 10)) }
+            // Compose 1.13 では、移動先に着いた後も時間を空けた移動イベントが続かないと入れ替わりが確定しない。
+            repeat(2) {
+                advanceEventTime(100)
+                moveBy(Offset(0f, 1f))
+            }
             up()
         }
         rule.waitForIdle()
@@ -152,6 +162,11 @@ class DebugStateReorderableGridTest {
         rule.mainClock.advanceTimeBy(1_000)
         grid.performTouchInput {
             repeat(10) { step -> moveTo(from + Offset(0f, (to.y - from.y) * (step + 1) / 10)) }
+            // Compose 1.13 では、移動先に着いた後も時間を空けた移動イベントが続かないと入れ替わりが確定しない。
+            repeat(2) {
+                advanceEventTime(100)
+                moveBy(Offset(0f, 1f))
+            }
             up()
         }
         rule.waitForIdle()

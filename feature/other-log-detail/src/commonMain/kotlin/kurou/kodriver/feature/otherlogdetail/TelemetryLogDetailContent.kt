@@ -56,6 +56,7 @@ internal fun TelemetryLogDetailContent(
     }
 }
 
+@Suppress("DEPRECATION")
 @Composable
 private fun TelemetryLogDetailItem(
     item: TelemetryLogDetailItemUiState,

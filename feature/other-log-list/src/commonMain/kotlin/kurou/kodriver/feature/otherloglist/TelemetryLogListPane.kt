@@ -341,6 +341,7 @@ private fun TelemetryLogEmptyState(
     }
 }
 
+@Suppress("DEPRECATION")
 @Composable
 private fun TelemetryLogListItem(
     log: TelemetryLog,

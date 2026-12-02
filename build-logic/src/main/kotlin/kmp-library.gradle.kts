@@ -19,7 +19,12 @@ kotlin {
     jvm()
 
     android {
-        compileSdk = versionAsInt("android-compileSdk")
+        compileSdk {
+            version =
+                release(versionAsInt("android-compileSdk")) {
+                    minorApiLevel = versionAsInt("android-compileSdkMinor")
+                }
+        }
         minSdk = versionAsInt("android-minSdk")
 
         compilerOptions {
