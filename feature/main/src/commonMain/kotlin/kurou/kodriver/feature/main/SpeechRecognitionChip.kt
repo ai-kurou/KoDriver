@@ -230,34 +230,43 @@ internal fun SpeechRecognitionChip(
     // 影・クリップ・背景を同じ形に揃えるため、変形の進み具合は描画時にだけ読む
     val shapeProgress = animateFloatAsState(chipState.shapeMorphProgress(), tween(CHIP_SHAPE_MORPH_MILLIS))
     val chipShape = remember { chipMorphShape { shapeProgress.value } }
-    Box(
-        modifier =
-            modifier
-                .size(CHIP_SIZE)
-                .shadow(CHIP_SHADOW_ELEVATION, chipShape)
-                .clip(chipShape)
-                .background(animatedContainerColor)
-                .then(
-                    if (onClick != null) {
-                        Modifier.clickable(role = Role.Button) {
-                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            onClick()
+    // 音量リングの目盛りは星形の頂点より外に出るため、影とクリップの外に重ねて描画する
+    Box(modifier = modifier.size(CHIP_SIZE), contentAlignment = Alignment.Center) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .shadow(CHIP_SHADOW_ELEVATION, chipShape)
+                    .clip(chipShape)
+                    .background(animatedContainerColor)
+                    .then(
+                        if (onClick != null) {
+                            Modifier.clickable(role = Role.Button) {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                onClick()
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ).semantics { contentDescription = description }
+                    .drawBehind {
+                        val progress = commandPulse.value
+                        if (progress > 0f && progress < 1f) {
+                            drawCircle(
+                                color = animatedContentColor.copy(alpha = commandPulseAlpha(progress)),
+                                radius = size.minDimension / 2 * commandPulseRadiusFraction(progress),
+                            )
                         }
-                    } else {
-                        Modifier
                     },
-                ).semantics { contentDescription = description }
-                .drawBehind {
-                    val progress = commandPulse.value
-                    if (progress > 0f && progress < 1f) {
-                        drawCircle(
-                            color = animatedContentColor.copy(alpha = commandPulseAlpha(progress)),
-                            radius = size.minDimension / 2 * commandPulseRadiusFraction(progress),
-                        )
-                    }
-                },
-        contentAlignment = Alignment.Center,
-    ) {
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = animatedContentColor,
+                modifier = Modifier.size(CHIP_ICON_SIZE),
+            )
+        }
         if (ringStep != null) {
             VolumeRing(
                 step = ringStep,
@@ -265,12 +274,6 @@ internal fun SpeechRecognitionChip(
                 thresholdAngle = volumeRingThresholdAngle(uiState.effectiveCutThreshold),
             )
         }
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = animatedContentColor,
-            modifier = Modifier.size(CHIP_ICON_SIZE),
-        )
     }
 }
 
