@@ -27,6 +27,7 @@ import kotlin.time.TimeSource
 private const val DEBUG_STATE_TAP_THRESHOLD = 5
 private val DEBUG_STATE_TAP_TIMEOUT = 1.seconds
 
+@Suppress("DEPRECATION")
 @Composable
 internal fun OtherAppVersionListItem(
     appVersionLabel: String,

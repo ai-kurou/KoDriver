@@ -29,6 +29,7 @@ import kotlin.math.roundToInt
 /**
  * ThresholdSlider を提供する公開関数。
  */
+@Suppress("DEPRECATION")
 @Composable
 public fun ThresholdSlider(
     value: Float,

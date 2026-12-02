@@ -99,7 +99,7 @@ internal fun ManualReadoutItemPickerSheet(
 }
 
 // 追加候補は1セット3件上限の項目一覧のため、ImmutableList化のコストに見合わない。
-@Suppress("UnstableCollections")
+@Suppress("UnstableCollections", "DEPRECATION")
 @Composable
 internal fun ManualReadoutItemPickerSheetContent(
     itemKeys: List<String>,
