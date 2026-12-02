@@ -39,6 +39,7 @@ import kurou.kodriver.feature.lmuwindowsnarrator.fakeLmuWindowsNarratorModule
 import kurou.kodriver.feature.main.fakeMainModule
 import kurou.kodriver.feature.otherconsoleipdetail.fakeOtherConsoleIpDetailModule
 import kurou.kodriver.feature.otherlist.fakeOtherListModule
+import kurou.kodriver.feature.otherlist.fakeSpeechSettingsSenderRepository
 import kurou.kodriver.feature.otherloglist.fakeTelemetryLogListModule
 import kurou.kodriver.feature.otherloglist.fakeTelemetryLogRepository
 import kurou.kodriver.feature.otheroverlaytextcolordetail.fakeOtherOverlayTextColorDetailModule
@@ -58,6 +59,7 @@ import org.koin.core.context.stopKoin
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.BeforeTest
+import kotlin.test.assertEquals
 
 class AppTest {
     companion object {
@@ -377,6 +379,17 @@ class AppTest {
     @Test
     fun `GT7選択時にアプリバージョンを5回連続タップするとGT7のデバッグ状態画面へ遷移する`() {
         assertDebugStateScreen("Gran Turismo 7（PS5）", "車両クラス")
+    }
+
+    @Test
+    fun `TTS案内バナーをタップするとWindowsの音声設定を開く`() {
+        setContent()
+        val before = fakeSpeechSettingsSenderRepository.openWindowsSpeechSettingsCallCount
+
+        clickItem("Windowsで日本語音声を利用できません")
+        clickItem("Windowsの設定を開く")
+
+        assertEquals(before + 1, fakeSpeechSettingsSenderRepository.openWindowsSpeechSettingsCallCount)
     }
 
     @Test
