@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerRounding
+import androidx.compose.foundation.shape.MorphPolygonShape
+import androidx.compose.foundation.shape.PolygonShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
@@ -34,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -84,6 +87,11 @@ private const val CHIP_COLOR_ANIMATION_MILLIS = 200
 private const val RING_RISE_ANIMATION_MILLIS = 80
 private const val RING_FALL_ANIMATION_MILLIS = 250
 private const val COMMAND_PULSE_COUNT = 3
+private const val CHIP_SHAPE_MORPH_MILLIS = 300
+private const val CHIP_CIRCLE_VERTEX_COUNT = 16
+private const val CHIP_STAR_POINT_COUNT = 8
+private const val CHIP_STAR_INNER_RADIUS = 0.88f
+private const val CHIP_STAR_ROUNDING = 0.5f
 private const val COMMAND_PULSE_MILLIS = 700
 private const val COMMAND_PULSE_START_RADIUS_FRACTION = 0.4f
 private const val COMMAND_PULSE_START_ALPHA = 0.5f
@@ -143,6 +151,10 @@ internal fun SpeechRecognitionUiState.toChipState(): SpeechRecognitionChipState 
         SpeechRecognitionStatus.Listening,
         -> if (enabled) SpeechRecognitionChipState.On else SpeechRecognitionChipState.Off
     }
+
+/** チップの形の変形の進み具合。コマンド待ちだけ円から角の丸い星形へ変形し、それ以外は円(0)にする。 */
+internal fun SpeechRecognitionChipState.shapeMorphProgress(): Float =
+    if (this == SpeechRecognitionChipState.CommandWaiting) 1f else 0f
 
 /**
  * チップに出す音量リングの段階を求める。聞き取れていない OFF とエラーでは、音量が残っていても出さない（null）。
@@ -215,12 +227,15 @@ internal fun SpeechRecognitionChip(
             }
         }
     }
+    // 影・クリップ・背景を同じ形に揃えるため、変形の進み具合は描画時にだけ読む
+    val shapeProgress = animateFloatAsState(chipState.shapeMorphProgress(), tween(CHIP_SHAPE_MORPH_MILLIS))
+    val chipShape = remember { chipMorphShape { shapeProgress.value } }
     Box(
         modifier =
             modifier
                 .size(CHIP_SIZE)
-                .shadow(CHIP_SHADOW_ELEVATION, CircleShape)
-                .clip(CircleShape)
+                .shadow(CHIP_SHADOW_ELEVATION, chipShape)
+                .clip(chipShape)
                 .background(animatedContainerColor)
                 .then(
                     if (onClick != null) {
@@ -258,6 +273,19 @@ internal fun SpeechRecognitionChip(
         )
     }
 }
+
+/** 円と角の丸い星形の間を、[progress] (0〜1) で変形するチップの形。星形の頂点は円の縁に接する。 */
+private fun chipMorphShape(progress: () -> Float): Shape =
+    MorphPolygonShape(
+        PolygonShape.circle(CHIP_CIRCLE_VERTEX_COUNT),
+        PolygonShape.star(
+            CHIP_STAR_POINT_COUNT,
+            CHIP_STAR_INNER_RADIUS,
+            CornerRounding.fraction(CHIP_STAR_ROUNDING),
+            CornerRounding.fraction(CHIP_STAR_ROUNDING),
+        ),
+        progress,
+    )
 
 /**
  * チップの縁に沿って、[step] に応じて時計回りに伸びるリング。薄い軌道の上に、音量の段階分だけ弧を重ねる。
