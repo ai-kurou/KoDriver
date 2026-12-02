@@ -144,7 +144,23 @@ class JavaSoundAudioInputSourceTest {
     }
 
     @Test
-    fun `ミキサーからのライン取得が失敗すると次を試しnullになる`() {
+    fun `ミキサーからのライン取得が失敗しても次の同名ミキサーのラインで開ける`() {
+        val first = FakeMixerInfo("マイクA")
+        val second = FakeMixerInfo("マイクA")
+        val working = mockk<TargetDataLine>(relaxed = true)
+        every { AudioSystem.getMixerInfo() } returns arrayOf(first, second)
+        val firstMixer = supportedMixer(first)
+        every { firstMixer.getLine(match { it is DataLine.Info }) } throws LineUnavailableException()
+        supportedMixer(second, working)
+
+        assertNotNull(source.open("マイクA"))
+        verify(exactly = 1) { working.open(match { true }) }
+        verify(exactly = 1) { working.start() }
+        confirmVerified(working)
+    }
+
+    @Test
+    fun `ミキサーからのライン取得がすべて失敗するとnullになる`() {
         val info = FakeMixerInfo("マイクA")
         every { AudioSystem.getMixerInfo() } returns arrayOf(info)
         val mixer = supportedMixer(info)
