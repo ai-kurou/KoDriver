@@ -7,14 +7,22 @@ import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
 import io.mockk.verifyOrder
+import kurou.kodriver.domain.model.ManualReadoutSimulatorSpec
+import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
+import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.SimulatorReadoutSpec
 import org.vosk.Recognizer
+import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+
+private const val COMMAND_GRAMMAR = """["燃料","[unk]"]"""
 
 class VoskSpeechTranscriberFactoryTest {
     private val directory = Files.createTempDirectory("vosk-factory-test").toFile()
@@ -25,6 +33,20 @@ class VoskSpeechTranscriberFactoryTest {
     private var prepareCount = 0
     private val openedPaths = mutableListOf<String>()
     private val recognizer: Recognizer = mockk()
+    private var commandGrammar: String? = COMMAND_GRAMMAR
+
+    private fun simulatorSpec(
+        simulator: Simulator,
+        phrases: Map<String, List<String>>,
+    ) = SimulatorReadoutSpec(
+        simulator,
+        emptyList(),
+        emptyMap(),
+        emptyMap(),
+        emptyMap(),
+        emptyList(),
+        ManualReadoutSimulatorSpec(emptyMap(), itemPhrases = phrases),
+    )
 
     @AfterTest
     fun tearDown() {
@@ -35,6 +57,7 @@ class VoskSpeechTranscriberFactoryTest {
         VoskSpeechTranscriberFactory(
             modelDirectory = directory,
             prepareNative = { prepareCount++ },
+            loadCommandGrammar = { commandGrammar },
             openModel = {
                 openedPaths += it
                 open(it)
@@ -42,7 +65,7 @@ class VoskSpeechTranscriberFactoryTest {
         )
 
     private fun stubRecognizers() {
-        every { model.createRecognizer(grammar = null) } returns commandRecognizer
+        every { model.createRecognizer(grammar = COMMAND_GRAMMAR) } returns commandRecognizer
         every { model.createRecognizer(grammar = wakeWordGrammar()) } returns wakeWordRecognizer
     }
 
@@ -55,9 +78,40 @@ class VoskSpeechTranscriberFactoryTest {
         assertIs<ModeSwitchingTranscriber>(transcriber)
         assertEquals(1, prepareCount)
         assertEquals(listOf(directory.absolutePath), openedPaths)
+        verify(exactly = 1) { model.createRecognizer(grammar = COMMAND_GRAMMAR) }
+        verify(exactly = 1) { model.createRecognizer(grammar = wakeWordGrammar()) }
+        confirmVerified(model)
+    }
+
+    @Test
+    fun `コマンド用の文法が無ければコマンド用の認識器は語彙を絞らずに作る`() {
+        commandGrammar = null
+        every { model.createRecognizer(grammar = null) } returns commandRecognizer
+        every { model.createRecognizer(grammar = wakeWordGrammar()) } returns wakeWordRecognizer
+
+        factory().create()
+
         verify(exactly = 1) { model.createRecognizer(grammar = null) }
         verify(exactly = 1) { model.createRecognizer(grammar = wakeWordGrammar()) }
         confirmVerified(model)
+    }
+
+    @Test
+    fun `loadCommandGrammarは語彙ファイルが無ければnullを返す`() {
+        assertNull(loadCommandGrammar(directory))
+    }
+
+    @Test
+    fun `loadCommandGrammarは語彙ファイルがあれば登録済みの語句の文法を返す`() {
+        ReadoutItemKeyRegistry.register(simulatorSpec(Simulator.LmuWindows, mapOf("fuel" to listOf("燃料 残量"))))
+        File(directory, "graph").mkdirs()
+        File(directory, VOSK_WORDS_FILE_PATH).writeText("燃料 1\n残量 2\n")
+
+        val grammar = loadCommandGrammar(directory)
+
+        assertEquals("""["燃料 残量","[unk]"]""", grammar)
+        File(directory, VOSK_WORDS_FILE_PATH).delete()
+        File(directory, "graph").delete()
     }
 
     @Test
@@ -68,7 +122,7 @@ class VoskSpeechTranscriberFactoryTest {
         transcriber.close()
 
         verify(exactly = 1) { model.close() }
-        verify(exactly = 1) { model.createRecognizer(grammar = null) }
+        verify(exactly = 1) { model.createRecognizer(grammar = COMMAND_GRAMMAR) }
         verify(exactly = 1) { model.createRecognizer(grammar = wakeWordGrammar()) }
         confirmVerified(model)
     }
@@ -84,25 +138,25 @@ class VoskSpeechTranscriberFactoryTest {
 
     @Test
     fun `コマンド用の認識器の生成に失敗したらモデルを閉じて例外を再スローする`() {
-        every { model.createRecognizer(grammar = null) } throws failure
+        every { model.createRecognizer(grammar = COMMAND_GRAMMAR) } throws failure
 
         val thrown = assertFailsWith<IllegalStateException> { factory().create() }
 
         assertEquals(failure, thrown)
-        verify(exactly = 1) { model.createRecognizer(grammar = null) }
+        verify(exactly = 1) { model.createRecognizer(grammar = COMMAND_GRAMMAR) }
         verify(exactly = 1) { model.close() }
         confirmVerified(model, commandRecognizer, wakeWordRecognizer)
     }
 
     @Test
     fun `ウェイクワード用の認識器の生成に失敗したらコマンド用の認識器とモデルを閉じて例外を再スローする`() {
-        every { model.createRecognizer(grammar = null) } returns commandRecognizer
+        every { model.createRecognizer(grammar = COMMAND_GRAMMAR) } returns commandRecognizer
         every { model.createRecognizer(grammar = wakeWordGrammar()) } throws failure
 
         val thrown = assertFailsWith<IllegalStateException> { factory().create() }
 
         assertEquals(failure, thrown)
-        verify(exactly = 1) { model.createRecognizer(grammar = null) }
+        verify(exactly = 1) { model.createRecognizer(grammar = COMMAND_GRAMMAR) }
         verify(exactly = 1) { model.createRecognizer(grammar = wakeWordGrammar()) }
         verify(exactly = 1) { commandRecognizer.close() }
         verify(exactly = 1) { model.close() }
@@ -111,7 +165,7 @@ class VoskSpeechTranscriberFactoryTest {
 
     @Test
     fun `両方の認識器を作った後の失敗では作成済みの認識器とモデルを順に閉じる`() {
-        every { model.createRecognizer(grammar = null) } returns commandRecognizer
+        every { model.createRecognizer(grammar = COMMAND_GRAMMAR) } returns commandRecognizer
         every { model.createRecognizer(grammar = wakeWordGrammar()) } returns wakeWordRecognizer
         every { commandRecognizer.setMaxAlternatives(MAX_ALTERNATIVES) } throws failure
 

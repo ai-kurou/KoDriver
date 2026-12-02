@@ -27,7 +27,7 @@ internal interface VoskRecognizerPort : AutoCloseable {
 internal const val MAX_ALTERNATIVES = 5
 
 /**
- * 語彙をウェイクワードに絞った認識器（ウェイクワード待ち）と絞らない認識器（コマンド待ち）を [SpeechRecognitionMode] で切り替える、
+ * 語彙をウェイクワードに絞った認識器（ウェイクワード待ち）と手動読み上げの語句に絞った認識器（コマンド待ち。絞れないときは絞らない）を [SpeechRecognitionMode] で切り替える、
  * Desktop と Android 共通の [SpeechTranscriber]。[SpeechRecognitionMode.Paused] の間は音声を捨てる。
  *
  * [closeModel] は 2 つの認識器を閉じたあとに呼ぶ（認識器は読み込み済みのモデルを使うため、モデルを最後に閉じる）。

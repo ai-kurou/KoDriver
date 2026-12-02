@@ -17,6 +17,7 @@ internal class VoskSpeechTranscriberFactory(
     private val modelDirectory: File,
     private val prepareNative: () -> Unit = ::prepareVosk,
     private val openModel: (String) -> VoskModelPort = ::VoskModelAdapter,
+    private val loadCommandGrammar: () -> String? = { loadCommandGrammar(modelDirectory) },
 ) : SpeechTranscriberFactory {
     override fun isAvailable(): Boolean = modelDirectory.isDirectory
 
@@ -26,7 +27,7 @@ internal class VoskSpeechTranscriberFactory(
         var commandRecognizer: VoskRecognizerPort? = null
         var wakeWordRecognizer: VoskRecognizerPort? = null
         return try {
-            commandRecognizer = model.createRecognizer(grammar = null)
+            commandRecognizer = model.createRecognizer(grammar = loadCommandGrammar())
             wakeWordRecognizer = model.createRecognizer(grammar = wakeWordGrammar())
             ModeSwitchingTranscriber(commandRecognizer, wakeWordRecognizer, model::close)
         } catch (e: Exception) {
@@ -38,6 +39,10 @@ internal class VoskSpeechTranscriberFactory(
         }
     }
 }
+
+/** [modelDirectory] の語彙ファイルからコマンド待ちの文法を作る。語彙ファイルが無い・絞れる語句が無いときは null。 */
+internal fun loadCommandGrammar(modelDirectory: File): String? =
+    File(modelDirectory, VOSK_WORDS_FILE_PATH).takeIf { it.isFile }?.useLines(Charsets.UTF_8) { commandGrammarJson(it) }
 
 /** Vosk の [Model] を [VoskModelPort] として扱う。認識器は [grammar] があれば限定文法で作る。 */
 internal interface VoskModelPort : AutoCloseable {

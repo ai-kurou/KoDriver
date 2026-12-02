@@ -34,7 +34,13 @@ internal class AndroidVoskSpeechTranscriberFactory(
         var commandRecognizer: Recognizer? = null
         var wakeWordRecognizer: Recognizer? = null
         return try {
-            commandRecognizer = Recognizer(model, MICROPHONE_SAMPLE_RATE_HZ.toFloat())
+            val commandGrammar = loadCommandGrammar(directory)
+            commandRecognizer =
+                if (commandGrammar == null) {
+                    Recognizer(model, MICROPHONE_SAMPLE_RATE_HZ.toFloat())
+                } else {
+                    Recognizer(model, MICROPHONE_SAMPLE_RATE_HZ.toFloat(), commandGrammar)
+                }
             wakeWordRecognizer = Recognizer(model, MICROPHONE_SAMPLE_RATE_HZ.toFloat(), wakeWordGrammar())
             ModeSwitchingTranscriber(
                 VoskRecognizerAdapter(commandRecognizer),
@@ -73,6 +79,10 @@ internal class AndroidVoskSpeechTranscriberFactory(
         }
     }
 }
+
+/** [modelDirectory] の語彙ファイルからコマンド待ちの文法を作る。語彙ファイルが無い・絞れる語句が無いときは null。 */
+internal fun loadCommandGrammar(modelDirectory: File): String? =
+    File(modelDirectory, VOSK_WORDS_FILE_PATH).takeIf { it.isFile }?.useLines(Charsets.UTF_8) { commandGrammarJson(it) }
 
 /** Vosk の [Recognizer] を [VoskRecognizerPort] として扱う薄いアダプター。 */
 internal class VoskRecognizerAdapter(
