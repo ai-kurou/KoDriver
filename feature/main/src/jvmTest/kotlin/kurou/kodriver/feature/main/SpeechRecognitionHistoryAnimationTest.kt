@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import org.junit.Rule
 import org.junit.Test
@@ -17,33 +18,57 @@ class SpeechRecognitionHistoryAnimationTest {
     val rule = createComposeRule()
 
     @Test
-    fun `認識履歴は消える時にフェードしながら消え終わるまで残る`() {
-        val uiState = mutableStateOf(SpeechRecognitionUiState(enabled = true, recognized = listOf(listOf("燃料"))))
+    fun `認識履歴は消える時に縮みながら消え、消えた後は元の高さに戻り間隔も残らない`() {
+        val uiState = mutableStateOf(SpeechRecognitionUiState(enabled = true))
         showCard(uiState)
         rule.waitForIdle()
+        val emptyHeight = cardHeight()
+        uiState.value = uiState.value.copy(recognized = listOf(listOf("燃料")))
+        rule.waitForIdle()
         rule.onNodeWithText("燃料").assertIsDisplayed()
+        val shownHeight = cardHeight()
 
         rule.mainClock.autoAdvance = false
         uiState.value = uiState.value.copy(recognized = emptyList())
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
         rule.mainClock.advanceTimeBy(100)
-        rule.onNodeWithText("燃料").assertExists()
+        // 退場中は消える直前の内容を描画したまま、高さだけが縮んでいく
+        val shrinkingHeight = cardHeight()
+        assertTrue(
+            shrinkingHeight in (emptyHeight + 1) until shownHeight,
+            "empty=$emptyHeight shrinking=$shrinkingHeight shown=$shownHeight",
+        )
         rule.mainClock.advanceTimeBy(400)
         rule.onNodeWithText("燃料").assertDoesNotExist()
+        assertEquals(emptyHeight, cardHeight())
     }
 
     @Test
-    fun `認識途中の文字列は消える時にも退場中は残り空表示にならない`() {
-        val uiState = mutableStateOf(SpeechRecognitionUiState(enabled = true, partialText = "タイ"))
+    fun `認識途中の文字列は消える時にも退場中に高さが保たれ空表示のまま縮まない`() {
+        val uiState = mutableStateOf(SpeechRecognitionUiState(enabled = true))
         showCard(uiState)
         rule.waitForIdle()
+        val emptyHeight = cardHeight()
+        uiState.value = uiState.value.copy(partialText = "タイ")
+        rule.waitForIdle()
         rule.onNodeWithText("タイ").assertIsDisplayed()
+        val shownHeight = cardHeight()
 
         rule.mainClock.autoAdvance = false
         uiState.value = uiState.value.copy(partialText = "")
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
         rule.mainClock.advanceTimeBy(100)
-        rule.onNodeWithText("タイ").assertExists()
+        // 退場中も高さは0にならず、中身が空になって見た目が崩れることもない
+        val shrinkingHeight = cardHeight()
+        assertTrue(
+            shrinkingHeight in (emptyHeight + 1) until shownHeight,
+            "empty=$emptyHeight shrinking=$shrinkingHeight shown=$shownHeight",
+        )
         rule.mainClock.advanceTimeBy(400)
         rule.onNodeWithText("タイ").assertDoesNotExist()
+        assertEquals(emptyHeight, cardHeight())
     }
 
     @Test
@@ -161,6 +186,12 @@ class SpeechRecognitionHistoryAnimationTest {
         rule.mainClock.advanceTimeByFrame()
         rule.onNodeWithText("タイヤ").assertIsDisplayed()
     }
+
+    private fun cardHeight(): Int =
+        rule
+            .onRoot()
+            .fetchSemanticsNode()
+            .size.height
 
     private fun showCard(uiState: MutableState<SpeechRecognitionUiState>) {
         rule.setContent {
