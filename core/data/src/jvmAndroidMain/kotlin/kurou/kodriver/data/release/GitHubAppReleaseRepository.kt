@@ -18,7 +18,7 @@ private const val LATEST_RELEASE_URL =
     "https://api.github.com/repos/ai-kurou/KoDriver/releases/latest"
 
 internal class GitHubAppReleaseRepository(
-    private val fetch: suspend () -> String? = ::fetchLatestReleaseBody,
+    private val fetch: suspend () -> String? = { fetchLatestReleaseBody() },
 ) : AppUpdateRepository {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -43,11 +43,13 @@ internal class GitHubAppReleaseRepository(
 }
 
 @Suppress("UNENCRYPTED_SOCKET")
-private fun fetchLatestReleaseBody(): String? {
+internal fun fetchLatestReleaseBody(
+    releaseUri: URI = URI(LATEST_RELEASE_URL),
+    openConnection: (URI) -> HttpURLConnection = { it.toURL().openConnection() as HttpURLConnection },
+): String? {
     return try {
-        val releaseUri = URI(LATEST_RELEASE_URL)
         if (!releaseUri.isAllowedGitHubLatestReleaseUri()) return null
-        val connection = releaseUri.toURL().openConnection() as HttpURLConnection
+        val connection = openConnection(releaseUri)
         connection.setRequestProperty("Accept", "application/vnd.github+json")
         connection.connectTimeout = APP_RELEASE_CHECK_TIMEOUT_MS
         connection.readTimeout = APP_RELEASE_CHECK_TIMEOUT_MS
