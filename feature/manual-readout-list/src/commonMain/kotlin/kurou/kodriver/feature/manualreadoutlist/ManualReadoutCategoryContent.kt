@@ -1,7 +1,9 @@
 package kurou.kodriver.feature.manualreadoutlist
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -86,9 +88,12 @@ internal fun ManualReadoutCategoryChips(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     } else {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+        FlexBox(
+            config =
+                FlexBoxConfig {
+                    wrap(FlexWrap.Wrap)
+                    gap(KoDriverSpacing.extraSmall)
+                },
         ) {
             counts.forEach { (category, count) ->
                 val color = manualReadoutCategoryColor(category)
