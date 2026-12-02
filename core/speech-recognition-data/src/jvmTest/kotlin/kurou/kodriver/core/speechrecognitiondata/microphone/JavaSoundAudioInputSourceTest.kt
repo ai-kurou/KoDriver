@@ -154,9 +154,11 @@ class JavaSoundAudioInputSourceTest {
         supportedMixer(second, working)
 
         assertNotNull(source.open("マイクA"))
+        verify(exactly = 1) { firstMixer.isLineSupported(match { it is DataLine.Info }) }
+        verify(exactly = 1) { firstMixer.getLine(match { it is DataLine.Info }) }
         verify(exactly = 1) { working.open(match { true }) }
         verify(exactly = 1) { working.start() }
-        confirmVerified(working)
+        confirmVerified(firstMixer, working)
     }
 
     @Test
