@@ -2,7 +2,9 @@ package kurou.kodriver.feature.main
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -39,13 +41,14 @@ class SpeechRecognitionHistoryAnimationTest {
             shrinkingHeight in (emptyHeight + 1) until shownHeight,
             "empty=$emptyHeight shrinking=$shrinkingHeight shown=$shownHeight",
         )
+        assertTrue(filledPixelsBelow(emptyHeight) > 0, "退場中の履歴欄が空白になっている")
         rule.mainClock.advanceTimeBy(400)
         rule.onNodeWithText("燃料").assertDoesNotExist()
         assertEquals(emptyHeight, cardHeight())
     }
 
     @Test
-    fun `認識途中の文字列は消える時にも退場中に高さが保たれ空表示のまま縮まない`() {
+    fun `認識途中の文字列は消える時にも縮みながら消え、消えた後は元の高さに戻る`() {
         val uiState = mutableStateOf(SpeechRecognitionUiState(enabled = true))
         showCard(uiState)
         rule.waitForIdle()
@@ -66,6 +69,7 @@ class SpeechRecognitionHistoryAnimationTest {
             shrinkingHeight in (emptyHeight + 1) until shownHeight,
             "empty=$emptyHeight shrinking=$shrinkingHeight shown=$shownHeight",
         )
+        assertTrue(filledPixelsBelow(emptyHeight) > 0, "退場中の履歴欄が空白になっている")
         rule.mainClock.advanceTimeBy(400)
         rule.onNodeWithText("タイ").assertDoesNotExist()
         assertEquals(emptyHeight, cardHeight())
@@ -185,6 +189,15 @@ class SpeechRecognitionHistoryAnimationTest {
         // 時計を止めたまま1フレームだけ進め、更新が伸縮なしに即座に反映されることを確認する
         rule.mainClock.advanceTimeByFrame()
         rule.onNodeWithText("タイヤ").assertIsDisplayed()
+    }
+
+    /** 高さ [fromY] 以降の帯のうち、背景と異なる画素の数。履歴欄が縮みながらも内容を描画していることの確認に使う。 */
+    private fun filledPixelsBelow(fromY: Int): Int {
+        val pixels = rule.onRoot().captureToImage().toPixelMap()
+        val background = pixels[0, 0]
+        return (0 until pixels.width).sumOf { x ->
+            (fromY until pixels.height).count { y -> pixels[x, y] != background }
+        }
     }
 
     private fun cardHeight(): Int =
