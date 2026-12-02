@@ -1,12 +1,15 @@
 package kurou.kodriver.feature.main
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,6 +75,8 @@ private val HISTORY_MAX_HEIGHT = 120.dp
 
 /** 認識履歴の新しい行の出現アニメーション時間(ミリ秒)。フェードと縦方向の展開で別々に指定する。 */
 private const val RECOGNIZED_ROW_FADE_MILLIS = 180
+private const val HISTORY_ENTER_MILLIS = 300
+private const val HISTORY_EXIT_MILLIS = 200
 private const val RECOGNIZED_ROW_EXPAND_MILLIS = 220
 
 /** 入力音量ゲージの高さ。 */
@@ -169,15 +174,13 @@ private fun SpeechRecognitionCardContent(
             }
         }
         val hasHistory = uiState.partialText.isNotEmpty() || uiState.recognized.isNotEmpty()
-        // 退場アニメーション中も中身が空にならないよう、最後に空でなかった履歴を保持する
-        var lastPartialText by remember { mutableStateOf(uiState.partialText) }
-        var lastRecognized by remember { mutableStateOf(uiState.recognized) }
-        if (hasHistory) {
-            lastPartialText = uiState.partialText
-            lastRecognized = uiState.recognized
-        }
-        KoDriverCollapsibleVisibility(visible = hasHistory) {
-            SpeechRecognitionHistory(partialText = lastPartialText, recognized = lastRecognized)
+        // 退場アニメーション中も中身が空にならないよう、消える直前の内容のまま表示する
+        CapturedAnimatedVisibility(
+            visible = hasHistory,
+            enter = fadeIn(tween(HISTORY_ENTER_MILLIS)) + expandVertically(tween(HISTORY_ENTER_MILLIS)),
+            exit = fadeOut(tween(HISTORY_EXIT_MILLIS)) + shrinkVertically(tween(HISTORY_EXIT_MILLIS)),
+        ) {
+            SpeechRecognitionHistory(partialText = uiState.partialText, recognized = uiState.recognized)
         }
     }
 }
