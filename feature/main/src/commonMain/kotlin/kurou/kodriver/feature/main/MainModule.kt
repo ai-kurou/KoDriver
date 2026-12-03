@@ -32,6 +32,7 @@ import kurou.kodriver.domain.usecase.ObserveKeepScreenOnEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveLowVolumeWarningUseCase
 import kurou.kodriver.domain.usecase.ObserveMainWindowBoundsUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
+import kurou.kodriver.domain.usecase.ObserveSilentOutputCauseUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.ObserveSpeechPlaybackActiveUseCase
 import kurou.kodriver.domain.usecase.ObserveTelemetryReceivingUseCase
@@ -112,7 +113,8 @@ public val mainModule: Module =
         factory { ObserveAceWindowsStatusUseCase(get()) }
         factory { ObserveDeviceVolumeUseCase(get()) }
         factory { ObserveSoundVolumeUseCase(get()) }
-        factory { ObserveLowVolumeWarningUseCase(get(), get(), get()) }
+        factory { ObserveSilentOutputCauseUseCase(get()) }
+        factory { ObserveLowVolumeWarningUseCase(get(), get(), get(), get()) }
         factory {
             val observeLmuWindows: ObserveLmuWindowsUseCase = get()
             val observeGt7Ps5: ObserveGt7Ps5UseCase = get()

@@ -37,5 +37,7 @@
     <string name="low_volume_device">端末の音量が低くなっています</string>
     <string name="low_volume_sound">KoDriverの音量が低くなっています</string>
     <string name="low_volume_both">端末とKoDriverの音量が低くなっています</string>
+    <string name="silent_output_no_device">音声の出力先がありません。スピーカーやイヤホンを接続してください</string>
+    <string name="silent_output_muted">端末がミュートされています。読み上げが聞こえません</string>
     <string name="low_volume_dismiss">音量警告を閉じる</string>
 </resources>

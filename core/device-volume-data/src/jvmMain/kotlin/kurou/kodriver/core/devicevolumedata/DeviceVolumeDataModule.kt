@@ -3,6 +3,8 @@ package kurou.kodriver.core.devicevolumedata
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kurou.kodriver.core.devicevolumedata.repository.WindowsDeviceVolumeRepository
+import kurou.kodriver.domain.model.SilentOutputCause
+import kurou.kodriver.domain.repository.AudioOutputStatusRepository
 import kurou.kodriver.domain.repository.DeviceVolumeRepository
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -20,6 +22,7 @@ public val deviceVolumeDataModule: Module =
         single<DeviceVolumeRepository> {
             if (isWindows) WindowsDeviceVolumeRepository() else NoOpDeviceVolumeRepository()
         }
+        single<AudioOutputStatusRepository> { NoOpAudioOutputStatusRepository() }
     }
 
 private class NoOpDeviceVolumeRepository : DeviceVolumeRepository {
@@ -28,4 +31,9 @@ private class NoOpDeviceVolumeRepository : DeviceVolumeRepository {
     override suspend fun getVolume(): Int = 0
 
     override suspend fun setVolume(volume: Int) = Unit
+}
+
+/** デスクトップは出力先やミュートを検出しない（常に無音ではないとみなす）。 */
+private class NoOpAudioOutputStatusRepository : AudioOutputStatusRepository {
+    override fun observeSilentCause(): Flow<SilentOutputCause?> = flowOf(null)
 }

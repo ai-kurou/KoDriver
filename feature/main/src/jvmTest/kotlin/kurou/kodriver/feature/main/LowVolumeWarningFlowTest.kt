@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.model.LowVolumeWarning
+import kurou.kodriver.domain.model.SilentOutputCause
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,6 +32,23 @@ class LowVolumeWarningFlowTest {
                     LowVolumeWarningUiState(warning.deviceVolume, warning.soundVolume),
                     flow.uiState.first(),
                 )
+            }
+        }
+
+    @Test
+    fun `無音の原因を表示用の理由へ変換する`() =
+        runTest {
+            mapOf(
+                SilentOutputCause.NoOutputDevice to SilentOutputReason.NoOutputDevice,
+                SilentOutputCause.Muted to SilentOutputReason.Muted,
+            ).forEach { (cause, reason) ->
+                val warning = flowOf(LowVolumeWarning(null, null, cause))
+                val flow = LowVolumeWarningFlow(warning, flowOf(false)) { error("警告中はリセットしない") }
+
+                val state = flow.uiState.first()
+
+                assertEquals(LowVolumeWarningUiState(silentReason = reason), state)
+                assertEquals(true, state.isVisible)
             }
         }
 

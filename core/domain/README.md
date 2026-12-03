@@ -203,6 +203,8 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 音量低下警告の表示設定は `LowVolumeWarningEnabledPreferencesRepository` と
 `ObserveLowVolumeWarningEnabledUseCase` / `SaveLowVolumeWarningEnabledUseCase` で扱い、既定値は
 `LOW_VOLUME_WARNING_ENABLED_DEFAULT`（オン）とする。
+出力先なし・ミュートの無音検出は `AudioOutputStatusRepository` / `ObserveSilentOutputCauseUseCase`（`SilentOutputCause`）で扱い、
+`ObserveLowVolumeWarningUseCase` は同じ表示設定の下で無音の原因を音量値より優先して `LowVolumeWarning` に載せる。
 
 
 手動読み上げ一覧の再生ボタン表示設定は `MANUAL_READOUT_PLAY_BUTTON_LAYOUT_ENABLED_DEFAULT`（false）を既定値とする。
