@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.otherserveripdetail
 
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -89,48 +90,51 @@ class OtherServerIpDetailViewModelTest {
         }
 
     @Test
-    fun `IPアドレスを変更するとUiStateが更新される`() =
+    fun `IPアドレスを入力するとUiStateが更新される`() =
         runTest {
-            every { repository.serverIp() } returns ipFlow
-            val viewModel = createViewModel()
+            val cases =
+                listOf(
+                    IpInputCase(label = "通常の入力", input = "10.0.0.1", expectedIp = "10.0.0.1"),
+                    IpInputCase(label = "区切りのカンマ", input = "10,0,0.1", expectedIp = "10.0.0.1"),
+                )
+            cases.forEach { case ->
+                clearMocks(repository)
+                every { repository.serverIp() } returns ipFlow
+                val viewModel = createViewModel()
 
-            viewModel.onIpChanged("10.0.0.1")
+                viewModel.onIpChanged(case.input)
 
-            assertEquals(
-                OtherServerIpDetailUiState(inputIp = "10.0.0.1", isInputValid = true),
-                viewModel.uiState.first(),
-            )
-            verify(exactly = 1) { repository.serverIp() }
-            confirmVerified(repository)
+                assertEquals(
+                    OtherServerIpDetailUiState(inputIp = case.expectedIp, isInputValid = true),
+                    viewModel.uiState.first(),
+                    "${case.label}（入力: ${case.input}）",
+                )
+                verify(exactly = 1) { repository.serverIp() }
+                confirmVerified(repository)
+            }
         }
 
-    @Test
-    fun `IPアドレスの区切りに入力されたカンマはドットになる`() =
-        runTest {
-            every { repository.serverIp() } returns ipFlow
-            val viewModel = createViewModel()
-
-            viewModel.onIpChanged("10,0,0.1")
-
-            assertEquals(
-                OtherServerIpDetailUiState(inputIp = "10.0.0.1", isInputValid = true),
-                viewModel.uiState.first(),
-            )
-            verify(exactly = 1) { repository.serverIp() }
-            confirmVerified(repository)
-        }
+    private data class IpInputCase(
+        val label: String,
+        val input: String,
+        val expectedIp: String,
+    )
 
     @Test
     fun `不正なIPアドレスを入力するとisInputValidがfalseになる`() =
         runTest {
-            every { repository.serverIp() } returns ipFlow
-            val viewModel = createViewModel()
+            val invalidInputs = listOf("invalid", "256.0.0.1")
+            invalidInputs.forEach { input ->
+                clearMocks(repository)
+                every { repository.serverIp() } returns ipFlow
+                val viewModel = createViewModel()
 
-            viewModel.onIpChanged("invalid")
+                viewModel.onIpChanged(input)
 
-            assertFalse(viewModel.uiState.first().isInputValid)
-            verify(exactly = 1) { repository.serverIp() }
-            confirmVerified(repository)
+                assertFalse(viewModel.uiState.first().isInputValid, "入力 $input は不正と判定されるべき")
+                verify(exactly = 1) { repository.serverIp() }
+                confirmVerified(repository)
+            }
         }
 
     @Test
@@ -248,19 +252,6 @@ class OtherServerIpDetailViewModelTest {
             val viewModel = createViewModel()
 
             assertEquals(OtherServerIpDetailUiState(inputIp = "", isInputValid = true), viewModel.uiState.first())
-            verify(exactly = 1) { repository.serverIp() }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `255を超える値を持つIPアドレスは不正と判定される`() =
-        runTest {
-            every { repository.serverIp() } returns ipFlow
-            val viewModel = createViewModel()
-
-            viewModel.onIpChanged("256.0.0.1")
-
-            assertFalse(viewModel.uiState.first().isInputValid)
             verify(exactly = 1) { repository.serverIp() }
             confirmVerified(repository)
         }

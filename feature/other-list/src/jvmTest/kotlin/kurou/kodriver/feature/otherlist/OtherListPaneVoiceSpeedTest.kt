@@ -1,5 +1,8 @@
 package kurou.kodriver.feature.otherlist
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -39,17 +42,21 @@ class OtherListPaneVoiceSpeedTest {
 
     @Test
     fun `保存済み速度を小数1桁に丸めて表示する`() {
-        setPane(OtherListUiState(items = listOf(OtherListItemType.VoiceSpeed), voiceSpeed = 1.26f))
-
-        rule.onNodeWithText("1.3倍").assertIsDisplayed()
-        confirmVerified(onItemClick)
-    }
-
-    @Test
-    fun `整数の速度にも小数1桁を表示する`() {
-        setPane(OtherListUiState(items = listOf(OtherListItemType.VoiceSpeed), voiceSpeed = 2f))
-
-        rule.onNodeWithText("2.0倍").assertIsDisplayed()
+        val uiStates =
+            listOf(
+                OtherListUiState(items = listOf(OtherListItemType.VoiceSpeed), voiceSpeed = 1.26f),
+                OtherListUiState(items = listOf(OtherListItemType.VoiceSpeed), voiceSpeed = 2f),
+            )
+        val expectedLabels =
+            listOf(
+                "1.3倍",
+                "2.0倍",
+            )
+        val caseIndex = setPaneCases(uiStates)
+        expectedLabels.forEachIndexed { index, label ->
+            rule.runOnIdle { caseIndex.value = index }
+            rule.onNodeWithText(label).assertIsDisplayed()
+        }
         confirmVerified(onItemClick)
     }
 
@@ -78,5 +85,24 @@ class OtherListPaneVoiceSpeedTest {
                 onStartupEnabledChange = {},
             )
         }
+    }
+
+    /** ケースごとに Pane を作り直し、表示状態を検証できるよう key で区切る */
+    private fun setPaneCases(uiStates: List<OtherListUiState>): MutableState<Int> {
+        val caseIndex = mutableStateOf(0)
+        rule.setContent {
+            key(caseIndex.value) {
+                OtherListPane(
+                    uiState = uiStates[caseIndex.value],
+                    onItemClick = onItemClick,
+                    onOverlayVisibleChange = {},
+                    onKeepScreenOnChange = {},
+                    onDynamicColorEnabledChange = {},
+                    onHapticFeedbackEnabledChange = {},
+                    onStartupEnabledChange = {},
+                )
+            }
+        }
+        return caseIndex
     }
 }
