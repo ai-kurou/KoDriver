@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.manualreadoutdetail
 
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertTextEquals
@@ -39,201 +40,222 @@ class ManualReadoutSetDetailPaneTextEditTest {
     val rule = createComposeRule()
 
     @Test
-    fun `バーチャルエネルギーの残り周回数の文言欄は周回数の挿入と警告とリセットと文字数上限を扱う`() {
-        val key = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
-        val defaultText = lmuWindowsManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
+    fun `数値挿入型の文言欄はキーごとに挿入と警告とリセットと文字数上限を扱う`() {
+        val cases = itemTextEditCases()
+        val caseIndex = mutableStateOf(0)
+        val states =
+            cases.map {
+                mutableStateOf(
+                    ManualReadoutSetDetailUiState(
+                        simulatorId = it.simulatorId,
+                        setNumber = 1,
+                        availableItemKeys = listOf(it.itemKey),
+                    ),
                 )
             }
+        val saved = cases.map { mutableListOf<Pair<String, String>>() }
+        rule.setContent {
+            KoDriverTheme {
+                val index = caseIndex.value
+                key(index) {
+                    ManualReadoutSetDetailPane(
+                        uiState = states[index].value,
+                        onAddItem = {
+                            states[index].value = states[index].value.copy(selectedItemKeys = listOf(it))
+                        },
+                        onRemoveItem = {
+                            states[index].value = states[index].value.copy(selectedItemKeys = emptyList())
+                        },
+                        onDelete = {},
+                        showHotkey = false,
+                        onItemTextChanged = { itemKey, text ->
+                            saved[index].add(itemKey to text)
+                            val current = states[index].value
+                            states[index].value =
+                                current.copy(itemTexts = current.itemTexts + (itemKey to text.trim()))
+                        },
+                    )
+                }
+            }
         }
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("バーチャルエネルギーの残り周回数").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("{laps}は残りエネルギーで走れる周回数に置き換わります。").assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {laps}（そのまま読み上げます）").assertDoesNotExist()
-        rule.onNode(hasSetTextAction()).performTextReplacement("")
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{laps}を挿入").performClick()
-        rule.onNodeWithText("{laps}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あと{percent}")
-        rule.onNodeWithText("未対応のプレースホルダー: {percent}（そのまま読み上げます）").assertExists()
-        rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{laps}を挿入").performClick()
-        rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("バーチャルエネルギーの残り周回数を削除").performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{laps}",
-                    key to "あと{percent}",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
+        cases.forEachIndexed { index, testCase ->
+            rule.runOnIdle { caseIndex.value = index }
+            driveItemTextEdit(testCase)
+            rule.runOnIdle {
+                assertEquals(expectedSavedTexts(testCase), saved[index], "文言欄の保存履歴: ${testCase.itemLabel}")
+            }
         }
     }
 
-    @Test
-    fun `タイヤ摩耗の残り周回数の文言欄は周回数の挿入と警告とリセットと文字数上限を扱う`() {
-        val key = LmuWindowsReadoutItemKey.PitTiming.TyreWear.value
-        val defaultText = lmuWindowsManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
-                )
-            }
-        }
+    private fun driveItemTextEdit(testCase: ItemTextEditCase) {
         rule.onNode(hasSetTextAction()).assertDoesNotExist()
         rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("タイヤ摩耗の残り周回数").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("{laps}は残りタイヤ摩耗で走れる周回数に置き換わります。").assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {laps}（そのまま読み上げます）").assertDoesNotExist()
+        rule.onNodeWithText(testCase.itemLabel).performScrollTo().performClick()
+        rule.onNodeWithText(testCase.defaultText).assertExists()
+        testCase.hint?.let { rule.onNodeWithText(it).assertExists() }
+        rule.onNodeWithText("未対応のプレースホルダー: ${testCase.placeholder}（そのまま読み上げます）").assertDoesNotExist()
         rule.onNode(hasSetTextAction()).performTextReplacement("")
         rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{laps}を挿入").performClick()
-        rule.onNodeWithText("{laps}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あと{percent}")
-        rule.onNodeWithText("未対応のプレースホルダー: {percent}（そのまま読み上げます）").assertExists()
+        rule.onNodeWithText("${testCase.placeholder}を挿入").performClick()
+        rule.onNodeWithText(testCase.placeholder).assertExists()
+        rule.onNode(hasSetTextAction()).performTextReplacement(testCase.invalidInput)
+        rule.onNodeWithText(testCase.invalidWarning).assertExists()
         rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
+        rule.onNodeWithText(testCase.defaultText).assertExists()
         rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{laps}を挿入").performClick()
+        rule.onNodeWithText("${testCase.placeholder}を挿入").performClick()
         rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("タイヤ摩耗の残り周回数を削除").performClick()
+        rule.onNodeWithContentDescription(testCase.deleteDescription).performClick()
         rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{laps}",
-                    key to "あと{percent}",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
-        }
     }
 
-    @Test
-    fun `燃料残り周回数の文言欄は周回数の挿入と警告とリセットと文字数上限を扱う`() {
-        val key = LmuWindowsReadoutItemKey.RemainingFuel.Laps.value
-        val defaultText = lmuWindowsManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
-                )
-            }
-        }
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("燃料残り周回数").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("{laps}は残り燃料で走れる周回数に置き換わります。").assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {laps}（そのまま読み上げます）").assertDoesNotExist()
-        rule.onNode(hasSetTextAction()).performTextReplacement("")
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{laps}を挿入").performClick()
-        rule.onNodeWithText("{laps}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あと{percent}")
-        rule.onNodeWithText("未対応のプレースホルダー: {percent}（そのまま読み上げます）").assertExists()
-        rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{laps}を挿入").performClick()
-        rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("燃料残り周回数を削除").performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{laps}",
-                    key to "あと{percent}",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
-        }
+    private fun expectedSavedTexts(testCase: ItemTextEditCase): List<Pair<String, String>> =
+        listOf(
+            testCase.itemKey to "",
+            testCase.itemKey to testCase.placeholder,
+            testCase.itemKey to testCase.invalidInput,
+            testCase.itemKey to testCase.defaultText,
+            testCase.itemKey to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
+        )
+
+    private fun itemTextEditCases(): List<ItemTextEditCase> = lapsItemTextEditCases() + temperatureItemTextEditCases()
+
+    private fun lapsItemTextEditCases(): List<ItemTextEditCase> {
+        val lapsHintFuel = "{laps}は残り燃料で走れる周回数に置き換わります。"
+        val percentWarning = "未対応のプレースホルダー: {percent}（そのまま読み上げます）"
+        val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
+        val celsiusHint = "{celsius} は現在の項目の最高温度（℃）に置き換わります"
+        val virtualEnergy = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
+        val tyreWear = LmuWindowsReadoutItemKey.PitTiming.TyreWear.value
+        val lmuFuelLaps = LmuWindowsReadoutItemKey.RemainingFuel.Laps.value
+        val gt7FuelLaps = Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value
+        val aceTyre = AceWindowsReadoutItemKey.TyreTemperature.Root.value
+        return listOf(
+            ItemTextEditCase(
+                simulatorId = Simulator.LmuWindows.id,
+                itemKey = virtualEnergy,
+                itemLabel = "バーチャルエネルギーの残り周回数",
+                defaultText = lmuWindowsManualReadoutItemTextDefault(virtualEnergy),
+                hint = "{laps}は残りエネルギーで走れる周回数に置き換わります。",
+                placeholder = "{laps}",
+                invalidInput = "あと{percent}",
+                invalidWarning = percentWarning,
+                deleteDescription = "バーチャルエネルギーの残り周回数を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.LmuWindows.id,
+                itemKey = tyreWear,
+                itemLabel = "タイヤ摩耗の残り周回数",
+                defaultText = lmuWindowsManualReadoutItemTextDefault(tyreWear),
+                hint = "{laps}は残りタイヤ摩耗で走れる周回数に置き換わります。",
+                placeholder = "{laps}",
+                invalidInput = "あと{percent}",
+                invalidWarning = percentWarning,
+                deleteDescription = "タイヤ摩耗の残り周回数を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.LmuWindows.id,
+                itemKey = lmuFuelLaps,
+                itemLabel = "燃料残り周回数",
+                defaultText = lmuWindowsManualReadoutItemTextDefault(lmuFuelLaps),
+                hint = "{laps}は残り燃料で走れる周回数に置き換わります。",
+                placeholder = "{laps}",
+                invalidInput = "あと{percent}",
+                invalidWarning = percentWarning,
+                deleteDescription = "燃料残り周回数を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.Gt7Ps5.id,
+                itemKey = gt7FuelLaps,
+                itemLabel = "燃料残り周回数",
+                defaultText = gt7Ps5ManualReadoutItemTextDefault(gt7FuelLaps),
+                hint = lapsHintFuel,
+                placeholder = "{laps}",
+                invalidInput = "温度{other}℃",
+                invalidWarning = otherWarning,
+                deleteDescription = "燃料残り周回数を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.AceWindows.id,
+                itemKey = aceTyre,
+                itemLabel = "タイヤ温度",
+                defaultText = aceWindowsManualReadoutItemTextDefault(aceTyre),
+                hint = celsiusHint,
+                placeholder = "{celsius}",
+                invalidInput = "温度{other}℃",
+                invalidWarning = otherWarning,
+                deleteDescription = "タイヤ温度を削除",
+            ),
+        )
+    }
+
+    private fun temperatureItemTextEditCases(): List<ItemTextEditCase> {
+        val percentWarning = "未対応のプレースホルダー: {percent}（そのまま読み上げます）"
+        val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
+        val celsiusHint = "{celsius} は現在の項目の最高温度（℃）に置き換わります"
+        val lapTimeHint = "{laptime} はセッションの自己ベストラップタイムに置き換わります"
+        val gt7Tyre = Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value
+        val lmuTyre = LmuWindowsReadoutItemKey.TyreTemperature.Root.value
+        val lmuBrake = LmuWindowsReadoutItemKey.BrakeTemperature.Root.value
+        val lmuBest = LmuWindowsReadoutItemKey.MyBestLap.Root.value
+        val gt7Best = Gt7Ps5ReadoutItemKey.MyBestLap.Root.value
+        return listOf(
+            ItemTextEditCase(
+                simulatorId = Simulator.Gt7Ps5.id,
+                itemKey = gt7Tyre,
+                itemLabel = "タイヤ温度",
+                defaultText = gt7Ps5ManualReadoutItemTextDefault(gt7Tyre),
+                hint = celsiusHint,
+                placeholder = "{celsius}",
+                invalidInput = "温度{other}℃",
+                invalidWarning = otherWarning,
+                deleteDescription = "タイヤ温度を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.LmuWindows.id,
+                itemKey = lmuTyre,
+                itemLabel = "タイヤ温度",
+                defaultText = lmuWindowsManualReadoutItemTextDefault(lmuTyre),
+                hint = celsiusHint,
+                placeholder = "{celsius}",
+                invalidInput = "温度{other}℃",
+                invalidWarning = otherWarning,
+                deleteDescription = "タイヤ温度を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.LmuWindows.id,
+                itemKey = lmuBrake,
+                itemLabel = "ブレーキ温度",
+                defaultText = lmuWindowsManualReadoutItemTextDefault(lmuBrake),
+                hint = null,
+                placeholder = "{celsius}",
+                invalidInput = "温度{other}℃",
+                invalidWarning = otherWarning,
+                deleteDescription = "ブレーキ温度を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.LmuWindows.id,
+                itemKey = lmuBest,
+                itemLabel = "自己ベストラップ",
+                defaultText = lmuWindowsManualReadoutItemTextDefault(lmuBest),
+                hint = lapTimeHint,
+                placeholder = "{laptime}",
+                invalidInput = "記録{percent}",
+                invalidWarning = percentWarning,
+                deleteDescription = "自己ベストラップを削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.Gt7Ps5.id,
+                itemKey = gt7Best,
+                itemLabel = "自己ベストラップ",
+                defaultText = gt7Ps5ManualReadoutItemTextDefault(gt7Best),
+                hint = lapTimeHint,
+                placeholder = "{laptime}",
+                invalidInput = "記録{percent}",
+                invalidWarning = percentWarning,
+                deleteDescription = "自己ベストラップを削除",
+            ),
+        )
     }
 
     @Test
@@ -365,138 +387,6 @@ class ManualReadoutSetDetailPaneTextEditTest {
     }
 
     @Test
-    fun `自己ベストラップの文言欄はラップタイムの挿入と警告とリセットと文字数上限を扱う`() {
-        val key = LmuWindowsReadoutItemKey.MyBestLap.Root.value
-        val defaultText = lmuWindowsManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
-                )
-            }
-        }
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("自己ベストラップ").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("{laptime} はセッションの自己ベストラップタイムに置き換わります").assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {laptime}（そのまま読み上げます）").assertDoesNotExist()
-        rule.onNode(hasSetTextAction()).performTextReplacement("")
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{laptime}を挿入").performClick()
-        rule.onNodeWithText("{laptime}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("記録{percent}")
-        rule.onNodeWithText("未対応のプレースホルダー: {percent}（そのまま読み上げます）").assertExists()
-        rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{laptime}を挿入").performClick()
-        rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("自己ベストラップを削除").performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{laptime}",
-                    key to "記録{percent}",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
-        }
-    }
-
-    @Test
-    fun `GT7の自己ベストラップの文言欄はラップタイムの挿入と警告とリセットと文字数上限を扱う`() {
-        val key = Gt7Ps5ReadoutItemKey.MyBestLap.Root.value
-        val defaultText = gt7Ps5ManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.Gt7Ps5.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
-                )
-            }
-        }
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("自己ベストラップ").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("{laptime} はセッションの自己ベストラップタイムに置き換わります").assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {laptime}（そのまま読み上げます）").assertDoesNotExist()
-        rule.onNode(hasSetTextAction()).performTextReplacement("")
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{laptime}を挿入").performClick()
-        rule.onNodeWithText("{laptime}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("記録{percent}")
-        rule.onNodeWithText("未対応のプレースホルダー: {percent}（そのまま読み上げます）").assertExists()
-        rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{laptime}を挿入").performClick()
-        rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("自己ベストラップを削除").performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{laptime}",
-                    key to "記録{percent}",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
-        }
-    }
-
-    @Test
     fun `LMUの燃料残量を追加して文言を編集し既定文言に戻せる`() {
         val key = LmuWindowsReadoutItemKey.RemainingFuel.Root.value
         val state =
@@ -614,335 +504,6 @@ class ManualReadoutSetDetailPaneTextEditTest {
     }
 
     @Test
-    fun `GT7の周回数の文言欄は周回数の挿入と警告とリセットと文字数上限を扱う`() {
-        val key = Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value
-        val defaultText = gt7Ps5ManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.Gt7Ps5.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
-                )
-            }
-        }
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("燃料残り周回数").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("{laps}は残り燃料で走れる周回数に置き換わります。").assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {laps}（そのまま読み上げます）").assertDoesNotExist()
-        rule.onNode(hasSetTextAction()).performTextReplacement("")
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{laps}を挿入").performClick()
-        rule.onNodeWithText("{laps}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("温度{other}℃")
-        rule.onNodeWithText("未対応のプレースホルダー: {other}（そのまま読み上げます）").assertExists()
-        rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{laps}を挿入").performClick()
-        rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("燃料残り周回数を削除").performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{laps}",
-                    key to "温度{other}℃",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
-        }
-    }
-
-    @Test
-    fun `ACEのタイヤ温度の文言欄は摂氏の挿入と警告とリセットと文字数上限を扱う`() {
-        val key = AceWindowsReadoutItemKey.TyreTemperature.Root.value
-        val defaultText = aceWindowsManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.AceWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
-                )
-            }
-        }
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("タイヤ温度").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("{celsius} は現在の項目の最高温度（℃）に置き換わります").assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {celsius}（そのまま読み上げます）").assertDoesNotExist()
-        rule.onNode(hasSetTextAction()).performTextReplacement("")
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{celsius}を挿入").performClick()
-        rule.onNodeWithText("{celsius}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("温度{other}℃")
-        rule.onNodeWithText("未対応のプレースホルダー: {other}（そのまま読み上げます）").assertExists()
-        rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{celsius}を挿入").performClick()
-        rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("タイヤ温度を削除").performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{celsius}",
-                    key to "温度{other}℃",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
-        }
-    }
-
-    @Test
-    fun `GT7のタイヤ温度の文言欄は摂氏の挿入と警告とリセットと文字数上限を扱う`() {
-        val key = Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value
-        val defaultText = gt7Ps5ManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.Gt7Ps5.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
-                )
-            }
-        }
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("タイヤ温度").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("{celsius} は現在の項目の最高温度（℃）に置き換わります").assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {celsius}（そのまま読み上げます）").assertDoesNotExist()
-        rule.onNode(hasSetTextAction()).performTextReplacement("")
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{celsius}を挿入").performClick()
-        rule.onNodeWithText("{celsius}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("温度{other}℃")
-        rule.onNodeWithText("未対応のプレースホルダー: {other}（そのまま読み上げます）").assertExists()
-        rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{celsius}を挿入").performClick()
-        rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("タイヤ温度を削除").performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{celsius}",
-                    key to "温度{other}℃",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
-        }
-    }
-
-    @Test
-    fun `タイヤ温度の文言欄は摂氏の挿入と警告とリセットと文字数上限を扱う`() {
-        val key = LmuWindowsReadoutItemKey.TyreTemperature.Root.value
-        val defaultText = lmuWindowsManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
-                )
-            }
-        }
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("タイヤ温度").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("{celsius} は現在の項目の最高温度（℃）に置き換わります").assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {celsius}（そのまま読み上げます）").assertDoesNotExist()
-        rule.onNode(hasSetTextAction()).performTextReplacement("")
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{celsius}を挿入").performClick()
-        rule.onNodeWithText("{celsius}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("温度{other}℃")
-        rule.onNodeWithText("未対応のプレースホルダー: {other}（そのまま読み上げます）").assertExists()
-        rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{celsius}を挿入").performClick()
-        rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("タイヤ温度を削除").performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{celsius}",
-                    key to "温度{other}℃",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
-        }
-    }
-
-    @Test
-    fun `温度の文言欄は摂氏の挿入と警告とリセットと文字数上限を扱う`() {
-        val key = LmuWindowsReadoutItemKey.BrakeTemperature.Root.value
-        val defaultText = lmuWindowsManualReadoutItemTextDefault(key)
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = listOf(key),
-                ),
-            )
-        val saved = mutableListOf<Pair<String, String>>()
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = {
-                        state.value =
-                            state.value.copy(
-                                selectedItemKeys = listOf(it),
-                            )
-                    },
-                    onRemoveItem = { state.value = state.value.copy(selectedItemKeys = emptyList()) },
-                    onDelete = {},
-                    showHotkey = false,
-                    onItemTextChanged = { itemKey, text ->
-                        saved.add(itemKey to text)
-                        state.value = state.value.copy(itemTexts = state.value.itemTexts + (itemKey to text.trim()))
-                    },
-                )
-            }
-        }
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("ブレーキ温度").performScrollTo().performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNodeWithText("未対応のプレースホルダー: {celsius}（そのまま読み上げます）").assertDoesNotExist()
-        rule.onNode(hasSetTextAction()).performTextReplacement("")
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-        rule.onNodeWithText("{celsius}を挿入").performClick()
-        rule.onNodeWithText("{celsius}").assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("温度{other}℃")
-        rule.onNodeWithText("未対応のプレースホルダー: {other}（そのまま読み上げます）").assertExists()
-        rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
-        rule.onNodeWithText(defaultText).assertExists()
-        rule.onNode(hasSetTextAction()).performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onNodeWithText("{celsius}を挿入").performClick()
-        rule.onNodeWithText("$READOUT_CUSTOM_TEXT_MAX_LENGTH/$READOUT_CUSTOM_TEXT_MAX_LENGTH").assertExists()
-        rule.onNodeWithContentDescription("ブレーキ温度を削除").performClick()
-        rule.onNode(hasSetTextAction()).assertDoesNotExist()
-        rule.runOnIdle {
-            assertEquals(
-                listOf(
-                    key to "",
-                    key to "{celsius}",
-                    key to "温度{other}℃",
-                    key to defaultText,
-                    key to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
-                ),
-                saved,
-            )
-        }
-    }
-
-    @Test
     fun `選択時だけ文言欄を表示し入力と挿入と警告とリセットと文字数上限を扱う`() {
         val key = lmuWindowsManualReadoutItemKeys().first()
         val defaultText = lmuWindowsManualReadoutItemTextDefault(key)
@@ -1057,3 +618,15 @@ class ManualReadoutSetDetailPaneTextEditTest {
         rule.runOnIdle { assertEquals("{percent}" + "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - 9), text.value) }
     }
 }
+
+private data class ItemTextEditCase(
+    val simulatorId: String,
+    val itemKey: String,
+    val itemLabel: String,
+    val defaultText: String,
+    val hint: String?,
+    val placeholder: String,
+    val invalidInput: String,
+    val invalidWarning: String,
+    val deleteDescription: String,
+)
