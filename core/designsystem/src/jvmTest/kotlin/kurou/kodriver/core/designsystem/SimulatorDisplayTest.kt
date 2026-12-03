@@ -1,8 +1,5 @@
 package kurou.kodriver.core.designsystem
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import org.junit.Rule
@@ -16,33 +13,21 @@ class SimulatorDisplayTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `lmu_windowsの表示名を返す`() {
-        var name: String? = null
+    fun `対応する全simulatorIdの表示名を返す`() {
+        val cases =
+            listOf(
+                "lmu_windows" to "Le Mans Ultimate（Windows版）",
+                "gt7_ps5" to "Gran Turismo 7（PS5）",
+                "ace_windows" to "Assetto Corsa EVO（Windows版）",
+            )
+        var names: List<String?> = emptyList()
         composeRule.setContent {
-            name = simulatorDisplayName("lmu_windows")
+            names = cases.map { (simulatorId, _) -> simulatorDisplayName(simulatorId) }
         }
 
-        assertEquals("Le Mans Ultimate（Windows版）", name)
-    }
-
-    @Test
-    fun `gt7_ps5の表示名を返す`() {
-        var name: String? = null
-        composeRule.setContent {
-            name = simulatorDisplayName("gt7_ps5")
+        cases.forEachIndexed { index, (simulatorId, expected) ->
+            assertEquals(expected, names[index], "simulatorId: $simulatorId")
         }
-
-        assertEquals("Gran Turismo 7（PS5）", name)
-    }
-
-    @Test
-    fun `ace_windowsの表示名を返す`() {
-        var name: String? = null
-        composeRule.setContent {
-            name = simulatorDisplayName("ace_windows")
-        }
-
-        assertEquals("Assetto Corsa EVO（Windows版）", name)
     }
 
     @Test
@@ -55,33 +40,16 @@ class SimulatorDisplayTest {
     }
 
     @Test
-    fun `lmu_windowsのアイコンを返す`() {
-        var painter by mutableStateOf<Painter?>(null)
+    fun `対応する全simulatorIdのアイコンを返す`() {
+        val simulatorIds = listOf("lmu_windows", "gt7_ps5", "ace_windows")
+        var icons: List<Painter?> = emptyList()
         composeRule.setContent {
-            painter = simulatorIcon("lmu_windows")
+            icons = simulatorIds.map { simulatorIcon(it) }
         }
 
-        assertNotNull(painter)
-    }
-
-    @Test
-    fun `gt7_ps5のアイコンを返す`() {
-        var painter by mutableStateOf<Painter?>(null)
-        composeRule.setContent {
-            painter = simulatorIcon("gt7_ps5")
+        simulatorIds.forEachIndexed { index, simulatorId ->
+            assertNotNull(icons[index], "simulatorId: $simulatorId")
         }
-
-        assertNotNull(painter)
-    }
-
-    @Test
-    fun `ace_windowsのアイコンを返す`() {
-        var painter by mutableStateOf<Painter?>(null)
-        composeRule.setContent {
-            painter = simulatorIcon("ace_windows")
-        }
-
-        assertNotNull(painter)
     }
 
     @Test
@@ -94,33 +62,16 @@ class SimulatorDisplayTest {
     }
 
     @Test
-    fun `lmu_windowsの大きな画像を返す`() {
-        var painter by mutableStateOf<Painter?>(null)
+    fun `対応する全simulatorIdの大きな画像を返す`() {
+        val simulatorIds = listOf("lmu_windows", "gt7_ps5", "ace_windows")
+        var images: List<Painter?> = emptyList()
         composeRule.setContent {
-            painter = simulatorLargeImage("lmu_windows")
+            images = simulatorIds.map { simulatorLargeImage(it) }
         }
 
-        assertNotNull(painter)
-    }
-
-    @Test
-    fun `gt7_ps5の大きな画像を返す`() {
-        var painter by mutableStateOf<Painter?>(null)
-        composeRule.setContent {
-            painter = simulatorLargeImage("gt7_ps5")
+        simulatorIds.forEachIndexed { index, simulatorId ->
+            assertNotNull(images[index], "simulatorId: $simulatorId")
         }
-
-        assertNotNull(painter)
-    }
-
-    @Test
-    fun `ace_windowsの大きな画像を返す`() {
-        var painter by mutableStateOf<Painter?>(null)
-        composeRule.setContent {
-            painter = simulatorLargeImage("ace_windows")
-        }
-
-        assertNotNull(painter)
     }
 
     @Test
@@ -133,18 +84,17 @@ class SimulatorDisplayTest {
     }
 
     @Test
-    fun `lmu_windowsの短縮名を返す`() {
-        assertEquals("LMU (Win)", simulatorShortName("lmu_windows"))
-    }
+    fun `対応する全simulatorIdの短縮名を返す`() {
+        val cases =
+            listOf(
+                "lmu_windows" to "LMU (Win)",
+                "gt7_ps5" to "GT7",
+                "ace_windows" to "ACE (Win)",
+            )
 
-    @Test
-    fun `gt7_ps5の短縮名を返す`() {
-        assertEquals("GT7", simulatorShortName("gt7_ps5"))
-    }
-
-    @Test
-    fun `ace_windowsの短縮名を返す`() {
-        assertEquals("ACE (Win)", simulatorShortName("ace_windows"))
+        cases.forEach { (simulatorId, expected) ->
+            assertEquals(expected, simulatorShortName(simulatorId), "simulatorId: $simulatorId")
+        }
     }
 
     @Test
