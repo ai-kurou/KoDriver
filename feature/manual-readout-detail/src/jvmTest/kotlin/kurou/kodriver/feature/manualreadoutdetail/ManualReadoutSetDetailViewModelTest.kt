@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.manualreadoutdetail
 
 import androidx.lifecycle.viewModelScope
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -120,259 +121,122 @@ class ManualReadoutSetDetailViewModelTest {
         )
     }
 
-    @Test
-    fun `LMUのエネルギー周回数は項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "あと{laps}"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.LmuWindows.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    lmuWindowsManualReadoutItemKeys(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "あと{laps}")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
+    private data class AddItemCase(
+        val simulatorId: String,
+        val key: String,
+        val editedText: String,
+        val availableKeys: List<String>,
+    )
+
+    private fun addItemCases(): List<AddItemCase> =
+        listOf(
+            AddItemCase(
+                Simulator.LmuWindows.id,
+                LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value,
+                "あと{laps}",
+                lmuWindowsManualReadoutItemKeys(),
+            ),
+            AddItemCase(
+                Simulator.LmuWindows.id,
+                LmuWindowsReadoutItemKey.PitTiming.TyreWear.value,
+                "あと{laps}",
+                lmuWindowsManualReadoutItemKeys(),
+            ),
+            AddItemCase(
+                Simulator.LmuWindows.id,
+                LmuWindowsReadoutItemKey.RemainingFuel.Laps.value,
+                "あと{laps}",
+                lmuWindowsManualReadoutItemKeys(),
+            ),
+            AddItemCase(
+                Simulator.LmuWindows.id,
+                LmuWindowsReadoutItemKey.ClassCarGap.Root.value,
+                "後ろ{behind}",
+                lmuWindowsManualReadoutItemKeys(),
+            ),
+            AddItemCase(
+                Simulator.LmuWindows.id,
+                LmuWindowsReadoutItemKey.MyBestLap.Root.value,
+                "記録{laptime}",
+                lmuWindowsManualReadoutItemKeys(),
+            ),
+            AddItemCase(
+                Simulator.LmuWindows.id,
+                LmuWindowsReadoutItemKey.RemainingFuel.Root.value,
+                "残り{percent}%",
+                lmuWindowsManualReadoutItemKeys(),
+            ),
+            AddItemCase(
+                Simulator.Gt7Ps5.id,
+                Gt7Ps5ReadoutItemKey.MyBestLap.Root.value,
+                "記録{laptime}",
+                gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
+            ),
+            AddItemCase(
+                Simulator.Gt7Ps5.id,
+                Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value,
+                "温度{celsius}℃",
+                gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
+            ),
+            AddItemCase(
+                Simulator.Gt7Ps5.id,
+                Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value,
+                "残り{laps}周",
+                gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
+            ),
+            AddItemCase(
+                Simulator.Gt7Ps5.id,
+                Gt7Ps5ReadoutItemKey.RemainingFuel.Root.value,
+                "残り{percent}%",
+                gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
+            ),
+            AddItemCase(
+                Simulator.AceWindows.id,
+                AceWindowsReadoutItemKey.TyreTemperature.Root.value,
+                "温度{celsius}℃",
+                aceWindowsManualReadoutItemDefinitions.keys.toList(),
+            ),
+            AddItemCase(
+                Simulator.AceWindows.id,
+                AceWindowsReadoutItemKey.RemainingFuel.Root.value,
+                "残り{percent}%",
+                aceWindowsManualReadoutItemDefinitions.keys.toList(),
+            ),
+        )
 
     @Test
-    fun `LMUのタイヤ摩耗周回数は項目追加と編集文言をセットへ保存する`() =
+    fun `LMU・GT7・ACEの各キーは項目追加と編集文言をセットへ保存する`() =
         runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.PitTiming.TyreWear.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "あと{laps}"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.LmuWindows.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    lmuWindowsManualReadoutItemKeys(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "あと{laps}")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `LMUの燃料周回数は項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.RemainingFuel.Laps.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "あと{laps}"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.LmuWindows.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    lmuWindowsManualReadoutItemKeys(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "あと{laps}")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `LMUのクラス内ギャップは項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.ClassCarGap.Root.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "後ろ{behind}"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.LmuWindows.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    lmuWindowsManualReadoutItemKeys(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "後ろ{behind}")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `LMUの自己ベストは項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.MyBestLap.Root.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "記録{laptime}"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.LmuWindows.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    lmuWindowsManualReadoutItemKeys(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "記録{laptime}")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `GT7の自己ベストラップは項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = Gt7Ps5ReadoutItemKey.MyBestLap.Root.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "記録{laptime}"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.Gt7Ps5.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "記録{laptime}")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `ACEのタイヤ温度は項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = AceWindowsReadoutItemKey.TyreTemperature.Root.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "温度{celsius}℃"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.AceWindows.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    aceWindowsManualReadoutItemDefinitions.keys.toList(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "温度{celsius}℃")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `GT7のタイヤ温度は項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "温度{celsius}℃"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.Gt7Ps5.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "温度{celsius}℃")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
+            val cases = addItemCases()
+            for (case in cases) {
+                clearMocks(repository)
+                val original = ManualReadoutSet("target")
+                val added = original.copy(itemKeys = listOf(case.key))
+                val edited = added.copy(itemTexts = mapOf(case.key to case.editedText))
+                val sets = MutableStateFlow(listOf(original))
+                every { repository.observeSets() } returns sets
+                coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
+                coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
+                val vm = viewModel(case.simulatorId)
+                val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
+                try {
+                    assertEquals(
+                        case.availableKeys,
+                        vm.uiState.first { !it.isLoading }.availableItemKeys,
+                        "available keys: ${case.key}",
+                    )
+                    vm.addItem(case.key)
+                    assertEquals(listOf(case.key), vm.uiState.first().selectedItemKeys, case.key)
+                    vm.updateItemText(case.key, case.editedText)
+                    assertEquals(edited.itemTexts, vm.uiState.first().itemTexts, case.key)
+                    verify(exactly = 3) { repository.observeSets() }
+                    coVerify(exactly = 1) { repository.updateSet(added) }
+                    coVerify(exactly = 1) { repository.updateSet(edited) }
+                    confirmVerified(repository)
+                } finally {
+                    collection.cancel()
+                    vm.viewModelScope.cancel()
+                }
             }
         }
 
@@ -419,134 +283,6 @@ class ManualReadoutSetDetailViewModelTest {
                 coVerify(exactly = 1) { repository.deleteSet("target") }
                 confirmVerified(repository)
             } finally {
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `GT7の燃料残り周回数は項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "残り{laps}周"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.Gt7Ps5.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "残り{laps}周")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `LMUの燃料残量は項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.RemainingFuel.Root.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "残り{percent}%"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.LmuWindows.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    lmuWindowsManualReadoutItemKeys(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "残り{percent}%")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `ACEの燃料残量は項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = AceWindowsReadoutItemKey.RemainingFuel.Root.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "残り{percent}%"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.AceWindows.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    aceWindowsManualReadoutItemDefinitions.keys.toList(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "残り{percent}%")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `GT7の燃料残量は項目追加と編集文言をセットへ保存する`() =
-        runTest(dispatcher) {
-            val key = Gt7Ps5ReadoutItemKey.RemainingFuel.Root.value
-            val original = ManualReadoutSet("target")
-            val added = original.copy(itemKeys = listOf(key))
-            val edited = added.copy(itemTexts = mapOf(key to "残り{percent}%"))
-            val sets = MutableStateFlow(listOf(original))
-            every { repository.observeSets() } returns sets
-            coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
-            coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-            val vm = viewModel(Simulator.Gt7Ps5.id)
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                assertEquals(
-                    gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
-                    vm.uiState.first { !it.isLoading }.availableItemKeys,
-                )
-                vm.addItem(key)
-                assertEquals(listOf(key), vm.uiState.first().selectedItemKeys)
-                vm.updateItemText(key, "残り{percent}%")
-                assertEquals(edited.itemTexts, vm.uiState.first().itemTexts)
-                verify(exactly = 3) { repository.observeSets() }
-                coVerify(exactly = 1) { repository.updateSet(added) }
-                coVerify(exactly = 1) { repository.updateSet(edited) }
-                confirmVerified(repository)
-            } finally {
-                collection.cancel()
                 vm.viewModelScope.cancel()
             }
         }
@@ -1122,81 +858,78 @@ class ManualReadoutSetDetailViewModelTest {
             }
         }
 
-    @Test
-    fun `エネルギー周回数のプレビューは先頭キーの開始音と置換済み本文を現在の音量で再生する`() =
-        runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
-            every { repository.observeSets() } returns
-                MutableStateFlow(
-                    listOf(ManualReadoutSet("target", listOf(key), mapOf(key to "あと{laps}"))),
-                )
-            every { observeVolume() } returns MutableStateFlow(60)
-            coEvery { playStartSound(LmuWindowsReadoutItemKey.PitTiming.Root) } returns Unit
-            coEvery { speakText("あと3", volume = 60) } returns Unit
-            val vm = viewModel(available = true)
-            val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
-            try {
-                assertTrue(vm.uiState.first { !it.isLoading }.isTextToSpeechAvailable)
-                vm.onPreviewClicked()
-                coVerify(exactly = 1) { playStartSound(LmuWindowsReadoutItemKey.PitTiming.Root) }
-                coVerify(exactly = 1) { speakText("あと3", volume = 60) }
-                verify(exactly = 1) { observeVolume() }
-                confirmVerified(playStartSound, speakText, observeVolume)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
+    private data class PreviewCase(
+        val key: String,
+        val startSound: ReadoutItemKey,
+        val template: String,
+        val spoken: String,
+    )
 
     @Test
-    fun `タイヤ摩耗周回数のプレビューは先頭キーの開始音と置換済み本文を現在の音量で再生する`() =
+    fun `各キーのプレビューは先頭キーの開始音と置換済み本文を現在の音量で再生する`() =
         runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.PitTiming.TyreWear.value
-            every { repository.observeSets() } returns
-                MutableStateFlow(
-                    listOf(ManualReadoutSet("target", listOf(key), mapOf(key to "あと{laps}"))),
+            val cases =
+                listOf(
+                    PreviewCase(
+                        LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value,
+                        LmuWindowsReadoutItemKey.PitTiming.Root,
+                        "あと{laps}",
+                        "あと3",
+                    ),
+                    PreviewCase(
+                        LmuWindowsReadoutItemKey.PitTiming.TyreWear.value,
+                        LmuWindowsReadoutItemKey.PitTiming.Root,
+                        "あと{laps}",
+                        "あと3",
+                    ),
+                    PreviewCase(
+                        LmuWindowsReadoutItemKey.RemainingFuel.Laps.value,
+                        LmuWindowsReadoutItemKey.RemainingFuel.Root,
+                        "あと{laps}",
+                        "あと3",
+                    ),
+                    PreviewCase(
+                        LmuWindowsReadoutItemKey.ClassCarGap.Root.value,
+                        LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                        "差{ahead}、{behind}",
+                        "差1.5、1.5",
+                    ),
+                    PreviewCase(
+                        LmuWindowsReadoutItemKey.MyBestLap.Root.value,
+                        ReadoutItemKey.fromValue(LmuWindowsReadoutItemKey.MyBestLap.Root.value)!!,
+                        "記録{laptime}",
+                        "記録1分23秒456",
+                    ),
+                    PreviewCase(
+                        lmuWindowsManualReadoutItemKeys().first(),
+                        ReadoutItemKey.fromValue(lmuWindowsManualReadoutItemKeys().first())!!,
+                        "残り{percent}%",
+                        "残り50%",
+                    ),
                 )
-            every { observeVolume() } returns MutableStateFlow(60)
-            coEvery { playStartSound(LmuWindowsReadoutItemKey.PitTiming.Root) } returns Unit
-            coEvery { speakText("あと3", volume = 60) } returns Unit
-            val vm = viewModel(available = true)
-            val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
-            try {
-                assertTrue(vm.uiState.first { !it.isLoading }.isTextToSpeechAvailable)
-                vm.onPreviewClicked()
-                coVerify(exactly = 1) { playStartSound(LmuWindowsReadoutItemKey.PitTiming.Root) }
-                coVerify(exactly = 1) { speakText("あと3", volume = 60) }
-                verify(exactly = 1) { observeVolume() }
-                confirmVerified(playStartSound, speakText, observeVolume)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `燃料周回数のプレビューは先頭キーの開始音と置換済み本文を現在の音量で再生する`() =
-        runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.RemainingFuel.Laps.value
-            every { repository.observeSets() } returns
-                MutableStateFlow(
-                    listOf(ManualReadoutSet("target", listOf(key), mapOf(key to "あと{laps}"))),
-                )
-            every { observeVolume() } returns MutableStateFlow(60)
-            coEvery { playStartSound(LmuWindowsReadoutItemKey.RemainingFuel.Root) } returns Unit
-            coEvery { speakText("あと3", volume = 60) } returns Unit
-            val vm = viewModel(available = true)
-            val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
-            try {
-                assertTrue(vm.uiState.first { !it.isLoading }.isTextToSpeechAvailable)
-                vm.onPreviewClicked()
-                coVerify(exactly = 1) { playStartSound(LmuWindowsReadoutItemKey.RemainingFuel.Root) }
-                coVerify(exactly = 1) { speakText("あと3", volume = 60) }
-                verify(exactly = 1) { observeVolume() }
-                confirmVerified(playStartSound, speakText, observeVolume)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
+            for (case in cases) {
+                clearMocks(repository, playStartSound, speakText, observeVolume)
+                every { repository.observeSets() } returns
+                    MutableStateFlow(
+                        listOf(ManualReadoutSet("target", listOf(case.key), mapOf(case.key to case.template))),
+                    )
+                every { observeVolume() } returns MutableStateFlow(60)
+                coEvery { playStartSound(case.startSound) } returns Unit
+                coEvery { speakText(case.spoken, volume = 60) } returns Unit
+                val vm = viewModel(available = true)
+                val collection =
+                    backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+                try {
+                    assertTrue(vm.uiState.first { !it.isLoading }.isTextToSpeechAvailable)
+                    vm.onPreviewClicked()
+                    coVerify(exactly = 1) { playStartSound(case.startSound) }
+                    coVerify(exactly = 1) { speakText(case.spoken, volume = 60) }
+                    verify(exactly = 1) { observeVolume() }
+                    confirmVerified(playStartSound, speakText, observeVolume)
+                } finally {
+                    collection.cancel()
+                    vm.viewModelScope.cancel()
+                }
             }
         }
 
@@ -1218,58 +951,6 @@ class ManualReadoutSetDetailViewModelTest {
                 vm.onPreviewClicked()
                 coVerify(exactly = 1) { playStartSound(LmuWindowsReadoutItemKey.VehicleApproach.Root) }
                 coVerify(exactly = 1) { speakText("差1.5、1.5", volume = 60) }
-                verify(exactly = 1) { observeVolume() }
-                confirmVerified(playStartSound, speakText, observeVolume)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `自己ベストのプレビューは先頭キーの開始音と置換済み本文を現在の音量で再生する`() =
-        runTest(dispatcher) {
-            val key = LmuWindowsReadoutItemKey.MyBestLap.Root.value
-            every { repository.observeSets() } returns
-                MutableStateFlow(
-                    listOf(ManualReadoutSet("target", listOf(key), mapOf(key to "記録{laptime}"))),
-                )
-            every { observeVolume() } returns MutableStateFlow(60)
-            coEvery { playStartSound(ReadoutItemKey.fromValue(key)!!) } returns Unit
-            coEvery { speakText("記録1分23秒456", volume = 60) } returns Unit
-            val vm = viewModel(available = true)
-            val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
-            try {
-                assertTrue(vm.uiState.first { !it.isLoading }.isTextToSpeechAvailable)
-                vm.onPreviewClicked()
-                coVerify(exactly = 1) { playStartSound(ReadoutItemKey.fromValue(key)!!) }
-                coVerify(exactly = 1) { speakText("記録1分23秒456", volume = 60) }
-                verify(exactly = 1) { observeVolume() }
-                confirmVerified(playStartSound, speakText, observeVolume)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `プレビューは先頭キーの開始音と置換済み本文を現在の音量で再生する`() =
-        runTest(dispatcher) {
-            val key = lmuWindowsManualReadoutItemKeys().first()
-            every { repository.observeSets() } returns
-                MutableStateFlow(
-                    listOf(ManualReadoutSet("target", listOf(key), mapOf(key to "残り{percent}%"))),
-                )
-            every { observeVolume() } returns MutableStateFlow(60)
-            coEvery { playStartSound(ReadoutItemKey.fromValue(key)!!) } returns Unit
-            coEvery { speakText("残り50%", volume = 60) } returns Unit
-            val vm = viewModel(available = true)
-            val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
-            try {
-                assertTrue(vm.uiState.first { !it.isLoading }.isTextToSpeechAvailable)
-                vm.onPreviewClicked()
-                coVerify(exactly = 1) { playStartSound(ReadoutItemKey.fromValue(key)!!) }
-                coVerify(exactly = 1) { speakText("残り50%", volume = 60) }
                 verify(exactly = 1) { observeVolume() }
                 confirmVerified(playStartSound, speakText, observeVolume)
             } finally {
