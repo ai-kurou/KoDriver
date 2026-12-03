@@ -31,16 +31,17 @@ class Salsa20Test {
     }
 
     @Test
-    fun `キーが32バイト未満の場合は例外をスローする`() {
-        assertFailsWith<IllegalArgumentException> {
-            Salsa20.decrypt(ByteArray(16), ByteArray(8), ByteArray(64))
-        }
-    }
-
-    @Test
-    fun `IVが8バイト未満の場合は例外をスローする`() {
-        assertFailsWith<IllegalArgumentException> {
-            Salsa20.decrypt(ByteArray(32), ByteArray(4), ByteArray(64))
+    fun `キーまたはIVが短い場合は例外をスローする`() {
+        // (ケース名, キー長, IV長)
+        val cases =
+            listOf(
+                Triple("キーが32バイト未満", 16, 8),
+                Triple("IVが8バイト未満", 32, 4),
+            )
+        cases.forEach { (name, keySize, ivSize) ->
+            assertFailsWith<IllegalArgumentException>(name) {
+                Salsa20.decrypt(ByteArray(keySize), ByteArray(ivSize), ByteArray(64))
+            }
         }
     }
 

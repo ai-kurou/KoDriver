@@ -336,52 +336,37 @@ class LmuWindowsMapperTest {
     }
 
     @Test
-    fun `findPlayerVehicleBaseはactiveVehiclesが0のときnullを返す`() {
-        val buf = emptyBuffer(playerIdx = 0)
-        buf.put(TELEMETRY_BASE + OFF_ACTIVE_VEHICLES, 0)
+    fun `findPlayerVehicleBaseは自車を読めない入力でnullを返す`() {
+        // (ケース名, playerIdx, activeVehicles)。vehicleBase のケースは playerIdx=3 の telemInfo スロットがバッファサイズを超える
+        val cases =
+            listOf(
+                Triple("activeVehiclesが0", 0, 0),
+                Triple("playerIdxがactiveVehicles以上", 1, 1),
+                Triple("vehicleBaseがバッファ範囲超過", 3, 4),
+            )
+        cases.forEach { (name, playerIdx, activeVehicles) ->
+            val buf = emptyBuffer(playerIdx = playerIdx)
+            buf.put(TELEMETRY_BASE + OFF_ACTIVE_VEHICLES, activeVehicles.toByte())
 
-        assertEquals(null, LmuWindowsMapper.findPlayerVehicleBase(buf))
+            assertEquals(null, LmuWindowsMapper.findPlayerVehicleBase(buf), name)
+        }
     }
 
     @Test
-    fun `findPlayerVehicleBaseはplayerIdxがactiveVehicles以上のときnullを返す`() {
-        val buf = emptyBuffer(playerIdx = 1)
-        buf.put(TELEMETRY_BASE + OFF_ACTIVE_VEHICLES, 1)
+    fun `mapは自車を読めない入力でnullを返す`() {
+        // (ケース名, playerIdx, activeVehicles)。findPlayerVehicleBase のケースと同じ入力
+        val cases =
+            listOf(
+                Triple("activeVehiclesが0", 0, 0),
+                Triple("playerIdxがactiveVehicles以上", 1, 1),
+                Triple("vehicleBaseがバッファ範囲超過", 3, 4),
+            )
+        cases.forEach { (name, playerIdx, activeVehicles) ->
+            val buf = emptyBuffer(playerIdx = playerIdx)
+            buf.put(TELEMETRY_BASE + OFF_ACTIVE_VEHICLES, activeVehicles.toByte())
 
-        assertEquals(null, LmuWindowsMapper.findPlayerVehicleBase(buf))
-    }
-
-    @Test
-    fun `mapはactiveVehiclesが0のときnullを返す`() {
-        val buf = emptyBuffer(playerIdx = 0)
-        buf.put(TELEMETRY_BASE + OFF_ACTIVE_VEHICLES, 0)
-
-        assertEquals(null, LmuWindowsMapper.map(buf))
-    }
-
-    @Test
-    fun `mapはplayerIdxがactiveVehicles以上のときnullを返す`() {
-        val buf = emptyBuffer(playerIdx = 1)
-        buf.put(TELEMETRY_BASE + OFF_ACTIVE_VEHICLES, 1)
-
-        assertEquals(null, LmuWindowsMapper.map(buf))
-    }
-
-    @Test
-    fun `findPlayerVehicleBaseはvehicleBaseがバッファ範囲を超えるときnullを返す`() {
-        // playerIdx=3 の telemInfo スロットはバッファサイズ(135_000)を超える
-        val buf = emptyBuffer(playerIdx = 3)
-        buf.put(TELEMETRY_BASE + OFF_ACTIVE_VEHICLES, 4)
-
-        assertEquals(null, LmuWindowsMapper.findPlayerVehicleBase(buf))
-    }
-
-    @Test
-    fun `mapはvehicleBaseがバッファ範囲を超えるときnullを返す`() {
-        val buf = emptyBuffer(playerIdx = 3)
-        buf.put(TELEMETRY_BASE + OFF_ACTIVE_VEHICLES, 4)
-
-        assertEquals(null, LmuWindowsMapper.map(buf))
+            assertEquals(null, LmuWindowsMapper.map(buf), name)
+        }
     }
 
     @Test
