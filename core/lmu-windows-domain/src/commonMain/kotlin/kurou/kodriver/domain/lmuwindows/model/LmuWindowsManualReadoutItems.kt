@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.lmuwindows.model
 
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
@@ -89,6 +90,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
             ::findUnknownLmuWindowsPitTimingReadoutPlaceholders,
             { formatLmuWindowsPitTimingReadoutText(it, PREVIEW_PIT_TIMING_LAPS) },
             LmuWindowsReadoutItemKey.PitTiming.Root,
+            LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT,
         ),
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.PitTiming.TyreWear,
@@ -99,6 +101,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
             ::findUnknownLmuWindowsPitTimingReadoutPlaceholders,
             { formatLmuWindowsPitTimingReadoutText(it, PREVIEW_PIT_TIMING_LAPS) },
             LmuWindowsReadoutItemKey.PitTiming.Root,
+            LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT,
         ),
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.RemainingFuel.Laps,
@@ -109,6 +112,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
             ::findUnknownLmuWindowsPitTimingReadoutPlaceholders,
             { formatLmuWindowsPitTimingReadoutText(it, PREVIEW_PIT_TIMING_LAPS) },
             LmuWindowsReadoutItemKey.RemainingFuel.Root,
+            LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT,
         ),
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.ClassCarGap.Root,

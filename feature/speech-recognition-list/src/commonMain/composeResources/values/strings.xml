@@ -8,6 +8,8 @@
     <string name="speech_command_guide_wake_timeout_note">確認音のあと約%1$d秒以内に言ってください。時間切れになると下降音が鳴ります。</string>
     <string name="speech_command_guide_say_to_end_note">語句の一部だけでなく、できるだけ最後まではっきり言ってください。</string>
     <string name="speech_command_guide_phrase_count">%1$d通り</string>
+    <string name="speech_command_guide_lap_estimate_after_launch">起動後に1周以上走行すると読み上げできます。値は起動後の消費量からの推定です。</string>
+    <string name="speech_command_guide_lap_estimate_excluding_pit">補給・タイヤ交換をした周は計測に使いません。</string>
     <string name="speech_command_guide_category_virtual_energy">バーチャルエネルギー</string>
     <string name="speech_command_guide_category_fuel">燃料</string>
     <string name="speech_command_guide_category_tyre">タイヤ</string>
