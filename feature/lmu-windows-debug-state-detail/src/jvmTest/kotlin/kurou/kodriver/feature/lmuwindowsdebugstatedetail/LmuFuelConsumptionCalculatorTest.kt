@@ -70,36 +70,30 @@ class LmuFuelConsumptionCalculatorTest {
     }
 
     @Test
-    fun `LMU virtualEnergyがnullの場合はnullを返す`() {
-        assertNull(
-            calculateLmuVirtualEnergyConsumption(
-                virtualEnergy = null,
-                telemetry = sampleLmuTelemetry(currentLap = 5),
-                baseline = LmuWindowsVirtualEnergyBaseline(1.0, 0),
-            ),
-        )
-    }
-
-    @Test
-    fun `LMU telemetryがnullの場合はnullを返す`() {
-        assertNull(
-            calculateLmuVirtualEnergyConsumption(
-                virtualEnergy = LmuWindowsVirtualEnergyData(remainingRatio = LmuWindowsVirtualEnergyRatio(0.5)),
-                telemetry = null,
-                baseline = LmuWindowsVirtualEnergyBaseline(1.0, 0),
-            ),
-        )
-    }
-
-    @Test
-    fun `LMU currentLapが0以下の場合はnullを返す`() {
-        assertNull(
-            calculateLmuVirtualEnergyConsumption(
-                virtualEnergy = LmuWindowsVirtualEnergyData(remainingRatio = LmuWindowsVirtualEnergyRatio(0.5)),
-                telemetry = sampleLmuTelemetry(currentLap = 0),
-                baseline = LmuWindowsVirtualEnergyBaseline(1.0, 0),
-            ),
-        )
+    fun `LMUのバーチャルエネルギー入力が欠ける・周回数が0以下の場合はnullを返す`() {
+        val halfEnergy = LmuWindowsVirtualEnergyData(remainingRatio = LmuWindowsVirtualEnergyRatio(0.5))
+        val cases =
+            listOf(
+                "virtualEnergyがnull" to
+                    calculateLmuVirtualEnergyConsumption(
+                        virtualEnergy = null,
+                        telemetry = sampleLmuTelemetry(currentLap = 5),
+                        baseline = LmuWindowsVirtualEnergyBaseline(1.0, 0),
+                    ),
+                "telemetryがnull" to
+                    calculateLmuVirtualEnergyConsumption(
+                        virtualEnergy = halfEnergy,
+                        telemetry = null,
+                        baseline = LmuWindowsVirtualEnergyBaseline(1.0, 0),
+                    ),
+                "currentLapが0以下" to
+                    calculateLmuVirtualEnergyConsumption(
+                        virtualEnergy = halfEnergy,
+                        telemetry = sampleLmuTelemetry(currentLap = 0),
+                        baseline = LmuWindowsVirtualEnergyBaseline(1.0, 0),
+                    ),
+            )
+        cases.forEach { (name, result) -> assertNull(result, name) }
     }
 
     @Test
@@ -139,38 +133,28 @@ class LmuFuelConsumptionCalculatorTest {
     }
 
     @Test
-    fun `タイヤ摩耗 telemetryがnullの場合はnullを返す`() {
-        assertNull(calculateLmuTyreWearRemainingLaps(null, baseline = LmuWindowsTyreWearBaseline(1.0, 0)))
-    }
-
-    @Test
-    fun `タイヤ摩耗 currentLapが0以下の場合はnullを返す`() {
-        assertNull(
-            calculateLmuTyreWearRemainingLaps(
-                sampleLmuTelemetry(currentLap = 0, wheels = mapOf(WheelIndex.FRONT_LEFT to 0.5)),
-                baseline = LmuWindowsTyreWearBaseline(1.0, 0),
-            ),
-        )
-    }
-
-    @Test
-    fun `タイヤ摩耗 wheelsが空の場合はnullを返す`() {
-        assertNull(
-            calculateLmuTyreWearRemainingLaps(
-                sampleLmuTelemetry(currentLap = 5, wheels = emptyMap()),
-                baseline = LmuWindowsTyreWearBaseline(1.0, 0),
-            ),
-        )
-    }
-
-    @Test
-    fun `タイヤ摩耗 摩耗量が0以下（残溝が減っていない）場合はnullを返す`() {
-        assertNull(
-            calculateLmuTyreWearRemainingLaps(
-                sampleLmuTelemetry(currentLap = 3, wheels = mapOf(WheelIndex.FRONT_LEFT to 1.0)),
-                baseline = LmuWindowsTyreWearBaseline(1.0, 0),
-            ),
-        )
+    fun `タイヤ摩耗は入力が欠ける・周回数が0以下・摩耗していない場合はnullを返す`() {
+        val baseline = LmuWindowsTyreWearBaseline(1.0, 0)
+        val cases =
+            listOf(
+                "telemetryがnull" to calculateLmuTyreWearRemainingLaps(null, baseline = baseline),
+                "currentLapが0以下" to
+                    calculateLmuTyreWearRemainingLaps(
+                        sampleLmuTelemetry(currentLap = 0, wheels = mapOf(WheelIndex.FRONT_LEFT to 0.5)),
+                        baseline = baseline,
+                    ),
+                "wheelsが空" to
+                    calculateLmuTyreWearRemainingLaps(
+                        sampleLmuTelemetry(currentLap = 5, wheels = emptyMap()),
+                        baseline = baseline,
+                    ),
+                "摩耗量が0以下（残溝が減っていない）" to
+                    calculateLmuTyreWearRemainingLaps(
+                        sampleLmuTelemetry(currentLap = 3, wheels = mapOf(WheelIndex.FRONT_LEFT to 1.0)),
+                        baseline = baseline,
+                    ),
+            )
+        cases.forEach { (name, result) -> assertNull(result, name) }
     }
 
     @Test

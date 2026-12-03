@@ -39,33 +39,23 @@ class AppScreenPrimarySimulatorItemTest {
     }
 
     @Test
-    fun `lmu_windowsの場合ラベルはLMUになる`() {
-        var label = ""
+    fun `simulatorIdごとのラベルはLMU_GT7_ACEの表示名になる`() {
+        val expectedBySimulatorId =
+            mapOf(
+                "lmu_windows" to "LMU (Win)",
+                "gt7_ps5" to "GT7",
+                "ace_windows" to "ACE (Win)",
+            )
+        val labels = mutableMapOf<String, String>()
         rule.setContent {
-            label = appScreenPrimarySimulatorLabel(simulatorId = "lmu_windows")
+            expectedBySimulatorId.keys.forEach { simulatorId ->
+                labels[simulatorId] = appScreenPrimarySimulatorLabel(simulatorId = simulatorId)
+            }
         }
 
-        assertEquals("LMU (Win)", label)
-    }
-
-    @Test
-    fun `gt7_ps5の場合ラベルはGT7になる`() {
-        var label = ""
-        rule.setContent {
-            label = appScreenPrimarySimulatorLabel(simulatorId = "gt7_ps5")
+        expectedBySimulatorId.forEach { (simulatorId, expectedLabel) ->
+            assertEquals(expectedLabel, labels[simulatorId], "simulatorId=$simulatorId")
         }
-
-        assertEquals("GT7", label)
-    }
-
-    @Test
-    fun `ace_windowsの場合ラベルはACE (Win)になる`() {
-        var label = ""
-        rule.setContent {
-            label = appScreenPrimarySimulatorLabel(simulatorId = "ace_windows")
-        }
-
-        assertEquals("ACE (Win)", label)
     }
 
     @Test

@@ -37,13 +37,9 @@ class FuelConsumptionCalculatorTest {
     }
 
     @Test
-    fun `GT7 telemetryがnullの場合は残量割合を返さない`() {
-        assertNull(calculateGt7FuelRemainingPercent(null))
-    }
-
-    @Test
-    fun `GT7 telemetryがnullの場合はnullを返す`() {
-        assertNull(calculateGt7FuelConsumption(null))
+    fun `GT7 telemetryがnullの場合は残量割合と消費量を返さない`() {
+        assertNull(calculateGt7FuelRemainingPercent(null), "残量割合")
+        assertNull(calculateGt7FuelConsumption(null), "消費量")
     }
 
     @Test
