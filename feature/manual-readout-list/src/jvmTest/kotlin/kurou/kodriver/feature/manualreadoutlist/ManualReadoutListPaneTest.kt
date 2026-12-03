@@ -287,7 +287,7 @@ class ManualReadoutListPaneTest {
             .assertIsDisplayed()
         rule.onNodeWithText("編集モード").assertDoesNotExist()
         rule
-            .onNodeWithText("読み上げる値がない項目は「データがありません」と読み上げます。")
+            .onNodeWithText("読み上げる値がない項目は「データがありません」と読み上げます。残り周回数の項目は、起動後に周回を重ねるまでデータがありません。")
             .performScrollTo()
             .assertIsDisplayed()
         rule.onNodeWithText("長押しで編集・削除").performScrollTo().assertIsDisplayed()
