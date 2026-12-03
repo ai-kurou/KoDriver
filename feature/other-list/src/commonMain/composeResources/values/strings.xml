@@ -4,6 +4,7 @@
     <string name="item_voice">読み上げ音声</string>
     <string name="item_android_audio_usage">音声の用途</string>
     <string name="item_keep_screen_on">テレメトリ受信中は画面をスリープさせない</string>
+    <string name="item_keep_screen_on_summary">画面を消したり他のアプリに切り替えたりすると、読み上げと音声認識は止まります。走行中は画面を点けたままにしてください。</string>
     <string name="item_readout_start_sound">読み上げ開始音</string>
     <string name="item_tts_engine_missing">音声合成アプリをインストール</string>
     <string name="item_tts_language_data_missing">音声合成の日本語データを設定</string>

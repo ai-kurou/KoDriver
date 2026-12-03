@@ -26,6 +26,7 @@ import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
 import kurou.kodriver.feature.otherlist.generated.resources.Res
 import kurou.kodriver.feature.otherlist.generated.resources.console_ip_not_configured
 import kurou.kodriver.feature.otherlist.generated.resources.item_github_repository_star_request
+import kurou.kodriver.feature.otherlist.generated.resources.item_keep_screen_on_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_microphone_cut_quiet_sound_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_microphone_cut_quiet_sound_summary_off
 import kurou.kodriver.feature.otherlist.generated.resources.item_overlay_background_opacity_summary
@@ -153,6 +154,8 @@ private fun otherAppSettingsSupportingContent(
 ): (@Composable () -> Unit)? =
     if (item == OtherListItemType.Theme) {
         { OtherThemeSummary(uiState.themeMode) }
+    } else if (item == OtherListItemType.KeepScreenOn) {
+        { Text(stringResource(Res.string.item_keep_screen_on_summary)) }
     } else if (uiState.startupDisabledByOs) {
         { OtherStartupDisabledByOsSummary() }
     } else {
@@ -233,6 +236,7 @@ private fun otherListItemSupportingContent(
             otherSettingValueSupportingContent(item, uiState)
         }
 
+        OtherListItemType.KeepScreenOn,
         OtherListItemType.Theme,
         OtherListItemType.Startup,
         -> {
