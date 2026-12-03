@@ -199,57 +199,42 @@ class ManualReadoutPreviewTest {
     }
 
     @Test
-    fun `GT7の燃料残り周回数は3周でプレビューし空欄は読まない`() {
-        val key = Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.Gt7Ps5.id, selectedItemKeys = listOf(key))
-        assertEquals("燃料は残り約3周", manualReadoutPreview(state))
-        assertEquals("あと3周", manualReadoutPreview(state.copy(itemTexts = mapOf(key to "あと{laps}周"))))
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
+    fun `燃料残量の既定文言と編集文言はサンプル値に置換する`() {
+        val cases =
+            listOf(
+                Triple(Simulator.LmuWindows.id, LmuWindowsReadoutItemKey.RemainingFuel.Root.value, "LMU"),
+                Triple(Simulator.AceWindows.id, AceWindowsReadoutItemKey.RemainingFuel.Root.value, "ACE"),
+                Triple(Simulator.Gt7Ps5.id, Gt7Ps5ReadoutItemKey.RemainingFuel.Root.value, "GT7"),
+            )
+        cases.forEach { (simulatorId, key, label) ->
+            val state = ManualReadoutSetDetailUiState(simulatorId = simulatorId, selectedItemKeys = listOf(key))
+            assertEquals("燃料は残り50%", manualReadoutPreview(state), "$label の既定文言")
+            assertEquals(
+                "残り50% {unknown}",
+                manualReadoutPreview(state.copy(itemTexts = mapOf(key to "残り{percent}% {unknown}"))),
+                "$label の編集文言",
+            )
+            assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))), "$label の空欄")
+        }
     }
 
     @Test
-    fun `LMUの燃料残量の既定文言と編集文言はサンプル値に置換する`() {
-        val key = LmuWindowsReadoutItemKey.RemainingFuel.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("燃料は残り50%", manualReadoutPreview(state))
-        assertEquals(
-            "残り50% {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "残り{percent}% {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-    }
-
-    @Test
-    fun `ACEの燃料残量の既定文言と編集文言はサンプル値に置換する`() {
-        val key = AceWindowsReadoutItemKey.RemainingFuel.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.AceWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("燃料は残り50%", manualReadoutPreview(state))
-        assertEquals(
-            "残り50% {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "残り{percent}% {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-    }
-
-    @Test
-    fun `ACEの燃料残り周回数の既定文言と編集文言はサンプル値に置換する`() {
-        val key = AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.AceWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("燃料は残り約5周", manualReadoutPreview(state))
-        assertEquals("あと5周", manualReadoutPreview(state.copy(itemTexts = mapOf(key to "あと{laps}周"))))
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-    }
-
-    @Test
-    fun `GT7の燃料残量の既定文言と編集文言はサンプル値に置換する`() {
-        val key = Gt7Ps5ReadoutItemKey.RemainingFuel.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.Gt7Ps5.id, selectedItemKeys = listOf(key))
-        assertEquals("燃料は残り50%", manualReadoutPreview(state))
-        assertEquals(
-            "残り50% {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "残り{percent}% {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
+    fun `燃料残り周回数の既定文言と編集文言はサンプル値に置換し空欄は読まない`() {
+        val cases =
+            listOf(
+                Triple(Simulator.AceWindows.id, AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value, "5"),
+                Triple(Simulator.Gt7Ps5.id, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value, "3"),
+            )
+        cases.forEach { (simulatorId, key, laps) ->
+            val state = ManualReadoutSetDetailUiState(simulatorId = simulatorId, selectedItemKeys = listOf(key))
+            assertEquals("燃料は残り約${laps}周", manualReadoutPreview(state), "$simulatorId の既定文言")
+            assertEquals(
+                "あと${laps}周",
+                manualReadoutPreview(state.copy(itemTexts = mapOf(key to "あと{laps}周"))),
+                "$simulatorId の編集文言",
+            )
+            assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))), "$simulatorId の空欄")
+        }
     }
 
     @Test
