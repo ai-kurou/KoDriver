@@ -7,7 +7,7 @@ import org.junit.Rule
 import org.junit.Test
 
 private const val KEEP_SCREEN_ON_SUMMARY =
-    "画面を消したり他のアプリに切り替えたりすると、読み上げと音声認識は止まります。走行中は画面を点けたままにしてください。"
+    "画面オフや他アプリ表示中は、読み上げと音声認識が止まります"
 
 class OtherListPaneKeepScreenOnTest {
     @get:Rule
