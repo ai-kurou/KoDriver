@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -12,6 +13,8 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -19,6 +22,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import kurou.kodriver.buildlogic.screenshottest.assertEditableTextEquals
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.LAP_ESTIMATE_NOTE_TEST_TAG
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import org.junit.Rule
@@ -41,6 +45,19 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailPaneTest {
         }
 
         rule.onNodeWithText("読み上げる文言は下の欄で設定できます。", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `起動後の走行が必要な旨の注記が補給・タイヤ交換の文なしで表示される`() {
+        rule.setContent {
+            KoDriverTheme {
+                Gt7Ps5AutoReadoutRemainingFuelLapsDetailPaneContent()
+            }
+        }
+
+        rule.onAllNodesWithTag(LAP_ESTIMATE_NOTE_TEST_TAG).assertCountEquals(1)
+        rule.onNodeWithText("起動後に1周以上走行すると読み上げできます。値は起動後の消費量からの推定です。").assertExists()
+        rule.onAllNodesWithText("補給・タイヤ交換をした周は計測に使いません。", substring = true).assertCountEquals(0)
     }
 
     @Test

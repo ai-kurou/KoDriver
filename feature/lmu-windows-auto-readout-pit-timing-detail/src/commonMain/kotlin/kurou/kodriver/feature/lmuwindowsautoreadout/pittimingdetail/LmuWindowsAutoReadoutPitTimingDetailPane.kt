@@ -40,6 +40,7 @@ import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.LapEstimateNoteText
 import kurou.kodriver.core.designsystem.ReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
@@ -182,6 +183,14 @@ internal fun LmuWindowsAutoReadoutPitTimingDetailPaneContent(
             modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
             bottomContent = {
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    LapEstimateNoteText(
+                        excludingPit = true,
+                        modifier =
+                            Modifier.padding(
+                                horizontal = KoDriverSpacing.small,
+                                vertical = KoDriverSpacing.small,
+                            ),
+                    )
                     DetailPaneSubtitle(
                         text = stringResource(Res.string.pit_timing_vehicle_class_target_subtitle),
                     )
@@ -240,6 +249,14 @@ internal fun LmuWindowsAutoReadoutPitTimingDetailPaneContent(
             modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
             bottomContent = {
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    LapEstimateNoteText(
+                        excludingPit = true,
+                        modifier =
+                            Modifier.padding(
+                                horizontal = KoDriverSpacing.small,
+                                vertical = KoDriverSpacing.small,
+                            ),
+                    )
                     PitTimingReadoutFields(
                         text = uiState.tyreWearText,
                         defaultText = LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_READOUT_TEXT_DEFAULT,
@@ -287,6 +304,14 @@ internal fun LmuWindowsAutoReadoutPitTimingDetailPaneContent(
             modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
             bottomContent = {
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    LapEstimateNoteText(
+                        excludingPit = true,
+                        modifier =
+                            Modifier.padding(
+                                horizontal = KoDriverSpacing.small,
+                                vertical = KoDriverSpacing.small,
+                            ),
+                    )
                     DetailPaneSubtitle(
                         text = stringResource(Res.string.pit_timing_vehicle_class_target_subtitle),
                     )

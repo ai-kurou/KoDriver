@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.LAP_ESTIMATE_NOTE_TEST_TAG
 import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideGroup
@@ -117,7 +118,7 @@ class SpeechRecognitionListPaneTest {
             }
         }
 
-        rule.onAllNodesWithTag(LAP_ESTIMATE_NOTE_TAG).assertCountEquals(1)
+        rule.onAllNodesWithTag(LAP_ESTIMATE_NOTE_TEST_TAG).assertCountEquals(1)
         rule.onNodeWithText(AFTER_LAUNCH_NOTE).assertIsDisplayed()
         rule.onNodeWithText(EXCLUDING_PIT_NOTE, substring = true).assertDoesNotExist()
     }

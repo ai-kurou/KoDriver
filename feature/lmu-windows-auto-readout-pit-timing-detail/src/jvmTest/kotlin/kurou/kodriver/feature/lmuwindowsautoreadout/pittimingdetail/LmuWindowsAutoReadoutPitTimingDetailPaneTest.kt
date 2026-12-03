@@ -16,6 +16,7 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.LAP_ESTIMATE_NOTE_TEST_TAG
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import org.junit.Rule
 import org.junit.Test
@@ -38,6 +40,21 @@ import kotlin.test.assertTrue
 class LmuWindowsAutoReadoutPitTimingDetailPaneTest {
     @get:Rule
     val rule = createComposeRule()
+
+    @Test
+    fun `バーチャルエネルギー・タイヤ摩耗・燃料の各カードに起動後の走行が必要な旨の注記が表示される`() {
+        rule.setContent {
+            KoDriverTheme {
+                LmuWindowsAutoReadoutPitTimingDetailPaneContent(modifier = Modifier.requiredSize(360.dp, 6000.dp))
+            }
+        }
+
+        rule.onAllNodesWithTag(LAP_ESTIMATE_NOTE_TEST_TAG).assertCountEquals(3)
+        rule
+            .onAllNodesWithText(
+                "起動後に1周以上走行すると読み上げできます。値は起動後の消費量からの推定です。補給・タイヤ交換をした周は計測に使いません。",
+            ).assertCountEquals(3)
+    }
 
     @Test
     fun `バーチャルエネルギーと燃料の両カードに対象クラスの見出しと全6クラスの対象区分が表示される`() {
