@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DonutLarge
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
@@ -52,6 +51,7 @@ import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.KoDriverPhraseChip
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.LapEstimateNoteText
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.domain.model.LapEstimateNote
@@ -65,8 +65,6 @@ import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_c
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_time
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_tyre
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_virtual_energy
-import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_lap_estimate_after_launch
-import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_lap_estimate_excluding_pit
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_phrase_count
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_say_to_end_note
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_step_chime
@@ -79,12 +77,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 internal const val SPEECH_RECOGNITION_LIST_PANE_TEST_TAG = "speech_recognition_list_pane"
-internal const val LAP_ESTIMATE_NOTE_TAG = "speech_lap_estimate_note"
 
 private val BOTTOM_END_OVERLAY_CLEARANCE = 56.dp
 private val STRIPE_WIDTH = 5.dp
 private val CATEGORY_ICON_SIZE = 18.dp
-private val LAP_ESTIMATE_NOTE_ICON_SIZE = 16.dp
 private val STEP_NUMBER_SIZE = 20.dp
 private const val FLOW_LINE_ALPHA = 0.35f
 private const val MILLIS_PER_SECOND = 1_000L
@@ -383,37 +379,10 @@ private fun SpeechCommandGuideCard(
                     )
                 }
             }
-            item.lapEstimateNote?.let { LapEstimateNoteText(it) }
-        }
-    }
-}
-
-/** 残り周回数の項目に添える注記。起動後に周回を重ねるまで読み上げできないこと、値が推定であることを伝える。 */
-@Composable
-private fun LapEstimateNoteText(note: LapEstimateNote) {
-    val text =
-        buildString {
-            append(stringResource(Res.string.speech_command_guide_lap_estimate_after_launch))
-            if (note == LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT) {
-                append(stringResource(Res.string.speech_command_guide_lap_estimate_excluding_pit))
+            item.lapEstimateNote?.let { note ->
+                LapEstimateNoteText(excludingPit = note == LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT)
             }
         }
-    Row(
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
-        modifier = Modifier.testTag(LAP_ESTIMATE_NOTE_TAG),
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Info,
-            contentDescription = null,
-            modifier = Modifier.size(LAP_ESTIMATE_NOTE_ICON_SIZE),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

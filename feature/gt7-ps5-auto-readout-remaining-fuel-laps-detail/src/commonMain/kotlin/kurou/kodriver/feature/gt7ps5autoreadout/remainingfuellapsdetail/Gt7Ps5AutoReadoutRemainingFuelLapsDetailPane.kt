@@ -18,6 +18,7 @@ import kurou.kodriver.core.designsystem.DetailPaneCard
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.LapEstimateNoteText
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
@@ -110,6 +111,14 @@ internal fun Gt7Ps5AutoReadoutRemainingFuelLapsDetailPaneContent(
             modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
             bottomContent = {
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    LapEstimateNoteText(
+                        excludingPit = false,
+                        modifier =
+                            Modifier.padding(
+                                horizontal = KoDriverSpacing.small,
+                                vertical = KoDriverSpacing.small,
+                            ),
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.large)) {
                         Column {
                             PlaceholderReadoutTextField(
