@@ -56,6 +56,11 @@ Windows 共有メモリ（JNA/kernel32）のように非 Windows 環境でイン
 - テスト名は日本語のバッククォート記法（`` `初期状態は Connecting を返す`() ``）
 - ViewModel の `uiState` から流れてきた内容を検証するときは `first()` を使う
 - テストケース数は最小限に絞ること。正常系・異常系・境界値の 3 軸を意識し、冗長なケースは省く
+  - カバレッジを下げない範囲で、同じ分岐を通るだけのケースは書かない
+  - 入力値だけが違い分岐が同じケースは 1 つのテストにまとめる（表を `forEach` で回す、`assertNull` を並べる、Compose UI テストでは 1 回の `setContent` で複数項目を確認する）
+  - ループで回す場合は、失敗時にどのケースか分かるよう `assertEquals` 等のメッセージにケース名を入れる
+  - スクリーンショットテストはゴールデン画像が変わるため統合しない
+  - ViewModel・UseCase の「項目が無効なら読み上げない」系は経路ごとに前提が違うため、無理に統合しない
 - モックはテストクラスのプロパティとして `private val xxx: Xxx = mockk()` で宣言する。`relaxUnitFun = true` / `relaxed = true` が必要な場合は `mockk(relaxUnitFun = true)` のように引数で指定する。`@MockK` アノテーション + `lateinit var` + `MockKAnnotations.init(this)` は使わない（DeepSource の `KT-W1047` 誤検出を避けるため。#1613）。テストケース内でモックを生成しない点は変わらない。
 - `every`/`coEvery` によるスタブ設定は **各テストケース内で行うこと**。`setUp()` でスタブまで済ませると、そのテストケースが何を前提にしているかがテスト本体だけを読んでも分からなくなり、他のテストケースの前提を変更した際に気づかず壊す原因になる。
 - モックへの呼び出し自体をテスト対象として検証する場合は、通常関数を `every` でスタブしたら対応する `verify`、suspend 関数を `coEvery` でスタブしたら対応する `coVerify` を書き、メソッド・引数・回数を一致させる。呼び出されないことを期待する場合も `verify(exactly = 0)` / `coVerify(exactly = 0)` で明示する。戻り値や状態を作るためだけのスタブには、実装詳細への過剰な依存を避けるため呼び出し検証を要求しない。
@@ -93,6 +98,8 @@ confirmVerified(jmdns)
 ## カバレッジ
 
 Kover でカバレッジを計測する。kover プラグインを適用したモジュールは、ルートの `build.gradle.kts` の `subprojects { }` が自動でカバレッジ集計に加える（手動登録は不要）。KMP ライブラリは convention plugin `kmp-library`（`feature-kmp` 経由を含む）で kover を適用する。
+
+テストの追加・統合・削除でカバレッジを下げないこと。変更したモジュールで `koverXmlReport` を変更の前後で取り、行・分岐のカバレッジが下がっていないことを確認する。
 
 CI の `unit-test` ジョブは `-PexcludeScreenshotTests=true` でスクリーンショットテストを除外している。
 
