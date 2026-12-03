@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.othervoicepitchdetail
 
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -91,34 +92,36 @@ class OtherVoicePitchDetailViewModelTest {
         }
 
     @Test
-    fun `声の高さを変更するとUiStateが更新される`() =
+    fun `声の高さを変更するとUiStateが更新され、浮動小数点誤差を含む値は0点1刻みに丸めて保存する`() =
         runTest {
-            every { repository.voicePitch() } returns pitchFlow
-            coEvery { repository.saveVoicePitch(0.7f) } answers { pitchFlow.update { 0.7f } }
-            val viewModel = createViewModel()
+            val cases =
+                listOf(
+                    PitchCase(input = 0.7f, description = "通常の値"),
+                    PitchCase(input = 0.70000005f, description = "スライダーの浮動小数点誤差を含む値"),
+                )
+            cases.forEach { case ->
+                clearMocks(repository)
+                every { repository.voicePitch() } returns pitchFlow
+                coEvery { repository.saveVoicePitch(0.7f) } answers { pitchFlow.update { 0.7f } }
+                val viewModel = createViewModel()
 
-            viewModel.onPitchChanged(0.7f)
+                viewModel.onPitchChanged(case.input)
 
-            assertEquals(OtherVoicePitchDetailUiState(pitch = 0.7f), viewModel.uiState.first())
-            verify(exactly = 1) { repository.voicePitch() }
-            coVerify(exactly = 1) { repository.saveVoicePitch(0.7f) }
-            confirmVerified(repository)
+                assertEquals(
+                    OtherVoicePitchDetailUiState(pitch = 0.7f),
+                    viewModel.uiState.first(),
+                    "${case.description}（入力: ${case.input}）",
+                )
+                verify(exactly = 1) { repository.voicePitch() }
+                coVerify(exactly = 1) { repository.saveVoicePitch(0.7f) }
+                confirmVerified(repository)
+            }
         }
 
-    @Test
-    fun `スライダーの浮動小数点誤差を0点1刻みに丸めて保存する`() =
-        runTest {
-            every { repository.voicePitch() } returns pitchFlow
-            coEvery { repository.saveVoicePitch(0.7f) } answers { pitchFlow.update { 0.7f } }
-            val viewModel = createViewModel()
-
-            viewModel.onPitchChanged(0.70000005f)
-
-            assertEquals(OtherVoicePitchDetailUiState(pitch = 0.7f), viewModel.uiState.first())
-            verify(exactly = 1) { repository.voicePitch() }
-            coVerify(exactly = 1) { repository.saveVoicePitch(0.7f) }
-            confirmVerified(repository)
-        }
+    private data class PitchCase(
+        val input: Float,
+        val description: String,
+    )
 
     @Test
     fun `試聴ボタンで保存済みの声の高さのまま音量付きで読み上げる`() =

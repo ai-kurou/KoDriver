@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.othervoicespeeddetail
 
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -91,34 +92,36 @@ class OtherVoiceSpeedDetailViewModelTest {
         }
 
     @Test
-    fun `速度を変更するとUiStateが更新される`() =
+    fun `速度を変更するとUiStateが更新され、浮動小数点誤差を含む値は0点1刻みに丸めて保存する`() =
         runTest {
-            every { repository.voiceSpeed() } returns speedFlow
-            coEvery { repository.saveVoiceSpeed(0.7f) } answers { speedFlow.update { 0.7f } }
-            val viewModel = createViewModel()
+            val cases =
+                listOf(
+                    SpeedCase(input = 0.7f, description = "通常の値"),
+                    SpeedCase(input = 0.70000005f, description = "スライダーの浮動小数点誤差を含む値"),
+                )
+            cases.forEach { case ->
+                clearMocks(repository)
+                every { repository.voiceSpeed() } returns speedFlow
+                coEvery { repository.saveVoiceSpeed(0.7f) } answers { speedFlow.update { 0.7f } }
+                val viewModel = createViewModel()
 
-            viewModel.onSpeedChanged(0.7f)
+                viewModel.onSpeedChanged(case.input)
 
-            assertEquals(OtherVoiceSpeedDetailUiState(speed = 0.7f), viewModel.uiState.first())
-            verify(exactly = 1) { repository.voiceSpeed() }
-            coVerify(exactly = 1) { repository.saveVoiceSpeed(0.7f) }
-            confirmVerified(repository)
+                assertEquals(
+                    OtherVoiceSpeedDetailUiState(speed = 0.7f),
+                    viewModel.uiState.first(),
+                    "${case.description}（入力: ${case.input}）",
+                )
+                verify(exactly = 1) { repository.voiceSpeed() }
+                coVerify(exactly = 1) { repository.saveVoiceSpeed(0.7f) }
+                confirmVerified(repository)
+            }
         }
 
-    @Test
-    fun `スライダーの浮動小数点誤差を0点1刻みに丸めて保存する`() =
-        runTest {
-            every { repository.voiceSpeed() } returns speedFlow
-            coEvery { repository.saveVoiceSpeed(0.7f) } answers { speedFlow.update { 0.7f } }
-            val viewModel = createViewModel()
-
-            viewModel.onSpeedChanged(0.70000005f)
-
-            assertEquals(OtherVoiceSpeedDetailUiState(speed = 0.7f), viewModel.uiState.first())
-            verify(exactly = 1) { repository.voiceSpeed() }
-            coVerify(exactly = 1) { repository.saveVoiceSpeed(0.7f) }
-            confirmVerified(repository)
-        }
+    private data class SpeedCase(
+        val input: Float,
+        val description: String,
+    )
 
     @Test
     fun `試聴ボタンで保存済みの速度のまま音量付きで読み上げる`() =

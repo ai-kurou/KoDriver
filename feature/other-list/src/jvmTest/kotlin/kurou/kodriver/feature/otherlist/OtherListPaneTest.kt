@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -672,62 +674,50 @@ class OtherListPaneTest {
     }
 
     @Test
-    fun `アプリバージョンを5回連続タップするとコールバックを呼ぶ`() {
-        var tappedCount = 0
-
-        rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.Feedback),
-                        appVersionLabel = "Android版KoDriverバージョン",
-                        appVersion = "1.2.3",
-                    ),
-                onItemClick = {},
-                onOverlayVisibleChange = {},
-                onKeepScreenOnChange = {},
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
-                onAppVersionTapped = { tappedCount++ },
+    fun `アプリバージョンを連続タップした回数が5回に達したときだけコールバックを呼ぶ`() {
+        val cases =
+            listOf(
+                TapCase(tapCount = 5, expectedCallbacks = 1),
+                TapCase(tapCount = 4, expectedCallbacks = 0),
             )
+        val caseIndex = mutableStateOf(0)
+        var tappedCount = 0
+        rule.setContent {
+            // ケースごとに Pane を作り直すため key で区切る
+            key(caseIndex.value) {
+                OtherListPane(
+                    uiState =
+                        OtherListUiState(
+                            items = listOf(OtherListItemType.Feedback),
+                            appVersionLabel = "Android版KoDriverバージョン",
+                            appVersion = "1.2.3",
+                        ),
+                    onItemClick = {},
+                    onOverlayVisibleChange = {},
+                    onKeepScreenOnChange = {},
+                    onDynamicColorEnabledChange = {},
+                    onHapticFeedbackEnabledChange = {},
+                    onStartupEnabledChange = {},
+                    onAppVersionTapped = { tappedCount++ },
+                )
+            }
         }
-
-        repeat(5) {
-            rule.onNode(hasText("Android版KoDriverバージョン")).performClick()
+        cases.forEachIndexed { index, case ->
+            rule.runOnIdle {
+                caseIndex.value = index
+                tappedCount = 0
+            }
+            repeat(case.tapCount) {
+                rule.onNode(hasText("Android版KoDriverバージョン")).performClick()
+            }
+            assertEquals(case.expectedCallbacks, tappedCount, "${case.tapCount}回タップ時のコールバック回数")
         }
-
-        assertEquals(1, tappedCount)
     }
 
-    @Test
-    fun `アプリバージョンを4回タップしてもコールバックを呼ばない`() {
-        var tappedCount = 0
-
-        rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.Feedback),
-                        appVersionLabel = "Android版KoDriverバージョン",
-                        appVersion = "1.2.3",
-                    ),
-                onItemClick = {},
-                onOverlayVisibleChange = {},
-                onKeepScreenOnChange = {},
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
-                onAppVersionTapped = { tappedCount++ },
-            )
-        }
-
-        repeat(4) {
-            rule.onNode(hasText("Android版KoDriverバージョン")).performClick()
-        }
-
-        assertEquals(0, tappedCount)
-    }
+    private data class TapCase(
+        val tapCount: Int,
+        val expectedCallbacks: Int,
+    )
 
     @Test
     fun `表示項目に応じたセクション見出しを表示する`() {

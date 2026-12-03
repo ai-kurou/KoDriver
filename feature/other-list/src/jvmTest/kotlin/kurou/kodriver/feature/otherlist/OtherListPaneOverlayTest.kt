@@ -1,5 +1,8 @@
 package kurou.kodriver.feature.otherlist
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -82,30 +85,32 @@ class OtherListPaneOverlayTest {
     }
 
     @Test
-    fun `背景透明度が0の場合は0パーセントを表示する`() {
-        setPane(
-            OtherListUiState(
-                items = listOf(OtherListItemType.OverlayBackgroundOpacity),
-                overlayBackgroundOpacity = 0,
-            ),
-        )
-
-        rule.onNode(hasText("背景の透明度") and hasText("0%")).assertIsDisplayed()
+    fun `背景透明度の端の値では表示される割合を表示する`() {
+        val cases =
+            listOf(
+                OpacityCase(opacity = 0, expectedLabel = "0%"),
+                OpacityCase(opacity = 100, expectedLabel = "100%"),
+            )
+        val caseIndex =
+            setPaneCases(
+                cases.map {
+                    OtherListUiState(
+                        items = listOf(OtherListItemType.OverlayBackgroundOpacity),
+                        overlayBackgroundOpacity = it.opacity,
+                    )
+                },
+            )
+        cases.forEachIndexed { index, case ->
+            rule.runOnIdle { caseIndex.value = index }
+            rule.onNode(hasText("背景の透明度") and hasText(case.expectedLabel)).assertIsDisplayed()
+        }
         confirmVerified(onItemClick)
     }
 
-    @Test
-    fun `背景透明度が100の場合は100パーセントを表示する`() {
-        setPane(
-            OtherListUiState(
-                items = listOf(OtherListItemType.OverlayBackgroundOpacity),
-                overlayBackgroundOpacity = 100,
-            ),
-        )
-
-        rule.onNode(hasText("背景の透明度") and hasText("100%")).assertIsDisplayed()
-        confirmVerified(onItemClick)
-    }
+    private data class OpacityCase(
+        val opacity: Int,
+        val expectedLabel: String,
+    )
 
     @Test
     fun `文字サイズをクリックすると選択を通知する`() {
@@ -184,5 +189,24 @@ class OtherListPaneOverlayTest {
                 onStartupEnabledChange = {},
             )
         }
+    }
+
+    /** ケースごとに Pane を作り直し、表示状態を検証できるよう key で区切る */
+    private fun setPaneCases(uiStates: List<OtherListUiState>): MutableState<Int> {
+        val caseIndex = mutableStateOf(0)
+        rule.setContent {
+            key(caseIndex.value) {
+                OtherListPane(
+                    uiState = uiStates[caseIndex.value],
+                    onItemClick = onItemClick,
+                    onOverlayVisibleChange = {},
+                    onKeepScreenOnChange = {},
+                    onDynamicColorEnabledChange = {},
+                    onHapticFeedbackEnabledChange = {},
+                    onStartupEnabledChange = {},
+                )
+            }
+        }
+        return caseIndex
     }
 }
