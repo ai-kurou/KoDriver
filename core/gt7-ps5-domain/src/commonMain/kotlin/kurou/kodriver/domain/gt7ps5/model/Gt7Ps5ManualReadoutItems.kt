@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.gt7ps5.model
 
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
@@ -30,6 +31,7 @@ public val gt7Ps5ManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefi
             GT7_PS5_REMAINING_FUEL_LAPS_PLACEHOLDER,
             ::findUnknownGt7Ps5RemainingFuelLapsReadoutPlaceholders,
             { formatGt7Ps5RemainingFuelLapsReadoutText(it, PREVIEW_REMAINING_FUEL_LAPS) },
+            lapEstimateNote = LapEstimateNote.AFTER_LAUNCH,
         ),
         manualReadoutItemDefinitionOf(
             Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
