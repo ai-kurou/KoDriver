@@ -18,6 +18,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.gt7ps5.model.gt7Ps5ManualReadoutItemDefinitions
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemKeys
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
 import kurou.kodriver.domain.model.Simulator
@@ -45,15 +46,18 @@ class ManualReadoutSetDetailPaneAddSheetTest {
                     "2",
                     "バーチャルエネルギー残量",
                     "バーチャルエネルギーの残り周回数",
+                    LAP_NOTE + LMU_PIT_NOTE,
                     "燃料",
                     "2",
                     "燃料残量",
                     "燃料残り周回数",
+                    LAP_NOTE + LMU_PIT_NOTE,
                     "タイヤ",
                     "3",
                     "タイヤ摩耗",
                     "タイヤ温度",
                     "タイヤ摩耗の残り周回数",
+                    LAP_NOTE + LMU_PIT_NOTE,
                     "ブレーキ",
                     "2",
                     "ブレーキ残量",
@@ -104,6 +108,7 @@ class ManualReadoutSetDetailPaneAddSheetTest {
                     "2",
                     "燃料残量",
                     "燃料残り周回数",
+                    LAP_NOTE,
                     "タイヤ",
                     "1",
                     "タイヤ温度",
@@ -243,4 +248,21 @@ class ManualReadoutSetDetailPaneAddSheetTest {
         rule.onNodeWithText("削除").performClick()
         rule.runOnIdle { assertEquals(1, deleted) }
     }
+
+    @Test
+    fun `注記は残り周回数の4項目にだけ付き補給の説明はLMUの3項目だけに付く`() {
+        val notes =
+            manualReadoutItemDefinitions.values
+                .flatMap { it.values }
+                .mapNotNull { it.lapEstimateNote }
+        assertEquals(
+            listOf(LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT, LapEstimateNote.AFTER_LAUNCH),
+            notes.distinct().sortedByDescending { it.ordinal },
+        )
+        assertEquals(3, notes.count { it == LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT })
+        assertEquals(1, notes.count { it == LapEstimateNote.AFTER_LAUNCH })
+    }
 }
+
+private const val LAP_NOTE = "起動後に1周以上走行すると読み上げできます。値は起動後の消費量からの推定です。"
+private const val LMU_PIT_NOTE = "補給・タイヤ交換をした周は計測に使いません。"
