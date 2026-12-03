@@ -167,17 +167,18 @@ class AceWindowsMapperTest {
     }
 
     @Test
-    fun `満タンのとき remainingPercent は100を返す`() {
-        val result = AceWindowsMapper.mapFuel(buffer(1.0f))
+    fun `満タンと残燃料0のときremainingPercentは100と0を返す`() {
+        // (ケース名, fuel_liter_current_quantity_percent, 期待値)
+        val cases =
+            listOf(
+                Triple("満タン", 1.0f, FuelPercent(100.0)),
+                Triple("残燃料0", 0.0f, FuelPercent(0.0)),
+            )
+        cases.forEach { (name, fuelPercent, expected) ->
+            val result = AceWindowsMapper.mapFuel(buffer(fuelPercent))
 
-        assertEquals(FuelPercent(100.0), result.remainingPercent)
-    }
-
-    @Test
-    fun `残燃料0のとき remainingPercent は0を返す`() {
-        val result = AceWindowsMapper.mapFuel(buffer(0.0f))
-
-        assertEquals(FuelPercent(0.0), result.remainingPercent)
+            assertEquals(expected, result.remainingPercent, name)
+        }
     }
 
     @Test
