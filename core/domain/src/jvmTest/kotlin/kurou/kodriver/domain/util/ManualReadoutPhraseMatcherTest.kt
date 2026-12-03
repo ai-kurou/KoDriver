@@ -56,15 +56,17 @@ class ManualReadoutPhraseMatcherTest {
     }
 
     @Test
-    fun `下位候補の無関係な項目は語句が長くても第1候補に勝てない`() {
-        assertEquals("behind", matchManualReadoutItemKey(listOf("後方", "ブレーキ温度"), phrases))
-        assertEquals("ve", matchManualReadoutItemKey(listOf("VE", "燃料周回"), phrases))
-    }
-
-    @Test
-    fun `下位候補では現在の最良語句を含む最も長い語句の項目を選ぶ`() {
-        assertEquals("laps", matchManualReadoutItemKey(listOf("燃料", "燃料周回とブレーキ温度"), phrases))
-        assertEquals("fuel", matchManualReadoutItemKey(listOf("燃料", "燃料"), phrases))
+    fun `下位候補では無関係な項目は第1候補に勝てず現在の最良語句を含む最も長い語句の項目を選ぶ`() {
+        val cases =
+            listOf(
+                Triple("無関係な下位候補は語句が長くても第1候補に勝てない", listOf("後方", "ブレーキ温度"), "behind"),
+                Triple("無関係な下位候補は語句が長くても第1候補に勝てない(VE)", listOf("VE", "燃料周回"), "ve"),
+                Triple("現在の最良語句を含む最も長い語句の項目を選ぶ", listOf("燃料", "燃料周回とブレーキ温度"), "laps"),
+                Triple("同じ語句の下位候補は第1候補の項目を選ぶ", listOf("燃料", "燃料"), "fuel"),
+            )
+        cases.forEach { (name, candidates, expected) ->
+            assertEquals(expected, matchManualReadoutItemKey(candidates, phrases), "$name: candidates=$candidates")
+        }
     }
 
     @Test

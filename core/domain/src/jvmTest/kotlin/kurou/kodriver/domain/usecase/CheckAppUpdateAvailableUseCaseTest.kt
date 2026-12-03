@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.usecase
 
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -30,53 +31,41 @@ class CheckAppUpdateAvailableUseCaseTest {
         }
 
     @Test
-    fun `最新バージョンが現在と同じとき新バージョンなしと判定する`() =
+    fun `最新バージョンが現在より上のとき新バージョンありと判定する`() =
         runTest {
-            val useCase = createUseCase(AppUpdate("v1.0.0"))
+            val cases =
+                listOf(
+                    Triple("パッチだけ上", "v1.0.1", "1.0.0"),
+                    Triple("マイナーだけ上", "v1.1.0", "1.0.9"),
+                    Triple("メジャーだけ上", "v2.0.0", "1.9.9"),
+                )
+            cases.forEach { (name, latest, current) ->
+                clearMocks(repository)
+                val useCase = createUseCase(AppUpdate(latest))
 
-            assertFalse(useCase("1.0.0"))
-            coVerify(exactly = 1) { repository.getLatestRelease() }
-            confirmVerified(repository)
+                assertTrue(useCase(current), "$name: latest=$latest current=$current")
+                coVerify(exactly = 1) { repository.getLatestRelease() }
+                confirmVerified(repository)
+            }
         }
 
     @Test
-    fun `最新バージョンがパッチだけ上のとき新バージョンありと判定する`() =
+    fun `最新バージョンが現在以下のとき新バージョンなしと判定する`() =
         runTest {
-            val useCase = createUseCase(AppUpdate("v1.0.1"))
+            val cases =
+                listOf(
+                    Triple("同じ", "v1.0.0", "1.0.0"),
+                    Triple("古い", "v0.9.9", "1.0.0"),
+                    Triple("数値以外のセグメントは0扱い", "v1.0.alpha", "1.0.0"),
+                )
+            cases.forEach { (name, latest, current) ->
+                clearMocks(repository)
+                val useCase = createUseCase(AppUpdate(latest))
 
-            assertTrue(useCase("1.0.0"))
-            coVerify(exactly = 1) { repository.getLatestRelease() }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `最新バージョンがマイナーだけ上のとき新バージョンありと判定する`() =
-        runTest {
-            val useCase = createUseCase(AppUpdate("v1.1.0"))
-
-            assertTrue(useCase("1.0.9"))
-            coVerify(exactly = 1) { repository.getLatestRelease() }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `最新バージョンがメジャーだけ上のとき新バージョンありと判定する`() =
-        runTest {
-            val useCase = createUseCase(AppUpdate("v2.0.0"))
-
-            assertTrue(useCase("1.9.9"))
-            coVerify(exactly = 1) { repository.getLatestRelease() }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `最新バージョンが現在より古いとき新バージョンなしと判定する`() =
-        runTest {
-            val useCase = createUseCase(AppUpdate("v0.9.9"))
-
-            assertFalse(useCase("1.0.0"))
-            coVerify(exactly = 1) { repository.getLatestRelease() }
-            confirmVerified(repository)
+                assertFalse(useCase(current), "$name: latest=$latest current=$current")
+                coVerify(exactly = 1) { repository.getLatestRelease() }
+                confirmVerified(repository)
+            }
         }
 
     @Test
@@ -95,16 +84,6 @@ class CheckAppUpdateAvailableUseCaseTest {
             val useCase = createUseCase(AppUpdate("v1.1.0"))
 
             assertTrue(useCase("v1.0.0"))
-            coVerify(exactly = 1) { repository.getLatestRelease() }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `バージョンに数値以外のセグメントが含まれる場合は0として扱う`() =
-        runTest {
-            val useCase = createUseCase(AppUpdate("v1.0.alpha"))
-
-            assertFalse(useCase("1.0.0"))
             coVerify(exactly = 1) { repository.getLatestRelease() }
             confirmVerified(repository)
         }

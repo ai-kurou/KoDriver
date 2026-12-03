@@ -6,17 +6,17 @@ import kotlin.test.assertNull
 
 class DurationFormatterTest {
     @Test
-    fun `decomposeDurationMs returns zero components for zero milliseconds`() {
-        val actual = decomposeDurationMs(0L)
+    fun `decomposeDurationMs returns components with only millis for zero and sub-second milliseconds`() {
+        val cases =
+            listOf(
+                "0ミリ秒" to Pair(0L, DurationComponents(hours = 0, minutes = 0, seconds = 0, millis = 0)),
+                "1秒未満" to Pair(456L, DurationComponents(hours = 0, minutes = 0, seconds = 0, millis = 456)),
+            )
+        cases.forEach { (name, case) ->
+            val (input, expected) = case
 
-        assertEquals(DurationComponents(hours = 0, minutes = 0, seconds = 0, millis = 0), actual)
-    }
-
-    @Test
-    fun `decomposeDurationMs decomposes milliseconds below one second`() {
-        val actual = decomposeDurationMs(456L)
-
-        assertEquals(DurationComponents(hours = 0, minutes = 0, seconds = 0, millis = 456), actual)
+            assertEquals(expected, decomposeDurationMs(input), "$name: input=$input ms")
+        }
     }
 
     @Test
