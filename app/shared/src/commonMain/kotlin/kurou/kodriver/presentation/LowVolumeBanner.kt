@@ -35,7 +35,10 @@ import kurou.kodriver.app.shared.generated.resources.low_volume_both
 import kurou.kodriver.app.shared.generated.resources.low_volume_device
 import kurou.kodriver.app.shared.generated.resources.low_volume_dismiss
 import kurou.kodriver.app.shared.generated.resources.low_volume_sound
+import kurou.kodriver.app.shared.generated.resources.silent_output_muted
+import kurou.kodriver.app.shared.generated.resources.silent_output_no_device
 import kurou.kodriver.feature.main.LowVolumeWarningUiState
+import kurou.kodriver.feature.main.SilentOutputReason
 import org.jetbrains.compose.resources.stringResource
 
 private val LowVolumeBannerActionWidth = 40.dp
@@ -51,6 +54,8 @@ internal fun LowVolumeBanner(
     val contentColor = AppExtendedColors.current.onWarningContainer
     val message =
         when {
+            uiState.silentReason == SilentOutputReason.NoOutputDevice -> Res.string.silent_output_no_device
+            uiState.silentReason == SilentOutputReason.Muted -> Res.string.silent_output_muted
             uiState.deviceVolume != null && uiState.soundVolume != null -> Res.string.low_volume_both
             uiState.deviceVolume != null -> Res.string.low_volume_device
             else -> Res.string.low_volume_sound
@@ -106,7 +111,7 @@ internal fun LowVolumeBanner(
                 ) {
                     Crossfade(
                         targetState =
-                            if (uiState.deviceVolume != null) {
+                            if (uiState.deviceVolume != null && uiState.silentReason == null) {
                                 Icons.AutoMirrored.Filled.VolumeDown
                             } else {
                                 Icons.AutoMirrored.Filled.VolumeOff

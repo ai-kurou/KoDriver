@@ -9,6 +9,10 @@ KoDriver自体のアナウンス音量設定とは異なり、OS側の再生音�
   Android SDKには公開のマスター音量APIが存在しないため、読み上げ音声（メディア扱い）に対応する
   `STREAM_MUSIC`をマスター音量の代替として扱う。
 
+音量とは別に、`core:domain`の`AudioOutputStatusRepository`で「音量が十分でも読み上げが聞こえない」状態（出力先なし・メディア音量のミュート）を扱う。
+androidMainの`AndroidAudioOutputStatusRepository`が`AudioManager`を1000ms間隔で確認し、出力先なしをミュートより優先する。
+ringerMode（マナーモード）はメディア音声に影響しない端末があるため見ない。jvmMainは検出せず常にnullを流す。
+
 いずれも`core:domain`の`DeviceVolumeRepository`（値は0-100のパーセンテージ）を実装する。
 `observeVolume()`は1000ms間隔のポーリングで取得し、前回から値が変化した場合にだけFlowへ流す。
 
