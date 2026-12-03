@@ -72,31 +72,19 @@ class OverlayWindowBoundsScreenCheckTest {
     }
 
     @Test
-    fun `画面から完全に外れていれば復元しない`() {
-        val bounds = NarratorOverlayWindowBounds(x = 5000, y = 5000, width = 480, height = 120)
+    fun `画面から外れている、または重なりが不足する位置は復元しない`() {
+        val cases =
+            listOf(
+                "画面から完全に外れている" to (5000 to 5000),
+                "画面と重なる領域が小さすぎる" to (1900 to 1060),
+                "横の重なりは十分だが縦の重なりが40px未満" to (100 to 1060),
+                "縦の重なりは十分だが横の重なりが80px未満" to (1900 to 100),
+            )
+        cases.forEach { (description, position) ->
+            val bounds = NarratorOverlayWindowBounds(x = position.first, y = position.second, width = 480, height = 120)
 
-        assertNull(bounds.restorablePosition(listOf(primaryScreen)))
-    }
-
-    @Test
-    fun `画面と重なる領域が小さすぎる場合は復元しない`() {
-        val bounds = NarratorOverlayWindowBounds(x = 1900, y = 1060, width = 480, height = 120)
-
-        assertNull(bounds.restorablePosition(listOf(primaryScreen)))
-    }
-
-    @Test
-    fun `横の重なりは十分でも縦の重なりが40px未満なら復元しない`() {
-        val bounds = NarratorOverlayWindowBounds(x = 100, y = 1060, width = 480, height = 120)
-
-        assertNull(bounds.restorablePosition(listOf(primaryScreen)))
-    }
-
-    @Test
-    fun `縦の重なりは十分でも横の重なりが80px未満なら復元しない`() {
-        val bounds = NarratorOverlayWindowBounds(x = 1900, y = 100, width = 480, height = 120)
-
-        assertNull(bounds.restorablePosition(listOf(primaryScreen)))
+            assertNull(bounds.restorablePosition(listOf(primaryScreen)), description)
+        }
     }
 
     @Test

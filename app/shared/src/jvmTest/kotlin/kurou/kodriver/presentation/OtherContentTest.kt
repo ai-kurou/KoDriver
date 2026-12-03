@@ -60,14 +60,15 @@ class OtherContentTest {
         )
 
     @Test
-    fun `large幅では未選択時は一覧のみで選択時は一覧と詳細を表示する`() {
+    fun `large以上の幅では未選択時は一覧のみで選択時は一覧と詳細を表示する`() {
         val selected = mutableStateOf(false)
-        val sizeClass = WindowSizeClass(minWidthDp = 1200, minHeightDp = 0)
-        val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(sizeClass, Posture()))
+        val widthDp = mutableStateOf(1200)
         rule.setContent {
+            val sizeClass = WindowSizeClass(minWidthDp = widthDp.value, minHeightDp = 0)
+            val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(sizeClass, Posture()))
             AppTheme {
                 CompositionLocalProvider(LocalDensity provides Density(0.5f)) {
-                    Box(modifier = Modifier.requiredSize(1200.dp, 640.dp)) {
+                    Box(modifier = Modifier.requiredSize(widthDp.value.dp, 640.dp)) {
                         OtherContent(
                             uiState =
                                 OtherListUiState(
@@ -84,49 +85,17 @@ class OtherContentTest {
                 }
             }
         }
-        rule.onNodeWithText("声の高さ").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertDoesNotExist()
-        rule.runOnIdle { selected.value = true }
-        rule.onNodeWithText("声の高さ").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertIsDisplayed()
-        rule.runOnIdle { selected.value = false }
-        rule.onNodeWithText("声の高さ").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertDoesNotExist()
-    }
-
-    @Test
-    fun `extraLarge幅では未選択時は一覧のみで選択時は一覧と詳細を表示する`() {
-        val selected = mutableStateOf(false)
-        val sizeClass = WindowSizeClass(minWidthDp = 1600, minHeightDp = 0)
-        val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(sizeClass, Posture()))
-        rule.setContent {
-            AppTheme {
-                CompositionLocalProvider(LocalDensity provides Density(0.5f)) {
-                    Box(modifier = Modifier.requiredSize(1600.dp, 640.dp)) {
-                        OtherContent(
-                            uiState =
-                                OtherListUiState(
-                                    items = listOf(OtherListItemType.VoicePitch),
-                                    selectedItem = if (selected.value) OtherListItemType.VoicePitch else null,
-                                ),
-                            onItemSelected = {},
-                            onClearSelectedItem = {},
-                            windowSizeClass = sizeClass,
-                            scaffoldDirective = directive,
-                            detailContent = { _, _, _, _, _, _ -> Text("詳細スロット") },
-                        )
-                    }
-                }
-            }
+        listOf(1200, 1600).forEach { width ->
+            rule.runOnIdle { widthDp.value = width }
+            rule.onNodeWithText("声の高さ").assertIsDisplayed()
+            rule.onNodeWithText("詳細スロット").assertDoesNotExist()
+            rule.runOnIdle { selected.value = true }
+            rule.onNodeWithText("声の高さ").assertIsDisplayed()
+            rule.onNodeWithText("詳細スロット").assertIsDisplayed()
+            rule.runOnIdle { selected.value = false }
+            rule.onNodeWithText("声の高さ").assertIsDisplayed()
+            rule.onNodeWithText("詳細スロット").assertDoesNotExist()
         }
-        rule.onNodeWithText("声の高さ").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertDoesNotExist()
-        rule.runOnIdle { selected.value = true }
-        rule.onNodeWithText("声の高さ").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertIsDisplayed()
-        rule.runOnIdle { selected.value = false }
-        rule.onNodeWithText("声の高さ").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertDoesNotExist()
     }
 
     @Test
