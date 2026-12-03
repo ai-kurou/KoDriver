@@ -33,12 +33,14 @@ class SpeechRecognitionWakeWordTest {
     }
 
     @Test
-    fun `ウェイクワードを含まない候補は検出しない`() {
-        assertFalse(containsSpeechRecognitionWakeWord(listOf("燃料", "タイヤ")))
-    }
-
-    @Test
-    fun `候補が空なら検出しない`() {
-        assertFalse(containsSpeechRecognitionWakeWord(emptyList()))
+    fun `ウェイクワードを含まない候補や空の候補は検出しない`() {
+        val cases =
+            listOf(
+                "ウェイクワードを含まない候補" to listOf("燃料", "タイヤ"),
+                "候補が空" to emptyList(),
+            )
+        cases.forEach { (name, candidates) ->
+            assertFalse(containsSpeechRecognitionWakeWord(candidates), name)
+        }
     }
 }
