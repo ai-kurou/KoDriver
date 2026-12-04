@@ -96,6 +96,8 @@ detekt の閾値設定は `config/detekt/detekt.yml` を参照（`MagicNumber` �
 
 ## preSubmitChecks に含まれるチェック
 
+`preSubmitChecks` は Codacy や CI で検出される基本的な問題を作業者側で事前に検出するための最低必須チェックであり、モジュール単位の detekt や個別テストだけで代替してはならない。実行できなかった場合は、完了報告で理由を明記する。
+
 - 全モジュールの detekt（モジュール単位の `:xxx:detekt` だけでは `app:shared` 等の連鎖的な問題を見落とすため、全体で実行される）
 - 全モジュールのコードスタイル検証（`ktlintCheck`）
 - モジュールグラフの検証（`assertModuleGraph`）

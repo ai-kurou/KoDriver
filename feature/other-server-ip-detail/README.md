@@ -1,6 +1,6 @@
 # other-server-ip-detail
 
-LMU Windows 版デスクトップアプリ（`:server`）の接続先IPアドレスを設定する画面を提供する feature モジュール。`:server` の `KoDriverServer.start()` が mDNS（`_kodriver._tcp.local.`）でLAN内へ広告するサーバーを検出し、接続先IPの自動入力に使う（詳細は CLAUDE.md の「Ktor サーバー」節を参照）。
+LMU Windows 版デスクトップアプリ（`:server`）の接続先IPアドレスを設定する画面を提供する feature モジュール。`:server` の `KoDriverServer.start()` が mDNS（`_kodriver._tcp.local.`）でLAN内へ広告するサーバーを検出し、接続先IPの自動入力に使う（詳細は `docs/project-notes.md` の「Ktor サーバー」節を参照）。
 
 ## 主要なファイルの役割
 
