@@ -183,9 +183,11 @@ class MainActivityTest {
 
     @Test
     fun `シミュレーター選択時に接続状況バナーをタップして戻る`() {
-        // ケースごとに Activity を起動し直し、前のケースの画面状態が次のケースへ残らないようにする。
+        // 1件失敗しても残りのケースを確認できるよう、失敗を集めて最後にまとめて失敗させる。
+        val failures = mutableListOf<String>()
         BANNER_TAP_CASES.forEach { case ->
-            runCase(case.name) {
+            try {
+                // ケースごとに Activity を起動し直し、前のケースの画面状態が次のケースへ残らないようにする。
                 launchActivity()
                 selectSimulator(case.simulatorName)
                 waitUntilDisplayed(case.bannerText)
@@ -193,20 +195,15 @@ class MainActivityTest {
                 clickItem(case.bannerText)
                 waitUntilDisplayed(case.detailText, substring = true)
                 navigateBack()
+            } catch (e: Throwable) {
+                failures += "ケース「${case.name}」で失敗しました: ${e.message.orEmpty()}"
+            } finally {
+                scenario?.close()
+                scenario = null
             }
-            scenario?.close()
-            scenario = null
         }
-    }
-
-    private fun runCase(
-        caseName: String,
-        block: () -> Unit,
-    ) {
-        try {
-            block()
-        } catch (e: Throwable) {
-            throw AssertionError("ケース「$caseName」で失敗しました: ${e.message.orEmpty()}", e)
+        if (failures.isNotEmpty()) {
+            throw AssertionError(failures.joinToString(separator = "\n"))
         }
     }
 
