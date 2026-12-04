@@ -232,16 +232,66 @@ class LmuWindowsReadoutTextSpeakerTest {
         }
 
     @Test
-    fun `残量警告はイベントの設定閾値を文言に置換して読み上げる`() =
+    fun `閾値付きの文言は警告値を置換して読み上げる`() =
         runTest {
-            every { observeRemainingText() } returns flowOf("閾値{percent}%、{percent}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("閾値50%、50", volume = VOLUME) } just Runs
-            speaker(LmuWindowsRemainingVirtualEnergyWarning(50), VOLUME)
-            verify(exactly = 1) { observeRemainingText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("閾値50%、50", volume = VOLUME) }
-            confirmAllMocksVerified()
+            assertSpeaksEach(
+                SpeakCase(
+                    event = LmuWindowsRemainingVirtualEnergyWarning(50),
+                    template = "閾値{percent}%、{percent}",
+                    expected = "閾値50%、50",
+                    stub = { every { observeRemainingText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeRemainingText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsRemainingFuelWarning(20),
+                    template = "燃料{percent}%以下",
+                    expected = "燃料20%以下",
+                    stub = { every { observeRemainingFuelText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeRemainingFuelText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsBrakeOverheat(50),
+                    template = "閾値{celsius}℃、{celsius}",
+                    expected = "閾値50℃、50",
+                    stub = { every { observeBrakeText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeBrakeText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsBrakeWearLow(50),
+                    template = "閾値{percent}%、{percent}",
+                    expected = "閾値50%、50",
+                    stub = { every { observeBrakeWearText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeBrakeWearText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsTyreWearWarning(50),
+                    template = "閾値{percent}%、{percent}",
+                    expected = "閾値50%、50",
+                    stub = { every { observeTyreWearText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeTyreWearText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsTyreOverheat(100),
+                    template = "温度{celsius}℃、{unknown}",
+                    expected = "温度100℃、{unknown}",
+                    stub = { every { observeTyreOverheatReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeTyreOverheatReadoutText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsTyreCold(60),
+                    template = "温度{celsius}℃、{unknown}",
+                    expected = "温度60℃、{unknown}",
+                    stub = { every { observeTyreColdReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeTyreColdReadoutText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsMyBestLap(lapTimeMs = 83_456L),
+                    template = "更新{laptime}{literal}",
+                    expected = "更新1分23秒456{literal}",
+                    stub = { every { observeMyBestLapReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeMyBestLapReadoutText() } },
+                ),
+            )
         }
 
     @Test
@@ -253,19 +303,6 @@ class LmuWindowsReadoutTextSpeakerTest {
             verify(exactly = 2) { observeRemainingText() }
             coVerify(exactly = 0) { checkTextToSpeechAvailable() }
             coVerify(exactly = 0) { speakText(" ", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `燃料残量警告は閾値を文言に置換して読み上げる`() =
-        runTest {
-            every { observeRemainingFuelText() } returns flowOf("燃料{percent}%以下")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("燃料20%以下", volume = VOLUME) } just Runs
-            speaker(LmuWindowsRemainingFuelWarning(20), VOLUME)
-            verify(exactly = 1) { observeRemainingFuelText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("燃料20%以下", volume = VOLUME) }
             confirmAllMocksVerified()
         }
 
@@ -283,58 +320,6 @@ class LmuWindowsReadoutTextSpeakerTest {
         }
 
     @Test
-    fun `ブレーキ過熱警告はイベントの設定閾値を文言に置換して読み上げる`() =
-        runTest {
-            every { observeBrakeText() } returns flowOf("閾値{celsius}℃、{celsius}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("閾値50℃、50", volume = VOLUME) } just Runs
-            speaker(LmuWindowsBrakeOverheat(50), VOLUME)
-            verify(exactly = 1) { observeBrakeText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("閾値50℃、50", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `ブレーキ残量警告はイベントの設定閾値を文言に置換して読み上げる`() =
-        runTest {
-            every { observeBrakeWearText() } returns flowOf("閾値{percent}%、{percent}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("閾値50%、50", volume = VOLUME) } just Runs
-            speaker(LmuWindowsBrakeWearLow(50), VOLUME)
-            verify(exactly = 1) { observeBrakeWearText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("閾値50%、50", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `摩耗警告はイベントの設定閾値を文言に置換して読み上げる`() =
-        runTest {
-            every { observeTyreWearText() } returns flowOf("閾値{percent}%、{percent}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("閾値50%、50", volume = VOLUME) } just Runs
-            speaker(LmuWindowsTyreWearWarning(50), VOLUME)
-            verify(exactly = 1) { observeTyreWearText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("閾値50%、50", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `過熱警告は保存した文言の温度を置換して読み上げる`() =
-        runTest {
-            every { observeTyreOverheatReadoutText() } returns flowOf("温度{celsius}℃、{unknown}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("温度100℃、{unknown}", volume = VOLUME) } just Runs
-            speaker(LmuWindowsTyreOverheat(100), VOLUME)
-            verify(exactly = 1) { observeTyreOverheatReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("温度100℃、{unknown}", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
     fun `過熱警告の読み上げ文言は保存値を返す`() =
         runTest {
             every { observeTyreOverheatReadoutText() } returns flowOf("タイヤを冷やして")
@@ -344,6 +329,24 @@ class LmuWindowsReadoutTextSpeakerTest {
             coVerify(exactly = 1) { checkTextToSpeechAvailable() }
             confirmAllMocksVerified()
         }
+
+    private suspend fun assertSpeaksEach(vararg cases: SpeakCase) {
+        coEvery { checkTextToSpeechAvailable() } returns true
+        cases.forEach { case ->
+            case.stub(case.template)
+            coEvery { speakText(case.expected, volume = VOLUME) } just Runs
+
+            assertEquals(case.expected, speaker.readoutText(case.event), "event=${case.event}")
+            speaker(case.event, VOLUME)
+
+            case.verifyObserved()
+        }
+        coVerify(exactly = cases.size * 2) { checkTextToSpeechAvailable() }
+        cases.groupingBy { it.expected }.eachCount().forEach { (text, count) ->
+            coVerify(exactly = count) { speakText(text, volume = VOLUME) }
+        }
+        confirmAllMocksVerified()
+    }
 
     private fun confirmAllMocksVerified() {
         confirmVerified(
@@ -378,120 +381,108 @@ class LmuWindowsReadoutTextSpeakerTest {
     }
 
     @Test
-    fun `セクターイエローのカスタム文言が設定されておりTTSが利用可能なときはOS標準TTSで読み上げる`() =
+    fun `保存した自由文言をそのまま読み上げる`() =
         runTest {
-            every { observeSectorYellow() } returns flowOf("イエロー、前方注意")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("イエロー、前方注意", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsYellowFlag(), VOLUME)
-            verify(exactly = 1) { observeSectorYellow() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("イエロー、前方注意", volume = VOLUME) }
-            confirmAllMocksVerified()
+            assertSpeaksEach(
+                SpeakCase(
+                    event = LmuWindowsYellowFlag(),
+                    template = "イエロー、前方注意",
+                    expected = "イエロー、前方注意",
+                    stub = { every { observeSectorYellow() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeSectorYellow() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsBlueFlag(),
+                    template = "ブルー、譲って",
+                    expected = "ブルー、譲って",
+                    stub = { every { observeBlue() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeBlue() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsFullCourseYellow(),
+                    template = "フルコースイエロー、減速",
+                    expected = "フルコースイエロー、減速",
+                    stub = { every { observeFullCourseYellow() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeFullCourseYellow() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsRedFlag(),
+                    template = "赤旗、停止",
+                    expected = "赤旗、停止",
+                    stub = { every { observeRed() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeRed() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsOverheating(),
+                    template = "自由文言{literal}",
+                    expected = "自由文言{literal}",
+                    stub = { every { observeOverheatReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeOverheatReadoutText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsPartDetached(),
+                    template = "自由文言{literal}",
+                    expected = "自由文言{literal}",
+                    stub = { every { observePartDetachedReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observePartDetachedReadoutText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsTyreDetached(),
+                    template = "自由文言{literal}",
+                    expected = "自由文言{literal}",
+                    stub = { every { observeTyreDetachedReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeTyreDetachedReadoutText() } },
+                ),
+            )
         }
 
     @Test
-    fun `ブルーフラッグのカスタム文言が設定されておりTTSが利用可能なときはOS標準TTSで読み上げる`() =
+    fun `ピット周回の文言は残り周回数に対応して読み上げる`() =
         runTest {
-            every { observeBlue() } returns flowOf("ブルー、譲って")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("ブルー、譲って", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsBlueFlag(), VOLUME)
-            verify(exactly = 1) { observeBlue() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("ブルー、譲って", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `フルコースイエローのカスタム文言が設定されておりTTSが利用可能なときはOS標準TTSで読み上げる`() =
-        runTest {
-            every { observeFullCourseYellow() } returns flowOf("フルコースイエロー、減速")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("フルコースイエロー、減速", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsFullCourseYellow(), VOLUME)
-            verify(exactly = 1) { observeFullCourseYellow() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("フルコースイエロー、減速", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `レッドフラッグの自由文字列を読み上げる`() =
-        runTest {
-            every { observeRed() } returns flowOf("赤旗、停止")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("赤旗、停止", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsRedFlag(), VOLUME)
-
-            verify(exactly = 1) { observeRed() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("赤旗、停止", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `VE残り1周は対応する文言を音量付きで読み上げる`() =
-        runTest {
-            every { observePitTimingVirtualEnergyReadoutText() } returns flowOf("残り{laps}周")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("残り1周", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsPitTimingWarning(1, PitTimingSource.VirtualEnergy), VOLUME)
-
-            verify(exactly = 1) { observePitTimingVirtualEnergyReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("残り1周", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `VE残り0周は対応する文言を音量付きで読み上げる`() =
-        runTest {
-            every { observePitTimingVirtualEnergyImminentReadoutText() } returns flowOf("必ず{laps}ピットイン")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("必ず{laps}ピットイン", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsPitTimingWarning(0, PitTimingSource.VirtualEnergy), VOLUME)
-
-            verify(exactly = 1) { observePitTimingVirtualEnergyImminentReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("必ず{laps}ピットイン", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `タイヤ摩耗残り1周は対応する文言を音量付きで読み上げる`() =
-        runTest {
-            every { observePitTimingTyreWearReadoutText() } returns flowOf("残り{laps}周")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("残り1周", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsPitTimingWarning(1, PitTimingSource.TyreWear), VOLUME)
-
-            verify(exactly = 1) { observePitTimingTyreWearReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("残り1周", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `タイヤ摩耗残り0周は対応する文言を音量付きで読み上げる`() =
-        runTest {
-            every { observePitTimingTyreWearImminentReadoutText() } returns flowOf("必ず{laps}ピットイン")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("必ず{laps}ピットイン", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsPitTimingWarning(0, PitTimingSource.TyreWear), VOLUME)
-
-            verify(exactly = 1) { observePitTimingTyreWearImminentReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("必ず{laps}ピットイン", volume = VOLUME) }
-            confirmAllMocksVerified()
+            assertSpeaksEach(
+                SpeakCase(
+                    event = LmuWindowsPitTimingWarning(1, PitTimingSource.VirtualEnergy),
+                    template = "残り{laps}周",
+                    expected = "残り1周",
+                    stub = { every { observePitTimingVirtualEnergyReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observePitTimingVirtualEnergyReadoutText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsPitTimingWarning(0, PitTimingSource.VirtualEnergy),
+                    template = "必ず{laps}ピットイン",
+                    expected = "必ず{laps}ピットイン",
+                    stub = { every { observePitTimingVirtualEnergyImminentReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observePitTimingVirtualEnergyImminentReadoutText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsPitTimingWarning(1, PitTimingSource.TyreWear),
+                    template = "残り{laps}周",
+                    expected = "残り1周",
+                    stub = { every { observePitTimingTyreWearReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observePitTimingTyreWearReadoutText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsPitTimingWarning(0, PitTimingSource.TyreWear),
+                    template = "必ず{laps}ピットイン",
+                    expected = "必ず{laps}ピットイン",
+                    stub = { every { observePitTimingTyreWearImminentReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observePitTimingTyreWearImminentReadoutText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsPitTimingWarning(1, PitTimingSource.Fuel),
+                    template = "残り{laps}周",
+                    expected = "残り1周",
+                    stub = { every { observePitTimingFuelReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observePitTimingFuelReadoutText() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsPitTimingWarning(0, PitTimingSource.Fuel),
+                    template = "必ず{laps}ピットイン",
+                    expected = "必ず{laps}ピットイン",
+                    stub = { every { observePitTimingFuelImminentReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observePitTimingFuelImminentReadoutText() } },
+                ),
+            )
         }
 
     @Test
@@ -502,19 +493,6 @@ class LmuWindowsReadoutTextSpeakerTest {
                 assertNull(speaker.readoutText(event))
                 speaker(event, VOLUME)
             }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `低温警告は保存した文言の温度を置換して読み上げる`() =
-        runTest {
-            every { observeTyreColdReadoutText() } returns flowOf("温度{celsius}℃、{unknown}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("温度60℃、{unknown}", volume = VOLUME) } just Runs
-            speaker(LmuWindowsTyreCold(60), VOLUME)
-            verify(exactly = 1) { observeTyreColdReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("温度60℃、{unknown}", volume = VOLUME) }
             confirmAllMocksVerified()
         }
 
@@ -537,58 +515,6 @@ class LmuWindowsReadoutTextSpeakerTest {
     }
 
     @Test
-    fun `オーバーヒートは保存した自由文言をそのまま読み上げる`() =
-        runTest {
-            every { observeOverheatReadoutText() } returns flowOf("自由文言{literal}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("自由文言{literal}", volume = VOLUME) } just Runs
-            speaker(LmuWindowsOverheating(), VOLUME)
-            verify(exactly = 1) { observeOverheatReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("自由文言{literal}", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `自己ベストラップは保存した文言のタイムを置換して読み上げる`() =
-        runTest {
-            every { observeMyBestLapReadoutText() } returns flowOf("更新{laptime}{literal}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("更新1分23秒456{literal}", volume = VOLUME) } just Runs
-            speaker(LmuWindowsMyBestLap(lapTimeMs = 83_456L), VOLUME)
-            verify(exactly = 1) { observeMyBestLapReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("更新1分23秒456{literal}", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `部品脱落は保存した自由文言をそのまま読み上げる`() =
-        runTest {
-            every { observePartDetachedReadoutText() } returns flowOf("自由文言{literal}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("自由文言{literal}", volume = VOLUME) } just Runs
-            speaker(LmuWindowsPartDetached(), VOLUME)
-            verify(exactly = 1) { observePartDetachedReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("自由文言{literal}", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `タイヤ脱落は保存した自由文言をそのまま読み上げる`() =
-        runTest {
-            every { observeTyreDetachedReadoutText() } returns flowOf("自由文言{literal}")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("自由文言{literal}", volume = VOLUME) } just Runs
-            speaker(LmuWindowsTyreDetached(), VOLUME)
-            verify(exactly = 1) { observeTyreDetachedReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("自由文言{literal}", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
     fun `デバッグ要求の本文はテンプレート置換せずTTSで再生する`() =
         runTest {
             val key = ReadoutItemKey.topLevelEntriesOf(Simulator.LmuWindows).first()
@@ -604,36 +530,6 @@ class LmuWindowsReadoutTextSpeakerTest {
             coVerify(exactly = 1) { speakText(event.resolvedText, volume = 42) }
             confirmVerified(checkTextToSpeechAvailable, speakText)
         }
-
-    @Test
-    fun `燃料残り1周は対応する文言を音量付きで読み上げる`() =
-        runTest {
-            every { observePitTimingFuelReadoutText() } returns flowOf("残り{laps}周")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("残り1周", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsPitTimingWarning(1, PitTimingSource.Fuel), VOLUME)
-
-            verify(exactly = 1) { observePitTimingFuelReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("残り1周", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `燃料残り0周は対応する文言を音量付きで読み上げる`() =
-        runTest {
-            every { observePitTimingFuelImminentReadoutText() } returns flowOf("必ず{laps}ピットイン")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("必ず{laps}ピットイン", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsPitTimingWarning(0, PitTimingSource.Fuel), VOLUME)
-
-            verify(exactly = 1) { observePitTimingFuelImminentReadoutText() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("必ず{laps}ピットイン", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
 }
 
 /** 他シミュレーターのイベントを表すテスト用ダブル。他モジュールのイベント型には依存できないため、共通の [ReadoutTextEvent] で代用する。 */
@@ -645,3 +541,11 @@ private data class ForeignReadoutTextEvent(
 
     override fun withResolvedText(text: String): ForeignReadoutTextEvent = copy(resolvedText = text)
 }
+
+private data class SpeakCase(
+    val event: ReadoutTextEvent,
+    val template: String,
+    val expected: String,
+    val stub: (String) -> Unit,
+    val verifyObserved: () -> Unit,
+)
