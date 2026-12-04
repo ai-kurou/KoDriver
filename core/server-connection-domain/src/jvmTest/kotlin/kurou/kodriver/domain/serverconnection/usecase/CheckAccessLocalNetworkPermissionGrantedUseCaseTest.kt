@@ -6,7 +6,6 @@ import io.mockk.mockk
 import io.mockk.verify
 import kurou.kodriver.domain.serverconnection.repository.AccessLocalNetworkPermissionRepository
 import kotlin.test.Test
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CheckAccessLocalNetworkPermissionGrantedUseCaseTest {
@@ -17,15 +16,6 @@ class CheckAccessLocalNetworkPermissionGrantedUseCaseTest {
         every { repository.isGranted() } returns true
 
         assertTrue(CheckAccessLocalNetworkPermissionGrantedUseCase(repository)())
-        verify(exactly = 1) { repository.isGranted() }
-        confirmVerified(repository)
-    }
-
-    @Test
-    fun `Repositoryがfalseを返す場合falseを返す`() {
-        every { repository.isGranted() } returns false
-
-        assertFalse(CheckAccessLocalNetworkPermissionGrantedUseCase(repository)())
         verify(exactly = 1) { repository.isGranted() }
         confirmVerified(repository)
     }

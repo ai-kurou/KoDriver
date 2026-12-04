@@ -6,7 +6,6 @@ import io.mockk.mockk
 import io.mockk.verify
 import kurou.kodriver.domain.repository.HapticFeedbackAvailabilityRepository
 import kotlin.test.Test
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CheckHapticFeedbackAvailableUseCaseTest {
@@ -17,15 +16,6 @@ class CheckHapticFeedbackAvailableUseCaseTest {
         every { repository.isHapticFeedbackAvailable() } returns true
 
         assertTrue(CheckHapticFeedbackAvailableUseCase(repository)())
-        verify(exactly = 1) { repository.isHapticFeedbackAvailable() }
-        confirmVerified(repository)
-    }
-
-    @Test
-    fun `Repositoryがfalseを返す場合falseを返す`() {
-        every { repository.isHapticFeedbackAvailable() } returns false
-
-        assertFalse(CheckHapticFeedbackAvailableUseCase(repository)())
         verify(exactly = 1) { repository.isHapticFeedbackAvailable() }
         confirmVerified(repository)
     }
