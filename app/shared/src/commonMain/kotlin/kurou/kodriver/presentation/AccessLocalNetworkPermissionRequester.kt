@@ -18,7 +18,7 @@ internal expect fun rememberAccessLocalNetworkPermissionRequester(
 
 /** ローカルネットワーク権限の要求関数。同じ要求関数から作るため、恒久拒否の判定状態を共有する。 */
 @Stable
-internal class AccessLocalNetworkPermissionActions(
+internal data class AccessLocalNetworkPermissionActions(
     /** バナーのタップ用。恒久拒否の場合はアプリの設定画面を開く。 */
     val requestAndOpenSettingsIfDenied: () -> Unit,
     /** 画面を開いたときの自動要求用。恒久拒否の場合は何もしない。 */
