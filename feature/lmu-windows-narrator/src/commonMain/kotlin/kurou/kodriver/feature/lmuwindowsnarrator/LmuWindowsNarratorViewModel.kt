@@ -21,14 +21,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PE
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SKIP_FIRST_LAP_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_CLASS_UNKNOWN_KEY
-import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
-import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearRemainingData
-import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
-import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRemainingFuelData
-import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
-import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWearData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
-import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVirtualEnergyData
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsTyreTemperatureLowWarningDefaultPhases
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault
@@ -108,16 +101,14 @@ internal class LmuWindowsNarratorViewModel(
             .observeQueueEnabledStates()
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap<ReadoutItemKey, Boolean>())
 
-    private var latestBestLapTimeMs: Long? = null
-    private var latestBestLapReceivedAtMs: Long = 0L
-    private var latestPitTimingUpdatedAtMs: Long = 0L
+    // replay なしの共有 Flow を再購読せず、共有前に最新値と受信時刻を保持する。切り替え時は破棄する。
+    private val latestTelemetry = LmuWindowsLatestTelemetry()
 
     private val lmuTelemetryFlow =
         narratorFlow
             .telemetry {
                 vehicleApproachUseCases.observeLmuWindows().onEach {
-                    latestBestLapTimeMs = it.timing.bestLapTimeMs
-                    latestBestLapReceivedAtMs = currentTimeMs()
+                    latestTelemetry.bestLapTimeMs = LmuWindowsReceivedValue(it.timing.bestLapTimeMs, currentTimeMs())
                 }
             }.shareIn(viewModelScope, SharingStarted.Eagerly)
 
@@ -399,9 +390,6 @@ internal class LmuWindowsNarratorViewModel(
                 )
             }.launchIn(viewModelScope)
 
-    private var latestTyreTemperature: LmuWindowsTyreCarcassTemperatureData? = null
-    private var latestTyreTemperatureReceivedAtMs: Long = 0L
-
     @Suppress("UnusedPrivateProperty")
     private val tyreTemperatureJob =
         narratorFlow
@@ -410,8 +398,7 @@ internal class LmuWindowsNarratorViewModel(
                     tyreTemperatureUseCases
                         .observeTyreCarcassTemperature()
                         .onEach {
-                            latestTyreTemperature = it
-                            latestTyreTemperatureReceivedAtMs = currentTimeMs()
+                            latestTelemetry.tyreTemperature = LmuWindowsReceivedValue(it, currentTimeMs())
                         },
                     raceFlagsFlow,
                 )
@@ -450,32 +437,21 @@ internal class LmuWindowsNarratorViewModel(
                 )
             }.launchIn(viewModelScope)
 
-    private var latestTyreWear: LmuWindowsTyreWearData? = null
-    private var latestTyreWearReceivedAtMs: Long = 0L
-
     private val tyreWearFlow =
         narratorFlow
             .telemetry {
                 tyreWearUseCases.observeTyreWear().onEach {
-                    latestTyreWear = it
-                    latestTyreWearReceivedAtMs = currentTimeMs()
+                    latestTelemetry.tyreWear = LmuWindowsReceivedValue(it, currentTimeMs())
                 }
             }.shareIn(viewModelScope, SharingStarted.Eagerly)
-
-    private var latestBrakeTemperature: LmuWindowsBrakeTemperatureData? = null
-    private var latestBrakeTemperatureReceivedAtMs: Long = 0L
 
     private val brakeTemperatureFlow =
         narratorFlow
             .telemetry {
                 brakeTemperatureUseCases.observeBrakeTemperature().onEach {
-                    latestBrakeTemperature = it
-                    latestBrakeTemperatureReceivedAtMs = currentTimeMs()
+                    latestTelemetry.brakeTemperature = LmuWindowsReceivedValue(it, currentTimeMs())
                 }
             }.shareIn(viewModelScope, SharingStarted.Eagerly)
-
-    private var latestBrakeWear: LmuWindowsBrakeWearRemainingData? = null
-    private var latestBrakeWearReceivedAtMs: Long = 0L
 
     private val brakeWearFlow =
         narratorFlow
@@ -483,18 +459,9 @@ internal class LmuWindowsNarratorViewModel(
                 brakeWearUseCases
                     .observeBrakeWear()
                     .onEach {
-                        latestBrakeWear = it
-                        latestBrakeWearReceivedAtMs = currentTimeMs()
+                        latestTelemetry.brakeWear = LmuWindowsReceivedValue(it, currentTimeMs())
                     }.filterNotNull()
             }.shareIn(viewModelScope, SharingStarted.Eagerly)
-
-    // replay なしの共有 Flow を再購読せず、共有前に最新値と受信時刻を保持する。切り替え時は破棄する。
-    private var latestFuel: LmuWindowsRemainingFuelData? = null
-    private var latestFuelReceivedAtMs: Long = 0L
-    private var latestClassCarGap: LmuWindowsClassCarGapData? = null
-    private var latestClassCarGapReceivedAtMs: Long = 0L
-    private var latestVirtualEnergy: LmuWindowsVirtualEnergyData? = null
-    private var latestVirtualEnergyReceivedAtMs: Long = 0L
 
     @Suppress("UnusedPrivateProperty")
     private val resetLatestTelemetryJob =
@@ -506,22 +473,7 @@ internal class LmuWindowsNarratorViewModel(
             }.launchIn(viewModelScope)
 
     private fun resetLatestTelemetry() {
-        latestBestLapTimeMs = null
-        latestBestLapReceivedAtMs = 0L
-        latestTyreTemperature = null
-        latestTyreTemperatureReceivedAtMs = 0L
-        latestTyreWear = null
-        latestTyreWearReceivedAtMs = 0L
-        latestBrakeTemperature = null
-        latestBrakeTemperatureReceivedAtMs = 0L
-        latestBrakeWear = null
-        latestBrakeWearReceivedAtMs = 0L
-        latestFuel = null
-        latestFuelReceivedAtMs = 0L
-        latestClassCarGap = null
-        latestClassCarGapReceivedAtMs = 0L
-        latestVirtualEnergy = null
-        latestVirtualEnergyReceivedAtMs = 0L
+        latestTelemetry.reset()
         // LMU の選択解除で消費量と自動警告の評価状態を破棄して別セッションへ持ち越さない。
         narratorState =
             narratorState.copy(
@@ -543,8 +495,7 @@ internal class LmuWindowsNarratorViewModel(
                 remainingVirtualEnergyUseCases
                     .observeRemainingVirtualEnergy()
                     .onEach {
-                        latestVirtualEnergy = it
-                        latestVirtualEnergyReceivedAtMs = currentTimeMs()
+                        latestTelemetry.virtualEnergy = LmuWindowsReceivedValue(it, currentTimeMs())
                     }
             }.shareIn(viewModelScope, SharingStarted.Eagerly)
 
@@ -552,8 +503,7 @@ internal class LmuWindowsNarratorViewModel(
         narratorFlow
             .telemetry {
                 remainingFuelUseCases.observeFuel().onEach {
-                    latestFuel = it
-                    latestFuelReceivedAtMs = it.receivedAtMs ?: currentTimeMs()
+                    latestTelemetry.fuel = LmuWindowsReceivedValue(it, it.receivedAtMs ?: currentTimeMs())
                 }
             }.shareIn(viewModelScope, SharingStarted.Eagerly)
 
@@ -562,8 +512,7 @@ internal class LmuWindowsNarratorViewModel(
         narratorFlow
             .telemetry {
                 classCarGapUseCases.observeClassCarGap().onEach {
-                    latestClassCarGap = it
-                    latestClassCarGapReceivedAtMs = currentTimeMs()
+                    latestTelemetry.classCarGap = LmuWindowsReceivedValue(it, currentTimeMs())
                 }
             }.shareIn(viewModelScope, SharingStarted.Eagerly)
 
@@ -772,18 +721,7 @@ internal class LmuWindowsNarratorViewModel(
         )
     }
 
-    private fun manualReadoutSnapshot(): LmuWindowsManualReadoutSnapshot =
-        LmuWindowsManualReadoutSnapshot(
-            virtualEnergy = LmuWindowsReceivedValue(latestVirtualEnergy, latestVirtualEnergyReceivedAtMs),
-            fuel = LmuWindowsReceivedValue(latestFuel, latestFuelReceivedAtMs),
-            classCarGap = LmuWindowsReceivedValue(latestClassCarGap, latestClassCarGapReceivedAtMs),
-            tyreWear = LmuWindowsReceivedValue(latestTyreWear, latestTyreWearReceivedAtMs),
-            brakeWear = LmuWindowsReceivedValue(latestBrakeWear, latestBrakeWearReceivedAtMs),
-            brakeTemperature = LmuWindowsReceivedValue(latestBrakeTemperature, latestBrakeTemperatureReceivedAtMs),
-            tyreTemperature = LmuWindowsReceivedValue(latestTyreTemperature, latestTyreTemperatureReceivedAtMs),
-            bestLapTimeMs = LmuWindowsReceivedValue(latestBestLapTimeMs, latestBestLapReceivedAtMs),
-            pitTimingUpdatedAtMs = latestPitTimingUpdatedAtMs,
-        )
+    private fun manualReadoutSnapshot(): LmuWindowsManualReadoutSnapshot = latestTelemetry.snapshot()
 
     @Suppress("UnusedPrivateProperty")
     private val pitTimingJob =
@@ -802,7 +740,7 @@ internal class LmuWindowsNarratorViewModel(
                         } ?: true
                     }
                 val observedAtMs = currentTimeMs()
-                latestPitTimingUpdatedAtMs = observedAtMs
+                latestTelemetry.pitTimingUpdatedAtMs = observedAtMs
                 val state = narratorState
                 val settings = currentSettings
                 val virtualEnergyDecision =
