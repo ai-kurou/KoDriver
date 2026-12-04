@@ -336,7 +336,7 @@ class LmuWindowsReadoutTextSpeakerTest {
             case.stub(case.template)
             coEvery { speakText(case.expected, volume = VOLUME) } just Runs
 
-            assertEquals(case.expected, speaker.readoutText(case.event))
+            assertEquals(case.expected, speaker.readoutText(case.event), "event=${case.event}")
             speaker(case.event, VOLUME)
 
             case.verifyObserved()
