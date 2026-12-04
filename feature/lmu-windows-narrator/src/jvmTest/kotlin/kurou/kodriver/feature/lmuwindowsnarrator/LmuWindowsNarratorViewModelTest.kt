@@ -2304,8 +2304,9 @@ class LmuWindowsNarratorViewModelTest {
                     createdAt = 0L,
                     simulator = Simulator.LmuWindows,
                     readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                    // ブルーとレッドの2種類のフラッグ文言が保存されるため any() とする
                     narratedText = any(),
-                    narrationOutcome = any(),
+                    narrationOutcome = NarrationOutcome.SPOKEN,
                     narrationSource = NarrationSource.AUTO,
                     telemetryJson = capture(slot()),
                 )

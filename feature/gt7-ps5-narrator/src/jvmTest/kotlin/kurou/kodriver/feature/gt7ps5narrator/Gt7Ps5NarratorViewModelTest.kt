@@ -982,7 +982,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.MyBestLap.Root,
                     "自己ベストラップ更新 59秒000",
-                    any(),
+                    NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     capture(telemetryJsons),
                 )
@@ -1021,7 +1021,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.MyBestLap.Root,
                     "自己ベストラップ更新 59秒000",
-                    any(),
+                    NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     telemetryJsons.single(),
                 )
@@ -1292,7 +1292,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
                     "燃料は残り30%",
-                    any(),
+                    NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     capture(telemetryJsons),
                 )
@@ -1315,7 +1315,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
                     "燃料は残り30%",
-                    any(),
+                    NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     telemetryJsons.single(),
                 )
@@ -1449,7 +1449,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
                     "タイヤ過熱95℃",
-                    any(),
+                    NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     capture(telemetryJsons),
                 )
@@ -1489,7 +1489,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
                     "タイヤ過熱95℃",
-                    any(),
+                    NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     telemetryJsons.single(),
                 )
@@ -1557,12 +1557,13 @@ class Gt7Ps5NarratorViewModelTest {
             )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    any(),
+                    0L,
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.MyBestLap.Root,
                     "自己ベストラップ更新 59秒000",
                     NarrationOutcome.SKIPPED,
                     NarrationSource.AUTO,
+                    // 保存される JSON は本文を別テストで検証しているため any() とする
                     any(),
                 )
             } just Runs
@@ -1574,12 +1575,13 @@ class Gt7Ps5NarratorViewModelTest {
             assertEquals(emptyList<SpeechEvent>(), spokenTexts)
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    any(),
+                    0L,
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.MyBestLap.Root,
                     "自己ベストラップ更新 59秒000",
                     NarrationOutcome.SKIPPED,
                     NarrationSource.AUTO,
+                    // 保存される JSON は本文を別テストで検証しているため any() とする
                     any(),
                 )
             }
@@ -1696,7 +1698,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.MyBestLap.Root,
                     "自己ベストラップ更新 59秒000",
-                    any(),
+                    NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     capture(telemetryJsons),
                 )
@@ -1726,7 +1728,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.MyBestLap.Root,
                     "自己ベストラップ更新 59秒000",
-                    any(),
+                    NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     telemetryJsons.single(),
                 )
@@ -1783,44 +1785,49 @@ class Gt7Ps5NarratorViewModelTest {
         val myBestLapNarratedText = "自己ベストラップ更新 59秒000"
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
+                // 呼び出し元ごとに currentTimeMs が異なるため any() とする
                 any(),
                 Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.MyBestLap.Root,
                 myBestLapNarratedText,
-                any(),
+                NarrationOutcome.SPOKEN,
                 NarrationSource.AUTO,
                 capture(telemetryJsons),
             )
         } just Runs
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
+                // 呼び出し元ごとに currentTimeMs が異なるため any() とする
                 any(),
                 Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
+                // fuelThreshold 引数で文言が変わるため any() とする
                 any(),
-                any(),
+                NarrationOutcome.QUEUED,
                 NarrationSource.AUTO,
                 capture(telemetryJsons),
             )
         } just Runs
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
+                // 呼び出し元ごとに currentTimeMs が異なるため any() とする
                 any(),
                 Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
                 "燃料は残り30%",
-                any(),
+                NarrationOutcome.QUEUED,
                 NarrationSource.AUTO,
                 capture(telemetryJsons),
             )
         } just Runs
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
+                // 呼び出し元ごとに currentTimeMs が異なるため any() とする
                 any(),
                 Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
                 "タイヤ過熱95℃",
-                any(),
+                NarrationOutcome.QUEUED,
                 NarrationSource.AUTO,
                 capture(telemetryJsons),
             )
@@ -1873,7 +1880,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     key,
                     "温度108度",
-                    any(),
+                    NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     capture(jsons),
                 )
@@ -1904,7 +1911,7 @@ class Gt7Ps5NarratorViewModelTest {
                     Simulator.Gt7Ps5,
                     key,
                     "温度108度",
-                    any(),
+                    NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     jsons.single(),
                 )

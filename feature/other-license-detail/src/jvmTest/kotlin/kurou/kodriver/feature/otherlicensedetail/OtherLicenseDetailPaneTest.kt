@@ -112,7 +112,7 @@ class OtherLicenseDetailPaneTest {
 
     @Test
     fun `websiteが設定されている場合はwebsiteを開いてtrueを返す`() {
-        every { uriHandler.openUri(any()) } returns Unit
+        every { uriHandler.openUri("https://example.com/website") } returns Unit
         val library =
             testLibrary(
                 website = "https://example.com/website",
@@ -128,7 +128,7 @@ class OtherLicenseDetailPaneTest {
 
     @Test
     fun `websiteが未設定の場合はscmのURLを開いてtrueを返す`() {
-        every { uriHandler.openUri(any()) } returns Unit
+        every { uriHandler.openUri("https://example.com/scm") } returns Unit
         val library =
             testLibrary(
                 website = null,
