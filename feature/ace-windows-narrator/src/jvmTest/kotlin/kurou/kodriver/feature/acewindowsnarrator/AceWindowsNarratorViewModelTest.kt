@@ -760,7 +760,7 @@ class AceWindowsNarratorViewModelTest {
             )
         }
 
-    private class ManualCase(
+    private data class ManualCase(
         val hotkey: Boolean,
         val expectedText: String,
         val fuelAgeMs: Long? = null,
