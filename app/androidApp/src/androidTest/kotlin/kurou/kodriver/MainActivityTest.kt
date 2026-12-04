@@ -26,6 +26,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.loadKoinModules
 
+private data class BannerTapCase(
+    val name: String,
+    val simulatorName: String,
+    val bannerText: String,
+    val detailText: String,
+)
+
 @RunWith(AndroidJUnit4::class)
 class MainActivityTest {
     @get:Rule
@@ -175,36 +182,32 @@ class MainActivityTest {
     }
 
     @Test
-    fun `LMU選択時に接続状況バナーをタップして戻る`() {
-        launchActivity()
-        selectSimulator("Le Mans Ultimate（Windows版）")
-        waitUntilDisplayed("Windows版KoDriverへ接続するIPアドレスが未設定です")
-        composeTestRule.onNodeWithText("Windows版KoDriverへ接続するIPアドレスが未設定です").assertHasClickAction()
-        clickItem("Windows版KoDriverへ接続するIPアドレスが未設定です")
-        waitUntilDisplayed("が動作しているPCのIPアドレスを入力してください。", substring = true)
-        navigateBack()
+    fun `シミュレーター選択時に接続状況バナーをタップして戻る`() {
+        // ケースごとに Activity を起動し直し、前のケースの画面状態が次のケースへ残らないようにする。
+        BANNER_TAP_CASES.forEach { case ->
+            runCase(case.name) {
+                launchActivity()
+                selectSimulator(case.simulatorName)
+                waitUntilDisplayed(case.bannerText)
+                composeTestRule.onNodeWithText(case.bannerText).assertHasClickAction()
+                clickItem(case.bannerText)
+                waitUntilDisplayed(case.detailText, substring = true)
+                navigateBack()
+            }
+            scenario?.close()
+            scenario = null
+        }
     }
 
-    @Test
-    fun `ACE選択時に接続状況バナーをタップして戻る`() {
-        launchActivity()
-        selectSimulator("Assetto Corsa EVO（Windows版）")
-        waitUntilDisplayed("Windows版KoDriverへ接続するIPアドレスが未設定です")
-        composeTestRule.onNodeWithText("Windows版KoDriverへ接続するIPアドレスが未設定です").assertHasClickAction()
-        clickItem("Windows版KoDriverへ接続するIPアドレスが未設定です")
-        waitUntilDisplayed("が動作しているPCのIPアドレスを入力してください。", substring = true)
-        navigateBack()
-    }
-
-    @Test
-    fun `GT7選択時に接続状況バナーをタップして戻る`() {
-        launchActivity()
-        selectSimulator("Gran Turismo 7（PS5）")
-        waitUntilDisplayed("ゲーム機・SimHubへ接続するIPアドレスが未設定です")
-        composeTestRule.onNodeWithText("ゲーム機・SimHubへ接続するIPアドレスが未設定です").assertHasClickAction()
-        clickItem("ゲーム機・SimHubへ接続するIPアドレスが未設定です")
-        waitUntilDisplayed("を実行しているPCのIPアドレスを入力してください。", substring = true)
-        navigateBack()
+    private fun runCase(
+        caseName: String,
+        block: () -> Unit,
+    ) {
+        try {
+            block()
+        } catch (e: Throwable) {
+            throw AssertionError("ケース「$caseName」で失敗しました: ${e.message}", e)
+        }
     }
 
     @Test
@@ -505,6 +508,27 @@ class MainActivityTest {
     private companion object {
         const val READOUT_PRIORITY_HELP_DESCRIPTION =
             "一覧の上にある項目ほど優先度が高くなります。キューがOFFの項目は、読み上げ中の項目より優先度が高ければ割り込み、同じか低ければ読み上げを省略します。読み上げ中の項目がなければ、そのまま読み上げます。"
+        val BANNER_TAP_CASES =
+            listOf(
+                BannerTapCase(
+                    name = "LMU",
+                    simulatorName = "Le Mans Ultimate（Windows版）",
+                    bannerText = "Windows版KoDriverへ接続するIPアドレスが未設定です",
+                    detailText = "が動作しているPCのIPアドレスを入力してください。",
+                ),
+                BannerTapCase(
+                    name = "ACE",
+                    simulatorName = "Assetto Corsa EVO（Windows版）",
+                    bannerText = "Windows版KoDriverへ接続するIPアドレスが未設定です",
+                    detailText = "が動作しているPCのIPアドレスを入力してください。",
+                ),
+                BannerTapCase(
+                    name = "GT7",
+                    simulatorName = "Gran Turismo 7（PS5）",
+                    bannerText = "ゲーム機・SimHubへ接続するIPアドレスが未設定です",
+                    detailText = "を実行しているPCのIPアドレスを入力してください。",
+                ),
+            )
         var isFakeOtherListModuleLoaded = false
 
         fun loadFakeOtherListModuleIfNeeded() {
