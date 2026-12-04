@@ -64,9 +64,9 @@ Windows/Androidの「読み上げ速度」項目を読み上げ音声の次に�
 
 「ログを表示」はデータ・ログカテゴリの先頭に全プラットフォームで表示する。選択すると、選択中シミュレーターのログ一覧だけを表示する詳細ペインへ遷移する。ログをタップしても何も起きず、ログ詳細は表示しない。一覧の個別削除は詳細ペイン内で行える。各ログの「その他の操作」メニューから「フィードバック送信」を選ぶと、そのログを添付対象として「フィードバック」の詳細ペインへ切り替わる（`OtherListViewModel.selectFeedbackItem`）。
 
-「自動タブの設定を初期化」はデータ・ログカテゴリで「ログを表示」の次に全プラットフォームで表示する。確認後、操作した端末の自動タブの設定を LMU (Win)・ACE・GT7 一括で既定値へ戻す（有効/無効、並び順、閾値、読み上げ文言など）。選択状態や詳細ペインは変わらない。`OtherListResetFlow` に `ResetAutoReadoutSettingsUseCase(getAll())::invoke` を渡して確認・二重実行防止・成功/失敗を管理し、ViewModel が `viewModelScope` で実行する。UseCase には登録済みの全 resetter を渡し、OtherContent がダイアログとスナックバー、離脱時の結果消費を扱う。
+「自動タブの設定を初期化」はデータ・ログカテゴリで「ログを表示」の次に全プラットフォームで表示する。確認後、操作した端末の自動タブの設定を LMU (Win)・ACE・GT7 一括で既定値へ戻す（有効/無効、並び順、閾値、読み上げ文言など）。選択状態や詳細ペインは変わらない。`OtherListResetFlow` に `ResetAutoReadoutSettingsUseCase(getAll())::invoke` を渡して確認・二重実行防止・成功/失敗を管理し、ViewModel が `viewModelScope` で実行する。UseCase には登録済みの全 resetter を渡し、`OtherListContent` がダイアログとスナックバー、離脱時の結果消費を扱う。
 
-「手動タブの設定を初期化」は自動タブ初期化の次に表示する。確認後、手動タブの LMU (Win)・ACE・GT7 の読み上げセット（項目のON/OFF、並び順、ホットキーなど）と再生ボタンのレイアウト設定を一括で既定値へ戻す。構成は自動版と同じで、`OtherListResetFlow` に `ResetManualReadoutSettingsUseCase(getAll())::invoke` を渡して使い、OtherContent がダイアログとスナックバーを扱う。
+「手動タブの設定を初期化」は自動タブ初期化の次に表示する。確認後、手動タブの LMU (Win)・ACE・GT7 の読み上げセット（項目のON/OFF、並び順、ホットキーなど）と再生ボタンのレイアウト設定を一括で既定値へ戻す。構成は自動版と同じで、`OtherListResetFlow` に `ResetManualReadoutSettingsUseCase(getAll())::invoke` を渡して使い、`OtherListContent` がダイアログとスナックバーを扱う。
 
 OS起動時自動起動の状態取得・変更と表示状態は `OtherListStartupRegistrationFlow` が管理し、`OtherListViewModel` は `viewModelScope` で操作を起動する。自動起動がONでもWindowsの設定（タスクマネージャーの「スタートアップ アプリ」など）で無効にされている場合は、スイッチをONのままにして項目の副テキストに理由と直し方を `error` 色で表示する。状態は画面の再開のたびに読み直す。Windows側の設定は書き換えない。
 

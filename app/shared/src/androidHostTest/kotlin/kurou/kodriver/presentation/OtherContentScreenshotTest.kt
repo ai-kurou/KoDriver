@@ -22,6 +22,7 @@ import kurou.kodriver.buildlogic.screenshottest.twoPaneDirective
 import kurou.kodriver.domain.serverconnection.model.DiscoveredServer
 import kurou.kodriver.feature.otherconsoleipdetail.OtherConsoleIpDetailPaneContent
 import kurou.kodriver.feature.otherconsoleipdetail.OtherConsoleIpDetailUiState
+import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListUiState
 import kurou.kodriver.feature.otherserveripdetail.OtherServerIpDetailPaneContent
@@ -57,7 +58,7 @@ class OtherContentScreenshotTest {
             AppTheme {
                 Surface {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        OtherContent(
+                        OtherListContent(
                             uiState = OtherListUiState(selectedItem = OtherListItemType.ServerIp),
                             onItemSelected = {},
                             onClearSelectedItem = {},
@@ -98,7 +99,7 @@ class OtherContentScreenshotTest {
             AppTheme {
                 Surface {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        OtherContent(
+                        OtherListContent(
                             uiState = OtherListUiState(selectedItem = OtherListItemType.ConsoleIp),
                             onItemSelected = {},
                             onClearSelectedItem = {},
@@ -125,7 +126,7 @@ class OtherContentScreenshotTest {
             AppTheme {
                 Surface {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        OtherContent(
+                        OtherListContent(
                             uiState = OtherListUiState(selectedItem = OtherListItemType.Volume),
                             onItemSelected = {},
                             onClearSelectedItem = {},
@@ -152,7 +153,7 @@ class OtherContentScreenshotTest {
             AppTheme {
                 Surface {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        OtherContent(
+                        OtherListContent(
                             uiState = OtherListUiState(selectedItem = null),
                             onItemSelected = {},
                             onClearSelectedItem = {},
@@ -170,7 +171,7 @@ class OtherContentScreenshotTest {
             AppTheme {
                 Surface {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        OtherContent(
+                        OtherListContent(
                             uiState = OtherListUiState(selectedItem = OtherListItemType.Volume),
                             onItemSelected = {},
                             onClearSelectedItem = {},
@@ -199,7 +200,7 @@ class OtherContentScreenshotTest {
             AppTheme {
                 Surface {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        OtherContent(
+                        OtherListContent(
                             uiState = OtherListUiState(selectedItem = null),
                             onItemSelected = {},
                             onClearSelectedItem = {},
@@ -229,7 +230,7 @@ class OtherContentScreenshotTest {
                 Surface {
                     Box(modifier = Modifier.fillMaxSize()) {
                         var selectedItem by remember { mutableStateOf<OtherListItemType?>(OtherListItemType.Volume) }
-                        OtherContent(
+                        OtherListContent(
                             uiState = OtherListUiState(selectedItem = selectedItem),
                             onItemSelected = { selectedItem = it },
                             onClearSelectedItem = { selectedItem = null },

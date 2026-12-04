@@ -53,6 +53,8 @@ kotlin {
             implementation(projects.core.gt7Ps5Domain)
             implementation(projects.core.designsystem)
             implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material3.adaptive.layout)
+            implementation(libs.compose.material3.adaptive.navigation)
         }
         jvmTest.dependencies {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

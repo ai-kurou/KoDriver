@@ -45,7 +45,6 @@
 
 list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWidth.kt` の `KoDriverListPaneWidth`（400.dp）で定義し、`PaneExpansionAnchor.Offset.fromStart` に渡す。
 
-- `app:shared` は `:core:*` に依存できないため、`AppPaneWidth.kt` に同値を別定義している。幅を変更する場合は両方を同期させる。
 - デバッグ状態詳細画面の表示列数を切り替える境界値（`calculateDebugStateColumns` 内の 400dp / 700dp）は、この初期幅とは別の定義として扱う。
 
 ## 文言入力の状態
