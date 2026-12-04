@@ -198,7 +198,12 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
         runTest {
             directionCases().forEach { case ->
                 allMocks.forEach { clearMocks(it) }
-                block(case)
+                // MockK の verify は失敗メッセージを指定できないため、ここでケース名を付けて投げ直す。
+                try {
+                    block(case)
+                } catch (e: AssertionError) {
+                    throw AssertionError("case=${case.name}: ${e.message}", e)
+                }
             }
         }
 
