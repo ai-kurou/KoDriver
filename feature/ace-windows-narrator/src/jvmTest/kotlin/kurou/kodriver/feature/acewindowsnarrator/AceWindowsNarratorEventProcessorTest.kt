@@ -1793,7 +1793,7 @@ class AceWindowsNarratorEventProcessorTest {
             confirmVerified(ttsEngine, telemetryLogRepository)
         }
 
-    private class AutoLogCase(
+    private data class AutoLogCase(
         val event: ReadoutTextEvent,
         val key: ReadoutItemKey,
         val text: String,
