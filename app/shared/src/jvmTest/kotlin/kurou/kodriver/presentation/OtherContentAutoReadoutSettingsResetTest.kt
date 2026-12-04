@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
+import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListResetUiState
 import kurou.kodriver.feature.otherlist.OtherListUiState
@@ -45,7 +46,7 @@ class OtherContentAutoReadoutSettingsResetTest {
         var dismissed = 0
         rule.setContent {
             AppTheme {
-                OtherContent(
+                OtherListContent(
                     uiState =
                         OtherListUiState(
                             autoReadoutSettingsReset = OtherListResetUiState(showResetConfirmDialog = true),
@@ -74,7 +75,7 @@ class OtherContentAutoReadoutSettingsResetTest {
         var consumed = 0
         rule.setContent {
             AppTheme {
-                OtherContent(
+                OtherListContent(
                     uiState =
                         OtherListUiState(autoReadoutSettingsReset = OtherListResetUiState(resetSucceeded = succeeded)),
                     onItemSelected = {},
@@ -97,7 +98,7 @@ class OtherContentAutoReadoutSettingsResetTest {
         rule.setContent {
             AppTheme {
                 if (visible) {
-                    OtherContent(
+                    OtherListContent(
                         uiState =
                             OtherListUiState(autoReadoutSettingsReset = OtherListResetUiState(resetSucceeded = true)),
                         onItemSelected = {},
@@ -120,7 +121,7 @@ class OtherContentAutoReadoutSettingsResetTest {
         var detailDisplayed = false
         var resetClicked = false
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.ResetAutoReadoutSettings),

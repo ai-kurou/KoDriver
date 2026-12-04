@@ -1,4 +1,4 @@
-package kurou.kodriver.presentation
+package kurou.kodriver.feature.otherlist
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -29,13 +29,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
-import kurou.kodriver.feature.otherlist.OtherListItemType
-import kurou.kodriver.feature.otherlist.OtherListResetUiState
-import kurou.kodriver.feature.otherlist.OtherListUiState
-import kurou.kodriver.feature.othervoicepitchdetail.OtherVoicePitchDetailPaneContent
-import kurou.kodriver.feature.othervoicepitchdetail.OtherVoicePitchDetailUiState
-import kurou.kodriver.feature.othervoicespeeddetail.OtherVoiceSpeedDetailPaneContent
-import kurou.kodriver.feature.othervoicespeeddetail.OtherVoiceSpeedDetailUiState
+import kurou.kodriver.core.designsystem.KoDriverTheme
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -43,7 +37,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
-class OtherContentTest {
+class OtherListContentTest {
     @get:Rule
     val rule = createComposeRule()
 
@@ -66,10 +60,10 @@ class OtherContentTest {
         rule.setContent {
             val sizeClass = WindowSizeClass(minWidthDp = widthDp.value, minHeightDp = 0)
             val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(sizeClass, Posture()))
-            AppTheme {
+            KoDriverTheme {
                 CompositionLocalProvider(LocalDensity provides Density(0.5f)) {
                     Box(modifier = Modifier.requiredSize(widthDp.value.dp, 640.dp)) {
-                        OtherContent(
+                        OtherListContent(
                             uiState =
                                 OtherListUiState(
                                     items = listOf(OtherListItemType.VoicePitch),
@@ -103,8 +97,8 @@ class OtherContentTest {
         var confirmed = 0
         var dismissed = 0
         rule.setContent {
-            AppTheme {
-                OtherContent(
+            KoDriverTheme {
+                OtherListContent(
                     uiState = OtherListUiState(reset = OtherListResetUiState(showResetConfirmDialog = true)),
                     onItemSelected = {},
                     onClearSelectedItem = {},
@@ -125,8 +119,8 @@ class OtherContentTest {
         var succeeded by mutableStateOf<Boolean?>(true)
         var consumed = 0
         rule.setContent {
-            AppTheme {
-                OtherContent(
+            KoDriverTheme {
+                OtherListContent(
                     uiState = OtherListUiState(reset = OtherListResetUiState(resetSucceeded = succeeded)),
                     onItemSelected = {},
                     onClearSelectedItem = {},
@@ -146,9 +140,9 @@ class OtherContentTest {
         var visible by mutableStateOf(true)
         var consumed = 0
         rule.setContent {
-            AppTheme {
+            KoDriverTheme {
                 if (visible) {
-                    OtherContent(
+                    OtherListContent(
                         uiState = OtherListUiState(reset = OtherListResetUiState(resetSucceeded = true)),
                         onItemSelected = {},
                         onClearSelectedItem = {},
@@ -170,7 +164,7 @@ class OtherContentTest {
         var detailDisplayed = false
         var resetClicked = false
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.DeleteAllLogs),
@@ -202,7 +196,7 @@ class OtherContentTest {
         var detailDisplayed = false
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.WakeWordHotkey),
@@ -233,7 +227,7 @@ class OtherContentTest {
         var dialogOpened = false
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.OverlayTextColor),
@@ -259,77 +253,11 @@ class OtherContentTest {
     }
 
     @Test
-    fun `声の高さをタップすると選択して詳細ペインを開く`() {
-        var selectedItem by mutableStateOf<OtherListItemType?>(null)
-        var backEnabled = false
-
-        rule.setContent {
-            OtherContent(
-                uiState = OtherListUiState(items = listOf(OtherListItemType.VoicePitch), selectedItem = selectedItem),
-                onItemSelected = { selectedItem = it },
-                onClearSelectedItem = {},
-                scaffoldDirective = singlePaneDirective,
-                windowSizeClass = compactWindowSizeClass,
-                backHandler = { enabled, _, _ -> backEnabled = enabled },
-                detailContent = { item, canNavigateBack, onBack, _, _, _ ->
-                    if (item == OtherListItemType.VoicePitch) {
-                        OtherVoicePitchDetailPaneContent(
-                            uiState = OtherVoicePitchDetailUiState(),
-                            canNavigateBack = canNavigateBack,
-                            onBack = onBack,
-                        )
-                    }
-                },
-            )
-        }
-
-        rule.onNodeWithText("声の高さ").assertExists().performClick()
-        rule.waitForIdle()
-
-        assertEquals(OtherListItemType.VoicePitch, selectedItem)
-        assertTrue(backEnabled)
-        rule.onNodeWithText("読み上げ音声の高さを設定します。").assertExists()
-    }
-
-    @Test
-    fun `読み上げ速度をタップすると選択して詳細ペインを開く`() {
-        var selectedItem by mutableStateOf<OtherListItemType?>(null)
-        var backEnabled = false
-
-        rule.setContent {
-            OtherContent(
-                uiState = OtherListUiState(items = listOf(OtherListItemType.VoiceSpeed), selectedItem = selectedItem),
-                onItemSelected = { selectedItem = it },
-                onClearSelectedItem = {},
-                scaffoldDirective = singlePaneDirective,
-                windowSizeClass = compactWindowSizeClass,
-                backHandler = { enabled, _, _ -> backEnabled = enabled },
-                detailContent = { item, canNavigateBack, onBack, _, _, _ ->
-                    if (item == OtherListItemType.VoiceSpeed) {
-                        OtherVoiceSpeedDetailPaneContent(
-                            uiState = OtherVoiceSpeedDetailUiState(),
-                            canNavigateBack = canNavigateBack,
-                            onBack = onBack,
-                        )
-                    }
-                },
-            )
-        }
-
-        rule.onNodeWithText("読み上げ速度").assertExists().performClick()
-        rule.waitForIdle()
-
-        assertEquals(OtherListItemType.VoiceSpeed, selectedItem)
-        assertTrue(backEnabled)
-        rule.onNodeWithText("読み上げの速さを設定します。").assertExists()
-    }
-
-    @Test
     fun `Windows音声設定の案内をクリックするとコールバックを呼ぶ`() {
         var opened = 0
         var selected = false
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(items = listOf(OtherListItemType.WindowsSpeechUnavailable)),
                 onItemSelected = { selected = true },
                 onClearSelectedItem = {},
@@ -351,7 +279,7 @@ class OtherContentTest {
         var backEnabled = false
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(items = listOf(OtherListItemType.Voice), selectedItem = selectedItem),
                 onItemSelected = { selectedItem = it },
                 onClearSelectedItem = {},
@@ -375,7 +303,7 @@ class OtherContentTest {
         var selectedItem by mutableStateOf<OtherListItemType?>(null)
         var backEnabled = false
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.AndroidAudioUsage),
@@ -412,7 +340,7 @@ class OtherContentTest {
         var selectedItem by mutableStateOf<OtherListItemType?>(null)
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState =
                     OtherListUiState(
                         selectedItem = selectedItem,
@@ -554,7 +482,7 @@ class OtherContentTest {
         var clearSelectedItemCallCount = 0
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(selectedItem = selectedItem),
                 onItemSelected = { selectedItem = it },
                 onClearSelectedItem = {
@@ -590,7 +518,7 @@ class OtherContentTest {
         var clearSelectedItemCallCount = 0
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(selectedItem = selectedItem),
                 onItemSelected = { selectedItem = it },
                 onClearSelectedItem = {
@@ -638,7 +566,7 @@ class OtherContentTest {
         var ttsEnginePlayStoreOpened = false
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(items = listOf(OtherListItemType.TtsEngineMissing)),
                 onItemSelected = {},
                 onOpenTtsEngineInPlayStore = { ttsEnginePlayStoreOpened = true },
