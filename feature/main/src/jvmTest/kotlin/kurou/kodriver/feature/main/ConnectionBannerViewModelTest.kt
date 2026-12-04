@@ -48,8 +48,8 @@ class ConnectionBannerViewModelTest {
     @Test
     fun `購読前は既定状態を保持し購読終了後は状態更新を停止する`() =
         runTest {
-            val lmuChecker = FakeLmuBannerConnectionChecker(isConnected = true)
-            val viewModel = createViewModel(lmuChecker = lmuChecker)
+            val fakes = BannerFakes(connected = setOf(Simulator.LmuWindows))
+            val viewModel = createViewModel(fakes)
             dispatcher.scheduler.runCurrent()
             assertEquals(ConnectionBannerVmUiState(), viewModel.uiState.first())
             val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
@@ -58,7 +58,7 @@ class ConnectionBannerViewModelTest {
 
             collectionJob.cancelAndJoin()
             dispatcher.scheduler.runCurrent()
-            lmuChecker.isConnected = false
+            fakes.lmu.isConnected = false
             dispatcher.scheduler.advanceTimeBy(CONNECTION_CHECK_INTERVAL_MS_DEFAULT)
             dispatcher.scheduler.runCurrent()
             assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
@@ -66,113 +66,74 @@ class ConnectionBannerViewModelTest {
         }
 
     @Test
-    fun `LMU選択時に接続確認結果を反映する`() =
+    fun `選択中シミュレーターの接続確認結果を反映する`() =
         runTest {
-            val lmuChecker = FakeLmuBannerConnectionChecker(isConnected = true)
-            val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.LmuWindows)
-            val viewModel = createViewModel(lmuChecker = lmuChecker, simulatorRepository = simulatorRepository)
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
+            listOf(Simulator.LmuWindows, Simulator.Gt7Ps5, Simulator.AceWindows).forEach { simulator ->
+                val fakes = BannerFakes(connected = setOf(simulator))
+                val viewModel = createViewModel(fakes, FakeSimulatorPreferencesRepository(simulator))
+                val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
 
-            dispatcher.scheduler.runCurrent()
+                dispatcher.scheduler.runCurrent()
 
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            collectionJob.cancelAndJoin()
+                assertEquals(
+                    ConnectionBannerVmStatus.CONNECTED,
+                    viewModel.uiState.first().connectionStatus,
+                    "$simulator",
+                )
+                collectionJob.cancelAndJoin()
+            }
         }
 
     @Test
-    fun `GT7選択時に接続確認結果を反映する`() =
+    fun `別のシミュレーターへ切り替えると切り替え先の接続確認を開始する`() =
         runTest {
-            val gt7Repository = FakeGt7Ps5Repository(isConnected = true)
-            val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.Gt7Ps5)
-            val viewModel = createViewModel(gt7Repository = gt7Repository, simulatorRepository = simulatorRepository)
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
+            listOf(
+                Simulator.Gt7Ps5 to Simulator.LmuWindows,
+                Simulator.LmuWindows to Simulator.Gt7Ps5,
+                Simulator.LmuWindows to Simulator.AceWindows,
+            ).forEach { (from, to) ->
+                val simulatorRepository = FakeSimulatorPreferencesRepository(initial = from)
+                val viewModel = createViewModel(BannerFakes(connected = setOf(to)), simulatorRepository)
+                val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
+                dispatcher.scheduler.runCurrent()
 
-            dispatcher.scheduler.runCurrent()
+                simulatorRepository.saveSelectedSimulator(to)
+                dispatcher.scheduler.runCurrent()
 
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            collectionJob.cancelAndJoin()
+                assertEquals(
+                    ConnectionBannerVmStatus.CONNECTED,
+                    viewModel.uiState.first().connectionStatus,
+                    "$from -> $to",
+                )
+                collectionJob.cancelAndJoin()
+            }
         }
 
     @Test
-    fun `ACE選択時に接続確認結果を反映する`() =
+    fun `接続確認で例外が発生しても未接続として監視を継続する`() =
         runTest {
-            val aceChecker = FakeAceBannerConnectionChecker(isConnected = true)
-            val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.AceWindows)
-            val viewModel = createViewModel(aceChecker = aceChecker, simulatorRepository = simulatorRepository)
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
+            listOf(Simulator.LmuWindows, Simulator.Gt7Ps5, Simulator.AceWindows).forEach { simulator ->
+                val fakes = BannerFakes(connected = emptySet(), failFirstCheck = true)
+                val viewModel = createViewModel(fakes, FakeSimulatorPreferencesRepository(simulator))
+                val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
+                dispatcher.scheduler.runCurrent()
+                assertEquals(
+                    ConnectionBannerVmStatus.DISCONNECTED,
+                    viewModel.uiState.first().connectionStatus,
+                    "$simulator",
+                )
 
-            dispatcher.scheduler.runCurrent()
+                fakes.setConnected(simulator)
+                dispatcher.scheduler.advanceTimeBy(CONNECTION_CHECK_INTERVAL_MS_DEFAULT)
+                dispatcher.scheduler.runCurrent()
 
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            collectionJob.cancelAndJoin()
-        }
-
-    @Test
-    fun `LMU選択に切り替えると接続確認を開始する`() =
-        runTest {
-            val lmuChecker = FakeLmuBannerConnectionChecker(isConnected = true)
-            val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.Gt7Ps5)
-            val viewModel = createViewModel(lmuChecker = lmuChecker, simulatorRepository = simulatorRepository)
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
-            dispatcher.scheduler.runCurrent()
-
-            simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows)
-            dispatcher.scheduler.runCurrent()
-
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            collectionJob.cancelAndJoin()
-        }
-
-    @Test
-    fun `GT7選択に切り替えると接続確認を開始する`() =
-        runTest {
-            val gt7Repository = FakeGt7Ps5Repository(isConnected = true)
-            val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.LmuWindows)
-            val viewModel = createViewModel(gt7Repository = gt7Repository, simulatorRepository = simulatorRepository)
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
-            dispatcher.scheduler.runCurrent()
-
-            simulatorRepository.saveSelectedSimulator(Simulator.Gt7Ps5)
-            dispatcher.scheduler.runCurrent()
-
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            collectionJob.cancelAndJoin()
-        }
-
-    @Test
-    fun `LMU接続確認で例外が発生しても未接続として監視を継続する`() =
-        runTest {
-            val lmuChecker = FakeLmuBannerConnectionChecker(isConnected = false, throwCount = 1)
-            val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.LmuWindows)
-            val viewModel = createViewModel(lmuChecker = lmuChecker, simulatorRepository = simulatorRepository)
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
-            dispatcher.scheduler.runCurrent()
-            assertEquals(ConnectionBannerVmStatus.DISCONNECTED, viewModel.uiState.first().connectionStatus)
-
-            lmuChecker.isConnected = true
-            dispatcher.scheduler.advanceTimeBy(CONNECTION_CHECK_INTERVAL_MS_DEFAULT)
-            dispatcher.scheduler.runCurrent()
-
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            collectionJob.cancelAndJoin()
-        }
-
-    @Test
-    fun `GT7接続確認で例外が発生しても未接続として監視を継続する`() =
-        runTest {
-            val gt7Repository = FakeGt7Ps5Repository(isConnected = false, failureCount = 1)
-            val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.Gt7Ps5)
-            val viewModel = createViewModel(gt7Repository = gt7Repository, simulatorRepository = simulatorRepository)
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
-            dispatcher.scheduler.runCurrent()
-            assertEquals(ConnectionBannerVmStatus.DISCONNECTED, viewModel.uiState.first().connectionStatus)
-
-            gt7Repository.isConnected = true
-            dispatcher.scheduler.advanceTimeBy(CONNECTION_CHECK_INTERVAL_MS_DEFAULT)
-            dispatcher.scheduler.runCurrent()
-
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            collectionJob.cancelAndJoin()
+                assertEquals(
+                    ConnectionBannerVmStatus.CONNECTED,
+                    viewModel.uiState.first().connectionStatus,
+                    "$simulator",
+                )
+                collectionJob.cancelAndJoin()
+            }
         }
 
     @Test
@@ -192,29 +153,12 @@ class ConnectionBannerViewModelTest {
         }
 
     @Test
-    fun `ACE選択に切り替えると接続確認を開始する`() =
-        runTest {
-            val aceChecker = FakeAceBannerConnectionChecker(isConnected = true)
-            val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.LmuWindows)
-            val viewModel = createViewModel(aceChecker = aceChecker, simulatorRepository = simulatorRepository)
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
-            dispatcher.scheduler.runCurrent()
-
-            simulatorRepository.saveSelectedSimulator(Simulator.AceWindows)
-            dispatcher.scheduler.runCurrent()
-
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            collectionJob.cancelAndJoin()
-        }
-
-    @Test
     fun `ACEから別シミュレーターへ切り替えるとGT7の接続確認を開始する`() =
         runTest {
-            val aceChecker = FakeAceBannerConnectionChecker(isConnected = true)
             val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.AceWindows)
             val viewModel =
                 createViewModel(
-                    aceChecker = aceChecker,
+                    BannerFakes(connected = setOf(Simulator.AceWindows)),
                     simulatorRepository = simulatorRepository,
                     consoleAddressRepository = FakeConsoleAddressPreferencesRepository(initial = null),
                 )
@@ -230,32 +174,13 @@ class ConnectionBannerViewModelTest {
         }
 
     @Test
-    fun `ACE接続確認で例外が発生しても未接続として監視を継続する`() =
-        runTest {
-            val aceChecker = FakeAceBannerConnectionChecker(isConnected = false, throwCount = 1)
-            val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.AceWindows)
-            val viewModel = createViewModel(aceChecker = aceChecker, simulatorRepository = simulatorRepository)
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
-            dispatcher.scheduler.runCurrent()
-            assertEquals(ConnectionBannerVmStatus.DISCONNECTED, viewModel.uiState.first().connectionStatus)
-
-            aceChecker.isConnected = true
-            dispatcher.scheduler.advanceTimeBy(CONNECTION_CHECK_INTERVAL_MS_DEFAULT)
-            dispatcher.scheduler.runCurrent()
-
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            collectionJob.cancelAndJoin()
-        }
-
-    @Test
     fun `GT7選択時にコンソールIPが設定されると接続確認を開始する`() =
         runTest {
-            val gt7Repository = FakeGt7Ps5Repository(isConnected = true)
             val simulatorRepository = FakeSimulatorPreferencesRepository(initial = Simulator.Gt7Ps5)
             val consoleAddressRepository = FakeConsoleAddressPreferencesRepository(initial = null)
             val viewModel =
                 createViewModel(
-                    gt7Repository = gt7Repository,
+                    BannerFakes(connected = setOf(Simulator.Gt7Ps5)),
                     simulatorRepository = simulatorRepository,
                     consoleAddressRepository = consoleAddressRepository,
                 )
@@ -271,19 +196,35 @@ class ConnectionBannerViewModelTest {
         }
 
     private fun createViewModel(
-        lmuChecker: LmuBannerConnectionChecker = FakeLmuBannerConnectionChecker(isConnected = false),
-        aceChecker: AceBannerConnectionChecker = FakeAceBannerConnectionChecker(isConnected = false),
-        gt7Repository: Gt7Ps5Repository = FakeGt7Ps5Repository(isConnected = false),
+        fakes: BannerFakes = BannerFakes(),
         simulatorRepository: SimulatorPreferencesRepository = FakeSimulatorPreferencesRepository(),
         consoleAddressRepository: ConsoleAddressPreferencesRepository =
             FakeConsoleAddressPreferencesRepository(initial = "192.168.1.1"),
     ) = ConnectionBannerViewModel(
-        checkLmuConnection = lmuChecker,
-        checkAceConnection = aceChecker,
-        checkGt7Ps5Connection = CheckGt7Ps5ConnectionUseCase(gt7Repository),
+        checkLmuConnection = fakes.lmu,
+        checkAceConnection = fakes.ace,
+        checkGt7Ps5Connection = CheckGt7Ps5ConnectionUseCase(fakes.gt7),
         observeConsoleAddress = ObserveConsoleAddressUseCase(consoleAddressRepository),
         observeSelectedSimulator = ObserveSelectedSimulatorUseCase(simulatorRepository),
     )
+}
+
+private class BannerFakes(
+    connected: Set<Simulator> = emptySet(),
+    failFirstCheck: Boolean = false,
+) {
+    private val failures = if (failFirstCheck) 1 else 0
+    val lmu = FakeLmuBannerConnectionChecker(Simulator.LmuWindows in connected, failures)
+    val ace = FakeAceBannerConnectionChecker(Simulator.AceWindows in connected, failures)
+    val gt7 = FakeGt7Ps5Repository(Simulator.Gt7Ps5 in connected, failures)
+
+    fun setConnected(simulator: Simulator) {
+        when (simulator) {
+            Simulator.LmuWindows -> lmu.isConnected = true
+            Simulator.AceWindows -> ace.isConnected = true
+            Simulator.Gt7Ps5 -> gt7.isConnected = true
+        }
+    }
 }
 
 private class FakeLmuBannerConnectionChecker(
