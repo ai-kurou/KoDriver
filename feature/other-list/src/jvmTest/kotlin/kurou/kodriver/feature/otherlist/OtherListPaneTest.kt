@@ -43,119 +43,49 @@ class OtherListPaneTest {
     val rule = createComposeRule()
 
     @Test
-    fun `ログをすべて削除をタップするとコールバックと触覚反応が発生する`() {
+    fun `データ・ログ項目をタップするとコールバックと触覚反応が発生する`() {
         val haptic = FakeHapticFeedback()
         val callbacks = mutableListOf<String>()
+        val cases =
+            listOf(
+                OtherListItemType.DeleteAllLogs to "ログをすべて削除",
+                OtherListItemType.ShowLogs to "ログを表示",
+                OtherListItemType.ResetAutoReadoutSettings to "自動タブの設定を初期化",
+                OtherListItemType.ResetManualReadoutSettings to "手動タブの設定を初期化",
+            )
+        val caseIndex = mutableStateOf(0)
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {
-                OtherListPane(
-                    uiState = OtherListUiState(items = listOf(OtherListItemType.DeleteAllLogs)),
-                    onItemClick = { callbacks += it.id },
-                    onOverlayVisibleChange = { callbacks += "overlay" },
-                    onKeepScreenOnChange = { callbacks += "screen" },
-                    onDynamicColorEnabledChange = { callbacks += "color" },
-                    onHapticFeedbackEnabledChange = { callbacks += "haptic" },
-                    onStartupEnabledChange = { callbacks += "startup" },
-                )
+                // ケースごとに Pane を作り直すため key で区切る
+                key(caseIndex.value) {
+                    OtherListPane(
+                        uiState = OtherListUiState(items = listOf(cases[caseIndex.value].first)),
+                        onItemClick = { callbacks += it.id },
+                        onOverlayVisibleChange = { callbacks += "overlay" },
+                        onKeepScreenOnChange = { callbacks += "screen" },
+                        onDynamicColorEnabledChange = { callbacks += "color" },
+                        onHapticFeedbackEnabledChange = { callbacks += "haptic" },
+                        onStartupEnabledChange = { callbacks += "startup" },
+                    )
+                }
             }
         }
-
-        rule.onNodeWithText("データ・ログ").assertIsDisplayed()
-        rule
-            .onNodeWithText("ログをすべて削除")
-            .assertIsDisplayed()
-            .assertIsNotSelected()
-            .performClick()
-        rule.onNodeWithText("ログをすべて削除").assertIsNotSelected()
-        assertEquals(listOf(OtherListItemType.DeleteAllLogs.id), callbacks)
-        assertEquals(listOf(HapticFeedbackType.ContextClick), haptic.performedTypes)
-    }
-
-    @Test
-    fun `ログを表示をタップするとコールバックと触覚反応が発生する`() {
-        val haptic = FakeHapticFeedback()
-        val callbacks = mutableListOf<String>()
-        rule.setContent {
-            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
-                OtherListPane(
-                    uiState = OtherListUiState(items = listOf(OtherListItemType.ShowLogs)),
-                    onItemClick = { callbacks += it.id },
-                    onOverlayVisibleChange = { callbacks += "overlay" },
-                    onKeepScreenOnChange = { callbacks += "screen" },
-                    onDynamicColorEnabledChange = { callbacks += "color" },
-                    onHapticFeedbackEnabledChange = { callbacks += "haptic" },
-                    onStartupEnabledChange = { callbacks += "startup" },
-                )
+        cases.forEachIndexed { index, (item, label) ->
+            rule.runOnIdle {
+                caseIndex.value = index
+                callbacks.clear()
+                haptic.performedTypes.clear()
             }
+            rule.onNodeWithText("データ・ログ").assertIsDisplayed()
+            rule
+                .onNodeWithText(label)
+                .assertIsDisplayed()
+                .assertIsNotSelected()
+                .performClick()
+            rule.onNodeWithText(label).assertIsNotSelected()
+            assertEquals(listOf(item.id), callbacks, "$label: コールバック")
+            assertEquals(listOf(HapticFeedbackType.ContextClick), haptic.performedTypes, "$label: 触覚反応")
         }
-
-        rule.onNodeWithText("データ・ログ").assertIsDisplayed()
-        rule
-            .onNodeWithText("ログを表示")
-            .assertIsDisplayed()
-            .assertIsNotSelected()
-            .performClick()
-        rule.onNodeWithText("ログを表示").assertIsNotSelected()
-        assertEquals(listOf(OtherListItemType.ShowLogs.id), callbacks)
-        assertEquals(listOf(HapticFeedbackType.ContextClick), haptic.performedTypes)
-    }
-
-    @Test
-    fun `自動タブの設定を初期化をタップするとコールバックと触覚反応が発生する`() {
-        val haptic = FakeHapticFeedback()
-        val callbacks = mutableListOf<String>()
-        rule.setContent {
-            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
-                OtherListPane(
-                    uiState = OtherListUiState(items = listOf(OtherListItemType.ResetAutoReadoutSettings)),
-                    onItemClick = { callbacks += it.id },
-                    onOverlayVisibleChange = { callbacks += "overlay" },
-                    onKeepScreenOnChange = { callbacks += "screen" },
-                    onDynamicColorEnabledChange = { callbacks += "color" },
-                    onHapticFeedbackEnabledChange = { callbacks += "haptic" },
-                    onStartupEnabledChange = { callbacks += "startup" },
-                )
-            }
-        }
-
-        rule.onNodeWithText("データ・ログ").assertIsDisplayed()
-        rule
-            .onNodeWithText("自動タブの設定を初期化")
-            .assertIsDisplayed()
-            .assertIsNotSelected()
-            .performClick()
-        rule.onNodeWithText("自動タブの設定を初期化").assertIsNotSelected()
-        assertEquals(listOf(OtherListItemType.ResetAutoReadoutSettings.id), callbacks)
-        assertEquals(listOf(HapticFeedbackType.ContextClick), haptic.performedTypes)
-    }
-
-    @Test
-    fun `手動タブの設定を初期化をタップするとコールバックと触覚反応が発生する`() {
-        val haptic = FakeHapticFeedback()
-        val callbacks = mutableListOf<String>()
-        rule.setContent {
-            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
-                OtherListPane(
-                    uiState = OtherListUiState(items = listOf(OtherListItemType.ResetManualReadoutSettings)),
-                    onItemClick = { callbacks += it.id },
-                    onOverlayVisibleChange = { callbacks += "overlay" },
-                    onKeepScreenOnChange = { callbacks += "screen" },
-                    onDynamicColorEnabledChange = { callbacks += "color" },
-                    onHapticFeedbackEnabledChange = { callbacks += "haptic" },
-                    onStartupEnabledChange = { callbacks += "startup" },
-                )
-            }
-        }
-
-        rule.onNodeWithText("データ・ログ").assertIsDisplayed()
-        rule
-            .onNodeWithText("手動タブの設定を初期化")
-            .assertIsDisplayed()
-            .assertIsNotSelected()
-            .performClick()
-        rule.onNodeWithText("手動タブの設定を初期化").assertIsNotSelected()
-        assertEquals(listOf(OtherListItemType.ResetManualReadoutSettings.id), callbacks)
-        assertEquals(listOf(HapticFeedbackType.ContextClick), haptic.performedTypes)
     }
 
     @Test
@@ -778,45 +708,37 @@ class OtherListPaneTest {
     }
 
     @Test
-    fun `テーマ項目をアプリ設定セクションに表示する`() {
-        rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.Theme),
-                    ),
-                onItemClick = {},
-                onOverlayVisibleChange = {},
-                onKeepScreenOnChange = {},
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
+    fun `項目は対応するセクション見出しの配下に表示する`() {
+        val cases =
+            listOf(
+                Triple(OtherListItemType.Theme, "アプリ設定", "テーマ"),
+                Triple(OtherListItemType.OverlayTextSize, "オーバーレイ設定", "文字サイズ"),
+                Triple(OtherListItemType.OverlayBackgroundOpacity, "オーバーレイ設定", "背景の透明度"),
             )
-        }
-
-        rule.onAllNodesWithText("アプリ設定").assertCountEquals(1)
-        rule.onAllNodesWithText("テーマ").assertCountEquals(1)
-    }
-
-    @Test
-    fun `文字サイズ項目をオーバーレイ設定セクションに表示する`() {
+        val caseIndex = mutableStateOf(0)
         rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.OverlayTextSize),
-                    ),
-                onItemClick = {},
-                onOverlayVisibleChange = {},
-                onKeepScreenOnChange = {},
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
-            )
+            // ケースごとに Pane を作り直すため key で区切る
+            key(caseIndex.value) {
+                OtherListPane(
+                    uiState = OtherListUiState(items = listOf(cases[caseIndex.value].first)),
+                    onItemClick = {},
+                    onOverlayVisibleChange = {},
+                    onKeepScreenOnChange = {},
+                    onDynamicColorEnabledChange = {},
+                    onHapticFeedbackEnabledChange = {},
+                    onStartupEnabledChange = {},
+                )
+            }
         }
-
-        rule.onAllNodesWithText("オーバーレイ設定").assertCountEquals(1)
-        rule.onAllNodesWithText("文字サイズ").assertCountEquals(1)
+        cases.forEachIndexed { index, (_, section, label) ->
+            rule.runOnIdle { caseIndex.value = index }
+            assertEquals(
+                1,
+                rule.onAllNodesWithText(section).fetchSemanticsNodes().size,
+                "$label: セクション見出し「$section」の数",
+            )
+            assertEquals(1, rule.onAllNodesWithText(label).fetchSemanticsNodes().size, "$label: 項目名の数")
+        }
     }
 
     @Test
@@ -840,27 +762,6 @@ class OtherListPaneTest {
         rule.onNodeWithText("文字サイズ").performClick()
 
         assertEquals(OtherListItemType.OverlayTextSize, clickedItem)
-    }
-
-    @Test
-    fun `背景の透明度項目をオーバーレイ設定セクションに表示する`() {
-        rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.OverlayBackgroundOpacity),
-                    ),
-                onItemClick = {},
-                onOverlayVisibleChange = {},
-                onKeepScreenOnChange = {},
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
-            )
-        }
-
-        rule.onAllNodesWithText("オーバーレイ設定").assertCountEquals(1)
-        rule.onAllNodesWithText("背景の透明度").assertCountEquals(1)
     }
 
     @Test
