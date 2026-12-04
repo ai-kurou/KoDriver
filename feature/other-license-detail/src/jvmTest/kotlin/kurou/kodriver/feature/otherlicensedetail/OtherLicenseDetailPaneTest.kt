@@ -149,6 +149,7 @@ class OtherLicenseDetailPaneTest {
         val opened = openLibraryWebsite(library, uriHandler)
 
         assertEquals(false, opened)
+        // URL が無いため、どの URI も開かれないことを any() で確認する
         verify(exactly = 0) { uriHandler.openUri(any()) }
         confirmVerified(uriHandler)
     }
