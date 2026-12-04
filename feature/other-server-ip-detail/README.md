@@ -13,7 +13,7 @@ LMU Windows 版デスクトップアプリ（`:server`）の接続先IPアドレ
 - `SaveServerIpWithConnectivityCheckUseCase.kt`: 疎通確認を行った上でIPアドレスを保存するUseCase。
 - `OtherServerIpDetailModule.kt`: この feature の Koin モジュール定義。
 
-サーバーの検出と疎通確認は `core:domain` の `DiscoverWindowsServersUseCase` / `CheckServerConnectivityUseCase` を介して利用する。実装は `:core:server-discovery-data` にある。
+サーバーの検出と疎通確認は `core:server-connection-domain` の `DiscoverWindowsServersUseCase` / `CheckServerConnectivityUseCase` を介して利用する。実装は `:core:server-discovery-data` にある。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
