@@ -159,10 +159,10 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
         )
 
     private fun confirmAllMocksVerified() {
-        confirmVerified(*allMocks)
+        allMocks.forEach { confirmVerified(it) }
     }
 
-    private inner class DirectionCase(
+    private class DirectionCase(
         val name: String,
         val event: SpeechEvent,
         val text: String,
@@ -197,7 +197,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
     private fun forEachDirection(block: suspend (DirectionCase) -> Unit) =
         runTest {
             directionCases().forEach { case ->
-                clearMocks(allMocks.first(), *allMocks.drop(1).toTypedArray())
+                allMocks.forEach { clearMocks(it) }
                 block(case)
             }
         }
