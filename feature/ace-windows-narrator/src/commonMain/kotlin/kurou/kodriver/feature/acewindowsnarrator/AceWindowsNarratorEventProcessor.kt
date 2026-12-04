@@ -1,11 +1,6 @@
 package kurou.kodriver.feature.acewindowsnarrator
 
-import kotlinx.serialization.encodeToString
 import kurou.kodriver.core.narrator.SpeakOutcomes
-import kurou.kodriver.core.narrator.TelemetryLogJsonAllowingSpecialFloatingPoint
-import kurou.kodriver.core.narrator.TelemetryLogJsonCurrentField
-import kurou.kodriver.core.narrator.TelemetryLogJsonPreviousField
-import kurou.kodriver.core.narrator.buildTelemetryLogJson
 import kurou.kodriver.core.narrator.runCatchingNarratorError
 import kurou.kodriver.core.narrator.runCatchingTelemetryLogSave
 import kurou.kodriver.core.narrator.speakWithOutcome
@@ -57,25 +52,16 @@ internal class AceWindowsNarratorEventProcessor(
         observedAtMs: Long,
         logContext: AceWindowsTelemetryLogContext,
     ) {
-        val event = DebugReadoutText(request.readoutItemKey, request.text)
-        val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
-        val outcome =
-            if (text == null) {
-                NarrationOutcome.SKIPPED
-            } else {
-                speakWithPriority(event.withResolvedText(text), autoReadoutOrder, queueEnabledStates)
-            }
-        saveTelemetryLogSafely(
-            createdAt = observedAtMs,
-            readoutItemKey = event.readoutItemKey,
-            narratedText = text.orEmpty(),
-            narrationOutcome = outcome,
-            narrationSource = NarrationSource.AUTO,
-            telemetryJson =
-                """{"state":${logContext.state.toRawTelemetryLogJson()},""" +
-                    """"settings":${logContext.settings.toRawTelemetryLogJson()},""" +
-                    """"observedAtMs":$observedAtMs,"debugReadout":true}""",
-        )
+        processEvents(
+            events = listOf(DebugReadoutText(request.readoutItemKey, request.text)),
+            autoReadoutOrder = autoReadoutOrder,
+            queueEnabledStates = queueEnabledStates,
+            observedAtMs = observedAtMs,
+        ) {
+            """{"state":${logContext.state.toRawTelemetryLogJson()},""" +
+                """"settings":${logContext.settings.toRawTelemetryLogJson()},""" +
+                """"observedAtMs":$observedAtMs,"debugReadout":true}"""
+        }
     }
 
     suspend fun processManualReadout(
@@ -85,32 +71,18 @@ internal class AceWindowsNarratorEventProcessor(
         playStartSound: Boolean = true,
     ): Boolean {
         var spoken = false
-        events.forEach { event ->
-            val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
-            val outcome =
-                if (text == null) {
-                    NarrationOutcome.SKIPPED
-                } else {
-                    speakWithPriority(
-                        event.withResolvedText(text),
-                        emptyList(),
-                        emptyMap(),
-                        isManual = true,
-                        playStartSound = playStartSound,
-                    )
-                }
-            if (outcome != NarrationOutcome.SKIPPED) spoken = true
-            saveTelemetryLogSafely(
-                createdAt = observedAtMs,
-                readoutItemKey = event.readoutItemKey,
-                narratedText = text.orEmpty(),
-                narrationOutcome = outcome,
-                narrationSource = NarrationSource.MANUAL,
-                telemetryJson =
-                    """{"state":${logContext.state.toRawTelemetryLogJson()},""" +
-                        """"settings":${logContext.settings.toRawTelemetryLogJson()},""" +
-                        """"observedAtMs":$observedAtMs}""",
-            )
+        processEvents(
+            events = events,
+            autoReadoutOrder = emptyList(),
+            queueEnabledStates = emptyMap(),
+            observedAtMs = observedAtMs,
+            narrationSource = NarrationSource.MANUAL,
+            playStartSound = playStartSound,
+            onOutcome = { if (it != NarrationOutcome.SKIPPED) spoken = true },
+        ) {
+            """{"state":${logContext.state.toRawTelemetryLogJson()},""" +
+                """"settings":${logContext.settings.toRawTelemetryLogJson()},""" +
+                """"observedAtMs":$observedAtMs}"""
         }
         return spoken
     }
@@ -124,30 +96,14 @@ internal class AceWindowsNarratorEventProcessor(
         logContext: AceWindowsTelemetryLogContext,
     ) {
         val previous = previousBestLapTime
-        events.forEach { event ->
-            val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
-            val narrationOutcome =
-                if (text == null) {
-                    NarrationOutcome.SKIPPED
-                } else {
-                    val resolvedEvent = event.withResolvedText(text)
-                    speakWithPriority(resolvedEvent, autoReadoutOrder, queueEnabledStates)
-                }
-            saveTelemetryLogSafely(
-                createdAt = observedAtMs,
-                readoutItemKey = event.readoutItemKey,
-                narratedText = text.orEmpty(),
-                narrationOutcome = narrationOutcome,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson =
-                    buildMyBestLapTelemetryLogJson(
-                        state = logContext.state,
-                        previous = previous,
-                        current = bestLapTime,
-                        settings = logContext.settings,
-                        observedAtMs = observedAtMs,
-                        finalState = logContext.finalState,
-                    ),
+        processEvents(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            buildMyBestLapTelemetryLogJson(
+                state = logContext.state,
+                previous = previous,
+                current = bestLapTime,
+                settings = logContext.settings,
+                observedAtMs = observedAtMs,
+                finalState = logContext.finalState,
             )
         }
         previousBestLapTime = bestLapTime
@@ -162,30 +118,14 @@ internal class AceWindowsNarratorEventProcessor(
         logContext: AceWindowsTelemetryLogContext,
     ) {
         val previous = previousFlag
-        events.forEach { event ->
-            val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
-            val narrationOutcome =
-                if (text == null) {
-                    NarrationOutcome.SKIPPED
-                } else {
-                    val resolvedEvent = event.withResolvedText(text)
-                    speakWithPriority(resolvedEvent, autoReadoutOrder, queueEnabledStates)
-                }
-            saveTelemetryLogSafely(
-                createdAt = observedAtMs,
-                readoutItemKey = event.readoutItemKey,
-                narratedText = text.orEmpty(),
-                narrationOutcome = narrationOutcome,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson =
-                    buildFlagTelemetryLogJson(
-                        state = logContext.state,
-                        previous = previous,
-                        current = flag,
-                        settings = logContext.settings,
-                        observedAtMs = observedAtMs,
-                        finalState = logContext.finalState,
-                    ),
+        processEvents(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            buildFlagTelemetryLogJson(
+                state = logContext.state,
+                previous = previous,
+                current = flag,
+                settings = logContext.settings,
+                observedAtMs = observedAtMs,
+                finalState = logContext.finalState,
             )
         }
         previousFlag = flag
@@ -204,34 +144,17 @@ internal class AceWindowsNarratorEventProcessor(
         logContext: AceWindowsTelemetryLogContext,
     ): Boolean {
         val previous = previousFuel
-        var droppedByPriority = false
-        events.forEach { event ->
-            val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
-            val narrationOutcome =
-                if (text == null) {
-                    NarrationOutcome.SKIPPED
-                } else {
-                    val resolvedEvent = event.withResolvedText(text)
-                    speakWithPriority(resolvedEvent, autoReadoutOrder, queueEnabledStates)
-                }
-            saveTelemetryLogSafely(
-                createdAt = observedAtMs,
-                readoutItemKey = event.readoutItemKey,
-                narratedText = text.orEmpty(),
-                narrationOutcome = narrationOutcome,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson =
-                    buildTelemetryLogJson(
-                        state = logContext.state,
-                        previous = previous,
-                        current = fuel,
-                        settings = logContext.settings,
-                        observedAtMs = observedAtMs,
-                        finalState = logContext.finalState,
-                    ),
-            )
-            if (text != null && narrationOutcome == NarrationOutcome.SKIPPED) droppedByPriority = true
-        }
+        val droppedByPriority =
+            processEvents(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+                buildTelemetryLogJson(
+                    state = logContext.state,
+                    previous = previous,
+                    current = fuel,
+                    settings = logContext.settings,
+                    observedAtMs = observedAtMs,
+                    finalState = logContext.finalState,
+                )
+            }
         previousFuel = fuel
         return droppedByPriority
     }
@@ -245,30 +168,14 @@ internal class AceWindowsNarratorEventProcessor(
         logContext: AceWindowsTelemetryLogContext,
     ) {
         val previous = previousRemainingFuelLaps
-        events.forEach { event ->
-            val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
-            val narrationOutcome =
-                if (text == null) {
-                    NarrationOutcome.SKIPPED
-                } else {
-                    val resolvedEvent = event.withResolvedText(text)
-                    speakWithPriority(resolvedEvent, autoReadoutOrder, queueEnabledStates)
-                }
-            saveTelemetryLogSafely(
-                createdAt = observedAtMs,
-                readoutItemKey = event.readoutItemKey,
-                narratedText = text.orEmpty(),
-                narrationOutcome = narrationOutcome,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson =
-                    buildRemainingFuelLapsTelemetryLogJson(
-                        state = logContext.state,
-                        previous = previous,
-                        current = remainingFuelLaps,
-                        settings = logContext.settings,
-                        observedAtMs = observedAtMs,
-                        finalState = logContext.finalState,
-                    ),
+        processEvents(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            buildRemainingFuelLapsTelemetryLogJson(
+                state = logContext.state,
+                previous = previous,
+                current = remainingFuelLaps,
+                settings = logContext.settings,
+                observedAtMs = observedAtMs,
+                finalState = logContext.finalState,
             )
         }
         previousRemainingFuelLaps = remainingFuelLaps
@@ -283,30 +190,14 @@ internal class AceWindowsNarratorEventProcessor(
         logContext: AceWindowsTelemetryLogContext,
     ) {
         val previous = previousTyreCarcassTemperature
-        events.forEach { event ->
-            val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
-            val narrationOutcome =
-                if (text == null) {
-                    NarrationOutcome.SKIPPED
-                } else {
-                    val resolvedEvent = event.withResolvedText(text)
-                    speakWithPriority(resolvedEvent, autoReadoutOrder, queueEnabledStates)
-                }
-            saveTelemetryLogSafely(
-                createdAt = observedAtMs,
-                readoutItemKey = event.readoutItemKey,
-                narratedText = text.orEmpty(),
-                narrationOutcome = narrationOutcome,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson =
-                    buildTyreTemperatureTelemetryLogJson(
-                        state = logContext.state,
-                        previous = previous,
-                        current = tyreCarcassTemperature,
-                        settings = logContext.settings,
-                        observedAtMs = observedAtMs,
-                        finalState = logContext.finalState,
-                    ),
+        processEvents(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            buildTyreTemperatureTelemetryLogJson(
+                state = logContext.state,
+                previous = previous,
+                current = tyreCarcassTemperature,
+                settings = logContext.settings,
+                observedAtMs = observedAtMs,
+                finalState = logContext.finalState,
             )
         }
         previousTyreCarcassTemperature = tyreCarcassTemperature
@@ -321,30 +212,14 @@ internal class AceWindowsNarratorEventProcessor(
         logContext: AceWindowsTelemetryLogContext,
     ) {
         val previous = previousBrakeTemperature
-        events.forEach { event ->
-            val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
-            val narrationOutcome =
-                if (text == null) {
-                    NarrationOutcome.SKIPPED
-                } else {
-                    val resolvedEvent = event.withResolvedText(text)
-                    speakWithPriority(resolvedEvent, autoReadoutOrder, queueEnabledStates)
-                }
-            saveTelemetryLogSafely(
-                createdAt = observedAtMs,
-                readoutItemKey = event.readoutItemKey,
-                narratedText = text.orEmpty(),
-                narrationOutcome = narrationOutcome,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson =
-                    buildBrakeTemperatureTelemetryLogJson(
-                        state = logContext.state,
-                        previous = previous,
-                        current = brakeTemperature,
-                        settings = logContext.settings,
-                        observedAtMs = observedAtMs,
-                        finalState = logContext.finalState,
-                    ),
+        processEvents(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            buildBrakeTemperatureTelemetryLogJson(
+                state = logContext.state,
+                previous = previous,
+                current = brakeTemperature,
+                settings = logContext.settings,
+                observedAtMs = observedAtMs,
+                finalState = logContext.finalState,
             )
         }
         previousBrakeTemperature = brakeTemperature
@@ -359,6 +234,37 @@ internal class AceWindowsNarratorEventProcessor(
         logContext: AceWindowsTelemetryLogContext,
     ) {
         val previous = previousVehicleApproach
+        processEvents(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            buildVehicleApproachTelemetryLogJson(
+                state = logContext.state,
+                previous = previous,
+                current = vehicleApproach,
+                settings = logContext.settings,
+                observedAtMs = observedAtMs,
+                finalState = logContext.finalState,
+            )
+        }
+        previousVehicleApproach = vehicleApproach
+    }
+
+    /**
+     * 本文の確定・優先度つき再生・ログ保存を全ACEイベントで共有する。
+     *
+     * 本文を解決できたのに優先度判定で読み上げられなかったイベントが1件でもあれば true を返す
+     * （本文が空でスキップされた場合は含めない）。一度きりの警告フラグを呼び出し側が戻して再試行するために使う。
+     */
+    @Suppress("LongParameterList")
+    private suspend fun <E : ReadoutTextEvent> processEvents(
+        events: List<E>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+        narrationSource: NarrationSource = NarrationSource.AUTO,
+        playStartSound: Boolean = true,
+        onOutcome: (NarrationOutcome) -> Unit = {},
+        telemetryJson: () -> String,
+    ): Boolean {
+        var droppedByPriority = false
         events.forEach { event ->
             val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
             val narrationOutcome =
@@ -366,26 +272,26 @@ internal class AceWindowsNarratorEventProcessor(
                     NarrationOutcome.SKIPPED
                 } else {
                     val resolvedEvent = event.withResolvedText(text)
-                    speakWithPriority(resolvedEvent, autoReadoutOrder, queueEnabledStates)
+                    speakWithPriority(
+                        resolvedEvent,
+                        autoReadoutOrder,
+                        queueEnabledStates,
+                        isManual = narrationSource == NarrationSource.MANUAL,
+                        playStartSound = playStartSound,
+                    )
                 }
             saveTelemetryLogSafely(
                 createdAt = observedAtMs,
                 readoutItemKey = event.readoutItemKey,
                 narratedText = text.orEmpty(),
                 narrationOutcome = narrationOutcome,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson =
-                    buildVehicleApproachTelemetryLogJson(
-                        state = logContext.state,
-                        previous = previous,
-                        current = vehicleApproach,
-                        settings = logContext.settings,
-                        observedAtMs = observedAtMs,
-                        finalState = logContext.finalState,
-                    ),
+                narrationSource = narrationSource,
+                telemetryJson = telemetryJson(),
             )
+            onOutcome(narrationOutcome)
+            if (text != null && narrationOutcome == NarrationOutcome.SKIPPED) droppedByPriority = true
         }
-        previousVehicleApproach = vehicleApproach
+        return droppedByPriority
     }
 
     /**
@@ -442,220 +348,3 @@ internal class AceWindowsNarratorEventProcessor(
         }
     }
 }
-
-/**
- * ACE の燃料残量判定入力（[AceWindowsFuelData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineRemainingFuel]）と
- * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
- * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
- */
-private fun buildTelemetryLogJson(
-    state: AceWindowsNarratorState,
-    previous: AceWindowsFuelData?,
-    current: AceWindowsFuelData,
-    settings: AceWindowsNarratorReadoutSettings,
-    observedAtMs: Long,
-    finalState: AceWindowsNarratorState,
-): String =
-    buildTelemetryLogJson(
-        stateJson = state.toRawTelemetryLogJson(),
-        previous =
-            TelemetryLogJsonPreviousField(
-                name = "previousFuel",
-                json = previous?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) },
-            ),
-        current =
-            TelemetryLogJsonCurrentField(
-                name = "fuel",
-                json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
-            ),
-        settingsJson = settings.toRawTelemetryLogJson(),
-        observedAtMs = observedAtMs,
-        finalStateJson = finalState.toRawTelemetryLogJson(),
-    )
-
-private fun buildRemainingFuelLapsTelemetryLogJson(
-    state: AceWindowsNarratorState,
-    previous: AceWindowsRemainingFuelLapsData?,
-    current: AceWindowsRemainingFuelLapsData,
-    settings: AceWindowsNarratorReadoutSettings,
-    observedAtMs: Long,
-    finalState: AceWindowsNarratorState,
-): String =
-    buildTelemetryLogJson(
-        stateJson = state.toRawTelemetryLogJson(),
-        previous =
-            TelemetryLogJsonPreviousField(
-                name = "previousRemainingFuelLaps",
-                json = previous?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) },
-            ),
-        current =
-            TelemetryLogJsonCurrentField(
-                name = "remainingFuelLaps",
-                json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
-            ),
-        settingsJson = settings.toRawTelemetryLogJson(),
-        observedAtMs = observedAtMs,
-        finalStateJson = finalState.toRawTelemetryLogJson(),
-    )
-
-/**
- * ACE の自己ベストラップ判定入力（[AceWindowsBestLapTimeData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineMyBestLap]）と
- * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
- * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
- */
-private fun buildMyBestLapTelemetryLogJson(
-    state: AceWindowsNarratorState,
-    previous: AceWindowsBestLapTimeData?,
-    current: AceWindowsBestLapTimeData,
-    settings: AceWindowsNarratorReadoutSettings,
-    observedAtMs: Long,
-    finalState: AceWindowsNarratorState,
-): String =
-    buildTelemetryLogJson(
-        stateJson = state.toRawTelemetryLogJson(),
-        previous =
-            TelemetryLogJsonPreviousField(
-                name = "previousBestLapTime",
-                json = previous?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) },
-            ),
-        current =
-            TelemetryLogJsonCurrentField(
-                name = "bestLapTime",
-                json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
-            ),
-        settingsJson = settings.toRawTelemetryLogJson(),
-        observedAtMs = observedAtMs,
-        finalStateJson = finalState.toRawTelemetryLogJson(),
-    )
-
-/**
- * ACE のフラッグ判定入力（[AceWindowsFlagData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineFlag]）と
- * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
- * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
- */
-private fun buildFlagTelemetryLogJson(
-    state: AceWindowsNarratorState,
-    previous: AceWindowsFlagData?,
-    current: AceWindowsFlagData,
-    settings: AceWindowsNarratorReadoutSettings,
-    observedAtMs: Long,
-    finalState: AceWindowsNarratorState,
-): String =
-    buildTelemetryLogJson(
-        stateJson = state.toRawTelemetryLogJson(),
-        previous =
-            TelemetryLogJsonPreviousField(
-                name = "previousFlag",
-                json = previous?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) },
-            ),
-        current =
-            TelemetryLogJsonCurrentField(
-                name = "flag",
-                json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
-            ),
-        settingsJson = settings.toRawTelemetryLogJson(),
-        observedAtMs = observedAtMs,
-        finalStateJson = finalState.toRawTelemetryLogJson(),
-    )
-
-/**
- * ACE のタイヤカーカス温度判定入力（[AceWindowsTyreCarcassTemperatureData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineTyreTemperatureOverheat]）と
- * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
- * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
- */
-private fun buildTyreTemperatureTelemetryLogJson(
-    state: AceWindowsNarratorState,
-    previous: AceWindowsTyreCarcassTemperatureData?,
-    current: AceWindowsTyreCarcassTemperatureData,
-    settings: AceWindowsNarratorReadoutSettings,
-    observedAtMs: Long,
-    finalState: AceWindowsNarratorState,
-): String =
-    buildTelemetryLogJson(
-        stateJson = state.toRawTelemetryLogJson(),
-        previous =
-            TelemetryLogJsonPreviousField(
-                name = "previousTyreCarcassTemperature",
-                json =
-                    previous?.let {
-                        TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it)
-                    },
-            ),
-        current =
-            TelemetryLogJsonCurrentField(
-                name = "tyreCarcassTemperature",
-                json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
-            ),
-        settingsJson = settings.toRawTelemetryLogJson(),
-        observedAtMs = observedAtMs,
-        finalStateJson = finalState.toRawTelemetryLogJson(),
-    )
-
-/**
- * ACE のブレーキ温度判定入力（[AceWindowsBrakeTemperatureData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineBrakeTemperatureOverheat]）と
- * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
- * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
- */
-private fun buildBrakeTemperatureTelemetryLogJson(
-    state: AceWindowsNarratorState,
-    previous: AceWindowsBrakeTemperatureData?,
-    current: AceWindowsBrakeTemperatureData,
-    settings: AceWindowsNarratorReadoutSettings,
-    observedAtMs: Long,
-    finalState: AceWindowsNarratorState,
-): String =
-    buildTelemetryLogJson(
-        stateJson = state.toRawTelemetryLogJson(),
-        previous =
-            TelemetryLogJsonPreviousField(
-                name = "previousBrakeTemperature",
-                json =
-                    previous?.let {
-                        TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it)
-                    },
-            ),
-        current =
-            TelemetryLogJsonCurrentField(
-                name = "brakeTemperature",
-                json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
-            ),
-        settingsJson = settings.toRawTelemetryLogJson(),
-        observedAtMs = observedAtMs,
-        finalStateJson = finalState.toRawTelemetryLogJson(),
-    )
-
-/**
- * ACE の車両接近判定入力（[AceWindowsVehicleApproachData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineVehicleApproach]）と
- * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
- * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
- */
-private fun buildVehicleApproachTelemetryLogJson(
-    state: AceWindowsNarratorState,
-    previous: AceWindowsVehicleApproachData?,
-    current: AceWindowsVehicleApproachData,
-    settings: AceWindowsNarratorReadoutSettings,
-    observedAtMs: Long,
-    finalState: AceWindowsNarratorState,
-): String =
-    buildTelemetryLogJson(
-        stateJson = state.toRawTelemetryLogJson(),
-        previous =
-            TelemetryLogJsonPreviousField(
-                name = "previousVehicleApproach",
-                json = previous?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) },
-            ),
-        current =
-            TelemetryLogJsonCurrentField(
-                name = "vehicleApproach",
-                json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
-            ),
-        settingsJson = settings.toRawTelemetryLogJson(),
-        observedAtMs = observedAtMs,
-        finalStateJson = finalState.toRawTelemetryLogJson(),
-    )
