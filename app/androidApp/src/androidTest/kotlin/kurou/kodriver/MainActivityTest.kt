@@ -206,7 +206,7 @@ class MainActivityTest {
         try {
             block()
         } catch (e: Throwable) {
-            throw AssertionError("ケース「$caseName」で失敗しました: ${e.message}", e)
+            throw AssertionError("ケース「$caseName」で失敗しました: ${e.message.orEmpty()}", e)
         }
     }
 
