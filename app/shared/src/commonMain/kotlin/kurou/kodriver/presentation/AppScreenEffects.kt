@@ -1,9 +1,12 @@
 package kurou.kodriver.presentation
 
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -121,5 +124,50 @@ internal fun AppTtsAvailabilityEffect(checkTtsAvailability: () -> Unit) {
     LifecycleResumeEffect(Unit) {
         currentCheckTtsAvailability.value()
         onPauseOrDispose {}
+    }
+}
+
+/**
+ * シミュレーター選択が変更されたときに、自動読み上げタブのlistPaneを最上部までスクロールさせる。
+ * ACE選択時の注意文言などlistPane先頭の項目が、スクロールしたままの状態だと
+ * シミュレーター変更後も見えなくなるため、変更を検知して自動的に先頭へ戻す。
+ * 初回コンポジション時には発火させない。
+ */
+@Composable
+internal fun SimulatorChangeScrollToTopEffect(
+    selectedSimulatorId: String,
+    requestScrollToTop: () -> Unit,
+) {
+    val previousSimulatorId = remember { mutableStateOf<String?>(null) }
+    val currentRequestScrollToTop = rememberUpdatedState(requestScrollToTop)
+    SideEffect(selectedSimulatorId) {
+        val prev = previousSimulatorId.value
+        previousSimulatorId.value = selectedSimulatorId
+        if (prev != null && prev != selectedSimulatorId) {
+            currentRequestScrollToTop.value()
+        }
+    }
+}
+
+@Composable
+internal fun ConnectionSnackbarEffect(
+    isConnectionChecked: Boolean,
+    isConnected: Boolean,
+    snackbarHostState: SnackbarHostState,
+    connectedMessage: String,
+    disconnectedMessage: String,
+) {
+    val previousIsConnected = remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(isConnectionChecked, isConnected) {
+        if (isConnectionChecked) {
+            val prev = previousIsConnected.value
+            previousIsConnected.value = isConnected
+            if (prev != null && prev != isConnected) {
+                snackbarHostState.showSnackbar(
+                    message = if (isConnected) connectedMessage else disconnectedMessage,
+                    duration = SnackbarDuration.Short,
+                )
+            }
+        }
     }
 }
