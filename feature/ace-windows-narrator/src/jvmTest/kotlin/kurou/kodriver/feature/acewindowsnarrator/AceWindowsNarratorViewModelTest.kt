@@ -60,6 +60,13 @@ import kurou.kodriver.domain.acewindows.repository.AceWindowsTyreTemperaturePref
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsManualReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsRaceFlagReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsVehicleReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
@@ -217,6 +224,17 @@ class AceWindowsNarratorViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun narratorUseCases() =
+        NarratorUseCases(
+            DetermineAceWindowsMyBestLapReadoutUseCase(),
+            DetermineAceWindowsFuelReadoutUseCase(),
+            DetermineAceWindowsRaceFlagReadoutUseCase(),
+            DetermineAceWindowsTyreReadoutUseCase(),
+            DetermineAceWindowsBrakeReadoutUseCase(),
+            DetermineAceWindowsVehicleReadoutUseCase(),
+            DetermineAceWindowsManualReadoutUseCase(),
+        )
+
     @Suppress("LongParameterList")
     private fun createViewModel(
         fuelChannel: Channel<AceWindowsFuelData>,
@@ -262,6 +280,7 @@ class AceWindowsNarratorViewModelTest {
                     ObserveManualReadoutSetsUseCase(manualSetRepository),
                 ),
             observeDebugReadoutRequest = ObserveDebugReadoutRequestUseCase(debugRequestRepository),
+            narratorUseCases = narratorUseCases(),
             myBestLapUseCases =
                 MyBestLapUseCases(
                     observeBestLapTime = ObserveAceWindowsBestLapTimeUseCase(bestLapTimeRepository),

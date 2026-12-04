@@ -21,7 +21,6 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureDa
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorState
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsNarratorReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
@@ -130,13 +129,18 @@ internal class AceWindowsNarratorViewModel(
     carGapUseCases: CarGapUseCases,
     brakeTemperatureUseCases: BrakeTemperatureUseCases,
     private val eventProcessor: AceWindowsNarratorEventProcessor,
-    private val determineAceWindowsNarratorReadout: DetermineAceWindowsNarratorReadoutUseCase =
-        DetermineAceWindowsNarratorReadoutUseCase(),
+    private val narratorUseCases: NarratorUseCases,
     manualReadoutUseCases: ManualReadoutUseCases,
     observeDebugReadoutRequest: ObserveDebugReadoutRequestUseCase,
     private val currentTimeMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : ViewModel() {
-    private val manualReadoutComposer = AceWindowsManualReadoutComposer(determineAceWindowsNarratorReadout)
+    private val manualReadoutComposer =
+        AceWindowsManualReadoutComposer(
+            fuelReadout = narratorUseCases.fuelReadout,
+            tyreReadout = narratorUseCases.tyreReadout,
+            brakeReadout = narratorUseCases.brakeReadout,
+            myBestLapReadout = narratorUseCases.myBestLapReadout,
+        )
 
     private val selectedSimulator =
         simulatorUseCases
@@ -352,7 +356,7 @@ internal class AceWindowsNarratorViewModel(
                     ),
                 observedAtMs = observedAtMs,
             )
-        val decision = determineAceWindowsNarratorReadout.determineManualReadout(state, items)
+        val decision = narratorUseCases.manualReadout.determineManualReadout(state, items)
         return eventProcessor.processManualReadout(
             events = decision.events,
             observedAtMs = observedAtMs,
@@ -370,7 +374,7 @@ internal class AceWindowsNarratorViewModel(
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
-                    determineAceWindowsNarratorReadout.determineMyBestLap(
+                    narratorUseCases.myBestLapReadout.determineMyBestLap(
                         state = state,
                         data = bestLapTime,
                         settings = settings,
@@ -400,7 +404,7 @@ internal class AceWindowsNarratorViewModel(
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
-                    determineAceWindowsNarratorReadout.determineRemainingFuel(
+                    narratorUseCases.fuelReadout.determineRemainingFuel(
                         state = state,
                         data = fuel,
                         settings = settings,
@@ -434,7 +438,7 @@ internal class AceWindowsNarratorViewModel(
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
-                    determineAceWindowsNarratorReadout.determineRemainingFuelLaps(
+                    narratorUseCases.fuelReadout.determineRemainingFuelLaps(
                         state = state,
                         data = remainingFuelLaps,
                         settings = settings,
@@ -463,7 +467,7 @@ internal class AceWindowsNarratorViewModel(
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
-                    determineAceWindowsNarratorReadout.determineFlag(
+                    narratorUseCases.raceFlagReadout.determineFlag(
                         state = state,
                         data = flag,
                         settings = settings,
@@ -493,7 +497,7 @@ internal class AceWindowsNarratorViewModel(
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
-                    determineAceWindowsNarratorReadout.determineTyreTemperatureOverheat(
+                    narratorUseCases.tyreReadout.determineTyreTemperatureOverheat(
                         state = state,
                         data = tyreCarcassTemperature,
                         settings = settings,
@@ -523,7 +527,7 @@ internal class AceWindowsNarratorViewModel(
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
-                    determineAceWindowsNarratorReadout.determineBrakeTemperatureOverheat(
+                    narratorUseCases.brakeReadout.determineBrakeTemperatureOverheat(
                         state = state,
                         data = brakeTemperature,
                         settings = settings,
@@ -552,7 +556,7 @@ internal class AceWindowsNarratorViewModel(
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
-                    determineAceWindowsNarratorReadout.determineVehicleApproach(
+                    narratorUseCases.vehicleReadout.determineVehicleApproach(
                         state = state,
                         data = vehicleApproach,
                         settings = settings,

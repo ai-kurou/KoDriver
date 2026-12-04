@@ -7,7 +7,10 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemTextDefault
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsNarratorReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase
 import kurou.kodriver.domain.model.AceWindowsManualReadoutItem
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
@@ -40,7 +43,10 @@ internal data class AceWindowsManualReadoutSnapshot(
 
 /** 手動読み上げのセットとテレメトリのスナップショットから、読み上げ項目を組み立てる。 */
 internal class AceWindowsManualReadoutComposer(
-    private val determineReadout: DetermineAceWindowsNarratorReadoutUseCase,
+    private val fuelReadout: DetermineAceWindowsFuelReadoutUseCase,
+    private val tyreReadout: DetermineAceWindowsTyreReadoutUseCase,
+    private val brakeReadout: DetermineAceWindowsBrakeReadoutUseCase,
+    private val myBestLapReadout: DetermineAceWindowsMyBestLapReadoutUseCase,
 ) {
     /** 鮮度切れ・未受信の値は null（データ無し）にして、セットの項目順に返す。対応外のキーの値は null。 */
     fun compose(
@@ -48,14 +54,14 @@ internal class AceWindowsManualReadoutComposer(
         snapshot: AceWindowsManualReadoutSnapshot,
         observedAtMs: Long,
     ): List<AceWindowsManualReadoutItem> {
-        val percent = determineReadout.currentRemainingFuelPercent(snapshot.fuel.freshValue(observedAtMs))
-        val laps = determineReadout.currentRemainingFuelLaps(snapshot.fuelLaps.freshValue(observedAtMs))
+        val percent = fuelReadout.currentRemainingFuelPercent(snapshot.fuel.freshValue(observedAtMs))
+        val laps = fuelReadout.currentRemainingFuelLaps(snapshot.fuelLaps.freshValue(observedAtMs))
         val tyreCelsius =
-            determineReadout.currentMaxTyreTemperatureCelsius(snapshot.tyreTemperature.freshValue(observedAtMs))
+            tyreReadout.currentMaxTyreTemperatureCelsius(snapshot.tyreTemperature.freshValue(observedAtMs))
         val brakeCelsius =
-            determineReadout.currentMaxBrakeTemperatureCelsius(snapshot.brakeTemperature.freshValue(observedAtMs))
+            brakeReadout.currentMaxBrakeTemperatureCelsius(snapshot.brakeTemperature.freshValue(observedAtMs))
         val gap = snapshot.gap.freshValue(observedAtMs)
-        val bestLapTimeMs = determineReadout.currentBestLapTimeMs(snapshot.bestLap)
+        val bestLapTimeMs = myBestLapReadout.currentBestLapTimeMs(snapshot.bestLap)
         return set.itemKeys.map { key ->
             val value =
                 when (key) {

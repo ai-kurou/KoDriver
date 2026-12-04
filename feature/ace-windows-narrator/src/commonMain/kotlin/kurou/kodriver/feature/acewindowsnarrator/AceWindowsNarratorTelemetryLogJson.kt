@@ -18,7 +18,7 @@ import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorState
 
 /**
  * ACE の燃料残量判定入力（[AceWindowsFuelData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineRemainingFuel]）と
+ * [kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase.determineRemainingFuel]）と
  * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
  * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
  */
@@ -74,7 +74,7 @@ internal fun buildRemainingFuelLapsTelemetryLogJson(
 
 /**
  * ACE の自己ベストラップ判定入力（[AceWindowsBestLapTimeData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineMyBestLap]）と
+ * [kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase.determineMyBestLap]）と
  * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
  * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
  */
@@ -105,7 +105,7 @@ internal fun buildMyBestLapTelemetryLogJson(
 
 /**
  * ACE のフラッグ判定入力（[AceWindowsFlagData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineFlag]）と
+ * [kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsRaceFlagReadoutUseCase.determineFlag]）と
  * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
  * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
  */
@@ -136,7 +136,7 @@ internal fun buildFlagTelemetryLogJson(
 
 /**
  * ACE のタイヤカーカス温度判定入力（[AceWindowsTyreCarcassTemperatureData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineTyreTemperatureOverheat]）と
+ * [kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase.determineTyreTemperatureOverheat]）と
  * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
  * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
  */
@@ -170,7 +170,7 @@ internal fun buildTyreTemperatureTelemetryLogJson(
 
 /**
  * ACE のブレーキ温度判定入力（[AceWindowsBrakeTemperatureData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineBrakeTemperatureOverheat]）と
+ * [kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase.determineBrakeTemperatureOverheat]）と
  * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
  * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
  */
@@ -204,7 +204,7 @@ internal fun buildBrakeTemperatureTelemetryLogJson(
 
 /**
  * ACE の車両接近判定入力（[AceWindowsVehicleApproachData]）は判定ロジック（
- * [kurou.kodriver.domain.usecase.DetermineAceWindowsNarratorReadoutUseCase.determineVehicleApproach]）と
+ * [kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsVehicleReadoutUseCase.determineVehicleApproach]）と
  * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
  * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
  */

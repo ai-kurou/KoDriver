@@ -7,7 +7,10 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemTextDefault
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsNarratorReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase
 import kurou.kodriver.domain.model.AceWindowsManualReadoutItem
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.CelsiusReading
@@ -21,7 +24,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class AceWindowsManualReadoutComposerTest {
-    private val composer = AceWindowsManualReadoutComposer(DetermineAceWindowsNarratorReadoutUseCase())
+    private val composer =
+        AceWindowsManualReadoutComposer(
+            DetermineAceWindowsFuelReadoutUseCase(),
+            DetermineAceWindowsTyreReadoutUseCase(),
+            DetermineAceWindowsBrakeReadoutUseCase(),
+            DetermineAceWindowsMyBestLapReadoutUseCase(),
+        )
 
     private val fuelKey = AceWindowsReadoutItemKey.RemainingFuel.Root.value
     private val fuelLapsKey = AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value
