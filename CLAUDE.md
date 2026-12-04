@@ -59,6 +59,8 @@ LMU のパース詳細は `core/lmu-windows-data/README.md`、REST API 調査メ
 
 テストの配置先（commonTest / jvmTest）・スクリーンショットテストの配置先や画面サイズ・テストパターン（命名規則、MockKの使い方、any()禁止等）・カバレッジ計測の詳細は [`docs/testing-guidelines.md`](docs/testing-guidelines.md) を参照。
 
+バグ修正では、修正前に再現テストの失敗を確認する。詳細は [`docs/testing-guidelines.md`](docs/testing-guidelines.md) を参照。
+
 モックへの呼び出し自体を検証する場合、通常関数は `every` と `verify`、suspend 関数は `coEvery` と `coVerify` を対応させ、メソッド・引数・回数を一致させる。戻り値や状態を作るだけのスタブには呼び出し検証を要求しない。`verify`/`coVerify` には必ず `exactly = N` を指定し、検証対象の全モックを各テストケース末尾の `confirmVerified(...)` に渡す。詳細は [`docs/testing-guidelines.md`](docs/testing-guidelines.md) を参照。
 
 ---
