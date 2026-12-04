@@ -18,7 +18,6 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
-import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemTextDefault
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorState
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
@@ -48,11 +47,7 @@ import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemReque
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutRequestsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.mergeManualReadoutRequests
-import kurou.kodriver.domain.model.AceWindowsManualReadoutItem
-import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
-import kurou.kodriver.domain.model.ManualReadoutValue
-import kurou.kodriver.domain.model.NARRATOR_CURRENT_VALUE_MAX_AGE_MS
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.SELECTED_SIMULATOR_DEFAULT
 import kurou.kodriver.domain.model.Simulator
@@ -141,6 +136,8 @@ internal class AceWindowsNarratorViewModel(
     observeDebugReadoutRequest: ObserveDebugReadoutRequestUseCase,
     private val currentTimeMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : ViewModel() {
+    private val manualReadoutComposer = AceWindowsManualReadoutComposer(determineAceWindowsNarratorReadout)
+
     private val selectedSimulator =
         simulatorUseCases
             .observeSelectedSimulator()
@@ -212,17 +209,12 @@ internal class AceWindowsNarratorViewModel(
             )
 
     private var narratorState = AceWindowsNarratorState()
-    private var latestFuel: AceWindowsFuelData? = null
-    private var latestFuelReceivedAtMs = 0L
-    private var latestFuelLaps: AceWindowsRemainingFuelLapsData? = null
-    private var latestFuelLapsReceivedAtMs = 0L
-    private var latestTyreTemperature: AceWindowsTyreCarcassTemperatureData? = null
-    private var latestTyreTemperatureReceivedAtMs = 0L
-    private var latestBrakeTemperature: AceWindowsBrakeTemperatureData? = null
-    private var latestBrakeTemperatureReceivedAtMs = 0L
+    private var latestFuel = AceWindowsReceivedValue<AceWindowsFuelData>()
+    private var latestFuelLaps = AceWindowsReceivedValue<AceWindowsRemainingFuelLapsData>()
+    private var latestTyreTemperature = AceWindowsReceivedValue<AceWindowsTyreCarcassTemperatureData>()
+    private var latestBrakeTemperature = AceWindowsReceivedValue<AceWindowsBrakeTemperatureData>()
+    private var latestGap = AceWindowsReceivedValue<AceWindowsGapData>()
     private var latestBestLap: AceWindowsBestLapTimeData? = null
-    private var latestGap: AceWindowsGapData? = null
-    private var latestGapReceivedAtMs = 0L
 
     @Suppress("UnusedPrivateProperty")
     private val resetLatestTelemetryJob =
@@ -235,16 +227,11 @@ internal class AceWindowsNarratorViewModel(
 
     private fun resetLatestTelemetry() {
         latestBestLap = null
-        latestGap = null
-        latestGapReceivedAtMs = 0L
-        latestFuel = null
-        latestFuelReceivedAtMs = 0L
-        latestFuelLaps = null
-        latestFuelLapsReceivedAtMs = 0L
-        latestTyreTemperature = null
-        latestTyreTemperatureReceivedAtMs = 0L
-        latestBrakeTemperature = null
-        latestBrakeTemperatureReceivedAtMs = 0L
+        latestGap = AceWindowsReceivedValue()
+        latestFuel = AceWindowsReceivedValue()
+        latestFuelLaps = AceWindowsReceivedValue()
+        latestTyreTemperature = AceWindowsReceivedValue()
+        latestBrakeTemperature = AceWindowsReceivedValue()
     }
 
     private val currentSettings: AceWindowsNarratorReadoutSettings
@@ -351,57 +338,20 @@ internal class AceWindowsNarratorViewModel(
         val observedAtMs = currentTimeMs()
         val state = narratorState
         val settings = currentSettings
-        val fuel = latestFuel?.takeIf { observedAtMs - latestFuelReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS }
-        val fuelLaps =
-            latestFuelLaps?.takeIf {
-                observedAtMs - latestFuelLapsReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS
-            }
-        val tyreTemperature =
-            latestTyreTemperature?.takeIf {
-                observedAtMs - latestTyreTemperatureReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS
-            }
-        val celsius = determineAceWindowsNarratorReadout.currentMaxTyreTemperatureCelsius(tyreTemperature)
-        val brakeTemperature =
-            latestBrakeTemperature?.takeIf {
-                observedAtMs - latestBrakeTemperatureReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS
-            }
-        val brakeCelsius = determineAceWindowsNarratorReadout.currentMaxBrakeTemperatureCelsius(brakeTemperature)
-        val percent = determineAceWindowsNarratorReadout.currentRemainingFuelPercent(fuel)
-        val laps = determineAceWindowsNarratorReadout.currentRemainingFuelLaps(fuelLaps)
-        val gap = latestGap?.takeIf { observedAtMs - latestGapReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS }
-        // 自己ベストは変化しない間サーバーから再送されない（Android）ため、他の項目と違い鮮度判定をしない。
-        val bestLapTimeMs = determineAceWindowsNarratorReadout.currentBestLapTimeMs(latestBestLap)
         val items =
-            set.itemKeys.map { key ->
-                val value =
-                    when (key) {
-                        AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value -> {
-                            laps?.let { ManualReadoutValue.RemainingLaps(it) }
-                        }
-
-                        AceWindowsReadoutItemKey.MyBestLap.Root.value -> {
-                            bestLapTimeMs?.let { ManualReadoutValue.LapTimeMs(it) }
-                        }
-
-                        AceWindowsReadoutItemKey.TyreTemperature.Root.value -> {
-                            celsius?.let { ManualReadoutValue.Celsius(it) }
-                        }
-
-                        AceWindowsReadoutItemKey.BrakeTemperature.Root.value -> {
-                            brakeCelsius?.let { ManualReadoutValue.Celsius(it) }
-                        }
-
-                        else -> {
-                            percent?.let { ManualReadoutValue.Percent(it) }
-                        }
-                    }
-                AceWindowsManualReadoutItem(
-                    key,
-                    set.itemTexts[key] ?: aceWindowsManualReadoutItemTextDefault(key),
-                    value,
-                    gap = gap.takeIf { key == AceWindowsReadoutItemKey.CarGap.Root.value },
-                )
-            }
+            manualReadoutComposer.compose(
+                set = set,
+                snapshot =
+                    AceWindowsManualReadoutSnapshot(
+                        fuel = latestFuel,
+                        fuelLaps = latestFuelLaps,
+                        tyreTemperature = latestTyreTemperature,
+                        brakeTemperature = latestBrakeTemperature,
+                        gap = latestGap,
+                        bestLap = latestBestLap,
+                    ),
+                observedAtMs = observedAtMs,
+            )
         val decision = determineAceWindowsNarratorReadout.determineManualReadout(state, items)
         return eventProcessor.processManualReadout(
             events = decision.events,
@@ -446,8 +396,7 @@ internal class AceWindowsNarratorViewModel(
         fuelFlow
             .onEachCapturingErrors { fuel ->
                 val observedAtMs = currentTimeMs()
-                latestFuel = fuel
-                latestFuelReceivedAtMs = observedAtMs
+                latestFuel = AceWindowsReceivedValue(fuel, observedAtMs)
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
@@ -481,8 +430,7 @@ internal class AceWindowsNarratorViewModel(
         remainingFuelLapsFlow
             .onEachCapturingErrors { remainingFuelLaps ->
                 val observedAtMs = currentTimeMs()
-                latestFuelLaps = remainingFuelLaps
-                latestFuelLapsReceivedAtMs = observedAtMs
+                latestFuelLaps = AceWindowsReceivedValue(remainingFuelLaps, observedAtMs)
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
@@ -541,8 +489,7 @@ internal class AceWindowsNarratorViewModel(
         tyreTemperatureFlow
             .onEachCapturingErrors { tyreCarcassTemperature ->
                 val observedAtMs = currentTimeMs()
-                latestTyreTemperature = tyreCarcassTemperature
-                latestTyreTemperatureReceivedAtMs = observedAtMs
+                latestTyreTemperature = AceWindowsReceivedValue(tyreCarcassTemperature, observedAtMs)
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
@@ -572,8 +519,7 @@ internal class AceWindowsNarratorViewModel(
         brakeTemperatureFlow
             .onEachCapturingErrors { brakeTemperature ->
                 val observedAtMs = currentTimeMs()
-                latestBrakeTemperature = brakeTemperature
-                latestBrakeTemperatureReceivedAtMs = observedAtMs
+                latestBrakeTemperature = AceWindowsReceivedValue(brakeTemperature, observedAtMs)
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
@@ -631,7 +577,6 @@ internal class AceWindowsNarratorViewModel(
     private val gapJob =
         gapFlow
             .onEachCapturingErrors { gapData ->
-                latestGap = gapData
-                latestGapReceivedAtMs = currentTimeMs()
+                latestGap = AceWindowsReceivedValue(gapData, currentTimeMs())
             }.launchIn(viewModelScope)
 }

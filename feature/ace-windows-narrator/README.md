@@ -5,8 +5,10 @@ ACE (Assetto Corsa EVO) Windows版の開始音WAV再生・自由文言TTSとア�
 
 `AceWindowsNarratorFlow` は、選択シミュレーターに応じた一覧設定・順序の購読切り替え、
 一覧と詳細の有効設定の合成、ACE 選択中だけのテレメトリ購読、手動要求とホットキー要求の合流を担う。
-`stateIn`・`shareIn` の共有と初期値、`viewModelScope`、イベント処理と最新テレメトリの保持は
+`stateIn`・`shareIn` の共有と初期値、`viewModelScope`、イベント処理と最新テレメトリ（値と受信時刻を持つ `AceWindowsReceivedValue`）の保持は
 `AceWindowsNarratorViewModel` が管理する。設定のスナップショットも ViewModel で各 StateFlow の現在値から取得する。
+手動読み上げ項目の組み立て（鮮度判定と項目キーごとの値の割り当て）は、最新値のスナップショットを受け取る
+`AceWindowsManualReadoutComposer` が行う。自己ベストラップだけは鮮度判定をしない。
 
 `AceWindowsNarratorViewModel` はテレメトリと閾値を監視し、`AceWindowsNarratorEventProcessor` が判定したイベントを
 `TextToSpeechEngine` 実装の `AceWindowsNarratorEngine`（`:core:narrator` の `NarratorEngine` に委譲する薄いアダプタ）に渡して、
