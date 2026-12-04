@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.KoDriver" parent="Theme.AppCompat.Light.NoActionBar">
+    <style name="Theme.KoDriver" parent="android:Theme.Material.Light.NoActionBar">
     </style>
 
     <style name="Theme.KoDriver.Starting" parent="Theme.SplashScreen">
