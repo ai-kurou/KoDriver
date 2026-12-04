@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.usecase
 
+import io.mockk.clearMocks
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
@@ -27,52 +28,42 @@ class ObserveLowVolumeWarningUseCaseTest {
     private val enabledRepository: LowVolumeWarningEnabledPreferencesRepository = mockk()
 
     @Test
-    fun `端末音量が閾値未満の場合に警告する`() =
-        assertWarning(deviceVolume = 19, soundVolume = 70, expected = LowVolumeWarning(19, null))
-
-    @Test
-    fun `アプリ音量だけが低い場合に警告する`() =
-        assertWarning(deviceVolume = 20, soundVolume = 69, expected = LowVolumeWarning(null, 69))
-
-    @Test
-    fun `閾値ちょうどなら警告しない`() = assertWarning(deviceVolume = 20, soundVolume = 70, expected = null)
-
-    @Test
-    fun `両方低い場合に両方の値を警告する`() = assertWarning(deviceVolume = 19, soundVolume = 69, expected = LowVolumeWarning(19, 69))
-
-    @Test
-    fun `どちらも閾値以上なら警告しない`() = assertWarning(deviceVolume = 21, soundVolume = 71, expected = null)
-
-    @Test
-    fun `出力先がない場合は音量が十分でも警告する`() =
-        assertWarning(
-            deviceVolume = 100,
-            soundVolume = 100,
-            expected = LowVolumeWarning(null, null, SilentOutputCause.NoOutputDevice),
-            silentCause = SilentOutputCause.NoOutputDevice,
-        )
-
-    @Test
-    fun `ミュート中は音量値より無音の原因を優先する`() =
-        assertWarning(
-            deviceVolume = 0,
-            soundVolume = 10,
-            expected = LowVolumeWarning(null, null, SilentOutputCause.Muted),
-            silentCause = SilentOutputCause.Muted,
-        )
-
-    @Test
-    fun `無音の原因があっても無効のときnull`() =
-        assertWarning(
-            deviceVolume = 100,
-            soundVolume = 100,
-            expected = null,
-            enabled = false,
-            silentCause = SilentOutputCause.Muted,
-        )
-
-    @Test
-    fun `無効のときnull`() = assertWarning(deviceVolume = 20, soundVolume = 20, expected = null, enabled = false)
+    fun `音量・無音の原因・有効設定の組み合わせごとに警告を決める`() =
+        runTest {
+            listOf(
+                WarningCase("端末音量が閾値未満の場合に警告する", 19, 70, LowVolumeWarning(19, null)),
+                WarningCase("アプリ音量だけが低い場合に警告する", 20, 69, LowVolumeWarning(null, 69)),
+                WarningCase("閾値ちょうどなら警告しない", 20, 70, null),
+                WarningCase("両方低い場合に両方の値を警告する", 19, 69, LowVolumeWarning(19, 69)),
+                WarningCase("どちらも閾値以上なら警告しない", 21, 71, null),
+                WarningCase(
+                    "出力先がない場合は音量が十分でも警告する",
+                    100,
+                    100,
+                    LowVolumeWarning(null, null, SilentOutputCause.NoOutputDevice),
+                    silentCause = SilentOutputCause.NoOutputDevice,
+                ),
+                WarningCase(
+                    "ミュート中は音量値より無音の原因を優先する",
+                    0,
+                    10,
+                    LowVolumeWarning(null, null, SilentOutputCause.Muted),
+                    silentCause = SilentOutputCause.Muted,
+                ),
+                WarningCase(
+                    "無音の原因があっても無効のときnull",
+                    100,
+                    100,
+                    null,
+                    enabled = false,
+                    silentCause = SilentOutputCause.Muted,
+                ),
+                WarningCase("無効のときnull", 20, 20, null, enabled = false),
+            ).forEach { case ->
+                clearMocks(deviceRepository, soundRepository, audioOutputRepository, enabledRepository)
+                assertWarning(case)
+            }
+        }
 
     @Test
     fun `無効から有効にすると警告が出る`() =
@@ -103,17 +94,20 @@ class ObserveLowVolumeWarningUseCaseTest {
             confirmVerified(deviceRepository, soundRepository, audioOutputRepository, enabledRepository)
         }
 
-    private fun assertWarning(
-        deviceVolume: Int,
-        soundVolume: Int,
-        expected: LowVolumeWarning?,
-        enabled: Boolean = true,
-        silentCause: SilentOutputCause? = null,
-    ) = runTest {
-        every { deviceRepository.observeVolume() } returns MutableStateFlow(deviceVolume)
-        every { soundRepository.volume() } returns MutableStateFlow(soundVolume)
-        every { audioOutputRepository.observeSilentCause() } returns MutableStateFlow(silentCause)
-        every { enabledRepository.observeLowVolumeWarningEnabled() } returns MutableStateFlow(enabled)
+    private data class WarningCase(
+        val name: String,
+        val deviceVolume: Int,
+        val soundVolume: Int,
+        val expected: LowVolumeWarning?,
+        val enabled: Boolean = true,
+        val silentCause: SilentOutputCause? = null,
+    )
+
+    private suspend fun assertWarning(case: WarningCase) {
+        every { deviceRepository.observeVolume() } returns MutableStateFlow(case.deviceVolume)
+        every { soundRepository.volume() } returns MutableStateFlow(case.soundVolume)
+        every { audioOutputRepository.observeSilentCause() } returns MutableStateFlow(case.silentCause)
+        every { enabledRepository.observeLowVolumeWarningEnabled() } returns MutableStateFlow(case.enabled)
         val useCase =
             ObserveLowVolumeWarningUseCase(
                 ObserveDeviceVolumeUseCase(deviceRepository),
@@ -122,7 +116,7 @@ class ObserveLowVolumeWarningUseCaseTest {
                 ObserveLowVolumeWarningEnabledUseCase(enabledRepository),
             )
 
-        assertEquals(expected, useCase().first())
+        assertEquals(case.expected, useCase().first(), case.name)
         verify(exactly = 1) { deviceRepository.observeVolume() }
         verify(exactly = 1) { soundRepository.volume() }
         verify(exactly = 1) { audioOutputRepository.observeSilentCause() }
