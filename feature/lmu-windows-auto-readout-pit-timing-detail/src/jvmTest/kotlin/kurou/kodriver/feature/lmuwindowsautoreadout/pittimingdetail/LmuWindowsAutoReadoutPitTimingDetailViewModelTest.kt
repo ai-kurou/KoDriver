@@ -174,25 +174,34 @@ class LmuWindowsAutoReadoutPitTimingDetailViewModelTest {
         runTest {
             stubRepository()
             coEvery { repository.saveVirtualEnergyLaps(5) } answers { virtualEnergyLapsFlow.update { 5 } }
-            coEvery { repository.saveTyreWearLaps(1) } answers { tyreWearLapsFlow.update { 1 } }
-            coEvery { repository.saveFuelLaps(1) } answers { fuelLapsFlow.update { 1 } }
+            coEvery { repository.saveTyreWearLaps(2) } answers { tyreWearLapsFlow.update { 2 } }
+            coEvery { repository.saveFuelLaps(4) } answers { fuelLapsFlow.update { 4 } }
             val viewModel = createViewModel()
+            val initial = viewModel.uiState.first()
 
+            // 値を変えて1つずつ呼び、ハンドラーが取り違えられていないことを個別に確認する
             viewModel.onVirtualEnergyLapsChanged(5)
-            viewModel.onTyreWearLapsChanged(1)
-            viewModel.onFuelLapsChanged(1)
-
-            val uiState = viewModel.uiState.first()
-            assertEquals(5, uiState.virtualEnergyLaps)
-            assertEquals(1, uiState.tyreWearLaps)
-            assertEquals(1, uiState.fuelLaps)
+            assertEquals(
+                initial.copy(virtualEnergyLaps = 5),
+                viewModel.uiState.first(),
+            )
+            viewModel.onTyreWearLapsChanged(2)
+            assertEquals(
+                initial.copy(virtualEnergyLaps = 5, tyreWearLaps = 2),
+                viewModel.uiState.first(),
+            )
+            viewModel.onFuelLapsChanged(4)
+            assertEquals(
+                initial.copy(virtualEnergyLaps = 5, tyreWearLaps = 2, fuelLaps = 4),
+                viewModel.uiState.first(),
+            )
             verify(exactly = 1) { repository.observeVirtualEnergyLaps() }
             verify(exactly = 1) { repository.observeTyreWearLaps() }
             verify(exactly = 1) { repository.observeFuelLaps() }
             verify(exactly = 1) { repository.observeEnabledStates() }
             coVerify(exactly = 1) { repository.saveVirtualEnergyLaps(5) }
-            coVerify(exactly = 1) { repository.saveTyreWearLaps(1) }
-            coVerify(exactly = 1) { repository.saveFuelLaps(1) }
+            coVerify(exactly = 1) { repository.saveTyreWearLaps(2) }
+            coVerify(exactly = 1) { repository.saveFuelLaps(4) }
             verify(exactly = 1) { readoutTextRepository.observeTyreWearReadoutText() }
             verify(exactly = 1) { readoutTextRepository.observeFuelReadoutText() }
             verify(exactly = 1) { readoutTextRepository.observeTyreWearImminentReadoutText() }
@@ -219,14 +228,21 @@ class LmuWindowsAutoReadoutPitTimingDetailViewModelTest {
             }
             val viewModel = createViewModel()
 
-            viewModel.onVirtualEnergyEnabledChanged(false)
-            viewModel.onTyreWearEnabledChanged(false)
-            viewModel.onFuelEnabledChanged(false)
+            val initial = viewModel.uiState.first()
 
-            val uiState = viewModel.uiState.first()
-            assertEquals(false, uiState.virtualEnergyEnabled)
-            assertEquals(false, uiState.tyreWearEnabled)
-            assertEquals(false, uiState.fuelEnabled)
+            // 1つずつ呼び、他の項目が変わらないことを個別に確認する
+            viewModel.onVirtualEnergyEnabledChanged(false)
+            assertEquals(initial.copy(virtualEnergyEnabled = false), viewModel.uiState.first())
+            viewModel.onTyreWearEnabledChanged(false)
+            assertEquals(
+                initial.copy(virtualEnergyEnabled = false, tyreWearEnabled = false),
+                viewModel.uiState.first(),
+            )
+            viewModel.onFuelEnabledChanged(false)
+            assertEquals(
+                initial.copy(virtualEnergyEnabled = false, tyreWearEnabled = false, fuelEnabled = false),
+                viewModel.uiState.first(),
+            )
             verify(exactly = 1) { repository.observeVirtualEnergyLaps() }
             verify(exactly = 1) { repository.observeTyreWearLaps() }
             verify(exactly = 1) { repository.observeFuelLaps() }
