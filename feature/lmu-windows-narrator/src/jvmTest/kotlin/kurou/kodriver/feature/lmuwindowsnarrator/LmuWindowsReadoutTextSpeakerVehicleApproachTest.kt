@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.lmuwindowsnarrator
 
 import io.mockk.Runs
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -14,6 +15,7 @@ import kurou.kodriver.domain.engine.LmuWindowsCarLeft
 import kurou.kodriver.domain.engine.LmuWindowsCarLeftSustained
 import kurou.kodriver.domain.engine.LmuWindowsCarRight
 import kurou.kodriver.domain.engine.LmuWindowsCarRightSustained
+import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearReadoutTextUseCase
@@ -126,8 +128,8 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
             speakText = speakText,
         )
 
-    private fun confirmAllMocksVerified() {
-        confirmVerified(
+    private val allMocks: Array<Any> =
+        arrayOf(
             observeSectorYellow,
             observeBlue,
             observeFullCourseYellow,
@@ -155,160 +157,86 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
             checkTextToSpeechAvailable,
             speakText,
         )
+
+    private fun confirmAllMocksVerified() {
+        confirmVerified(*allMocks)
     }
 
-    @Test
-    fun `Leftの文言はTTSで読み上げる`() =
+    private inner class DirectionCase(
+        val name: String,
+        val event: SpeechEvent,
+        val text: String,
+        val stubObserve: (String) -> Unit,
+        val verifyObserved: () -> Unit,
+    )
+
+    private fun directionCases() =
+        listOf(
+            DirectionCase("Left", LmuWindowsCarLeft(), "左注意", { every { observeLeft() } returns flowOf(it) }, {
+                verify(exactly = 1) { observeLeft() }
+            }),
+            DirectionCase("Right", LmuWindowsCarRight(), "右注意", { every { observeRight() } returns flowOf(it) }, {
+                verify(exactly = 1) { observeRight() }
+            }),
+            DirectionCase(
+                "継続Left",
+                LmuWindowsCarLeftSustained(),
+                "左注意",
+                { every { observeSustainedLeft() } returns flowOf(it) },
+                { verify(exactly = 1) { observeSustainedLeft() } },
+            ),
+            DirectionCase(
+                "継続Right",
+                LmuWindowsCarRightSustained(),
+                "右注意",
+                { every { observeSustainedRight() } returns flowOf(it) },
+                { verify(exactly = 1) { observeSustainedRight() } },
+            ),
+        )
+
+    private fun forEachDirection(block: suspend (DirectionCase) -> Unit) =
         runTest {
-            every { observeLeft() } returns flowOf("左注意")
+            directionCases().forEach { case ->
+                clearMocks(allMocks.first(), *allMocks.drop(1).toTypedArray())
+                block(case)
+            }
+        }
+
+    @Test
+    fun `接近の文言はTTSで読み上げる`() =
+        forEachDirection { case ->
+            case.stubObserve(case.text)
             coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("左注意", volume = VOLUME) } just Runs
+            coEvery { speakText(case.text, volume = VOLUME) } just Runs
 
-            speaker(LmuWindowsCarLeft(), VOLUME)
+            speaker(case.event, VOLUME)
 
-            verify(exactly = 1) { observeLeft() }
+            case.verifyObserved()
             coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("左注意", volume = VOLUME) }
+            coVerify(exactly = 1) { speakText(case.text, volume = VOLUME) }
             confirmAllMocksVerified()
         }
 
     @Test
-    fun `Leftの文言は空白なら読み上げない`() =
-        runTest {
-            every { observeLeft() } returns flowOf("  ")
+    fun `接近の文言は空白なら読み上げない`() =
+        forEachDirection { case ->
+            case.stubObserve("  ")
 
-            speaker(LmuWindowsCarLeft(), VOLUME)
+            speaker(case.event, VOLUME)
 
-            verify(exactly = 1) { observeLeft() }
+            case.verifyObserved()
             confirmAllMocksVerified()
         }
 
     @Test
-    fun `Leftの文言はTTS不可なら読み上げない`() =
-        runTest {
-            every { observeLeft() } returns flowOf("左注意")
+    fun `接近の文言はTTS不可なら読み上げない`() =
+        forEachDirection { case ->
+            case.stubObserve(case.text)
             coEvery { checkTextToSpeechAvailable() } returns false
 
-            speaker(LmuWindowsCarLeft(), VOLUME)
+            speaker(case.event, VOLUME)
 
-            verify(exactly = 1) { observeLeft() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `Rightの文言はTTSで読み上げる`() =
-        runTest {
-            every { observeRight() } returns flowOf("右注意")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("右注意", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsCarRight(), VOLUME)
-
-            verify(exactly = 1) { observeRight() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("右注意", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `Rightの文言は空白なら読み上げない`() =
-        runTest {
-            every { observeRight() } returns flowOf("  ")
-
-            speaker(LmuWindowsCarRight(), VOLUME)
-
-            verify(exactly = 1) { observeRight() }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `Rightの文言はTTS不可なら読み上げない`() =
-        runTest {
-            every { observeRight() } returns flowOf("右注意")
-            coEvery { checkTextToSpeechAvailable() } returns false
-
-            speaker(LmuWindowsCarRight(), VOLUME)
-
-            verify(exactly = 1) { observeRight() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `継続Leftの文言はTTSで読み上げる`() =
-        runTest {
-            every { observeSustainedLeft() } returns flowOf("左注意")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("左注意", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsCarLeftSustained(), VOLUME)
-
-            verify(exactly = 1) { observeSustainedLeft() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("左注意", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `継続Leftの文言は空白なら読み上げない`() =
-        runTest {
-            every { observeSustainedLeft() } returns flowOf("  ")
-
-            speaker(LmuWindowsCarLeftSustained(), VOLUME)
-
-            verify(exactly = 1) { observeSustainedLeft() }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `継続Leftの文言はTTS不可なら読み上げない`() =
-        runTest {
-            every { observeSustainedLeft() } returns flowOf("左注意")
-            coEvery { checkTextToSpeechAvailable() } returns false
-
-            speaker(LmuWindowsCarLeftSustained(), VOLUME)
-
-            verify(exactly = 1) { observeSustainedLeft() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `継続Rightの文言はTTSで読み上げる`() =
-        runTest {
-            every { observeSustainedRight() } returns flowOf("右注意")
-            coEvery { checkTextToSpeechAvailable() } returns true
-            coEvery { speakText("右注意", volume = VOLUME) } just Runs
-
-            speaker(LmuWindowsCarRightSustained(), VOLUME)
-
-            verify(exactly = 1) { observeSustainedRight() }
-            coVerify(exactly = 1) { checkTextToSpeechAvailable() }
-            coVerify(exactly = 1) { speakText("右注意", volume = VOLUME) }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `継続Rightの文言は空白なら読み上げない`() =
-        runTest {
-            every { observeSustainedRight() } returns flowOf("  ")
-
-            speaker(LmuWindowsCarRightSustained(), VOLUME)
-
-            verify(exactly = 1) { observeSustainedRight() }
-            confirmAllMocksVerified()
-        }
-
-    @Test
-    fun `継続Rightの文言はTTS不可なら読み上げない`() =
-        runTest {
-            every { observeSustainedRight() } returns flowOf("右注意")
-            coEvery { checkTextToSpeechAvailable() } returns false
-
-            speaker(LmuWindowsCarRightSustained(), VOLUME)
-
-            verify(exactly = 1) { observeSustainedRight() }
+            case.verifyObserved()
             coVerify(exactly = 1) { checkTextToSpeechAvailable() }
             confirmAllMocksVerified()
         }
