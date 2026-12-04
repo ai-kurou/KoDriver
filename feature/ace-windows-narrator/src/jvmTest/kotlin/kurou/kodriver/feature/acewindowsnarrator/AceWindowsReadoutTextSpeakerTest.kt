@@ -463,7 +463,7 @@ private data class ForeignReadoutTextEvent(
     override fun withResolvedText(text: String): ForeignReadoutTextEvent = copy(resolvedText = text)
 }
 
-private class FormatCase(
+private data class FormatCase(
     val event: ReadoutTextEvent,
     val template: String,
     val expected: String,
