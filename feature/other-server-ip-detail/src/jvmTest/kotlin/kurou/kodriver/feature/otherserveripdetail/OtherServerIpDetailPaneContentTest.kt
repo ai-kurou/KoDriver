@@ -1,6 +1,8 @@
 package kurou.kodriver.feature.otherserveripdetail
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
+import io.mockk.clearMocks
 import io.mockk.confirmVerified
 import io.mockk.mockk
 import io.mockk.verify
@@ -54,44 +57,105 @@ class OtherServerIpDetailPaneContentTest {
         }
     }
 
-    @Test
-    fun `保存ボタンをクリックするとonSaveが呼ばれる`() {
-        var saveCount = 0
-        setContent(
-            onSave = {
-                verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
-                saveCount++
-            },
-        )
+    private data class TriggerCase(
+        val name: String,
+        val expectedCall: String,
+        val perform: () -> Unit,
+    )
 
-        rule.onNodeWithText("保存").performClick()
+    /** 同一の setContent を使い回し、ケースごとに caseIndex を切り替えて key で作り直す。 */
+    private fun setSwitchableContent(
+        caseIndex: MutableState<Int>,
+        uiState: OtherServerIpDetailUiState,
+        calls: MutableList<String>,
+    ) {
+        rule.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                key(caseIndex.value) {
+                    OtherServerIpDetailPaneContent(
+                        uiState = uiState,
+                        onIpChanged = {},
+                        onSave = { calls.add("onSave") },
+                        onSaveAnyway = { calls.add("onSaveAnyway") },
+                        onDismiss = {},
+                        onOpenGuide = {},
+                        onBack = {},
+                    )
+                }
+            }
+        }
+    }
 
-        assertEquals(1, saveCount)
-        verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
-        confirmVerified(haptic)
+    private fun assertCallbackPerCase(
+        caseIndex: MutableState<Int>,
+        calls: MutableList<String>,
+        cases: List<TriggerCase>,
+    ) {
+        cases.forEachIndexed { index, triggerCase ->
+            rule.runOnIdle {
+                calls.clear()
+                clearMocks(haptic, answers = false)
+                caseIndex.value = index
+            }
+            rule.waitForIdle()
+
+            triggerCase.perform()
+
+            assertEquals(listOf(triggerCase.expectedCall), calls, "${triggerCase.name}: コールバックの呼び出し")
+            verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
+            confirmVerified(haptic)
+        }
     }
 
     @Test
-    fun `このまま保存ボタンをクリックするとonSaveAnywayが呼ばれる`() {
-        var saveAnywayCount = 0
-        setContent(
+    fun `保存ボタンのクリックと入力欄のEnterでonSaveが呼ばれる`() {
+        val calls = mutableListOf<String>()
+        val caseIndex = mutableStateOf(0)
+        setSwitchableContent(
+            caseIndex = caseIndex,
+            uiState = OtherServerIpDetailUiState(inputIp = "192.168.1.1", isInputValid = true),
+            calls = calls,
+        )
+
+        assertCallbackPerCase(
+            caseIndex = caseIndex,
+            calls = calls,
+            cases =
+                listOf(
+                    TriggerCase("保存ボタンをクリック", "onSave") { rule.onNodeWithText("保存").performClick() },
+                    TriggerCase("入力欄でEnterキー", "onSave") { rule.onNodeWithText("IPアドレス").performImeAction() },
+                ),
+        )
+    }
+
+    @Test
+    fun `このまま保存ボタンと接続警告表示中の入力欄のEnterでonSaveAnywayが呼ばれる`() {
+        val calls = mutableListOf<String>()
+        val caseIndex = mutableStateOf(0)
+        setSwitchableContent(
+            caseIndex = caseIndex,
             uiState =
                 OtherServerIpDetailUiState(
                     inputIp = "192.168.1.1",
                     isInputValid = true,
                     connectivityWarning = true,
                 ),
-            onSaveAnyway = {
-                verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
-                saveAnywayCount++
-            },
+            calls = calls,
         )
 
-        rule.onNodeWithText("このまま保存").performClick()
-
-        assertEquals(1, saveAnywayCount)
-        verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
-        confirmVerified(haptic)
+        assertCallbackPerCase(
+            caseIndex = caseIndex,
+            calls = calls,
+            cases =
+                listOf(
+                    TriggerCase("このまま保存ボタンをクリック", "onSaveAnyway") {
+                        rule.onNodeWithText("このまま保存").performClick()
+                    },
+                    TriggerCase("接続警告表示中の入力欄でEnterキー", "onSaveAnyway") {
+                        rule.onNodeWithText("IPアドレス").performImeAction()
+                    },
+                ),
+        )
     }
 
     @Test
@@ -170,46 +234,6 @@ class OtherServerIpDetailPaneContentTest {
         node.performTouchInput { click(boundingBox.center) }
 
         assertEquals(1, guideCount)
-    }
-
-    @Test
-    fun `入力欄でEnterキーを押すとonSaveが呼ばれる`() {
-        var saveCount = 0
-        setContent(
-            onSave = {
-                verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
-                saveCount++
-            },
-        )
-
-        rule.onNodeWithText("IPアドレス").performImeAction()
-
-        assertEquals(1, saveCount)
-        verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
-        confirmVerified(haptic)
-    }
-
-    @Test
-    fun `接続警告表示中に入力欄でEnterキーを押すとonSaveAnywayが呼ばれる`() {
-        var saveAnywayCount = 0
-        setContent(
-            uiState =
-                OtherServerIpDetailUiState(
-                    inputIp = "192.168.1.1",
-                    isInputValid = true,
-                    connectivityWarning = true,
-                ),
-            onSaveAnyway = {
-                verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
-                saveAnywayCount++
-            },
-        )
-
-        rule.onNodeWithText("IPアドレス").performImeAction()
-
-        assertEquals(1, saveAnywayCount)
-        verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
-        confirmVerified(haptic)
     }
 
     @Test
