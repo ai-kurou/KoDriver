@@ -1680,47 +1680,31 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
     }
 
     @Test
-    fun `ブルーフラッグが継続しても再度読み上げない`() {
-        val first =
-            raceFlagUseCase.determineRaceFlags(
-                state = LmuWindowsNarratorState(),
-                raceFlags = clearFlags(playerFlag = PrimaryFlag.BLUE),
-                settings = settings(),
-            )
+    fun `フラッグが継続しても再度読み上げない`() {
+        listOf(
+            "ブルーフラッグ" to { clearFlags(playerFlag = PrimaryFlag.BLUE) },
+            "イエローセクター" to {
+                clearFlags(sectorFlags = listOf(SectorFlagState.YELLOW, SectorFlagState.CLEAR, SectorFlagState.CLEAR))
+            },
+            "フルコースイエロー" to { clearFlags(gamePhase = SessionPhase.FULL_COURSE_YELLOW) },
+            "レッドフラッグ" to { clearFlags(gamePhase = SessionPhase.RED_FLAG) },
+        ).forEach { (name, flags) ->
+            val first =
+                raceFlagUseCase.determineRaceFlags(
+                    state = LmuWindowsNarratorState(),
+                    raceFlags = flags(),
+                    settings = settings(),
+                )
 
-        val second =
-            raceFlagUseCase.determineRaceFlags(
-                state = first.state,
-                raceFlags = clearFlags(playerFlag = PrimaryFlag.BLUE),
-                settings = settings(),
-            )
+            val second =
+                raceFlagUseCase.determineRaceFlags(
+                    state = first.state,
+                    raceFlags = flags(),
+                    settings = settings(),
+                )
 
-        assertEquals(emptyList<SpeechEvent>(), second.events)
-    }
-
-    @Test
-    fun `イエローセクターが継続しても再度読み上げない`() {
-        val first =
-            raceFlagUseCase.determineRaceFlags(
-                state = LmuWindowsNarratorState(),
-                raceFlags =
-                    clearFlags(
-                        sectorFlags = listOf(SectorFlagState.YELLOW, SectorFlagState.CLEAR, SectorFlagState.CLEAR),
-                    ),
-                settings = settings(),
-            )
-
-        val second =
-            raceFlagUseCase.determineRaceFlags(
-                state = first.state,
-                raceFlags =
-                    clearFlags(
-                        sectorFlags = listOf(SectorFlagState.YELLOW, SectorFlagState.CLEAR, SectorFlagState.CLEAR),
-                    ),
-                settings = settings(),
-            )
-
-        assertEquals(emptyList<SpeechEvent>(), second.events)
+            assertEquals(emptyList<SpeechEvent>(), second.events, name)
+        }
     }
 
     @Test
@@ -1745,44 +1729,6 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                         enabledStates =
                             allEnabledStates + mapOf(LmuWindowsReadoutItemKey.Flag.FullCourseYellow to false),
                     ),
-            )
-
-        assertEquals(emptyList<SpeechEvent>(), second.events)
-    }
-
-    @Test
-    fun `フルコースイエローが継続しても再度読み上げない`() {
-        val first =
-            raceFlagUseCase.determineRaceFlags(
-                state = LmuWindowsNarratorState(),
-                raceFlags = clearFlags(gamePhase = SessionPhase.FULL_COURSE_YELLOW),
-                settings = settings(),
-            )
-
-        val second =
-            raceFlagUseCase.determineRaceFlags(
-                state = first.state,
-                raceFlags = clearFlags(gamePhase = SessionPhase.FULL_COURSE_YELLOW),
-                settings = settings(),
-            )
-
-        assertEquals(emptyList<SpeechEvent>(), second.events)
-    }
-
-    @Test
-    fun `レッドフラッグが継続しても再度読み上げない`() {
-        val first =
-            raceFlagUseCase.determineRaceFlags(
-                state = LmuWindowsNarratorState(),
-                raceFlags = clearFlags(gamePhase = SessionPhase.RED_FLAG),
-                settings = settings(),
-            )
-
-        val second =
-            raceFlagUseCase.determineRaceFlags(
-                state = first.state,
-                raceFlags = clearFlags(gamePhase = SessionPhase.RED_FLAG),
-                settings = settings(),
             )
 
         assertEquals(emptyList<SpeechEvent>(), second.events)
@@ -1886,15 +1832,32 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
     }
 
     @Test
-    fun `オーバーヒートが継続しても再度読み上げない`() {
-        val first =
-            vehicleUseCase.determineVehicleDamage(
-                state = LmuWindowsNarratorState(previousVehicleDamage = damage(overheating = true)),
-                vehicleDamage = damage(overheating = true),
-                settings = settings(),
-            )
-
-        assertEquals(emptyList<SpeechEvent>(), first.events)
+    fun `オーバーヒート・部品脱落・タイヤ脱落が継続しても再度読み上げない`() {
+        val overheating = damage(overheating = true)
+        val partDetached = damage(partDetached = true)
+        val tyreDetached = tyreDetached(WheelIndex.FRONT_LEFT)
+        listOf(
+            "オーバーヒート" to
+                vehicleUseCase.determineVehicleDamage(
+                    state = LmuWindowsNarratorState(previousVehicleDamage = overheating),
+                    vehicleDamage = overheating,
+                    settings = settings(),
+                ),
+            "部品脱落" to
+                vehicleUseCase.determineVehicleDamage(
+                    state = LmuWindowsNarratorState(previousVehicleDamage = partDetached),
+                    vehicleDamage = partDetached,
+                    settings = settings(),
+                ),
+            "タイヤ脱落" to
+                vehicleUseCase.determineTyreDetached(
+                    state = LmuWindowsNarratorState(previousTyreDetached = tyreDetached),
+                    tyreDetached = tyreDetached,
+                    settings = settings(),
+                ),
+        ).forEach { (name, decision) ->
+            assertEquals(emptyList<SpeechEvent>(), decision.events, name)
+        }
     }
 
     @Test
@@ -1967,18 +1930,6 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
     }
 
     @Test
-    fun `部品脱落が継続しても再度読み上げない`() {
-        val first =
-            vehicleUseCase.determineVehicleDamage(
-                state = LmuWindowsNarratorState(previousVehicleDamage = damage(partDetached = true)),
-                vehicleDamage = damage(partDetached = true),
-                settings = settings(),
-            )
-
-        assertEquals(emptyList<SpeechEvent>(), first.events)
-    }
-
-    @Test
     fun `部品脱落項目が無効なら読み上げない`() {
         val decision =
             vehicleUseCase.determineVehicleDamage(
@@ -2043,18 +1994,6 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             )
 
         assertEquals(listOf(LmuWindowsTyreDetached()), second.events)
-    }
-
-    @Test
-    fun `タイヤ脱落が継続しても再度読み上げない`() {
-        val first =
-            vehicleUseCase.determineTyreDetached(
-                state = LmuWindowsNarratorState(previousTyreDetached = tyreDetached(WheelIndex.FRONT_LEFT)),
-                tyreDetached = tyreDetached(WheelIndex.FRONT_LEFT),
-                settings = settings(),
-            )
-
-        assertEquals(emptyList<SpeechEvent>(), first.events)
     }
 
     @Test
