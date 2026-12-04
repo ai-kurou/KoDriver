@@ -55,45 +55,10 @@ class Gt7Ps5MapperTest {
     }
 
     @Test
-    fun `LapCountを正しくマッピングする`() {
-        val packet = packetWith(lapCount = 5)
-        val result = Gt7Ps5Mapper.map(packet)
-        assertEquals(5, result.lapCount)
-    }
-
-    @Test
-    fun `LapsInRaceを正しくマッピングする`() {
-        val packet = packetWith(lapsInRace = 20)
-        val result = Gt7Ps5Mapper.map(packet)
-        assertEquals(20, result.lapsInRace)
-    }
-
-    @Test
-    fun `BestLapTimeMsを正しくマッピングする`() {
-        val packet = packetWith(bestLapTimeMs = 90_000)
-        val result = Gt7Ps5Mapper.map(packet)
-        assertEquals(90_000, result.bestLapTimeMs)
-    }
-
-    @Test
     fun `ベストラップなしの場合はマイナス1を返す`() {
         val packet = packetWith(bestLapTimeMs = -1)
         val result = Gt7Ps5Mapper.map(packet)
         assertEquals(-1, result.bestLapTimeMs)
-    }
-
-    @Test
-    fun `GasLevelを正しくマッピングする`() {
-        val packet = packetWith(gasLevel = 45.5f)
-        val result = Gt7Ps5Mapper.map(packet)
-        assertEquals(Gt7Ps5FuelUnit(45.5f), result.gasLevel)
-    }
-
-    @Test
-    fun `GasCapacityを正しくマッピングする`() {
-        val packet = packetWith(gasCapacity = 100f)
-        val result = Gt7Ps5Mapper.map(packet)
-        assertEquals(Gt7Ps5FuelUnit(100f), result.gasCapacity)
     }
 
     @Test
@@ -118,41 +83,6 @@ class Gt7Ps5MapperTest {
         assertEquals(CelsiusReading(83.4f), result.tyreTemperature.frontRightCelsius)
         assertEquals(CelsiusReading(78.5f), result.tyreTemperature.rearLeftCelsius)
         assertEquals(CelsiusReading(79.9f), result.tyreTemperature.rearRightCelsius)
-        assertEquals("GR3", result.carCategory)
-    }
-
-    @Test
-    fun `TyreTemperatureFLを正しくマッピングする`() {
-        val packet = packetWith(tyreTemps = TyreTemps(frontLeft = 90.5f))
-        val result = Gt7Ps5Mapper.map(packet)
-        assertEquals(CelsiusReading(90.5f), result.tyreTemperature.frontLeftCelsius)
-    }
-
-    @Test
-    fun `TyreTemperatureFRを正しくマッピングする`() {
-        val packet = packetWith(tyreTemps = TyreTemps(frontRight = 91.5f))
-        val result = Gt7Ps5Mapper.map(packet)
-        assertEquals(CelsiusReading(91.5f), result.tyreTemperature.frontRightCelsius)
-    }
-
-    @Test
-    fun `TyreTemperatureRLを正しくマッピングする`() {
-        val packet = packetWith(tyreTemps = TyreTemps(rearLeft = 85.5f))
-        val result = Gt7Ps5Mapper.map(packet)
-        assertEquals(CelsiusReading(85.5f), result.tyreTemperature.rearLeftCelsius)
-    }
-
-    @Test
-    fun `TyreTemperatureRRを正しくマッピングする`() {
-        val packet = packetWith(tyreTemps = TyreTemps(rearRight = 86.5f))
-        val result = Gt7Ps5Mapper.map(packet)
-        assertEquals(CelsiusReading(86.5f), result.tyreTemperature.rearRightCelsius)
-    }
-
-    @Test
-    fun `CarCategoryをNULL終端でトリムしてマッピングする`() {
-        val packet = packetWith(carCategory = "GR3")
-        val result = Gt7Ps5Mapper.map(packet)
         assertEquals("GR3", result.carCategory)
     }
 
