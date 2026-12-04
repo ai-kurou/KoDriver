@@ -36,15 +36,17 @@ public data class LmuWindowsNarratorState(
     val previousGamePhaseForTyreLowWarning: SessionPhase? = null,
     val remainingVirtualEnergyWarned: Boolean = false,
     val remainingFuelWarned: Boolean = false,
-    val lastAnnouncedPitTimingVirtualEnergyLaps: Int = -1,
-    val lastPitTimingVirtualEnergyEvaluationLap: Int = -1,
-    val pitTimingVirtualEnergyTrackingState: LmuWindowsPitTimingTrackingState = LmuWindowsPitTimingTrackingState(),
-    val lastAnnouncedPitTimingTyreWearLaps: Int = -1,
-    val lastAnnouncedPitTimingFuelLaps: Int = -1,
-    val lastPitTimingTyreWearEvaluationLap: Int = -1,
-    val lastPitTimingFuelEvaluationLap: Int = -1,
-    val pitTimingTyreWearTrackingState: LmuWindowsPitTimingTrackingState = LmuWindowsPitTimingTrackingState(),
-    val fuelLapsTrackingState: LmuWindowsPitTimingTrackingState = LmuWindowsPitTimingTrackingState(),
+    val pitTimingVirtualEnergy: LmuWindowsPitTimingItemState = LmuWindowsPitTimingItemState(),
+    val pitTimingTyreWear: LmuWindowsPitTimingItemState = LmuWindowsPitTimingItemState(),
+    val pitTimingFuel: LmuWindowsPitTimingItemState = LmuWindowsPitTimingItemState(),
+)
+
+/** ピットタイミング 1 項目（バーチャルエネルギー・タイヤ摩耗・燃料のいずれか）の読み上げ履歴と追跡状態。 */
+@Serializable
+public data class LmuWindowsPitTimingItemState(
+    val lastAnnouncedLaps: Int = -1,
+    val lastEvaluationLap: Int = -1,
+    val trackingState: LmuWindowsPitTimingTrackingState = LmuWindowsPitTimingTrackingState(),
 )
 
 /**

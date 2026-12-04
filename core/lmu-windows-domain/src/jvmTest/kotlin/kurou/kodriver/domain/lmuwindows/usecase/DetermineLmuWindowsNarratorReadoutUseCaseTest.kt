@@ -93,7 +93,11 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
 
     @Test
     fun `燃料追跡は初回の精密な割合と周回情報を保持し他の状態を変更しない`() {
-        val state = LmuWindowsNarratorState(remainingFuelWarned = true, lastAnnouncedPitTimingTyreWearLaps = 3)
+        val state =
+            LmuWindowsNarratorState(
+                remainingFuelWarned = true,
+                pitTimingTyreWear = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 3),
+            )
         val updated =
             pitTimingUseCase.trackFuelLaps(
                 state,
@@ -111,7 +115,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 bestLapTimeMs = 90_000L,
                 observedAtMs = 123L,
             )
-        assertEquals(state.copy(fuelLapsTrackingState = tracking), updated)
+        assertEquals(state.copy(pitTimingFuel = LmuWindowsPitTimingItemState(trackingState = tracking)), updated)
     }
 
     @Test
@@ -126,21 +130,21 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     LmuWindowsRemainingFuelData(percent),
                     time,
                 )
-            if (lap < 2) assertEquals(null, state.fuelLapsTrackingState.lastValidLapConsumption)
+            if (lap < 2) assertEquals(null, state.pitTimingFuel.trackingState.lastValidLapConsumption)
         }
-        assertEquals(0.1, assertNotNull(state.fuelLapsTrackingState.lastValidLapConsumption), 1e-10)
-        val validConsumption = state.fuelLapsTrackingState.lastValidLapConsumption
+        assertEquals(0.1, assertNotNull(state.pitTimingFuel.trackingState.lastValidLapConsumption), 1e-10)
+        val validConsumption = state.pitTimingFuel.trackingState.lastValidLapConsumption
         state = pitTimingUseCase.trackFuelLaps(state, lapTelemetry(2, 90_000L), LmuWindowsRemainingFuelData(90), 400L)
-        assertEquals(true, state.fuelLapsTrackingState.currentLapHasRefilled)
+        assertEquals(true, state.pitTimingFuel.trackingState.currentLapHasRefilled)
         state = pitTimingUseCase.trackFuelLaps(state, lapTelemetry(2, 90_000L), LmuWindowsRemainingFuelData(50), 500L)
         state = pitTimingUseCase.trackFuelLaps(state, lapTelemetry(3, 90_000L), LmuWindowsRemainingFuelData(45), 600L)
-        assertEquals(validConsumption, state.fuelLapsTrackingState.lastValidLapConsumption)
+        assertEquals(validConsumption, state.pitTimingFuel.trackingState.lastValidLapConsumption)
         state = pitTimingUseCase.trackFuelLaps(state, lapTelemetry(0, 80_000L), LmuWindowsRemainingFuelData(100), 700L)
-        assertEquals(true, state.fuelLapsTrackingState.isNewSession)
-        assertEquals(null, state.fuelLapsTrackingState.lastValidLapConsumption)
-        assertEquals(0, state.fuelLapsTrackingState.currentLap)
-        assertEquals(1.0, state.fuelLapsTrackingState.currentValue)
-        assertEquals(null, state.fuelLapsTrackingState.session)
+        assertEquals(true, state.pitTimingFuel.trackingState.isNewSession)
+        assertEquals(null, state.pitTimingFuel.trackingState.lastValidLapConsumption)
+        assertEquals(0, state.pitTimingFuel.trackingState.currentLap)
+        assertEquals(1.0, state.pitTimingFuel.trackingState.currentValue)
+        assertEquals(null, state.pitTimingFuel.trackingState.session)
     }
 
     @Test
@@ -159,7 +163,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     LmuWindowsRemainingFuelData(percent),
                     observedAtMs,
                 )
-            return state.fuelLapsTrackingState
+            return state.pitTimingFuel.trackingState
         }
 
         track(0, 100, 0L)
@@ -190,18 +194,21 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                         observedAtMs,
                     )
             }
-        assertEquals(0.1, assertNotNull(state.fuelLapsTrackingState.lastValidLapConsumption), 1e-10)
+        assertEquals(0.1, assertNotNull(state.pitTimingFuel.trackingState.lastValidLapConsumption), 1e-10)
     }
 
     @Test
     fun `燃料追跡は非有限と範囲外の精密割合を無視し両端は受け入れる`() {
         val state =
             LmuWindowsNarratorState(
-                fuelLapsTrackingState =
-                    LmuWindowsPitTimingTrackingState(
-                        currentLap = 2,
-                        currentValue = 0.75,
-                        lastValidLapConsumption = 0.1,
+                pitTimingFuel =
+                    LmuWindowsPitTimingItemState(
+                        trackingState =
+                            LmuWindowsPitTimingTrackingState(
+                                currentLap = 2,
+                                currentValue = 0.75,
+                                lastValidLapConsumption = 0.1,
+                            ),
                     ),
             )
         listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, -0.01, 100.01).forEach { percent ->
@@ -223,7 +230,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     LmuWindowsRemainingFuelData(50, percent),
                     123L,
                 )
-            assertEquals(percent / 100.0, updated.fuelLapsTrackingState.currentValue)
+            assertEquals(percent / 100.0, updated.pitTimingFuel.trackingState.currentValue)
         }
     }
 
@@ -231,7 +238,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
     fun `手動燃料周回数は蓄積値だけを読み自動条件と状態を変更しない`() {
         val tracking =
             LmuWindowsPitTimingTrackingState(currentLap = 2, currentValue = 0.75, lastValidLapConsumption = 0.1)
-        val state = LmuWindowsNarratorState(fuelLapsTrackingState = tracking)
+        val state = LmuWindowsNarratorState(pitTimingFuel = LmuWindowsPitTimingItemState(trackingState = tracking))
         assertEquals(7, manualUseCase.manualFuelRemainingLaps(state))
         listOf(
             tracking.copy(currentLap = -1),
@@ -246,14 +253,17 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             tracking.copy(lastValidLapConsumption = Double.POSITIVE_INFINITY),
             tracking.copy(lastValidLapConsumption = 1e-10),
         ).forEach {
-            val invalidState = state.copy(fuelLapsTrackingState = it)
+            val invalidState = state.copy(pitTimingFuel = LmuWindowsPitTimingItemState(trackingState = it))
             assertEquals(null, manualUseCase.manualFuelRemainingLaps(invalidState))
         }
-        val lessThanOneLap = state.copy(fuelLapsTrackingState = tracking.copy(currentValue = 0.05))
+        val lessThanOneLap =
+            state.copy(
+                pitTimingFuel = LmuWindowsPitTimingItemState(trackingState = tracking.copy(currentValue = 0.05)),
+            )
         assertEquals(0, manualUseCase.manualFuelRemainingLaps(lessThanOneLap))
         val maximumLapsTracking =
             tracking.copy(currentValue = 0.001, lastValidLapConsumption = 0.000001)
-        val maximumLaps = state.copy(fuelLapsTrackingState = maximumLapsTracking)
+        val maximumLaps = state.copy(pitTimingFuel = LmuWindowsPitTimingItemState(trackingState = maximumLapsTracking))
         assertEquals(
             LMU_WINDOWS_MANUAL_READOUT_REMAINING_LAPS_MAX,
             manualUseCase.manualFuelRemainingLaps(maximumLaps),
@@ -264,16 +274,20 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     (LMU_WINDOWS_MANUAL_READOUT_REMAINING_LAPS_MAX + 1) * 0.1 +
                         LMU_WINDOWS_MANUAL_READOUT_REMAINING_LAPS_MAX_ROUNDING_TOLERANCE,
             )
-        val excessiveLaps = state.copy(fuelLapsTrackingState = excessiveLapsTracking)
+        val excessiveLaps =
+            state.copy(
+                pitTimingFuel = LmuWindowsPitTimingItemState(trackingState = excessiveLapsTracking),
+            )
         assertEquals(null, manualUseCase.manualFuelRemainingLaps(excessiveLaps))
-        assertEquals(tracking, state.fuelLapsTrackingState)
+        assertEquals(tracking, state.pitTimingFuel.trackingState)
     }
 
     @Test
     fun `手動エネルギー周回数は蓄積値だけを読み自動条件と状態を変更しない`() {
         val tracking =
             LmuWindowsPitTimingTrackingState(currentLap = 2, currentValue = 0.75, lastValidLapConsumption = 0.1)
-        val state = LmuWindowsNarratorState(pitTimingVirtualEnergyTrackingState = tracking)
+        val state =
+            LmuWindowsNarratorState(pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(trackingState = tracking))
         assertEquals(7, manualUseCase.manualPitTimingVirtualEnergyRemainingLaps(state))
         listOf(
             tracking.copy(currentLap = -1),
@@ -288,14 +302,23 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             tracking.copy(lastValidLapConsumption = Double.POSITIVE_INFINITY),
             tracking.copy(lastValidLapConsumption = 1e-10),
         ).forEach {
-            val invalidState = state.copy(pitTimingVirtualEnergyTrackingState = it)
+            val invalidState = state.copy(pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(trackingState = it))
             assertEquals(null, manualUseCase.manualPitTimingVirtualEnergyRemainingLaps(invalidState))
         }
-        val lessThanOneLap = state.copy(pitTimingVirtualEnergyTrackingState = tracking.copy(currentValue = 0.05))
+        val lessThanOneLap =
+            state.copy(
+                pitTimingVirtualEnergy =
+                    LmuWindowsPitTimingItemState(
+                        trackingState = tracking.copy(currentValue = 0.05),
+                    ),
+            )
         assertEquals(0, manualUseCase.manualPitTimingVirtualEnergyRemainingLaps(lessThanOneLap))
         val maximumLapsTracking =
             tracking.copy(currentValue = 0.001, lastValidLapConsumption = 0.000001)
-        val maximumLaps = state.copy(pitTimingVirtualEnergyTrackingState = maximumLapsTracking)
+        val maximumLaps =
+            state.copy(
+                pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(trackingState = maximumLapsTracking),
+            )
         assertEquals(
             LMU_WINDOWS_MANUAL_READOUT_REMAINING_LAPS_MAX,
             manualUseCase.manualPitTimingVirtualEnergyRemainingLaps(maximumLaps),
@@ -306,9 +329,12 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     (LMU_WINDOWS_MANUAL_READOUT_REMAINING_LAPS_MAX + 1) * 0.1 +
                         LMU_WINDOWS_MANUAL_READOUT_REMAINING_LAPS_MAX_ROUNDING_TOLERANCE,
             )
-        val excessiveLaps = state.copy(pitTimingVirtualEnergyTrackingState = excessiveLapsTracking)
+        val excessiveLaps =
+            state.copy(
+                pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(trackingState = excessiveLapsTracking),
+            )
         assertEquals(null, manualUseCase.manualPitTimingVirtualEnergyRemainingLaps(excessiveLaps))
-        assertEquals(tracking, state.pitTimingVirtualEnergyTrackingState)
+        assertEquals(tracking, state.pitTimingVirtualEnergy.trackingState)
     }
 
     @Test
@@ -316,7 +342,8 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
         val key = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
         val root = LmuWindowsReadoutItemKey.PitTiming.Root
         val tyre = LmuWindowsReadoutItemKey.TyreWear.Root
-        val state = LmuWindowsNarratorState(lastAnnouncedPitTimingVirtualEnergyLaps = 2)
+        val state =
+            LmuWindowsNarratorState(pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 2))
         val energy = LmuWindowsManualReadoutItem(key, "あと{laps}周 {unknown}", RemainingLaps(3))
         val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
         listOf(
@@ -361,7 +388,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
     fun `手動タイヤ摩耗周回数は蓄積値だけを読み自動条件と状態を変更しない`() {
         val tracking =
             LmuWindowsPitTimingTrackingState(currentLap = 2, currentValue = 0.75, lastValidLapConsumption = 0.1)
-        val state = LmuWindowsNarratorState(pitTimingTyreWearTrackingState = tracking)
+        val state = LmuWindowsNarratorState(pitTimingTyreWear = LmuWindowsPitTimingItemState(trackingState = tracking))
         assertEquals(7, manualUseCase.manualPitTimingTyreWearRemainingLaps(state))
         listOf(
             tracking.copy(currentLap = -1),
@@ -374,13 +401,17 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             tracking.copy(lastValidLapConsumption = Double.NaN),
             tracking.copy(lastValidLapConsumption = Double.POSITIVE_INFINITY),
         ).forEach {
-            val invalidState = state.copy(pitTimingTyreWearTrackingState = it)
+            val invalidState = state.copy(pitTimingTyreWear = LmuWindowsPitTimingItemState(trackingState = it))
             assertEquals(null, manualUseCase.manualPitTimingTyreWearRemainingLaps(invalidState))
         }
-        val lessThanOneLap = state.copy(pitTimingTyreWearTrackingState = tracking.copy(currentValue = 0.05))
+        val lessThanOneLap =
+            state.copy(
+                pitTimingTyreWear = LmuWindowsPitTimingItemState(trackingState = tracking.copy(currentValue = 0.05)),
+            )
         assertEquals(0, manualUseCase.manualPitTimingTyreWearRemainingLaps(lessThanOneLap))
-        assertEquals(tracking, state.pitTimingTyreWearTrackingState)
-        val energyOnly = LmuWindowsNarratorState(pitTimingVirtualEnergyTrackingState = tracking)
+        assertEquals(tracking, state.pitTimingTyreWear.trackingState)
+        val energyOnly =
+            LmuWindowsNarratorState(pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(trackingState = tracking))
         assertEquals(null, manualUseCase.manualPitTimingTyreWearRemainingLaps(energyOnly))
     }
 
@@ -389,7 +420,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
         val key = LmuWindowsReadoutItemKey.PitTiming.TyreWear.value
         val root = LmuWindowsReadoutItemKey.PitTiming.Root
         val tyre = LmuWindowsReadoutItemKey.TyreWear.Root
-        val state = LmuWindowsNarratorState(lastAnnouncedPitTimingTyreWearLaps = 2)
+        val state = LmuWindowsNarratorState(pitTimingTyreWear = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 2))
         val laps = LmuWindowsManualReadoutItem(key, "あと{laps}周 {unknown}", RemainingLaps(3))
         val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
         listOf(
@@ -2985,10 +3016,8 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
     fun `バーチャルエネルギーのピットタイミング読み上げ記録は対応する履歴だけを更新する`() {
         val state =
             pitTimingBoundaryState().copy(
-                lastAnnouncedPitTimingVirtualEnergyLaps = 3,
-                lastAnnouncedPitTimingTyreWearLaps = 2,
-                lastPitTimingVirtualEnergyEvaluationLap = 5,
-                lastPitTimingTyreWearEvaluationLap = 5,
+                pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 3, lastEvaluationLap = 5),
+                pitTimingTyreWear = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 2, lastEvaluationLap = 5),
             )
 
         val announcedState =
@@ -2997,23 +3026,29 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 LmuWindowsPitTimingWarning(0, PitTimingSource.VirtualEnergy),
             )
 
-        assertEquals(state.copy(lastAnnouncedPitTimingVirtualEnergyLaps = 0), announcedState)
+        assertEquals(
+            state.copy(
+                pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 0, lastEvaluationLap = 5),
+            ),
+            announcedState,
+        )
     }
 
     @Test
     fun `タイヤ摩耗のピットタイミング読み上げ記録は対応する履歴だけを更新する`() {
         val state =
             pitTimingBoundaryState().copy(
-                lastAnnouncedPitTimingVirtualEnergyLaps = 3,
-                lastAnnouncedPitTimingTyreWearLaps = 2,
-                lastPitTimingVirtualEnergyEvaluationLap = 5,
-                lastPitTimingTyreWearEvaluationLap = 5,
+                pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 3, lastEvaluationLap = 5),
+                pitTimingTyreWear = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 2, lastEvaluationLap = 5),
             )
 
         val announcedState =
             pitTimingUseCase.recordPitTimingAnnounced(state, LmuWindowsPitTimingWarning(0, PitTimingSource.TyreWear))
 
-        assertEquals(state.copy(lastAnnouncedPitTimingTyreWearLaps = 0), announcedState)
+        assertEquals(
+            state.copy(pitTimingTyreWear = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 0, lastEvaluationLap = 5)),
+            announcedState,
+        )
     }
 
     @Test
@@ -3104,21 +3139,21 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
 
         assertEquals(
             0.1,
-            lapStartDecision.state.pitTimingVirtualEnergyTrackingState.lastValidLapConsumption ?: 0.0,
+            lapStartDecision.state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption ?: 0.0,
             1e-9,
         )
         assertEquals(
             listOf(LmuWindowsPitTimingWarning(0, source = PitTimingSource.VirtualEnergy)),
             decision.events,
         )
-        assertEquals(2, decision.state.lastPitTimingVirtualEnergyEvaluationLap)
-        assertEquals(-1, decision.state.lastAnnouncedPitTimingVirtualEnergyLaps)
+        assertEquals(2, decision.state.pitTimingVirtualEnergy.lastEvaluationLap)
+        assertEquals(-1, decision.state.pitTimingVirtualEnergy.lastAnnouncedLaps)
         val announcedState =
             pitTimingUseCase.recordPitTimingAnnounced(
                 decision.state,
                 LmuWindowsPitTimingWarning(0, PitTimingSource.VirtualEnergy),
             )
-        assertEquals(0, announcedState.lastAnnouncedPitTimingVirtualEnergyLaps)
+        assertEquals(0, announcedState.pitTimingVirtualEnergy.lastAnnouncedLaps)
     }
 
     @Test
@@ -3167,13 +3202,13 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
 
         assertEquals(
             0.1,
-            lapStartDecision.state.pitTimingVirtualEnergyTrackingState.lastValidLapConsumption ?: 0.0,
+            lapStartDecision.state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption ?: 0.0,
             1e-9,
         )
         assertEquals(emptyList<SpeechEvent>(), decision.events)
-        assertEquals(2, decision.state.lastPitTimingVirtualEnergyEvaluationLap)
-        assertEquals(-1, decision.state.lastAnnouncedPitTimingVirtualEnergyLaps)
-        val trackingState = decision.state.pitTimingVirtualEnergyTrackingState
+        assertEquals(2, decision.state.pitTimingVirtualEnergy.lastEvaluationLap)
+        assertEquals(-1, decision.state.pitTimingVirtualEnergy.lastAnnouncedLaps)
+        val trackingState = decision.state.pitTimingVirtualEnergy.trackingState
         assertEquals(2, trackingState.currentLap)
         assertEquals(0.05, trackingState.currentValue)
         assertEquals(150_000L, trackingState.observedAtMs)
@@ -3217,7 +3252,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
-        assertEquals(2, decision.state.lastPitTimingVirtualEnergyEvaluationLap)
+        assertEquals(2, decision.state.pitTimingVirtualEnergy.lastEvaluationLap)
     }
 
     @Test
@@ -3248,7 +3283,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
-        assertEquals(-1, decision.state.lastPitTimingVirtualEnergyEvaluationLap)
+        assertEquals(-1, decision.state.pitTimingVirtualEnergy.lastEvaluationLap)
     }
 
     @Test
@@ -3279,7 +3314,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
-        assertEquals(-1, decision.state.lastPitTimingVirtualEnergyEvaluationLap)
+        assertEquals(-1, decision.state.pitTimingVirtualEnergy.lastEvaluationLap)
     }
 
     @Test
@@ -3332,7 +3367,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
 
         assertEquals(
             0.1,
-            lap2StartDecision.state.pitTimingVirtualEnergyTrackingState.lastValidLapConsumption ?: 0.0,
+            lap2StartDecision.state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption ?: 0.0,
             1e-9,
         )
         assertEquals(
@@ -3340,26 +3375,29 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             firstWarningDecision.events,
         )
         assertEquals(emptyList<SpeechEvent>(), refilledDecision.events)
-        assertEquals(-1, refilledDecision.state.lastAnnouncedPitTimingVirtualEnergyLaps)
-        assertEquals(true, refilledDecision.state.pitTimingVirtualEnergyTrackingState.currentLapHasRefilled)
+        assertEquals(-1, refilledDecision.state.pitTimingVirtualEnergy.lastAnnouncedLaps)
+        assertEquals(true, refilledDecision.state.pitTimingVirtualEnergy.trackingState.currentLapHasRefilled)
     }
 
     @Test
     fun `ラップ数が戻ったらバーチャルエネルギー予想残り周回数の読み上げ履歴をリセットする`() {
         val state =
             LmuWindowsNarratorState(
-                lastAnnouncedPitTimingVirtualEnergyLaps = 2,
-                lastPitTimingVirtualEnergyEvaluationLap = 5,
-                pitTimingVirtualEnergyTrackingState =
-                    LmuWindowsPitTimingTrackingState(
-                        session = 0,
-                        currentLap = 5,
-                        currentLapStartedAtMs = 100_000L,
-                        currentLapStartValue = 0.4,
-                        currentValue = 0.2,
-                        refillBaselineValue = 0.2,
-                        bestLapTimeMs = 90_000L,
-                        observedAtMs = 150_000L,
+                pitTimingVirtualEnergy =
+                    LmuWindowsPitTimingItemState(
+                        lastAnnouncedLaps = 2,
+                        lastEvaluationLap = 5,
+                        trackingState =
+                            LmuWindowsPitTimingTrackingState(
+                                session = 0,
+                                currentLap = 5,
+                                currentLapStartedAtMs = 100_000L,
+                                currentLapStartValue = 0.4,
+                                currentValue = 0.2,
+                                refillBaselineValue = 0.2,
+                                bestLapTimeMs = 90_000L,
+                                observedAtMs = 150_000L,
+                            ),
                     ),
             )
 
@@ -3373,9 +3411,9 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
-        assertEquals(-1, decision.state.lastAnnouncedPitTimingVirtualEnergyLaps)
-        assertEquals(-1, decision.state.lastPitTimingVirtualEnergyEvaluationLap)
-        assertEquals(1, decision.state.pitTimingVirtualEnergyTrackingState.currentLap)
+        assertEquals(-1, decision.state.pitTimingVirtualEnergy.lastAnnouncedLaps)
+        assertEquals(-1, decision.state.pitTimingVirtualEnergy.lastEvaluationLap)
+        assertEquals(1, decision.state.pitTimingVirtualEnergy.trackingState.currentLap)
     }
 
     @Test
@@ -3398,14 +3436,14 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 observedAtMs = 10_000L,
             )
 
-        assertEquals(0.16, qualifyingDecision.state.pitTimingVirtualEnergyTrackingState.refillBaselineValue)
-        val trackingState = raceDecision.state.pitTimingVirtualEnergyTrackingState
+        assertEquals(0.16, qualifyingDecision.state.pitTimingVirtualEnergy.trackingState.refillBaselineValue)
+        val trackingState = raceDecision.state.pitTimingVirtualEnergy.trackingState
         assertEquals(emptyList<SpeechEvent>(), raceDecision.events)
         assertEquals(10, trackingState.session)
         assertEquals(1.0, trackingState.currentLapStartValue)
         assertEquals(1.0, trackingState.refillBaselineValue)
-        assertEquals(-1, raceDecision.state.lastAnnouncedPitTimingVirtualEnergyLaps)
-        assertEquals(-1, raceDecision.state.lastPitTimingVirtualEnergyEvaluationLap)
+        assertEquals(-1, raceDecision.state.pitTimingVirtualEnergy.lastAnnouncedLaps)
+        assertEquals(-1, raceDecision.state.pitTimingVirtualEnergy.lastEvaluationLap)
     }
 
     @Test
@@ -3414,8 +3452,8 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             pitTimingUseCase.determinePitTimingVirtualEnergy(
                 state =
                     LmuWindowsNarratorState(
-                        lastAnnouncedPitTimingVirtualEnergyLaps = 2,
-                        lastPitTimingVirtualEnergyEvaluationLap = 5,
+                        pitTimingVirtualEnergy =
+                            LmuWindowsPitTimingItemState(lastAnnouncedLaps = 2, lastEvaluationLap = 5),
                     ),
                 telemetry = lapTelemetry(currentLap = 5, bestLapTimeMs = 90_000L),
                 virtualEnergy = remainingVirtualEnergy(remainingRatio = 0.3, session = 10),
@@ -3432,13 +3470,13 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 observedAtMs = 10_000L,
             )
 
-        val trackingState = restartDecision.state.pitTimingVirtualEnergyTrackingState
+        val trackingState = restartDecision.state.pitTimingVirtualEnergy.trackingState
         assertEquals(emptyList<SpeechEvent>(), restartDecision.events)
         assertEquals(true, trackingState.isNewSession)
         assertEquals(1, trackingState.currentLap)
         assertEquals(1.0, trackingState.refillBaselineValue)
-        assertEquals(-1, restartDecision.state.lastAnnouncedPitTimingVirtualEnergyLaps)
-        assertEquals(-1, restartDecision.state.lastPitTimingVirtualEnergyEvaluationLap)
+        assertEquals(-1, restartDecision.state.pitTimingVirtualEnergy.lastAnnouncedLaps)
+        assertEquals(-1, restartDecision.state.pitTimingVirtualEnergy.lastEvaluationLap)
     }
 
     @Test
@@ -3447,8 +3485,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             pitTimingUseCase.determinePitTimingTyreWear(
                 state =
                     LmuWindowsNarratorState(
-                        lastAnnouncedPitTimingTyreWearLaps = 2,
-                        lastPitTimingTyreWearEvaluationLap = 5,
+                        pitTimingTyreWear = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 2, lastEvaluationLap = 5),
                     ),
                 telemetry = lapTelemetry(currentLap = 5, bestLapTimeMs = 90_000L),
                 tyreWear = tyreWear(fl = 0.3),
@@ -3465,15 +3502,15 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 observedAtMs = 10_000L,
             )
 
-        assertEquals(2, lateRaceDecision.state.lastAnnouncedPitTimingTyreWearLaps)
-        val trackingState = newSessionDecision.state.pitTimingTyreWearTrackingState
+        assertEquals(2, lateRaceDecision.state.pitTimingTyreWear.lastAnnouncedLaps)
+        val trackingState = newSessionDecision.state.pitTimingTyreWear.trackingState
         assertEquals(emptyList<SpeechEvent>(), newSessionDecision.events)
         assertEquals(true, trackingState.isNewSession)
         assertEquals(1, trackingState.currentLap)
         assertEquals(1.0, trackingState.currentLapStartValue)
         assertEquals(1.0, trackingState.refillBaselineValue)
-        assertEquals(-1, newSessionDecision.state.lastAnnouncedPitTimingTyreWearLaps)
-        assertEquals(-1, newSessionDecision.state.lastPitTimingTyreWearEvaluationLap)
+        assertEquals(-1, newSessionDecision.state.pitTimingTyreWear.lastAnnouncedLaps)
+        assertEquals(-1, newSessionDecision.state.pitTimingTyreWear.lastEvaluationLap)
     }
 
     @Test
@@ -3497,7 +3534,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 observedAtMs = 1_000L,
             )
 
-        assertEquals(false, jitterDecision.state.pitTimingVirtualEnergyTrackingState.currentLapHasRefilled)
+        assertEquals(false, jitterDecision.state.pitTimingVirtualEnergy.trackingState.currentLapHasRefilled)
     }
 
     @Test
@@ -3554,14 +3591,14 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             listOf(LmuWindowsPitTimingWarning(0, source = PitTimingSource.TyreWear)),
             decision.events,
         )
-        assertEquals(2, decision.state.lastPitTimingTyreWearEvaluationLap)
-        assertEquals(-1, decision.state.lastAnnouncedPitTimingTyreWearLaps)
+        assertEquals(2, decision.state.pitTimingTyreWear.lastEvaluationLap)
+        assertEquals(-1, decision.state.pitTimingTyreWear.lastAnnouncedLaps)
         val announcedState =
             pitTimingUseCase.recordPitTimingAnnounced(
                 decision.state,
                 LmuWindowsPitTimingWarning(0, PitTimingSource.TyreWear),
             )
-        assertEquals(0, announcedState.lastAnnouncedPitTimingTyreWearLaps)
+        assertEquals(0, announcedState.pitTimingTyreWear.lastAnnouncedLaps)
     }
 
     @Test
@@ -3592,7 +3629,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
-        assertEquals(-1, decision.state.lastPitTimingTyreWearEvaluationLap)
+        assertEquals(-1, decision.state.pitTimingTyreWear.lastEvaluationLap)
     }
 
     @Test
@@ -3648,10 +3685,10 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             firstWarningDecision.events,
         )
         assertEquals(emptyList<SpeechEvent>(), tyreChangedDecision.events)
-        assertEquals(-1, tyreChangedDecision.state.lastAnnouncedPitTimingTyreWearLaps)
-        assertEquals(true, tyreChangedDecision.state.pitTimingTyreWearTrackingState.currentLapHasRefilled)
-        assertEquals(true, tyreChangedDecision.state.pitTimingTyreWearTrackingState.hasRefilled)
-        assertEquals(1.0, tyreChangedDecision.state.pitTimingTyreWearTrackingState.refillBaselineValue)
+        assertEquals(-1, tyreChangedDecision.state.pitTimingTyreWear.lastAnnouncedLaps)
+        assertEquals(true, tyreChangedDecision.state.pitTimingTyreWear.trackingState.currentLapHasRefilled)
+        assertEquals(true, tyreChangedDecision.state.pitTimingTyreWear.trackingState.hasRefilled)
+        assertEquals(1.0, tyreChangedDecision.state.pitTimingTyreWear.trackingState.refillBaselineValue)
     }
 
     @Test
@@ -3668,7 +3705,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     observedAtMs = index * 168_056L,
                 )
             state = decision.state
-            assertEquals(null, state.pitTimingVirtualEnergyTrackingState.lastValidLapConsumption)
+            assertEquals(null, state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption)
             assertEquals(emptyList<SpeechEvent>(), decision.events)
         }
         val completed =
@@ -3679,7 +3716,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 settings = settings(),
                 observedAtMs = 672_224L,
             )
-        assertEquals(0.03856182098388672, completed.state.pitTimingVirtualEnergyTrackingState.lastValidLapConsumption)
+        assertEquals(0.03856182098388672, completed.state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption)
     }
 
     @Test
@@ -3695,7 +3732,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     observedAtMs = index * 90_000L,
                 )
             state = decision.state
-            assertEquals(null, state.pitTimingTyreWearTrackingState.lastValidLapConsumption)
+            assertEquals(null, state.pitTimingTyreWear.trackingState.lastValidLapConsumption)
             assertEquals(emptyList<SpeechEvent>(), decision.events)
         }
         val completed =
@@ -3706,7 +3743,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 settings = settings(),
                 observedAtMs = 360_000L,
             )
-        assertEquals(0.01, completed.state.pitTimingTyreWearTrackingState.lastValidLapConsumption ?: 0.0, 1e-9)
+        assertEquals(0.01, completed.state.pitTimingTyreWear.trackingState.lastValidLapConsumption ?: 0.0, 1e-9)
     }
 
     @Test
@@ -3739,11 +3776,11 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     observedAtMs = 300_016L + index * 16L,
                 )
             state = decision.state
-            val tracking = state.pitTimingVirtualEnergyTrackingState
+            val tracking = state.pitTimingVirtualEnergy.trackingState
             assertEquals(index == 2, tracking.hasRefilled)
             assertEquals(index == 2, tracking.currentLapHasRefilled)
             assertEquals(if (index == 2) value else 0.05, tracking.refillBaselineValue, 1e-9)
-            assertEquals(if (index == 2) -1 else 0, state.lastAnnouncedPitTimingVirtualEnergyLaps)
+            assertEquals(if (index == 2) -1 else 0, state.pitTimingVirtualEnergy.lastAnnouncedLaps)
             assertEquals(emptyList<SpeechEvent>(), decision.events)
         }
         val nextLap =
@@ -3754,8 +3791,8 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 settings = settings(),
                 observedAtMs = 400_000L,
             )
-        assertEquals(0.1, nextLap.state.pitTimingVirtualEnergyTrackingState.lastValidLapConsumption ?: 0.0, 1e-9)
-        assertEquals(0.05, nextLap.state.pitTimingVirtualEnergyTrackingState.refillBaselineValue, 1e-9)
+        assertEquals(0.1, nextLap.state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption ?: 0.0, 1e-9)
+        assertEquals(0.05, nextLap.state.pitTimingVirtualEnergy.trackingState.refillBaselineValue, 1e-9)
         val warning =
             pitTimingUseCase.determinePitTimingVirtualEnergy(
                 state = nextLap.state.observedJustBefore(470_000L),
@@ -3783,7 +3820,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     observedAtMs = index * 16L,
                 )
             state = decision.state
-            val tracking = state.pitTimingVirtualEnergyTrackingState
+            val tracking = state.pitTimingVirtualEnergy.trackingState
             assertEquals(false, tracking.hasRefilled)
             assertEquals(false, tracking.currentLapHasRefilled)
             assertEquals(if (index == 2) 0.79 else 0.8, tracking.refillBaselineValue, 1e-9)
@@ -3803,7 +3840,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     observedAtMs = index * 90_000L,
                 )
             state = decision.state
-            assertEquals(null, state.pitTimingVirtualEnergyTrackingState.lastValidLapConsumption)
+            assertEquals(null, state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption)
         }
     }
 
@@ -3820,7 +3857,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     observedAtMs = index * 45_000L,
                 )
             state = decision.state
-            assertEquals(null, state.pitTimingVirtualEnergyTrackingState.lastValidLapConsumption)
+            assertEquals(null, state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption)
         }
     }
 
@@ -3836,9 +3873,12 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
             )
         val event = LmuWindowsPitTimingWarning(2, PitTimingSource.Fuel)
         assertEquals(listOf(event), decision.events)
-        assertEquals(3, decision.state.lastPitTimingFuelEvaluationLap)
-        assertEquals(-1, decision.state.lastAnnouncedPitTimingFuelLaps)
-        assertEquals(2, pitTimingUseCase.recordPitTimingAnnounced(decision.state, event).lastAnnouncedPitTimingFuelLaps)
+        assertEquals(3, decision.state.pitTimingFuel.lastEvaluationLap)
+        assertEquals(-1, decision.state.pitTimingFuel.lastAnnouncedLaps)
+        assertEquals(
+            2,
+            pitTimingUseCase.recordPitTimingAnnounced(decision.state, event).pitTimingFuel.lastAnnouncedLaps,
+        )
     }
 
     @Test
@@ -3862,8 +3902,8 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     60_000L,
                 )
             assertEquals(emptyList<SpeechEvent>(), decision.events)
-            assertEquals(0.25, decision.state.fuelLapsTrackingState.currentValue)
-            assertEquals(3, decision.state.lastPitTimingFuelEvaluationLap)
+            assertEquals(0.25, decision.state.pitTimingFuel.trackingState.currentValue)
+            assertEquals(3, decision.state.pitTimingFuel.lastEvaluationLap)
         }
     }
 
@@ -3878,8 +3918,8 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 60_000L,
             )
         assertEquals(emptyList<SpeechEvent>(), pending.events)
-        assertEquals(0.25, pending.state.fuelLapsTrackingState.currentValue)
-        assertEquals(-1, pending.state.lastPitTimingFuelEvaluationLap)
+        assertEquals(0.25, pending.state.pitTimingFuel.trackingState.currentValue)
+        assertEquals(-1, pending.state.pitTimingFuel.lastEvaluationLap)
 
         val received =
             pitTimingUseCase.determinePitTimingFuel(
@@ -3896,8 +3936,10 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
     fun `クラス未受信ならVEの周回を評価済みにせず追跡だけを続ける`() {
         val initial =
             LmuWindowsNarratorState(
-                pitTimingVirtualEnergyTrackingState =
-                    fuelReadyState().fuelLapsTrackingState.copy(session = 0),
+                pitTimingVirtualEnergy =
+                    LmuWindowsPitTimingItemState(
+                        trackingState = fuelReadyState().pitTimingFuel.trackingState.copy(session = 0),
+                    ),
             )
         val energy = remainingVirtualEnergy(0.25)
         val pending =
@@ -3909,8 +3951,8 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 60_000L,
             )
         assertEquals(emptyList<SpeechEvent>(), pending.events)
-        assertEquals(0.25, pending.state.pitTimingVirtualEnergyTrackingState.currentValue)
-        assertEquals(-1, pending.state.lastPitTimingVirtualEnergyEvaluationLap)
+        assertEquals(0.25, pending.state.pitTimingVirtualEnergy.trackingState.currentValue)
+        assertEquals(-1, pending.state.pitTimingVirtualEnergy.lastEvaluationLap)
 
         val received =
             pitTimingUseCase.determinePitTimingVirtualEnergy(
@@ -3929,8 +3971,8 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
     @Test
     fun `燃料の同一周評価と同じ周回数の再警告を抑止する`() {
         listOf(
-            fuelReadyState().copy(lastPitTimingFuelEvaluationLap = 3),
-            fuelReadyState().copy(lastAnnouncedPitTimingFuelLaps = 2),
+            fuelReadyState(lastEvaluationLap = 3),
+            fuelReadyState(lastAnnouncedLaps = 2),
         ).forEach { state ->
             assertEquals(
                 emptyList<SpeechEvent>(),
@@ -3951,12 +3993,23 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
         val states =
             listOf(
                 fuelReadyState().copy(
-                    fuelLapsTrackingState =
-                        fuelReadyState().fuelLapsTrackingState.copy(currentValue = 0.9, refillBaselineValue = 0.9),
+                    pitTimingFuel =
+                        LmuWindowsPitTimingItemState(
+                            trackingState =
+                                fuelReadyState().pitTimingFuel.trackingState.copy(
+                                    currentValue = 0.9,
+                                    refillBaselineValue = 0.9,
+                                ),
+                        ),
                 ),
                 fuelReadyState().copy(
-                    fuelLapsTrackingState =
-                        fuelReadyState().fuelLapsTrackingState.copy(currentLapStartedAtMs = 30_000L),
+                    pitTimingFuel =
+                        LmuWindowsPitTimingItemState(
+                            trackingState =
+                                fuelReadyState().pitTimingFuel.trackingState.copy(
+                                    currentLapStartedAtMs = 30_000L,
+                                ),
+                        ),
                 ),
                 LmuWindowsNarratorState(),
             )
@@ -3987,7 +4040,7 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                     60_000L,
                 )
             assertEquals(listOf(LmuWindowsPitTimingWarning(0, PitTimingSource.Fuel)), decision.events)
-            assertEquals(percent / 100.0, decision.state.fuelLapsTrackingState.currentValue)
+            assertEquals(percent / 100.0, decision.state.pitTimingFuel.trackingState.currentValue)
         }
     }
 
@@ -3995,16 +4048,16 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
     fun `給油は履歴を再武装し評価周を維持して給油周の消費を推定に採用しない`() {
         val refilled =
             pitTimingUseCase.determinePitTimingFuel(
-                fuelReadyState().copy(lastAnnouncedPitTimingFuelLaps = 2, lastPitTimingFuelEvaluationLap = 3),
+                fuelReadyState(lastAnnouncedLaps = 2, lastEvaluationLap = 3),
                 lapTelemetry(3, 90_000L),
                 LmuWindowsRemainingFuelData(90),
                 settings(energySource = LmuWindowsEnergySource.Fuel),
                 60_000L,
             )
-        assertEquals(true, refilled.state.fuelLapsTrackingState.hasRefilled)
-        assertEquals(true, refilled.state.fuelLapsTrackingState.currentLapHasRefilled)
-        assertEquals(-1, refilled.state.lastAnnouncedPitTimingFuelLaps)
-        assertEquals(3, refilled.state.lastPitTimingFuelEvaluationLap)
+        assertEquals(true, refilled.state.pitTimingFuel.trackingState.hasRefilled)
+        assertEquals(true, refilled.state.pitTimingFuel.trackingState.currentLapHasRefilled)
+        assertEquals(-1, refilled.state.pitTimingFuel.lastAnnouncedLaps)
+        assertEquals(3, refilled.state.pitTimingFuel.lastEvaluationLap)
         val next =
             pitTimingUseCase.trackFuelLaps(
                 refilled.state,
@@ -4012,23 +4065,23 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
                 LmuWindowsRemainingFuelData(80),
                 90_000L,
             )
-        assertEquals(0.1, next.fuelLapsTrackingState.lastValidLapConsumption)
+        assertEquals(0.1, next.pitTimingFuel.trackingState.lastValidLapConsumption)
     }
 
     @Test
     fun `周回巻き戻りは燃料の追跡と警告履歴を初期化する`() {
         val decision =
             pitTimingUseCase.determinePitTimingFuel(
-                fuelReadyState().copy(lastAnnouncedPitTimingFuelLaps = 2, lastPitTimingFuelEvaluationLap = 3),
+                fuelReadyState(lastAnnouncedLaps = 2, lastEvaluationLap = 3),
                 lapTelemetry(1, 90_000L),
                 LmuWindowsRemainingFuelData(100),
                 settings(energySource = LmuWindowsEnergySource.Fuel),
                 60_000L,
             )
         assertEquals(emptyList<SpeechEvent>(), decision.events)
-        assertEquals(-1, decision.state.lastAnnouncedPitTimingFuelLaps)
-        assertEquals(-1, decision.state.lastPitTimingFuelEvaluationLap)
-        assertEquals(null, decision.state.fuelLapsTrackingState.lastValidLapConsumption)
+        assertEquals(-1, decision.state.pitTimingFuel.lastAnnouncedLaps)
+        assertEquals(-1, decision.state.pitTimingFuel.lastEvaluationLap)
+        assertEquals(null, decision.state.pitTimingFuel.trackingState.lastValidLapConsumption)
     }
 
     @Test
@@ -4053,26 +4106,38 @@ class DetermineLmuWindowsNarratorReadoutUseCaseTest {
 private fun LmuWindowsNarratorState.observedJustBefore(observedAtMs: Long): LmuWindowsNarratorState {
     val previousAtMs = observedAtMs - 16L
     return copy(
-        pitTimingVirtualEnergyTrackingState =
-            pitTimingVirtualEnergyTrackingState.copy(observedAtMs = previousAtMs),
-        pitTimingTyreWearTrackingState = pitTimingTyreWearTrackingState.copy(observedAtMs = previousAtMs),
+        pitTimingVirtualEnergy =
+            pitTimingVirtualEnergy.copy(
+                trackingState = pitTimingVirtualEnergy.trackingState.copy(observedAtMs = previousAtMs),
+            ),
+        pitTimingTyreWear =
+            pitTimingTyreWear.copy(
+                trackingState = pitTimingTyreWear.trackingState.copy(observedAtMs = previousAtMs),
+            ),
     )
 }
 
-private fun fuelReadyState() =
-    LmuWindowsNarratorState(
-        fuelLapsTrackingState =
-            LmuWindowsPitTimingTrackingState(
-                currentLap = 3,
-                currentLapStartedAtMs = 0L,
-                currentLapStartedAtBoundary = true,
-                currentLapStartValue = 0.5,
-                currentValue = 0.4,
-                refillBaselineValue = 0.4,
-                lastValidLapConsumption = 0.1,
-                bestLapTimeMs = 90_000L,
-            ),
-    )
+private fun fuelReadyState(
+    lastAnnouncedLaps: Int = -1,
+    lastEvaluationLap: Int = -1,
+) = LmuWindowsNarratorState(
+    pitTimingFuel =
+        LmuWindowsPitTimingItemState(
+            lastAnnouncedLaps = lastAnnouncedLaps,
+            lastEvaluationLap = lastEvaluationLap,
+            trackingState =
+                LmuWindowsPitTimingTrackingState(
+                    currentLap = 3,
+                    currentLapStartedAtMs = 0L,
+                    currentLapStartedAtBoundary = true,
+                    currentLapStartValue = 0.5,
+                    currentValue = 0.4,
+                    refillBaselineValue = 0.4,
+                    lastValidLapConsumption = 0.1,
+                    bestLapTimeMs = 90_000L,
+                ),
+        ),
+)
 
 /** 次の評価で残り周回数を読み上げられる状態。 */
 private fun pitTimingReadyState(): LmuWindowsNarratorState {
@@ -4090,27 +4155,33 @@ private fun pitTimingReadyState(): LmuWindowsNarratorState {
             observedAtMs = 69_984L,
         )
     return LmuWindowsNarratorState(
-        pitTimingVirtualEnergyTrackingState = tracking,
-        pitTimingTyreWearTrackingState = tracking.copy(session = null),
+        pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(trackingState = tracking),
+        pitTimingTyreWear = LmuWindowsPitTimingItemState(trackingState = tracking.copy(session = null)),
     )
 }
 
 private fun pitTimingBoundaryState(): LmuWindowsNarratorState =
     LmuWindowsNarratorState(
-        pitTimingVirtualEnergyTrackingState =
-            LmuWindowsPitTimingTrackingState(
-                session = 0,
-                currentLap = 0,
-                currentValue = 1.0,
-                refillBaselineValue = 1.0,
-                currentLapStartValue = 1.0,
+        pitTimingVirtualEnergy =
+            LmuWindowsPitTimingItemState(
+                trackingState =
+                    LmuWindowsPitTimingTrackingState(
+                        session = 0,
+                        currentLap = 0,
+                        currentValue = 1.0,
+                        refillBaselineValue = 1.0,
+                        currentLapStartValue = 1.0,
+                    ),
             ),
-        pitTimingTyreWearTrackingState =
-            LmuWindowsPitTimingTrackingState(
-                currentLap = 0,
-                currentValue = 1.0,
-                refillBaselineValue = 1.0,
-                currentLapStartValue = 1.0,
+        pitTimingTyreWear =
+            LmuWindowsPitTimingItemState(
+                trackingState =
+                    LmuWindowsPitTimingTrackingState(
+                        currentLap = 0,
+                        currentValue = 1.0,
+                        refillBaselineValue = 1.0,
+                        currentLapStartValue = 1.0,
+                    ),
             ),
     )
 

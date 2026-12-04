@@ -2976,7 +2976,9 @@ class LmuWindowsNarratorViewModelTest {
                         .jsonObject
                         .getValue("state")
                         .jsonObject
-                        .getValue("fuelLapsTrackingState"),
+                        .getValue("pitTimingFuel")
+                        .jsonObject
+                        .getValue("trackingState"),
                 )
             assertEquals(LmuWindowsPitTimingTrackingState(), initialTracking)
 
@@ -2991,7 +2993,9 @@ class LmuWindowsNarratorViewModelTest {
                         .jsonObject
                         .getValue("state")
                         .jsonObject
-                        .getValue("fuelLapsTrackingState"),
+                        .getValue("pitTimingFuel")
+                        .jsonObject
+                        .getValue("trackingState"),
                 )
             assertEquals(2, tracking.currentLap)
             assertEquals(0.7525, tracking.currentValue)
@@ -3023,7 +3027,9 @@ class LmuWindowsNarratorViewModelTest {
                         .jsonObject
                         .getValue("state")
                         .jsonObject
-                        .getValue("fuelLapsTrackingState"),
+                        .getValue("pitTimingFuel")
+                        .jsonObject
+                        .getValue("trackingState"),
                 )
 
             listOf(2 to 80.0, 3 to 70.0, 3 to 60.0, 4 to 50.0).forEach { (lap, liters) ->
@@ -3076,7 +3082,9 @@ class LmuWindowsNarratorViewModelTest {
                         .jsonObject
                         .getValue("state")
                         .jsonObject
-                        .getValue("pitTimingVirtualEnergyTrackingState"),
+                        .getValue("pitTimingVirtualEnergy")
+                        .jsonObject
+                        .getValue("trackingState"),
                 )
 
             energy.send(remainingVirtualEnergy(remainingRatio = 1.0))
@@ -3096,8 +3104,24 @@ class LmuWindowsNarratorViewModelTest {
             val jsonElement = Json.parseToJsonElement(telemetryJson)
             val jsonObject = jsonElement.jsonObject
             val resetState = jsonObject.getValue("state").jsonObject
-            assertEquals("-1", resetState.getValue("lastAnnouncedPitTimingVirtualEnergyLaps").jsonPrimitive.content)
-            assertEquals("-1", resetState.getValue("lastPitTimingVirtualEnergyEvaluationLap").jsonPrimitive.content)
+            assertEquals(
+                "-1",
+                resetState
+                    .getValue(
+                        "pitTimingVirtualEnergy",
+                    ).jsonObject
+                    .getValue("lastAnnouncedLaps")
+                    .jsonPrimitive.content,
+            )
+            assertEquals(
+                "-1",
+                resetState
+                    .getValue(
+                        "pitTimingVirtualEnergy",
+                    ).jsonObject
+                    .getValue("lastEvaluationLap")
+                    .jsonPrimitive.content,
+            )
 
             selected.value = Simulator.LmuWindows
             telemetry.send(fakeTelemetryData(currentLap = 2, bestLapTimeMs = 90_000L))
@@ -3141,7 +3165,9 @@ class LmuWindowsNarratorViewModelTest {
                         .jsonObject
                         .getValue("state")
                         .jsonObject
-                        .getValue("pitTimingTyreWearTrackingState"),
+                        .getValue("pitTimingTyreWear")
+                        .jsonObject
+                        .getValue("trackingState"),
                 )
 
             energy.send(remainingVirtualEnergy(remainingRatio = 1.0))
@@ -3161,8 +3187,22 @@ class LmuWindowsNarratorViewModelTest {
             val jsonElement = Json.parseToJsonElement(telemetryJson)
             val jsonObject = jsonElement.jsonObject
             val resetState = jsonObject.getValue("state").jsonObject
-            assertEquals("-1", resetState.getValue("lastAnnouncedPitTimingTyreWearLaps").jsonPrimitive.content)
-            assertEquals("-1", resetState.getValue("lastPitTimingTyreWearEvaluationLap").jsonPrimitive.content)
+            assertEquals(
+                "-1",
+                resetState
+                    .getValue("pitTimingTyreWear")
+                    .jsonObject
+                    .getValue("lastAnnouncedLaps")
+                    .jsonPrimitive.content,
+            )
+            assertEquals(
+                "-1",
+                resetState
+                    .getValue("pitTimingTyreWear")
+                    .jsonObject
+                    .getValue("lastEvaluationLap")
+                    .jsonPrimitive.content,
+            )
 
             selected.value = Simulator.LmuWindows
             telemetry.send(fakeTelemetryData(currentLap = 3, bestLapTimeMs = 90_000L))
