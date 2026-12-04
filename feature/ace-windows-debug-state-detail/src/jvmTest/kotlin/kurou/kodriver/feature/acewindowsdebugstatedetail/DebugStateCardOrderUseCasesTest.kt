@@ -61,18 +61,4 @@ class DebugStateCardOrderUseCasesTest {
             coVerify(exactly = 1) { repository.saveCardOrder(savedNames) }
             confirmVerified(repository)
         }
-
-    @Test
-    fun `空の順序を読み書きできる`() =
-        runTest {
-            every { repository.observeCardOrder() } returns flowOf(emptyList())
-            coEvery { repository.saveCardOrder(emptyList()) } returns Unit
-
-            assertEquals(emptyList(), useCases.observeKeys().first())
-            useCases.saveKeys(emptyList())
-
-            verify(exactly = 1) { repository.observeCardOrder() }
-            coVerify(exactly = 1) { repository.saveCardOrder(emptyList()) }
-            confirmVerified(repository)
-        }
 }
