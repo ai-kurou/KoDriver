@@ -20,134 +20,38 @@ class AceWindowsRepositoryDispatcherTest {
     private val upstreamDispatchers = mutableListOf<Any?>()
 
     @Test
-    fun `BestLapTime の変換は Default ディスパッチャで実行する`() =
+    fun `各 Repository の変換は Default ディスパッチャで実行する`() =
         runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
+            listOf(
+                case("BestLapTime") { AceWindowsBestLapTimeRepositoryImpl(it).bestLapTimeStream() },
+                case("BrakeTemperature") { AceWindowsBrakeTemperatureRepositoryImpl(it).brakeTemperatureStream() },
+                case("Flag") { AceWindowsFlagRepositoryImpl(it).flagStream() },
+                case("Fuel") { AceWindowsFuelRepositoryImpl(it).fuelStream() },
+                case("Gap") { AceWindowsGapRepositoryImpl(it).gapStream() },
+                case("OverallPosition") { AceWindowsOverallPositionRepositoryImpl(it).overallPositionStream() },
+                case("RemainingFuelLaps") { AceWindowsRemainingFuelLapsRepositoryImpl(it).remainingFuelLapsStream() },
+                case("Status") { AceWindowsStatusRepositoryImpl(it).statusStream() },
+                case(
+                    "TyreCarcassTemperature",
+                ) { AceWindowsTyreCarcassTemperatureRepositoryImpl(it).tyreCarcassTemperatureStream() },
+                case("VehicleApproach") { AceWindowsVehicleApproachRepositoryImpl(it).vehicleApproachStream() },
+            ).forEach { (name, stream) ->
+                upstreamDispatchers.clear()
+                val source = mockk<AceWindowsGraphicsSharedMemorySource>()
+                every { source.bufferFlow } returns dispatcherRecordingFlow()
 
-            AceWindowsBestLapTimeRepositoryImpl(source).bestLapTimeStream().toList()
+                stream(source).toList()
 
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
+                assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers, name)
+                verify(exactly = 1) { source.bufferFlow }
+                confirmVerified(source)
+            }
         }
 
-    @Test
-    fun `BrakeTemperature の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            AceWindowsBrakeTemperatureRepositoryImpl(source).brakeTemperatureStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `Flag の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            AceWindowsFlagRepositoryImpl(source).flagStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `Fuel の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            AceWindowsFuelRepositoryImpl(source).fuelStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `Gap の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            AceWindowsGapRepositoryImpl(source).gapStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `OverallPosition の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            AceWindowsOverallPositionRepositoryImpl(source).overallPositionStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `RemainingFuelLaps の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            AceWindowsRemainingFuelLapsRepositoryImpl(source).remainingFuelLapsStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `Status の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            AceWindowsStatusRepositoryImpl(source).statusStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `TyreCarcassTemperature の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            AceWindowsTyreCarcassTemperatureRepositoryImpl(source).tyreCarcassTemperatureStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `VehicleApproach の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<AceWindowsGraphicsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            AceWindowsVehicleApproachRepositoryImpl(source).vehicleApproachStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
+    private fun case(
+        name: String,
+        stream: (AceWindowsGraphicsSharedMemorySource) -> Flow<*>,
+    ) = name to stream
 
     // 上流が実行されたディスパッチャだけを記録する。値は流さないため、変換自体は実行しない。
     private fun dispatcherRecordingFlow(): Flow<ByteBuffer> =
