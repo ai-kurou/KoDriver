@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.otheroverlaybackgroundopacitydetail
 
 import androidx.lifecycle.ViewModelStore
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -165,22 +166,28 @@ class OtherOverlayBackgroundOpacityDetailViewModelTest {
         }
 
     @Test
-    fun `保存に失敗してもプレビューを解除する`() =
+    fun `保存が失敗・キャンセルのどちらでもプレビューを解除する`() =
         runTest(testDispatcher) {
-            every { repository.observeOverlayBackgroundOpacity() } returns opacityFlow
-            every { repository.setPreviewOverlayBackgroundOpacity(80) } returns Unit
-            every { repository.setPreviewOverlayBackgroundOpacity(null) } returns Unit
-            coEvery { repository.saveOverlayBackgroundOpacity(80) } throws IllegalStateException("failed")
-            val viewModel = createViewModel()
+            listOf<Pair<String, Throwable>>(
+                "失敗" to IllegalStateException("failed"),
+                "キャンセル" to CancellationException("cancelled"),
+            ).forEach { (label, failure) ->
+                clearMocks(repository)
+                every { repository.observeOverlayBackgroundOpacity() } returns opacityFlow
+                every { repository.setPreviewOverlayBackgroundOpacity(80) } returns Unit
+                every { repository.setPreviewOverlayBackgroundOpacity(null) } returns Unit
+                coEvery { repository.saveOverlayBackgroundOpacity(80) } throws failure
+                val viewModel = createViewModel()
 
-            viewModel.onOpacityPreview(80)
-            viewModel.onOpacityChanged(80)
+                viewModel.onOpacityPreview(80)
+                viewModel.onOpacityChanged(80)
 
-            verify(exactly = 1) { repository.observeOverlayBackgroundOpacity() }
-            verify(exactly = 1) { repository.setPreviewOverlayBackgroundOpacity(80) }
-            coVerify(exactly = 1) { repository.saveOverlayBackgroundOpacity(80) }
-            verify(exactly = 1) { repository.setPreviewOverlayBackgroundOpacity(null) }
-            confirmVerified(repository)
+                verify(exactly = 1) { repository.observeOverlayBackgroundOpacity() }
+                verify(exactly = 1) { repository.setPreviewOverlayBackgroundOpacity(80) }
+                coVerify(exactly = 1) { repository.saveOverlayBackgroundOpacity(80) }
+                verify(exactly = 1) { repository.setPreviewOverlayBackgroundOpacity(null) }
+                confirmVerified(repository)
+            }
         }
 
     @Test

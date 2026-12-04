@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.othervoicedetail
 
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -65,76 +66,43 @@ class OtherVoiceDetailPreviewLifecycleTest {
         )
 
     @Test
-    fun `古い試聴が正常終了しても新しい試聴状態を消さない`() =
+    fun `古い試聴が正常終了・例外終了のどちらでも新しい試聴状態を消さない`() =
         runTest {
-            every { voicePreferencesRepository.voiceId() } returns flowOf(VOICE_ID_UNSPECIFIED)
-            coEvery { voiceListRepository.availableVoices() } returns listOf(voice)
-            val oldFinish = CompletableDeferred<Unit>()
-            val newFinish = CompletableDeferred<Unit>()
-            every { observeSoundVolume() } returns flowOf(42)
-            coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } coAnswers {
-                // キャンセルに協調しない外部処理が、新しい試聴開始後に終了する状況を再現する。
-                withContext(NonCancellable) { oldFinish.await() }
+            listOf("正常終了" to false, "例外終了" to true).forEach { (label, throwsOnOldFinish) ->
+                clearMocks(voicePreferencesRepository, voiceListRepository, observeSoundVolume, speakText)
+                every { voicePreferencesRepository.voiceId() } returns flowOf(VOICE_ID_UNSPECIFIED)
+                coEvery { voiceListRepository.availableVoices() } returns listOf(voice)
+                val oldFinish = CompletableDeferred<Unit>()
+                val newFinish = CompletableDeferred<Unit>()
+                every { observeSoundVolume() } returns flowOf(42)
+                coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } coAnswers {
+                    // キャンセルに協調しない外部処理が、新しい試聴開始後に終了する状況を再現する。
+                    withContext(NonCancellable) { oldFinish.await() }
+                    if (throwsOnOldFinish) throw IllegalStateException("古い試聴の失敗")
+                }
+                coEvery { speakText("試聴", volume = 42, voiceId = VOICE_ID_UNSPECIFIED) } coAnswers { newFinish.await() }
+                val viewModel = createViewModel()
+                val subscription = viewModel.uiState.launchIn(backgroundScope)
+                runCurrent()
+                viewModel.onPreviewClicked(voice.id, "試聴")
+                runCurrent()
+                viewModel.onPreviewClicked(VOICE_ID_UNSPECIFIED, "試聴")
+                runCurrent()
+                assertEquals(VOICE_ID_UNSPECIFIED, viewModel.uiState.first().previewingVoiceId, "$label: 新しい試聴中")
+                oldFinish.complete(Unit)
+                runCurrent()
+                assertEquals(VOICE_ID_UNSPECIFIED, viewModel.uiState.first().previewingVoiceId, "$label: 旧試聴終了後")
+                newFinish.complete(Unit)
+                runCurrent()
+                assertEquals(null, viewModel.uiState.first().previewingVoiceId, "$label: 新しい試聴終了後")
+                subscription.cancel()
+                verify(exactly = 1) { voicePreferencesRepository.voiceId() }
+                coVerify(exactly = 1) { voiceListRepository.availableVoices() }
+                verify(exactly = 2) { observeSoundVolume() }
+                coVerify(exactly = 1) { speakText("試聴", volume = 42, voiceId = voice.id) }
+                coVerify(exactly = 1) { speakText("試聴", volume = 42, voiceId = VOICE_ID_UNSPECIFIED) }
+                confirmVerified(voicePreferencesRepository, voiceListRepository, observeSoundVolume, speakText)
             }
-            coEvery { speakText("試聴", volume = 42, voiceId = VOICE_ID_UNSPECIFIED) } coAnswers { newFinish.await() }
-            val viewModel = createViewModel()
-            val subscription = viewModel.uiState.launchIn(backgroundScope)
-            runCurrent()
-            viewModel.onPreviewClicked(voice.id, "試聴")
-            runCurrent()
-            viewModel.onPreviewClicked(VOICE_ID_UNSPECIFIED, "試聴")
-            runCurrent()
-            assertEquals(VOICE_ID_UNSPECIFIED, viewModel.uiState.first().previewingVoiceId)
-            oldFinish.complete(Unit)
-            runCurrent()
-            assertEquals(VOICE_ID_UNSPECIFIED, viewModel.uiState.first().previewingVoiceId)
-            newFinish.complete(Unit)
-            runCurrent()
-            assertEquals(null, viewModel.uiState.first().previewingVoiceId)
-            subscription.cancel()
-            verify(exactly = 1) { voicePreferencesRepository.voiceId() }
-            coVerify(exactly = 1) { voiceListRepository.availableVoices() }
-            verify(exactly = 2) { observeSoundVolume() }
-            coVerify(exactly = 1) { speakText("試聴", volume = 42, voiceId = voice.id) }
-            coVerify(exactly = 1) { speakText("試聴", volume = 42, voiceId = VOICE_ID_UNSPECIFIED) }
-            confirmVerified(voicePreferencesRepository, voiceListRepository, observeSoundVolume, speakText)
-        }
-
-    @Test
-    fun `古い試聴が例外終了しても新しい試聴状態を消さない`() =
-        runTest {
-            every { voicePreferencesRepository.voiceId() } returns flowOf(VOICE_ID_UNSPECIFIED)
-            coEvery { voiceListRepository.availableVoices() } returns listOf(voice)
-            val oldFinish = CompletableDeferred<Unit>()
-            val newFinish = CompletableDeferred<Unit>()
-            every { observeSoundVolume() } returns flowOf(42)
-            coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } coAnswers {
-                // キャンセルに協調しない外部処理が、新しい試聴開始後に終了する状況を再現する。
-                withContext(NonCancellable) { oldFinish.await() }
-                throw IllegalStateException("古い試聴の失敗")
-            }
-            coEvery { speakText("試聴", volume = 42, voiceId = VOICE_ID_UNSPECIFIED) } coAnswers { newFinish.await() }
-            val viewModel = createViewModel()
-            val subscription = viewModel.uiState.launchIn(backgroundScope)
-            runCurrent()
-            viewModel.onPreviewClicked(voice.id, "試聴")
-            runCurrent()
-            viewModel.onPreviewClicked(VOICE_ID_UNSPECIFIED, "試聴")
-            runCurrent()
-            assertEquals(VOICE_ID_UNSPECIFIED, viewModel.uiState.first().previewingVoiceId)
-            oldFinish.complete(Unit)
-            runCurrent()
-            assertEquals(VOICE_ID_UNSPECIFIED, viewModel.uiState.first().previewingVoiceId)
-            newFinish.complete(Unit)
-            runCurrent()
-            assertEquals(null, viewModel.uiState.first().previewingVoiceId)
-            subscription.cancel()
-            verify(exactly = 1) { voicePreferencesRepository.voiceId() }
-            coVerify(exactly = 1) { voiceListRepository.availableVoices() }
-            verify(exactly = 2) { observeSoundVolume() }
-            coVerify(exactly = 1) { speakText("試聴", volume = 42, voiceId = voice.id) }
-            coVerify(exactly = 1) { speakText("試聴", volume = 42, voiceId = VOICE_ID_UNSPECIFIED) }
-            confirmVerified(voicePreferencesRepository, voiceListRepository, observeSoundVolume, speakText)
         }
 
     @Test
