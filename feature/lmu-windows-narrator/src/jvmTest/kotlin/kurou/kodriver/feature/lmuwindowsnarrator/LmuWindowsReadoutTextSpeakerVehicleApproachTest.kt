@@ -162,7 +162,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
         allMocks.forEach { confirmVerified(it) }
     }
 
-    private class DirectionCase(
+    private data class DirectionCase(
         val name: String,
         val event: SpeechEvent,
         val text: String,
