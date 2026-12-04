@@ -30,6 +30,7 @@ class WebSocketJsonTest {
             val incoming = Channel<Frame>()
             every { session.incoming } returns incoming
             every { session.closeReason } returns CompletableDeferred()
+            // 送信内容は本テストの関心外（送信が走ったことのみ必要）のため any() とする
             coEvery { session.send(any()) } returns Unit
 
             var messageFlowCancelled = false
@@ -53,6 +54,7 @@ class WebSocketJsonTest {
             val incoming = Channel<Frame>()
             every { session.incoming } returns incoming
             every { session.closeReason } returns CompletableDeferred()
+            // 送信内容は本テストの関心外（送信が走ったことのみ必要）のため any() とする
             coEvery { session.send(any()) } returns Unit
 
             var messageFlowCancelled = false
@@ -76,6 +78,7 @@ class WebSocketJsonTest {
             val closeReason = CompletableDeferred<CloseReason?>()
             every { session.incoming } returns Channel()
             every { session.closeReason } returns closeReason
+            // 送信内容は本テストの関心外（送信が走ったことのみ必要）のため any() とする
             coEvery { session.send(any()) } returns Unit
 
             var messageFlowCancelled = false
@@ -99,6 +102,7 @@ class WebSocketJsonTest {
             every { session.incoming } returns Channel()
             every { session.closeReason } returns CompletableDeferred()
             val sent = mutableListOf<String>()
+            // 送信内容は answers で文字列に変換して検証するため any() とする
             coEvery { session.send(any()) } answers { sent += (firstArg<Frame>() as Frame.Text).readText() }
 
             session.sendJsonMessages(
