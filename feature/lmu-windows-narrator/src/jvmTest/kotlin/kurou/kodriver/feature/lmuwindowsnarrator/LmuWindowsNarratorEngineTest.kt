@@ -123,326 +123,77 @@ class LmuWindowsNarratorEngineTest {
         }
 
     @Test
-    fun `残量警告は閾値が異なってもカスタム読み上げ対象でWAVにフォールバックしない`() =
+    fun `カスタム読み上げ対象のイベントは値が異なってもWAVにフォールバックしない`() =
         runTest {
-            val customEvents = mutableListOf<SpeechEvent>()
-            val engine =
-                NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
-                    soundPlayer = soundPlayer,
-                    resources =
-                        WavResources<ReadoutStartSoundType>(
-                            startSoundTypeToFile = emptyMap(),
-                            startSoundResourceLoader = { error("開始音は設定しない") },
-                        ),
-                    eventToKey = { it.readoutItemKey },
-                    defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
-                    isCustomSpeakEvent = {
-                        it is LmuWindowsPitTimingWarning ||
-                            it is LmuWindowsRemainingVirtualEnergyWarning
-                    },
-                    customSpeak = { event, _ -> customEvents += event },
-                    scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
-                )
-            runCurrent()
-            val narrator = LmuWindowsNarratorEngine(engine)
-            narrator.speak(LmuWindowsRemainingVirtualEnergyWarning(30))
-            runCurrent()
-            narrator.speak(LmuWindowsRemainingVirtualEnergyWarning(70))
-            runCurrent()
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsRemainingVirtualEnergyWarning(30),
-                    LmuWindowsRemainingVirtualEnergyWarning(70),
+            listOf(
+                CustomCase(
+                    "残量警告",
+                    { it is LmuWindowsRemainingVirtualEnergyWarning },
+                    listOf(LmuWindowsRemainingVirtualEnergyWarning(30), LmuWindowsRemainingVirtualEnergyWarning(70)),
                 ),
-                customEvents,
-            )
+                CustomCase(
+                    "摩耗警告",
+                    { it is LmuWindowsTyreWearWarning },
+                    listOf(LmuWindowsTyreWearWarning(30), LmuWindowsTyreWearWarning(70)),
+                ),
+                CustomCase(
+                    "ブレーキ過熱警告",
+                    { it is LmuWindowsBrakeOverheat },
+                    listOf(LmuWindowsBrakeOverheat(700), LmuWindowsBrakeOverheat(900)),
+                ),
+                CustomCase("過熱警告", { it is LmuWindowsTyreOverheat }, listOf(LmuWindowsTyreOverheat(100))),
+                CustomCase("低温警告", { it is LmuWindowsTyreCold }, listOf(LmuWindowsTyreCold(60))),
+                CustomCase(
+                    "オーバーヒート",
+                    { it is LmuWindowsOverheating },
+                    listOf(LmuWindowsOverheating(), LmuWindowsOverheating("カスタム")),
+                ),
+                CustomCase(
+                    "自己ベストラップ",
+                    { it is LmuWindowsMyBestLap },
+                    listOf(LmuWindowsMyBestLap(83_456L), LmuWindowsMyBestLap(23_005L, "カスタム")),
+                ),
+                CustomCase(
+                    "部品脱落",
+                    { it is LmuWindowsPartDetached },
+                    listOf(LmuWindowsPartDetached(), LmuWindowsPartDetached("カスタム")),
+                ),
+                CustomCase(
+                    "タイヤ脱落",
+                    { it is LmuWindowsTyreDetached },
+                    listOf(LmuWindowsTyreDetached(), LmuWindowsTyreDetached("カスタム")),
+                ),
+            ).forEach { case ->
+                val customEvents = mutableListOf<SpeechEvent>()
+                val engine =
+                    NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
+                        soundPlayer = soundPlayer,
+                        resources =
+                            WavResources<ReadoutStartSoundType>(
+                                startSoundTypeToFile = emptyMap(),
+                                startSoundResourceLoader = { error("開始音は設定しない") },
+                            ),
+                        eventToKey = { it.readoutItemKey },
+                        defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
+                        isCustomSpeakEvent = { it is LmuWindowsPitTimingWarning || case.isCustom(it) },
+                        customSpeak = { event, _ -> customEvents += event },
+                        scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
+                    )
+                runCurrent()
+                val narrator = LmuWindowsNarratorEngine(engine)
+                case.events.forEach {
+                    narrator.speak(it)
+                    runCurrent()
+                }
+                assertEquals(case.events, customEvents, case.name)
+            }
             coVerify(exactly = 0) { soundPlayer.play(byteArrayOf(1), 100) }
             confirmVerified(soundPlayer)
         }
 
-    @Test
-    fun `摩耗警告は閾値が異なってもカスタム読み上げ対象でWAVにフォールバックしない`() =
-        runTest {
-            val customEvents = mutableListOf<SpeechEvent>()
-            val engine =
-                NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
-                    soundPlayer = soundPlayer,
-                    resources =
-                        WavResources<ReadoutStartSoundType>(
-                            startSoundTypeToFile = emptyMap(),
-                            startSoundResourceLoader = { error("開始音は設定しない") },
-                        ),
-                    eventToKey = { it.readoutItemKey },
-                    defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
-                    isCustomSpeakEvent = {
-                        it is LmuWindowsPitTimingWarning || it is LmuWindowsTyreWearWarning
-                    },
-                    customSpeak = { event, _ -> customEvents += event },
-                    scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
-                )
-            runCurrent()
-            val narrator = LmuWindowsNarratorEngine(engine)
-            narrator.speak(LmuWindowsTyreWearWarning(30))
-            runCurrent()
-            narrator.speak(LmuWindowsTyreWearWarning(70))
-            runCurrent()
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsTyreWearWarning(30),
-                    LmuWindowsTyreWearWarning(70),
-                ),
-                customEvents,
-            )
-            coVerify(exactly = 0) { soundPlayer.play(byteArrayOf(1), 100) }
-            confirmVerified(soundPlayer)
-        }
-
-    @Test
-    fun `ブレーキ過熱警告は閾値が異なってもカスタム読み上げ対象でWAVにフォールバックしない`() =
-        runTest {
-            val customEvents = mutableListOf<SpeechEvent>()
-            val engine =
-                NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
-                    soundPlayer = soundPlayer,
-                    resources =
-                        WavResources<ReadoutStartSoundType>(
-                            startSoundTypeToFile = emptyMap(),
-                            startSoundResourceLoader = { error("開始音は設定しない") },
-                        ),
-                    eventToKey = { it.readoutItemKey },
-                    defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
-                    isCustomSpeakEvent = {
-                        it is LmuWindowsPitTimingWarning || it is LmuWindowsBrakeOverheat
-                    },
-                    customSpeak = { event, _ -> customEvents += event },
-                    scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
-                )
-            runCurrent()
-            val narrator = LmuWindowsNarratorEngine(engine)
-            narrator.speak(LmuWindowsBrakeOverheat(700))
-            runCurrent()
-            narrator.speak(LmuWindowsBrakeOverheat(900))
-            runCurrent()
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsBrakeOverheat(700),
-                    LmuWindowsBrakeOverheat(900),
-                ),
-                customEvents,
-            )
-            coVerify(exactly = 0) { soundPlayer.play(byteArrayOf(1), 100) }
-            confirmVerified(soundPlayer)
-        }
-
-    @Test
-    fun `過熱警告はカスタム読み上げへ渡しWAVにフォールバックしない`() =
-        runTest {
-            val customEvents = mutableListOf<SpeechEvent>()
-            val engine =
-                NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
-                    soundPlayer = soundPlayer,
-                    resources =
-                        WavResources<ReadoutStartSoundType>(
-                            startSoundTypeToFile = emptyMap(),
-                            startSoundResourceLoader = { error("開始音は設定しない") },
-                        ),
-                    eventToKey = { it.readoutItemKey },
-                    defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
-                    isCustomSpeakEvent = { it is LmuWindowsTyreOverheat },
-                    customSpeak = { event, _ -> customEvents += event },
-                    scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
-                )
-            runCurrent()
-            val narrator = LmuWindowsNarratorEngine(engine)
-            narrator.speak(LmuWindowsTyreOverheat(100))
-            runCurrent()
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsTyreOverheat(100),
-                ),
-                customEvents,
-            )
-            coVerify(exactly = 0) { soundPlayer.play(byteArrayOf(1), 100) }
-            confirmVerified(soundPlayer)
-        }
-
-    @Test
-    fun `低温警告はカスタム読み上げへ渡しWAVにフォールバックしない`() =
-        runTest {
-            val customEvents = mutableListOf<SpeechEvent>()
-            val engine =
-                NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
-                    soundPlayer = soundPlayer,
-                    resources =
-                        WavResources<ReadoutStartSoundType>(
-                            startSoundTypeToFile = emptyMap(),
-                            startSoundResourceLoader = { error("開始音は設定しない") },
-                        ),
-                    eventToKey = { it.readoutItemKey },
-                    defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
-                    isCustomSpeakEvent = { it is LmuWindowsTyreCold },
-                    customSpeak = { event, _ -> customEvents += event },
-                    scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
-                )
-            runCurrent()
-            val narrator = LmuWindowsNarratorEngine(engine)
-            narrator.speak(LmuWindowsTyreCold(60))
-            runCurrent()
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsTyreCold(60),
-                ),
-                customEvents,
-            )
-            coVerify(exactly = 0) { soundPlayer.play(byteArrayOf(1), 100) }
-            confirmVerified(soundPlayer)
-        }
-
-    @Test
-    fun `オーバーヒートは解決済み文言が異なってもカスタム読み上げ対象でWAVにフォールバックしない`() =
-        runTest {
-            val customEvents = mutableListOf<SpeechEvent>()
-            val engine =
-                NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
-                    soundPlayer = soundPlayer,
-                    resources =
-                        WavResources<ReadoutStartSoundType>(
-                            startSoundTypeToFile = emptyMap(),
-                            startSoundResourceLoader = { error("開始音は設定しない") },
-                        ),
-                    eventToKey = { it.readoutItemKey },
-                    defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
-                    isCustomSpeakEvent = {
-                        it is LmuWindowsPitTimingWarning || it is LmuWindowsOverheating
-                    },
-                    customSpeak = { event, _ -> customEvents += event },
-                    scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
-                )
-            runCurrent()
-            val narrator = LmuWindowsNarratorEngine(engine)
-            narrator.speak(LmuWindowsOverheating())
-            runCurrent()
-            narrator.speak(LmuWindowsOverheating("カスタム"))
-            runCurrent()
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsOverheating(),
-                    LmuWindowsOverheating("カスタム"),
-                ),
-                customEvents,
-            )
-            coVerify(exactly = 0) { soundPlayer.play(byteArrayOf(1), 100) }
-            confirmVerified(soundPlayer)
-        }
-
-    @Test
-    fun `自己ベストラップは解決済み文言が異なってもカスタム読み上げ対象でWAVにフォールバックしない`() =
-        runTest {
-            val customEvents = mutableListOf<SpeechEvent>()
-            val engine =
-                NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
-                    soundPlayer = soundPlayer,
-                    resources =
-                        WavResources<ReadoutStartSoundType>(
-                            startSoundTypeToFile = emptyMap(),
-                            startSoundResourceLoader = { error("開始音は設定しない") },
-                        ),
-                    eventToKey = { it.readoutItemKey },
-                    defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
-                    isCustomSpeakEvent = {
-                        it is LmuWindowsPitTimingWarning || it is LmuWindowsMyBestLap
-                    },
-                    customSpeak = { event, _ -> customEvents += event },
-                    scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
-                )
-            runCurrent()
-            val narrator = LmuWindowsNarratorEngine(engine)
-            narrator.speak(LmuWindowsMyBestLap(83_456L))
-            runCurrent()
-            narrator.speak(LmuWindowsMyBestLap(23_005L, "カスタム"))
-            runCurrent()
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsMyBestLap(83_456L),
-                    LmuWindowsMyBestLap(23_005L, "カスタム"),
-                ),
-                customEvents,
-            )
-            coVerify(exactly = 0) { soundPlayer.play(byteArrayOf(1), 100) }
-            confirmVerified(soundPlayer)
-        }
-
-    @Test
-    fun `部品脱落は解決済み文言が異なってもカスタム読み上げ対象でWAVにフォールバックしない`() =
-        runTest {
-            val customEvents = mutableListOf<SpeechEvent>()
-            val engine =
-                NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
-                    soundPlayer = soundPlayer,
-                    resources =
-                        WavResources<ReadoutStartSoundType>(
-                            startSoundTypeToFile = emptyMap(),
-                            startSoundResourceLoader = { error("開始音は設定しない") },
-                        ),
-                    eventToKey = { it.readoutItemKey },
-                    defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
-                    isCustomSpeakEvent = {
-                        it is LmuWindowsPitTimingWarning || it is LmuWindowsPartDetached
-                    },
-                    customSpeak = { event, _ -> customEvents += event },
-                    scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
-                )
-            runCurrent()
-            val narrator = LmuWindowsNarratorEngine(engine)
-            narrator.speak(LmuWindowsPartDetached())
-            runCurrent()
-            narrator.speak(LmuWindowsPartDetached("カスタム"))
-            runCurrent()
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsPartDetached(),
-                    LmuWindowsPartDetached("カスタム"),
-                ),
-                customEvents,
-            )
-            coVerify(exactly = 0) { soundPlayer.play(byteArrayOf(1), 100) }
-            confirmVerified(soundPlayer)
-        }
-
-    @Test
-    fun `タイヤ脱落は解決済み文言が異なってもカスタム読み上げ対象でWAVにフォールバックしない`() =
-        runTest {
-            val customEvents = mutableListOf<SpeechEvent>()
-            val engine =
-                NarratorEngine<SpeechEvent, ReadoutStartSoundType, ReadoutItemKey>(
-                    soundPlayer = soundPlayer,
-                    resources =
-                        WavResources<ReadoutStartSoundType>(
-                            startSoundTypeToFile = emptyMap(),
-                            startSoundResourceLoader = { error("開始音は設定しない") },
-                        ),
-                    eventToKey = { it.readoutItemKey },
-                    defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
-                    isCustomSpeakEvent = {
-                        it is LmuWindowsPitTimingWarning || it is LmuWindowsTyreDetached
-                    },
-                    customSpeak = { event, _ -> customEvents += event },
-                    scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
-                )
-            runCurrent()
-            val narrator = LmuWindowsNarratorEngine(engine)
-            narrator.speak(LmuWindowsTyreDetached())
-            runCurrent()
-            narrator.speak(LmuWindowsTyreDetached("カスタム"))
-            runCurrent()
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsTyreDetached(),
-                    LmuWindowsTyreDetached("カスタム"),
-                ),
-                customEvents,
-            )
-            coVerify(exactly = 0) { soundPlayer.play(byteArrayOf(1), 100) }
-            confirmVerified(soundPlayer)
-        }
+    private data class CustomCase(
+        val name: String,
+        val isCustom: (SpeechEvent) -> Boolean,
+        val events: List<SpeechEvent>,
+    )
 }
