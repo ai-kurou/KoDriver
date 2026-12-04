@@ -23,62 +23,32 @@ public class DetermineLmuWindowsPitTimingReadoutUseCase {
         if (!virtualEnergy.remainingRatio.value.isFinite()) {
             return LmuWindowsNarratorReadoutDecision(state, emptyList())
         }
-        val trackingState =
-            trackPitTimingValue(
-                state = state.pitTimingVirtualEnergyTrackingState,
-                currentLap = telemetry.timing.currentLap,
-                bestLapTimeMs = telemetry.timing.bestLapTimeMs,
-                currentValue = virtualEnergy.remainingRatio.value,
-                session = virtualEnergy.session,
-                observedAtMs = observedAtMs,
+        val itemAfterTracking =
+            state.pitTimingVirtualEnergy.track(
+                trackPitTimingValue(
+                    state = state.pitTimingVirtualEnergy.trackingState,
+                    currentLap = telemetry.timing.currentLap,
+                    bestLapTimeMs = telemetry.timing.bestLapTimeMs,
+                    currentValue = virtualEnergy.remainingRatio.value,
+                    session = virtualEnergy.session,
+                    observedAtMs = observedAtMs,
+                ),
             )
-        val stateAfterTracking =
-            when {
-                trackingState.isNewSession -> {
-                    state.copy(
-                        lastAnnouncedPitTimingVirtualEnergyLaps = -1,
-                        lastPitTimingVirtualEnergyEvaluationLap = -1,
-                        pitTimingVirtualEnergyTrackingState = trackingState,
-                    )
-                }
-
-                trackingState.hasRefilled -> {
-                    state.copy(
-                        lastAnnouncedPitTimingVirtualEnergyLaps = -1,
-                        pitTimingVirtualEnergyTrackingState = trackingState,
-                    )
-                }
-
-                else -> {
-                    state.copy(pitTimingVirtualEnergyTrackingState = trackingState)
-                }
-            }
+        val stateAfterTracking = state.copy(pitTimingVirtualEnergy = itemAfterTracking)
         // クラス未受信の間は周回を評価済みにせず、受信後に同じ周で評価する。
         if (settings.energySource == null) return LmuWindowsNarratorReadoutDecision(stateAfterTracking, emptyList())
         val evaluation =
-            calculatePitTimingRemainingLaps(
-                trackingState = trackingState,
-                lastEvaluationLap = stateAfterTracking.lastPitTimingVirtualEnergyEvaluationLap,
-                lastAnnouncedLaps = stateAfterTracking.lastAnnouncedPitTimingVirtualEnergyLaps,
+            evaluatePitTiming(
+                item = itemAfterTracking,
                 threshold = settings.pitTimingVirtualEnergyLapsThreshold,
                 enabled =
                     settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.PitTiming.Root) &&
                         settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy) &&
                         settings.energySource == LmuWindowsEnergySource.VirtualEnergy,
             )
-        val stateAfterEvaluation =
-            stateAfterTracking.copy(lastPitTimingVirtualEnergyEvaluationLap = evaluation.evaluatedLap)
-        val remainingLaps =
-            evaluation.remainingLaps ?: return LmuWindowsNarratorReadoutDecision(
-                stateAfterEvaluation,
-                emptyList(),
-            )
-        return LmuWindowsNarratorReadoutDecision(
-            state = stateAfterEvaluation,
-            events =
-                listOf(
-                    LmuWindowsPitTimingWarning(remainingLaps, source = PitTimingSource.VirtualEnergy),
-                ),
+        return evaluation.toDecision(
+            state = stateAfterTracking.copy(pitTimingVirtualEnergy = evaluation.item),
+            source = PitTimingSource.VirtualEnergy,
         )
     }
 
@@ -95,56 +65,28 @@ public class DetermineLmuWindowsPitTimingReadoutUseCase {
         if (!worstRemainingRatio.value.isFinite()) {
             return LmuWindowsNarratorReadoutDecision(state, emptyList())
         }
-        val trackingState =
-            trackPitTimingValue(
-                state = state.pitTimingTyreWearTrackingState,
-                currentLap = telemetry.timing.currentLap,
-                bestLapTimeMs = telemetry.timing.bestLapTimeMs,
-                currentValue = worstRemainingRatio.value,
-                session = null,
-                observedAtMs = observedAtMs,
+        val itemAfterTracking =
+            state.pitTimingTyreWear.track(
+                trackPitTimingValue(
+                    state = state.pitTimingTyreWear.trackingState,
+                    currentLap = telemetry.timing.currentLap,
+                    bestLapTimeMs = telemetry.timing.bestLapTimeMs,
+                    currentValue = worstRemainingRatio.value,
+                    session = null,
+                    observedAtMs = observedAtMs,
+                ),
             )
-        val stateAfterTracking =
-            when {
-                trackingState.isNewSession -> {
-                    state.copy(
-                        lastAnnouncedPitTimingTyreWearLaps = -1,
-                        lastPitTimingTyreWearEvaluationLap = -1,
-                        pitTimingTyreWearTrackingState = trackingState,
-                    )
-                }
-
-                trackingState.hasRefilled -> {
-                    state.copy(
-                        lastAnnouncedPitTimingTyreWearLaps = -1,
-                        pitTimingTyreWearTrackingState = trackingState,
-                    )
-                }
-
-                else -> {
-                    state.copy(pitTimingTyreWearTrackingState = trackingState)
-                }
-            }
         val evaluation =
-            calculatePitTimingRemainingLaps(
-                trackingState = trackingState,
-                lastEvaluationLap = stateAfterTracking.lastPitTimingTyreWearEvaluationLap,
-                lastAnnouncedLaps = stateAfterTracking.lastAnnouncedPitTimingTyreWearLaps,
+            evaluatePitTiming(
+                item = itemAfterTracking,
                 threshold = settings.pitTimingTyreWearLapsThreshold,
                 enabled =
                     settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.PitTiming.Root) &&
                         settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.PitTiming.TyreWear),
             )
-        val stateAfterEvaluation =
-            stateAfterTracking.copy(lastPitTimingTyreWearEvaluationLap = evaluation.evaluatedLap)
-        val remainingLaps =
-            evaluation.remainingLaps ?: return LmuWindowsNarratorReadoutDecision(
-                stateAfterEvaluation,
-                emptyList(),
-            )
-        return LmuWindowsNarratorReadoutDecision(
-            state = stateAfterEvaluation,
-            events = listOf(LmuWindowsPitTimingWarning(remainingLaps, source = PitTimingSource.TyreWear)),
+        return evaluation.toDecision(
+            state = state.copy(pitTimingTyreWear = evaluation.item),
+            source = PitTimingSource.TyreWear,
         )
     }
 
@@ -161,28 +103,18 @@ public class DetermineLmuWindowsPitTimingReadoutUseCase {
         val stateAfterTracking = trackFuelLaps(state, telemetry, fuel, observedAtMs)
         // クラス未受信の間は周回を評価済みにせず、受信後に同じ周で評価する。
         if (settings.energySource == null) return LmuWindowsNarratorReadoutDecision(stateAfterTracking, emptyList())
-        val trackingState = stateAfterTracking.fuelLapsTrackingState
         val evaluation =
-            calculatePitTimingRemainingLaps(
-                trackingState = trackingState,
-                lastEvaluationLap = stateAfterTracking.lastPitTimingFuelEvaluationLap,
-                lastAnnouncedLaps = stateAfterTracking.lastAnnouncedPitTimingFuelLaps,
+            evaluatePitTiming(
+                item = stateAfterTracking.pitTimingFuel,
                 threshold = settings.pitTimingFuelLapsThreshold,
                 enabled =
                     settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.PitTiming.Root) &&
                         settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.PitTiming.Fuel) &&
                         settings.energySource == LmuWindowsEnergySource.Fuel,
             )
-        val stateAfterEvaluation =
-            stateAfterTracking.copy(lastPitTimingFuelEvaluationLap = evaluation.evaluatedLap)
-        val remainingLaps =
-            evaluation.remainingLaps ?: return LmuWindowsNarratorReadoutDecision(
-                stateAfterEvaluation,
-                emptyList(),
-            )
-        return LmuWindowsNarratorReadoutDecision(
-            state = stateAfterEvaluation,
-            events = listOf(LmuWindowsPitTimingWarning(remainingLaps, source = PitTimingSource.Fuel)),
+        return evaluation.toDecision(
+            state = stateAfterTracking.copy(pitTimingFuel = evaluation.item),
+            source = PitTimingSource.Fuel,
         )
     }
 
@@ -196,26 +128,14 @@ public class DetermineLmuWindowsPitTimingReadoutUseCase {
         if (!fuel.exactPercent.isFinite() || fuel.exactPercent < 0.0 || fuel.exactPercent > 100.0) return state
         val trackingState =
             trackPitTimingValue(
-                state = state.fuelLapsTrackingState,
+                state = state.pitTimingFuel.trackingState,
                 currentLap = telemetry.timing.currentLap,
                 bestLapTimeMs = telemetry.timing.bestLapTimeMs,
                 currentValue = fuel.exactPercent / 100.0,
                 session = null,
                 observedAtMs = observedAtMs,
             )
-        return state.copy(
-            fuelLapsTrackingState = trackingState,
-            lastAnnouncedPitTimingFuelLaps =
-                if (trackingState.isNewSession ||
-                    trackingState.hasRefilled
-                ) {
-                    -1
-                } else {
-                    state.lastAnnouncedPitTimingFuelLaps
-                },
-            lastPitTimingFuelEvaluationLap =
-                if (trackingState.isNewSession) -1 else state.lastPitTimingFuelEvaluationLap,
-        )
+        return state.copy(pitTimingFuel = state.pitTimingFuel.track(trackingState))
     }
 
     /**
@@ -227,10 +147,67 @@ public class DetermineLmuWindowsPitTimingReadoutUseCase {
         event: LmuWindowsPitTimingWarning,
     ): LmuWindowsNarratorState =
         when (event.source) {
-            PitTimingSource.VirtualEnergy -> state.copy(lastAnnouncedPitTimingVirtualEnergyLaps = event.laps)
-            PitTimingSource.TyreWear -> state.copy(lastAnnouncedPitTimingTyreWearLaps = event.laps)
-            PitTimingSource.Fuel -> state.copy(lastAnnouncedPitTimingFuelLaps = event.laps)
+            PitTimingSource.VirtualEnergy -> {
+                state.copy(pitTimingVirtualEnergy = state.pitTimingVirtualEnergy.copy(lastAnnouncedLaps = event.laps))
+            }
+
+            PitTimingSource.TyreWear -> {
+                state.copy(pitTimingTyreWear = state.pitTimingTyreWear.copy(lastAnnouncedLaps = event.laps))
+            }
+
+            PitTimingSource.Fuel -> {
+                state.copy(pitTimingFuel = state.pitTimingFuel.copy(lastAnnouncedLaps = event.laps))
+            }
         }
+}
+
+/** 追跡状態を反映し、新セッションでは読み上げ履歴と評価周回を、補充・タイヤ交換では読み上げ履歴だけをリセットする。 */
+private fun LmuWindowsPitTimingItemState.track(
+    trackingState: LmuWindowsPitTimingTrackingState,
+): LmuWindowsPitTimingItemState =
+    when {
+        trackingState.isNewSession -> {
+            copy(lastAnnouncedLaps = -1, lastEvaluationLap = -1, trackingState = trackingState)
+        }
+
+        trackingState.hasRefilled -> {
+            copy(lastAnnouncedLaps = -1, trackingState = trackingState)
+        }
+
+        else -> {
+            copy(trackingState = trackingState)
+        }
+    }
+
+private data class PitTimingItemEvaluation(
+    val item: LmuWindowsPitTimingItemState,
+    val remainingLaps: Int?,
+) {
+    fun toDecision(
+        state: LmuWindowsNarratorState,
+        source: PitTimingSource,
+    ): LmuWindowsNarratorReadoutDecision =
+        LmuWindowsNarratorReadoutDecision(
+            state = state,
+            events =
+                remainingLaps?.let { listOf(LmuWindowsPitTimingWarning(it, source = source)) } ?: emptyList(),
+        )
+}
+
+private fun evaluatePitTiming(
+    item: LmuWindowsPitTimingItemState,
+    threshold: Int,
+    enabled: Boolean,
+): PitTimingItemEvaluation {
+    val evaluation =
+        calculatePitTimingRemainingLaps(
+            trackingState = item.trackingState,
+            lastEvaluationLap = item.lastEvaluationLap,
+            lastAnnouncedLaps = item.lastAnnouncedLaps,
+            threshold = threshold,
+            enabled = enabled,
+        )
+    return PitTimingItemEvaluation(item.copy(lastEvaluationLap = evaluation.evaluatedLap), evaluation.remainingLaps)
 }
 
 private const val PIT_TIMING_READOUT_BEFORE_BEST_LAP_MS = 30_000L

@@ -52,15 +52,15 @@ public class DetermineLmuWindowsManualReadoutUseCase {
 
     /** 自動判定の条件や状態を変更せず、蓄積済みのエネルギー消費量から残り周回数を読む。 */
     public fun manualPitTimingVirtualEnergyRemainingLaps(state: LmuWindowsNarratorState): Int? =
-        manualPitTimingRemainingLaps(state.pitTimingVirtualEnergyTrackingState)
+        manualPitTimingRemainingLaps(state.pitTimingVirtualEnergy.trackingState)
 
     /** 自動判定の条件や状態を変更せず、蓄積済みのタイヤ摩耗量から残り周回数を読む。 */
     public fun manualPitTimingTyreWearRemainingLaps(state: LmuWindowsNarratorState): Int? =
-        manualPitTimingRemainingLaps(state.pitTimingTyreWearTrackingState)
+        manualPitTimingRemainingLaps(state.pitTimingTyreWear.trackingState)
 
     /** 自動判定の条件や状態を変更せず、蓄積済みの燃料消費量から残り周回数を読む。 */
     public fun manualFuelRemainingLaps(state: LmuWindowsNarratorState): Int? =
-        manualPitTimingRemainingLaps(state.fuelLapsTrackingState)
+        manualPitTimingRemainingLaps(state.pitTimingFuel.trackingState)
 
     private fun manualPitTimingRemainingLaps(tracking: LmuWindowsPitTimingTrackingState): Int? {
         if (tracking.currentLap == -1) return null

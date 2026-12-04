@@ -35,7 +35,7 @@ import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeWearLow
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorState
-import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingTrackingState
+import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingItemState
 import kurou.kodriver.domain.lmuwindows.usecase.TyreTemperatureReadoutInput
 import kurou.kodriver.domain.manualreadout.usecase.mergeManualReadoutRequests
 import kurou.kodriver.domain.model.Celsius
@@ -525,15 +525,9 @@ internal class LmuWindowsNarratorViewModel(
         // LMU の選択解除で消費量と自動警告の評価状態を破棄して別セッションへ持ち越さない。
         narratorState =
             narratorState.copy(
-                pitTimingVirtualEnergyTrackingState = LmuWindowsPitTimingTrackingState(),
-                lastAnnouncedPitTimingVirtualEnergyLaps = -1,
-                lastPitTimingVirtualEnergyEvaluationLap = -1,
-                pitTimingTyreWearTrackingState = LmuWindowsPitTimingTrackingState(),
-                lastAnnouncedPitTimingTyreWearLaps = -1,
-                lastPitTimingTyreWearEvaluationLap = -1,
-                fuelLapsTrackingState = LmuWindowsPitTimingTrackingState(),
-                lastAnnouncedPitTimingFuelLaps = -1,
-                lastPitTimingFuelEvaluationLap = -1,
+                pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(),
+                pitTimingTyreWear = LmuWindowsPitTimingItemState(),
+                pitTimingFuel = LmuWindowsPitTimingItemState(),
             )
     }
 

@@ -13,6 +13,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVirtualEnergyRatio
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemTextDefault
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsManualReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorState
+import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingItemState
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingTrackingState
 import kurou.kodriver.domain.model.BrakeThicknessMeters
 import kurou.kodriver.domain.model.CelsiusReading
@@ -43,9 +44,18 @@ class LmuWindowsManualReadoutComposerTest {
 
     private val state =
         LmuWindowsNarratorState(
-            pitTimingVirtualEnergyTrackingState = tracking(currentValue = 0.8, consumption = 0.2),
-            pitTimingTyreWearTrackingState = tracking(currentValue = 0.75, consumption = 0.25),
-            fuelLapsTrackingState = tracking(currentValue = 50.0, consumption = 10.0),
+            pitTimingVirtualEnergy =
+                LmuWindowsPitTimingItemState(
+                    trackingState = tracking(currentValue = 0.8, consumption = 0.2),
+                ),
+            pitTimingTyreWear =
+                LmuWindowsPitTimingItemState(
+                    trackingState = tracking(currentValue = 0.75, consumption = 0.25),
+                ),
+            pitTimingFuel =
+                LmuWindowsPitTimingItemState(
+                    trackingState = tracking(currentValue = 50.0, consumption = 10.0),
+                ),
         )
 
     private val allKeys =
