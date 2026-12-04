@@ -12,6 +12,7 @@ import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -40,81 +41,57 @@ class ManualReadoutContentTest {
     val rule = createComposeRule()
 
     @Test
-    fun `large幅では未選択時は一覧のみで選択時は一覧と詳細を表示する`() {
+    fun `large以上の幅では未選択時は一覧のみで選択時は一覧と詳細を表示する`() {
         val selected = mutableStateOf(false)
-        val sizeClass = WindowSizeClass(minWidthDp = 1200, minHeightDp = 0)
-        val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(sizeClass, Posture()))
+        val cases = listOf("large" to 1200, "extraLarge" to 1600)
+        val caseWidth = mutableIntStateOf(cases.first().second)
         rule.setContent {
             KoDriverTheme {
                 CompositionLocalProvider(LocalDensity provides Density(0.5f)) {
-                    Box(modifier = Modifier.requiredSize(1200.dp, 640.dp)) {
-                        ManualReadoutContentScaffold(
-                            uiState =
-                                ManualReadoutListUiState(
-                                    sets = listOf(ManualReadoutSet("target")),
-                                    selectedSetId = if (selected.value) "target" else null,
-                                ),
-                            simulatorId = "lmu_windows",
-                            simulatorName = "LMU",
-                            onAddSet = {},
-                            onReadSet = {},
-                            onSetClick = {},
-                            onClearSelectedSet = {},
-                            windowSizeClass = sizeClass,
-                            scaffoldDirective = directive,
-                            detailContent = { _, _, _ -> Text("詳細スロット") },
-                        )
+                    val minWidthDp = caseWidth.intValue
+                    key(minWidthDp) {
+                        val sizeClass = WindowSizeClass(minWidthDp = minWidthDp, minHeightDp = 0)
+                        val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(sizeClass, Posture()))
+                        Box(modifier = Modifier.requiredSize(minWidthDp.dp, 640.dp)) {
+                            ManualReadoutContentScaffold(
+                                uiState =
+                                    ManualReadoutListUiState(
+                                        sets = listOf(ManualReadoutSet("target")),
+                                        selectedSetId = if (selected.value) "target" else null,
+                                    ),
+                                simulatorId = "lmu_windows",
+                                simulatorName = "LMU",
+                                onAddSet = {},
+                                onReadSet = {},
+                                onSetClick = {},
+                                onClearSelectedSet = {},
+                                windowSizeClass = sizeClass,
+                                scaffoldDirective = directive,
+                                detailContent = { _, _, _ -> Text("詳細スロット") },
+                            )
+                        }
                     }
                 }
             }
         }
-        rule.onNodeWithText("LMU (Win)セット1").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertDoesNotExist()
-        rule.runOnIdle { selected.value = true }
-        rule.onNodeWithText("LMU (Win)セット1").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertIsDisplayed()
-        rule.runOnIdle { selected.value = false }
-        rule.onNodeWithText("LMU (Win)セット1").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertDoesNotExist()
-    }
-
-    @Test
-    fun `extraLarge幅では未選択時は一覧のみで選択時は一覧と詳細を表示する`() {
-        val selected = mutableStateOf(false)
-        val sizeClass = WindowSizeClass(minWidthDp = 1600, minHeightDp = 0)
-        val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(sizeClass, Posture()))
-        rule.setContent {
-            KoDriverTheme {
-                CompositionLocalProvider(LocalDensity provides Density(0.5f)) {
-                    Box(modifier = Modifier.requiredSize(1600.dp, 640.dp)) {
-                        ManualReadoutContentScaffold(
-                            uiState =
-                                ManualReadoutListUiState(
-                                    sets = listOf(ManualReadoutSet("target")),
-                                    selectedSetId = if (selected.value) "target" else null,
-                                ),
-                            simulatorId = "lmu_windows",
-                            simulatorName = "LMU",
-                            onAddSet = {},
-                            onReadSet = {},
-                            onSetClick = {},
-                            onClearSelectedSet = {},
-                            windowSizeClass = sizeClass,
-                            scaffoldDirective = directive,
-                            detailContent = { _, _, _ -> Text("詳細スロット") },
-                        )
-                    }
-                }
+        cases.forEach { (name, minWidthDp) ->
+            rule.runOnIdle {
+                selected.value = false
+                caseWidth.intValue = minWidthDp
+            }
+            try {
+                rule.onNodeWithText("LMU (Win)セット1").assertIsDisplayed()
+                rule.onNodeWithText("詳細スロット").assertDoesNotExist()
+                rule.runOnIdle { selected.value = true }
+                rule.onNodeWithText("LMU (Win)セット1").assertIsDisplayed()
+                rule.onNodeWithText("詳細スロット").assertIsDisplayed()
+                rule.runOnIdle { selected.value = false }
+                rule.onNodeWithText("LMU (Win)セット1").assertIsDisplayed()
+                rule.onNodeWithText("詳細スロット").assertDoesNotExist()
+            } catch (e: AssertionError) {
+                throw AssertionError("$name: ${e.message}", e)
             }
         }
-        rule.onNodeWithText("LMU (Win)セット1").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertDoesNotExist()
-        rule.runOnIdle { selected.value = true }
-        rule.onNodeWithText("LMU (Win)セット1").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertIsDisplayed()
-        rule.runOnIdle { selected.value = false }
-        rule.onNodeWithText("LMU (Win)セット1").assertIsDisplayed()
-        rule.onNodeWithText("詳細スロット").assertDoesNotExist()
     }
 
     @Test
