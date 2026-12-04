@@ -78,6 +78,7 @@ digraph G {
   ":feature:other-volume-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-wake-word-hotkey-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:server-connection" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:speech-recognition" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:speech-recognition-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:splash" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":server" [fillcolor="#F8BBD0", color="#D81B60", penwidth=1]
@@ -223,10 +224,7 @@ digraph G {
   ":feature:lmu-windows-narrator" -> ":core:debug-domain"
   ":feature:lmu-windows-narrator" -> ":core:manual-readout-domain"
   ":feature:main" -> ":core:domain"
-  ":feature:main" -> ":core:manual-readout-domain"
   ":feature:main" -> ":core:server-connection-domain"
-  ":feature:main" -> ":core:microphone-domain"
-  ":feature:main" -> ":core:speech-recognition-domain"
   ":feature:main" -> ":core:gt7-ps5-domain"
   ":feature:main" -> ":core:ace-windows-domain"
   ":feature:main" -> ":core:lmu-windows-domain"
@@ -295,6 +293,13 @@ digraph G {
   ":feature:other-wake-word-hotkey-detail" -> ":core:speech-recognition-domain"
   ":feature:server-connection" -> ":core:domain"
   ":feature:server-connection" -> ":core:server-connection-domain"
+  ":feature:speech-recognition" -> ":core:domain"
+  ":feature:speech-recognition" -> ":core:manual-readout-domain"
+  ":feature:speech-recognition" -> ":core:microphone-domain"
+  ":feature:speech-recognition" -> ":core:speech-recognition-domain"
+  ":feature:speech-recognition" -> ":core:gt7-ps5-domain"
+  ":feature:speech-recognition" -> ":core:ace-windows-domain"
+  ":feature:speech-recognition" -> ":core:lmu-windows-domain"
   ":feature:speech-recognition-list" -> ":core:domain"
   ":feature:speech-recognition-list" -> ":core:manual-readout-domain"
   ":feature:speech-recognition-list" -> ":core:speech-recognition-domain"
