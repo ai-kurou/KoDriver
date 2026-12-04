@@ -13,7 +13,7 @@ base-branch: feature/base/speech-recognition
 
 ## 背景
 
-これまで、音声認識の確認用カード（`feature/main` の `SpeechRecognitionCard`）は各シミュレーターの `DebugStateDetail` にしか出なかった。音声認識はどの画面からも使われるため、ユーザーが常に状態を確認できるようにする。
+これまで、音声認識の確認用カード（`feature/speech-recognition` の `SpeechRecognitionCard`）は各シミュレーターの `DebugStateDetail` にしか出なかった。音声認識はどの画面からも使われるため、ユーザーが常に状態を確認できるようにする。
 
 ## 仕様（合意済み）
 

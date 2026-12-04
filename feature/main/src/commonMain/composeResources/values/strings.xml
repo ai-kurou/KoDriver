@@ -1,17 +1,3 @@
 <resources>
     <string name="select_simulator_hint">シミュレーターを選択</string>
-    <string name="speech_recognition_title">音声認識</string>
-    <string name="speech_recognition_status_stopped">停止中</string>
-    <string name="speech_recognition_status_starting">準備中（マイクを使用中）</string>
-    <string name="speech_recognition_status_listening">「コドライバー」の呼びかけを待っています（マイクを使用中）</string>
-    <string name="speech_recognition_status_command_waiting">コマンドを聞き取り中（マイクを使用中）</string>
-    <string name="speech_recognition_status_permission_denied">マイクの権限が許可されていません</string>
-    <string name="speech_recognition_status_unavailable">この端末では音声認識を利用できません</string>
-    <string name="speech_recognition_status_microphone_unavailable">マイクを開けないか、使えなくなりました</string>
-    <string name="speech_recognition_status_no_signal">マイクの音声が届いていません。OSのマイク設定を確認してください</string>
-    <string name="speech_recognition_status_recognition_failed">音声認識中にエラーが発生しました</string>
-    <string name="speech_recognition_start_hint">右下のマイクボタンを押すと聞き取りを始めます</string>
-    <string name="speech_recognition_level_description">マイクの入力音量</string>
-    <string name="speech_recognition_device_label">入力デバイス</string>
-    <string name="speech_recognition_unknown_word">？</string>
 </resources>

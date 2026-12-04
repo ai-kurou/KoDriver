@@ -1,7 +1,7 @@
 package kurou.kodriver.presentation
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import kurou.kodriver.feature.main.SpeechRecognitionSlots
+import kurou.kodriver.feature.speechrecognition.SpeechRecognitionSlots
 
 /**
  * 音声認識のチップ（全画面の右下に重ねる ON/OFF トグル）と、音声タブに置く状態カード。聞き取りの管理（権限の要求・バックグラウンドでの停止と再開）は

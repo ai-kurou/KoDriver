@@ -21,6 +21,7 @@ digraph G {
   ":feature:narrator-overlay" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-log-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-log-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:speech-recognition" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:speech-recognition-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":server" [fillcolor="#F8BBD0", color="#D81B60", penwidth=1]
   ":server" -> ":core:domain"
@@ -62,6 +63,8 @@ digraph G {
   ":feature:other-log-detail" -> ":core:ace-windows-domain"
   ":feature:other-log-list" -> ":core:domain"
   ":feature:other-log-list" -> ":core:ace-windows-domain"
+  ":feature:speech-recognition" -> ":core:domain"
+  ":feature:speech-recognition" -> ":core:ace-windows-domain"
   ":feature:speech-recognition-list" -> ":core:domain"
   ":feature:speech-recognition-list" -> ":core:ace-windows-domain"
 }
