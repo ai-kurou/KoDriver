@@ -18,9 +18,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kurou.kodriver.feature.main.SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
-import kurou.kodriver.feature.main.SpeechRecognitionSlots
-import kurou.kodriver.feature.main.speechRecognitionChipOverlayInset
+import kurou.kodriver.feature.speechrecognition.SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
+import kurou.kodriver.feature.speechrecognition.SpeechRecognitionSlots
+import kurou.kodriver.feature.speechrecognition.speechRecognitionChipOverlayInset
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals

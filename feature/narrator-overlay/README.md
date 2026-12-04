@@ -38,7 +38,7 @@ OKで保存され、キャンセル・ダイアログ外タップ・ViewModel破
 下段の出現・消去は 150ms のフェードと高さの変化で行い、中央寄せの読み上げ文言も滑らかに移動する。
 表示中の文言の更新（認識途中の書き換えや確定時の色の変化）はアニメーションしない。Vosk の語彙外記号 `[unk]` は
 `speech_recognition_unknown_word`（このモジュールの `composeResources`）の置換語で表示する。
-音声認識（マイク・Vosk）は `:feature:main` の1か所でのみ開き、結果は `:core:speech-recognition-domain` の
+音声認識（マイク・Vosk）は `:feature:speech-recognition` の1か所でのみ開き、結果は `:core:speech-recognition-domain` の
 `SpeechRecognitionTranscriptRepository` 経由で受け取る。文字サイズ・文字色・背景不透明度は既存のオーバーレイ設定を共有し、
 マイク文言専用の設定はない（表示ON/OFFスイッチは未実装）。
 

@@ -47,6 +47,7 @@ import kurou.kodriver.feature.otherreadoutstartsounddetail.fakeOtherReadoutStart
 import kurou.kodriver.feature.otherthemedetail.fakeOtherThemeDetailModule
 import kurou.kodriver.feature.othervoicedetail.fakeOtherVoiceDetailModule
 import kurou.kodriver.feature.othervolumedetail.fakeOtherVolumeDetailModule
+import kurou.kodriver.feature.speechrecognition.fakeSpeechRecognitionModule
 import kurou.kodriver.presentation.AppScreen
 import kurou.kodriver.presentation.NarratorOverlayScreen
 import kurou.kodriver.presentation.featureModules
@@ -97,6 +98,7 @@ class AppTest {
                             fakeAutoReadoutListModule,
                             fakeTelemetryLogListModule,
                             fakeMainModule,
+                            fakeSpeechRecognitionModule,
                             fakeOtherThemeDetailModule,
                             fakeOtherReadoutStartSoundDetailModule,
                             fakeOtherConsoleIpDetailModule,

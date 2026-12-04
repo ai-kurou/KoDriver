@@ -23,6 +23,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.splash)
             implementation(projects.feature.main)
+            implementation(projects.feature.speechRecognition)
             implementation(projects.feature.serverConnection)
             implementation(projects.feature.lmuWindowsNarrator)
             implementation(projects.feature.gt7Ps5Narrator)
@@ -150,6 +151,7 @@ dependencies {
     add("jvmTestImplementation", testFixtures(projects.feature.autoReadoutList))
     add("jvmTestImplementation", testFixtures(projects.feature.otherLogList))
     add("jvmTestImplementation", testFixtures(projects.feature.main))
+    add("jvmTestImplementation", testFixtures(projects.feature.speechRecognition))
     add("jvmTestImplementation", testFixtures(projects.feature.otherThemeDetail))
     add("jvmTestImplementation", testFixtures(projects.feature.otherReadoutStartSoundDetail))
     add("jvmTestImplementation", testFixtures(projects.feature.otherConsoleIpDetail))
@@ -164,6 +166,7 @@ dependencies {
     testFixturesApi(testFixtures(projects.feature.autoReadoutList))
     testFixturesApi(testFixtures(projects.feature.otherLogList))
     testFixturesApi(testFixtures(projects.feature.main))
+    testFixturesApi(testFixtures(projects.feature.speechRecognition))
     testFixturesApi(testFixtures(projects.feature.otherOverlayTextColorDetail))
     testFixturesApi(testFixtures(projects.feature.otherThemeDetail))
     testFixturesApi(testFixtures(projects.feature.otherReadoutStartSoundDetail))
