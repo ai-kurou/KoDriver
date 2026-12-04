@@ -542,7 +542,7 @@ private data class ForeignReadoutTextEvent(
     override fun withResolvedText(text: String): ForeignReadoutTextEvent = copy(resolvedText = text)
 }
 
-private class SpeakCase(
+private data class SpeakCase(
     val event: ReadoutTextEvent,
     val template: String,
     val expected: String,
