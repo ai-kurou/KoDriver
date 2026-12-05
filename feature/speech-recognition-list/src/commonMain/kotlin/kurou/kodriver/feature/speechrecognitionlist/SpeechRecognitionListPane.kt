@@ -18,16 +18,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.DonutLarge
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,17 +32,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 import kurou.kodriver.core.designsystem.AcePreReleaseNotice
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.KoDriverPhraseChip
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.LapEstimateNoteText
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
@@ -302,10 +297,10 @@ private fun CategoryHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
     ) {
-        Icon(
-            imageVector = speechCommandGuideCategoryIcon(category),
+        KoDriverSymbol(
+            icon = speechCommandGuideCategoryIcon(category),
             contentDescription = null,
-            modifier = Modifier.size(CATEGORY_ICON_SIZE),
+            size = CATEGORY_ICON_SIZE,
             tint = color,
         )
         Text(
@@ -353,10 +348,10 @@ private fun SpeechCommandGuideCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
             ) {
-                Icon(
-                    imageVector = speechCommandGuideCategoryIcon(category),
+                KoDriverSymbol(
+                    icon = speechCommandGuideCategoryIcon(category),
                     contentDescription = null,
-                    modifier = Modifier.size(CATEGORY_ICON_SIZE),
+                    size = CATEGORY_ICON_SIZE,
                     tint = color,
                 )
                 Text(
@@ -426,13 +421,13 @@ private fun speechCommandGuideCategoryColor(category: ManualReadoutItemCategory)
 }
 
 /** 手動タブの種類チップと同じアイコン。 */
-private fun speechCommandGuideCategoryIcon(category: ManualReadoutItemCategory): ImageVector =
+private fun speechCommandGuideCategoryIcon(category: ManualReadoutItemCategory): SymbolIcon =
     when (category) {
-        ManualReadoutItemCategory.VIRTUAL_ENERGY -> Icons.Default.Bolt
-        ManualReadoutItemCategory.FUEL -> Icons.Default.LocalGasStation
-        ManualReadoutItemCategory.TYRE -> Icons.Default.DonutLarge
-        ManualReadoutItemCategory.BRAKE -> Icons.Default.Album
-        ManualReadoutItemCategory.TIME -> Icons.Default.Timer
+        ManualReadoutItemCategory.VIRTUAL_ENERGY -> MaterialSymbols.BOLT
+        ManualReadoutItemCategory.FUEL -> MaterialSymbols.LOCAL_GAS_STATION
+        ManualReadoutItemCategory.TYRE -> MaterialSymbols.DONUT_LARGE
+        ManualReadoutItemCategory.BRAKE -> MaterialSymbols.ALBUM
+        ManualReadoutItemCategory.TIME -> MaterialSymbols.TIMER
     }
 
 @Composable
