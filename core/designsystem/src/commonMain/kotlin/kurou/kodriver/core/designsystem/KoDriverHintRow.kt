@@ -28,6 +28,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 
 /** ヘルプシートを開く見出し行。開閉状態は保存・復元する。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,8 +102,52 @@ public fun KoDriverHintSheetRow(
     description: String,
     modifier: Modifier = Modifier,
 ) {
+    HintSheetRowLayout(
+        title = title,
+        description = description,
+        modifier = modifier,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
+/** [KoDriverHintSheetRow] の Material Symbols 版。 */
+@Composable
+public fun KoDriverHintSheetRow(
+    icon: SymbolIcon,
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier,
+    iconStyle: KoDriverSymbolStyle = KoDriverSymbolStyle.Filled,
+) {
+    HintSheetRowLayout(
+        title = title,
+        description = description,
+        modifier = modifier,
+    ) {
+        KoDriverSymbol(
+            icon = icon,
+            contentDescription = null,
+            style = iconStyle,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    }
+}
+
+@Composable
+private fun HintSheetRowLayout(
+    title: String,
+    description: String,
+    modifier: Modifier,
+    icon: @Composable () -> Unit,
+) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium)) {
-        HintIconBadge(icon = icon)
+        HintIconBadge(icon)
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
@@ -122,7 +167,7 @@ public fun KoDriverHintSheetRow(
 }
 
 @Composable
-private fun HintIconBadge(icon: ImageVector) {
+private fun HintIconBadge(icon: @Composable () -> Unit) {
     Box(
         modifier =
             Modifier
@@ -131,11 +176,6 @@ private fun HintIconBadge(icon: ImageVector) {
                 .padding(KoDriverSpacing.small),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(24.dp),
-        )
+        icon()
     }
 }
