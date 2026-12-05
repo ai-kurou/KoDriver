@@ -55,18 +55,10 @@ class TelemetryLogNarrationOutcomeTest {
     }
 
     @Test
-    fun `applySkippedAlphaはQUEUEDのときに前景色を変えない`() {
-        assertEquals(Color.Red, Color.Red.applySkippedAlpha(NarrationOutcome.QUEUED))
-    }
-
-    @Test
-    fun `applySkippedAlphaはINTERRUPTEDのときに前景色を変えない`() {
-        assertEquals(Color.Red, Color.Red.applySkippedAlpha(NarrationOutcome.INTERRUPTED))
-    }
-
-    @Test
-    fun `applySkippedAlphaはSPOKENのときに前景色を変えない`() {
-        assertEquals(Color.Red, Color.Red.applySkippedAlpha(NarrationOutcome.SPOKEN))
+    fun `applySkippedAlphaはSKIPPED以外のときに前景色を変えない`() {
+        listOf(NarrationOutcome.QUEUED, NarrationOutcome.INTERRUPTED, NarrationOutcome.SPOKEN).forEach {
+            assertEquals(Color.Red, Color.Red.applySkippedAlpha(it))
+        }
     }
 
     /** [narrationOutcome] の行に [expectedDescription] のアイコンだけが表示されることを検証する。 */

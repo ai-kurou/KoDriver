@@ -14,35 +14,18 @@ class AutoReadoutListItemTypeAceWindowsTest {
     }
 
     @Test
-    fun `ace_windows の remaining_fuel は AceWindows_RemainingFuel を返す`() {
-        assertEquals(
-            AceWindowsAutoReadoutListItemType.RemainingFuel,
-            AutoReadoutListItemType.fromId(Simulator.AceWindows, AceWindowsReadoutItemKey.RemainingFuel.Root),
-        )
-    }
-
-    @Test
-    fun `ace_windows の flag は AceWindows_Flag を返す`() {
-        assertEquals(
-            AceWindowsAutoReadoutListItemType.Flag,
-            AutoReadoutListItemType.fromId(Simulator.AceWindows, AceWindowsReadoutItemKey.Flag.Root),
-        )
-    }
-
-    @Test
-    fun `ace_windows の my_best_lap は AceWindows_MyBestLap を返す`() {
-        assertEquals(
-            AceWindowsAutoReadoutListItemType.MyBestLap,
-            AutoReadoutListItemType.fromId(Simulator.AceWindows, AceWindowsReadoutItemKey.MyBestLap.Root),
-        )
-    }
-
-    @Test
-    fun `ace_windows の remaining_fuel_laps は AceWindows_RemainingFuelLaps を返す`() {
-        assertEquals(
-            AceWindowsAutoReadoutListItemType.RemainingFuelLaps,
-            AutoReadoutListItemType.fromId(Simulator.AceWindows, AceWindowsReadoutItemKey.RemainingFuelLaps.Root),
-        )
+    fun `ace_windows のRootキーは対応するAceWindowsの項目種別を返す`() {
+        mapOf(
+            AceWindowsReadoutItemKey.RemainingFuel.Root to AceWindowsAutoReadoutListItemType.RemainingFuel,
+            AceWindowsReadoutItemKey.Flag.Root to AceWindowsAutoReadoutListItemType.Flag,
+            AceWindowsReadoutItemKey.MyBestLap.Root to AceWindowsAutoReadoutListItemType.MyBestLap,
+            AceWindowsReadoutItemKey.RemainingFuelLaps.Root to AceWindowsAutoReadoutListItemType.RemainingFuelLaps,
+            AceWindowsReadoutItemKey.TyreTemperature.Root to AceWindowsAutoReadoutListItemType.TyreTemperature,
+            AceWindowsReadoutItemKey.BrakeTemperature.Root to AceWindowsAutoReadoutListItemType.BrakeTemperature,
+            AceWindowsReadoutItemKey.VehicleApproach.Root to AceWindowsAutoReadoutListItemType.VehicleApproach,
+        ).forEach { (key, expected) ->
+            assertEquals(expected, AutoReadoutListItemType.fromId(Simulator.AceWindows, key))
+        }
     }
 
     @Test
@@ -51,37 +34,9 @@ class AutoReadoutListItemTypeAceWindowsTest {
     }
 
     @Test
-    fun `ace_windows の非Rootキーは null を返す`() {
+    fun `ace_windows の非Rootキーと他シミュレーターのRootキーは null を返す`() {
         assertNull(AceWindowsAutoReadoutListItemType.fromId(AceWindowsReadoutItemKey.Flag.WhiteFlag))
-    }
-
-    @Test
-    fun `ace_windows に lmu_windows のRootキーを渡すと null を返す`() {
         assertNull(AceWindowsAutoReadoutListItemType.fromId(LmuWindowsReadoutItemKey.Flag.Root))
-    }
-
-    @Test
-    fun `ace_windows の tyre_temperature は AceWindows_TyreTemperature を返す`() {
-        assertEquals(
-            AceWindowsAutoReadoutListItemType.TyreTemperature,
-            AutoReadoutListItemType.fromId(Simulator.AceWindows, AceWindowsReadoutItemKey.TyreTemperature.Root),
-        )
-    }
-
-    @Test
-    fun `ace_windows の brake_temperature は AceWindows_BrakeTemperature を返す`() {
-        assertEquals(
-            AceWindowsAutoReadoutListItemType.BrakeTemperature,
-            AutoReadoutListItemType.fromId(Simulator.AceWindows, AceWindowsReadoutItemKey.BrakeTemperature.Root),
-        )
-    }
-
-    @Test
-    fun `ace_windows の vehicle_approach は AceWindows_VehicleApproach を返す`() {
-        assertEquals(
-            AceWindowsAutoReadoutListItemType.VehicleApproach,
-            AutoReadoutListItemType.fromId(Simulator.AceWindows, AceWindowsReadoutItemKey.VehicleApproach.Root),
-        )
     }
 
     @Test
