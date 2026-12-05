@@ -15,12 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CornerRounding
 import androidx.compose.foundation.shape.MorphPolygonShape
 import androidx.compose.foundation.shape.PolygonShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MicOff
-import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +34,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -48,7 +41,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
@@ -184,30 +181,35 @@ internal fun SpeechRecognitionChip(
     val colors = MaterialTheme.colorScheme
     val containerColor: Color
     val contentColor: Color
-    val icon: ImageVector
+    val icon: SymbolIcon
+    val iconStyle: KoDriverSymbolStyle
     when (chipState) {
         SpeechRecognitionChipState.Off -> {
             containerColor = colors.surfaceContainerHigh
             contentColor = colors.onSurfaceVariant
-            icon = Icons.Filled.MicOff
+            icon = MaterialSymbols.MIC_OFF
+            iconStyle = KoDriverSymbolStyle.Filled
         }
 
         SpeechRecognitionChipState.On -> {
             containerColor = colors.surfaceContainerHigh
             contentColor = colors.primary
-            icon = Icons.Outlined.Mic
+            icon = MaterialSymbols.MIC
+            iconStyle = KoDriverSymbolStyle.Outlined
         }
 
         SpeechRecognitionChipState.CommandWaiting -> {
             containerColor = colors.primaryContainer
             contentColor = colors.onPrimaryContainer
-            icon = Icons.Filled.Mic
+            icon = MaterialSymbols.MIC
+            iconStyle = KoDriverSymbolStyle.Filled
         }
 
         SpeechRecognitionChipState.Error -> {
             containerColor = colors.errorContainer
             contentColor = colors.onErrorContainer
-            icon = Icons.Filled.WarningAmber
+            icon = MaterialSymbols.WARNING_AMBER
+            iconStyle = KoDriverSymbolStyle.Filled
         }
     }
     // 状態が切り替わったときに色が急に変わらないよう、短く補間する
@@ -260,11 +262,12 @@ internal fun SpeechRecognitionChip(
                     },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = icon,
+            KoDriverSymbol(
+                icon = icon,
                 contentDescription = null,
-                tint = animatedContentColor,
                 modifier = Modifier.size(CHIP_ICON_SIZE),
+                style = iconStyle,
+                tint = animatedContentColor,
             )
         }
         if (ringStep != null) {

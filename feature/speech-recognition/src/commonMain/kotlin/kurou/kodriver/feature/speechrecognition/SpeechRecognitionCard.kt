@@ -25,9 +25,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,9 +41,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
 import kurou.kodriver.core.designsystem.KoDriverPhraseChip
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.feature.speechrecognition.generated.resources.Res
 import kurou.kodriver.feature.speechrecognition.generated.resources.speech_recognition_level_description
 import kurou.kodriver.feature.speechrecognition.generated.resources.speech_recognition_start_hint
@@ -190,7 +189,7 @@ private fun SpeechRecognitionCardHeader(uiState: SpeechRecognitionUiState) {
             label = "speechRecognitionMicTint",
             animationSpec = tween(durationMillis = MIC_TINT_ANIMATION_MILLIS),
         )
-        Icon(imageVector = Icons.Filled.Mic, contentDescription = null, tint = micTint)
+        KoDriverSymbol(icon = MaterialSymbols.MIC, contentDescription = null, tint = micTint)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(Res.string.speech_recognition_title),
