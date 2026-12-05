@@ -45,36 +45,17 @@ class LmuWindowsClassCarGapMapperTest {
     }
 
     @Test
-    fun `前方の周回補正を行う`() {
-        val buffer = buffer()
-        vehicle(buffer, 1, 225.0)
+    fun `他車が1台のとき周回補正を行い前後のギャップを求める`() {
+        listOf(
+            "前方の周回補正" to (225.0 to LmuWindowsClassCarGapData(5.0, 95.0)),
+            "後方の周回補正" to (-190.0 to LmuWindowsClassCarGapData(90.0, 10.0)),
+            "同位置" to (120.0 to LmuWindowsClassCarGapData(0.0, 0.0)),
+        ).forEach { (case, input) ->
+            val buffer = buffer()
+            vehicle(buffer, 1, input.first)
 
-        assertEquals(
-            LmuWindowsClassCarGapData(5.0, 95.0),
-            LmuWindowsClassCarGapMapper.readClassCarGap(buffer, 2192),
-        )
-    }
-
-    @Test
-    fun `後方の周回補正を行う`() {
-        val buffer = buffer()
-        vehicle(buffer, 1, -190.0)
-
-        assertEquals(
-            LmuWindowsClassCarGapData(90.0, 10.0),
-            LmuWindowsClassCarGapMapper.readClassCarGap(buffer, 2192),
-        )
-    }
-
-    @Test
-    fun `同位置なら前後ともゼロ`() {
-        val buffer = buffer()
-        vehicle(buffer, 1, 120.0)
-
-        assertEquals(
-            LmuWindowsClassCarGapData(0.0, 0.0),
-            LmuWindowsClassCarGapMapper.readClassCarGap(buffer, 2192),
-        )
+            assertEquals(input.second, LmuWindowsClassCarGapMapper.readClassCarGap(buffer, 2192), case)
+        }
     }
 
     @Test
