@@ -90,7 +90,7 @@ kotlin {
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
             implementation(libs.koin.compose.viewmodel)
         }
         commonTest.dependencies {

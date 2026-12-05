@@ -16,13 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowRight
-import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
@@ -37,6 +33,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.app.shared.generated.resources.Res
 import kurou.kodriver.app.shared.generated.resources.nav_auto_readout
 import kurou.kodriver.app.shared.generated.resources.nav_manual_readout
@@ -104,7 +101,7 @@ internal fun AppNavIcon(
             }
         },
     ) {
-        Icon(dest.icon, contentDescription = dest.label(), modifier = modifier)
+        AppSymbol(icon = dest.icon, contentDescription = dest.label(), modifier = modifier)
     }
 }
 
@@ -113,8 +110,8 @@ internal fun AppNavIcon(
  * 他の [AppDestination] とは異なりタブ切り替えの対象ではないため、常に非選択として扱う。
  * タップするとシミュレーター選択メニューを開く。ラベル横にドロップダウン矢印アイコンを添えて、
  * 単なるタブではなくメニューを開く操作対象であることを視覚的に示す。NavigationBar ではメニューが
- * 上方向に展開されるため矢印を上向き（[Icons.Filled.ArrowDropUp]）にし、NavigationRail では
- * 右方向に展開されるため矢印を右向き（[Icons.AutoMirrored.Filled.ArrowRight]）にする。
+ * 上方向に展開されるため矢印を上向き（[MaterialSymbols.ARROW_DROP_UP]）にし、NavigationRail では
+ * 右方向に展開されるため矢印を右向き（[MaterialSymbols.ARROW_RIGHT]）にする。
  * ポップアップメニューの開閉状態（[expanded]）に応じて矢印アイコンを180度回転させ、
  * 開いているときは向きが反対になり、閉じると元の向きに戻ることでメニューの開閉状態を視覚的に示す。
  *
@@ -155,10 +152,11 @@ internal fun AppScreenPrimarySimulatorNavItem(
                         maxLines = PRIMARY_SIMULATOR_BAR_LABEL_MAX_LINES,
                         modifier = Modifier.widthIn(max = PrimarySimulatorBarLabelMaxWidth),
                     )
-                    Icon(
-                        imageVector = Icons.Filled.ArrowDropUp,
+                    AppSymbol(
+                        icon = MaterialSymbols.ARROW_DROP_UP,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp).rotate(dropdownArrowRotation),
+                        size = 20.dp,
+                        modifier = Modifier.rotate(dropdownArrowRotation),
                     )
                 }
             },
@@ -200,10 +198,11 @@ internal fun AppScreenPrimarySimulatorNavItem(
                     style = MaterialTheme.typography.labelMedium,
                     textAlign = TextAlign.Center,
                 )
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowRight,
+                AppSymbol(
+                    icon = MaterialSymbols.ARROW_RIGHT,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp).rotate(dropdownArrowRotation),
+                    size = 20.dp,
+                    modifier = Modifier.rotate(dropdownArrowRotation),
                 )
             }
             Spacer(modifier = Modifier.height(AppSpacing.medium))
