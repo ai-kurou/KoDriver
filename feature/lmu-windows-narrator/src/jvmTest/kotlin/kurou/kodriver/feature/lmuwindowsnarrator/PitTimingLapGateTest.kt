@@ -23,27 +23,39 @@ class PitTimingLapGateTest {
     }
 
     @Test
-    fun `同一ラップの別tickで後から来たより低い周回数の警告は読み上げる`() {
-        assertEquals(warning(3), gate.filter(currentLap = 1, events = warning(3)))
-        assertEquals(warning(2), gate.filter(currentLap = 1, events = warning(2)))
+    fun `後から来た警告は同一ラップでより低い周回数ならラップが変わると高い周回数でも読み上げる`() {
+        val cases =
+            listOf(
+                LapCase("同一ラップでより低い周回数", firstLap = 1, firstLaps = 3, secondLap = 1, secondLaps = 2),
+                LapCase("ラップが変わると高い周回数でも", firstLap = 1, firstLaps = 2, secondLap = 2, secondLaps = 3),
+            )
+
+        cases.forEach { case ->
+            val gate = PitTimingLapGate()
+
+            assertEquals(
+                warning(case.firstLaps),
+                gate.filter(currentLap = case.firstLap, events = warning(case.firstLaps)),
+                case.name,
+            )
+            assertEquals(
+                warning(case.secondLaps),
+                gate.filter(currentLap = case.secondLap, events = warning(case.secondLaps)),
+                case.name,
+            )
+        }
     }
 
     @Test
-    fun `同一ラップの別tickで後から来たより高い周回数の警告は読み上げない`() {
-        assertEquals(warning(2), gate.filter(currentLap = 1, events = warning(2)))
-        assertEquals(emptyList<SpeechEvent>(), gate.filter(currentLap = 1, events = warning(3)))
-    }
+    fun `同一ラップの別tickで後から来た警告が同じか高い周回数なら読み上げない`() {
+        val cases = listOf("より高い周回数" to 3, "同じ周回数" to 2)
 
-    @Test
-    fun `同一ラップの別tickで同じ周回数の警告は読み上げない`() {
-        assertEquals(warning(2), gate.filter(currentLap = 1, events = warning(2)))
-        assertEquals(emptyList<SpeechEvent>(), gate.filter(currentLap = 1, events = warning(2)))
-    }
+        cases.forEach { (name, secondLaps) ->
+            val gate = PitTimingLapGate()
 
-    @Test
-    fun `ラップが変わると高い周回数でも読み上げる`() {
-        assertEquals(warning(2), gate.filter(currentLap = 1, events = warning(2)))
-        assertEquals(warning(3), gate.filter(currentLap = 2, events = warning(3)))
+            assertEquals(warning(2), gate.filter(currentLap = 1, events = warning(2)), name)
+            assertEquals(emptyList<SpeechEvent>(), gate.filter(currentLap = 1, events = warning(secondLaps)), name)
+        }
     }
 
     @Test
@@ -78,4 +90,12 @@ class PitTimingLapGateTest {
         assertEquals(emptyList(), gate.filter(1, fuel))
         assertEquals(fuel, gate.filter(2, fuel))
     }
+
+    private data class LapCase(
+        val name: String,
+        val firstLap: Int,
+        val firstLaps: Int,
+        val secondLap: Int,
+        val secondLaps: Int,
+    )
 }

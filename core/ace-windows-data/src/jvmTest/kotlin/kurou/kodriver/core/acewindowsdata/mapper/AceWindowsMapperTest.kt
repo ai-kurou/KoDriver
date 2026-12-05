@@ -224,17 +224,12 @@ class AceWindowsMapperTest {
     }
 
     @Test
-    fun `laps_possible_with_fuel をremainingLapsとして取得する`() {
-        val result = AceWindowsMapper.mapRemainingFuelLaps(remainingFuelLapsBuffer(3.75f))
+    fun `laps_possible_with_fuel をremainingLapsとして取得し 消費実績がなく0のときは0を返す`() {
+        listOf(3.75f, 0f).forEach { lapsPossibleWithFuel ->
+            val result = AceWindowsMapper.mapRemainingFuelLaps(remainingFuelLapsBuffer(lapsPossibleWithFuel))
 
-        assertEquals(3.75f, result.remainingLaps)
-    }
-
-    @Test
-    fun `消費実績がなく laps_possible_with_fuel が0のとき remainingLaps は0を返す`() {
-        val result = AceWindowsMapper.mapRemainingFuelLaps(remainingFuelLapsBuffer(0f))
-
-        assertEquals(0f, result.remainingLaps)
+            assertEquals(lapsPossibleWithFuel, result.remainingLaps, "laps_possible_with_fuel=$lapsPossibleWithFuel")
+        }
     }
 
     @Test
@@ -409,33 +404,33 @@ class AceWindowsMapperTest {
     }
 
     @Test
-    fun `自車のIDがcar_idsに見つからない場合は空リストを返す`() {
-        val cars = listOf(CarEntry(idA = 3L, idB = 4L, x = 0f, y = 0f, z = 0f))
-        val buffer = vehicleApproachBuffer(cars, playerCarIdA = 1L, playerCarIdB = 2L)
+    fun `周囲の車両がいない場合は空リストを返す`() {
+        val cases =
+            listOf(
+                "自車のIDがcar_idsに見つからない" to
+                    vehicleApproachBuffer(
+                        listOf(CarEntry(idA = 3L, idB = 4L, x = 0f, y = 0f, z = 0f)),
+                        playerCarIdA = 1L,
+                        playerCarIdB = 2L,
+                    ),
+                "active_cars が0" to
+                    vehicleApproachBuffer(
+                        listOf(CarEntry(idA = 1L, idB = 2L, x = 0f, y = 0f, z = 0f)),
+                        playerCarIdA = 1L,
+                        playerCarIdB = 2L,
+                        activeCars = 0,
+                    ),
+                "自車のみがアクティブ" to
+                    vehicleApproachBuffer(
+                        listOf(CarEntry(idA = 1L, idB = 2L, x = 5f, y = 5f, z = 5f)),
+                        playerCarIdA = 1L,
+                        playerCarIdB = 2L,
+                    ),
+            )
 
-        val result = AceWindowsMapper.mapVehicleApproach(buffer)
-
-        assertTrue(result.nearbyVehicles.isEmpty())
-    }
-
-    @Test
-    fun `active_cars が0のとき空リストを返す`() {
-        val cars = listOf(CarEntry(idA = 1L, idB = 2L, x = 0f, y = 0f, z = 0f))
-        val buffer = vehicleApproachBuffer(cars, playerCarIdA = 1L, playerCarIdB = 2L, activeCars = 0)
-
-        val result = AceWindowsMapper.mapVehicleApproach(buffer)
-
-        assertTrue(result.nearbyVehicles.isEmpty())
-    }
-
-    @Test
-    fun `自車のみがアクティブなとき空リストを返す`() {
-        val cars = listOf(CarEntry(idA = 1L, idB = 2L, x = 5f, y = 5f, z = 5f))
-        val buffer = vehicleApproachBuffer(cars, playerCarIdA = 1L, playerCarIdB = 2L)
-
-        val result = AceWindowsMapper.mapVehicleApproach(buffer)
-
-        assertTrue(result.nearbyVehicles.isEmpty())
+        cases.forEach { (name, buffer) ->
+            assertTrue(AceWindowsMapper.mapVehicleApproach(buffer).nearbyVehicles.isEmpty(), name)
+        }
     }
 
     @Test
