@@ -43,13 +43,16 @@ class FuelConsumptionCalculatorTest {
     }
 
     @Test
-    fun `GT7 lapCountが0以下の場合はnullを返す`() {
-        assertNull(calculateGt7FuelConsumption(sampleGt7Telemetry(lapCount = 0, gasLevel = 40f, gasCapacity = 70f)))
-    }
+    fun `GT7 lapCountが0以下か消費量が0以下（燃料が減っていない）場合は消費量を返さない`() {
+        val cases =
+            listOf(
+                "lapCountが0以下" to sampleGt7Telemetry(lapCount = 0, gasLevel = 40f, gasCapacity = 70f),
+                "消費量が0以下" to sampleGt7Telemetry(lapCount = 3, gasLevel = 70f, gasCapacity = 70f),
+            )
 
-    @Test
-    fun `GT7 消費量が0以下（燃料が減っていない）場合はnullを返す`() {
-        assertNull(calculateGt7FuelConsumption(sampleGt7Telemetry(lapCount = 3, gasLevel = 70f, gasCapacity = 70f)))
+        cases.forEach { (name, telemetry) ->
+            assertNull(calculateGt7FuelConsumption(telemetry), name)
+        }
     }
 
     @Test
