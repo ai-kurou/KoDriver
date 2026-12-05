@@ -14,20 +14,13 @@ class SaveGt7Ps5UdpPortUseCaseTest {
     private val repository: Gt7Ps5UdpPortPreferencesRepository = mockk(relaxUnitFun = true)
 
     @Test
-    fun `33740を保存できる`() =
+    fun `33740と33741を保存できる`() =
         runTest {
-            SaveGt7Ps5UdpPortUseCase(repository)(GT7_PS5_UDP_PORT_DEFAULT)
+            listOf(GT7_PS5_UDP_PORT_DEFAULT, GT7_PS5_UDP_PORT_ALTERNATE).forEach { port ->
+                SaveGt7Ps5UdpPortUseCase(repository)(port)
 
-            coVerify(exactly = 1) { repository.savePort(GT7_PS5_UDP_PORT_DEFAULT) }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `33741を保存できる`() =
-        runTest {
-            SaveGt7Ps5UdpPortUseCase(repository)(GT7_PS5_UDP_PORT_ALTERNATE)
-
-            coVerify(exactly = 1) { repository.savePort(GT7_PS5_UDP_PORT_ALTERNATE) }
+                coVerify(exactly = 1) { repository.savePort(port) }
+            }
             confirmVerified(repository)
         }
 

@@ -12,38 +12,23 @@ import kotlin.test.assertEquals
 
 class ConnectionBannerSnackbarMessageTest {
     @Test
-    fun `GT7選択時はGT7用の接続文言を返す`() {
-        assertEquals(
-            Res.string.gt7_connected,
-            connectionBannerSnackbarConnectedMessageRes(isGt7 = true, isAceWindows = false),
-        )
-        assertEquals(
-            Res.string.gt7_disconnected,
-            connectionBannerSnackbarDisconnectedMessageRes(isGt7 = true, isAceWindows = false),
-        )
-    }
-
-    @Test
-    fun `ACE選択時はACE用の接続文言を返す`() {
-        assertEquals(
-            Res.string.ace_connected,
-            connectionBannerSnackbarConnectedMessageRes(isGt7 = false, isAceWindows = true),
-        )
-        assertEquals(
-            Res.string.ace_disconnected,
-            connectionBannerSnackbarDisconnectedMessageRes(isGt7 = false, isAceWindows = true),
-        )
-    }
-
-    @Test
-    fun `LMU選択時はLMU用の接続文言を返す`() {
-        assertEquals(
-            Res.string.lmu_connected,
-            connectionBannerSnackbarConnectedMessageRes(isGt7 = false, isAceWindows = false),
-        )
-        assertEquals(
-            Res.string.lmu_disconnected,
-            connectionBannerSnackbarDisconnectedMessageRes(isGt7 = false, isAceWindows = false),
-        )
+    fun `選択中のシミュレーターに応じた接続文言と切断文言を返す`() {
+        listOf(
+            Triple("GT7", true to false, Res.string.gt7_connected to Res.string.gt7_disconnected),
+            Triple("ACE", false to true, Res.string.ace_connected to Res.string.ace_disconnected),
+            Triple("LMU", false to false, Res.string.lmu_connected to Res.string.lmu_disconnected),
+        ).forEach { (name, flags, expected) ->
+            val (isGt7, isAceWindows) = flags
+            assertEquals(
+                expected.first,
+                connectionBannerSnackbarConnectedMessageRes(isGt7 = isGt7, isAceWindows = isAceWindows),
+                "$name の接続文言",
+            )
+            assertEquals(
+                expected.second,
+                connectionBannerSnackbarDisconnectedMessageRes(isGt7 = isGt7, isAceWindows = isAceWindows),
+                "$name の切断文言",
+            )
+        }
     }
 }

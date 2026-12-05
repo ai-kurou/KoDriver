@@ -7,22 +7,17 @@ import kotlin.test.assertTrue
 
 class StartSoundResourcesTest {
     @Test
-    fun `フォーミュララジオの開始音リソースは読み取り可能なWAVである`() {
+    fun `開始音リソースは読み取り可能なWAVである`() {
         runTest {
-            assertValidWav(readStartSoundBytes(FORMULA_RADIO_START_SOUND_PATH))
+            listOf(
+                "フォーミュララジオ" to FORMULA_RADIO_START_SOUND_PATH,
+                "電子ノイズ" to ELECTRONIC_NOISE_START_SOUND_PATH,
+            ).forEach { (name, path) ->
+                val bytes = readStartSoundBytes(path)
+                assertTrue(bytes.isNotEmpty(), name)
+                val durationMs = assertNotNull(wavDurationMs(bytes), name)
+                assertTrue(durationMs > 0L, name)
+            }
         }
-    }
-
-    @Test
-    fun `電子ノイズの開始音リソースは読み取り可能なWAVである`() {
-        runTest {
-            assertValidWav(readStartSoundBytes(ELECTRONIC_NOISE_START_SOUND_PATH))
-        }
-    }
-
-    private fun assertValidWav(bytes: ByteArray) {
-        assertTrue(bytes.isNotEmpty())
-        val durationMs = assertNotNull(wavDurationMs(bytes))
-        assertTrue(durationMs > 0L)
     }
 }
