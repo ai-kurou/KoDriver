@@ -144,8 +144,9 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 4. 変数ヘッダ表を読み、変数名 → (`type`, `offset`, `count`) の表を作る。**`numVars` と変数の顔ぶれは車種・セッションで変わる**ため、`sessionInfoUpdate` の変化時や再接続時に作り直す。
 5. `varBuf[0..numBuf-1]` のうち `tickCount` が最大のものを最新バッファとして選ぶ。
 6. 最新バッファの `bufLen` bytes をローカルにコピーし、コピー後に同じバッファの `tickCount` が変わっていないことを確かめる。変わっていれば書き込みと重なったので読み直す（公式 SDK のサンプルが採る方式として知られるが、本調査では原本を確認できていない）。pyirsdk はコピーを取らず、フリーズしていない場合は 2 番目に新しいバッファを読んで書きかけを避ける。
-7. 必要な変数を名前で引き、`bufOffset + offset` から値を取り出す。
-8. `sessionInfoUpdate` が前回から変わっていれば、セッション情報 YAML を読み直す。
+   - この確認は完全ではない。`tickCount` は書き込み完了後に更新されるため、コピーの途中で同じスロットへの次の書き込みが始まり、コピーの終了時点でまだ書き込みが終わっていなければ、新旧の混ざった行でも `tickCount` が一致してしまう。ただし同じスロットが再利用されるのは 3 tick（60 Hz で約 50 ms）ごとで、1 行（数 KB）のコピーはそれより桁違いに短いため、実用上はまれである。より厳密にするには、pyirsdk が `tick_count_begin` として読む `varBuf` の +8（書き込み開始前に更新されるとされる値）もコピー前後で比べる方法が考えられるが、公式の仕様としては確認できていない。
+7. 必要な変数を名前で引き、**ローカルコピーの先頭からの `offset`**（配列なら `offset + 要素番号 × 型のサイズ`）で値を取り出す。共有メモリの `bufOffset + offset` を直接読むとコピーした意味がなくなり、書き込みと重なった値を読みうる。
+8. `sessionInfoUpdate` が前回から変わっていれば、セッション情報 YAML を読み直す。YAML もコピーの前後で `sessionInfoUpdate` を比べ、変わっていたら書き換えと重なったものとしてコピーし直す。
 
 ---
 
@@ -218,7 +219,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | `PaceCarIdx` | ペースカーの `CarIdx` |
 | `DriverHeadPosX` / `Y` / `Z` | ドライバー頭部位置 |
 | `DriverCarIdleRPM` / `DriverCarRedLine` | アイドル回転数・レッドライン |
-| `DriverCarFuelKgPerLtr` / `DriverCarFuelMaxLtr` / `DriverCarMaxFuelPct` | 燃料比重・タンク容量・最大充填率（`FuelLevel` から残量割合を計算する際に使う） |
+| `DriverCarFuelKgPerLtr` / `DriverCarFuelMaxLtr` / `DriverCarMaxFuelPct` | 燃料比重・タンク容量・最大充填率（`FuelLevel` から残量割合を計算する際に使う）。`DriverCarMaxFuelPct` は名前に Pct とあるが、テレメトリの `%` 単位と同じく 0.0–1.0 の割合で書かれている例が多い。0–100 の値で来る可能性もあるため、実装時は実機の値で形式を確かめる |
 | `DriverCarSLFirstRPM` / `DriverCarSLShiftRPM` / `DriverCarSLLastRPM` / `DriverCarSLBlinkRPM` | シフトライト回転数 |
 | `DriverPitTrkPct` | ピットストールのラップ位置（0.0–1.0） |
 | `DriverCarEstLapTime` | 推定ラップタイム |
@@ -428,7 +429,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 ### 他車（`CarIdx*`、既定 64 要素）
 
-添字はセッション情報 `DriverInfo.Drivers[].CarIdx`。エントリーのない添字やガレージにいる車両は、`CarIdxTrackSurface` が -1（`irsdk_NotInWorld`）になる。2026 Season 3 Patch 1 以降は app.ini の `irsdkLogAllCars=1` で 64 台を超えて伸びる。
+添字はセッション情報 `DriverInfo.Drivers[].CarIdx`。エントリーのない添字やガレージにいる車両は、`CarIdxTrackSurface` が -1（`irsdk_NotInWorld`）になる。2026 Season 3 Patch 1 以降は app.ini の `irsdkLogAllCars=1` で 64 台を超えて伸びる。**下表の `[64]` は既定の長さで、実際の長さは変数ヘッダの `count` から読む**こと。
 
 | 変数 | 型 | 単位 | 説明 |
 |---|---|---|---|
@@ -686,12 +687,12 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 | 値 | コマンド | 引数 |
 |---|---|---|
-| 0 | CamSwitchPos | 順位, カメラグループ, カメラ |
+| 0 | CamSwitchPos | 順位（`irsdk_csMode`: -1=注目の場面, -2=先頭, -3=インシデント も指定可）, カメラグループ, カメラ |
 | 1 | CamSwitchNum | ゼッケン（`CarNumberRaw`）, カメラグループ, カメラ |
 | 2 | CamSetState | `irsdk_CameraState` |
 | 3 | ReplaySetPlaySpeed | 速度, スローモーションか |
 | 4 | ReplaySetPlayPosition | `irsdk_RpyPosMode`（0=先頭, 1=現在, 2=末尾）, フレーム |
-| 5 | ReplaySearch | `irsdk_RpySrchMode`（0=先頭へ〜9=次のインシデントへ） |
+| 5 | ReplaySearch | `irsdk_RpySrchMode`（0=先頭へ, 1=末尾へ, 2=前のセッション, 3=次のセッション, 4=前の周, 5=次の周, 6=前のフレーム, 7=次のフレーム, 8=前のインシデント, 9=次のインシデント） |
 | 6 | ReplaySetState | `irsdk_RpyStateMode`（0=テープ消去） |
 | 7 | ReloadTextures | `irsdk_ReloadTexturesMode`（0=全車, 1=指定 CarIdx）, CarIdx |
 | 8 | ChatCommand | `irsdk_ChatCommandMode`（0=マクロ, 1=チャット開始, 2=返信, 3=キャンセル）, マクロ番号 |
@@ -699,7 +700,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | 10 | TelemCommand | `irsdk_TelemCommandMode`（0=記録停止, 1=記録開始, 2=新規ファイルで再開） |
 | 11 | FFBCommand | `irsdk_FFBCommandMode`（0=最大力の設定）, 値 |
 | 12 | ReplaySearchSessionTime | セッション番号, セッション時刻（ms） |
-| 13 | VideoCapture | `irsdk_VideoCaptureMode`（0=スクリーンショット, 1=開始, 2=終了, 3=切替, 4=タイマー表示, 5=タイマー非表示） |
+| 13 | VideoCapture | `irsdk_VideoCaptureMode`（0=スクリーンショット, 1=開始, 2=終了, 3=切り替え, 4=タイマー表示, 5=タイマー非表示） |
 
 `irsdk_PitCommandMode`: 0=全クリア, 1=ティアオフ, 2=給油（L、0 なら前回値）, 3–6=LF/RF/LR/RR 交換（kPa、0 なら前回値）, 7=タイヤ交換クリア, 8=ファストリペア, 9=ティアオフクリア, 10=ファストリペアクリア, 11=給油クリア, 12=`tc`（pyirsdk にのみある値で、用途の記述はない）。
 
@@ -708,7 +709,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 ## 注意事項
 
 - **オフセットを固定値で持たない**。変数データのオフセットは iRacing のバージョン・車種・セッションで変わる。毎回変数ヘッダ表から名前で引く。存在しない変数は「非対応」として扱う。
-- **3 面バッファの最新を選ぶ**。`tickCount` が最大の `varBuf` を読む。コピー後に `tickCount` を再確認し、書き込み中に重なっていたら読み直す。
+- **3 面バッファの最新を選ぶ**。`tickCount` が最大の `varBuf` を読む。コピー後に `tickCount` を再確認し、書き込み中に重なっていたら読み直す。値はコピーから読む。この確認で防げない重なりがある点は「読み取り手順」の 6 を参照。
 - **`status & irsdk_stConnected` で接続を判定する**。iRacing の終了後もマッピングが残ることがあり、マッピングが開けたことは接続中を意味しない。
 - **`IsOnTrack` が false のとき、自車のテレメトリは止まっている**か無効値になる（ガレージ・リプレイ・観戦中）。`IsReplayPlaying` 中の値はリプレイの車両のもの。
 - **割合は 0.0–1.0**。`%` 単位の変数（`Throttle`, `FuelLevelPct`, `LapDistPct`, `LFwearM` など）は 0–100 ではなく 0.0–1.0 である。
@@ -725,14 +726,14 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 ## KoDriver で対応する場合の候補
 
-現時点で未実装。LMU / ACE の既存機能に対応する変数の候補を挙げる。実装時は `core/lmu-windows-data` や `core/ace-windows-data` と同様に、iRacing 専用の data / domain モジュールを追加することになる（モジュールを追加したら [`docs/architecture.md`](architecture.md) を更新する）。
+現時点で未実装。LMU / ACE の既存機能に対応する変数の候補を挙げる。モジュール構成は [`docs/architecture.md`](architecture.md) を正とし、実装時の配置はそちらに従う。
 
 | KoDriver の機能 | iRacing の変数 | 備考 |
 |---|---|---|
 | エンジン回転数・レブリミット | `RPM`、`DriverInfo.DriverCarRedLine`、`PlayerCarSLShiftRPM` | レブリミットは YAML から |
 | ギア | `Gear` | |
 | スロットル・ブレーキ・クラッチ・ステアリング | `Throttle` / `Brake` / `Clutch` / `SteeringWheelAngle` | |
-| 燃料残量・タンク容量 | `FuelLevel`、`DriverInfo.DriverCarFuelMaxLtr` × `DriverCarMaxFuelPct` | |
+| 燃料残量・タンク容量 | `FuelLevel`、`DriverInfo.DriverCarFuelMaxLtr` × `DriverCarMaxFuelPct` | `DriverCarMaxFuelPct` が割合か百分率かを実機で確かめる（DriverInfo の表を参照） |
 | 現在ラップ・最大ラップ | `Lap` / `LapCompleted`、`SessionLapsTotal` / `SessionLapsRemainEx` | |
 | セッション経過時間・残り時間 | `SessionTime`、`SessionTimeRemain` | |
 | ベスト・前周ラップタイム | `LapBestLapTime`、`LapLastLapTime` | |
