@@ -13,7 +13,7 @@ kotlin {
             implementation(projects.core.designsystem)
             implementation(projects.core.domain)
             implementation(projects.core.lmuWindowsDomain)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
         }
         jvmTest.dependencies {
             implementation(libs.mockk)
