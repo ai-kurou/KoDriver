@@ -109,6 +109,16 @@ compose.desktop {
                 upgradeUuid = "885EA480-3A3E-49DF-BB86-558A47B331D7"
             }
         }
+
+        // リリースビルドは ProGuard で未使用クラスを除く（縮小のみ。難読化・最適化はしない）
+        buildTypes.release.proguard {
+            isEnabled.set(true)
+            // Compose 1.13 同梱の ProGuard 7.8.0 は Kotlin 2.4 のメタデータを読めないため新しい版を指定する
+            version.set("7.10.0")
+            obfuscate.set(false)
+            optimize.set(false)
+            configurationFiles.from(project.file("proguard-rules.pro"))
+        }
     }
 }
 

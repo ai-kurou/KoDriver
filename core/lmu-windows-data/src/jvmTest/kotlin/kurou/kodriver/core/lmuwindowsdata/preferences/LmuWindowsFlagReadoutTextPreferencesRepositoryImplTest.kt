@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStoreFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
@@ -35,76 +36,36 @@ class LmuWindowsFlagReadoutTextPreferencesRepositoryImplTest {
     }
 
     @Test
-    fun `sectorYellowFlagText の初期値はイエローフラッグ`() =
+    fun `各フラッグの初期値は既定の文言`() =
         runTest {
             assertEquals("イエローフラッグ", repository.observeSectorYellowFlagText().first())
-        }
-
-    @Test
-    fun `saveSectorYellowFlagText で保存した値を observeSectorYellowFlagText で取得できる`() =
-        runTest {
-            repository.saveSectorYellowFlagText("イエロー、注意")
-
-            assertEquals("イエロー、注意", repository.observeSectorYellowFlagText().first())
-        }
-
-    @Test
-    fun `空文字を保存すると未設定に戻る`() =
-        runTest {
-            repository.saveSectorYellowFlagText("イエロー、注意")
-            repository.saveSectorYellowFlagText("")
-
-            assertEquals("", repository.observeSectorYellowFlagText().first())
-        }
-
-    @Test
-    fun `blueFlagText の初期値はブルーフラッグ`() =
-        runTest {
             assertEquals("ブルーフラッグ", repository.observeBlueFlagText().first())
-        }
-
-    @Test
-    fun `saveBlueFlagText で保存した値を observeBlueFlagText で取得できる`() =
-        runTest {
-            repository.saveBlueFlagText("ブルー、道を譲れ")
-
-            assertEquals("ブルー、道を譲れ", repository.observeBlueFlagText().first())
-        }
-
-    @Test
-    fun `fullCourseYellowFlagText の初期値はフルコースイエロー`() =
-        runTest {
             assertEquals("フルコースイエロー", repository.observeFullCourseYellowFlagText().first())
-        }
-
-    @Test
-    fun `saveFullCourseYellowFlagText で保存した値を observeFullCourseYellowFlagText で取得できる`() =
-        runTest {
-            repository.saveFullCourseYellowFlagText("フルコースイエロー")
-
-            assertEquals("フルコースイエロー", repository.observeFullCourseYellowFlagText().first())
-        }
-
-    @Test
-    fun `フルコースイエローの空文字は保存後も空文字のまま取得できる`() =
-        runTest {
-            repository.saveFullCourseYellowFlagText("")
-
-            assertEquals("", repository.observeFullCourseYellowFlagText().first())
-        }
-
-    @Test
-    fun `redFlagText の初期値はレッドフラッグ`() =
-        runTest {
             assertEquals("レッドフラッグ", repository.observeRedFlagText().first())
         }
 
     @Test
-    fun `saveRedFlagText で保存した値を observeRedFlagText で取得できる`() =
+    fun `各フラッグで保存した値と空文字を取得できる`() =
         runTest {
-            repository.saveRedFlagText("レッドフラッグ、セッション中断")
-
-            assertEquals("レッドフラッグ、セッション中断", repository.observeRedFlagText().first())
+            listOf(
+                Triple<suspend (String) -> Unit, () -> Flow<String>, String>(
+                    repository::saveSectorYellowFlagText,
+                    repository::observeSectorYellowFlagText,
+                    "イエロー、注意",
+                ),
+                Triple(repository::saveBlueFlagText, repository::observeBlueFlagText, "ブルー、道を譲れ"),
+                Triple(
+                    repository::saveFullCourseYellowFlagText,
+                    repository::observeFullCourseYellowFlagText,
+                    "フルコースイエロー",
+                ),
+                Triple(repository::saveRedFlagText, repository::observeRedFlagText, "レッドフラッグ、セッション中断"),
+            ).forEach { (save, observe, text) ->
+                save(text)
+                assertEquals(text, observe().first())
+                save("")
+                assertEquals("", observe().first())
+            }
         }
 
     @Test

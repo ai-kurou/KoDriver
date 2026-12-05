@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverModalBottomSheet
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
@@ -49,6 +50,8 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_time
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_tyre
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_virtual_energy
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_lap_estimate_after_launch
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_lap_estimate_excluding_pit
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_picker_remaining
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_picker_title
 import org.jetbrains.compose.resources.StringResource
@@ -99,7 +102,7 @@ internal fun ManualReadoutItemPickerSheet(
 }
 
 // 追加候補は1セット3件上限の項目一覧のため、ImmutableList化のコストに見合わない。
-@Suppress("UnstableCollections", "DEPRECATION")
+@Suppress("UnstableCollections")
 @Composable
 internal fun ManualReadoutItemPickerSheetContent(
     itemKeys: List<String>,
@@ -117,7 +120,7 @@ internal fun ManualReadoutItemPickerSheetContent(
         val categories =
             itemKeys
                 .mapNotNull { key ->
-                    manualReadoutItemDefinition(key)?.let { it.category to (key to it.name) }
+                    manualReadoutItemDefinition(key)?.let { it.category to Triple(key, it.name, it.lapEstimateNote) }
                 }.groupBy({ it.first }, { it.second })
         categories.forEach { (category, items) ->
             Column(
@@ -150,10 +153,20 @@ internal fun ManualReadoutItemPickerSheetContent(
                 }
                 Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column {
-                        items.forEachIndexed { index, (key, name) ->
+                        items.forEachIndexed { index, (key, name, note) ->
                             if (index > 0) HorizontalDivider()
                             ListItem(
-                                headlineContent = { Text(name) },
+                                content = { Text(name) },
+                                supportingContent =
+                                    note?.let { lapNote ->
+                                        {
+                                            Text(
+                                                lapEstimateNoteText(lapNote),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    },
                                 modifier =
                                     Modifier.clickable {
                                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -179,6 +192,16 @@ internal fun ManualReadoutItemPickerSheetContent(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun lapEstimateNoteText(note: LapEstimateNote): String {
+    val afterLaunch = stringResource(Res.string.manual_readout_lap_estimate_after_launch)
+    val excludingPit = stringResource(Res.string.manual_readout_lap_estimate_excluding_pit)
+    return when (note) {
+        LapEstimateNote.AFTER_LAUNCH -> afterLaunch
+        LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT -> afterLaunch + excludingPit
     }
 }
 

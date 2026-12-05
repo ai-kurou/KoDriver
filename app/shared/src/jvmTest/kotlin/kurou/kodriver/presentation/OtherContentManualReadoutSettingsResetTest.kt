@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
+import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListResetUiState
 import kurou.kodriver.feature.otherlist.OtherListUiState
@@ -45,7 +46,7 @@ class OtherContentManualReadoutSettingsResetTest {
         var dismissed = 0
         rule.setContent {
             AppTheme {
-                OtherContent(
+                OtherListContent(
                     uiState =
                         OtherListUiState(
                             manualReadoutSettingsReset = OtherListResetUiState(showResetConfirmDialog = true),
@@ -75,7 +76,7 @@ class OtherContentManualReadoutSettingsResetTest {
         var consumed = 0
         rule.setContent {
             AppTheme {
-                OtherContent(
+                OtherListContent(
                     uiState =
                         OtherListUiState(
                             manualReadoutSettingsReset = OtherListResetUiState(resetSucceeded = succeeded),
@@ -100,7 +101,7 @@ class OtherContentManualReadoutSettingsResetTest {
         rule.setContent {
             AppTheme {
                 if (visible) {
-                    OtherContent(
+                    OtherListContent(
                         uiState =
                             OtherListUiState(manualReadoutSettingsReset = OtherListResetUiState(resetSucceeded = true)),
                         onItemSelected = {},
@@ -123,7 +124,7 @@ class OtherContentManualReadoutSettingsResetTest {
         var detailDisplayed = false
         var resetClicked = false
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.ResetManualReadoutSettings),

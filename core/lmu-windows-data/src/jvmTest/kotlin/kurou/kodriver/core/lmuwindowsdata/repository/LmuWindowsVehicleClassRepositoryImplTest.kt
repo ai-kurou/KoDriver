@@ -31,33 +31,25 @@ class LmuWindowsVehicleClassRepositoryImplTest {
     )
 
     @Test
-    fun `Scoring セグメントからプレイヤー車両のクラス名を読み取る`() =
+    fun `プレイヤー車両のクラス名を読み取る`() =
         runBlocking {
-            val reader =
-                FakeVehicleClassMemoryReader(
-                    buildVehicleClassBuffer(VehicleClassBufferConfig(vehicleClass = "Hypercar")),
-                )
-            val repo = LmuWindowsVehicleClassRepositoryImpl(source = makeSource(reader))
+            listOf(
+                "Scoring セグメントから読み取る" to
+                    (VehicleClassBufferConfig(vehicleClass = "Hypercar") to "Hypercar"),
+                "mIsPlayer が立っているインデックスの車両から読み取る" to
+                    (VehicleClassBufferConfig(numVehicles = 3, playerIndex = 2, vehicleClass = "LMP2") to "LMP2"),
+                "numVehicles が 0 のときは空文字列" to
+                    (VehicleClassBufferConfig(numVehicles = 0) to ""),
+                "mIsPlayer な車両が存在しないときは空文字列" to
+                    (VehicleClassBufferConfig(numVehicles = 2, playerIndex = -1) to ""),
+            ).forEach { (case, input) ->
+                val reader = FakeVehicleClassMemoryReader(buildVehicleClassBuffer(input.first))
+                val repo = LmuWindowsVehicleClassRepositoryImpl(source = makeSource(reader))
 
-            val result = repo.vehicleClassStream().first()
+                val result = repo.vehicleClassStream().first()
 
-            assertEquals("Hypercar", result.name)
-        }
-
-    @Test
-    fun `mIsPlayer が立っているインデックスの車両からクラス名を読み取る`() =
-        runBlocking {
-            val reader =
-                FakeVehicleClassMemoryReader(
-                    buildVehicleClassBuffer(
-                        VehicleClassBufferConfig(numVehicles = 3, playerIndex = 2, vehicleClass = "LMP2"),
-                    ),
-                )
-            val repo = LmuWindowsVehicleClassRepositoryImpl(source = makeSource(reader))
-
-            val result = repo.vehicleClassStream().first()
-
-            assertEquals("LMP2", result.name)
+                assertEquals(input.second, result.name, case)
+            }
         }
 
     @Test
@@ -77,34 +69,6 @@ class LmuWindowsVehicleClassRepositoryImplTest {
             job.cancelAndJoin()
 
             assertSame(received, second)
-        }
-
-    @Test
-    fun `numVehicles が 0 のときは空文字列を emit する`() =
-        runBlocking {
-            val reader =
-                FakeVehicleClassMemoryReader(
-                    buildVehicleClassBuffer(VehicleClassBufferConfig(numVehicles = 0)),
-                )
-            val repo = LmuWindowsVehicleClassRepositoryImpl(source = makeSource(reader))
-
-            val result = repo.vehicleClassStream().first()
-
-            assertEquals("", result.name)
-        }
-
-    @Test
-    fun `mIsPlayer な車両が存在しないときは空文字列を emit する`() =
-        runBlocking {
-            val reader =
-                FakeVehicleClassMemoryReader(
-                    buildVehicleClassBuffer(VehicleClassBufferConfig(numVehicles = 2, playerIndex = -1)),
-                )
-            val repo = LmuWindowsVehicleClassRepositoryImpl(source = makeSource(reader))
-
-            val result = repo.vehicleClassStream().first()
-
-            assertEquals("", result.name)
         }
 
     private fun buildVehicleClassBuffer(config: VehicleClassBufferConfig = VehicleClassBufferConfig()): ByteBuffer {

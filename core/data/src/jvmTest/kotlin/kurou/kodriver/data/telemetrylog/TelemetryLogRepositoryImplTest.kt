@@ -30,65 +30,58 @@ class TelemetryLogRepositoryImplTest {
     @Test
     fun `saveTelemetryLogはEntityへ変換して保存する`() =
         runTest {
-            val dao = FakeTelemetryLogDao()
-            val repository = TelemetryLogRepositoryImpl(dao)
-
-            repository.saveTelemetryLog(
-                createdAt = 1000L,
-                simulator = Simulator.Gt7Ps5,
-                readoutItemKey = Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
-                narratedText = "燃料は残り約1周",
-                narrationOutcome = NarrationOutcome.QUEUED,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson = """{"lapCount":1}""",
+            data class Case(
+                val simulator: Simulator,
+                val key: ReadoutItemKey,
+                val text: String,
+                val source: NarrationSource,
+                val json: String,
             )
-
-            assertEquals(
-                listOf(
-                    TelemetryLogEntity(
-                        createdAt = 1000L,
-                        simulatorId = Simulator.Gt7Ps5.id,
-                        readoutItemKey = Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value,
-                        narratedText = "燃料は残り約1周",
-                        narrationOutcome = NarrationOutcome.QUEUED.id,
-                        narrationSource = NarrationSource.AUTO.id,
-                        telemetryJson = """{"lapCount":1}""",
-                    ),
+            listOf(
+                Case(
+                    Simulator.Gt7Ps5,
+                    Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
+                    "燃料は残り約1周",
+                    NarrationSource.AUTO,
+                    """{"lapCount":1}""",
                 ),
-                dao.logs.first(),
-            )
-        }
-
-    @Test
-    fun `saveTelemetryLogはace_windowsのEntityへ変換して保存する`() =
-        runTest {
-            val dao = FakeTelemetryLogDao()
-            val repository = TelemetryLogRepositoryImpl(dao)
-
-            repository.saveTelemetryLog(
-                createdAt = 1000L,
-                simulator = Simulator.AceWindows,
-                readoutItemKey = AceWindowsReadoutItemKey.RemainingFuel.Root,
-                narratedText = "燃料残量警告",
-                narrationOutcome = NarrationOutcome.QUEUED,
-                narrationSource = NarrationSource.MANUAL,
-                telemetryJson = """{"remainingFuelLiters":8.2}""",
-            )
-
-            assertEquals(
-                listOf(
-                    TelemetryLogEntity(
-                        createdAt = 1000L,
-                        simulatorId = Simulator.AceWindows.id,
-                        readoutItemKey = AceWindowsReadoutItemKey.RemainingFuel.Root.value,
-                        narratedText = "燃料残量警告",
-                        narrationOutcome = NarrationOutcome.QUEUED.id,
-                        narrationSource = NarrationSource.MANUAL.id,
-                        telemetryJson = """{"remainingFuelLiters":8.2}""",
-                    ),
+                Case(
+                    Simulator.AceWindows,
+                    AceWindowsReadoutItemKey.RemainingFuel.Root,
+                    "燃料残量警告",
+                    NarrationSource.MANUAL,
+                    """{"remainingFuelLiters":8.2}""",
                 ),
-                dao.logs.first(),
-            )
+            ).forEach { case ->
+                val dao = FakeTelemetryLogDao()
+                val repository = TelemetryLogRepositoryImpl(dao)
+
+                repository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = case.simulator,
+                    readoutItemKey = case.key,
+                    narratedText = case.text,
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = case.source,
+                    telemetryJson = case.json,
+                )
+
+                assertEquals(
+                    listOf(
+                        TelemetryLogEntity(
+                            createdAt = 1000L,
+                            simulatorId = case.simulator.id,
+                            readoutItemKey = case.key.value,
+                            narratedText = case.text,
+                            narrationOutcome = NarrationOutcome.QUEUED.id,
+                            narrationSource = case.source.id,
+                            telemetryJson = case.json,
+                        ),
+                    ),
+                    dao.logs.first(),
+                    "simulator=${case.simulator}",
+                )
+            }
         }
 
     @Test
@@ -136,77 +129,61 @@ class TelemetryLogRepositoryImplTest {
     @Test
     fun `observeTelemetryLogsはDomainへ変換して観測する`() =
         runTest {
-            val dao =
-                FakeTelemetryLogDao(
-                    initialLogs =
-                        listOf(
-                            TelemetryLogEntity(
-                                id = 1L,
-                                createdAt = 2000L,
-                                simulatorId = Simulator.LmuWindows.id,
-                                readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root.value,
-                                narratedText = "イエローフラッグ",
-                                narrationOutcome = NarrationOutcome.QUEUED.id,
-                                narrationSource = NarrationSource.AUTO.id,
-                                telemetryJson = """{"currentLap":2}""",
-                            ),
-                        ),
-                )
-            val repository = TelemetryLogRepositoryImpl(dao)
-
-            assertEquals(
-                listOf(
-                    TelemetryLog(
-                        id = 1L,
-                        createdAt = 2000L,
-                        simulator = Simulator.LmuWindows,
-                        readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                        narratedText = "イエローフラッグ",
-                        narrationOutcome = NarrationOutcome.QUEUED,
-                        narrationSource = NarrationSource.AUTO,
-                        telemetryJson = """{"currentLap":2}""",
-                    ),
-                ),
-                repository.observeTelemetryLogs().first(),
+            data class Case(
+                val simulator: Simulator,
+                val key: ReadoutItemKey,
+                val text: String,
+                val json: String,
             )
-        }
-
-    @Test
-    fun `observeTelemetryLogsはace_windowsのログもDomainへ変換して観測する`() =
-        runTest {
-            val dao =
-                FakeTelemetryLogDao(
-                    initialLogs =
-                        listOf(
-                            TelemetryLogEntity(
-                                id = 1L,
-                                createdAt = 2000L,
-                                simulatorId = Simulator.AceWindows.id,
-                                readoutItemKey = AceWindowsReadoutItemKey.RemainingFuel.Root.value,
-                                narratedText = "燃料残量警告",
-                                narrationOutcome = NarrationOutcome.QUEUED.id,
-                                narrationSource = NarrationSource.AUTO.id,
-                                telemetryJson = """{"remainingFuelLiters":8.2}""",
-                            ),
-                        ),
-                )
-            val repository = TelemetryLogRepositoryImpl(dao)
-
-            assertEquals(
-                listOf(
-                    TelemetryLog(
-                        id = 1L,
-                        createdAt = 2000L,
-                        simulator = Simulator.AceWindows,
-                        readoutItemKey = AceWindowsReadoutItemKey.RemainingFuel.Root,
-                        narratedText = "燃料残量警告",
-                        narrationOutcome = NarrationOutcome.QUEUED,
-                        narrationSource = NarrationSource.AUTO,
-                        telemetryJson = """{"remainingFuelLiters":8.2}""",
-                    ),
+            listOf(
+                Case(
+                    Simulator.LmuWindows,
+                    LmuWindowsReadoutItemKey.Flag.Root,
+                    "イエローフラッグ",
+                    """{"currentLap":2}""",
                 ),
-                repository.observeTelemetryLogs().first(),
-            )
+                Case(
+                    Simulator.AceWindows,
+                    AceWindowsReadoutItemKey.RemainingFuel.Root,
+                    "燃料残量警告",
+                    """{"remainingFuelLiters":8.2}""",
+                ),
+            ).forEach { case ->
+                val dao =
+                    FakeTelemetryLogDao(
+                        initialLogs =
+                            listOf(
+                                TelemetryLogEntity(
+                                    id = 1L,
+                                    createdAt = 2000L,
+                                    simulatorId = case.simulator.id,
+                                    readoutItemKey = case.key.value,
+                                    narratedText = case.text,
+                                    narrationOutcome = NarrationOutcome.QUEUED.id,
+                                    narrationSource = NarrationSource.AUTO.id,
+                                    telemetryJson = case.json,
+                                ),
+                            ),
+                    )
+                val repository = TelemetryLogRepositoryImpl(dao)
+
+                assertEquals(
+                    listOf(
+                        TelemetryLog(
+                            id = 1L,
+                            createdAt = 2000L,
+                            simulator = case.simulator,
+                            readoutItemKey = case.key,
+                            narratedText = case.text,
+                            narrationOutcome = NarrationOutcome.QUEUED,
+                            narrationSource = NarrationSource.AUTO,
+                            telemetryJson = case.json,
+                        ),
+                    ),
+                    repository.observeTelemetryLogs().first(),
+                    "simulator=${case.simulator}",
+                )
+            }
         }
 
     @Test

@@ -5,33 +5,18 @@ import kotlin.test.assertEquals
 
 class ManualReadoutDefaultsTest {
     @Test
-    fun `上限以内の名前はそのまま返す`() {
-        assertEquals("ABC", "ABC".takeManualReadoutSetName())
-    }
-
-    @Test
-    fun `上限を超える名前は上限文字数に切り詰める`() {
-        val name = "あ".repeat(MANUAL_READOUT_SET_NAME_MAX_LENGTH + 5)
-
-        assertEquals("あ".repeat(MANUAL_READOUT_SET_NAME_MAX_LENGTH), name.takeManualReadoutSetName())
-    }
-
-    @Test
-    fun `上限境界でサロゲートペアを分割しない`() {
-        val name = "a".repeat(MANUAL_READOUT_SET_NAME_MAX_LENGTH - 1) + "🏁"
-
-        assertEquals("a".repeat(MANUAL_READOUT_SET_NAME_MAX_LENGTH - 1), name.takeManualReadoutSetName())
-    }
-
-    @Test
-    fun `上限ちょうどに収まるサロゲートペアは残す`() {
-        val name = "a".repeat(MANUAL_READOUT_SET_NAME_MAX_LENGTH - 2) + "🏁"
-
-        assertEquals(name, name.takeManualReadoutSetName())
-    }
-
-    @Test
-    fun `改行は除去する`() {
-        assertEquals("ABCD", "A\nB\r\nC\rD".takeManualReadoutSetName())
+    fun `名前は上限文字数に切り詰め改行を除去しサロゲートペアを分割しない`() {
+        val max = MANUAL_READOUT_SET_NAME_MAX_LENGTH
+        val fitSurrogate = "a".repeat(max - 2) + "🏁"
+        listOf(
+            "上限以内" to ("ABC" to "ABC"),
+            "上限超過" to ("あ".repeat(max + 5) to "あ".repeat(max)),
+            "上限境界でサロゲートペアが分割される" to
+                (("a".repeat(max - 1) + "🏁") to "a".repeat(max - 1)),
+            "上限ちょうどに収まるサロゲートペア" to (fitSurrogate to fitSurrogate),
+            "改行" to ("A\nB\r\nC\rD" to "ABCD"),
+        ).forEach { (case, io) ->
+            assertEquals(io.second, io.first.takeManualReadoutSetName(), case)
+        }
     }
 }

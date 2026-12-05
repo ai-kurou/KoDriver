@@ -69,39 +69,28 @@ class TcpServerConnectivityRepositoryTest {
         }
 
     @Test
-    fun `要素数が4ではないIPv4アドレスは接続せずfalseを返す`() =
+    fun `接続できないIPv4形式の接続先は接続せずfalseを返す`() =
         runTest {
+            // (ケース名, 接続先)。要素数が4ではない / 数値に変換できない / 範囲外のオクテット
+            val cases =
+                listOf(
+                    "要素数が4ではない" to "127.0.1",
+                    "要素数が4ではない" to "127.0.0.1.2",
+                    "数値に変換できない" to "127.x.0.1",
+                    "数値に変換できない" to "127..0.1",
+                    "範囲外のオクテット" to "-1.0.0.1",
+                    "範囲外のオクテット" to "256.0.0.1",
+                    "範囲外のオクテット" to "+127.0.0.1",
+                    "範囲外のオクテット" to "１２７.0.0.1",
+                    "範囲外のオクテット" to "127.0.0.01",
+                )
             var connectCalled = false
             val checker = TcpServerConnectivityRepository(connect = { _, _, _ -> connectCalled = true })
 
-            assertFalse(checker.isReachable("127.0.1"))
-            assertFalse(checker.isReachable("127.0.0.1.2"))
-            assertFalse(connectCalled)
-        }
-
-    @Test
-    fun `数値に変換できないオクテットは接続せずfalseを返す`() =
-        runTest {
-            var connectCalled = false
-            val checker = TcpServerConnectivityRepository(connect = { _, _, _ -> connectCalled = true })
-
-            assertFalse(checker.isReachable("127.x.0.1"))
-            assertFalse(checker.isReachable("127..0.1"))
-            assertFalse(connectCalled)
-        }
-
-    @Test
-    fun `範囲外のオクテットは接続せずfalseを返す`() =
-        runTest {
-            var connectCalled = false
-            val checker = TcpServerConnectivityRepository(connect = { _, _, _ -> connectCalled = true })
-
-            assertFalse(checker.isReachable("-1.0.0.1"))
-            assertFalse(checker.isReachable("256.0.0.1"))
-            assertFalse(checker.isReachable("+127.0.0.1"))
-            assertFalse(checker.isReachable("１２７.0.0.1"))
-            assertFalse(checker.isReachable("127.0.0.01"))
-            assertFalse(connectCalled)
+            cases.forEach { (name, address) ->
+                assertFalse(checker.isReachable(address), "$name: $address")
+                assertFalse(connectCalled, "$name: $address")
+            }
         }
 
     @Test

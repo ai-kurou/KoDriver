@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.speechrecognition.model
 
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutSimulatorSpec
 
@@ -8,11 +9,13 @@ import kurou.kodriver.domain.model.ManualReadoutSimulatorSpec
  *
  * [key] は手動読み上げ項目のキー、[name] は表示名、[phrases] はコドライバーへ話しかけたときにその項目を読み上げさせる語句
  * （認識結果の表記の揺れに備えた言い方をすべて含む）。
+ * [lapEstimateNote] は、起動後に周回を重ねるまで読み上げできない項目に添える注記（不要なら null）。
  */
 public data class SpeechCommandGuideItem(
     val key: String,
     val name: String,
     val phrases: List<String>,
+    val lapEstimateNote: LapEstimateNote? = null,
 )
 
 /** 音声タブの一覧で、同じ [category] の項目をまとめた1つの区切り。 */
@@ -30,7 +33,8 @@ public fun ManualReadoutSimulatorSpec.toSpeechCommandGuideGroups(): List<SpeechC
         itemDefinitions.values.mapNotNull { definition ->
             val phrases = itemPhrases[definition.key].orEmpty()
             if (phrases.isEmpty()) return@mapNotNull null
-            definition.category to SpeechCommandGuideItem(definition.key, definition.name, phrases)
+            val item = SpeechCommandGuideItem(definition.key, definition.name, phrases, definition.lapEstimateNote)
+            definition.category to item
         }
     return ManualReadoutItemCategory.entries.mapNotNull { category ->
         val categoryItems = items.filter { it.first == category }.map { it.second }

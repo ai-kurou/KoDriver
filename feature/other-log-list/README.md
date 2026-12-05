@@ -8,14 +8,14 @@
 - `TelemetryLogListPaneHost.kt` の `TelemetryLogListPaneHost`: 一覧だけを `DetailPaneScaffold` に載せる、その他タブの詳細ペイン用の Composable。ログをタップすると `ModalBottomSheet` に呼び出し側から渡された `detailContent(logId)` でログ詳細を表示する（`app:shared` が `:feature:other-log-detail` の `TelemetryLogDetailContent` を渡す）。項目の長押しは使わず、フィードバック送信・削除は右端のメニューボタンから行う。個別削除の確認ダイアログと結果スナックバーも持つ。「フィードバック送信」は `onFeedbackClick(logId)` で呼び出し側へ通知する（`app:shared` が `OtherListViewModel.selectFeedbackItem` へ接続する）。`:feature:other-list` の「ログを表示」から `app:shared` 経由で表示する。
 - `TelemetryLogListViewModel.kt`: ログ一覧・選択中ログ・削除確認ダイアログ表示状態などを `StateFlow` で公開する。
 - `TelemetryLogListFlow.kt`: ログ一覧と画面内状態を合成する冷たい `Flow<TelemetryLogListUiState>` を提供する。
-- `ObserveSortedTelemetryLogsUseCase.kt`: `:core:domain` の `ObserveTelemetryLogsUseCase` を作成日時の降順にソートして提供する、この feature 固有のUseCase。
+- `ObserveSortedTelemetryLogsUseCase.kt`: `:core:telemetry-log-domain` の `ObserveTelemetryLogsUseCase` を作成日時の降順にソートして提供する、この feature 固有のUseCase。
 - `TelemetryLogListModule.kt`: この feature の Koin モジュール定義。
 - `TelemetryLogDeleteConfirmDialog.kt`: 個別ログ削除時の確認ダイアログ。
 - `ReadoutItemDisplayName.kt`: ログに紐づく `ReadoutItemKey` の表示名変換。
 
 ## 読み上げ結果（NarrationOutcome）の表示
 
-一覧の各行は、`:core:domain` の `NarrationOutcome` に応じて末尾のアイコン・アクセシビリティ用の説明・前景色を切り替える。
+一覧の各行は、`:core:telemetry-log-domain` の `NarrationOutcome` に応じて末尾のアイコン・アクセシビリティ用の説明・前景色を切り替える。
 
 ログが1件以上ある場合、一覧の先頭に「読み上げ結果」のヒント行を表示する。ヘルプボタンを押すとボトムシートが開き、4種類の結果と2種類の読み上げ経路（計6項目）の説明を確認できる。ログがない場合は既存の空状態を表示し、ヒント行は表示しない。
 

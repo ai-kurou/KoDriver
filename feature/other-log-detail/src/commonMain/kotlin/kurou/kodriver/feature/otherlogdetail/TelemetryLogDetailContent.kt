@@ -56,14 +56,13 @@ internal fun TelemetryLogDetailContent(
     }
 }
 
-@Suppress("DEPRECATION")
 @Composable
 private fun TelemetryLogDetailItem(
     item: TelemetryLogDetailItemUiState,
     modifier: Modifier = Modifier,
 ) {
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text =
                     stringResource(

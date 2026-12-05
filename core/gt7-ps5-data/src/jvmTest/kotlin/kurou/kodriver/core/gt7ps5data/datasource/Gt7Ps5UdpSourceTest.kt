@@ -105,29 +105,22 @@ class Gt7Ps5UdpSourceTest {
         }
 
     @Test
-    fun `マジックバイト不一致のパケットはemitしない`() =
+    fun `マジックバイト不一致やサイズ不足のパケットはemitしない`() =
         runBlocking {
-            val socket = FakeUdpSocket()
-            socket.enqueuePacket(makeEncryptedPacket(magic = 0xDEADBEEF.toInt()))
-            socket.enqueuePacket(makeEncryptedPacket(lapCount = 5))
-            val source = makeSource(socket)
+            listOf(
+                "マジックバイト不一致" to makeEncryptedPacket(magic = 0xDEADBEEF.toInt()),
+                "サイズ不足" to ByteArray(10),
+            ).forEachIndexed { index, (name, invalidPacket) ->
+                val lapCount = (5 + index).toShort()
+                val socket = FakeUdpSocket()
+                socket.enqueuePacket(invalidPacket)
+                socket.enqueuePacket(makeEncryptedPacket(lapCount = lapCount))
+                val source = makeSource(socket)
 
-            val result = source.packetFlow.first()
+                val result = source.packetFlow.first()
 
-            assertEquals(5.toShort(), result.getShort(0x74))
-        }
-
-    @Test
-    fun `パケットサイズが不足している場合はemitしない`() =
-        runBlocking {
-            val socket = FakeUdpSocket()
-            socket.enqueuePacket(ByteArray(10))
-            socket.enqueuePacket(makeEncryptedPacket(lapCount = 7))
-            val source = makeSource(socket)
-
-            val result = source.packetFlow.first()
-
-            assertEquals(7.toShort(), result.getShort(0x74))
+                assertEquals(lapCount, result.getShort(0x74), name)
+            }
         }
 
     @Test
@@ -334,23 +327,15 @@ class Gt7Ps5UdpSourceTest {
         }
 
     @Test
-    fun `不正パケットだけが続いても前回送信から3秒経過するとハートビートを再送する`() =
+    fun `不正パケットだけが続いても前回送信から3秒経過したときだけハートビートを再送する`() =
         runBlocking {
-            // 1パケットごとに1秒進めるため、3パケット目と6パケット目で3秒経過する
-            val heartbeats = countHeartbeatsWhileInvalidPackets(stepMillis = 1_000L, timedReceives = 6)
+            // 1パケットごとに1秒進める。6パケットなら3パケット目と6パケット目で3秒経過し、
+            // 起動時 + 3秒経過時 + 6秒経過時の3回になる。2パケットなら3秒に達せず起動時の1回のみ
+            listOf(6 to 3, 2 to 1).forEach { (timedReceives, expected) ->
+                val heartbeats = countHeartbeatsWhileInvalidPackets(stepMillis = 1_000L, timedReceives = timedReceives)
 
-            // 起動時 + 3秒経過時 + 6秒経過時
-            assertEquals(3, heartbeats)
-        }
-
-    @Test
-    fun `不正パケットだけが続いても3秒経過していなければハートビートを再送しない`() =
-        runBlocking {
-            // 1パケットごとに1秒進めても、2パケット目までは3秒に達しない
-            val heartbeats = countHeartbeatsWhileInvalidPackets(stepMillis = 1_000L, timedReceives = 2)
-
-            // 起動時の1回のみ
-            assertEquals(1, heartbeats)
+                assertEquals(expected, heartbeats, "timedReceives=$timedReceives")
+            }
         }
 }
 

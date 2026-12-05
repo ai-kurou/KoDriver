@@ -17,23 +17,16 @@ class SimulatorLogoDisplayTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `gt7_ps5のロゴ画像を返す`() {
-        var painter by mutableStateOf<Painter?>(null)
+    fun `gt7_ps5とlmu_windowsのロゴ画像を返す`() {
+        val simulatorIds = listOf("gt7_ps5", "lmu_windows")
+        var logos: List<Painter?> = emptyList()
         composeRule.setContent {
-            painter = simulatorLogoImage("gt7_ps5")
+            logos = simulatorIds.map { simulatorLogoImage(it) }
         }
 
-        assertNotNull(painter)
-    }
-
-    @Test
-    fun `lmu_windowsのロゴ画像を返す`() {
-        var painter by mutableStateOf<Painter?>(null)
-        composeRule.setContent {
-            painter = simulatorLogoImage("lmu_windows")
+        simulatorIds.forEachIndexed { index, simulatorId ->
+            assertNotNull(logos[index], "simulatorId: $simulatorId")
         }
-
-        assertNotNull(painter)
     }
 
     @Test

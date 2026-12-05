@@ -91,7 +91,7 @@ class LmuWindowsDebugStateDetailPaneTest {
     }
 
     @Test
-    fun `イエローフラッグ状態カードのタイトルを表示する`() {
+    fun `イエローフラッグ状態・セッション・ゲームフェーズのカードタイトルとLMUの表示名を表示する`() {
         rule.setContent {
             MaterialTheme {
                 LmuWindowsDebugStateDetailPaneContent(
@@ -104,6 +104,9 @@ class LmuWindowsDebugStateDetailPaneTest {
         }
 
         rule.onNodeWithText("イエローフラッグ状態（LMU (Win)のみ）").assertIsDisplayed()
+        rule.onNodeWithText("セッション（LMU (Win)のみ）").assertIsDisplayed()
+        rule.onNodeWithText("ゲームフェーズ（LMU (Win)のみ）").assertIsDisplayed()
+        rule.onNodeWithText("Le Mans Ultimate（Windows版）").assertIsDisplayed()
     }
 
     @Test
@@ -142,22 +145,6 @@ class LmuWindowsDebugStateDetailPaneTest {
 
             rule.onNodeWithText(expectedText).assertIsDisplayed()
         }
-    }
-
-    @Test
-    fun `セッションカードのタイトルを表示する`() {
-        rule.setContent {
-            MaterialTheme {
-                LmuWindowsDebugStateDetailPaneContent(
-                    modifier = Modifier.requiredSize(1560.dp, 1080.dp),
-                    uiState = LmuWindowsDebugStateDetailUiState(),
-                    canNavigateBack = true,
-                    onBack = {},
-                )
-            }
-        }
-
-        rule.onNodeWithText("セッション（LMU (Win)のみ）").assertIsDisplayed()
     }
 
     @Test
@@ -202,22 +189,6 @@ class LmuWindowsDebugStateDetailPaneTest {
     }
 
     @Test
-    fun `ゲームフェーズカードのタイトルを表示する`() {
-        rule.setContent {
-            MaterialTheme {
-                LmuWindowsDebugStateDetailPaneContent(
-                    modifier = Modifier.requiredSize(1560.dp, 1080.dp),
-                    uiState = LmuWindowsDebugStateDetailUiState(),
-                    canNavigateBack = true,
-                    onBack = {},
-                )
-            }
-        }
-
-        rule.onNodeWithText("ゲームフェーズ（LMU (Win)のみ）").assertIsDisplayed()
-    }
-
-    @Test
     fun `gamePhaseの各値に対応する表示文言を表示する`() {
         val expectedByGamePhase =
             mapOf(
@@ -251,22 +222,6 @@ class LmuWindowsDebugStateDetailPaneTest {
 
             rule.onNodeWithText(expectedText).assertIsDisplayed()
         }
-    }
-
-    @Test
-    fun `LMUの表示名を表示する`() {
-        rule.setContent {
-            MaterialTheme {
-                LmuWindowsDebugStateDetailPaneContent(
-                    modifier = Modifier.requiredSize(1560.dp, 1080.dp),
-                    uiState = LmuWindowsDebugStateDetailUiState(),
-                    canNavigateBack = true,
-                    onBack = {},
-                )
-            }
-        }
-
-        rule.onNodeWithText("Le Mans Ultimate（Windows版）").assertIsDisplayed()
     }
 
     @Test

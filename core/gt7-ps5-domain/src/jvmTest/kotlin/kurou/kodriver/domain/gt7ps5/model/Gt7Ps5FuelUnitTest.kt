@@ -18,22 +18,10 @@ class Gt7Ps5FuelUnitTest {
     }
 
     @Test
-    fun `plusは内部値の和を返す`() {
+    fun `四則演算は内部値の演算結果を返す`() {
         assertEquals(Gt7Ps5FuelUnit(30f), Gt7Ps5FuelUnit(10f) + Gt7Ps5FuelUnit(20f))
-    }
-
-    @Test
-    fun `minusは内部値の差を返す`() {
         assertEquals(Gt7Ps5FuelUnit(10f), Gt7Ps5FuelUnit(30f) - Gt7Ps5FuelUnit(20f))
-    }
-
-    @Test
-    fun `Floatで割るとラップあたりの消費量を返す`() {
         assertEquals(Gt7Ps5FuelUnit(5f), Gt7Ps5FuelUnit(20f) / 4f)
-    }
-
-    @Test
-    fun `Gt7Ps5FuelUnitで割ると無次元の比率を返す`() {
         assertEquals(4f, Gt7Ps5FuelUnit(20f) / Gt7Ps5FuelUnit(5f))
     }
 

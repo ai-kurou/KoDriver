@@ -58,18 +58,17 @@ class LmuWindowsFuelBaselineTrackerTest {
     }
 
     @Test
-    fun `燃料量が有限でない場合は起点を更新しない`() {
-        tracker.update(telemetry(10.0, 4))
-        assertEquals(LmuWindowsFuelBaseline(10.0, 4), tracker.update(telemetry(Double.NaN, 5)))
-    }
-
-    @Test
-    fun `容量が有限でない場合は起点を更新しない`() {
-        tracker.update(telemetry(10.0, 4))
-        assertEquals(
-            LmuWindowsFuelBaseline(10.0, 4),
-            tracker.update(telemetry(60.0, 5, capacityLiters = Double.POSITIVE_INFINITY)),
-        )
+    fun `燃料量または容量が有限でない場合は起点を更新しない`() {
+        val cases =
+            listOf(
+                "燃料量がNaN" to telemetry(Double.NaN, 5),
+                "容量が無限大" to telemetry(60.0, 5, capacityLiters = Double.POSITIVE_INFINITY),
+            )
+        cases.forEach { (name, nonFinite) ->
+            val caseTracker = LmuWindowsFuelBaselineTracker()
+            caseTracker.update(telemetry(10.0, 4))
+            assertEquals(LmuWindowsFuelBaseline(10.0, 4), caseTracker.update(nonFinite), name)
+        }
     }
 
     @Test

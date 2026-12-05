@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.speechrecognition.model
 
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
 import kurou.kodriver.domain.model.ManualReadoutSimulatorSpec
@@ -16,7 +17,18 @@ class SpeechCommandGuideTest {
         key: String,
         category: ManualReadoutItemCategory,
         name: String,
-    ) = ManualReadoutItemDefinition(key, category, name, "既定", "{p}", { emptyList() }, { it }, TestKey(key))
+        lapEstimateNote: LapEstimateNote? = null,
+    ) = ManualReadoutItemDefinition(
+        key = key,
+        category = category,
+        name = name,
+        textDefault = "既定",
+        placeholder = "{p}",
+        findUnknownPlaceholders = { emptyList() },
+        previewFormatter = { it },
+        eventKey = TestKey(key),
+        lapEstimateNote = lapEstimateNote,
+    )
 
     @Test
     fun `項目をカテゴリ順にまとめ語句が空または未登録の項目は含めない`() {
@@ -55,6 +67,26 @@ class SpeechCommandGuideTest {
                 ),
             ),
             spec.toSpeechCommandGuideGroups(),
+        )
+    }
+
+    @Test
+    fun `項目定義の注記を案内の項目へ引き継ぐ`() {
+        val spec =
+            ManualReadoutSimulatorSpec(
+                listOf(
+                    definition("laps", ManualReadoutItemCategory.FUEL, "燃料周回数", LapEstimateNote.AFTER_LAUNCH),
+                    definition("fuel", ManualReadoutItemCategory.FUEL, "燃料残量"),
+                ).associateBy { it.key },
+                itemPhrases = mapOf("laps" to listOf("燃料周回"), "fuel" to listOf("燃料")),
+            )
+
+        assertEquals(
+            listOf(
+                SpeechCommandGuideItem("laps", "燃料周回数", listOf("燃料周回"), LapEstimateNote.AFTER_LAUNCH),
+                SpeechCommandGuideItem("fuel", "燃料残量", listOf("燃料"), null),
+            ),
+            spec.toSpeechCommandGuideGroups().single().items,
         )
     }
 

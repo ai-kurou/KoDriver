@@ -51,8 +51,10 @@ import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.KoDriverPhraseChip
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.LapEstimateNoteText
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.speechrecognition.model.SPEECH_RECOGNITION_COMMAND_TIMEOUT_MS
 import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideGroup
@@ -376,6 +378,9 @@ private fun SpeechCommandGuideCard(
                         highlight = highlight?.takeIf { it.phrase == phrase },
                     )
                 }
+            }
+            item.lapEstimateNote?.let { note ->
+                LapEstimateNoteText(excludingPit = note == LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT)
             }
         }
     }

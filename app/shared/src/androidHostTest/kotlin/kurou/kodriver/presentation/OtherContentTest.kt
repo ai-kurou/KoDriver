@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
+import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListUiState
 import kurou.kodriver.feature.othervoicepitchdetail.OtherVoicePitchDetailPaneContent
@@ -59,7 +60,7 @@ class OtherContentTest {
         var backEnabled = false
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(items = listOf(OtherListItemType.VoicePitch), selectedItem = selectedItem),
                 onItemSelected = { selectedItem = it },
                 onClearSelectedItem = {},
@@ -92,7 +93,7 @@ class OtherContentTest {
         var backEnabled = false
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(items = listOf(OtherListItemType.VoiceSpeed), selectedItem = selectedItem),
                 onItemSelected = { selectedItem = it },
                 onClearSelectedItem = {},
@@ -124,7 +125,7 @@ class OtherContentTest {
         var opened = 0
         var selected = false
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(items = listOf(OtherListItemType.WindowsSpeechUnavailable)),
                 onItemSelected = { selected = true },
                 onClearSelectedItem = {},
@@ -146,7 +147,7 @@ class OtherContentTest {
         var backEnabled = false
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(),
                 onItemSelected = { selectionCount++ },
                 onClearSelectedItem = {},
@@ -217,7 +218,7 @@ class OtherContentTest {
         var ttsEnginePlayStoreOpened = false
 
         rule.setContent {
-            OtherContent(
+            OtherListContent(
                 uiState = OtherListUiState(items = listOf(OtherListItemType.TtsEngineMissing)),
                 onItemSelected = {},
                 onOpenTtsEngineInPlayStore = { ttsEnginePlayStoreOpened = true },
@@ -247,7 +248,7 @@ class OtherContentTest {
     private fun ComposeContentTestRule.setOtherContent(state: OtherContentTestState) {
         setContent {
             var selectedItem by remember { mutableStateOf<OtherListItemType?>(null) }
-            OtherContent(
+            OtherListContent(
                 uiState =
                     OtherListUiState(
                         selectedItem = selectedItem,

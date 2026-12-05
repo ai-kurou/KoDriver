@@ -34,6 +34,7 @@ import kurou.kodriver.feature.autoreadoutlist.AutoReadoutContent
 import kurou.kodriver.feature.autoreadoutlist.autoReadoutListModule
 import kurou.kodriver.feature.autoreadoutlist.fakeAutoReadoutListModule
 import kurou.kodriver.feature.autoreadoutlist.registerAllReadoutItemKeys
+import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListUiState
 import org.jetbrains.compose.resources.stringResource
 import org.junit.AfterClass
@@ -136,7 +137,7 @@ class AppScreenScreenshotTest {
                             ),
                         hasAppUpdate = true,
                         otherContent = { _, _ ->
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},
@@ -273,7 +274,7 @@ class AppScreenScreenshotTest {
                             ),
                         hasAppUpdate = true,
                         otherContent = { _, _ ->
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},

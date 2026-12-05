@@ -7,88 +7,47 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-@Suppress("TooManyFunctions")
 class AutoReadoutListItemTypeFromIdTest {
     init {
         registerAllReadoutItemKeys()
     }
 
     @Test
-    fun `lmu_windows の vehicle_approach は LmuWindows_VehicleApproach を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.VehicleApproach,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.VehicleApproach.Root),
-        )
+    fun `lmu_windows の各キーは対応する LmuWindows の項目を返す`() {
+        mapOf(
+            LmuWindowsReadoutItemKey.VehicleApproach.Root to LmuWindowsAutoReadoutListItemType.VehicleApproach,
+            LmuWindowsReadoutItemKey.Flag.Root to LmuWindowsAutoReadoutListItemType.Flag,
+            LmuWindowsReadoutItemKey.VehicleDamage.Root to LmuWindowsAutoReadoutListItemType.VehicleDamage,
+            LmuWindowsReadoutItemKey.MyBestLap.Root to LmuWindowsAutoReadoutListItemType.MyBestLap,
+            LmuWindowsReadoutItemKey.TyreTemperature.Root to LmuWindowsAutoReadoutListItemType.TyreTemperature,
+            LmuWindowsReadoutItemKey.BrakeWear.Root to LmuWindowsAutoReadoutListItemType.BrakeWear,
+            LmuWindowsReadoutItemKey.BrakeTemperature.Root to LmuWindowsAutoReadoutListItemType.BrakeTemperature,
+            LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to
+                LmuWindowsAutoReadoutListItemType.RemainingVirtualEnergy,
+            LmuWindowsReadoutItemKey.RemainingFuel.Root to LmuWindowsAutoReadoutListItemType.RemainingFuel,
+            LmuWindowsReadoutItemKey.TyreWear.Root to LmuWindowsAutoReadoutListItemType.TyreWear,
+            LmuWindowsReadoutItemKey.PitTiming.Root to LmuWindowsAutoReadoutListItemType.PitTiming,
+        ).forEach { (key, expected) ->
+            assertEquals(expected, AutoReadoutListItemType.fromId(Simulator.LmuWindows, key))
+        }
     }
 
     @Test
-    fun `lmu_windows の flag は LmuWindows_Flag を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.Flag,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.Flag.Root),
-        )
+    fun `gt7_ps5 の各キーは対応する Gt7Ps5 の項目を返す`() {
+        mapOf(
+            Gt7Ps5ReadoutItemKey.MyBestLap.Root to Gt7Ps5AutoReadoutListItemType.MyBestLap,
+            Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root to Gt7Ps5AutoReadoutListItemType.RemainingFuelLaps,
+            Gt7Ps5ReadoutItemKey.RemainingFuel.Root to Gt7Ps5AutoReadoutListItemType.RemainingFuel,
+            Gt7Ps5ReadoutItemKey.TyreTemperature.Root to Gt7Ps5AutoReadoutListItemType.TyreTemperature,
+        ).forEach { (key, expected) ->
+            assertEquals(expected, AutoReadoutListItemType.fromId(Simulator.Gt7Ps5, key))
+        }
     }
 
     @Test
-    fun `lmu_windows の vehicle_damage は LmuWindows_VehicleDamage を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.VehicleDamage,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.VehicleDamage.Root),
-        )
-    }
-
-    @Test
-    fun `lmu_windows の my_best_lap は LmuWindows_MyBestLap を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.MyBestLap,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.MyBestLap.Root),
-        )
-    }
-
-    @Test
-    fun `gt7_ps5 の best_lap は Gt7Ps5_BestLap を返す`() {
-        assertEquals(
-            Gt7Ps5AutoReadoutListItemType.MyBestLap,
-            AutoReadoutListItemType.fromId(Simulator.Gt7Ps5, Gt7Ps5ReadoutItemKey.MyBestLap.Root),
-        )
-    }
-
-    @Test
-    fun `lmu_windows に gt7_ps5 の my_best_lap キーを渡すと null を返す`() {
+    fun `シミュレーターに属さないキーは null を返す`() {
         assertNull(AutoReadoutListItemType.fromId(Simulator.LmuWindows, Gt7Ps5ReadoutItemKey.MyBestLap.Root))
-    }
-
-    @Test
-    fun `gt7_ps5 の remaining_fuel_laps は Gt7Ps5_RemainingFuelLaps を返す`() {
-        assertEquals(
-            Gt7Ps5AutoReadoutListItemType.RemainingFuelLaps,
-            AutoReadoutListItemType.fromId(Simulator.Gt7Ps5, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root),
-        )
-    }
-
-    @Test
-    fun `gt7_ps5 の remaining_fuel は Gt7Ps5_RemainingFuel を返す`() {
-        assertEquals(
-            Gt7Ps5AutoReadoutListItemType.RemainingFuel,
-            AutoReadoutListItemType.fromId(Simulator.Gt7Ps5, Gt7Ps5ReadoutItemKey.RemainingFuel.Root),
-        )
-    }
-
-    @Test
-    fun `lmu_windows でシミュレーターに属さないキーは null を返す`() {
         assertNull(AutoReadoutListItemType.fromId(Simulator.LmuWindows, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root))
-    }
-
-    @Test
-    fun `lmu_windows の tyre_temperature は TyreTemperature を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.TyreTemperature,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.TyreTemperature.Root),
-        )
-    }
-
-    @Test
-    fun `gt7_ps5 でシミュレーターに属さないキーは null を返す`() {
         assertNull(AutoReadoutListItemType.fromId(Simulator.Gt7Ps5, LmuWindowsReadoutItemKey.Flag.Root))
     }
 
@@ -113,57 +72,6 @@ class AutoReadoutListItemTypeFromIdTest {
     }
 
     @Test
-    fun `lmu_windows の brake_wear は LmuWindows_BrakeWear を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.BrakeWear,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.BrakeWear.Root),
-        )
-    }
-
-    @Test
-    fun `lmu_windows の brake_temperature は LmuWindows_BrakeTemperature を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.BrakeTemperature,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.BrakeTemperature.Root),
-        )
-    }
-
-    @Test
-    fun `lmu_windows の remaining_virtual_energy は LmuWindows_RemainingVirtualEnergy を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.RemainingVirtualEnergy,
-            AutoReadoutListItemType.fromId(
-                Simulator.LmuWindows,
-                LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
-            ),
-        )
-    }
-
-    @Test
-    fun `lmu_windows の remaining_fuel は LmuWindows_RemainingFuel を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.RemainingFuel,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.RemainingFuel.Root),
-        )
-    }
-
-    @Test
-    fun `lmu_windows の tyre_wear は LmuWindows_TyreWear を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.TyreWear,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.TyreWear.Root),
-        )
-    }
-
-    @Test
-    fun `lmu_windows の pit_timing は LmuWindows_PitTiming を返す`() {
-        assertEquals(
-            LmuWindowsAutoReadoutListItemType.PitTiming,
-            AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.PitTiming.Root),
-        )
-    }
-
-    @Test
     fun `gt7_ps5 のデフォルト並び順は2番目に燃料残量を含む`() {
         assertEquals(
             listOf(
@@ -173,14 +81,6 @@ class AutoReadoutListItemTypeFromIdTest {
                 Gt7Ps5ReadoutItemKey.MyBestLap.Root,
             ),
             AutoReadoutListItemType.defaultOrder(Simulator.Gt7Ps5),
-        )
-    }
-
-    @Test
-    fun `gt7_ps5 の tyre_temperature は Gt7Ps5_TyreTemperature を返す`() {
-        assertEquals(
-            Gt7Ps5AutoReadoutListItemType.TyreTemperature,
-            AutoReadoutListItemType.fromId(Simulator.Gt7Ps5, Gt7Ps5ReadoutItemKey.TyreTemperature.Root),
         )
     }
 }

@@ -7,7 +7,13 @@ import kurou.kodriver.core.narrator.WavResources
 import kurou.kodriver.core.narrator.platformSoundModule
 import kurou.kodriver.core.narrator.readStartSoundBytes
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsNarratorReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsManualReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsRaceFlagReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsVehicleReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
@@ -102,12 +108,14 @@ public val aceWindowsNarratorModule: Module =
                 get(),
                 get(),
                 get(),
+                get(),
                 manualReadoutUseCases = get(),
                 observeDebugReadoutRequest = get(),
             )
         }
 
         // この feature 固有の UseCase 集約 data class（本モジュールで定義）
+        factory { NarratorUseCases(get(), get(), get(), get(), get(), get(), get()) }
         factory { MyBestLapUseCases(get()) }
         factory { RemainingFuelUseCases(get(), get()) }
         factory { RemainingFuelLapsUseCases(get(), get()) }
@@ -136,7 +144,13 @@ public val aceWindowsNarratorModule: Module =
         }
 
         // ドメイン UseCase（:core:domain。get() は :core:ace-windows-data / :core:data の Repository を解決）
-        factory { DetermineAceWindowsNarratorReadoutUseCase() }
+        factory { DetermineAceWindowsMyBestLapReadoutUseCase() }
+        factory { DetermineAceWindowsFuelReadoutUseCase() }
+        factory { DetermineAceWindowsRaceFlagReadoutUseCase() }
+        factory { DetermineAceWindowsTyreReadoutUseCase() }
+        factory { DetermineAceWindowsBrakeReadoutUseCase() }
+        factory { DetermineAceWindowsVehicleReadoutUseCase() }
+        factory { DetermineAceWindowsManualReadoutUseCase() }
         factory { SaveTelemetryLogUseCase(get()) }
         factory { ObserveAceWindowsBestLapTimeUseCase(get()) }
         factory { ObserveAceWindowsFuelUseCase(get()) }

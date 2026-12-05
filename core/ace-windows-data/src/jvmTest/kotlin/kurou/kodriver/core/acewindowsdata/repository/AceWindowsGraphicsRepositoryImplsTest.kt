@@ -29,35 +29,12 @@ class AceWindowsGraphicsRepositoryImplsTest {
         )
 
     @Test
-    fun `Flagはreaderがopen済みのときデータをemitする`() =
+    fun `Flag・Status・BestLapTime・RemainingFuelLapsはreaderがopen済みのときデータをemitする`() =
         runTest {
-            val repo = AceWindowsFlagRepositoryImpl(source = makeSource())
-
-            repo.flagStream().first()
-        }
-
-    @Test
-    fun `Statusはreaderがopen済みのときデータをemitする`() =
-        runTest {
-            val repo = AceWindowsStatusRepositoryImpl(source = makeSource())
-
-            repo.statusStream().first()
-        }
-
-    @Test
-    fun `BestLapTimeはreaderがopen済みのときデータをemitする`() =
-        runTest {
-            val repo = AceWindowsBestLapTimeRepositoryImpl(source = makeSource())
-
-            repo.bestLapTimeStream().first()
-        }
-
-    @Test
-    fun `RemainingFuelLapsはreaderがopen済みのときデータをemitする`() =
-        runTest {
-            val repo = AceWindowsRemainingFuelLapsRepositoryImpl(source = makeSource())
-
-            repo.remainingFuelLapsStream().first()
+            AceWindowsFlagRepositoryImpl(source = makeSource()).flagStream().first()
+            AceWindowsStatusRepositoryImpl(source = makeSource()).statusStream().first()
+            AceWindowsBestLapTimeRepositoryImpl(source = makeSource()).bestLapTimeStream().first()
+            AceWindowsRemainingFuelLapsRepositoryImpl(source = makeSource()).remainingFuelLapsStream().first()
         }
 
     @Test

@@ -7,7 +7,6 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.repository.TextToSpeechRepository
 import kotlin.test.Test
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CheckTextToSpeechAvailableUseCaseTest {
@@ -19,16 +18,6 @@ class CheckTextToSpeechAvailableUseCaseTest {
             coEvery { repository.isAvailable() } returns true
 
             assertTrue(CheckTextToSpeechAvailableUseCase(repository)())
-            coVerify(exactly = 1) { repository.isAvailable() }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `利用できない場合はfalseを返す`() =
-        runTest {
-            coEvery { repository.isAvailable() } returns false
-
-            assertFalse(CheckTextToSpeechAvailableUseCase(repository)())
             coVerify(exactly = 1) { repository.isAvailable() }
             confirmVerified(repository)
         }

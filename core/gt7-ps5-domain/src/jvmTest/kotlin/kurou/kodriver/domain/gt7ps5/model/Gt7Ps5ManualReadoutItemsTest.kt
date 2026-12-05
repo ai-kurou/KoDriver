@@ -1,6 +1,8 @@
 package kurou.kodriver.domain.gt7ps5.model
 
 import kurou.kodriver.domain.model.Gt7Ps5ManualReadoutItem
+import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +32,15 @@ class Gt7Ps5ManualReadoutItemsTest {
         }
         assertEquals("", gt7Ps5ManualReadoutItemName("unknown"))
         assertEquals("", gt7Ps5ManualReadoutItemTextDefault("unknown"))
+    }
+
+    @Test
+    fun `燃料残り周回数だけが起動後の走行を求める注記を持つ`() {
+        gt7Ps5ManualReadoutItemDefinitions.values.forEach { definition ->
+            val isFuelLaps = definition.key == Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value
+            val expected = if (isFuelLaps) LapEstimateNote.AFTER_LAUNCH else null
+            assertEquals(expected, definition.lapEstimateNote, definition.key)
+        }
     }
 
     @Test

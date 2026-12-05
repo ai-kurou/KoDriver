@@ -1,6 +1,6 @@
 # other-server-ip-detail
 
-LMU Windows 版デスクトップアプリ（`:server`）の接続先IPアドレスを設定する画面を提供する feature モジュール。`:server` の `KoDriverServer.start()` が mDNS（`_kodriver._tcp.local.`）でLAN内へ広告するサーバーを検出し、接続先IPの自動入力に使う（詳細は CLAUDE.md の「Ktor サーバー」節を参照）。
+LMU Windows 版デスクトップアプリ（`:server`）の接続先IPアドレスを設定する画面を提供する feature モジュール。`:server` の `KoDriverServer.start()` が mDNS（`_kodriver._tcp.local.`）でLAN内へ広告するサーバーを検出し、接続先IPの自動入力に使う（詳細は `docs/project-notes.md` の「Ktor サーバー」節を参照）。
 
 ## 主要なファイルの役割
 
@@ -13,7 +13,7 @@ LMU Windows 版デスクトップアプリ（`:server`）の接続先IPアドレ
 - `SaveServerIpWithConnectivityCheckUseCase.kt`: 疎通確認を行った上でIPアドレスを保存するUseCase。
 - `OtherServerIpDetailModule.kt`: この feature の Koin モジュール定義。
 
-サーバーの検出と疎通確認は `core:domain` の `DiscoverWindowsServersUseCase` / `CheckServerConnectivityUseCase` を介して利用する。実装は `:core:server-discovery-data` にある。
+サーバーの検出と疎通確認は `core:server-connection-domain` の `DiscoverWindowsServersUseCase` / `CheckServerConnectivityUseCase` を介して利用する。実装は `:core:server-discovery-data` にある。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

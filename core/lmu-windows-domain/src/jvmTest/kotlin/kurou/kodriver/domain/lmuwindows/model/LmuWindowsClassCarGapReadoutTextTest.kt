@@ -36,7 +36,7 @@ class LmuWindowsClassCarGapReadoutTextTest {
     }
 
     @Test
-    fun `先頭のときは前方の節全体を固定文言に置換する`() {
+    fun `先頭のときは前方の節全体を最後尾のときは後方の節全体を固定文言に置換する`() {
         assertEquals(
             "クラス内先頭です、後方2.0秒",
             formatLmuWindowsClassCarGapReadoutText(
@@ -45,10 +45,6 @@ class LmuWindowsClassCarGapReadoutTextTest {
                 behindSeconds = "2.0",
             ),
         )
-    }
-
-    @Test
-    fun `最後尾のときは後方の節全体を固定文言に置換する`() {
         assertEquals(
             "前方1.5秒、クラス内最後尾です",
             formatLmuWindowsClassCarGapReadoutText(

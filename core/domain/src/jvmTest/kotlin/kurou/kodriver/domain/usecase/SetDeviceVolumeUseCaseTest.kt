@@ -29,16 +29,10 @@ class SetDeviceVolumeUseCaseTest {
         }
 
     @Test
-    fun `0未満はIllegalArgumentExceptionをスローする`() =
+    fun `範囲外の値はIllegalArgumentExceptionをスローする`() =
         runTest {
             assertFailsWith<IllegalArgumentException> { SetDeviceVolumeUseCase(repository)(DEVICE_VOLUME_MIN - 1) }
 
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `100超はIllegalArgumentExceptionをスローする`() =
-        runTest {
             assertFailsWith<IllegalArgumentException> { SetDeviceVolumeUseCase(repository)(DEVICE_VOLUME_MAX + 1) }
 
             confirmVerified(repository)

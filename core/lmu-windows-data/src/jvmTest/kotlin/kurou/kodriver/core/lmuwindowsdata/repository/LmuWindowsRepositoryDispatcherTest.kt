@@ -20,147 +20,65 @@ class LmuWindowsRepositoryDispatcherTest {
     private val upstreamDispatchers = mutableListOf<Any?>()
 
     @Test
-    fun `BrakeTemperature の変換は Default ディスパッチャで実行する`() =
+    fun `各 Repository の変換は Default ディスパッチャで実行する`() =
         runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.telemetryBufferFlow } returns dispatcherRecordingFlow()
+            listOf(
+                case("BrakeTemperature", "telemetryBufferFlow") {
+                    LmuWindowsBrakeTemperatureRepositoryImpl(it).brakeTemperatureStream()
+                },
+                case("CarGap", "bufferFlow") { LmuWindowsCarGapRepositoryImpl(it).carGapStream() },
+                case("ClassCarGap", "bufferFlow") { LmuWindowsClassCarGapRepositoryImpl(it).classCarGapStream() },
+                case("Flag", "scoringBufferFlow") { LmuWindowsFlagRepositoryImpl(it).flagStream() },
+                case("PitStatus", "scoringBufferFlow") { LmuWindowsPitStatusRepositoryImpl(it).pitStatusStream() },
+                case("TyreCarcassTemperature", "telemetryBufferFlow") {
+                    LmuWindowsTyreCarcassTemperatureRepositoryImpl(it).tyreCarcassTemperatureStream()
+                },
+                case(
+                    "TyreDetached",
+                    "telemetryBufferFlow",
+                ) { LmuWindowsTyreDetachedRepositoryImpl(it).tyreDetachedStream() },
+                case("TyreWear", "telemetryBufferFlow") { LmuWindowsTyreWearRepositoryImpl(it).tyreWearStream() },
+                case(
+                    "VehicleApproach",
+                    "telemetryBufferFlow",
+                ) { LmuWindowsVehicleApproachRepositoryImpl(it).nearbyVehiclesStream() },
+                case(
+                    "VehicleDamage",
+                    "telemetryBufferFlow",
+                ) { LmuWindowsVehicleDamageRepositoryImpl(it).vehicleDamageStream() },
+                case("VirtualEnergy", "bufferFlow") { LmuWindowsVirtualEnergyRepositoryImpl(it).virtualEnergyStream() },
+            ).forEach { (name, flowName, stream) ->
+                upstreamDispatchers.clear()
+                val source = mockk<LmuWindowsSharedMemorySource>()
+                when (flowName) {
+                    "telemetryBufferFlow" -> every { source.telemetryBufferFlow } returns dispatcherRecordingFlow()
+                    "scoringBufferFlow" -> every { source.scoringBufferFlow } returns dispatcherRecordingFlow()
+                    else -> every { source.bufferFlow } returns dispatcherRecordingFlow()
+                }
 
-            LmuWindowsBrakeTemperatureRepositoryImpl(source).brakeTemperatureStream().toList()
+                stream(source).toList()
 
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.telemetryBufferFlow }
-            confirmVerified(source)
+                assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers, name)
+                when (flowName) {
+                    "telemetryBufferFlow" -> verify(exactly = 1) { source.telemetryBufferFlow }
+                    "scoringBufferFlow" -> verify(exactly = 1) { source.scoringBufferFlow }
+                    else -> verify(exactly = 1) { source.bufferFlow }
+                }
+                confirmVerified(source)
+            }
         }
 
-    @Test
-    fun `CarGap の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
+    private data class Case(
+        val name: String,
+        val flowName: String,
+        val stream: (LmuWindowsSharedMemorySource) -> Flow<*>,
+    )
 
-            LmuWindowsCarGapRepositoryImpl(source).carGapStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `ClassCarGap の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            LmuWindowsClassCarGapRepositoryImpl(source).classCarGapStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `Flag の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.scoringBufferFlow } returns dispatcherRecordingFlow()
-
-            LmuWindowsFlagRepositoryImpl(source).flagStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.scoringBufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `PitStatus の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.scoringBufferFlow } returns dispatcherRecordingFlow()
-
-            LmuWindowsPitStatusRepositoryImpl(source).pitStatusStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.scoringBufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `TyreCarcassTemperature の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.telemetryBufferFlow } returns dispatcherRecordingFlow()
-
-            LmuWindowsTyreCarcassTemperatureRepositoryImpl(source).tyreCarcassTemperatureStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.telemetryBufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `TyreDetached の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.telemetryBufferFlow } returns dispatcherRecordingFlow()
-
-            LmuWindowsTyreDetachedRepositoryImpl(source).tyreDetachedStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.telemetryBufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `TyreWear の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.telemetryBufferFlow } returns dispatcherRecordingFlow()
-
-            LmuWindowsTyreWearRepositoryImpl(source).tyreWearStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.telemetryBufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `VehicleApproach の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.telemetryBufferFlow } returns dispatcherRecordingFlow()
-
-            LmuWindowsVehicleApproachRepositoryImpl(source).nearbyVehiclesStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.telemetryBufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `VehicleDamage の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.telemetryBufferFlow } returns dispatcherRecordingFlow()
-
-            LmuWindowsVehicleDamageRepositoryImpl(source).vehicleDamageStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.telemetryBufferFlow }
-            confirmVerified(source)
-        }
-
-    @Test
-    fun `VirtualEnergy の変換は Default ディスパッチャで実行する`() =
-        runTest {
-            val source = mockk<LmuWindowsSharedMemorySource>()
-            every { source.bufferFlow } returns dispatcherRecordingFlow()
-
-            LmuWindowsVirtualEnergyRepositoryImpl(source).virtualEnergyStream().toList()
-
-            assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers)
-            verify(exactly = 1) { source.bufferFlow }
-            confirmVerified(source)
-        }
+    private fun case(
+        name: String,
+        flowName: String,
+        stream: (LmuWindowsSharedMemorySource) -> Flow<*>,
+    ) = Case(name, flowName, stream)
 
     // 上流が実行されたディスパッチャだけを記録する。値は流さないため、変換自体は実行しない。
     private fun dispatcherRecordingFlow(): Flow<ByteBuffer> =

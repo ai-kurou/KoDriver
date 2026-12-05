@@ -1,6 +1,8 @@
 package kurou.kodriver.feature.manualreadoutdetail
 
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -15,6 +17,7 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
+import kotlin.test.assertEquals
 
 class ManualReadoutSetDetailPaneItemAddTest {
     init {
@@ -25,123 +28,93 @@ class ManualReadoutSetDetailPaneItemAddTest {
     val rule = createComposeRule()
 
     @Test
-    fun `バーチャルエネルギーの残り周回数を追加すると既定文言とプレビューを表示する`() {
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
+    fun `項目を追加すると既定文言とプレビューを表示する`() {
+        val cases =
+            listOf(
+                AddItemCase(
+                    itemLabel = "バーチャルエネルギーの残り周回数",
                     simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
+                    expectedPreview = "バーチャルエネルギーは残り約3周",
                 ),
-            )
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
-                    onDelete = {},
-                )
-            }
-        }
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("バーチャルエネルギーの残り周回数").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("バーチャルエネルギーは残り約3周")
-    }
-
-    @Test
-    fun `タイヤ摩耗の残り周回数を追加すると既定文言とプレビューを表示する`() {
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
+                AddItemCase(
+                    itemLabel = "タイヤ摩耗の残り周回数",
                     simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
+                    expectedPreview = "タイヤは残り約3周",
                 ),
-            )
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
-                    onDelete = {},
-                )
-            }
-        }
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("タイヤ摩耗の残り周回数").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("タイヤは残り約3周")
-    }
-
-    @Test
-    fun `燃料残り周回数を追加すると既定文言とプレビューを表示する`() {
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
+                AddItemCase(
+                    itemLabel = "燃料残り周回数",
                     simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
+                    expectedPreview = "燃料は残り約3周",
                 ),
-            )
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
-                    onDelete = {},
-                )
-            }
-        }
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("燃料残り周回数").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("燃料は残り約3周")
-    }
-
-    @Test
-    fun `自己ベストラップを追加すると既定文言とプレビューを表示する`() {
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
+                AddItemCase(
+                    itemLabel = "自己ベストラップ",
                     simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
+                    expectedPreview = "自己ベストラップ 1分23秒456",
                 ),
-            )
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
-                    onDelete = {},
-                )
-            }
-        }
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("自己ベストラップ").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("自己ベストラップ 1分23秒456")
-    }
-
-    @Test
-    fun `ACEのタイヤ温度を追加すると既定文言とプレビューを表示する`() {
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
+                AddItemCase(
+                    itemLabel = "タイヤ温度",
+                    simulatorId = Simulator.LmuWindows.id,
+                    availableItemKeys = lmuWindowsManualReadoutItemKeys(),
+                    expectedPreview = "タイヤ温度は90℃",
+                ),
+                AddItemCase(
+                    itemLabel = "ブレーキ温度",
+                    simulatorId = Simulator.LmuWindows.id,
+                    availableItemKeys = lmuWindowsManualReadoutItemKeys(),
+                    expectedPreview = "ブレーキ温度は500℃",
+                ),
+                AddItemCase(
+                    itemLabel = "ブレーキ残量",
+                    simulatorId = Simulator.LmuWindows.id,
+                    availableItemKeys = lmuWindowsManualReadoutItemKeys(),
+                    expectedPreview = "ブレーキは残り50%",
+                ),
+                AddItemCase(
+                    itemLabel = "タイヤ温度",
                     simulatorId = Simulator.AceWindows.id,
-                    setNumber = 1,
                     availableItemKeys = aceWindowsManualReadoutItemDefinitions.keys.toList(),
+                    expectedPreview = "タイヤ温度は90℃",
+                ),
+                AddItemCase(
+                    itemLabel = "自己ベストラップ",
+                    simulatorId = Simulator.Gt7Ps5.id,
+                    availableItemKeys = gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
+                    expectedPreview = "自己ベストラップ 1分23秒456",
                 ),
             )
+        val caseIndex = mutableStateOf(0)
+        val state = mutableStateOf(cases.first().toUiState())
         rule.setContent {
             KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
-                    onDelete = {},
-                )
+                // 項目ごとに Pane の状態（選択・スクロール位置など）を作り直すため key で区切る
+                key(caseIndex.value) {
+                    ManualReadoutSetDetailPane(
+                        uiState = state.value,
+                        onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
+                        onDelete = {},
+                    )
+                }
             }
         }
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("タイヤ温度").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("タイヤ温度は90℃")
+        cases.forEachIndexed { index, case ->
+            rule.runOnIdle {
+                caseIndex.value = index
+                state.value = case.toUiState()
+            }
+            rule.onNodeWithText("＋ 項目を追加").performClick()
+            rule.onNodeWithText(case.itemLabel).performScrollTo().performClick()
+            val actualPreview =
+                rule
+                    .onNodeWithTag("manual_readout_preview_sentence")
+                    .fetchSemanticsNode()
+                    .config[SemanticsProperties.Text]
+                    .joinToString(separator = "") { it.text }
+            assertEquals(case.expectedPreview, actualPreview, "${case.itemLabel}（${case.simulatorId}）のプレビュー")
+        }
     }
 
     @Test
@@ -171,30 +144,6 @@ class ManualReadoutSetDetailPaneItemAddTest {
     }
 
     @Test
-    fun `GT7の自己ベストラップを追加すると既定文言とプレビューを表示する`() {
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.Gt7Ps5.id,
-                    setNumber = 1,
-                    availableItemKeys = gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
-                ),
-            )
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
-                    onDelete = {},
-                )
-            }
-        }
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("自己ベストラップ").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("自己ベストラップ 1分23秒456")
-    }
-
-    @Test
     fun `クラス内ギャップを追加すると既定文言とプレビューを表示する`() {
         val state =
             mutableStateOf(
@@ -218,75 +167,17 @@ class ManualReadoutSetDetailPaneItemAddTest {
         rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("前方1.5秒、後方1.5秒")
     }
 
-    @Test
-    fun `タイヤ温度を追加すると既定文言とプレビューを表示する`() {
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = lmuWindowsManualReadoutItemKeys(),
-                ),
+    private data class AddItemCase(
+        val itemLabel: String,
+        val simulatorId: String,
+        val availableItemKeys: List<String>,
+        val expectedPreview: String,
+    ) {
+        fun toUiState(): ManualReadoutSetDetailUiState =
+            ManualReadoutSetDetailUiState(
+                simulatorId = simulatorId,
+                setNumber = 1,
+                availableItemKeys = availableItemKeys,
             )
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
-                    onDelete = {},
-                )
-            }
-        }
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("タイヤ温度").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("タイヤ温度は90℃")
-    }
-
-    @Test
-    fun `ブレーキ温度を追加すると既定文言とプレビューを表示する`() {
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = lmuWindowsManualReadoutItemKeys(),
-                ),
-            )
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
-                    onDelete = {},
-                )
-            }
-        }
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("ブレーキ温度").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("ブレーキ温度は500℃")
-    }
-
-    @Test
-    fun `ブレーキ残量を追加すると既定文言とプレビューを表示する`() {
-        val state =
-            mutableStateOf(
-                ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
-                    setNumber = 1,
-                    availableItemKeys = lmuWindowsManualReadoutItemKeys(),
-                ),
-            )
-        rule.setContent {
-            KoDriverTheme {
-                ManualReadoutSetDetailPane(
-                    uiState = state.value,
-                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
-                    onDelete = {},
-                )
-            }
-        }
-        rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("ブレーキ残量").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("ブレーキは残り50%")
     }
 }

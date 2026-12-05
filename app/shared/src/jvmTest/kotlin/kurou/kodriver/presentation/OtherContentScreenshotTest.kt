@@ -18,6 +18,7 @@ import kurou.kodriver.feature.otherconsoleipdetail.OtherConsoleIpDetailUiState
 import kurou.kodriver.feature.otherfeedbackdetail.OtherFeedbackDetailPaneContent
 import kurou.kodriver.feature.otherfeedbackdetail.OtherFeedbackDetailUiState
 import kurou.kodriver.feature.otherlicensedetail.OtherLicenseDetailPane
+import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListUiState
 import kurou.kodriver.feature.otheroverlaybackgroundopacitydetail.OtherOverlayBackgroundOpacityDetailPaneContent
@@ -41,7 +42,7 @@ class OtherContentScreenshotTest {
                 AppTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(selectedItem = OtherListItemType.ConsoleIp),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},
@@ -71,7 +72,7 @@ class OtherContentScreenshotTest {
                 AppTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(840.dp, 1080.dp)) {
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(selectedItem = OtherListItemType.Volume),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},
@@ -101,7 +102,7 @@ class OtherContentScreenshotTest {
                 AppTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(selectedItem = OtherListItemType.VoiceSpeed),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},
@@ -131,7 +132,7 @@ class OtherContentScreenshotTest {
                 AppTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(selectedItem = OtherListItemType.VoicePitch),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},
@@ -161,7 +162,7 @@ class OtherContentScreenshotTest {
                 AppTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(selectedItem = OtherListItemType.OverlayBackgroundOpacity),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},
@@ -191,7 +192,7 @@ class OtherContentScreenshotTest {
                 AppTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(840.dp, 1080.dp)) {
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(selectedItem = OtherListItemType.Feedback),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},
@@ -221,7 +222,7 @@ class OtherContentScreenshotTest {
                 AppTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(selectedItem = OtherListItemType.License),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},
@@ -250,7 +251,7 @@ class OtherContentScreenshotTest {
                 AppTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(selectedItem = OtherListItemType.DebugState),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},
@@ -280,7 +281,7 @@ class OtherContentScreenshotTest {
                 AppTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
-                            OtherContent(
+                            OtherListContent(
                                 uiState = OtherListUiState(selectedItem = null),
                                 onItemSelected = {},
                                 onClearSelectedItem = {},

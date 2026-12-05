@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class ReadoutItemDisplayTest {
     @get:Rule
@@ -70,11 +69,13 @@ class ReadoutItemDisplayTest {
     }
 
     @Test
-    fun `未対応のreadoutItemKeyValueを渡すと表示名の取得で例外が発生する`() {
-        assertFailsWith<IllegalStateException> {
-            composeRule.setContent {
-                readoutItemDisplayName("unknown_readout_item")
-            }
+    fun `未対応のreadoutItemKeyValueを渡すとキー文字列をそのまま返す`() {
+        var actual by mutableStateOf("")
+
+        composeRule.setContent {
+            actual = readoutItemDisplayName("unknown_readout_item")
         }
+
+        assertEquals("unknown_readout_item", actual)
     }
 }

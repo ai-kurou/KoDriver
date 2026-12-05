@@ -1,5 +1,7 @@
 <resources>
     <string name="navigate_back">戻る</string>
+    <string name="lap_estimate_after_launch">起動後に1周以上走行すると読み上げできます。値は起動後の消費量からの推定です。</string>
+    <string name="lap_estimate_excluding_pit">補給・タイヤ交換をした周は計測に使いません。</string>
     <string name="debug_state_unavailable">未取得</string>
     <string name="simulator_name_lmu_windows">Le Mans Ultimate（Windows版）</string>
     <string name="simulator_name_gt7_ps5">Gran Turismo 7（PS5）</string>

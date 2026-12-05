@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.lmuwindows.model
 
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.LmuWindowsManualReadoutItem
 import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -25,6 +26,20 @@ class LmuWindowsManualReadoutItemsTest {
             assertEquals(emptyList(), definition.findUnknownPlaceholders(definition.placeholder))
             assertTrue(definition.textDefault.contains(definition.placeholder))
             assertFalse(definition.previewFormatter(definition.textDefault).contains(definition.placeholder))
+        }
+    }
+
+    @Test
+    fun `残り周回数の3項目だけが補給と交換を除く注記を持つ`() {
+        val lapKeys =
+            setOf(
+                LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value,
+                LmuWindowsReadoutItemKey.PitTiming.TyreWear.value,
+                LmuWindowsReadoutItemKey.RemainingFuel.Laps.value,
+            )
+        lmuWindowsManualReadoutItemDefinitions.values.forEach { definition ->
+            val expected = if (definition.key in lapKeys) LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT else null
+            assertEquals(expected, definition.lapEstimateNote, definition.key)
         }
     }
 

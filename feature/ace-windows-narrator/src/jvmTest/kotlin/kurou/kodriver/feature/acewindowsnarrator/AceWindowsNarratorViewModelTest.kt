@@ -4,6 +4,7 @@ package kurou.kodriver.feature.acewindowsnarrator
 
 import androidx.lifecycle.viewModelScope
 import io.mockk.Runs
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -59,6 +60,13 @@ import kurou.kodriver.domain.acewindows.repository.AceWindowsTyreTemperaturePref
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsManualReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsRaceFlagReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsVehicleReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
@@ -216,6 +224,17 @@ class AceWindowsNarratorViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun narratorUseCases() =
+        NarratorUseCases(
+            DetermineAceWindowsMyBestLapReadoutUseCase(),
+            DetermineAceWindowsFuelReadoutUseCase(),
+            DetermineAceWindowsRaceFlagReadoutUseCase(),
+            DetermineAceWindowsTyreReadoutUseCase(),
+            DetermineAceWindowsBrakeReadoutUseCase(),
+            DetermineAceWindowsVehicleReadoutUseCase(),
+            DetermineAceWindowsManualReadoutUseCase(),
+        )
+
     @Suppress("LongParameterList")
     private fun createViewModel(
         fuelChannel: Channel<AceWindowsFuelData>,
@@ -261,6 +280,7 @@ class AceWindowsNarratorViewModelTest {
                     ObserveManualReadoutSetsUseCase(manualSetRepository),
                 ),
             observeDebugReadoutRequest = ObserveDebugReadoutRequestUseCase(debugRequestRepository),
+            narratorUseCases = narratorUseCases(),
             myBestLapUseCases =
                 MyBestLapUseCases(
                     observeBestLapTime = ObserveAceWindowsBestLapTimeUseCase(bestLapTimeRepository),
@@ -577,256 +597,237 @@ class AceWindowsNarratorViewModelTest {
         }
 
     @Test
-    fun `手動燃料は受信から5秒以内なら現在値を読み上げる`() =
+    fun `手動燃料は受信からの経過時間とシミュレーター切替に応じて読み上げる`() =
         runTest(testDispatcher) {
-            assertManualReadout(hotkey = false, fuelAgeMs = 5_000L, expectedText = "燃料は残り43%")
-        }
-
-    @Test
-    fun `手動燃料は5秒を超えたらデータなしを読み上げる`() =
-        runTest(testDispatcher) {
-            assertManualReadout(hotkey = false, fuelAgeMs = 5_001L, expectedText = "燃料残量はデータがありません")
-        }
-
-    @Test
-    fun `手動燃料は未受信ならデータなしを読み上げる`() =
-        runTest(testDispatcher) {
-            assertManualReadout(hotkey = true, expectedText = "燃料残量はデータがありません")
-        }
-
-    @Test
-    fun `手動燃料は保存順に編集文言を連結する`() =
-        runTest(testDispatcher) {
-            assertManualReadout(hotkey = false, fuelAgeMs = 0L, expectedText = "後43、後43", concatenate = true)
-        }
-
-    @Test
-    fun `シミュレーターを切り替えると手動燃料の現在値をクリアする`() =
-        runTest(testDispatcher) {
-            assertManualReadout(hotkey = false, fuelAgeMs = 0L, expectedText = "燃料残量はデータがありません", switchSimulator = true)
-        }
-
-    @Test
-    fun `手動燃料周回数は受信から5秒以内なら切り捨てた周回数を読み上げる`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                valueAgeMs = 5_000L,
-                expectedText = "燃料は残り約5周",
-                itemKeys = listOf(AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value),
+            assertManualReadouts(
+                ManualCase(
+                    hotkey = false,
+                    fuelAgeMs = 5_000L,
+                    expectedText = "燃料は残り43%",
+                ),
+                ManualCase(
+                    hotkey = false,
+                    fuelAgeMs = 5_001L,
+                    expectedText = "燃料残量はデータがありません",
+                ),
+                ManualCase(
+                    hotkey = true,
+                    expectedText = "燃料残量はデータがありません",
+                ),
+                ManualCase(
+                    hotkey = false,
+                    fuelAgeMs = 0L,
+                    expectedText = "後43、後43",
+                    concatenate = true,
+                ),
+                ManualCase(
+                    hotkey = false,
+                    fuelAgeMs = 0L,
+                    expectedText = "燃料残量はデータがありません",
+                    switchSimulator = true,
+                ),
             )
         }
 
     @Test
-    fun `手動燃料周回数は5秒を超えたらデータなしを読み上げる`() =
+    fun `手動燃料周回数は受信からの経過時間とシミュレーター切替に応じて読み上げる`() =
         runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                valueAgeMs = 5_001L,
-                expectedText = "燃料残り周回数はデータがありません",
-                itemKeys = listOf(AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value),
+            assertManualReadouts(
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 5_000L,
+                    expectedText = "燃料は残り約5周",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value),
+                ),
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 5_001L,
+                    expectedText = "燃料残り周回数はデータがありません",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value),
+                ),
+                ManualCase(
+                    hotkey = true,
+                    expectedText = "燃料残り周回数はデータがありません",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value),
+                ),
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 0L,
+                    expectedText = "燃料残り周回数はデータがありません",
+                    switchSimulator = true,
+                    itemKeys = listOf(AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value),
+                ),
             )
         }
 
     @Test
-    fun `手動燃料周回数は未受信ならデータなしを読み上げる`() =
+    fun `手動自己ベストラップは経過時間によらず最後の値を読み上げシミュレーター切替でクリアする`() =
         runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = true,
-                expectedText = "燃料残り周回数はデータがありません",
-                itemKeys = listOf(AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value),
+            assertManualReadouts(
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 5_000L,
+                    expectedText = "自己ベストラップ 1分23秒456",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.MyBestLap.Root.value),
+                ),
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 60_000L,
+                    expectedText = "自己ベストラップ 1分23秒456",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.MyBestLap.Root.value),
+                ),
+                ManualCase(
+                    hotkey = true,
+                    valueAgeMs = 0L,
+                    expectedText = "自己ベストラップはデータがありません",
+                    switchSimulator = true,
+                    itemKeys = listOf(AceWindowsReadoutItemKey.MyBestLap.Root.value),
+                ),
             )
         }
 
     @Test
-    fun `シミュレーターを切り替えると手動燃料周回数の現在値をクリアする`() =
+    fun `手動タイヤ温度は受信からの経過時間とシミュレーター切替に応じて読み上げる`() =
         runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                valueAgeMs = 0L,
-                expectedText = "燃料残り周回数はデータがありません",
-                switchSimulator = true,
-                itemKeys = listOf(AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value),
+            assertManualReadouts(
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 5_000L,
+                    expectedText = "タイヤ温度は85℃",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.TyreTemperature.Root.value),
+                ),
+                ManualCase(
+                    hotkey = false,
+                    expectedText = "タイヤ温度はデータがありません",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.TyreTemperature.Root.value),
+                ),
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 5_001L,
+                    expectedText = "タイヤ温度はデータがありません",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.TyreTemperature.Root.value),
+                ),
+                ManualCase(
+                    hotkey = true,
+                    valueAgeMs = 0L,
+                    expectedText = "タイヤ温度はデータがありません",
+                    switchSimulator = true,
+                    itemKeys = listOf(AceWindowsReadoutItemKey.TyreTemperature.Root.value),
+                ),
             )
         }
 
     @Test
-    fun `手動自己ベストラップは受信から5秒以内ならラップタイムを読み上げる`() =
+    fun `手動前後車ギャップは受信からの経過時間とシミュレーター切替に応じて読み上げる`() =
         runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                valueAgeMs = 5_000L,
-                expectedText = "自己ベストラップ 1分23秒456",
-                itemKeys = listOf(AceWindowsReadoutItemKey.MyBestLap.Root.value),
+            assertManualReadouts(
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 5_000L,
+                    expectedText = "前方1.5秒、後方2.3秒",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.CarGap.Root.value),
+                ),
+                ManualCase(
+                    hotkey = false,
+                    expectedText = "前後車とのギャップはデータがありません",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.CarGap.Root.value),
+                ),
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 5_001L,
+                    expectedText = "前後車とのギャップはデータがありません",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.CarGap.Root.value),
+                ),
+                ManualCase(
+                    hotkey = true,
+                    valueAgeMs = 0L,
+                    expectedText = "前後車とのギャップはデータがありません",
+                    switchSimulator = true,
+                    itemKeys = listOf(AceWindowsReadoutItemKey.CarGap.Root.value),
+                ),
             )
         }
 
     @Test
-    fun `手動自己ベストラップは5秒を超えても最後に受信した値を読み上げる`() =
+    fun `手動ブレーキ温度は受信からの経過時間とシミュレーター切替に応じて読み上げる`() =
         runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                valueAgeMs = 60_000L,
-                expectedText = "自己ベストラップ 1分23秒456",
-                itemKeys = listOf(AceWindowsReadoutItemKey.MyBestLap.Root.value),
+            assertManualReadouts(
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 5_000L,
+                    expectedText = "ブレーキ温度は485℃",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                ),
+                ManualCase(
+                    hotkey = false,
+                    expectedText = "ブレーキ温度はデータがありません",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                ),
+                ManualCase(
+                    hotkey = false,
+                    valueAgeMs = 5_001L,
+                    expectedText = "ブレーキ温度はデータがありません",
+                    itemKeys = listOf(AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                ),
+                ManualCase(
+                    hotkey = true,
+                    valueAgeMs = 0L,
+                    expectedText = "ブレーキ温度はデータがありません",
+                    switchSimulator = true,
+                    itemKeys = listOf(AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                ),
             )
         }
 
-    @Test
-    fun `シミュレーターを切り替えると手動自己ベストラップの現在値をクリアする`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = true,
-                valueAgeMs = 0L,
-                expectedText = "自己ベストラップはデータがありません",
-                switchSimulator = true,
-                itemKeys = listOf(AceWindowsReadoutItemKey.MyBestLap.Root.value),
-            )
-        }
+    private data class ManualCase(
+        val hotkey: Boolean,
+        val expectedText: String,
+        val fuelAgeMs: Long? = null,
+        val valueAgeMs: Long? = null,
+        val concatenate: Boolean = false,
+        val switchSimulator: Boolean = false,
+        val itemKeys: List<String>? = null,
+    )
 
-    @Test
-    fun `手動タイヤ温度は5秒以内なら最高温度を読む`() =
-        runTest(testDispatcher) {
+    private suspend fun TestScope.assertManualReadouts(vararg cases: ManualCase) {
+        cases.forEach { case ->
+            clearMocks(
+                manualRequestRepository,
+                manualHotkeyRepository,
+                manualItemRequestRepository,
+                manualSetRepository,
+                debugRequestRepository,
+                bestLapTimeRepository,
+                fuelRepository,
+                remainingFuelPreferencesRepository,
+                remainingFuelLapsRepository,
+                remainingFuelLapsPreferencesRepository,
+                simulatorPreferencesRepository,
+                autoReadoutPreferencesRepository,
+                telemetryLogRepository,
+                queuePreferencesRepository,
+                flagRepository,
+                flagPreferencesRepository,
+                brakeTemperatureRepository,
+                brakeTemperaturePreferencesRepository,
+                tyreCarcassTemperatureRepository,
+                tyreTemperaturePreferencesRepository,
+                vehicleApproachRepository,
+                gapRepository,
+                vehicleApproachPreferencesRepository,
+                ttsEngine,
+            )
             assertManualReadout(
-                hotkey = false,
-                expectedText = "タイヤ温度は85℃",
-                valueAgeMs = 5_000L,
-                switchSimulator = false,
-                itemKeys = listOf(AceWindowsReadoutItemKey.TyreTemperature.Root.value),
+                hotkey = case.hotkey,
+                fuelAgeMs = case.fuelAgeMs,
+                expectedText = case.expectedText,
+                concatenate = case.concatenate,
+                switchSimulator = case.switchSimulator,
+                valueAgeMs = case.valueAgeMs,
+                itemKeys = case.itemKeys,
             )
         }
-
-    @Test
-    fun `手動タイヤ温度は未受信ならデータなしを読む`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                expectedText = "タイヤ温度はデータがありません",
-                valueAgeMs = null,
-                switchSimulator = false,
-                itemKeys = listOf(AceWindowsReadoutItemKey.TyreTemperature.Root.value),
-            )
-        }
-
-    @Test
-    fun `手動タイヤ温度は5秒超ならデータなしを読む`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                expectedText = "タイヤ温度はデータがありません",
-                valueAgeMs = 5_001L,
-                switchSimulator = false,
-                itemKeys = listOf(AceWindowsReadoutItemKey.TyreTemperature.Root.value),
-            )
-        }
-
-    @Test
-    fun `手動前後車ギャップは5秒以内なら前後の秒数を読む`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                expectedText = "前方1.5秒、後方2.3秒",
-                valueAgeMs = 5_000L,
-                switchSimulator = false,
-                itemKeys = listOf(AceWindowsReadoutItemKey.CarGap.Root.value),
-            )
-        }
-
-    @Test
-    fun `手動前後車ギャップは未受信ならデータなしを読む`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                expectedText = "前後車とのギャップはデータがありません",
-                valueAgeMs = null,
-                switchSimulator = false,
-                itemKeys = listOf(AceWindowsReadoutItemKey.CarGap.Root.value),
-            )
-        }
-
-    @Test
-    fun `手動前後車ギャップは5秒超ならデータなしを読む`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                expectedText = "前後車とのギャップはデータがありません",
-                valueAgeMs = 5_001L,
-                switchSimulator = false,
-                itemKeys = listOf(AceWindowsReadoutItemKey.CarGap.Root.value),
-            )
-        }
-
-    @Test
-    fun `シミュレーターを切り替えると手動前後車ギャップの現在値をクリアする`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = true,
-                expectedText = "前後車とのギャップはデータがありません",
-                valueAgeMs = 0L,
-                switchSimulator = true,
-                itemKeys = listOf(AceWindowsReadoutItemKey.CarGap.Root.value),
-            )
-        }
-
-    @Test
-    fun `シミュレーターを切り替えると手動タイヤ温度の現在値をクリアする`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = true,
-                expectedText = "タイヤ温度はデータがありません",
-                valueAgeMs = 0L,
-                switchSimulator = true,
-                itemKeys = listOf(AceWindowsReadoutItemKey.TyreTemperature.Root.value),
-            )
-        }
-
-    @Test
-    fun `手動ブレーキ温度は5秒以内なら最高温度を読む`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                expectedText = "ブレーキ温度は485℃",
-                valueAgeMs = 5_000L,
-                switchSimulator = false,
-                itemKeys = listOf(AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
-            )
-        }
-
-    @Test
-    fun `手動ブレーキ温度は未受信ならデータなしを読む`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                expectedText = "ブレーキ温度はデータがありません",
-                valueAgeMs = null,
-                switchSimulator = false,
-                itemKeys = listOf(AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
-            )
-        }
-
-    @Test
-    fun `手動ブレーキ温度は5秒超ならデータなしを読む`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = false,
-                expectedText = "ブレーキ温度はデータがありません",
-                valueAgeMs = 5_001L,
-                switchSimulator = false,
-                itemKeys = listOf(AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
-            )
-        }
-
-    @Test
-    fun `シミュレーターを切り替えると手動ブレーキ温度の現在値をクリアする`() =
-        runTest(testDispatcher) {
-            assertManualReadout(
-                hotkey = true,
-                expectedText = "ブレーキ温度はデータがありません",
-                valueAgeMs = 0L,
-                switchSimulator = true,
-                itemKeys = listOf(AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
-            )
-        }
+    }
 
     private suspend fun TestScope.assertManualReadout(
         hotkey: Boolean,

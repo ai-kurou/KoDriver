@@ -142,28 +142,17 @@ class DesktopTextToSpeechRepositoryTest {
         }
 
     @Test
-    fun `speakは保存済み速度を渡し範囲外は上下限に丸める`() =
+    fun `speakは速度とピッチを渡し範囲外は上下限に丸める`() =
         runTest {
             val synthesizer = FakeSpeechSynthesizer()
             val repository = DesktopTextToSpeechRepository(synthesizer)
 
-            repository.speak("試聴", speed = 1.5f)
-            repository.speak("試聴", speed = 0.1f)
-            repository.speak("試聴", speed = 3.0f)
+            listOf(1.5f, 0.1f, 3.0f).forEach { value ->
+                repository.speak("試聴", speed = value)
+                repository.speak("試聴", pitch = value)
+            }
 
-            assertEquals(listOf(1.5f, 0.5f, 2.0f), synthesizer.spokenSpeeds)
-        }
-
-    @Test
-    fun `speakはピッチを上下限に制限して音声合成へ渡す`() =
-        runTest {
-            val synthesizer = FakeSpeechSynthesizer()
-            val repository = DesktopTextToSpeechRepository(synthesizer)
-
-            repository.speak("試聴", pitch = 1.5f)
-            repository.speak("試聴", pitch = 0.1f)
-            repository.speak("試聴", pitch = 3.0f)
-
-            assertEquals(listOf(1.5f, 0.5f, 2.0f), synthesizer.spokenPitches)
+            assertEquals(listOf(1.5f, 1.0f, 0.5f, 1.0f, 2.0f, 1.0f), synthesizer.spokenSpeeds)
+            assertEquals(listOf(1.0f, 1.5f, 1.0f, 0.5f, 1.0f, 2.0f), synthesizer.spokenPitches)
         }
 }

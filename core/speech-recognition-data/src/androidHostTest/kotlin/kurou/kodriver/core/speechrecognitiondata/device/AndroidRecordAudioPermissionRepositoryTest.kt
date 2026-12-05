@@ -11,8 +11,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -21,16 +20,16 @@ class AndroidRecordAudioPermissionRepositoryTest {
     private val repository = AndroidRecordAudioPermissionRepository(context)
 
     @Test
-    fun `マイクの権限が許可されている場合はtrueを返す`() {
-        shadowOf(context as Application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+    fun `マイクの権限の許可状態をそのまま返す`() {
+        val application = context as Application
+        listOf(true, false).forEach { granted ->
+            if (granted) {
+                shadowOf(application).grantPermissions(Manifest.permission.RECORD_AUDIO)
+            } else {
+                shadowOf(application).denyPermissions(Manifest.permission.RECORD_AUDIO)
+            }
 
-        assertTrue(repository.isGranted())
-    }
-
-    @Test
-    fun `マイクの権限が未許可の場合はfalseを返す`() {
-        shadowOf(context as Application).denyPermissions(Manifest.permission.RECORD_AUDIO)
-
-        assertFalse(repository.isGranted())
+            assertEquals(granted, repository.isGranted(), "許可=$granted")
+        }
     }
 }

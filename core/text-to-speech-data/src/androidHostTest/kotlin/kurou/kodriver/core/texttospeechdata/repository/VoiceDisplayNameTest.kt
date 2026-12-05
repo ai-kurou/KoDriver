@@ -8,26 +8,13 @@ import kotlin.test.assertEquals
 
 class VoiceDisplayNameTest {
     @Test
-    fun `ローカル音声名を整形する`() {
-        assertEquals("日本語 (jab・ローカル)", formatVoiceDisplayName("ja-jp-x-jab-local"))
-        confirmVerified()
-    }
-
-    @Test
-    fun `ネットワーク音声名を整形する`() {
-        assertEquals("日本語 (jab・ネットワーク)", formatVoiceDisplayName("ja-jp-x-jab-network"))
-        confirmVerified()
-    }
-
-    @Test
-    fun `その他のvariantはそのまま表示する`() {
-        assertEquals("日本語 (jab・custom)", formatVoiceDisplayName("ja-jp-x-jab-custom"))
-        confirmVerified()
-    }
-
-    @Test
-    fun `大文字の音声名も整形する`() {
-        assertEquals("日本語 (jab・ローカル)", formatVoiceDisplayName("JA-JP-X-JAB-LOCAL"))
+    fun `音声名を種類ごとに整形する`() {
+        mapOf(
+            "ja-jp-x-jab-local" to "日本語 (jab・ローカル)",
+            "ja-jp-x-jab-network" to "日本語 (jab・ネットワーク)",
+            "ja-jp-x-jab-custom" to "日本語 (jab・custom)",
+            "JA-JP-X-JAB-LOCAL" to "日本語 (jab・ローカル)",
+        ).forEach { (name, expected) -> assertEquals(expected, formatVoiceDisplayName(name), name) }
         confirmVerified()
     }
 

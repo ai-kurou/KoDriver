@@ -270,35 +270,23 @@ class AppScreenViewModelTest {
         }
 
     @Test
-    fun `Dynamic Colorが有効な場合dynamicColorEnabledがtrueになる`() =
+    fun `Dynamic Colorの設定がdynamicColorEnabledに反映される`() =
         runTest {
-            val viewModel = createViewModel(dynamicColorEnabled = true)
+            listOf(true, false).forEach { enabled ->
+                val viewModel = createViewModel(dynamicColorEnabled = enabled)
 
-            assertTrue(viewModel.uiState.first().dynamicColorEnabled)
+                assertEquals(enabled, viewModel.uiState.first().dynamicColorEnabled, "dynamicColorEnabled=$enabled")
+            }
         }
 
     @Test
-    fun `Dynamic Colorが無効な場合dynamicColorEnabledがfalseになる`() =
+    fun `ハプティックフィードバックの設定がhapticFeedbackEnabledに反映される`() =
         runTest {
-            val viewModel = createViewModel(dynamicColorEnabled = false)
+            listOf(true, false).forEach { enabled ->
+                val viewModel = createViewModel(hapticFeedbackEnabled = enabled)
 
-            assertFalse(viewModel.uiState.first().dynamicColorEnabled)
-        }
-
-    @Test
-    fun `ハプティックフィードバックが有効な場合hapticFeedbackEnabledがtrueになる`() =
-        runTest {
-            val viewModel = createViewModel(hapticFeedbackEnabled = true)
-
-            assertTrue(viewModel.uiState.first().hapticFeedbackEnabled)
-        }
-
-    @Test
-    fun `ハプティックフィードバックが無効な場合hapticFeedbackEnabledがfalseになる`() =
-        runTest {
-            val viewModel = createViewModel(hapticFeedbackEnabled = false)
-
-            assertFalse(viewModel.uiState.first().hapticFeedbackEnabled)
+                assertEquals(enabled, viewModel.uiState.first().hapticFeedbackEnabled, "hapticFeedbackEnabled=$enabled")
+            }
         }
 
     @Test
@@ -339,58 +327,40 @@ class AppScreenViewModelTest {
         }
 
     @Test
-    fun `スリープさせない設定が有効かつテレメトリ受信中の場合keepScreenOnがtrueになる`() =
+    fun `スリープさせない設定とテレメトリ受信状態の組み合わせでkeepScreenOnが決まる`() =
         runTest {
-            val viewModel =
-                createViewModel(
-                    keepScreenOnEnabled = true,
-                    isTelemetryReceiving = true,
-                    selectedSimulator = Simulator.Gt7Ps5,
+            listOf(
+                Triple(true, true, true),
+                Triple(true, false, false),
+                Triple(false, true, false),
+            ).forEach { (keepScreenOnEnabled, isTelemetryReceiving, expected) ->
+                val viewModel =
+                    createViewModel(
+                        keepScreenOnEnabled = keepScreenOnEnabled,
+                        isTelemetryReceiving = isTelemetryReceiving,
+                        selectedSimulator = Simulator.Gt7Ps5,
+                    )
+
+                assertEquals(
+                    expected,
+                    viewModel.uiState.first().keepScreenOn,
+                    "keepScreenOnEnabled=$keepScreenOnEnabled, isTelemetryReceiving=$isTelemetryReceiving",
                 )
-
-            assertTrue(viewModel.uiState.first().keepScreenOn)
+            }
         }
 
     @Test
-    fun `スリープさせない設定が有効でもテレメトリ未受信の場合keepScreenOnはfalseになる`() =
+    fun `初期状態の権限状態がaccessLocalNetworkPermissionGrantedに反映される`() =
         runTest {
-            val viewModel =
-                createViewModel(
-                    keepScreenOnEnabled = true,
-                    isTelemetryReceiving = false,
-                    selectedSimulator = Simulator.Gt7Ps5,
+            listOf(true, false).forEach { granted ->
+                val viewModel = createViewModel(accessLocalNetworkPermissionGranted = granted)
+
+                assertEquals(
+                    granted,
+                    viewModel.uiState.first().accessLocalNetworkPermissionGranted,
+                    "accessLocalNetworkPermissionGranted=$granted",
                 )
-
-            assertFalse(viewModel.uiState.first().keepScreenOn)
-        }
-
-    @Test
-    fun `テレメトリ受信中でもスリープさせない設定が無効な場合keepScreenOnはfalseになる`() =
-        runTest {
-            val viewModel =
-                createViewModel(
-                    keepScreenOnEnabled = false,
-                    isTelemetryReceiving = true,
-                    selectedSimulator = Simulator.Gt7Ps5,
-                )
-
-            assertFalse(viewModel.uiState.first().keepScreenOn)
-        }
-
-    @Test
-    fun `初期状態で権限が許可済みの場合accessLocalNetworkPermissionGrantedがtrueになる`() =
-        runTest {
-            val viewModel = createViewModel(accessLocalNetworkPermissionGranted = true)
-
-            assertTrue(viewModel.uiState.first().accessLocalNetworkPermissionGranted)
-        }
-
-    @Test
-    fun `初期状態で権限が未許可の場合accessLocalNetworkPermissionGrantedがfalseになる`() =
-        runTest {
-            val viewModel = createViewModel(accessLocalNetworkPermissionGranted = false)
-
-            assertFalse(viewModel.uiState.first().accessLocalNetworkPermissionGranted)
+            }
         }
 
     @Test

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -27,15 +26,10 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,16 +54,16 @@ import kurou.kodriver.feature.autoreadoutlist.LmuWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.main.AppScreenViewModel
 import kurou.kodriver.feature.main.LowVolumeWarningUiState
 import kurou.kodriver.feature.main.LowVolumeWarningViewModel
-import kurou.kodriver.feature.main.SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
 import kurou.kodriver.feature.main.appScreenPrimarySimulatorLabel
-import kurou.kodriver.feature.main.rememberSpeechRecognition
-import kurou.kodriver.feature.main.speechRecognitionChipOverlayInset
 import kurou.kodriver.feature.manualreadoutdetail.ManualReadoutSetDetailContent
 import kurou.kodriver.feature.manualreadoutlist.ManualReadoutContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListViewModel
 import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
 import kurou.kodriver.feature.otherlist.rememberOpenTtsSettings
+import kurou.kodriver.feature.speechrecognition.SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
+import kurou.kodriver.feature.speechrecognition.rememberSpeechRecognition
+import kurou.kodriver.feature.speechrecognition.speechRecognitionChipOverlayInset
 import kurou.kodriver.feature.speechrecognitionlist.SpeechRecognitionListPane
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -181,19 +175,12 @@ public fun AppScreen(
             requiredMessage = stringResource(Res.string.banner_access_local_network_permission_required),
         )
     // 恒久拒否の判定状態を共有するため、画面を開いたときの要求とバナーのタップで同じ要求関数を使う
-    val requestAccessLocalNetworkPermission =
-        rememberAccessLocalNetworkPermissionRequester(onResult = viewModel::checkAccessLocalNetworkPermission)
-    val requestAndOpenSettingsIfDenied =
-        remember(requestAccessLocalNetworkPermission) { { requestAccessLocalNetworkPermission(true) } }
-    val requestWithoutOpeningSettings =
-        remember(requestAccessLocalNetworkPermission) { { requestAccessLocalNetworkPermission(false) } }
+    val accessLocalNetworkPermissionActions =
+        rememberAccessLocalNetworkPermissionActions(onResult = viewModel::checkAccessLocalNetworkPermission)
     val autoReadoutListUiState by autoReadoutListViewModel.uiState.collectAsStateWithLifecycle()
     val otherListUiState by otherListViewModel.uiState.collectAsStateWithLifecycle()
     val lowVolumeWarning by lowVolumeWarningViewModel.uiState.collectAsStateWithLifecycle()
-    var manualReadoutTabReselectRequest by rememberSaveable { mutableIntStateOf(0) }
-    var autoReadoutListScrollToTopRequest by rememberSaveable { mutableIntStateOf(0) }
-    var otherListScrollToTopRequest by rememberSaveable { mutableIntStateOf(0) }
-    var speechRecognitionScrollToTopRequest by rememberSaveable { mutableIntStateOf(0) }
+    val tabRequests = rememberAppTabRequests()
 
     AppStartupEffects(
         darkTheme = darkTheme,
@@ -211,7 +198,7 @@ public fun AppScreen(
 
     SimulatorChangeScrollToTopEffect(
         selectedSimulatorId = uiState.selectedSimulatorId,
-        requestScrollToTop = { autoReadoutListScrollToTopRequest++ },
+        requestScrollToTop = tabRequests::requestAutoReadoutScrollToTop,
     )
 
     AppNarratorEffects(hapticFeedbackEnabled = uiState.hapticFeedbackEnabled)
@@ -223,7 +210,7 @@ public fun AppScreen(
     AccessLocalNetworkPermissionOnOpenEffect(
         selectedItem = otherListUiState.selectedItem,
         granted = uiState.accessLocalNetworkPermissionGranted,
-        request = requestWithoutOpeningSettings,
+        request = accessLocalNetworkPermissionActions.requestWithoutOpeningSettings,
     )
 
     LifecycleResumeEffect(Unit) {
@@ -260,78 +247,34 @@ public fun AppScreen(
                 rememberConnectionBannerTap(
                     bannerUiState = bannerUiState,
                     onSelectOtherItem = otherListViewModel::selectItem,
-                    onRequestAccessLocalNetworkPermission = requestAndOpenSettingsIfDenied,
+                    onRequestAccessLocalNetworkPermission =
+                        accessLocalNetworkPermissionActions.requestAndOpenSettingsIfDenied,
                 ),
-            onManualReadoutTabReselected = { manualReadoutTabReselectRequest++ },
-            manualReadoutTabReselectRequest = manualReadoutTabReselectRequest,
+            onManualReadoutTabReselected = tabRequests::requestManualReadoutTabReselect,
+            manualReadoutTabReselectRequest = tabRequests.manualReadoutTabReselect,
             onAutoReadoutTabReselected = {
                 handleTabReselected(
                     selectedItem = autoReadoutListUiState.selectedItem,
                     clearSelectedItem = autoReadoutListViewModel::clearSelectedItem,
-                    requestScrollToTop = { autoReadoutListScrollToTopRequest++ },
+                    requestScrollToTop = tabRequests::requestAutoReadoutScrollToTop,
                 )
             },
-            onSpeechRecognitionTabReselected = { speechRecognitionScrollToTopRequest++ },
+            onSpeechRecognitionTabReselected = tabRequests::requestSpeechRecognitionScrollToTop,
             onOtherTabReselected = {
                 handleTabReselected(
                     selectedItem = otherListUiState.selectedItem,
                     clearSelectedItem = otherListViewModel::clearSelectedItem,
-                    requestScrollToTop = { otherListScrollToTopRequest++ },
+                    requestScrollToTop = tabRequests::requestOtherListScrollToTop,
                 )
             },
             autoReadoutContent = autoReadoutContent,
-            autoReadoutListScrollToTopRequest = autoReadoutListScrollToTopRequest,
-            otherListScrollToTopRequest = otherListScrollToTopRequest,
-            speechRecognitionScrollToTopRequest = speechRecognitionScrollToTopRequest,
+            autoReadoutListScrollToTopRequest = tabRequests.autoReadoutListScrollToTop,
+            otherListScrollToTopRequest = tabRequests.otherListScrollToTop,
+            speechRecognitionScrollToTopRequest = tabRequests.speechRecognitionScrollToTop,
             manualReadoutContent = manualReadoutContent,
             speechRecognitionContent = speechRecognitionContent,
             otherContent = otherContent,
         )
-    }
-}
-
-/**
- * シミュレーター選択が変更されたときに、自動読み上げタブのlistPaneを最上部までスクロールさせる。
- * ACE選択時の注意文言などlistPane先頭の項目が、スクロールしたままの状態だと
- * シミュレーター変更後も見えなくなるため、変更を検知して自動的に先頭へ戻す。
- * 初回コンポジション時には発火させない。
- */
-@Composable
-internal fun SimulatorChangeScrollToTopEffect(
-    selectedSimulatorId: String,
-    requestScrollToTop: () -> Unit,
-) {
-    val previousSimulatorId = remember { mutableStateOf<String?>(null) }
-    val currentRequestScrollToTop = rememberUpdatedState(requestScrollToTop)
-    SideEffect(selectedSimulatorId) {
-        val prev = previousSimulatorId.value
-        previousSimulatorId.value = selectedSimulatorId
-        if (prev != null && prev != selectedSimulatorId) {
-            currentRequestScrollToTop.value()
-        }
-    }
-}
-
-@Composable
-internal fun ConnectionSnackbarEffect(
-    isConnectionChecked: Boolean,
-    isConnected: Boolean,
-    snackbarHostState: SnackbarHostState,
-    connectedMessage: String,
-    disconnectedMessage: String,
-) {
-    val previousIsConnected = remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(isConnectionChecked, isConnected) {
-        if (isConnectionChecked) {
-            val prev = previousIsConnected.value
-            previousIsConnected.value = isConnected
-            if (prev != null && prev != isConnected) {
-                snackbarHostState.showSnackbar(
-                    message = if (isConnected) connectedMessage else disconnectedMessage,
-                    duration = SnackbarDuration.Short,
-                )
-            }
-        }
     }
 }
 

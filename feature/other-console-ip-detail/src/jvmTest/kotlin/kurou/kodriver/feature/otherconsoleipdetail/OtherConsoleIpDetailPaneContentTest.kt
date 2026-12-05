@@ -1,6 +1,8 @@
 package kurou.kodriver.feature.otherconsoleipdetail
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -201,34 +203,59 @@ class OtherConsoleIpDetailPaneContentTest {
     }
 
     @Test
-    fun `33740のラジオボタンをクリックするとonPortSelected(33740)が呼ばれる`() {
+    fun `ポートのラジオボタンをクリックするとそのポートでonPortSelectedが呼ばれる`() {
+        val cases =
+            listOf(
+                PortSelectCase(
+                    label = "33740（ゲーム機に直接接続）",
+                    currentPort = 33741,
+                    expectedPort = 33740,
+                ),
+                PortSelectCase(
+                    label = "33741（SimHub経由で接続）",
+                    currentPort = 33740,
+                    expectedPort = 33741,
+                ),
+            )
+        val caseIndex = mutableStateOf(0)
+        val currentPort = mutableStateOf(cases.first().currentPort)
         var selected: Int? = null
-        setContent(
-            ContentParams(
-                uiState = OtherConsoleIpDetailUiState(inputAddress = "192.168.1.1", selectedPort = 33741),
-                onPortSelected = { selected = it },
-            ),
-        )
-
-        rule.onNodeWithText("33740（ゲーム機に直接接続）").performClick()
-
-        assertEquals(33740, selected)
+        rule.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                // ケースごとに Pane の状態（選択など）を作り直すため key で区切る
+                key(caseIndex.value) {
+                    OtherConsoleIpDetailPaneContent(
+                        uiState =
+                            OtherConsoleIpDetailUiState(
+                                inputAddress = "192.168.1.1",
+                                selectedPort = currentPort.value,
+                            ),
+                        onPortSelected = { selected = it },
+                        onSave = {},
+                        onDismiss = {},
+                        onBack = {},
+                        onOpenGuide = {},
+                        onOpenSimHub = {},
+                    )
+                }
+            }
+        }
+        cases.forEachIndexed { index, case ->
+            rule.runOnIdle {
+                caseIndex.value = index
+                currentPort.value = case.currentPort
+                selected = null
+            }
+            rule.onNodeWithText(case.label).performClick()
+            assertEquals(case.expectedPort, selected, "${case.label}をクリックしたときに選択されるポート")
+        }
     }
 
-    @Test
-    fun `33741のラジオボタンをクリックするとonPortSelected(33741)が呼ばれる`() {
-        var selected: Int? = null
-        setContent(
-            ContentParams(
-                uiState = OtherConsoleIpDetailUiState(inputAddress = "192.168.1.1", selectedPort = 33740),
-                onPortSelected = { selected = it },
-            ),
-        )
-
-        rule.onNodeWithText("33741（SimHub経由で接続）").performClick()
-
-        assertEquals(33741, selected)
-    }
+    private data class PortSelectCase(
+        val label: String,
+        val currentPort: Int,
+        val expectedPort: Int,
+    )
 
     @Test
     fun `ポート行はRadioButtonのroleと選択状態を公開する`() {

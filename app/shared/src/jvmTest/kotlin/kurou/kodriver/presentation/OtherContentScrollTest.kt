@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
+import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListUiState
 import kurou.kodriver.feature.otherlist.generated.resources.Res
@@ -78,7 +79,7 @@ class OtherContentScrollTest {
             lastItemText = stringResource(Res.string.item_license)
             AppTheme {
                 Box(modifier = Modifier.height(240.dp)) {
-                    OtherContent(
+                    OtherListContent(
                         uiState = OtherListUiState(items = scrollableItems, selectedItem = selectedItem),
                         onItemSelected = { selectedItem = it },
                         onClearSelectedItem = { selectedItem = null },
@@ -113,7 +114,7 @@ class OtherContentScrollTest {
             lastItemText = stringResource(Res.string.item_license)
             AppTheme {
                 Box(modifier = Modifier.height(240.dp)) {
-                    OtherContent(
+                    OtherListContent(
                         uiState = OtherListUiState(items = scrollableItems),
                         onItemSelected = {},
                         onClearSelectedItem = {},

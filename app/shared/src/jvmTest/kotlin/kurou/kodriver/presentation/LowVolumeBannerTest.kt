@@ -22,6 +22,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kurou.kodriver.feature.main.LowVolumeWarningUiState
+import kurou.kodriver.feature.main.SilentOutputReason
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -52,6 +53,19 @@ class LowVolumeBannerTest {
     fun `両方の警告文言を表示する`() {
         show(LowVolumeWarningUiState(deviceVolume = 20, soundVolume = 30))
         rule.onNodeWithText("端末とKoDriverの音量が低くなっています").assertIsDisplayed()
+    }
+
+    @Test
+    fun `出力先がない警告文言を表示する`() {
+        show(LowVolumeWarningUiState(silentReason = SilentOutputReason.NoOutputDevice))
+        rule.onNodeWithText("音声の出力先がありません。スピーカーやイヤホンを接続してください").assertIsDisplayed()
+    }
+
+    @Test
+    fun `ミュートの警告文言を音量値より優先して表示する`() {
+        show(LowVolumeWarningUiState(deviceVolume = 0, silentReason = SilentOutputReason.Muted))
+        rule.onNodeWithText("端末がミュートされています。読み上げが聞こえません").assertIsDisplayed()
+        rule.onNodeWithText("端末の音量が低くなっています").assertDoesNotExist()
     }
 
     @Test

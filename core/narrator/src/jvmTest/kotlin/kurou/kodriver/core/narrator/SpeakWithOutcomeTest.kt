@@ -101,33 +101,20 @@ class SpeakWithOutcomeTest {
     }
 
     @Test
-    fun `手動が自動に割り込んだ場合は interrupted を返す`() {
-        val calls = mutableListOf<String>()
+    fun `手動の読み上げは再生中の状態に応じて interrupted・queued・spoken を返す`() {
+        // (再生中のキー, 再生中が手動か, 期待する結果, 期待する speak の queue 引数)
+        listOf(
+            Quad("auto", false, "interrupted", "speak:false"),
+            Quad("manual2", true, "queued", "speak:true"),
+            Quad(null, false, "spoken", "speak:false"),
+        ).forEach { (currentKey, currentIsManual, expected, expectedCall) ->
+            val calls = mutableListOf<String>()
 
-        val result = manualOutcome(calls, currentKey = "auto", currentIsManual = false)
+            val result = manualOutcome(calls, currentKey = currentKey, currentIsManual = currentIsManual)
 
-        assertEquals("interrupted", result)
-        assertEquals(listOf("speak:false"), calls)
-    }
-
-    @Test
-    fun `手動が手動の再生中に追加された場合は queued を返す`() {
-        val calls = mutableListOf<String>()
-
-        val result = manualOutcome(calls, currentKey = "manual2", currentIsManual = true)
-
-        assertEquals("queued", result)
-        assertEquals(listOf("speak:true"), calls)
-    }
-
-    @Test
-    fun `手動が再生中なしで読み上げた場合は spoken を返す`() {
-        val calls = mutableListOf<String>()
-
-        val result = manualOutcome(calls, currentKey = null, currentIsManual = false)
-
-        assertEquals("spoken", result)
-        assertEquals(listOf("speak:false"), calls)
+            assertEquals(expected, result)
+            assertEquals(listOf(expectedCall), calls)
+        }
     }
 
     @Test
@@ -164,6 +151,13 @@ class SpeakWithOutcomeTest {
             isManual = true,
             currentIsManual = { currentIsManual },
         )
+
+    private data class Quad(
+        val currentKey: String?,
+        val currentIsManual: Boolean,
+        val expected: String,
+        val expectedCall: String,
+    )
 
     private companion object {
         val OUTCOMES =

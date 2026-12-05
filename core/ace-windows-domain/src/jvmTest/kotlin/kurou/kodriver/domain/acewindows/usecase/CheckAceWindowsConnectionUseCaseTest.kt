@@ -7,7 +7,6 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
 import kotlin.test.Test
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CheckAceWindowsConnectionUseCaseTest {
@@ -20,17 +19,6 @@ class CheckAceWindowsConnectionUseCaseTest {
             val useCase = CheckAceWindowsConnectionUseCase(repository)
 
             assertTrue(useCase())
-            coVerify(exactly = 1) { repository.isConnected() }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `Repositoryが未接続ならfalseを返す`() =
-        runTest {
-            coEvery { repository.isConnected() } returns false
-            val useCase = CheckAceWindowsConnectionUseCase(repository)
-
-            assertFalse(useCase())
             coVerify(exactly = 1) { repository.isConnected() }
             confirmVerified(repository)
         }

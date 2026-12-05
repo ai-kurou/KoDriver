@@ -170,20 +170,38 @@ class LmuWindowsAutoReadoutPitTimingDetailViewModelTest {
         }
 
     @Test
-    fun `onVirtualEnergyLapsChangedに5を渡すと保存されvirtualEnergyLapsが5になる`() =
+    fun `周回数の変更はVE・タイヤ摩耗・燃料ごとに保存されUiStateに反映される`() =
         runTest {
             stubRepository()
             coEvery { repository.saveVirtualEnergyLaps(5) } answers { virtualEnergyLapsFlow.update { 5 } }
+            coEvery { repository.saveTyreWearLaps(2) } answers { tyreWearLapsFlow.update { 2 } }
+            coEvery { repository.saveFuelLaps(4) } answers { fuelLapsFlow.update { 4 } }
             val viewModel = createViewModel()
+            val initial = viewModel.uiState.first()
 
+            // 値を変えて1つずつ呼び、ハンドラーが取り違えられていないことを個別に確認する
             viewModel.onVirtualEnergyLapsChanged(5)
-
-            assertEquals(5, viewModel.uiState.first().virtualEnergyLaps)
+            assertEquals(
+                initial.copy(virtualEnergyLaps = 5),
+                viewModel.uiState.first(),
+            )
+            viewModel.onTyreWearLapsChanged(2)
+            assertEquals(
+                initial.copy(virtualEnergyLaps = 5, tyreWearLaps = 2),
+                viewModel.uiState.first(),
+            )
+            viewModel.onFuelLapsChanged(4)
+            assertEquals(
+                initial.copy(virtualEnergyLaps = 5, tyreWearLaps = 2, fuelLaps = 4),
+                viewModel.uiState.first(),
+            )
             verify(exactly = 1) { repository.observeVirtualEnergyLaps() }
             verify(exactly = 1) { repository.observeTyreWearLaps() }
             verify(exactly = 1) { repository.observeFuelLaps() }
             verify(exactly = 1) { repository.observeEnabledStates() }
             coVerify(exactly = 1) { repository.saveVirtualEnergyLaps(5) }
+            coVerify(exactly = 1) { repository.saveTyreWearLaps(2) }
+            coVerify(exactly = 1) { repository.saveFuelLaps(4) }
             verify(exactly = 1) { readoutTextRepository.observeTyreWearReadoutText() }
             verify(exactly = 1) { readoutTextRepository.observeFuelReadoutText() }
             verify(exactly = 1) { readoutTextRepository.observeTyreWearImminentReadoutText() }
@@ -194,75 +212,43 @@ class LmuWindowsAutoReadoutPitTimingDetailViewModelTest {
         }
 
     @Test
-    fun `onTyreWearLapsChangedに1を渡すと保存されtyreWearLapsが1になる`() =
+    fun `有効設定の変更はVE・タイヤ摩耗・燃料ごとに保存されUiStateに反映される`() =
         runTest {
             stubRepository()
-            coEvery { repository.saveTyreWearLaps(1) } answers { tyreWearLapsFlow.update { 1 } }
-            val viewModel = createViewModel()
-
-            viewModel.onTyreWearLapsChanged(1)
-
-            assertEquals(1, viewModel.uiState.first().tyreWearLaps)
-            verify(exactly = 1) { repository.observeVirtualEnergyLaps() }
-            verify(exactly = 1) { repository.observeTyreWearLaps() }
-            verify(exactly = 1) { repository.observeFuelLaps() }
-            verify(exactly = 1) { repository.observeEnabledStates() }
-            coVerify(exactly = 1) { repository.saveTyreWearLaps(1) }
-            verify(exactly = 1) { readoutTextRepository.observeTyreWearReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeFuelReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeTyreWearImminentReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeFuelImminentReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeVirtualEnergyReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeVirtualEnergyImminentReadoutText() }
-            confirmVerified(repository, readoutTextRepository)
-        }
-
-    @Test
-    fun `onVirtualEnergyEnabledChangedにfalseを渡すと保存されvirtualEnergyEnabledがfalseになる`() =
-        runTest {
-            stubRepository()
-            coEvery { repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy, false) } answers {
-                enabledStatesFlow.update { it + (LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy to false) }
+            val keys =
+                listOf(
+                    LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy,
+                    LmuWindowsReadoutItemKey.PitTiming.TyreWear,
+                    LmuWindowsReadoutItemKey.PitTiming.Fuel,
+                )
+            keys.forEach { key ->
+                coEvery { repository.saveEnabledState(key, false) } answers {
+                    enabledStatesFlow.update { it + (key to false) }
+                }
             }
             val viewModel = createViewModel()
 
+            val initial = viewModel.uiState.first()
+
+            // 1つずつ呼び、他の項目が変わらないことを個別に確認する
             viewModel.onVirtualEnergyEnabledChanged(false)
-
-            assertEquals(false, viewModel.uiState.first().virtualEnergyEnabled)
-            verify(exactly = 1) { repository.observeVirtualEnergyLaps() }
-            verify(exactly = 1) { repository.observeTyreWearLaps() }
-            verify(exactly = 1) { repository.observeFuelLaps() }
-            verify(exactly = 1) { repository.observeEnabledStates() }
-            coVerify(exactly = 1) {
-                repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy, false)
-            }
-            verify(exactly = 1) { readoutTextRepository.observeTyreWearReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeFuelReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeTyreWearImminentReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeFuelImminentReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeVirtualEnergyReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeVirtualEnergyImminentReadoutText() }
-            confirmVerified(repository, readoutTextRepository)
-        }
-
-    @Test
-    fun `onTyreWearEnabledChangedにfalseを渡すと保存されtyreWearEnabledがfalseになる`() =
-        runTest {
-            stubRepository()
-            coEvery { repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.TyreWear, false) } answers {
-                enabledStatesFlow.update { it + (LmuWindowsReadoutItemKey.PitTiming.TyreWear to false) }
-            }
-            val viewModel = createViewModel()
-
+            assertEquals(initial.copy(virtualEnergyEnabled = false), viewModel.uiState.first())
             viewModel.onTyreWearEnabledChanged(false)
-
-            assertEquals(false, viewModel.uiState.first().tyreWearEnabled)
+            assertEquals(
+                initial.copy(virtualEnergyEnabled = false, tyreWearEnabled = false),
+                viewModel.uiState.first(),
+            )
+            viewModel.onFuelEnabledChanged(false)
+            assertEquals(
+                initial.copy(virtualEnergyEnabled = false, tyreWearEnabled = false, fuelEnabled = false),
+                viewModel.uiState.first(),
+            )
             verify(exactly = 1) { repository.observeVirtualEnergyLaps() }
             verify(exactly = 1) { repository.observeTyreWearLaps() }
             verify(exactly = 1) { repository.observeFuelLaps() }
             verify(exactly = 1) { repository.observeEnabledStates() }
-            coVerify(exactly = 1) {
-                repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.TyreWear, false)
+            keys.forEach { key ->
+                coVerify(exactly = 1) { repository.saveEnabledState(key, false) }
             }
             verify(exactly = 1) { readoutTextRepository.observeTyreWearReadoutText() }
             verify(exactly = 1) { readoutTextRepository.observeFuelReadoutText() }
@@ -412,58 +398,6 @@ class LmuWindowsAutoReadoutPitTimingDetailViewModelTest {
             coVerify(exactly = 0) { speakText("残り1周", volume = 60) }
             verify(exactly = 1) { observeVolume() }
             confirmVerified(playStartSound, speakText, observeVolume)
-        }
-
-    @Test
-    fun `onFuelLapsChangedに1を渡すと保存されfuelLapsが1になる`() =
-        runTest {
-            stubRepository()
-            coEvery { repository.saveFuelLaps(1) } answers { fuelLapsFlow.update { 1 } }
-            val viewModel = createViewModel()
-
-            viewModel.onFuelLapsChanged(1)
-
-            assertEquals(1, viewModel.uiState.first().fuelLaps)
-            verify(exactly = 1) { repository.observeVirtualEnergyLaps() }
-            verify(exactly = 1) { repository.observeTyreWearLaps() }
-            verify(exactly = 1) { repository.observeFuelLaps() }
-            verify(exactly = 1) { repository.observeEnabledStates() }
-            coVerify(exactly = 1) { repository.saveFuelLaps(1) }
-            verify(exactly = 1) { readoutTextRepository.observeTyreWearReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeFuelReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeTyreWearImminentReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeFuelImminentReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeVirtualEnergyReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeVirtualEnergyImminentReadoutText() }
-            confirmVerified(repository, readoutTextRepository)
-        }
-
-    @Test
-    fun `onFuelEnabledChangedにfalseを渡すと保存されfuelEnabledがfalseになる`() =
-        runTest {
-            stubRepository()
-            coEvery { repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.Fuel, false) } answers {
-                enabledStatesFlow.update { it + (LmuWindowsReadoutItemKey.PitTiming.Fuel to false) }
-            }
-            val viewModel = createViewModel()
-
-            viewModel.onFuelEnabledChanged(false)
-
-            assertEquals(false, viewModel.uiState.first().fuelEnabled)
-            verify(exactly = 1) { repository.observeVirtualEnergyLaps() }
-            verify(exactly = 1) { repository.observeTyreWearLaps() }
-            verify(exactly = 1) { repository.observeFuelLaps() }
-            verify(exactly = 1) { repository.observeEnabledStates() }
-            coVerify(exactly = 1) {
-                repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.Fuel, false)
-            }
-            verify(exactly = 1) { readoutTextRepository.observeTyreWearReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeFuelReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeTyreWearImminentReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeFuelImminentReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeVirtualEnergyReadoutText() }
-            verify(exactly = 1) { readoutTextRepository.observeVirtualEnergyImminentReadoutText() }
-            confirmVerified(repository, readoutTextRepository)
         }
 
     @Test

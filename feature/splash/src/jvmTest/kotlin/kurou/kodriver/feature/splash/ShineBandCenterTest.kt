@@ -9,18 +9,10 @@ class ShineBandCenterTest {
     private fun center(progress: Float) = shineBandCenter(progress, 600f, 100f, 100f, 0.5f)
 
     @Test
-    fun `進捗0では帯が画面の左外にある`() {
-        assertEquals(-200f, center(0f))
-    }
-
-    @Test
-    fun `進捗0_5では帯が画面の中央にある`() {
-        assertEquals(300f, center(0.5f))
-    }
-
-    @Test
-    fun `進捗1では帯が画面の右外にある`() {
-        assertEquals(800f, center(1f))
+    fun `進捗0では帯が左外に、進捗0_5では中央に、進捗1では右外にある`() {
+        listOf(0f to -200f, 0.5f to 300f, 1f to 800f).forEach { (progress, expected) ->
+            assertEquals(expected, center(progress), "進捗=$progress")
+        }
     }
 
     @Test

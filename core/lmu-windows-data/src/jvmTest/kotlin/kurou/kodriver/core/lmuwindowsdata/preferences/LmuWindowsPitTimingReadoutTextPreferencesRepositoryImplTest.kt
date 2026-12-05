@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStoreFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
@@ -39,80 +40,45 @@ class LmuWindowsPitTimingReadoutTextPreferencesRepositoryImplTest {
     }
 
     @Test
-    fun `VirtualEnergyReadoutTextの既定値と保存した空文字や文言を取得できる`() =
+    fun `各読み上げ文言の既定値と保存した空文字や文言を取得できる`() =
         runTest {
-            assertEquals(
-                LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_READOUT_TEXT_DEFAULT,
-                repository.observeVirtualEnergyReadoutText().first(),
-            )
-            listOf("", " ", "残り{laps}周").forEach { text ->
-                repository.saveVirtualEnergyReadoutText(text)
-                assertEquals(text, repository.observeVirtualEnergyReadoutText().first())
-            }
-        }
-
-    @Test
-    fun `VirtualEnergyImminentReadoutTextの既定値と保存した空文字や文言を取得できる`() =
-        runTest {
-            assertEquals(
-                LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_IMMINENT_READOUT_TEXT_DEFAULT,
-                repository.observeVirtualEnergyImminentReadoutText().first(),
-            )
-            listOf("", " ", "残り{laps}周").forEach { text ->
-                repository.saveVirtualEnergyImminentReadoutText(text)
-                assertEquals(text, repository.observeVirtualEnergyImminentReadoutText().first())
-            }
-        }
-
-    @Test
-    fun `TyreWearReadoutTextの既定値と保存した空文字や文言を取得できる`() =
-        runTest {
-            assertEquals(
-                LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_READOUT_TEXT_DEFAULT,
-                repository.observeTyreWearReadoutText().first(),
-            )
-            listOf("", " ", "残り{laps}周").forEach { text ->
-                repository.saveTyreWearReadoutText(text)
-                assertEquals(text, repository.observeTyreWearReadoutText().first())
-            }
-        }
-
-    @Test
-    fun `FuelReadoutTextの既定値と保存した空文字や文言を取得できる`() =
-        runTest {
-            assertEquals(
-                LMU_WINDOWS_PIT_TIMING_FUEL_READOUT_TEXT_DEFAULT,
-                repository.observeFuelReadoutText().first(),
-            )
-            listOf("", " ", "残り{laps}周").forEach { text ->
-                repository.saveFuelReadoutText(text)
-                assertEquals(text, repository.observeFuelReadoutText().first())
-            }
-        }
-
-    @Test
-    fun `TyreWearImminentReadoutTextの既定値と保存した空文字や文言を取得できる`() =
-        runTest {
-            assertEquals(
-                LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_IMMINENT_READOUT_TEXT_DEFAULT,
-                repository.observeTyreWearImminentReadoutText().first(),
-            )
-            listOf("", " ", "残り{laps}周").forEach { text ->
-                repository.saveTyreWearImminentReadoutText(text)
-                assertEquals(text, repository.observeTyreWearImminentReadoutText().first())
-            }
-        }
-
-    @Test
-    fun `FuelImminentReadoutTextの既定値と保存した空文字や文言を取得できる`() =
-        runTest {
-            assertEquals(
-                LMU_WINDOWS_PIT_TIMING_FUEL_IMMINENT_READOUT_TEXT_DEFAULT,
-                repository.observeFuelImminentReadoutText().first(),
-            )
-            listOf("", " ", "残り{laps}周").forEach { text ->
-                repository.saveFuelImminentReadoutText(text)
-                assertEquals(text, repository.observeFuelImminentReadoutText().first())
+            listOf(
+                Triple<suspend (String) -> Unit, () -> Flow<String>, String>(
+                    repository::saveVirtualEnergyReadoutText,
+                    repository::observeVirtualEnergyReadoutText,
+                    LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_READOUT_TEXT_DEFAULT,
+                ),
+                Triple(
+                    repository::saveVirtualEnergyImminentReadoutText,
+                    repository::observeVirtualEnergyImminentReadoutText,
+                    LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_IMMINENT_READOUT_TEXT_DEFAULT,
+                ),
+                Triple(
+                    repository::saveTyreWearReadoutText,
+                    repository::observeTyreWearReadoutText,
+                    LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_READOUT_TEXT_DEFAULT,
+                ),
+                Triple(
+                    repository::saveFuelReadoutText,
+                    repository::observeFuelReadoutText,
+                    LMU_WINDOWS_PIT_TIMING_FUEL_READOUT_TEXT_DEFAULT,
+                ),
+                Triple(
+                    repository::saveTyreWearImminentReadoutText,
+                    repository::observeTyreWearImminentReadoutText,
+                    LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_IMMINENT_READOUT_TEXT_DEFAULT,
+                ),
+                Triple(
+                    repository::saveFuelImminentReadoutText,
+                    repository::observeFuelImminentReadoutText,
+                    LMU_WINDOWS_PIT_TIMING_FUEL_IMMINENT_READOUT_TEXT_DEFAULT,
+                ),
+            ).forEach { (save, observe, default) ->
+                assertEquals(default, observe().first())
+                listOf("", " ", "残り{laps}周").forEach { text ->
+                    save(text)
+                    assertEquals(text, observe().first())
+                }
             }
         }
 }

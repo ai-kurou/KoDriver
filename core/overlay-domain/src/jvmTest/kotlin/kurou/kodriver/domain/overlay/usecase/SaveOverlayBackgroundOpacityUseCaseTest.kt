@@ -29,18 +29,12 @@ class SaveOverlayBackgroundOpacityUseCaseTest {
         }
 
     @Test
-    fun `0未満はIllegalArgumentExceptionをスローする`() =
+    fun `範囲外の値はIllegalArgumentExceptionをスローする`() =
         runTest {
             assertFailsWith<IllegalArgumentException> {
                 SaveOverlayBackgroundOpacityUseCase(repository)(OVERLAY_BACKGROUND_OPACITY_MIN - 1)
             }
 
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `100超はIllegalArgumentExceptionをスローする`() =
-        runTest {
             assertFailsWith<IllegalArgumentException> {
                 SaveOverlayBackgroundOpacityUseCase(repository)(OVERLAY_BACKGROUND_OPACITY_MAX + 1)
             }

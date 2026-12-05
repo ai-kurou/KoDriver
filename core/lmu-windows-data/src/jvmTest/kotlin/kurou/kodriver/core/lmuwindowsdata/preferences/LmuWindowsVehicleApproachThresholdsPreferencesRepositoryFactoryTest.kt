@@ -36,26 +36,17 @@ class LmuWindowsVehicleApproachThresholdsPreferencesRepositoryFactoryTest {
         }
 
     @Test
-    fun `保存した閾値を読み出せる`() =
+    fun `保存した閾値を縦横独立に読み出せる`() =
         runTest {
-            val repository = createLmuWindowsVehicleApproachThresholdsPreferencesRepository(tempDir.absolutePath)
+            listOf(0.5 to 3.5, 0.3 to 4.0).forEachIndexed { index, (longitudinal, lateral) ->
+                val directory = tempDir.resolve("case$index").apply { mkdirs() }
+                val repository = createLmuWindowsVehicleApproachThresholdsPreferencesRepository(directory.absolutePath)
 
-            repository.saveLongitudinalThresholdMeters(0.5)
-            repository.saveLateralThresholdMeters(3.5)
+                repository.saveLongitudinalThresholdMeters(longitudinal)
+                repository.saveLateralThresholdMeters(lateral)
 
-            assertEquals(0.5, repository.observeLongitudinalThresholdMeters().first())
-            assertEquals(3.5, repository.observeLateralThresholdMeters().first())
-        }
-
-    @Test
-    fun `縦横の閾値は独立して保持される`() =
-        runTest {
-            val repository = createLmuWindowsVehicleApproachThresholdsPreferencesRepository(tempDir.absolutePath)
-
-            repository.saveLongitudinalThresholdMeters(0.3)
-            repository.saveLateralThresholdMeters(4.0)
-
-            assertEquals(0.3, repository.observeLongitudinalThresholdMeters().first())
-            assertEquals(4.0, repository.observeLateralThresholdMeters().first())
+                assertEquals(longitudinal, repository.observeLongitudinalThresholdMeters().first())
+                assertEquals(lateral, repository.observeLateralThresholdMeters().first())
+            }
         }
 }

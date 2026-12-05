@@ -12,27 +12,15 @@ import kotlin.test.assertEquals
 
 class LmuWindowsItemIconTest {
     @Test
-    fun `手動専用のクラス内ギャップは距離アイコンを返す`() {
-        assertEquals(Icons.Filled.Straighten, lmuWindowsItemIcon(LmuWindowsReadoutItemKey.ClassCarGap.Root))
-    }
-
-    @Test
-    fun `接近車両は車両アイコンを返す`() {
-        assertEquals(Icons.Filled.DirectionsCar, lmuWindowsItemIcon(LmuWindowsReadoutItemKey.VehicleApproach.Root))
-    }
-
-    @Test
-    fun `残バーチャルエネルギーは稲妻アイコンを返す`() {
-        assertEquals(Icons.Filled.Bolt, lmuWindowsItemIcon(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root))
-    }
-
-    @Test
-    fun `残燃料は給油所アイコンを返す`() {
-        assertEquals(Icons.Filled.LocalGasStation, lmuWindowsItemIcon(LmuWindowsReadoutItemKey.RemainingFuel.Root))
-    }
-
-    @Test
-    fun `ブレーキ摩耗はディスクアイコンを返す`() {
-        assertEquals(Icons.Filled.Album, lmuWindowsItemIcon(LmuWindowsReadoutItemKey.BrakeWear.Root))
+    fun `項目ごとに対応するアイコンを返す`() {
+        mapOf(
+            LmuWindowsReadoutItemKey.ClassCarGap.Root to Icons.Filled.Straighten,
+            LmuWindowsReadoutItemKey.VehicleApproach.Root to Icons.Filled.DirectionsCar,
+            LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to Icons.Filled.Bolt,
+            LmuWindowsReadoutItemKey.RemainingFuel.Root to Icons.Filled.LocalGasStation,
+            LmuWindowsReadoutItemKey.BrakeWear.Root to Icons.Filled.Album,
+        ).forEach { (key, icon) ->
+            assertEquals(icon, lmuWindowsItemIcon(key), "$key")
+        }
     }
 }

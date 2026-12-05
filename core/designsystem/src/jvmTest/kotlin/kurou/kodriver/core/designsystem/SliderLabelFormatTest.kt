@@ -53,22 +53,23 @@ class SliderLabelFormatTest {
     }
 
     @Test
-    fun `未対応の整数プレースホルダーを含むテンプレートは例外になる`() {
-        val exception =
+    fun `未対応のプレースホルダーを含むテンプレートは例外になる`() {
+        val integerException =
             assertFailsWith<IllegalArgumentException> {
                 "値: %2\$d".formatSliderLabel(3)
             }
+        assertEquals(
+            "Unsupported slider label placeholder: %2\$d in template: 値: %2\$d",
+            integerException.message,
+        )
 
-        assertEquals("Unsupported slider label placeholder: %2\$d in template: 値: %2\$d", exception.message)
-    }
-
-    @Test
-    fun `未対応の小数プレースホルダーを含むテンプレートは例外になる`() {
-        val exception =
+        val decimalException =
             assertFailsWith<IllegalArgumentException> {
                 "値: %1\$02.1f".formatSliderLabel(1.2f)
             }
-
-        assertEquals("Unsupported slider label placeholder: %1\$02.1f in template: 値: %1\$02.1f", exception.message)
+        assertEquals(
+            "Unsupported slider label placeholder: %1\$02.1f in template: 値: %1\$02.1f",
+            decimalException.message,
+        )
     }
 }

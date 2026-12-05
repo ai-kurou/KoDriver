@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.main
 
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -17,29 +18,22 @@ class AceWindowsBannerConnectionCheckerTest {
     private val repository: AceWindowsFuelRepository = mockk()
 
     @Test
-    fun `接続確認に成功するとCONNECTEDを返す`() =
+    fun `接続確認の成否に応じてCONNECTEDかDISCONNECTEDを返す`() =
         runTest {
-            coEvery { repository.isConnected() } returns true
-            val checker = AceWindowsBannerConnectionChecker(CheckAceWindowsConnectionUseCase(repository))
+            listOf(
+                true to ConnectionBannerVmStatus.CONNECTED,
+                false to ConnectionBannerVmStatus.DISCONNECTED,
+            ).forEach { (connected, expected) ->
+                clearMocks(repository)
+                coEvery { repository.isConnected() } returns connected
+                val checker = AceWindowsBannerConnectionChecker(CheckAceWindowsConnectionUseCase(repository))
 
-            val status = checker.statusFlow().first()
+                val status = checker.statusFlow().first()
 
-            assertEquals(ConnectionBannerVmStatus.CONNECTED, status)
-            coVerify(exactly = 1) { repository.isConnected() }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `接続確認に失敗するとDISCONNECTEDを返す`() =
-        runTest {
-            coEvery { repository.isConnected() } returns false
-            val checker = AceWindowsBannerConnectionChecker(CheckAceWindowsConnectionUseCase(repository))
-
-            val status = checker.statusFlow().first()
-
-            assertEquals(ConnectionBannerVmStatus.DISCONNECTED, status)
-            coVerify(exactly = 1) { repository.isConnected() }
-            confirmVerified(repository)
+                assertEquals(expected, status, "接続=$connected")
+                coVerify(exactly = 1) { repository.isConnected() }
+                confirmVerified(repository)
+            }
         }
 
     @Test

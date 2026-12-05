@@ -1,6 +1,9 @@
 package kurou.kodriver.presentation
 
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -39,27 +42,19 @@ class AppScreenPrimarySimulatorNavItemTest {
     }
 
     @Test
-    fun `NavigationRailのLMU (Win)は「(Win)」の前で改行して2行になる`() {
+    fun `NavigationRailのLMU (Win)とACE (Win)は「(Win)」の前で改行して2行になる`() {
+        var selectedSimulatorId by mutableStateOf("lmu_windows")
         rule.setContent {
             AppScreenContent(
                 layoutType = NavigationSuiteType.NavigationRail,
-                selectedSimulatorId = "lmu_windows",
+                selectedSimulatorId = selectedSimulatorId,
             )
         }
 
-        assertEquals(2, lineCountOf("LMU\n(Win)"))
-    }
-
-    @Test
-    fun `NavigationRailのACE (Win)は「(Win)」の前で改行して2行になる`() {
-        rule.setContent {
-            AppScreenContent(
-                layoutType = NavigationSuiteType.NavigationRail,
-                selectedSimulatorId = "ace_windows",
-            )
+        listOf("lmu_windows" to "LMU\n(Win)", "ace_windows" to "ACE\n(Win)").forEach { (simulatorId, label) ->
+            rule.runOnIdle { selectedSimulatorId = simulatorId }
+            assertEquals(2, lineCountOf(label), "simulatorId=$simulatorId")
         }
-
-        assertEquals(2, lineCountOf("ACE\n(Win)"))
     }
 
     @Test

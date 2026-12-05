@@ -2,8 +2,12 @@ package kurou.kodriver.feature.otherlist
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -16,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import org.junit.Rule
 import org.junit.Test
+import kotlin.test.assertTrue
 
 class OtherListPaneKeyboardNavigationTest {
     @get:Rule
@@ -57,44 +62,82 @@ class OtherListPaneKeyboardNavigationTest {
     }
 
     @Test
-    fun `下キーで同じセクション内の次の行へフォーカスが移る`() {
-        setPane(listOf(OtherListItemType.ShowLogs, OtherListItemType.DeleteAllLogs))
-        rule.onNodeWithText("ログを表示").requestFocus()
+    fun `上下キーで同じセクション内の行へ移り、先頭と末尾では動かない`() {
+        val cases =
+            listOf(
+                KeyMoveCase(
+                    name = "下キーで次の行へ",
+                    startText = "ログを表示",
+                    key = Key.DirectionDown,
+                    expectedFocusText = "ログをすべて削除",
+                ),
+                KeyMoveCase(
+                    name = "末尾の行で下キーを押しても動かない",
+                    startText = "ログをすべて削除",
+                    key = Key.DirectionDown,
+                    expectedFocusText = "ログをすべて削除",
+                ),
+                KeyMoveCase(
+                    name = "上キーで前の行へ",
+                    startText = "ログをすべて削除",
+                    key = Key.DirectionUp,
+                    expectedFocusText = "ログを表示",
+                ),
+                KeyMoveCase(
+                    name = "先頭の行で上キーを押しても動かない",
+                    startText = "ログを表示",
+                    key = Key.DirectionUp,
+                    expectedFocusText = "ログを表示",
+                ),
+            )
+        val caseIndex = mutableStateOf(0)
+        rule.setContent {
+            KoDriverTheme {
+                Box(modifier = Modifier.requiredSize(480.dp, 900.dp)) {
+                    // ケースごとにフォーカス状態を作り直すため key で区切る
+                    key(caseIndex.value) {
+                        OtherListPane(
+                            uiState =
+                                OtherListUiState(
+                                    items = listOf(OtherListItemType.ShowLogs, OtherListItemType.DeleteAllLogs),
+                                ),
+                            onItemClick = {},
+                            onOverlayVisibleChange = {},
+                            onKeepScreenOnChange = {},
+                            onDynamicColorEnabledChange = {},
+                            onHapticFeedbackEnabledChange = {},
+                            onStartupEnabledChange = {},
+                        )
+                    }
+                }
+            }
+        }
+        cases.forEachIndexed { index, case ->
+            rule.runOnIdle { caseIndex.value = index }
+            rule.onNodeWithText(case.startText).requestFocus()
 
-        press("ログを表示", Key.DirectionDown)
+            press(case.startText, case.key)
 
-        rule.onNodeWithText("ログをすべて削除").assertIsFocused()
+            val focused =
+                rule
+                    .onNodeWithText(case.expectedFocusText)
+                    .fetchSemanticsNode()
+                    .config
+                    .getOrNull(SemanticsProperties.Focused) == true
+            assertTrue(
+                focused,
+                "${case.name}: ${case.startText} から ${case.key} で " +
+                    "${case.expectedFocusText} にフォーカスが移るべき",
+            )
+        }
     }
 
-    @Test
-    fun `上キーで前の行へフォーカスが移る`() {
-        setPane(listOf(OtherListItemType.ShowLogs, OtherListItemType.DeleteAllLogs))
-        rule.onNodeWithText("ログをすべて削除").requestFocus()
-
-        press("ログをすべて削除", Key.DirectionUp)
-
-        rule.onNodeWithText("ログを表示").assertIsFocused()
-    }
-
-    @Test
-    fun `先頭の行で上キーを押してもフォーカスは動かない`() {
-        setPane(listOf(OtherListItemType.ShowLogs, OtherListItemType.DeleteAllLogs))
-        rule.onNodeWithText("ログを表示").requestFocus()
-
-        press("ログを表示", Key.DirectionUp)
-
-        rule.onNodeWithText("ログを表示").assertIsFocused()
-    }
-
-    @Test
-    fun `末尾の行で下キーを押してもフォーカスは動かない`() {
-        setPane(listOf(OtherListItemType.ShowLogs, OtherListItemType.DeleteAllLogs))
-        rule.onNodeWithText("ログをすべて削除").requestFocus()
-
-        press("ログをすべて削除", Key.DirectionDown)
-
-        rule.onNodeWithText("ログをすべて削除").assertIsFocused()
-    }
+    private data class KeyMoveCase(
+        val name: String,
+        val startText: String,
+        val key: Key,
+        val expectedFocusText: String,
+    )
 
     @Test
     fun `セクションの境界と見出しをまたいで上下キーで移動できる`() {

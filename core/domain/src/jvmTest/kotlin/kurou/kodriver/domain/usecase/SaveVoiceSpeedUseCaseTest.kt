@@ -33,17 +33,11 @@ class SaveVoiceSpeedUseCaseTest {
         }
 
     @Test
-    fun `0_5未満はIllegalArgumentExceptionをスローする`() =
+    fun `範囲外の値はIllegalArgumentExceptionをスローする`() =
         runTest {
             assertFailsWith<IllegalArgumentException> { SaveVoiceSpeedUseCase(repository)(VOICE_SPEED_MIN - 0.1f) }
 
             coVerify(exactly = 0) { repository.saveVoiceSpeed(VOICE_SPEED_MIN - 0.1f) }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `2_0超はIllegalArgumentExceptionをスローする`() =
-        runTest {
             assertFailsWith<IllegalArgumentException> { SaveVoiceSpeedUseCase(repository)(VOICE_SPEED_MAX + 0.1f) }
 
             coVerify(exactly = 0) { repository.saveVoiceSpeed(VOICE_SPEED_MAX + 0.1f) }

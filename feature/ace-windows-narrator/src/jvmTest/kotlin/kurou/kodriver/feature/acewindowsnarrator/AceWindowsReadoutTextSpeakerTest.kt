@@ -119,69 +119,24 @@ class AceWindowsReadoutTextSpeakerTest {
         }
 
     @Test
-    fun `手動タイヤ温度本文を再生する`() =
+    fun `手動イベントの本文を再生する`() =
         runTest {
-            val event = AceWindowsTyreTemperatureCurrentValue(90)
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText(event.narratedText, volume = 80) } just Runs
-            assertEquals(event.narratedText, speaker.readoutText(event))
-            speaker(event, 80)
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText(event.narratedText, volume = 80) }
-            confirmVerified(checkAvailable, speakText)
-        }
+            listOf(
+                AceWindowsTyreTemperatureCurrentValue(90),
+                AceWindowsBrakeTemperatureCurrentValue(500),
+                AceWindowsCarGapCurrentValue(AceWindowsGapData(1.5f, 2.3f)),
+                AceWindowsMyBestLapCurrentValue(83_456),
+                AceWindowsRemainingFuelCurrentValue(42),
+            ).forEach { event ->
+                coEvery { checkAvailable() } returns true
+                coEvery { speakText(event.narratedText, volume = 80) } just Runs
 
-    @Test
-    fun `手動ブレーキ温度本文を再生する`() =
-        runTest {
-            val event = AceWindowsBrakeTemperatureCurrentValue(500)
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText(event.narratedText, volume = 80) } just Runs
-            assertEquals(event.narratedText, speaker.readoutText(event))
-            speaker(event, 80)
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText(event.narratedText, volume = 80) }
-            confirmVerified(checkAvailable, speakText)
-        }
+                assertEquals(event.narratedText, speaker.readoutText(event))
+                speaker(event, 80)
 
-    @Test
-    fun `手動前後車ギャップ本文を再生する`() =
-        runTest {
-            val event = AceWindowsCarGapCurrentValue(AceWindowsGapData(1.5f, 2.3f))
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText(event.narratedText, volume = 80) } just Runs
-            assertEquals(event.narratedText, speaker.readoutText(event))
-            speaker(event, 80)
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText(event.narratedText, volume = 80) }
-            confirmVerified(checkAvailable, speakText)
-        }
-
-    @Test
-    fun `手動自己ベストラップ本文を再生する`() =
-        runTest {
-            val event = AceWindowsMyBestLapCurrentValue(83_456)
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText(event.narratedText, volume = 80) } just Runs
-            assertEquals(event.narratedText, speaker.readoutText(event))
-            speaker(event, 80)
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText(event.narratedText, volume = 80) }
-            confirmVerified(checkAvailable, speakText)
-        }
-
-    @Test
-    fun `手動燃料現在値の本文と解決済み文言を再生する`() =
-        runTest {
-            val event = AceWindowsRemainingFuelCurrentValue(42)
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText(event.narratedText, volume = 80) } just Runs
-
-            assertEquals(event.narratedText, speaker.readoutText(event))
-            speaker(event, 80)
-
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText(event.narratedText, volume = 80) }
+                coVerify(exactly = 1) { speakText(event.narratedText, volume = 80) }
+            }
+            coVerify(exactly = 10) { checkAvailable() }
             confirmVerified(checkAvailable, speakText)
         }
 
@@ -208,18 +163,31 @@ class AceWindowsReadoutTextSpeakerTest {
         }
 
     @Test
-    fun `保存文言をそのまま指定音量で読み上げる`() =
+    fun `各フラッグは保存文言をそのまま指定音量で読み上げる`() =
         runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.CHECKERED) } returns flowOf("チェッカー、完走")
             coEvery { checkAvailable() } returns true
             coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
+            listOf(
+                AceWindowsFlagReadoutTextKey.CHECKERED to AceWindowsCheckeredFlag(),
+                AceWindowsFlagReadoutTextKey.WHITE to AceWindowsWhiteFlag(),
+                AceWindowsFlagReadoutTextKey.GREEN to AceWindowsGreenFlag(),
+                AceWindowsFlagReadoutTextKey.RED to AceWindowsRedFlag(),
+                AceWindowsFlagReadoutTextKey.BLUE to AceWindowsBlueFlag(),
+                AceWindowsFlagReadoutTextKey.YELLOW to AceWindowsYellowFlag(),
+                AceWindowsFlagReadoutTextKey.BLACK to AceWindowsBlackFlag(),
+                AceWindowsFlagReadoutTextKey.BLACK_WHITE to AceWindowsBlackWhiteFlag(),
+                AceWindowsFlagReadoutTextKey.ORANGE_CIRCLE to AceWindowsOrangeCircleFlag(),
+                AceWindowsFlagReadoutTextKey.RED_YELLOW_STRIPES to AceWindowsRedYellowStripesFlag(),
+            ).forEach { (key, event) ->
+                every { observeFlagText(key) } returns flowOf("チェッカー、完走")
 
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsCheckeredFlag()))
-            speaker(AceWindowsCheckeredFlag(), 42)
+                assertEquals("チェッカー、完走", speaker.readoutText(event))
+                speaker(event, 42)
 
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.CHECKERED) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
+                verify(exactly = 2) { observeFlagText(key) }
+            }
+            coVerify(exactly = 20) { checkAvailable() }
+            coVerify(exactly = 10) { speakText("チェッカー、完走", volume = 42) }
             confirmVerified(observeFlagText, checkAvailable, speakText)
         }
 
@@ -299,150 +267,6 @@ class AceWindowsReadoutTextSpeakerTest {
     }
 
     @Test
-    fun `Whiteは保存文言をそのまま指定音量で読み上げる`() =
-        runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.WHITE) } returns flowOf("チェッカー、完走")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
-
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsWhiteFlag()))
-            speaker(AceWindowsWhiteFlag(), 42)
-
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.WHITE) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
-            confirmVerified(observeFlagText, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `Greenは保存文言をそのまま指定音量で読み上げる`() =
-        runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.GREEN) } returns flowOf("チェッカー、完走")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
-
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsGreenFlag()))
-            speaker(AceWindowsGreenFlag(), 42)
-
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.GREEN) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
-            confirmVerified(observeFlagText, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `Redは保存文言をそのまま指定音量で読み上げる`() =
-        runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.RED) } returns flowOf("チェッカー、完走")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
-
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsRedFlag()))
-            speaker(AceWindowsRedFlag(), 42)
-
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.RED) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
-            confirmVerified(observeFlagText, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `Blueは保存文言をそのまま指定音量で読み上げる`() =
-        runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.BLUE) } returns flowOf("チェッカー、完走")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
-
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsBlueFlag()))
-            speaker(AceWindowsBlueFlag(), 42)
-
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.BLUE) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
-            confirmVerified(observeFlagText, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `Yellowは保存文言をそのまま指定音量で読み上げる`() =
-        runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.YELLOW) } returns flowOf("チェッカー、完走")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
-
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsYellowFlag()))
-            speaker(AceWindowsYellowFlag(), 42)
-
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.YELLOW) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
-            confirmVerified(observeFlagText, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `Blackは保存文言をそのまま指定音量で読み上げる`() =
-        runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.BLACK) } returns flowOf("チェッカー、完走")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
-
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsBlackFlag()))
-            speaker(AceWindowsBlackFlag(), 42)
-
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.BLACK) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
-            confirmVerified(observeFlagText, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `BlackWhiteは保存文言をそのまま指定音量で読み上げる`() =
-        runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.BLACK_WHITE) } returns flowOf("チェッカー、完走")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
-
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsBlackWhiteFlag()))
-            speaker(AceWindowsBlackWhiteFlag(), 42)
-
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.BLACK_WHITE) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
-            confirmVerified(observeFlagText, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `OrangeCircleは保存文言をそのまま指定音量で読み上げる`() =
-        runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.ORANGE_CIRCLE) } returns flowOf("チェッカー、完走")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
-
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsOrangeCircleFlag()))
-            speaker(AceWindowsOrangeCircleFlag(), 42)
-
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.ORANGE_CIRCLE) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
-            confirmVerified(observeFlagText, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `RedYellowStripesは保存文言をそのまま指定音量で読み上げる`() =
-        runTest {
-            every { observeFlagText(AceWindowsFlagReadoutTextKey.RED_YELLOW_STRIPES) } returns flowOf("チェッカー、完走")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("チェッカー、完走", volume = 42) } just Runs
-
-            assertEquals("チェッカー、完走", speaker.readoutText(AceWindowsRedYellowStripesFlag()))
-            speaker(AceWindowsRedYellowStripesFlag(), 42)
-
-            verify(exactly = 2) { observeFlagText(AceWindowsFlagReadoutTextKey.RED_YELLOW_STRIPES) }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("チェッカー、完走", volume = 42) }
-            confirmVerified(observeFlagText, checkAvailable, speakText)
-        }
-
-    @Test
     fun `車両接近は保存文言をそのまま指定音量で読み上げる`() =
         runTest {
             every { observeVehicleApproach() } returns flowOf("周囲に注意")
@@ -459,113 +283,88 @@ class AceWindowsReadoutTextSpeakerTest {
         }
 
     @Test
-    fun `タイヤ過熱は保存文言の温度を整形して読み上げる`() =
+    fun `過熱・燃料・自己ベストは保存文言の値を整形して読み上げる`() =
         runTest {
-            val event = AceWindowsTyreOverheat(111)
-            every { observeTyreOverheat() } returns flowOf("過熱 {celsius}度、{celsius}")
             coEvery { checkAvailable() } returns true
-            coEvery { speakText("過熱 111度、111", volume = 42) } just Runs
-            assertEquals("過熱 111度、111", speaker.readoutText(event))
-            speaker(event, 42)
-            assertEquals(true, isAceWindowsCustomSpeakEvent(event))
-            verify(exactly = 2) { observeTyreOverheat() }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("過熱 111度、111", volume = 42) }
-            confirmVerified(observeTyreOverheat, checkAvailable, speakText)
+            listOf(
+                FormatCase(
+                    event = AceWindowsTyreOverheat(111),
+                    template = "過熱 {celsius}度、{celsius}",
+                    expected = "過熱 111度、111",
+                    stub = { every { observeTyreOverheat() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeTyreOverheat() } },
+                ),
+                FormatCase(
+                    event = AceWindowsBrakeOverheat(850),
+                    template = "過熱 {celsius}度、{celsius}",
+                    expected = "過熱 850度、850",
+                    stub = { every { observeBrakeOverheat() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeBrakeOverheat() } },
+                ),
+                FormatCase(
+                    event = AceWindowsRemainingFuelWarning(20),
+                    template = "残り{percent}%、{percent}",
+                    expected = "残り20%、20",
+                    stub = { every { observeRemainingFuel() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeRemainingFuel() } },
+                ),
+                FormatCase(
+                    event = AceWindowsRemainingFuelLapsWarning(20),
+                    template = "残り{laps}周、{laps}",
+                    expected = "残り20周、20",
+                    stub = { every { observeRemainingFuelLaps() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeRemainingFuelLaps() } },
+                ),
+                FormatCase(
+                    event = AceWindowsMyBestLap(83_456),
+                    template = "更新 {laptime}、{laptime}",
+                    expected = "更新 1分23秒456、1分23秒456",
+                    stub = { every { observeMyBestLap() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeMyBestLap() } },
+                ),
+            ).forEach { case ->
+                case.stub(case.template)
+                coEvery { speakText(case.expected, volume = 42) } just Runs
+
+                assertEquals(case.expected, speaker.readoutText(case.event))
+                speaker(case.event, 42)
+
+                assertTrue(isAceWindowsCustomSpeakEvent(case.event))
+                case.verifyObserved()
+                coVerify(exactly = 1) { speakText(case.expected, volume = 42) }
+            }
+            coVerify(exactly = 10) { checkAvailable() }
+            confirmVerified(
+                observeTyreOverheat,
+                observeBrakeOverheat,
+                observeRemainingFuel,
+                observeRemainingFuelLaps,
+                observeMyBestLap,
+                checkAvailable,
+                speakText,
+            )
         }
 
     @Test
-    fun `タイヤ過熱の解決済み本文は観測文言より優先し発話時にTTS利用可否を再確認しない`() =
+    fun `過熱の解決済み本文は観測文言より優先し発話時にTTS利用可否を再確認しない`() =
         runTest {
-            val event = AceWindowsTyreOverheat(111, "判定時の本文")
-            coEvery { checkAvailable() } returns true
             coEvery { speakText("判定時の本文", volume = 42) } just Runs
-            assertEquals("判定時の本文", speaker.readoutText(event))
-            coEvery { checkAvailable() } returns false
-            speaker(event, 42)
-            verify(exactly = 0) { observeTyreOverheat() }
-            coVerify(exactly = 1) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("判定時の本文", volume = 42) }
-            confirmVerified(observeTyreOverheat, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `ブレーキ過熱は保存文言の温度を整形して読み上げる`() =
-        runTest {
-            val event = AceWindowsBrakeOverheat(850)
-            every { observeBrakeOverheat() } returns flowOf("過熱 {celsius}度、{celsius}")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("過熱 850度、850", volume = 42) } just Runs
-            assertEquals("過熱 850度、850", speaker.readoutText(event))
-            speaker(event, 42)
-            assertEquals(true, isAceWindowsCustomSpeakEvent(event))
-            verify(exactly = 2) { observeBrakeOverheat() }
+            listOf(
+                AceWindowsTyreOverheat(111, "判定時の本文"),
+                AceWindowsBrakeOverheat(850, "判定時の本文"),
+            ).forEach { event ->
+                coEvery { checkAvailable() } returns true
+                assertEquals("判定時の本文", speaker.readoutText(event))
+                coEvery { checkAvailable() } returns false
+                speaker(event, 42)
+            }
+            verify(exactly = 0) {
+                observeTyreOverheat()
+                observeBrakeOverheat()
+            }
             coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("過熱 850度、850", volume = 42) }
-            confirmVerified(observeBrakeOverheat, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `ブレーキ過熱の解決済み本文は観測文言より優先し発話時にTTS利用可否を再確認しない`() =
-        runTest {
-            val event = AceWindowsBrakeOverheat(850, "判定時の本文")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("判定時の本文", volume = 42) } just Runs
-            assertEquals("判定時の本文", speaker.readoutText(event))
-            coEvery { checkAvailable() } returns false
-            speaker(event, 42)
-            verify(exactly = 0) { observeBrakeOverheat() }
-            coVerify(exactly = 1) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("判定時の本文", volume = 42) }
-            confirmVerified(observeBrakeOverheat, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `燃料残量は保存文言の残量を整形して読み上げる`() =
-        runTest {
-            val event = AceWindowsRemainingFuelWarning(20)
-            every { observeRemainingFuel() } returns flowOf("残り{percent}%、{percent}")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("残り20%、20", volume = 42) } just Runs
-            assertEquals("残り20%、20", speaker.readoutText(event))
-            speaker(event, 42)
-            assertEquals(true, isAceWindowsCustomSpeakEvent(event))
-            verify(exactly = 2) { observeRemainingFuel() }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("残り20%、20", volume = 42) }
-            confirmVerified(observeRemainingFuel, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `燃料残り周回数は保存文言の残量を整形して読み上げる`() =
-        runTest {
-            val event = AceWindowsRemainingFuelLapsWarning(20)
-            every { observeRemainingFuelLaps() } returns flowOf("残り{laps}周、{laps}")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("残り20周、20", volume = 42) } just Runs
-            assertEquals("残り20周、20", speaker.readoutText(event))
-            speaker(event, 42)
-            assertEquals(true, isAceWindowsCustomSpeakEvent(event))
-            verify(exactly = 2) { observeRemainingFuelLaps() }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("残り20周、20", volume = 42) }
-            confirmVerified(observeRemainingFuelLaps, checkAvailable, speakText)
-        }
-
-    @Test
-    fun `自己ベストラップは保存文言のラップタイムを整形して読み上げる`() =
-        runTest {
-            val event = AceWindowsMyBestLap(83_456)
-            every { observeMyBestLap() } returns flowOf("更新 {laptime}、{laptime}")
-            coEvery { checkAvailable() } returns true
-            coEvery { speakText("更新 1分23秒456、1分23秒456", volume = 42) } just Runs
-            assertEquals("更新 1分23秒456、1分23秒456", speaker.readoutText(event))
-            speaker(event, 42)
-            assertEquals(true, isAceWindowsCustomSpeakEvent(event))
-            verify(exactly = 2) { observeMyBestLap() }
-            coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("更新 1分23秒456、1分23秒456", volume = 42) }
-            confirmVerified(observeMyBestLap, checkAvailable, speakText)
+            coVerify(exactly = 2) { speakText("判定時の本文", volume = 42) }
+            confirmVerified(observeTyreOverheat, observeBrakeOverheat, checkAvailable, speakText)
         }
 
     @Test
@@ -663,3 +462,11 @@ private data class ForeignReadoutTextEvent(
 
     override fun withResolvedText(text: String): ForeignReadoutTextEvent = copy(resolvedText = text)
 }
+
+private data class FormatCase(
+    val event: ReadoutTextEvent,
+    val template: String,
+    val expected: String,
+    val stub: (String) -> Unit,
+    val verifyObserved: () -> Unit,
+)

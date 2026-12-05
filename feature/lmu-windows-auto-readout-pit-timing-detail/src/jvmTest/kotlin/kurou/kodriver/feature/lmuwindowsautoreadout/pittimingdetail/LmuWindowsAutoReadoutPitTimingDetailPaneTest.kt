@@ -16,6 +16,7 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.LAP_ESTIMATE_NOTE_TEST_TAG
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import org.junit.Rule
 import org.junit.Test
@@ -38,6 +40,21 @@ import kotlin.test.assertTrue
 class LmuWindowsAutoReadoutPitTimingDetailPaneTest {
     @get:Rule
     val rule = createComposeRule()
+
+    @Test
+    fun `バーチャルエネルギー・タイヤ摩耗・燃料の各カードに起動後の走行が必要な旨の注記が表示される`() {
+        rule.setContent {
+            KoDriverTheme {
+                LmuWindowsAutoReadoutPitTimingDetailPaneContent(modifier = Modifier.requiredSize(360.dp, 6000.dp))
+            }
+        }
+
+        rule.onAllNodesWithTag(LAP_ESTIMATE_NOTE_TEST_TAG).assertCountEquals(3)
+        rule
+            .onAllNodesWithText(
+                "起動後に1周以上走行すると読み上げできます。値は起動後の消費量からの推定です。補給・タイヤ交換をした周は計測に使いません。",
+            ).assertCountEquals(3)
+    }
 
     @Test
     fun `バーチャルエネルギーと燃料の両カードに対象クラスの見出しと全6クラスの対象区分が表示される`() {
@@ -59,63 +76,6 @@ class LmuWindowsAutoReadoutPitTimingDetailPaneTest {
             rule.onNodeWithContentDescription(virtualEnergy).assertExists()
             rule.onNodeWithContentDescription(fuel).assertExists()
         }
-    }
-
-    @Test
-    fun `文言の中間にlapsを挿入して保存通知しContextClickを一度通知する`() {
-        val changed = mutableListOf<String>()
-        val feedback = mutableListOf<HapticFeedbackType>()
-        val haptic =
-            object : HapticFeedback {
-                override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-                    feedback += hapticFeedbackType
-                }
-            }
-        rule.setContent {
-            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
-                KoDriverTheme {
-                    LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                        uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(isTextToSpeechAvailable = true),
-                        onVirtualEnergyTextChanged = { changed += it },
-                    )
-                }
-            }
-        }
-        val text = "前半後半"
-        rule.onAllNodes(hasSetTextAction())[0].performScrollTo().performTextReplacement(text)
-        rule.onAllNodes(hasSetTextAction())[0].performScrollTo().performTextInputSelection(TextRange(2))
-        rule.runOnIdle { assertEquals(emptyList(), feedback) }
-        rule
-            .onAllNodesWithText("{laps}を挿入")[0]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performClick()
-        rule.waitForIdle()
-        assertEquals(listOf(text, "前半{laps}後半"), changed)
-        assertEquals(listOf(HapticFeedbackType.ContextClick), feedback)
-    }
-
-    @Test
-    fun `タイヤ摩耗の文言の中間のカーソル位置にlapsを挿入して保存通知する`() {
-        val changed = mutableListOf<String>()
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(isTextToSpeechAvailable = true),
-                    onTyreWearTextChanged = { changed += it },
-                )
-            }
-        }
-        val text = "前半後半"
-        rule.onAllNodes(hasSetTextAction())[2].performScrollTo().performTextReplacement(text)
-        rule.onAllNodes(hasSetTextAction())[2].performScrollTo().performTextInputSelection(TextRange(2))
-        rule
-            .onAllNodesWithText("{laps}を挿入")[1]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performClick()
-        rule.waitForIdle()
-        assertEquals(listOf(text, "前半{laps}後半"), changed)
     }
 
     @Test
@@ -228,93 +188,105 @@ class LmuWindowsAutoReadoutPitTimingDetailPaneTest {
     }
 
     @Test
-    fun `バーチャルエネルギーのスイッチをタップするとコールバックが呼ばれる`() {
+    fun `3系統のスイッチをタップするとそれぞれのコールバックが呼ばれる`() {
         var virtualEnergyEnabled = true
+        var tyreWearEnabled = true
+        var fuelEnabled = true
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(virtualEnergyEnabled = virtualEnergyEnabled),
                     onVirtualEnergyEnabledChanged = { virtualEnergyEnabled = it },
+                    onTyreWearEnabledChanged = { tyreWearEnabled = it },
+                    onFuelEnabledChanged = { fuelEnabled = it },
                 )
             }
         }
 
         rule.onNodeWithText("バーチャルエネルギー").performClick()
-
-        assert(!virtualEnergyEnabled)
-    }
-
-    @Test
-    fun `タイヤ摩耗のスイッチをタップするとコールバックが呼ばれる`() {
-        var tyreWearEnabled = true
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(tyreWearEnabled = tyreWearEnabled),
-                    onTyreWearEnabledChanged = { tyreWearEnabled = it },
-                )
-            }
-        }
-
         rule.onNodeWithText("タイヤ摩耗").performScrollTo().performClick()
+        rule.onNodeWithText("燃料").performScrollTo().performClick()
 
-        assert(!tyreWearEnabled)
+        assertEquals(listOf(false, false, false), listOf(virtualEnergyEnabled, tyreWearEnabled, fuelEnabled))
     }
 
     @Test
-    fun `バーチャルエネルギーのスライダーを動かすとコールバックが呼ばれる`() {
+    fun `3系統のスライダーを動かすとそれぞれのコールバックが呼ばれる`() {
         var virtualEnergyLaps = 3
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(virtualEnergyLaps = virtualEnergyLaps),
-                    onVirtualEnergyLapsChanged = { virtualEnergyLaps = it },
-                )
-            }
-        }
-
-        rule
-            .onAllNodes(
-                hasProgressBarRangeInfo(ProgressBarRangeInfo(current = 3f, range = 1f..5f, steps = 3)),
-            )[0]
-            .performScrollTo()
-            .performSemanticsAction(SemanticsActions.SetProgress) {
-                it(5f)
-            }
-
-        assert(virtualEnergyLaps == 5)
-    }
-
-    @Test
-    fun `タイヤ摩耗のスライダーを動かすとコールバックが呼ばれる`() {
         var tyreWearLaps = 3
+        var fuelLaps = 3
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(tyreWearLaps = tyreWearLaps),
+                    uiState =
+                        LmuWindowsAutoReadoutPitTimingDetailUiState(
+                            virtualEnergyLaps = virtualEnergyLaps,
+                            tyreWearLaps = tyreWearLaps,
+                            fuelLaps = fuelLaps,
+                        ),
+                    onVirtualEnergyLapsChanged = { virtualEnergyLaps = it },
                     onTyreWearLapsChanged = { tyreWearLaps = it },
+                    onFuelLapsChanged = { fuelLaps = it },
                 )
             }
         }
 
-        rule
-            .onAllNodes(
-                hasProgressBarRangeInfo(ProgressBarRangeInfo(current = 3f, range = 1f..5f, steps = 3)),
-            )[1]
-            .performScrollTo()
-            .performSemanticsAction(SemanticsActions.SetProgress) {
-                it(1f)
-            }
+        // 動かしたスライダーは現在値が3でなくなるため、残りのうち先頭を上から順に動かす。
+        listOf(5f, 1f, 1f).forEach { target ->
+            rule
+                .onAllNodes(
+                    hasProgressBarRangeInfo(ProgressBarRangeInfo(current = 3f, range = 1f..5f, steps = 3)),
+                )[0]
+                .performScrollTo()
+                .performSemanticsAction(SemanticsActions.SetProgress) {
+                    it(target)
+                }
+        }
 
-        assert(tyreWearLaps == 1)
+        assertEquals(listOf(5, 1, 1), listOf(virtualEnergyLaps, tyreWearLaps, fuelLaps))
     }
 
     @Test
-    fun `スイッチOFFでも通常と切迫時の文言を編集し入力中の文言を試聴できる`() {
-        val changed = mutableListOf<String>()
-        val imminentChanged = mutableListOf<String>()
-        val previews = mutableListOf<Pair<String, Int>>()
-        val imminentPreviews = mutableListOf<String>()
+    fun `3系統とも文言の中間のカーソル位置にlapsを挿入して保存通知する`() {
+        val recorders = List(SYSTEM_COUNT) { PitRecorder() }
+        val feedback = mutableListOf<HapticFeedbackType>()
+        val haptic =
+            object : HapticFeedback {
+                override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+                    feedback += hapticFeedbackType
+                }
+            }
+        rule.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                KoDriverTheme {
+                    LmuWindowsAutoReadoutPitTimingDetailPaneContent(
+                        uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(isTextToSpeechAvailable = true),
+                        onVirtualEnergyTextChanged = { recorders[0].changed += it },
+                        onTyreWearTextChanged = { recorders[1].changed += it },
+                        onFuelTextChanged = { recorders[2].changed += it },
+                    )
+                }
+            }
+        }
+        val text = "前半後半"
+        recorders.forEachIndexed { system, recorder ->
+            val textIndex = system * 2
+            rule.onAllNodes(hasSetTextAction())[textIndex].performScrollTo().performTextReplacement(text)
+            rule.onAllNodes(hasSetTextAction())[textIndex].performScrollTo().performTextInputSelection(TextRange(2))
+            rule.runOnIdle { assertEquals(List(system) { HapticFeedbackType.ContextClick }, feedback) }
+            rule
+                .onAllNodesWithText("{laps}を挿入")[system]
+                .performScrollTo()
+                .assertIsEnabled()
+                .performClick()
+            rule.waitForIdle()
+            assertEquals(listOf(text, "前半{laps}後半"), recorder.changed, "system=$system")
+            assertEquals(List(system + 1) { HapticFeedbackType.ContextClick }, feedback, "system=$system")
+        }
+    }
+
+    @Test
+    fun `3系統ともスイッチOFFでも通常と切迫時の文言を編集し入力中の文言を試聴できる`() {
+        val recorders = List(SYSTEM_COUNT) { PitRecorder() }
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutPitTimingDetailPaneContent(
@@ -322,70 +294,99 @@ class LmuWindowsAutoReadoutPitTimingDetailPaneTest {
                         LmuWindowsAutoReadoutPitTimingDetailUiState(
                             virtualEnergyEnabled = false,
                             virtualEnergyLaps = 1,
+                            tyreWearEnabled = false,
+                            tyreWearLaps = 3,
+                            fuelEnabled = false,
+                            fuelLaps = 3,
                             isTextToSpeechAvailable = true,
                         ),
-                    onVirtualEnergyTextChanged = { changed += it },
-                    onVirtualEnergyImminentTextChanged = { imminentChanged += it },
-                    onVirtualEnergyTextPreviewClicked = { text, laps -> previews += text to laps },
-                    onVirtualEnergyImminentTextPreviewClicked = { imminentPreviews += it },
+                    onVirtualEnergyTextChanged = { recorders[0].changed += it },
+                    onVirtualEnergyImminentTextChanged = { recorders[0].imminentChanged += it },
+                    onVirtualEnergyTextPreviewClicked = { text, laps -> recorders[0].previews += text to laps },
+                    onVirtualEnergyImminentTextPreviewClicked = { recorders[0].imminentPreviews += it },
+                    onTyreWearTextChanged = { recorders[1].changed += it },
+                    onTyreWearImminentTextChanged = { recorders[1].imminentChanged += it },
+                    onTyreWearTextPreviewClicked = { text, laps -> recorders[1].previews += text to laps },
+                    onTyreWearImminentTextPreviewClicked = { recorders[1].imminentPreviews += it },
+                    onFuelTextChanged = { recorders[2].changed += it },
+                    onFuelImminentTextChanged = { recorders[2].imminentChanged += it },
+                    onFuelTextPreviewClicked = { text, laps -> recorders[2].previews += text to laps },
+                    onFuelImminentTextPreviewClicked = { recorders[2].imminentPreviews += it },
                 )
             }
         }
-        rule
-            .onAllNodes(hasSetTextAction())[0]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onAllNodesWithContentDescription("入力した文言を再生")[0].performScrollTo().performClick()
-        rule.onAllNodes(hasSetTextAction())[1].performScrollTo().performTextReplacement("必ず{laps}")
-        rule.onAllNodesWithContentDescription("入力した文言を再生")[1].performScrollTo().performClick()
-        assertEquals(listOf("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH)), changed)
-        assertEquals(listOf("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH) to 1), previews)
-        assertEquals(listOf("必ず{laps}"), imminentChanged)
-        assertEquals(imminentChanged, imminentPreviews)
+        val laps = listOf(1, 3, 3)
+        recorders.forEachIndexed { system, recorder ->
+            val textIndex = system * 2
+            rule
+                .onAllNodes(hasSetTextAction())[textIndex]
+                .performScrollTo()
+                .assertIsEnabled()
+                .performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
+            rule.onAllNodesWithContentDescription("入力した文言を再生")[textIndex].performScrollTo().performClick()
+            rule.onAllNodes(hasSetTextAction())[textIndex + 1].performScrollTo().performTextReplacement("必ず{laps}")
+            rule.onAllNodesWithContentDescription("入力した文言を再生")[textIndex + 1].performScrollTo().performClick()
+            assertEquals(listOf("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH)), recorder.changed, "system=$system")
+            assertEquals(
+                listOf("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH) to laps[system]),
+                recorder.previews,
+                "system=$system",
+            )
+            assertEquals(listOf("必ず{laps}"), recorder.imminentChanged, "system=$system")
+            assertEquals(recorder.imminentChanged, recorder.imminentPreviews, "system=$system")
+        }
     }
 
     @Test
-    fun `入力直後の文言にlapsを挿入し上限ちょうどで無効になる`() {
-        val changed = mutableListOf<String>()
+    fun `3系統とも入力直後の文言にlapsを挿入し上限ちょうどで無効になる`() {
+        val recorders = List(SYSTEM_COUNT) { PitRecorder() }
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutPitTimingDetailPaneContent(
                     uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(isTextToSpeechAvailable = true),
-                    onVirtualEnergyTextChanged = { changed += it },
+                    onVirtualEnergyTextChanged = { recorders[0].changed += it },
+                    onTyreWearTextChanged = { recorders[1].changed += it },
+                    onFuelTextChanged = { recorders[2].changed += it },
                 )
             }
         }
         val text = "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - 6)
-        rule.onAllNodes(hasSetTextAction())[0].performScrollTo().performTextReplacement(text)
-        rule
-            .onAllNodesWithText("{laps}を挿入")[0]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performClick()
-        rule.waitForIdle()
-        assertEquals(listOf(text, text + "{laps}"), changed)
-        rule.onAllNodesWithText("{laps}を挿入")[0].assertIsNotEnabled()
+        recorders.forEachIndexed { system, recorder ->
+            rule.onAllNodes(hasSetTextAction())[system * 2].performScrollTo().performTextReplacement(text)
+            rule
+                .onAllNodesWithText("{laps}を挿入")[system]
+                .performScrollTo()
+                .assertIsEnabled()
+                .performClick()
+            rule.waitForIdle()
+            assertEquals(listOf(text, text + "{laps}"), recorder.changed, "system=$system")
+            rule.onAllNodesWithText("{laps}を挿入")[system].assertIsNotEnabled()
+        }
     }
 
     @Test
-    fun `挿入で上限を超える場合は無効にする`() {
+    fun `3系統とも挿入で上限を超える場合は無効にする`() {
+        val overLimit = "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - 5)
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutPitTimingDetailPaneContent(
                     uiState =
                         LmuWindowsAutoReadoutPitTimingDetailUiState(
-                            virtualEnergyText = "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - 5),
+                            virtualEnergyText = overLimit,
+                            tyreWearText = overLimit,
+                            fuelText = overLimit,
                             isTextToSpeechAvailable = true,
                         ),
                 )
             }
         }
-        rule.onAllNodesWithText("{laps}を挿入")[0].assertIsNotEnabled()
+        repeat(SYSTEM_COUNT) { system ->
+            rule.onAllNodesWithText("{laps}を挿入")[system].assertIsNotEnabled()
+        }
     }
 
     @Test
-    fun `未知トークン警告は通常文言だけに表示し空欄なら読み上げない案内を表示する`() {
+    fun `3系統とも未知トークン警告は通常文言だけに表示し空欄なら読み上げない案内を表示する`() {
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutPitTimingDetailPaneContent(
@@ -393,106 +394,19 @@ class LmuWindowsAutoReadoutPitTimingDetailPaneTest {
                         LmuWindowsAutoReadoutPitTimingDetailUiState(
                             virtualEnergyText = "{lap}{x}{lap}",
                             virtualEnergyImminentText = "",
-                            isTextToSpeechAvailable = true,
-                        ),
-                )
-            }
-        }
-        rule.onNodeWithText("{lap}、{x} は置き換えられません。{laps} を使用してください").assertExists()
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
-    }
-
-    @Test
-    fun `タイヤ摩耗のスイッチOFFでも通常と切迫時の文言を編集し入力中の文言を試聴できる`() {
-        val changed = mutableListOf<String>()
-        val imminentChanged = mutableListOf<String>()
-        val previews = mutableListOf<Pair<String, Int>>()
-        val imminentPreviews = mutableListOf<String>()
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState =
-                        LmuWindowsAutoReadoutPitTimingDetailUiState(
-                            tyreWearEnabled = false,
-                            tyreWearLaps = 3,
-                            isTextToSpeechAvailable = true,
-                        ),
-                    onTyreWearTextChanged = { changed += it },
-                    onTyreWearImminentTextChanged = { imminentChanged += it },
-                    onTyreWearTextPreviewClicked = { text, laps -> previews += text to laps },
-                    onTyreWearImminentTextPreviewClicked = { imminentPreviews += it },
-                )
-            }
-        }
-        rule
-            .onAllNodes(hasSetTextAction())[2]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onAllNodesWithContentDescription("入力した文言を再生")[2].performScrollTo().performClick()
-        rule.onAllNodes(hasSetTextAction())[3].performScrollTo().performTextReplacement("必ず{laps}")
-        rule.onAllNodesWithContentDescription("入力した文言を再生")[3].performScrollTo().performClick()
-        assertEquals(listOf("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH)), changed)
-        assertEquals(listOf("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH) to 3), previews)
-        assertEquals(listOf("必ず{laps}"), imminentChanged)
-        assertEquals(imminentChanged, imminentPreviews)
-    }
-
-    @Test
-    fun `タイヤ摩耗の入力直後の文言にlapsを挿入し上限ちょうどで無効になる`() {
-        val changed = mutableListOf<String>()
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(isTextToSpeechAvailable = true),
-                    onTyreWearTextChanged = { changed += it },
-                )
-            }
-        }
-        val text = "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - 6)
-        rule.onAllNodes(hasSetTextAction())[2].performScrollTo().performTextReplacement(text)
-        rule
-            .onAllNodesWithText("{laps}を挿入")[1]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performClick()
-        rule.waitForIdle()
-        assertEquals(listOf(text, text + "{laps}"), changed)
-        rule.onAllNodesWithText("{laps}を挿入")[1].assertIsNotEnabled()
-    }
-
-    @Test
-    fun `タイヤ摩耗の挿入で上限を超える場合は無効にする`() {
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState =
-                        LmuWindowsAutoReadoutPitTimingDetailUiState(
-                            tyreWearText = "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - 5),
-                            isTextToSpeechAvailable = true,
-                        ),
-                )
-            }
-        }
-        rule.onAllNodesWithText("{laps}を挿入")[1].assertIsNotEnabled()
-    }
-
-    @Test
-    fun `タイヤ摩耗の未知トークン警告は通常文言だけに表示し空欄なら読み上げない案内を表示する`() {
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState =
-                        LmuWindowsAutoReadoutPitTimingDetailUiState(
                             tyreWearText = "{lap}{x}{lap}",
                             tyreWearImminentText = "",
+                            fuelText = "{lap}{x}{lap}",
+                            fuelImminentText = "",
                             isTextToSpeechAvailable = true,
                         ),
                 )
             }
         }
-        rule.onNodeWithText("{lap}、{x} は置き換えられません。{laps} を使用してください").assertExists()
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
+        rule
+            .onAllNodesWithText("{lap}、{x} は置き換えられません。{laps} を使用してください")
+            .assertCountEquals(SYSTEM_COUNT)
+        rule.onAllNodesWithText("空欄のままなら読み上げません").assertCountEquals(SYSTEM_COUNT)
     }
 
     @Test
@@ -516,160 +430,14 @@ class LmuWindowsAutoReadoutPitTimingDetailPaneTest {
             .assertCountEquals(6)
     }
 
-    @Test
-    fun `燃料の文言の中間のカーソル位置にlapsを挿入して保存通知する`() {
-        val changed = mutableListOf<String>()
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(isTextToSpeechAvailable = true),
-                    onFuelTextChanged = { changed += it },
-                )
-            }
-        }
-        val text = "前半後半"
-        rule.onAllNodes(hasSetTextAction())[4].performScrollTo().performTextReplacement(text)
-        rule.onAllNodes(hasSetTextAction())[4].performScrollTo().performTextInputSelection(TextRange(2))
-        rule
-            .onAllNodesWithText("{laps}を挿入")[2]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performClick()
-        rule.waitForIdle()
-        assertEquals(listOf(text, "前半{laps}後半"), changed)
-    }
-
-    @Test
-    fun `燃料のスイッチをタップするとコールバックが呼ばれる`() {
-        var fuelEnabled = true
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(fuelEnabled = fuelEnabled),
-                    onFuelEnabledChanged = { fuelEnabled = it },
-                )
-            }
-        }
-
-        rule.onNodeWithText("燃料").performScrollTo().performClick()
-
-        assert(!fuelEnabled)
-    }
-
-    @Test
-    fun `燃料のスライダーを動かすとコールバックが呼ばれる`() {
-        var fuelLaps = 3
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(fuelLaps = fuelLaps),
-                    onFuelLapsChanged = { fuelLaps = it },
-                )
-            }
-        }
-
-        rule
-            .onAllNodes(
-                hasProgressBarRangeInfo(ProgressBarRangeInfo(current = 3f, range = 1f..5f, steps = 3)),
-            )[2]
-            .performScrollTo()
-            .performSemanticsAction(SemanticsActions.SetProgress) {
-                it(1f)
-            }
-
-        assert(fuelLaps == 1)
-    }
-
-    @Test
-    fun `燃料のスイッチOFFでも通常と切迫時の文言を編集し入力中の文言を試聴できる`() {
+    private class PitRecorder {
         val changed = mutableListOf<String>()
         val imminentChanged = mutableListOf<String>()
         val previews = mutableListOf<Pair<String, Int>>()
         val imminentPreviews = mutableListOf<String>()
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState =
-                        LmuWindowsAutoReadoutPitTimingDetailUiState(
-                            fuelEnabled = false,
-                            fuelLaps = 3,
-                            isTextToSpeechAvailable = true,
-                        ),
-                    onFuelTextChanged = { changed += it },
-                    onFuelImminentTextChanged = { imminentChanged += it },
-                    onFuelTextPreviewClicked = { text, laps -> previews += text to laps },
-                    onFuelImminentTextPreviewClicked = { imminentPreviews += it },
-                )
-            }
-        }
-        rule
-            .onAllNodes(hasSetTextAction())[4]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performTextReplacement("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH + 1))
-        rule.onAllNodesWithContentDescription("入力した文言を再生")[4].performScrollTo().performClick()
-        rule.onAllNodes(hasSetTextAction())[5].performScrollTo().performTextReplacement("必ず{laps}")
-        rule.onAllNodesWithContentDescription("入力した文言を再生")[5].performScrollTo().performClick()
-        assertEquals(listOf("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH)), changed)
-        assertEquals(listOf("あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH) to 3), previews)
-        assertEquals(listOf("必ず{laps}"), imminentChanged)
-        assertEquals(imminentChanged, imminentPreviews)
     }
 
-    @Test
-    fun `燃料の入力直後の文言にlapsを挿入し上限ちょうどで無効になる`() {
-        val changed = mutableListOf<String>()
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(isTextToSpeechAvailable = true),
-                    onFuelTextChanged = { changed += it },
-                )
-            }
-        }
-        val text = "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - 6)
-        rule.onAllNodes(hasSetTextAction())[4].performScrollTo().performTextReplacement(text)
-        rule
-            .onAllNodesWithText("{laps}を挿入")[2]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performClick()
-        rule.waitForIdle()
-        assertEquals(listOf(text, text + "{laps}"), changed)
-        rule.onAllNodesWithText("{laps}を挿入")[2].assertIsNotEnabled()
-    }
-
-    @Test
-    fun `燃料の挿入で上限を超える場合は無効にする`() {
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState =
-                        LmuWindowsAutoReadoutPitTimingDetailUiState(
-                            fuelText = "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - 5),
-                            isTextToSpeechAvailable = true,
-                        ),
-                )
-            }
-        }
-        rule.onAllNodesWithText("{laps}を挿入")[2].assertIsNotEnabled()
-    }
-
-    @Test
-    fun `燃料の未知トークン警告は通常文言だけに表示し空欄なら読み上げない案内を表示する`() {
-        rule.setContent {
-            KoDriverTheme {
-                LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                    uiState =
-                        LmuWindowsAutoReadoutPitTimingDetailUiState(
-                            fuelText = "{lap}{x}{lap}",
-                            fuelImminentText = "",
-                            isTextToSpeechAvailable = true,
-                        ),
-                )
-            }
-        }
-        rule.onNodeWithText("{lap}、{x} は置き換えられません。{laps} を使用してください").assertExists()
-        rule.onNodeWithText("空欄のままなら読み上げません").assertExists()
+    private companion object {
+        const val SYSTEM_COUNT = 3
     }
 }

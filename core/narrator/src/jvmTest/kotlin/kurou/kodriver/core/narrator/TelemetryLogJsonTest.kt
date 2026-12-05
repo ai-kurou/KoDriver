@@ -19,10 +19,10 @@ private data class DoubleHolder(
 
 class TelemetryLogJsonTest {
     @Test
-    fun `encodeDefaultsとexplicitNullsが有効になっている`() {
-        val json = TelemetryLogJson.encodeToString(Sample())
-
-        assertEquals("""{"value":0,"nullable":null}""", json)
+    fun `どちらの設定でもencodeDefaultsとexplicitNullsが有効になっている`() {
+        listOf(TelemetryLogJson, TelemetryLogJsonAllowingSpecialFloatingPoint).forEach { json ->
+            assertEquals("""{"value":0,"nullable":null}""", json.encodeToString(Sample()))
+        }
     }
 
     @Test
@@ -40,13 +40,6 @@ class TelemetryLogJsonTest {
     }
 
     @Test
-    fun `特殊な浮動小数点値を許可する設定でもencodeDefaultsとexplicitNullsを維持する`() {
-        val json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(Sample())
-
-        assertEquals("""{"value":0,"nullable":null}""", json)
-    }
-
-    @Test
     fun `オブジェクトのtoStringをrawフィールドに格納する`() {
         val json = Sample(value = 42).toRawTelemetryLogJson()
 
@@ -54,31 +47,17 @@ class TelemetryLogJsonTest {
     }
 
     @Test
+    fun `文字列リテラルは特殊文字と制御文字をエスケープし通常の文字はそのまま引用符で囲む`() {
+        assertEquals("\"plain\"", "plain".toJsonStringLiteral())
+        assertEquals("\"a\\\\b\\\"c\\nd\\re\\tf\"", "a\\b\"c\nd\re\tf".toJsonStringLiteral())
+        assertEquals("\"a\\u0008b\\u000cc\"", "a\u0008b\u000cc".toJsonStringLiteral())
+    }
+
+    @Test
     fun `rawフィールドの特殊文字をエスケープする`() {
         val json = "a\\b\"c\nd\re\tf".toRawTelemetryLogJson()
 
         assertEquals("""{"raw":"a\\b\"c\nd\re\tf"}""", json)
-    }
-
-    @Test
-    fun `バックスラッシュ・ダブルクォート・改行等をエスケープする`() {
-        val literal = "a\\b\"c\nd\re\tf".toJsonStringLiteral()
-
-        assertEquals("\"a\\\\b\\\"c\\nd\\re\\tf\"", literal)
-    }
-
-    @Test
-    fun `特殊文字を含まない文字列はそのまま引用符で囲む`() {
-        val literal = "plain".toJsonStringLiteral()
-
-        assertEquals("\"plain\"", literal)
-    }
-
-    @Test
-    fun `個別エスケープを持たない制御文字はuXXXX形式でエスケープする`() {
-        val literal = "abc".toJsonStringLiteral()
-
-        assertEquals("\"a\\u0008b\\u000cc\"", literal)
     }
 
     @Test

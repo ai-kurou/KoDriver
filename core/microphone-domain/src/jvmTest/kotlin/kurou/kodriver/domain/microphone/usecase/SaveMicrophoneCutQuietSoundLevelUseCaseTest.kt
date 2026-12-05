@@ -33,18 +33,12 @@ class SaveMicrophoneCutQuietSoundLevelUseCaseTest {
         }
 
     @Test
-    fun `下限未満はIllegalArgumentExceptionをスローする`() =
+    fun `範囲外の値はIllegalArgumentExceptionをスローする`() =
         runTest {
             assertFailsWith<IllegalArgumentException> {
                 SaveMicrophoneCutQuietSoundLevelUseCase(repository)(MICROPHONE_CUT_QUIET_SOUND_LEVEL_MIN - 1)
             }
 
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `上限超はIllegalArgumentExceptionをスローする`() =
-        runTest {
             assertFailsWith<IllegalArgumentException> {
                 SaveMicrophoneCutQuietSoundLevelUseCase(repository)(MICROPHONE_CUT_QUIET_SOUND_LEVEL_MAX + 1)
             }

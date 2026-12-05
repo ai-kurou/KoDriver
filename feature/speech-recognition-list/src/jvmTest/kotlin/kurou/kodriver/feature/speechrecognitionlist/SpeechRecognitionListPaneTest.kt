@@ -5,15 +5,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.LAP_ESTIMATE_NOTE_TEST_TAG
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideGroup
 import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideItem
@@ -25,6 +29,8 @@ class SpeechRecognitionListPaneTest {
     val rule = createComposeRule()
 
     private companion object {
+        const val AFTER_LAUNCH_NOTE = "起動後に1周以上走行すると読み上げできます。値は起動後の消費量からの推定です。"
+        const val EXCLUDING_PIT_NOTE = "補給・タイヤ交換をした周は計測に使いません。"
         const val SAY_TO_END_NOTE =
             "語句の一部だけでなく、できるだけ最後まではっきり言ってください。"
     }
@@ -84,6 +90,65 @@ class SpeechRecognitionListPaneTest {
 
         rule.onNodeWithText("まずはこう呼びかけます").assertIsDisplayed()
         rule.onNodeWithText("認識カード").assertIsDisplayed()
+    }
+
+    @Test
+    fun `起動後の走行を求める注記を対象の項目にだけ表示する`() {
+        rule.setContent {
+            KoDriverTheme {
+                SpeechRecognitionListPaneContent(
+                    SpeechRecognitionListUiState(
+                        groups =
+                            listOf(
+                                SpeechCommandGuideGroup(
+                                    ManualReadoutItemCategory.FUEL,
+                                    listOf(
+                                        SpeechCommandGuideItem("fuel", "燃料残量", listOf("ガス")),
+                                        SpeechCommandGuideItem(
+                                            "laps",
+                                            "燃料残り周回数",
+                                            listOf("燃料周回"),
+                                            LapEstimateNote.AFTER_LAUNCH,
+                                        ),
+                                    ),
+                                ),
+                            ),
+                    ),
+                )
+            }
+        }
+
+        rule.onAllNodesWithTag(LAP_ESTIMATE_NOTE_TEST_TAG).assertCountEquals(1)
+        rule.onNodeWithText(AFTER_LAUNCH_NOTE).assertIsDisplayed()
+        rule.onNodeWithText(EXCLUDING_PIT_NOTE, substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `補給とタイヤ交換を除く注記は起動後の走行の案内に続けて表示する`() {
+        rule.setContent {
+            KoDriverTheme {
+                SpeechRecognitionListPaneContent(
+                    SpeechRecognitionListUiState(
+                        groups =
+                            listOf(
+                                SpeechCommandGuideGroup(
+                                    ManualReadoutItemCategory.TYRE,
+                                    listOf(
+                                        SpeechCommandGuideItem(
+                                            "tyre_laps",
+                                            "タイヤ摩耗の残り周回数",
+                                            listOf("タイヤ周回"),
+                                            LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT,
+                                        ),
+                                    ),
+                                ),
+                            ),
+                    ),
+                )
+            }
+        }
+
+        rule.onNodeWithText(AFTER_LAUNCH_NOTE + EXCLUDING_PIT_NOTE).assertIsDisplayed()
     }
 
     @Test

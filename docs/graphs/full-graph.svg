@@ -261,7 +261,7 @@
 <title>feature</title>
 <path fill="#c8e6c9" stroke="#43a047" d="M845.75,-1309.86C845.75,-1309.86 639.35,-1309.86 639.35,-1309.86 633.35,-1309.86 627.35,-1303.86 627.35,-1297.86 627.35,-1297.86 627.35,-1274.86 627.35,-1274.86 627.35,-1268.86 633.35,-1262.86 639.35,-1262.86 639.35,-1262.86 845.75,-1262.86 845.75,-1262.86 851.75,-1262.86 857.75,-1268.86 857.75,-1274.86 857.75,-1274.86 857.75,-1297.86 857.75,-1297.86 857.75,-1303.86 851.75,-1309.86 845.75,-1309.86"/>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-1290.66" font-family="Helvetica,sans-Serif" font-size="16.00">feature</text>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-1271.16" font-family="Helvetica,sans-Serif" font-size="16.00">27 modules</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-1271.16" font-family="Helvetica,sans-Serif" font-size="16.00">28 modules</text>
 </g>
 <!-- :app:shared&#45;&gt;feature -->
 <g id="edge26" class="edge">

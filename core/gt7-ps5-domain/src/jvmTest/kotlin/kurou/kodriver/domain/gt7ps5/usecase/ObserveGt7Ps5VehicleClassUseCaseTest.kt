@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.gt7ps5.usecase
 
+import io.mockk.clearMocks
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
@@ -17,28 +18,17 @@ class ObserveGt7Ps5VehicleClassUseCaseTest {
     @Test
     fun `invokeはリポジトリのtelemetryStreamからcarCategoryだけを取り出す`() =
         runTest {
-            val data = fakeGt7Ps5TelemetryData(carCategory = "GR3")
-            every { repo.telemetryStream() } returns flowOf(data)
-            val useCase = ObserveGt7Ps5VehicleClassUseCase(repo)
+            listOf("GR3", "").forEach { carCategory ->
+                clearMocks(repo)
+                val data = fakeGt7Ps5TelemetryData(carCategory = carCategory)
+                every { repo.telemetryStream() } returns flowOf(data)
+                val useCase = ObserveGt7Ps5VehicleClassUseCase(repo)
 
-            val result = useCase().first()
+                val result = useCase().first()
 
-            assertEquals("GR3", result.name)
-            verify(exactly = 1) { repo.telemetryStream() }
-            confirmVerified(repo)
-        }
-
-    @Test
-    fun `carCategoryが空文字列の場合は空文字列を返す`() =
-        runTest {
-            val data = fakeGt7Ps5TelemetryData(carCategory = "")
-            every { repo.telemetryStream() } returns flowOf(data)
-            val useCase = ObserveGt7Ps5VehicleClassUseCase(repo)
-
-            val result = useCase().first()
-
-            assertEquals("", result.name)
-            verify(exactly = 1) { repo.telemetryStream() }
-            confirmVerified(repo)
+                assertEquals(carCategory, result.name, "carCategory=$carCategory")
+                verify(exactly = 1) { repo.telemetryStream() }
+                confirmVerified(repo)
+            }
         }
 }

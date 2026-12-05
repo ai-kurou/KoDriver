@@ -23,23 +23,13 @@ class SingleInstanceLockTest {
     }
 
     @Test
-    fun `最初の取得は成功する`() {
-        assertTrue(newLock().tryAcquire())
-    }
-
-    @Test
-    fun `保持中に別のロックが取得しようとすると失敗する`() {
-        assertTrue(newLock().tryAcquire())
+    fun `最初の取得は成功し保持中に別のロックが取得しようとすると失敗する`() {
+        val first = newLock()
+        assertTrue(first.tryAcquire())
 
         assertFalse(newLock().tryAcquire())
-    }
-
-    @Test
-    fun `取得済みの同じロックが再度取得しても成功する`() {
-        val lock = newLock()
-        assertTrue(lock.tryAcquire())
-
-        assertTrue(lock.tryAcquire())
+        assertTrue(first.tryAcquire())
+        assertFalse(newLock().tryAcquire())
     }
 
     @Test
@@ -72,21 +62,8 @@ class SingleInstanceLockTest {
     }
 
     @Test
-    fun `ロック取得失敗後も保持中のロックは解放されない`() {
-        val first = newLock()
-        assertTrue(first.tryAcquire())
-        assertFalse(newLock().tryAcquire())
-
-        assertFalse(newLock().tryAcquire())
-    }
-
-    @Test
-    fun `ロックが取得できればそのまま続行を返す`() {
+    fun `ロックが取得できれば続行し他のインスタンスが起動中なら続行しない`() {
         assertTrue(acquireSingleInstance({ true }, { error("報告されない") }))
-    }
-
-    @Test
-    fun `他のインスタンスが起動中なら続行しない`() {
         assertFalse(acquireSingleInstance({ false }, { error("報告されない") }))
     }
 

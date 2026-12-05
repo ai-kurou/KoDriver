@@ -1,5 +1,6 @@
 package kurou.kodriver.data.release
 
+import io.mockk.clearMocks
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
@@ -37,31 +38,20 @@ class FetchLatestReleaseBodyTest {
     }
 
     @Test
-    fun `404のときnullを返し、ボディを読まない`() {
-        every { openConnection(latestReleaseUri) } returns connection
-        every { connection.responseCode } returns HttpURLConnection.HTTP_NOT_FOUND
+    fun `200以外のレスポンスコードのときnullを返し、ボディを読まない`() {
+        listOf(HttpURLConnection.HTTP_NOT_FOUND, HttpURLConnection.HTTP_INTERNAL_ERROR).forEach { code ->
+            clearMocks(openConnection, connection)
+            every { openConnection(latestReleaseUri) } returns connection
+            every { connection.responseCode } returns code
 
-        assertNull(fetchLatestReleaseBody(openConnection = openConnection))
+            assertNull(fetchLatestReleaseBody(openConnection = openConnection), "レスポンスコード=$code")
 
-        verify(exactly = 1) { openConnection(latestReleaseUri) }
-        verifyConnectionSetup()
-        verify(exactly = 1) { connection.responseCode }
-        verify(exactly = 0) { connection.inputStream }
-        confirmVerified(openConnection, connection)
-    }
-
-    @Test
-    fun `500のときnullを返し、ボディを読まない`() {
-        every { openConnection(latestReleaseUri) } returns connection
-        every { connection.responseCode } returns HttpURLConnection.HTTP_INTERNAL_ERROR
-
-        assertNull(fetchLatestReleaseBody(openConnection = openConnection))
-
-        verify(exactly = 1) { openConnection(latestReleaseUri) }
-        verifyConnectionSetup()
-        verify(exactly = 1) { connection.responseCode }
-        verify(exactly = 0) { connection.inputStream }
-        confirmVerified(openConnection, connection)
+            verify(exactly = 1) { openConnection(latestReleaseUri) }
+            verifyConnectionSetup()
+            verify(exactly = 1) { connection.responseCode }
+            verify(exactly = 0) { connection.inputStream }
+            confirmVerified(openConnection, connection)
+        }
     }
 
     @Test

@@ -3,6 +3,7 @@
 package kurou.kodriver.feature.acewindowsnarrator
 
 import io.mockk.Runs
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -1732,541 +1733,17 @@ class AceWindowsNarratorEventProcessorTest {
         }
 
     @Test
-    fun `車両接近は保存文言をRootのログに記録する`() =
+    fun `自動読み上げは解決した保存文言をRootのログに記録する`() =
         runTest {
-            val event = AceWindowsVehicleApproach()
-            val key = AceWindowsReadoutItemKey.VehicleApproach.Root
-            val json = slot<String>()
-            every { ttsEngine.currentReadoutItemKey } returns null
-            every { ttsEngine.speak(event.withResolvedText("周囲に注意"), false) } just Runs
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "周囲に注意",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    "周囲に注意"
-                }
-            processor.processVehicleApproach(
-                AceWindowsVehicleApproachData(nearbyVehicles = listOf(AceWindowsNearbyVehicleData(5.0))),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 1) { ttsEngine.speak(event.withResolvedText("周囲に注意"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "周囲に注意",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
+            autoLogCases().forEach { case -> assertSpokenAndLogged(case) }
         }
 
     @Test
-    fun `車両接近は空白またはTTS不可の解決結果なら開始音を要求せず空文字でSKIPPEDを記録する`() =
+    fun `自動読み上げは空白またはTTS不可の解決結果なら開始音を要求せず空文字でSKIPPEDを記録する`() =
         runTest {
-            listOf<String?>(null, "  ").forEachIndexed { index, text ->
-                val event = AceWindowsVehicleApproach()
-                val key = AceWindowsReadoutItemKey.VehicleApproach.Root
-                val json = slot<String>()
-                coEvery {
-                    telemetryLogRepository.saveTelemetryLog(
-                        0L,
-                        Simulator.AceWindows,
-                        key,
-                        "",
-                        NarrationOutcome.SKIPPED,
-                        NarrationSource.AUTO,
-                        capture(json),
-                    )
-                } just Runs
-                val resolvedEvents = mutableListOf<SpeechEvent>()
-                val processor =
-                    createProcessor {
-                        resolvedEvents += it
-                        text
-                    }
-                processor.processVehicleApproach(
-                    AceWindowsVehicleApproachData(nearbyVehicles = listOf(AceWindowsNearbyVehicleData(5.0))),
-                    listOf(event),
-                    listOf(key),
-                    emptyMap(),
-                    0L,
-                    logContext(),
-                )
-                assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-                verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
-                verify(exactly = 0) { ttsEngine.speak(event, false) }
-                coVerify(exactly = index + 1) {
-                    telemetryLogRepository.saveTelemetryLog(
-                        0L,
-                        Simulator.AceWindows,
-                        key,
-                        "",
-                        NarrationOutcome.SKIPPED,
-                        NarrationSource.AUTO,
-                        json.captured,
-                    )
-                }
-                confirmVerified(ttsEngine, telemetryLogRepository)
+            autoLogCases().forEach { case ->
+                listOf<String?>(null, " ").forEach { resolved -> assertSkippedAndLogged(case, resolved) }
             }
-        }
-
-    @Test
-    fun `タイヤ過熱は保存文言をRootのログに記録する`() =
-        runTest {
-            val event = AceWindowsTyreOverheat(110)
-            val key = AceWindowsReadoutItemKey.TyreTemperature.Root
-            val json = slot<String>()
-            every { ttsEngine.currentReadoutItemKey } returns null
-            every { ttsEngine.speak(event.withResolvedText("過熱 110度"), false) } just Runs
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "過熱 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    "過熱 110度"
-                }
-            processor.processTyreTemperature(
-                tyreCarcassTemperature(110.0f),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 1) { ttsEngine.speak(event.withResolvedText("過熱 110度"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "過熱 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
-        }
-
-    @Test
-    fun `タイヤ過熱はTTS不可の解決結果なら開始音を要求せず空文字でSKIPPEDを記録する`() =
-        runTest {
-            val event = AceWindowsTyreOverheat(110)
-            val key = AceWindowsReadoutItemKey.TyreTemperature.Root
-            val json = slot<String>()
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    null
-                }
-            processor.processTyreTemperature(
-                tyreCarcassTemperature(110.0f),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 0) { ttsEngine.speak(event.withResolvedText("過熱 110度"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
-        }
-
-    @Test
-    fun `タイヤ過熱は空白の解決結果なら開始音を要求せず空文字でSKIPPEDを記録する`() =
-        runTest {
-            val event = AceWindowsTyreOverheat(110)
-            val key = AceWindowsReadoutItemKey.TyreTemperature.Root
-            val json = slot<String>()
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    " "
-                }
-            processor.processTyreTemperature(
-                tyreCarcassTemperature(110.0f),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 0) { ttsEngine.speak(event.withResolvedText("過熱 110度"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
-        }
-
-    @Test
-    fun `燃料残量は保存文言をRootのログに記録する`() =
-        runTest {
-            val event = AceWindowsRemainingFuelWarning(20)
-            val key = AceWindowsReadoutItemKey.RemainingFuel.Root
-            val json = slot<String>()
-            every { ttsEngine.currentReadoutItemKey } returns null
-            every { ttsEngine.speak(event.withResolvedText("燃料残り20%"), false) } just Runs
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    "燃料残り20%"
-                }
-            processor.processRemainingFuel(
-                fuel(20.0),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 1) { ttsEngine.speak(event.withResolvedText("燃料残り20%"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
-        }
-
-    @Test
-    fun `燃料残量はTTS不可の解決結果なら開始音を要求せず空文字でSKIPPEDを記録する`() =
-        runTest {
-            val event = AceWindowsRemainingFuelWarning(20)
-            val key = AceWindowsReadoutItemKey.RemainingFuel.Root
-            val json = slot<String>()
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    null
-                }
-            processor.processRemainingFuel(
-                fuel(20.0),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 0) { ttsEngine.speak(event.withResolvedText("燃料残り20%"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
-        }
-
-    @Test
-    fun `燃料残量は空白の解決結果なら開始音を要求せず空文字でSKIPPEDを記録する`() =
-        runTest {
-            val event = AceWindowsRemainingFuelWarning(20)
-            val key = AceWindowsReadoutItemKey.RemainingFuel.Root
-            val json = slot<String>()
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    " "
-                }
-            processor.processRemainingFuel(
-                fuel(20.0),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 0) { ttsEngine.speak(event.withResolvedText("燃料残り20%"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
-        }
-
-    @Test
-    fun `燃料残り周回数は保存文言をRootのログに記録する`() =
-        runTest {
-            val event = AceWindowsRemainingFuelLapsWarning(20)
-            val key = AceWindowsReadoutItemKey.RemainingFuelLaps.Root
-            val json = slot<String>()
-            every { ttsEngine.currentReadoutItemKey } returns null
-            every { ttsEngine.speak(event.withResolvedText("残り20周"), false) } just Runs
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "残り20周",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    "残り20周"
-                }
-            processor.processRemainingFuelLaps(
-                remainingFuelLaps(20.0f),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 1) { ttsEngine.speak(event.withResolvedText("残り20周"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "残り20周",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
-        }
-
-    @Test
-    fun `燃料残り周回数はTTS不可の解決結果なら開始音を要求せず空文字でSKIPPEDを記録する`() =
-        runTest {
-            val event = AceWindowsRemainingFuelLapsWarning(20)
-            val key = AceWindowsReadoutItemKey.RemainingFuelLaps.Root
-            val json = slot<String>()
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    null
-                }
-            processor.processRemainingFuelLaps(
-                remainingFuelLaps(20.0f),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 0) { ttsEngine.speak(event.withResolvedText("残り20周"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
-        }
-
-    @Test
-    fun `燃料残り周回数は空白の解決結果なら開始音を要求せず空文字でSKIPPEDを記録する`() =
-        runTest {
-            val event = AceWindowsRemainingFuelLapsWarning(20)
-            val key = AceWindowsReadoutItemKey.RemainingFuelLaps.Root
-            val json = slot<String>()
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
-                )
-            } just Runs
-            val resolvedEvents = mutableListOf<SpeechEvent>()
-            val processor =
-                createProcessor {
-                    resolvedEvents += it
-                    " "
-                }
-            processor.processRemainingFuelLaps(
-                remainingFuelLaps(20.0f),
-                listOf(event),
-                listOf(key),
-                emptyMap(),
-                0L,
-                logContext(),
-            )
-            assertEquals(listOf<SpeechEvent>(event), resolvedEvents)
-            verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 0) { ttsEngine.speak(event.withResolvedText("残り20周"), false) }
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
-                )
-            }
-            confirmVerified(ttsEngine, telemetryLogRepository)
         }
 
     @Test
@@ -2316,45 +1793,155 @@ class AceWindowsNarratorEventProcessorTest {
             confirmVerified(ttsEngine, telemetryLogRepository)
         }
 
-    @Test
-    fun `ブレーキ過熱は空白の解決結果なら開始音を要求せず空文字でSKIPPEDを記録する`() =
-        runTest {
-            val key = AceWindowsReadoutItemKey.BrakeTemperature.Root
-            val telemetryJsons = mutableListOf<String>()
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
-                )
-            } just Runs
+    private data class AutoLogCase(
+        val event: ReadoutTextEvent,
+        val key: ReadoutItemKey,
+        val text: String,
+        val process: suspend (AceWindowsNarratorEventProcessor) -> Unit,
+    )
 
-            createProcessor(readoutText = { " " }).processBrakeTemperature(
-                brakeTemperature = brakeTemperature(850.0f),
-                events = listOf(AceWindowsBrakeOverheat(800)),
-                autoReadoutOrder = listOf(key),
-                queueEnabledStates = emptyMap(),
-                observedAtMs = 0L,
-                logContext = logContext(),
+    private fun autoLogCases(): List<AutoLogCase> {
+        val vehicleApproach = AceWindowsVehicleApproach()
+        val tyreOverheat = AceWindowsTyreOverheat(110)
+        val fuelWarning = AceWindowsRemainingFuelWarning(20)
+        val fuelLapsWarning = AceWindowsRemainingFuelLapsWarning(20)
+        val brakeOverheat = AceWindowsBrakeOverheat(800)
+        val vehicleApproachKey = AceWindowsReadoutItemKey.VehicleApproach.Root
+        val tyreKey = AceWindowsReadoutItemKey.TyreTemperature.Root
+        val fuelKey = AceWindowsReadoutItemKey.RemainingFuel.Root
+        val fuelLapsKey = AceWindowsReadoutItemKey.RemainingFuelLaps.Root
+        val brakeKey = AceWindowsReadoutItemKey.BrakeTemperature.Root
+        return listOf(
+            AutoLogCase(vehicleApproach, vehicleApproachKey, "周囲に注意") {
+                it.processVehicleApproach(
+                    AceWindowsVehicleApproachData(nearbyVehicles = listOf(AceWindowsNearbyVehicleData(5.0))),
+                    listOf(vehicleApproach),
+                    listOf(vehicleApproachKey),
+                    emptyMap(),
+                    0L,
+                    logContext(),
+                )
+            },
+            AutoLogCase(tyreOverheat, tyreKey, "過熱 110度") {
+                it.processTyreTemperature(
+                    tyreCarcassTemperature(110.0f),
+                    listOf(tyreOverheat),
+                    listOf(tyreKey),
+                    emptyMap(),
+                    0L,
+                    logContext(),
+                )
+            },
+            AutoLogCase(fuelWarning, fuelKey, "燃料残り20%") {
+                it.processRemainingFuel(fuel(20.0), listOf(fuelWarning), listOf(fuelKey), emptyMap(), 0L, logContext())
+            },
+            AutoLogCase(fuelLapsWarning, fuelLapsKey, "残り20周") {
+                it.processRemainingFuelLaps(
+                    remainingFuelLaps(20.0f),
+                    listOf(fuelLapsWarning),
+                    listOf(fuelLapsKey),
+                    emptyMap(),
+                    0L,
+                    logContext(),
+                )
+            },
+            AutoLogCase(brakeOverheat, brakeKey, "過熱 850度") {
+                it.processBrakeTemperature(
+                    brakeTemperature = brakeTemperature(850.0f),
+                    events = listOf(brakeOverheat),
+                    autoReadoutOrder = listOf(brakeKey),
+                    queueEnabledStates = emptyMap(),
+                    observedAtMs = 0L,
+                    logContext = logContext(),
+                )
+            },
+        )
+    }
+
+    private suspend fun assertSpokenAndLogged(case: AutoLogCase) {
+        clearMocks(ttsEngine, telemetryLogRepository)
+        val json = slot<String>()
+        every { ttsEngine.currentReadoutItemKey } returns null
+        every { ttsEngine.speak(case.event.withResolvedText(case.text), false) } just Runs
+        coEvery {
+            telemetryLogRepository.saveTelemetryLog(
+                0L,
+                Simulator.AceWindows,
+                case.key,
+                case.text,
+                NarrationOutcome.SPOKEN,
+                NarrationSource.AUTO,
+                capture(json),
             )
+        } just Runs
+        val resolvedEvents = mutableListOf<SpeechEvent>()
 
-            coVerify(exactly = 1) {
-                telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
-                )
-            }
-            confirmVerified(telemetryLogRepository, ttsEngine)
+        case.process(
+            createProcessor {
+                resolvedEvents += it
+                case.text
+            },
+        )
+
+        assertEquals(listOf<SpeechEvent>(case.event), resolvedEvents, "event=${case.event}")
+        verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
+        verify(exactly = 1) { ttsEngine.speak(case.event.withResolvedText(case.text), false) }
+        coVerify(exactly = 1) {
+            telemetryLogRepository.saveTelemetryLog(
+                0L,
+                Simulator.AceWindows,
+                case.key,
+                case.text,
+                NarrationOutcome.SPOKEN,
+                NarrationSource.AUTO,
+                json.captured,
+            )
         }
+        confirmVerified(ttsEngine, telemetryLogRepository)
+    }
+
+    private suspend fun assertSkippedAndLogged(
+        case: AutoLogCase,
+        resolved: String?,
+    ) {
+        clearMocks(ttsEngine, telemetryLogRepository)
+        val json = slot<String>()
+        coEvery {
+            telemetryLogRepository.saveTelemetryLog(
+                0L,
+                Simulator.AceWindows,
+                case.key,
+                "",
+                NarrationOutcome.SKIPPED,
+                NarrationSource.AUTO,
+                capture(json),
+            )
+        } just Runs
+        val resolvedEvents = mutableListOf<SpeechEvent>()
+
+        case.process(
+            createProcessor {
+                resolvedEvents += it
+                resolved
+            },
+        )
+
+        assertEquals(listOf<SpeechEvent>(case.event), resolvedEvents, "event=${case.event}, resolved=$resolved")
+        verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
+        verify(exactly = 0) { ttsEngine.speak(case.event, false) }
+        coVerify(exactly = 1) {
+            telemetryLogRepository.saveTelemetryLog(
+                0L,
+                Simulator.AceWindows,
+                case.key,
+                "",
+                NarrationOutcome.SKIPPED,
+                NarrationSource.AUTO,
+                json.captured,
+            )
+        }
+        confirmVerified(ttsEngine, telemetryLogRepository)
+    }
 
     private fun createProcessor(readoutText: suspend (SpeechEvent) -> String? = { it.narratedText }) =
         AceWindowsNarratorEventProcessor(
