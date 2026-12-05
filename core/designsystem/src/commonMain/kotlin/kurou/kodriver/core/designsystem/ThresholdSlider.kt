@@ -14,6 +14,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,9 +44,11 @@ public fun ThresholdSlider(
 ) {
     val haptic = LocalHapticFeedback.current
     val sliderState =
-        remember(value, valueRange, steps) {
+        remember(valueRange, steps) {
             SliderState(value = value, steps = steps, trackRange = valueRange)
         }
+    // 呼び出し元が value を更新しても SliderState は作り直さない（ドラッグ中の作り直しでジェスチャーが途切れるため）
+    LaunchedEffect(value) { sliderState.value = value }
     val sliderValue = sliderState.value
     val isDifferentFromDefault = defaultValue != null && abs(sliderValue - defaultValue) > 0.001f
     val resetButtonAlpha by animateFloatAsState(targetValue = if (isDifferentFromDefault) 1f else 0f)
