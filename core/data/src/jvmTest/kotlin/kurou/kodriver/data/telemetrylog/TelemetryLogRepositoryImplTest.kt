@@ -234,129 +234,81 @@ class TelemetryLogRepositoryImplTest {
         }
 
     @Test
-    fun `observeTelemetryLogDetailは指定idのログとその一つ前のログをDomainへ変換して観測する`() =
+    fun `observeTelemetryLogDetailは指定idのログと同一シミュレーターの一つ前のログをDomainへ変換して観測する`() =
         runTest {
-            val latest = telemetryLogEntity(id = 4L, createdAt = 3000L)
-            val current = telemetryLogEntity(id = 3L, createdAt = 2000L)
-            val previous = telemetryLogEntity(id = 2L, createdAt = 1000L)
-            val dao =
-                FakeTelemetryLogDao(
-                    initialLogs = listOf(previous, current, latest),
-                )
-            val repository = TelemetryLogRepositoryImpl(dao)
-
-            assertEquals(
-                TelemetryLogDetail(
-                    current = current.toDomainLog(),
-                    previous = previous.toDomainLog(),
-                ),
-                repository.observeTelemetryLogDetail(3L).first(),
-            )
-        }
-
-    @Test
-    fun `observeTelemetryLogDetailは同じcreatedAtの場合idが小さい直近ログをpreviousとして観測する`() =
-        runTest {
-            val latest = telemetryLogEntity(id = 4L, createdAt = 2000L)
-            val current = telemetryLogEntity(id = 3L, createdAt = 2000L)
-            val previous = telemetryLogEntity(id = 2L, createdAt = 2000L)
-            val dao =
-                FakeTelemetryLogDao(
-                    initialLogs = listOf(previous, current, latest),
-                )
-            val repository = TelemetryLogRepositoryImpl(dao)
-
-            assertEquals(
-                TelemetryLogDetail(
-                    current = current.toDomainLog(),
-                    previous = previous.toDomainLog(),
-                ),
-                repository.observeTelemetryLogDetail(3L).first(),
-            )
-        }
-
-    @Test
-    fun `observeTelemetryLogDetailは指定idのログが最も古い場合previousにnullを返す`() =
-        runTest {
-            val current = telemetryLogEntity(id = 1L, createdAt = 1000L)
-            val dao =
-                FakeTelemetryLogDao(
-                    initialLogs =
-                        listOf(
-                            current,
-                            telemetryLogEntity(id = 2L, createdAt = 2000L),
-                        ),
-                )
-            val repository = TelemetryLogRepositoryImpl(dao)
-
-            assertEquals(
-                TelemetryLogDetail(
-                    current = current.toDomainLog(),
-                    previous = null,
-                ),
-                repository.observeTelemetryLogDetail(1L).first(),
-            )
-        }
-
-    @Test
-    fun `observeTelemetryLogDetailはace_windowsの指定idのログとその一つ前のログをDomainへ変換して観測する`() =
-        runTest {
-            val current = telemetryLogEntity(id = 3L, createdAt = 2000L, simulator = Simulator.AceWindows)
-            val previous = telemetryLogEntity(id = 2L, createdAt = 1000L, simulator = Simulator.AceWindows)
-            val dao =
-                FakeTelemetryLogDao(
-                    initialLogs = listOf(previous, current),
-                )
-            val repository = TelemetryLogRepositoryImpl(dao)
-
-            assertEquals(
-                TelemetryLogDetail(
-                    current = current.toDomainLog(),
-                    previous = previous.toDomainLog(),
-                ),
-                repository.observeTelemetryLogDetail(3L).first(),
-            )
-        }
-
-    @Test
-    fun `observeTelemetryLogDetailは他シミュレーターの直前ログを除外して同一シミュレーターのログをpreviousに返す`() =
-        runTest {
-            val current = telemetryLogEntity(id = 3L, createdAt = 3000L)
+            // (ケース名, 保存済みのログ, 期待するcurrent, 期待するprevious)
+            val currentNormal = telemetryLogEntity(id = 3L, createdAt = 2000L)
+            val previousNormal = telemetryLogEntity(id = 2L, createdAt = 1000L)
+            val currentSameTime = telemetryLogEntity(id = 3L, createdAt = 2000L)
+            val previousSameTime = telemetryLogEntity(id = 2L, createdAt = 2000L)
+            val currentAce = telemetryLogEntity(id = 3L, createdAt = 2000L, simulator = Simulator.AceWindows)
+            val previousAce = telemetryLogEntity(id = 2L, createdAt = 1000L, simulator = Simulator.AceWindows)
+            val currentWithOther = telemetryLogEntity(id = 3L, createdAt = 3000L)
+            val previousWithOther = telemetryLogEntity(id = 1L, createdAt = 1000L)
             val other = telemetryLogEntity(id = 2L, createdAt = 2000L, simulator = Simulator.AceWindows)
-            val previous = telemetryLogEntity(id = 1L, createdAt = 1000L)
-            val dao =
-                FakeTelemetryLogDao(
-                    initialLogs = listOf(previous, other, current),
+            val cases =
+                listOf(
+                    Triple(
+                        "指定idのログとその一つ前のログ",
+                        listOf(previousNormal, currentNormal, telemetryLogEntity(id = 4L, createdAt = 3000L)),
+                        currentNormal to previousNormal,
+                    ),
+                    Triple(
+                        "同じcreatedAtの場合はidが小さい直近ログ",
+                        listOf(previousSameTime, currentSameTime, telemetryLogEntity(id = 4L, createdAt = 2000L)),
+                        currentSameTime to previousSameTime,
+                    ),
+                    Triple("ace_windowsのログ", listOf(previousAce, currentAce), currentAce to previousAce),
+                    Triple(
+                        "他シミュレーターの直前ログは除外する",
+                        listOf(previousWithOther, other, currentWithOther),
+                        currentWithOther to previousWithOther,
+                    ),
                 )
-            val repository = TelemetryLogRepositoryImpl(dao)
 
-            assertEquals(
-                TelemetryLogDetail(
-                    current = current.toDomainLog(),
-                    previous = previous.toDomainLog(),
-                ),
-                repository.observeTelemetryLogDetail(3L).first(),
-            )
+            cases.forEach { (name, logs, currentAndPrevious) ->
+                val (current, previous) = currentAndPrevious
+                val repository = TelemetryLogRepositoryImpl(FakeTelemetryLogDao(initialLogs = logs))
+
+                assertEquals(
+                    TelemetryLogDetail(current = current.toDomainLog(), previous = previous.toDomainLog()),
+                    repository.observeTelemetryLogDetail(current.id).first(),
+                    name,
+                )
+            }
         }
 
     @Test
-    fun `observeTelemetryLogDetailは他シミュレーターにのみ古いログがある場合previousにnullを返す`() =
+    fun `observeTelemetryLogDetailは指定idのログが最も古いか他シミュレーターにのみ古いログがある場合previousにnullを返す`() =
         runTest {
-            val current = telemetryLogEntity(id = 2L, createdAt = 2000L)
-            val other = telemetryLogEntity(id = 1L, createdAt = 1000L, simulator = Simulator.AceWindows)
-            val dao =
-                FakeTelemetryLogDao(
-                    initialLogs = listOf(other, current),
+            val oldest = telemetryLogEntity(id = 1L, createdAt = 1000L)
+            val currentAfterOther = telemetryLogEntity(id = 2L, createdAt = 2000L)
+            val cases =
+                listOf(
+                    Triple(
+                        "指定idのログが最も古い",
+                        listOf(oldest, telemetryLogEntity(id = 2L, createdAt = 2000L)),
+                        oldest,
+                    ),
+                    Triple(
+                        "他シミュレーターにのみ古いログがある",
+                        listOf(
+                            telemetryLogEntity(id = 1L, createdAt = 1000L, simulator = Simulator.AceWindows),
+                            currentAfterOther,
+                        ),
+                        currentAfterOther,
+                    ),
                 )
-            val repository = TelemetryLogRepositoryImpl(dao)
 
-            assertEquals(
-                TelemetryLogDetail(
-                    current = current.toDomainLog(),
-                    previous = null,
-                ),
-                repository.observeTelemetryLogDetail(2L).first(),
-            )
+            cases.forEach { (name, logs, current) ->
+                val repository = TelemetryLogRepositoryImpl(FakeTelemetryLogDao(initialLogs = logs))
+
+                assertEquals(
+                    TelemetryLogDetail(current = current.toDomainLog(), previous = null),
+                    repository.observeTelemetryLogDetail(current.id).first(),
+                    name,
+                )
+            }
         }
 
     @Test
