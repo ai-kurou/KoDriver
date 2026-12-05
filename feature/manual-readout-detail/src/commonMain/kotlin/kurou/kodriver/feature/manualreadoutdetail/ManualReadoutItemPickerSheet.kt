@@ -13,16 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.DonutLarge
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -34,12 +26,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 import kurou.kodriver.core.designsystem.KoDriverModalBottomSheet
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
@@ -57,13 +51,13 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private fun ManualReadoutItemCategory.icon(): ImageVector =
+private fun ManualReadoutItemCategory.icon(): SymbolIcon =
     when (this) {
-        ManualReadoutItemCategory.VIRTUAL_ENERGY -> Icons.Default.Bolt
-        ManualReadoutItemCategory.FUEL -> Icons.Default.LocalGasStation
-        ManualReadoutItemCategory.TYRE -> Icons.Default.DonutLarge
-        ManualReadoutItemCategory.BRAKE -> Icons.Default.Album
-        ManualReadoutItemCategory.TIME -> Icons.Default.Timer
+        ManualReadoutItemCategory.VIRTUAL_ENERGY -> MaterialSymbols.BOLT
+        ManualReadoutItemCategory.FUEL -> MaterialSymbols.LOCAL_GAS_STATION
+        ManualReadoutItemCategory.TYRE -> MaterialSymbols.DONUT_LARGE
+        ManualReadoutItemCategory.BRAKE -> MaterialSymbols.ALBUM
+        ManualReadoutItemCategory.TIME -> MaterialSymbols.TIMER
     }
 
 internal fun ManualReadoutItemCategory.label(): StringResource =
@@ -132,8 +126,8 @@ internal fun ManualReadoutItemPickerSheetContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant) {
-                        Icon(
-                            category.icon(),
+                        KoDriverSymbol(
+                            icon = category.icon(),
                             contentDescription = null,
                             tint = manualReadoutCategoryColor(category),
                             modifier = Modifier.padding(KoDriverSpacing.small),
@@ -178,8 +172,8 @@ internal fun ManualReadoutItemPickerSheetContent(
                                     ),
                                 trailingContent = {
                                     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                                        Icon(
-                                            Icons.Default.Add,
+                                        KoDriverSymbol(
+                                            icon = MaterialSymbols.ADD,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.padding(KoDriverSpacing.small),
