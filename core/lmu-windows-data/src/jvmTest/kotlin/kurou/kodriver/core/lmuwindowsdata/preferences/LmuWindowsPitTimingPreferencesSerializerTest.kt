@@ -11,21 +11,11 @@ import kotlin.test.assertEquals
 
 class LmuWindowsPitTimingPreferencesSerializerTest {
     @Test
-    fun `デフォルト値は両方とも3周`() {
+    fun `デフォルト値は3周`() {
         assertEquals(
             LmuWindowsPitTimingPreferences(
                 virtualEnergyLaps = LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_LAPS_DEFAULT,
                 tyreWearLaps = LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_LAPS_DEFAULT,
-            ),
-            LmuWindowsPitTimingPreferencesSerializer.defaultValue,
-        )
-    }
-
-    @Test
-    fun `燃料のデフォルト値は両方とも3周`() {
-        assertEquals(
-            LmuWindowsPitTimingPreferences(
-                virtualEnergyLaps = LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_LAPS_DEFAULT,
                 fuelLaps = LMU_WINDOWS_PIT_TIMING_FUEL_LAPS_DEFAULT,
             ),
             LmuWindowsPitTimingPreferencesSerializer.defaultValue,
@@ -58,20 +48,13 @@ class LmuWindowsPitTimingPreferencesSerializerTest {
     @Test
     fun `保存した空欄文言は読み出しても既定値に戻らない`() =
         runTest {
-            val original = LmuWindowsPitTimingPreferences(tyreWearReadoutText = "", tyreWearImminentReadoutText = "")
-            val output = ByteArrayOutputStream()
-            LmuWindowsPitTimingPreferencesSerializer.writeTo(original, output)
-
-            assertEquals(
-                original,
-                LmuWindowsPitTimingPreferencesSerializer.readFrom(ByteArrayInputStream(output.toByteArray())),
-            )
-        }
-
-    @Test
-    fun `燃料の保存した空欄文言は読み出しても既定値に戻らない`() =
-        runTest {
-            val original = LmuWindowsPitTimingPreferences(fuelReadoutText = "", fuelImminentReadoutText = "")
+            val original =
+                LmuWindowsPitTimingPreferences(
+                    tyreWearReadoutText = "",
+                    tyreWearImminentReadoutText = "",
+                    fuelReadoutText = "",
+                    fuelImminentReadoutText = "",
+                )
             val output = ByteArrayOutputStream()
             LmuWindowsPitTimingPreferencesSerializer.writeTo(original, output)
 

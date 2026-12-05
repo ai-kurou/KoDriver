@@ -13,71 +13,25 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 class TabletopPostureTest {
     @Test
-    fun `テーブルトップ姿勢でない場合はnullを返す`() {
-        val posture =
-            Posture(
-                isTabletop = false,
-                hingeList =
-                    listOf(
-                        horizontalSeparatingHinge(top = 400f),
-                    ),
-            )
-
-        assertNull(posture.tabletopTopPaneHeightPx())
-    }
-
-    @Test
-    fun `テーブルトップ姿勢でヒンジ情報が無い場合はnullを返す`() {
-        val posture = Posture(isTabletop = true, hingeList = emptyList())
-
-        assertNull(posture.tabletopTopPaneHeightPx())
-    }
-
-    @Test
-    fun `テーブルトップ姿勢で分離しない水平ヒンジしか無い場合はnullを返す`() {
-        val posture =
+    fun `テーブルトップ姿勢で分離する水平ヒンジが無い場合はnullを返す`() {
+        listOf(
+            Posture(isTabletop = false, hingeList = listOf(horizontalSeparatingHinge(top = 400f))),
+            Posture(isTabletop = true, hingeList = emptyList()),
             Posture(
                 isTabletop = true,
-                hingeList =
-                    listOf(
-                        horizontalSeparatingHinge(top = 400f, isSeparating = false),
-                    ),
-            )
-
-        assertNull(posture.tabletopTopPaneHeightPx())
-    }
-
-    @Test
-    fun `テーブルトップ姿勢で垂直ヒンジしか無い場合はnullを返す`() {
-        val posture =
+                hingeList = listOf(horizontalSeparatingHinge(top = 400f, isSeparating = false)),
+            ),
             Posture(
                 isTabletop = true,
-                hingeList =
-                    listOf(
-                        horizontalSeparatingHinge(top = 400f, isVertical = true),
-                    ),
-            )
-
-        assertNull(posture.tabletopTopPaneHeightPx())
+                hingeList = listOf(horizontalSeparatingHinge(top = 400f, isVertical = true)),
+            ),
+        ).forEachIndexed { index, posture -> assertNull(posture.tabletopTopPaneHeightPx(), "ケース$index") }
     }
 
     @Test
-    fun `テーブルトップ姿勢で分離する水平ヒンジがある場合はヒンジ上端のpxを返す`() {
-        val posture =
-            Posture(
-                isTabletop = true,
-                hingeList =
-                    listOf(
-                        horizontalSeparatingHinge(top = 400f),
-                    ),
-            )
-
-        assertEquals(400f, posture.tabletopTopPaneHeightPx())
-    }
-
-    @Test
-    fun `複数のヒンジがある場合は最初に見つかった分離する水平ヒンジのpxを返す`() {
-        val posture =
+    fun `テーブルトップ姿勢で分離する水平ヒンジがある場合は最初に見つかったヒンジ上端のpxを返す`() {
+        val single = Posture(isTabletop = true, hingeList = listOf(horizontalSeparatingHinge(top = 400f)))
+        val multiple =
             Posture(
                 isTabletop = true,
                 hingeList =
@@ -88,54 +42,28 @@ class TabletopPostureTest {
                     ),
             )
 
-        assertEquals(500f, posture.tabletopTopPaneHeightPx())
+        assertEquals(400f, single.tabletopTopPaneHeightPx(), "ヒンジ1つ")
+        assertEquals(500f, multiple.tabletopTopPaneHeightPx(), "複数ヒンジ")
     }
 
     @Test
-    fun `テーブルトップ姿勢の場合はshouldCollapseDetailPaneがtrueになる`() {
-        val posture = Posture(isTabletop = true, hingeList = emptyList())
-
-        assertTrue(posture.shouldCollapseDetailPane)
+    fun `shouldCollapseDetailPaneがtrueになる姿勢`() {
+        listOf(
+            Posture(isTabletop = true, hingeList = emptyList()),
+            Posture(isTabletop = false, hingeList = listOf(verticalSeparatingHinge(isFlat = false))),
+        ).forEachIndexed { index, posture -> assertTrue(posture.shouldCollapseDetailPane, "ケース$index") }
     }
 
     @Test
-    fun `テーブルトップ姿勢でなく分離するヒンジも無い場合はshouldCollapseDetailPaneがfalseになる`() {
-        val posture = Posture(isTabletop = false, hingeList = emptyList())
-
-        assertFalse(posture.shouldCollapseDetailPane)
-    }
-
-    @Test
-    fun `テーブルトップ姿勢でなく完全に平らな縦ヒンジのみの場合はshouldCollapseDetailPaneがfalseになる`() {
-        val posture =
-            Posture(
-                isTabletop = false,
-                hingeList = listOf(verticalSeparatingHinge(isFlat = true)),
-            )
-
-        assertFalse(posture.shouldCollapseDetailPane)
-    }
-
-    @Test
-    fun `テーブルトップ姿勢でなく平らでない縦ヒンジがある場合はshouldCollapseDetailPaneがtrueになる`() {
-        val posture =
-            Posture(
-                isTabletop = false,
-                hingeList = listOf(verticalSeparatingHinge(isFlat = false)),
-            )
-
-        assertTrue(posture.shouldCollapseDetailPane)
-    }
-
-    @Test
-    fun `平らでなくても分離しない縦ヒンジの場合はshouldCollapseDetailPaneがfalseになる`() {
-        val posture =
+    fun `shouldCollapseDetailPaneがfalseになる姿勢`() {
+        listOf(
+            Posture(isTabletop = false, hingeList = emptyList()),
+            Posture(isTabletop = false, hingeList = listOf(verticalSeparatingHinge(isFlat = true))),
             Posture(
                 isTabletop = false,
                 hingeList = listOf(verticalSeparatingHinge(isFlat = false, isSeparating = false)),
-            )
-
-        assertFalse(posture.shouldCollapseDetailPane)
+            ),
+        ).forEachIndexed { index, posture -> assertFalse(posture.shouldCollapseDetailPane, "ケース$index") }
     }
 
     private fun verticalSeparatingHinge(

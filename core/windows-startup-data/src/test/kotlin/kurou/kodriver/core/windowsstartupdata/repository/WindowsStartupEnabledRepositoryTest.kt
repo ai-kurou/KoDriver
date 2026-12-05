@@ -7,21 +7,13 @@ import kotlin.test.assertTrue
 
 class WindowsStartupEnabledRepositoryTest {
     @Test
-    fun `isEnabledはレジストリに登録済みの場合trueを返す`() =
+    fun `isEnabledはレジストリへの登録状態を返す`() =
         runTest {
-            val source = FakeWindowsStartupRegistrySource(registered = true)
-            val repository = WindowsStartupEnabledRepository(source)
+            val registered = WindowsStartupEnabledRepository(FakeWindowsStartupRegistrySource(registered = true))
+            val unregistered = WindowsStartupEnabledRepository(FakeWindowsStartupRegistrySource(registered = false))
 
-            assertTrue(repository.isEnabled())
-        }
-
-    @Test
-    fun `isEnabledはレジストリに未登録の場合falseを返す`() =
-        runTest {
-            val source = FakeWindowsStartupRegistrySource(registered = false)
-            val repository = WindowsStartupEnabledRepository(source)
-
-            assertFalse(repository.isEnabled())
+            assertTrue(registered.isEnabled())
+            assertFalse(unregistered.isEnabled())
         }
 
     @Test
@@ -35,24 +27,15 @@ class WindowsStartupEnabledRepositoryTest {
         }
 
     @Test
-    fun `setEnabledにtrueを渡すとレジストリへ登録する`() =
+    fun `setEnabledはレジストリへの登録と解除を切り替える`() =
         runTest {
             val source = FakeWindowsStartupRegistrySource(registered = false)
             val repository = WindowsStartupEnabledRepository(source)
 
             repository.setEnabled(true)
-
             assertTrue(source.isRegistered())
-        }
-
-    @Test
-    fun `setEnabledにfalseを渡すとレジストリから解除する`() =
-        runTest {
-            val source = FakeWindowsStartupRegistrySource(registered = true)
-            val repository = WindowsStartupEnabledRepository(source)
 
             repository.setEnabled(false)
-
             assertFalse(source.isRegistered())
         }
 }

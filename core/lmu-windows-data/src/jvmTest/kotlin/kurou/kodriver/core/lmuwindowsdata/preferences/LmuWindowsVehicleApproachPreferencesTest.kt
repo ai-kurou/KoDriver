@@ -6,20 +6,14 @@ import kotlin.test.assertNotEquals
 
 class LmuWindowsVehicleApproachPreferencesTest {
     @Test
-    fun `デフォルト値は skipFirstLap が true`() {
-        assertEquals(true, LmuWindowsVehicleApproachPreferences().skipFirstLap)
-    }
+    fun `デフォルト値は skipFirstLap が true で左右の文言は既定値を返す`() {
+        val preferences = LmuWindowsVehicleApproachPreferences()
 
-    @Test
-    fun `左右の開始文言は既定値を返す`() {
-        assertEquals("カーレフト", LmuWindowsVehicleApproachPreferences().startLeftReadoutText)
-        assertEquals("カーライト", LmuWindowsVehicleApproachPreferences().startRightReadoutText)
-    }
-
-    @Test
-    fun `左右の継続文言は既定値を返す`() {
-        assertEquals("キープライト", LmuWindowsVehicleApproachPreferences().sustainedLeftReadoutText)
-        assertEquals("キープレフト", LmuWindowsVehicleApproachPreferences().sustainedRightReadoutText)
+        assertEquals(true, preferences.skipFirstLap)
+        assertEquals("カーレフト", preferences.startLeftReadoutText)
+        assertEquals("カーライト", preferences.startRightReadoutText)
+        assertEquals("キープライト", preferences.sustainedLeftReadoutText)
+        assertEquals("キープレフト", preferences.sustainedRightReadoutText)
     }
 
     @Test
@@ -32,15 +26,11 @@ class LmuWindowsVehicleApproachPreferencesTest {
     }
 
     @Test
-    fun `同じ値を持つインスタンスは等しい`() {
+    fun `同じ値を持つインスタンスだけが等しい`() {
         assertEquals(
             LmuWindowsVehicleApproachPreferences(skipFirstLap = true),
             LmuWindowsVehicleApproachPreferences(skipFirstLap = true),
         )
-    }
-
-    @Test
-    fun `異なる値を持つインスタンスは等しくない`() {
         assertNotEquals(
             LmuWindowsVehicleApproachPreferences(skipFirstLap = false),
             LmuWindowsVehicleApproachPreferences(skipFirstLap = true),
