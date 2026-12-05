@@ -2,25 +2,24 @@ package kurou.kodriver.feature.otherthemedetail
 
 import kurou.kodriver.domain.model.ThemeMode
 import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 class OtherThemeDarkThemeTest {
     @Test
-    fun `SYSTEMはシステムのダーク状態を使う`() {
-        assertTrue(resolveDarkTheme(ThemeMode.SYSTEM, systemDarkTheme = true))
-        assertFalse(resolveDarkTheme(ThemeMode.SYSTEM, systemDarkTheme = false))
-    }
-
-    @Test
-    fun `LIGHTはシステムのダーク状態に関係なくfalse`() {
-        assertFalse(resolveDarkTheme(ThemeMode.LIGHT, systemDarkTheme = true))
-        assertFalse(resolveDarkTheme(ThemeMode.LIGHT, systemDarkTheme = false))
-    }
-
-    @Test
-    fun `DARKはシステムのダーク状態に関係なくtrue`() {
-        assertTrue(resolveDarkTheme(ThemeMode.DARK, systemDarkTheme = true))
-        assertTrue(resolveDarkTheme(ThemeMode.DARK, systemDarkTheme = false))
+    fun `SYSTEMはシステムのダーク状態を使いLIGHTはfalse・DARKはtrueで固定する`() {
+        listOf(
+            Triple(ThemeMode.SYSTEM, true, true),
+            Triple(ThemeMode.SYSTEM, false, false),
+            Triple(ThemeMode.LIGHT, true, false),
+            Triple(ThemeMode.LIGHT, false, false),
+            Triple(ThemeMode.DARK, true, true),
+            Triple(ThemeMode.DARK, false, true),
+        ).forEach { (mode, systemDarkTheme, expected) ->
+            assertEquals(
+                expected,
+                resolveDarkTheme(mode, systemDarkTheme = systemDarkTheme),
+                "mode=$mode systemDarkTheme=$systemDarkTheme",
+            )
+        }
     }
 }
