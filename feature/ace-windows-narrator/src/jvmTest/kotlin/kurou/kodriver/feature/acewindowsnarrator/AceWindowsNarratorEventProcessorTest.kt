@@ -1926,7 +1926,11 @@ class AceWindowsNarratorEventProcessorTest {
             },
         )
 
-        assertEquals(listOf<SpeechEvent>(case.event), resolvedEvents, "event=${case.event}, resolved=$resolved")
+        assertEquals(
+            listOf<SpeechEvent>(case.event),
+            resolvedEvents,
+            "event=${case.event}, resolved=${resolved ?: "null"}",
+        )
         verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
         verify(exactly = 0) { ttsEngine.speak(case.event, false) }
         coVerify(exactly = 1) {
