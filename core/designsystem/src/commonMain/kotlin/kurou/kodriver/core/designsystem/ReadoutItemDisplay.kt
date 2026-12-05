@@ -198,6 +198,7 @@ private fun bestLapAndFuelDisplayName(readoutItemKeyValue: String): String? =
 /**
  * [readoutItemKeyValue] は `kurou.kodriver.domain.model.ReadoutItemKey.value` の値と一致させる必要がある。
  * このモジュールは core:domain に依存しないため、型ではなく文字列IDを引数にとる。
+ * 対応表にないキーは、ログ一覧などの画面を落とさないよう、キー文字列をそのまま返す。
  */
 @Composable
 public fun readoutItemDisplayName(readoutItemKeyValue: String): String =
@@ -207,4 +208,4 @@ public fun readoutItemDisplayName(readoutItemKeyValue: String): String =
         ?: tyreTemperatureDisplayName(readoutItemKeyValue)
         ?: lmuStandaloneDisplayName(readoutItemKeyValue)
         ?: bestLapAndFuelDisplayName(readoutItemKeyValue)
-        ?: error("未対応のreadoutItemKeyValue: $readoutItemKeyValue")
+        ?: readoutItemKeyValue
