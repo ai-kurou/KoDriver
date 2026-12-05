@@ -14,7 +14,8 @@ KODRIVER_FAKE_HOTKEY=true ./gradlew :app:desktopApp:run
 ./gradlew :server:run
 
 # Windows MSI パッケージビルド（CI: GitHub Actions / ローカル Windows 環境）
-./gradlew :app:desktopApp:packageMsi
+./gradlew :app:desktopApp:packageReleaseMsi
+# デスクトップのリリースビルドは ProGuard で縮小される（縮小のみ）。keep ルールは app/desktopApp/proguard-rules.pro
 
 # Kover 対象モジュールのテストとカバレッジレポート生成
 ./gradlew koverXmlReport
