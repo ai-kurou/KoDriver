@@ -16,7 +16,6 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -48,48 +47,29 @@ class LmuWindowsRepositoryImplTest {
     }
 
     @Test
-    fun `reader が open 済みかつデータを読み取れるとき isConnected は true を返す`() =
+    fun `reader の状態に応じて isConnected を返す`() =
         runBlocking {
-            val fake =
-                FakeWindowsSharedMemoryReader(initialOpen = true, openResults = listOf(true), bufferSize = 135_000)
-            val repo = LmuWindowsRepositoryImpl(source = makeSource(fake))
+            fun reader(
+                initialOpen: Boolean,
+                openResult: Boolean,
+                returnNullBuffer: Boolean = false,
+            ) = FakeWindowsSharedMemoryReader(
+                initialOpen = initialOpen,
+                openResults = listOf(openResult),
+                returnNullBuffer = returnNullBuffer,
+                bufferSize = 135_000,
+            )
+            listOf(
+                "open 済みかつデータを読み取れる" to (reader(initialOpen = true, openResult = true) to true),
+                "未 open かつ open 後にデータを読み取れる" to (reader(initialOpen = false, openResult = true) to true),
+                "未 open かつ open 失敗" to (reader(initialOpen = false, openResult = false) to false),
+                "open 済みでもデータを読み取れない" to
+                    (reader(initialOpen = true, openResult = true, returnNullBuffer = true) to false),
+            ).forEach { (case, input) ->
+                val repo = LmuWindowsRepositoryImpl(source = makeSource(input.first))
 
-            assertTrue(repo.isConnected())
-        }
-
-    @Test
-    fun `reader が未 open かつ open 後にデータを読み取れるとき isConnected は true を返す`() =
-        runBlocking {
-            val fake =
-                FakeWindowsSharedMemoryReader(initialOpen = false, openResults = listOf(true), bufferSize = 135_000)
-            val repo = LmuWindowsRepositoryImpl(source = makeSource(fake))
-
-            assertTrue(repo.isConnected())
-        }
-
-    @Test
-    fun `reader が未 open かつ open 失敗のとき isConnected は false を返す`() =
-        runBlocking {
-            val fake =
-                FakeWindowsSharedMemoryReader(initialOpen = false, openResults = listOf(false), bufferSize = 135_000)
-            val repo = LmuWindowsRepositoryImpl(source = makeSource(fake))
-
-            assertFalse(repo.isConnected())
-        }
-
-    @Test
-    fun `reader が open 済みでもデータを読み取れないとき isConnected は false を返す`() =
-        runBlocking {
-            val fake =
-                FakeWindowsSharedMemoryReader(
-                    initialOpen = true,
-                    openResults = listOf(true),
-                    returnNullBuffer = true,
-                    bufferSize = 135_000,
-                )
-            val repo = LmuWindowsRepositoryImpl(source = makeSource(fake))
-
-            assertFalse(repo.isConnected())
+                assertEquals(input.second, repo.isConnected(), case)
+            }
         }
 
     @Test
