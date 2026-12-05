@@ -83,6 +83,13 @@ subprojects {
     // Kotlin コンパイラの警告を増やさないため、全モジュールで警告をエラー扱いにする
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
         compilerOptions.allWarningsAsErrors.set(true)
+        // Kotlin 2.5 で既定になった未使用の戻り値チェックは、既存コードに多数の警告を出すため無効にする
+        compilerOptions.freeCompilerArgs.add("-Xreturn-value-checker=disable")
+        // 同じく 2.5 で追加された、app が直接依存しない型を既定値で使う呼び出しへの警告も、
+        // モジュール依存の制約（moduleGraphAssert）を保つため無効にする
+        compilerOptions.freeCompilerArgs.add(
+            "-Xwarning-level=MISSING_DEPENDENCY_CLASS_IN_PARAMETER_WITH_DEFAULT_VALUE:disabled",
+        )
     }
     apply(plugin = "io.gitlab.arturbosch.detekt")
     apply(plugin = "org.jetbrains.dokka")
