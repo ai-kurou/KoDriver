@@ -1,12 +1,26 @@
 package kurou.kodriver.core.designsystem
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Rule
 import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+
+private const val HEADLINE_TAG = "headline"
+
+private fun SemanticsNodeInteraction.cornerPixel(): Int = captureToImage().toPixelMap()[0, 0].toArgb()
 
 class DebugStateTextContentTest {
     @get:Rule
@@ -21,16 +35,32 @@ class DebugStateTextContentTest {
     }
 
     @Test
-    fun `見出し値は値が変わってもハイライトのアニメーション後に新しい値を表示する`() {
-        val text = mutableStateOf<String?>("1:23.456")
-        rule.setContent { KoDriverTheme { DebugStateHeadlineValueContent(text.value) } }
-        rule.onNodeWithText("1:23.456").assertIsDisplayed()
+    fun `見出し値は値が変わると背景を光らせて時間とともに消し未取得から最初の値では光らせない`() {
+        val text = mutableStateOf<String?>(null)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            KoDriverTheme {
+                Box(
+                    Modifier.testTag(HEADLINE_TAG),
+                ) { DebugStateHeadlineValueContent(text.value) }
+            }
+        }
+        val node = rule.onNodeWithTag(HEADLINE_TAG, useUnmergedTree = true)
+
+        text.value = "1:23.456"
+        rule.mainClock.advanceTimeByFrame()
+        val firstValue = node.cornerPixel()
+        rule.mainClock.advanceTimeBy(1_000)
+        assertEquals(node.cornerPixel(), firstValue)
 
         text.value = "1:22.100"
-        rule.mainClock.advanceTimeBy(400)
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
+        val highlighted = node.cornerPixel()
+        rule.mainClock.advanceTimeBy(1_000)
 
+        assertNotEquals(highlighted, node.cornerPixel())
         rule.onNodeWithText("1:22.100").assertIsDisplayed()
-        rule.onNodeWithText("1:23.456").assertDoesNotExist()
     }
 
     @Test
