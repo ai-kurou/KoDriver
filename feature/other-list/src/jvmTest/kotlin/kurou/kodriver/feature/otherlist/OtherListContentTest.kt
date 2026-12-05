@@ -93,6 +93,39 @@ class OtherListContentTest {
     }
 
     @Test
+    fun `選択解除後の退出フェード中は詳細と添付ログIDを残しフェード後に消す`() {
+        val state =
+            mutableStateOf(
+                OtherListUiState(
+                    items = listOf(OtherListItemType.Feedback),
+                    selectedItem = OtherListItemType.Feedback,
+                    selectedFeedbackTelemetryLogId = 5L,
+                ),
+            )
+        rule.setContent {
+            KoDriverTheme {
+                Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
+                    OtherListContent(
+                        uiState = state.value,
+                        onItemSelected = {},
+                        onClearSelectedItem = {},
+                        windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(840f, 640f),
+                        detailContent = { _, _, _, logId, _, _ -> Text("詳細 ログ$logId") },
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("詳細 ログ5").assertExists()
+        rule.mainClock.autoAdvance = false
+        rule.runOnIdle { state.value = state.value.copy(selectedItem = null, selectedFeedbackTelemetryLogId = null) }
+        rule.mainClock.advanceTimeByFrame()
+        rule.onNodeWithText("詳細 ログ5").assertExists()
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        rule.onNodeWithText("詳細 ログ5").assertDoesNotExist()
+    }
+
+    @Test
     fun `ログ削除ダイアログの確認とキャンセルを配線する`() {
         var confirmed = 0
         var dismissed = 0
