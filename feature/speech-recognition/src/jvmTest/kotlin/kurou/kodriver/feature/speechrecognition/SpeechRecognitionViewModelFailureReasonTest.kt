@@ -52,6 +52,7 @@ class SpeechRecognitionViewModelFailureReasonTest {
         reason: SpeechRecognitionFailureReason,
         expected: SpeechRecognitionStatus,
     ) {
+        this.viewModel?.viewModelScope?.cancel()
         every { permissionRepository.isGranted() } returns true
         every { speechRepository.observeRecognition() } returns events
         val viewModel =
@@ -76,25 +77,16 @@ class SpeechRecognitionViewModelFailureReasonTest {
 
         events.tryEmit(SpeechRecognitionEvent.Failed(reason))
 
-        assertFalse(viewModel.uiState.value.enabled)
-        assertEquals(expected, viewModel.uiState.value.status)
+        assertFalse(viewModel.uiState.value.enabled, "reason=$reason")
+        assertEquals(expected, viewModel.uiState.value.status, "reason=$reason")
     }
 
     @Test
-    fun `マイクを開けない失敗はマイク利用不可として表示する`() {
-        assertFailureStatus(
-            SpeechRecognitionFailureReason.MicrophoneUnavailable,
-            SpeechRecognitionStatus.MicrophoneUnavailable,
-        )
-    }
-
-    @Test
-    fun `無音が続いた失敗は音声が届いていないものとして表示する`() {
-        assertFailureStatus(SpeechRecognitionFailureReason.NoSignal, SpeechRecognitionStatus.NoSignal)
-    }
-
-    @Test
-    fun `認識中のエラーは認識失敗として表示する`() {
-        assertFailureStatus(SpeechRecognitionFailureReason.RecognitionFailed, SpeechRecognitionStatus.RecognitionFailed)
+    fun `失敗の理由ごとに対応する状態として表示する`() {
+        listOf(
+            SpeechRecognitionFailureReason.MicrophoneUnavailable to SpeechRecognitionStatus.MicrophoneUnavailable,
+            SpeechRecognitionFailureReason.NoSignal to SpeechRecognitionStatus.NoSignal,
+            SpeechRecognitionFailureReason.RecognitionFailed to SpeechRecognitionStatus.RecognitionFailed,
+        ).forEach { (reason, expected) -> assertFailureStatus(reason, expected) }
     }
 }

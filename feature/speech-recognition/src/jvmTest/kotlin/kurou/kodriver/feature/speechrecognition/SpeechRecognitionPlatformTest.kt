@@ -20,12 +20,8 @@ class SpeechRecognitionPlatformTest {
     }
 
     @Test
-    fun `デスクトップでは音声認識を提供する`() {
+    fun `デスクトップでは音声認識を提供しウィンドウが見えなくなっても止めない`() {
         assertTrue(isSpeechRecognitionSupportedOnPlatform())
-    }
-
-    @Test
-    fun `デスクトップではウィンドウが見えなくなっても止めない`() {
         assertFalse(isSpeechRecognitionStoppedInBackgroundOnPlatform())
     }
 }
