@@ -72,54 +72,27 @@ class LmuWindowsManualReadoutPhraseMatcherTest {
     }
 
     @Test
-    fun `タイヤの残り系の言い方はタイヤ摩耗を選ぶ`() {
-        listOf(
-            "タイヤ残り",
-            "タイヤの残り",
-            "タイヤの残量",
-        ).forEach { phrase ->
-            assertEquals(
-                LmuWindowsReadoutItemKey.TyreWear.Root.value,
-                matchLmuWindowsManualReadoutItemKey(listOf(phrase)),
-                phrase,
-            )
-        }
-    }
-
-    @Test
-    fun `ブレーキの残り系の言い方はブレーキ摩耗を選ぶ`() {
-        listOf(
-            "ブレーキ残り",
-            "ブレーキの残り",
-            "ブレーキの残量",
-        ).forEach { phrase ->
-            assertEquals(
-                LmuWindowsReadoutItemKey.BrakeWear.Root.value,
-                matchLmuWindowsManualReadoutItemKey(listOf(phrase)),
-                phrase,
-            )
-        }
-    }
-
-    @Test
-    fun `タイヤの残りを含む周回数の言い方はタイヤ摩耗ではなく周回数項目を選ぶ`() {
-        listOf(
-            "タイヤ残り周回",
-            "タイヤの残り周回",
-            "タイヤ残りあと何周",
-            "タイヤの残りあと何周",
-            "タイヤ残り何周",
-            "タイヤの残り何周",
-            "タイヤ残りは何周",
-            "タイヤの残りは何周",
-            "タイヤ残りラップ",
-            "タイヤの残りラップ",
-        ).forEach { phrase ->
-            assertEquals(
-                LmuWindowsReadoutItemKey.PitTiming.TyreWear.value,
-                matchLmuWindowsManualReadoutItemKey(listOf(phrase)),
-                phrase,
-            )
+    fun `残り系・周回数系の言い方は対応する摩耗や周回数の項目を選ぶ`() {
+        mapOf(
+            LmuWindowsReadoutItemKey.TyreWear.Root.value to listOf("タイヤ残り", "タイヤの残り", "タイヤの残量"),
+            LmuWindowsReadoutItemKey.BrakeWear.Root.value to listOf("ブレーキ残り", "ブレーキの残り", "ブレーキの残量"),
+            LmuWindowsReadoutItemKey.PitTiming.TyreWear.value to
+                listOf(
+                    "タイヤ残り周回",
+                    "タイヤの残り周回",
+                    "タイヤ残りあと何周",
+                    "タイヤの残りあと何周",
+                    "タイヤ残り何周",
+                    "タイヤの残り何周",
+                    "タイヤ残りは何周",
+                    "タイヤの残りは何周",
+                    "タイヤ残りラップ",
+                    "タイヤの残りラップ",
+                ),
+        ).forEach { (expectedKey, phrases) ->
+            phrases.forEach { phrase ->
+                assertEquals(expectedKey, matchLmuWindowsManualReadoutItemKey(listOf(phrase)), phrase)
+            }
         }
     }
 
@@ -138,34 +111,21 @@ class LmuWindowsManualReadoutPhraseMatcherTest {
     }
 
     @Test
-    fun `バーチャルエネルギーの残量やエネルギー残量は残量に一致する`() {
-        listOf(
-            "バーチャルエネルギー残量",
-            "バーチャルエネルギーの残量",
-            "エネルギー残量",
-            "エネルギーの残量",
-        ).forEach { phrase ->
-            assertEquals(
-                LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value,
-                matchLmuWindowsManualReadoutItemKey(listOf(phrase)),
-                phrase,
-            )
-        }
-    }
-
-    @Test
-    fun `バーチャルエネルギーの周回数やエネルギーの残り周回数は周回数項目に一致する`() {
-        listOf(
-            "バーチャルエネルギー周回数",
-            "バーチャルエネルギーの残り周回数",
-            "エネルギーの残り周回数",
-            "エネルギー残り周回数",
-        ).forEach { phrase ->
-            assertEquals(
-                LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value,
-                matchLmuWindowsManualReadoutItemKey(listOf(phrase)),
-                phrase,
-            )
+    fun `バーチャルエネルギーの残量系は残量に、周回数系は周回数項目に一致する`() {
+        mapOf(
+            LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value to
+                listOf("バーチャルエネルギー残量", "バーチャルエネルギーの残量", "エネルギー残量", "エネルギーの残量"),
+            LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value to
+                listOf(
+                    "バーチャルエネルギー周回数",
+                    "バーチャルエネルギーの残り周回数",
+                    "エネルギーの残り周回数",
+                    "エネルギー残り周回数",
+                ),
+        ).forEach { (expectedKey, phrases) ->
+            phrases.forEach { phrase ->
+                assertEquals(expectedKey, matchLmuWindowsManualReadoutItemKey(listOf(phrase)), phrase)
+            }
         }
     }
 
