@@ -209,19 +209,18 @@ class LmuWindowsSharedMemorySourceTest {
     // -------------------------------------------------------------------------
 
     @Test
-    fun `open に成功しバッファを読み取れるとき isConnected は true を返す`() =
+    fun `reader の状態に応じて isConnected を返す`() =
         runBlocking {
-            val source = makeSource(reader = FakeSharedMemoryReader(openResult = true))
+            listOf(
+                "open に成功しバッファを読み取れる" to (FakeSharedMemoryReader(openResult = true) to true),
+                "open に失敗する" to (FakeSharedMemoryReader(openResult = false) to false),
+                "バッファを読み取れない" to
+                    (FakeSharedMemoryReader(openResult = true, returnNullBuffer = true) to false),
+            ).forEach { (case, input) ->
+                val source = makeSource(reader = input.first)
 
-            assertTrue(source.isConnected())
-        }
-
-    @Test
-    fun `open に失敗するとき isConnected は false を返す`() =
-        runBlocking {
-            val source = makeSource(reader = FakeSharedMemoryReader(openResult = false))
-
-            assertFalse(source.isConnected())
+                assertEquals(input.second, source.isConnected(), case)
+            }
         }
 
     @Test
@@ -233,14 +232,6 @@ class LmuWindowsSharedMemorySourceTest {
             source.isConnected()
 
             assertTrue(reader.closeCalled)
-        }
-
-    @Test
-    fun `バッファを読み取れないとき isConnected は false を返す`() =
-        runBlocking {
-            val source = makeSource(reader = FakeSharedMemoryReader(openResult = true, returnNullBuffer = true))
-
-            assertFalse(source.isConnected())
         }
 
     @Test

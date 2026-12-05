@@ -14,15 +14,12 @@ class RegistryStartupRegistrySourceTest {
     private val source = RegistryStartupRegistrySource(registry) { command }
 
     @Test
-    fun `登録済みの場合trueを返す`() {
+    fun `登録済みかどうかをレジストリの値の有無で返す`() {
+        assertFalse(source.isRegistered(), "未登録")
+
         registry.values[entry] = command
 
-        assertTrue(source.isRegistered())
-    }
-
-    @Test
-    fun `未登録の場合falseを返す`() {
-        assertFalse(source.isRegistered())
+        assertTrue(source.isRegistered(), "登録済み")
     }
 
     private val approvedEntry =
