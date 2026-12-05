@@ -2,20 +2,18 @@ package kurou.kodriver.domain.manualreadout.util
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class IsManualReadoutHotkeySupportedTest {
     @Test
-    fun `WindowsのOS名は大文字小文字に関係なく対応する`() {
-        assertTrue(isWindowsOsName("Windows 11"))
-        assertTrue(isWindowsOsName("windows 10"))
-    }
-
-    @Test
-    fun `macOSとLinuxのOS名は対応しない`() {
-        assertFalse(isWindowsOsName("Mac OS X"))
-        assertFalse(isWindowsOsName("Linux"))
+    fun `WindowsのOS名だけ大文字小文字に関係なく対応する`() {
+        listOf(
+            "Windows 11" to true,
+            "windows 10" to true,
+            "Mac OS X" to false,
+            "Linux" to false,
+        ).forEach { (osName, expected) ->
+            assertEquals(expected, isWindowsOsName(osName), "OS名=$osName")
+        }
     }
 
     @Test

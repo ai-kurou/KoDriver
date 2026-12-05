@@ -10,20 +10,13 @@ import kotlin.test.assertEquals
 
 class AceWindowsItemIconTest {
     @Test
-    fun `手動専用の前後車ギャップは距離アイコンを返す`() {
-        assertEquals(Icons.Filled.Straighten, aceWindowsItemIcon(AceWindowsReadoutItemKey.CarGap.Root))
-    }
-
-    @Test
-    fun `ブレーキ温度は温度計アイコンを返す`() {
-        assertEquals(
-            Icons.Filled.DeviceThermostat,
-            aceWindowsItemIcon(AceWindowsReadoutItemKey.BrakeTemperature.Root),
-        )
-    }
-
-    @Test
-    fun `接近車両は車両アイコンを返す`() {
-        assertEquals(Icons.Filled.DirectionsCar, aceWindowsItemIcon(AceWindowsReadoutItemKey.VehicleApproach.Root))
+    fun `項目ごとのアイコンを返す`() {
+        listOf(
+            AceWindowsReadoutItemKey.CarGap.Root to Icons.Filled.Straighten,
+            AceWindowsReadoutItemKey.BrakeTemperature.Root to Icons.Filled.DeviceThermostat,
+            AceWindowsReadoutItemKey.VehicleApproach.Root to Icons.Filled.DirectionsCar,
+        ).forEach { (key, icon) ->
+            assertEquals(icon, aceWindowsItemIcon(key), "項目=$key")
+        }
     }
 }
