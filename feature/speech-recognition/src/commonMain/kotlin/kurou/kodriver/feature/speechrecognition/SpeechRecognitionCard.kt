@@ -2,6 +2,7 @@ package kurou.kodriver.feature.speechrecognition
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
@@ -77,6 +78,7 @@ private val LEVEL_GAUGE_HEIGHT = 12.dp
 
 /** 入力音量ゲージの値変化を滑らかに見せるためのアニメーション時間(ミリ秒)。 */
 private const val MIC_TINT_ANIMATION_MILLIS = 200
+private const val STATUS_CROSSFADE_MILLIS = 200
 private const val LEVEL_ANIMATION_MILLIS = 100
 
 /** 閾値の線の太さと、バーの上下へはみ出す長さ。 */
@@ -195,11 +197,18 @@ private fun SpeechRecognitionCardHeader(uiState: SpeechRecognitionUiState) {
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Text(
-                text = stringResource(uiState.status.label()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // 待機中・聞き取り中・認識失敗などの切り替わりが唐突に見えないよう、状態の文言をクロスフェードする
+            Crossfade(
+                targetState = uiState.status,
+                animationSpec = tween(durationMillis = STATUS_CROSSFADE_MILLIS),
+                label = "speechRecognitionStatus",
+            ) { status ->
+                Text(
+                    text = stringResource(status.label()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (uiState.status == SpeechRecognitionStatus.Stopped) {
                 Text(
                     text = stringResource(Res.string.speech_recognition_start_hint),
