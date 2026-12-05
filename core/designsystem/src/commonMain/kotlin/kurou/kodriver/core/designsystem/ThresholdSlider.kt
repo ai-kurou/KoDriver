@@ -11,12 +11,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -29,7 +29,6 @@ import kotlin.math.roundToInt
 /**
  * ThresholdSlider を提供する公開関数。
  */
-@Suppress("DEPRECATION")
 @Composable
 public fun ThresholdSlider(
     value: Float,
@@ -44,7 +43,13 @@ public fun ThresholdSlider(
     onValueChange: (Float) -> Unit = {},
 ) {
     val haptic = LocalHapticFeedback.current
-    var sliderValue by remember(value) { mutableFloatStateOf(value) }
+    val sliderState =
+        remember(valueRange, steps) {
+            SliderState(value = value, steps = steps, trackRange = valueRange)
+        }
+    // 呼び出し元が value を更新しても SliderState は作り直さない（ドラッグ中の作り直しでジェスチャーが途切れるため）
+    LaunchedEffect(value) { sliderState.value = value }
+    val sliderValue = sliderState.value
     val isDifferentFromDefault = defaultValue != null && abs(sliderValue - defaultValue) > 0.001f
     val resetButtonAlpha by animateFloatAsState(targetValue = if (isDifferentFromDefault) 1f else 0f)
 
@@ -73,14 +78,13 @@ public fun ThresholdSlider(
             }
         }
         Slider(
-            value = sliderValue,
+            state = sliderState,
             onValueChange = {
-                sliderValue = it
+                // onValueChange を渡すと SliderState は自動更新されないため、ここで反映する
+                sliderState.value = it
                 onValueChange(it)
             },
-            valueRange = valueRange,
-            steps = steps,
-            onValueChangeFinished = { onValueChangeFinished(sliderValue) },
+            onValueChangeFinished = { onValueChangeFinished(sliderState.value) },
         )
     }
 }
