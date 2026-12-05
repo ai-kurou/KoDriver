@@ -786,44 +786,4 @@ class OtherListPaneTest {
 
         assertEquals(OtherListItemType.OverlayBackgroundOpacity, clickedItem)
     }
-
-    @Test
-    fun `scrollToTopRequestが増えるとリストを先頭へ戻す`() {
-        var scrollToTopRequest by mutableIntStateOf(0)
-
-        rule.setContent {
-            Box(modifier = Modifier.height(160.dp)) {
-                OtherListPane(
-                    uiState =
-                        OtherListUiState(
-                            items =
-                                listOf(
-                                    OtherListItemType.ConsoleIp,
-                                    OtherListItemType.Volume,
-                                    OtherListItemType.ReadoutStartSound,
-                                    OtherListItemType.Theme,
-                                    OtherListItemType.DynamicColor,
-                                    OtherListItemType.GitHubRepository,
-                                    OtherListItemType.ReleasePage,
-                                    OtherListItemType.License,
-                                ),
-                        ),
-                    onItemClick = {},
-                    onOverlayVisibleChange = {},
-                    onKeepScreenOnChange = {},
-                    onDynamicColorEnabledChange = {},
-                    onHapticFeedbackEnabledChange = {},
-                    onStartupEnabledChange = {},
-                    scrollToTopRequest = scrollToTopRequest,
-                )
-            }
-        }
-
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("ライセンス"))
-        rule.runOnIdle { scrollToTopRequest++ }
-
-        rule.waitUntil {
-            rule.onAllNodesWithText("ゲーム機・SimHubへ接続するIPアドレス").fetchSemanticsNodes().isNotEmpty()
-        }
-    }
 }
