@@ -20,7 +20,7 @@ kotlin {
             implementation(projects.core.lmuWindowsDomain)
             implementation(projects.core.gt7Ps5Domain)
             implementation(libs.compose.material3)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
         jvmTest.dependencies {
