@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -17,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import dev.vicart.compose.material.symbols.MaterialSymbols
 
 /**
  * [SliderPreviewDetailPaneContent] に表示する文言。
@@ -101,8 +99,8 @@ public fun SliderPreviewDetailPaneContent(
                 },
                 modifier = Modifier.padding(horizontal = KoDriverSpacing.large),
             ) {
-                Icon(
-                    imageVector = if (isPreviewing) Icons.Default.Stop else Icons.Default.PlayArrow,
+                KoDriverSymbol(
+                    icon = if (isPreviewing) MaterialSymbols.STOP else MaterialSymbols.PLAY_ARROW,
                     contentDescription = null,
                 )
                 Spacer(Modifier.width(KoDriverSpacing.small))
