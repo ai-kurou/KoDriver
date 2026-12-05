@@ -1,23 +1,53 @@
 package kurou.kodriver.core.designsystem
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 
-/** 数値を大きく表示する。[text] が null の場合は未取得表示にする。 */
+private const val VALUE_CHANGE_HIGHLIGHT_ALPHA = 0.3f
+private const val VALUE_CHANGE_HIGHLIGHT_MILLIS = 800
+
+/** [text] が変わった瞬間だけ背景を一瞬光らせる。最初の表示では光らせない。 */
+@Composable
+private fun Modifier.valueChangeHighlight(text: String?): Modifier {
+    val highlightColor = MaterialTheme.colorScheme.primary
+    val alpha = remember { Animatable(0f) }
+    val isInitial = remember { booleanArrayOf(true) }
+    LaunchedEffect(text) {
+        if (isInitial[0]) {
+            isInitial[0] = false
+        } else {
+            alpha.snapTo(VALUE_CHANGE_HIGHLIGHT_ALPHA)
+            alpha.animateTo(0f, tween(VALUE_CHANGE_HIGHLIGHT_MILLIS))
+        }
+    }
+    return drawBehind { drawRect(Color(highlightColor.red, highlightColor.green, highlightColor.blue, alpha.value)) }
+}
+
+/** 数値を大きく表示する。[text] が null の場合は未取得表示にする。値が変わると背景を一瞬光らせる。 */
 @Composable
 public fun DebugStateHeadlineValueContent(text: String?) {
-    if (text == null) {
-        DebugStateUnavailableContent()
-    } else {
-        Text(
-            text = text,
-            style = koDriverNumericTextStyle(MaterialTheme.typography.headlineMedium),
-        )
+    Box(modifier = Modifier.valueChangeHighlight(text)) {
+        if (text == null) {
+            DebugStateUnavailableContent()
+        } else {
+            Text(
+                text = text,
+                style = koDriverNumericTextStyle(MaterialTheme.typography.headlineMedium),
+            )
+        }
     }
 }
 

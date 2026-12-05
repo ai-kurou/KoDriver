@@ -21,6 +21,19 @@ class DebugStateTextContentTest {
     }
 
     @Test
+    fun `見出し値は値が変わってもハイライトのアニメーション後に新しい値を表示する`() {
+        val text = mutableStateOf<String?>("1:23.456")
+        rule.setContent { KoDriverTheme { DebugStateHeadlineValueContent(text.value) } }
+        rule.onNodeWithText("1:23.456").assertIsDisplayed()
+
+        text.value = "1:22.100"
+        rule.mainClock.advanceTimeBy(400)
+
+        rule.onNodeWithText("1:22.100").assertIsDisplayed()
+        rule.onNodeWithText("1:23.456").assertDoesNotExist()
+    }
+
+    @Test
     fun `見出し値はnullなら未取得を表示する`() {
         rule.setContent { KoDriverTheme { DebugStateHeadlineValueContent(null) } }
 
