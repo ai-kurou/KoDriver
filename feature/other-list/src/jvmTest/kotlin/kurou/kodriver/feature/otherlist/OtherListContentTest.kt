@@ -110,7 +110,7 @@ class OtherListContentTest {
                         onItemSelected = {},
                         onClearSelectedItem = {},
                         windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(840f, 640f),
-                        detailContent = { _, _, _, logId, _, _ -> Text("詳細 ログ$logId") },
+                        detailContent = { _, _, _, logId, _, _ -> Text("詳細 ログ${logId ?: "なし"}") },
                     )
                 }
             }
