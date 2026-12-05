@@ -55,6 +55,11 @@
 -keep class org.slf4j.** { *; }
 -dontwarn ch.qos.logback.**
 
+# jmDNS: ServiceInfo.create などが EnumMap(enum のクラス) を使う。縮小で enum の values() が除かれると
+# EnumMap の keyUniverse が null になり NullPointerException で mDNS 広告が失敗する
+-keep class javax.jmdns.** { *; }
+-dontwarn javax.jmdns.**
+
 # Sentry: SDK 内部のリフレクションとシリアライザ
 -keep class io.sentry.** { *; }
 -dontwarn io.sentry.**
