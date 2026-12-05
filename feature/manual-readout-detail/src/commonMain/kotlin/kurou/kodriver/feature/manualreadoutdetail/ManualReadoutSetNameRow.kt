@@ -6,10 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,6 +26,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_NAME_MAX_LENGTH
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_set_name
@@ -97,9 +96,10 @@ internal fun ManualReadoutSetNameRow(
                     onClick = confirmEditing,
                     modifier = Modifier.focusProperties { canFocus = false },
                 ) {
-                    Icon(
-                        Icons.Outlined.Check,
+                    KoDriverSymbol(
+                        icon = MaterialSymbols.CHECK,
                         contentDescription = stringResource(Res.string.manual_readout_set_name_confirm),
+                        style = KoDriverSymbolStyle.Outlined,
                     )
                 }
             },
@@ -124,9 +124,10 @@ internal fun ManualReadoutSetNameRow(
                 modifier = Modifier.weight(1f).testTag("manual_readout_set_name").clickable(onClick = startEditing),
             )
             IconButton(onClick = startEditing) {
-                Icon(
-                    Icons.Outlined.Edit,
+                KoDriverSymbol(
+                    icon = MaterialSymbols.EDIT,
                     contentDescription = stringResource(Res.string.manual_readout_set_name_edit),
+                    style = KoDriverSymbolStyle.Outlined,
                 )
             }
         }
