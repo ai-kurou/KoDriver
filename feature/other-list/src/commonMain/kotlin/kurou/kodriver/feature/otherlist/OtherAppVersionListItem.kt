@@ -2,8 +2,6 @@ package kurou.kodriver.feature.otherlist
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -20,6 +18,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -44,10 +45,7 @@ internal fun OtherAppVersionListItem(
     ListItem(
         content = { Text(appVersionLabel) },
         leadingContent = {
-            Icon(
-                imageVector = Icons.Outlined.Info,
-                contentDescription = null,
-            )
+            KoDriverSymbol(icon = MaterialSymbols.INFO, contentDescription = null, style = KoDriverSymbolStyle.Outlined)
         },
         trailingContent = {
             Text(

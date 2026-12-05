@@ -6,14 +6,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.domain.model.AndroidAudioUsage
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.feature.otherlist.generated.resources.Res
@@ -267,7 +265,7 @@ internal fun OtherListItemLeadingIcon(
     hasAppUpdate: Boolean,
     accessLocalNetworkPermissionGranted: Boolean,
 ) {
-    val imageVector = otherListItemLeadingIconVector(itemType)
+    val icon = otherListItemLeadingSymbol(itemType)
     val showBadge =
         when (itemType) {
             OtherListItemType.ReleasePage -> hasAppUpdate
@@ -290,10 +288,10 @@ internal fun OtherListItemLeadingIcon(
                 }
             },
         ) {
-            Icon(imageVector = imageVector, contentDescription = null)
+            KoDriverSymbol(icon = icon, contentDescription = null, style = KoDriverSymbolStyle.Outlined)
         }
     } else {
-        Icon(imageVector = imageVector, contentDescription = null)
+        KoDriverSymbol(icon = icon, contentDescription = null, style = KoDriverSymbolStyle.Outlined)
     }
 }
 
@@ -330,14 +328,22 @@ internal fun OtherListItemTrailingIcon(
         OtherListItemType.License,
         OtherListItemType.DebugState,
         -> {
-            Icon(imageVector = Icons.Outlined.ChevronRight, contentDescription = null)
+            KoDriverSymbol(
+                icon = MaterialSymbols.CHEVRON_RIGHT,
+                contentDescription = null,
+                style = KoDriverSymbolStyle.Outlined,
+            )
         }
 
         OtherListItemType.ReadoutStartSound,
         OtherListItemType.Theme,
         OtherListItemType.OverlayTextSize,
         -> {
-            Icon(imageVector = Icons.Outlined.UnfoldMore, contentDescription = null)
+            KoDriverSymbol(
+                icon = MaterialSymbols.UNFOLD_MORE,
+                contentDescription = null,
+                style = KoDriverSymbolStyle.Outlined,
+            )
         }
 
         OtherListItemType.DeleteAllLogs,
@@ -358,7 +364,11 @@ internal fun OtherListItemTrailingIcon(
         OtherListItemType.TtsLanguageDataMissing,
         OtherListItemType.WindowsSpeechUnavailable,
         -> {
-            Icon(imageVector = Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+            KoDriverSymbol(
+                icon = MaterialSymbols.OPEN_IN_NEW,
+                contentDescription = null,
+                style = KoDriverSymbolStyle.Outlined,
+            )
         }
     }
 }
