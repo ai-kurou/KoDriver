@@ -25,11 +25,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -59,8 +56,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.serverconnection.model.DiscoveredServer
 import kurou.kodriver.feature.otherserveripdetail.generated.resources.Res
@@ -425,11 +425,12 @@ private fun ServerIpDescription(onOpenGuide: () -> Unit) {
                                 placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
                             ),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                        KoDriverSymbol(
+                            icon = MaterialSymbols.OPEN_IN_NEW,
                             contentDescription = null,
+                            style = KoDriverSymbolStyle.Outlined,
+                            size = 12.dp,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(12.dp),
                         )
                     },
             ),
@@ -502,11 +503,12 @@ private fun ServerIpGuideSection(onOpenGuide: () -> Unit) {
             color = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.size(KoDriverSpacing.extraSmall))
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+        KoDriverSymbol(
+            icon = MaterialSymbols.OPEN_IN_NEW,
             contentDescription = null,
+            style = KoDriverSymbolStyle.Outlined,
+            size = 12.dp,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(12.dp),
         )
     }
 }
