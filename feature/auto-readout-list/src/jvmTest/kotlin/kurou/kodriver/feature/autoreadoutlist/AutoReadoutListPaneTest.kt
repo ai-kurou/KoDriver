@@ -85,7 +85,7 @@ class AutoReadoutListPaneTest {
         }
 
         val priorityDescription =
-            "一覧の上にある項目ほど優先度が高くなります。キューがOFFの項目は、読み上げ中の項目より優先度が高ければ割り込み、同じか低ければ読み上げを省略します。読み上げ中の項目がなければ、そのまま読み上げます。"
+            "一覧の上にある項目ほど優先度が高くなります。キューがOFFの項目は、読み上げ中の項目より優先度が高ければ割り込み、同じか低ければ読み上げを省略します。読み上げ中の項目がなければ、そのまま読み上げます。手動・音声の読み上げ中は、キューがOFFの項目は読み上げを省略します。"
         rule.onNodeWithContentDescription(priorityDescription).performClick()
 
         rule.onNodeWithText("優先度").assertIsDisplayed()

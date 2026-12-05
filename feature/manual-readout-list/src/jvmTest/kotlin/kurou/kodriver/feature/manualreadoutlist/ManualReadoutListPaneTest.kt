@@ -333,7 +333,7 @@ class ManualReadoutListPaneTest {
             .performScrollTo()
             .assertIsDisplayed()
         rule
-            .onNodeWithText("読み上げ中のときや自動読み上げと重なったときは、キューの最後に並んで順番に読み上げます。")
+            .onNodeWithText("自動読み上げの再生中は止めて先に読み上げます。手動や音声の読み上げ中は、キューの最後に並んで順番に読み上げます。")
             .performScrollTo()
             .assertIsDisplayed()
     }
