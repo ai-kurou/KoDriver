@@ -6,33 +6,35 @@ import kotlin.test.assertFailsWith
 
 class SliderLabelFormatTest {
     @Test
-    fun `整数プレースホルダーを含むテンプレートへ整数値を埋め込む`() {
-        assertEquals("残り約: 3 周", "残り約: %1\$d 周".formatSliderLabel(3))
+    fun `整数値は整数と文字列のプレースホルダーへ埋め込み エスケープされたパーセント記号に続く文字列は未対応扱いにしない`() {
+        val cases =
+            listOf(
+                Triple("整数プレースホルダー", "残り約: %1\$d 周" to 3, "残り約: 3 周"),
+                Triple("文字列プレースホルダーとエスケープされたパーセント記号", "%1\$s%%" to 30, "30%"),
+                Triple("エスケープされたパーセント記号に続く文字列", "%%2\$d" to 3, "%2\$d"),
+            )
+
+        cases.forEach { (name, templateAndValue, expected) ->
+            val (template, value) = templateAndValue
+            assertEquals(expected, template.formatSliderLabel(value), name)
+        }
     }
 
     @Test
-    fun `小数第1位プレースホルダーを含むテンプレートへ小数値を埋め込む`() {
-        assertEquals("前後: 1.2 m", "前後: %1\$.1f m".formatSliderLabel(1.2f))
-    }
+    fun `小数プレースホルダーへ小数値を埋め込み負の0点5境界値はString formatと同じhalf-upで丸める`() {
+        val cases =
+            listOf(
+                Triple("小数第1位", "前後: %1\$.1f m" to 1.2f, "前後: 1.2 m"),
+                Triple("小数第1位の負の値", "前後: %1\$.1f m" to -1.2f, "前後: -1.2 m"),
+                Triple("小数第0位は整数として丸める", "継続接近: %1\$.0f 秒" to 3.4f, "継続接近: 3 秒"),
+                Triple("小数第1位の負の0点5境界値", "前後: %1\$.1f m" to -1.25f, "前後: -1.3 m"),
+                Triple("小数第0位の負の0点5境界値", "継続接近: %1\$.0f 秒" to -1.5f, "継続接近: -2 秒"),
+            )
 
-    @Test
-    fun `小数第1位プレースホルダーに負の値を埋め込む`() {
-        assertEquals("前後: -1.2 m", "前後: %1\$.1f m".formatSliderLabel(-1.2f))
-    }
-
-    @Test
-    fun `小数第0位プレースホルダーは整数として丸めて埋め込む`() {
-        assertEquals("継続接近: 3 秒", "継続接近: %1\$.0f 秒".formatSliderLabel(3.4f))
-    }
-
-    @Test
-    fun `小数第1位プレースホルダーに負の0点5境界値を埋め込むとString formatと同じhalf-upで丸められる`() {
-        assertEquals("前後: -1.3 m", "前後: %1\$.1f m".formatSliderLabel(-1.25f))
-    }
-
-    @Test
-    fun `小数第0位プレースホルダーに負の0点5境界値を埋め込むとString formatと同じhalf-upで丸められる`() {
-        assertEquals("継続接近: -2 秒", "継続接近: %1\$.0f 秒".formatSliderLabel(-1.5f))
+        cases.forEach { (name, templateAndValue, expected) ->
+            val (template, value) = templateAndValue
+            assertEquals(expected, template.formatSliderLabel(value), name)
+        }
     }
 
     @Test
@@ -40,16 +42,6 @@ class SliderLabelFormatTest {
         assertEquals("値: NaN", "値: %1\$.1f".formatSliderLabel(Float.NaN))
         assertEquals("値: Infinity", "値: %1\$.1f".formatSliderLabel(Float.POSITIVE_INFINITY))
         assertEquals("値: -Infinity", "値: %1\$.1f".formatSliderLabel(Float.NEGATIVE_INFINITY))
-    }
-
-    @Test
-    fun `文字列プレースホルダーとエスケープされたパーセント記号を含むテンプレートへ整数値を埋め込む`() {
-        assertEquals("30%", "%1\$s%%".formatSliderLabel(30))
-    }
-
-    @Test
-    fun `エスケープされたパーセント記号に続く文字列は未対応プレースホルダーとして扱わない`() {
-        assertEquals("%2\$d", "%%2\$d".formatSliderLabel(3))
     }
 
     @Test

@@ -15,14 +15,19 @@ class ManualReadoutPhraseMatcherTest {
         )
 
     @Test
-    fun `語句に一致する発話は対応する項目キーを返す`() {
-        assertEquals("fuel", matchManualReadoutItemKey(listOf("ガソリンを教えて"), phrases))
-    }
+    fun `語句に一致する発話は空白と英字の大文字小文字を無視して最も長い語句の項目キーを返す`() {
+        val cases =
+            listOf(
+                Triple("語句に一致する", listOf("ガソリンを教えて"), "fuel"),
+                Triple("複数項目に一致したら最も長い語句の項目", listOf("燃料周回を教えて"), "laps"),
+                Triple("登録された語句と完全に一致する", listOf("燃料はあと何周"), "laps"),
+                Triple("英字の大文字小文字と空白を無視する", listOf("v e"), "ve"),
+                Triple("日本語の空白を無視する", listOf("燃 料"), "fuel"),
+            )
 
-    @Test
-    fun `複数項目に一致する場合は最も長い語句の項目を選ぶ`() {
-        assertEquals("laps", matchManualReadoutItemKey(listOf("燃料周回を教えて"), phrases))
-        assertEquals("laps", matchManualReadoutItemKey(listOf("燃料はあと何周"), phrases))
+        cases.forEach { (name, candidates, expected) ->
+            assertEquals(expected, matchManualReadoutItemKey(candidates, phrases), "$name: candidates=$candidates")
+        }
     }
 
     @Test
@@ -36,12 +41,6 @@ class ManualReadoutPhraseMatcherTest {
     fun `英字だけの語句は後ろに英字が続く位置を飛ばし同じ発話の後の単独の位置で一致する`() {
         assertNull(matchManualReadoutItemKey(listOf("vest"), phrases))
         assertEquals("ve", matchManualReadoutItemKey(listOf("vestとVE"), phrases))
-    }
-
-    @Test
-    fun `空白と英字の大文字小文字を無視する`() {
-        assertEquals("ve", matchManualReadoutItemKey(listOf("v e"), phrases))
-        assertEquals("fuel", matchManualReadoutItemKey(listOf("燃 料"), phrases))
     }
 
     @Test

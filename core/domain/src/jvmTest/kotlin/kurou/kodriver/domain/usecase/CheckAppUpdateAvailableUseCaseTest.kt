@@ -69,32 +69,22 @@ class CheckAppUpdateAvailableUseCaseTest {
         }
 
     @Test
-    fun `タグにvプレフィックスがない場合でも正しく比較する`() =
+    fun `vプレフィックスの有無やセグメント数が違っても新バージョンありと正しく比較する`() =
         runTest {
-            val useCase = createUseCase(AppUpdate("1.1.0"))
+            val cases =
+                listOf(
+                    Triple("タグにvプレフィックスがない", "1.1.0", "1.0.0"),
+                    Triple("現在バージョンにvプレフィックスがある", "v1.1.0", "v1.0.0"),
+                    Triple("セグメントが3未満なら不足分を0として扱う", "v2", "1"),
+                )
 
-            assertTrue(useCase("1.0.0"))
-            coVerify(exactly = 1) { repository.getLatestRelease() }
-            confirmVerified(repository)
-        }
+            cases.forEach { (name, latest, current) ->
+                clearMocks(repository)
+                val useCase = createUseCase(AppUpdate(latest))
 
-    @Test
-    fun `現在バージョンにvプレフィックスがある場合でも正しく比較する`() =
-        runTest {
-            val useCase = createUseCase(AppUpdate("v1.1.0"))
-
-            assertTrue(useCase("v1.0.0"))
-            coVerify(exactly = 1) { repository.getLatestRelease() }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `バージョンのセグメントが3未満の場合は不足分を0として扱う`() =
-        runTest {
-            val useCase = createUseCase(AppUpdate("v2"))
-
-            assertTrue(useCase("1"))
-            coVerify(exactly = 1) { repository.getLatestRelease() }
-            confirmVerified(repository)
+                assertTrue(useCase(current), "$name: latest=$latest current=$current")
+                coVerify(exactly = 1) { repository.getLatestRelease() }
+                confirmVerified(repository)
+            }
         }
 }
