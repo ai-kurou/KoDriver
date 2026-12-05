@@ -196,23 +196,17 @@ class AceWindowsSpeechEventTest {
     }
 
     @Test
-    fun `AceWindowsRemainingFuelLapsWarningはlapsが1以上のとき残り周回数の文言を返す`() {
-        assertEquals("燃料は残り約3周", AceWindowsRemainingFuelLapsWarning(laps = 3).narratedText)
-    }
+    fun `AceWindowsRemainingFuelLapsWarningはlapsに応じた文言と燃料残り周回数のキーを返す`() {
+        listOf(
+            3 to "燃料は残り約3周",
+            0 to "燃料は残り1周未満",
+            -1 to "燃料は残り1周未満",
+        ).forEach { (laps, expected) ->
+            val event = AceWindowsRemainingFuelLapsWarning(laps = laps)
 
-    @Test
-    fun `AceWindowsRemainingFuelLapsWarningはlapsが0以下のとき燃料切れの文言を返す`() {
-        assertEquals("燃料は残り1周未満", AceWindowsRemainingFuelLapsWarning(laps = 0).narratedText)
-
-        assertEquals("燃料は残り1周未満", AceWindowsRemainingFuelLapsWarning(laps = -1).narratedText)
-    }
-
-    @Test
-    fun `AceWindowsRemainingFuelLapsWarningのreadoutItemKeyはACEの燃料残り周回数`() {
-        assertEquals(
-            AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
-            AceWindowsRemainingFuelLapsWarning(laps = 3).readoutItemKey,
-        )
+            assertEquals(expected, event.narratedText, "laps=$laps")
+            assertEquals(AceWindowsReadoutItemKey.RemainingFuelLaps.Root, event.readoutItemKey, "laps=$laps")
+        }
     }
 
     @Test

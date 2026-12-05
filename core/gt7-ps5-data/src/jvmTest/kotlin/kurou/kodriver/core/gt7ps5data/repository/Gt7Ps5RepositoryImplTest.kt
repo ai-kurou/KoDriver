@@ -8,8 +8,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class Gt7Ps5RepositoryImplTest {
     private fun makePacket(
@@ -51,31 +49,18 @@ class Gt7Ps5RepositoryImplTest {
         }
 
     @Test
-    fun `最終パケット受信からタイムアウト未満であれば接続中と判定する`() =
+    fun `最終パケット受信からタイムアウト未満のときだけ接続中と判定する`() =
         runTest {
             val now = 10_000L
-            val source = FakeGt7Ps5PacketSource(flowOf(), lastReceivedAt = now - 4_999L)
-            val repo = Gt7Ps5RepositoryImpl(source, currentTimeMillis = { now })
+            listOf(
+                "タイムアウト未満" to (now - 4_999L to true),
+                "タイムアウト以上" to (now - 5_000L to false),
+                "一度も受信していない" to (0L to false),
+            ).forEach { (case, input) ->
+                val source = FakeGt7Ps5PacketSource(flowOf(), lastReceivedAt = input.first)
+                val repo = Gt7Ps5RepositoryImpl(source, currentTimeMillis = { now })
 
-            assertTrue(repo.isConnected())
-        }
-
-    @Test
-    fun `最終パケット受信からタイムアウト以上経過していれば未接続と判定する`() =
-        runTest {
-            val now = 10_000L
-            val source = FakeGt7Ps5PacketSource(flowOf(), lastReceivedAt = now - 5_000L)
-            val repo = Gt7Ps5RepositoryImpl(source, currentTimeMillis = { now })
-
-            assertFalse(repo.isConnected())
-        }
-
-    @Test
-    fun `パケットを一度も受信していなければ未接続と判定する`() =
-        runTest {
-            val source = FakeGt7Ps5PacketSource(flowOf(), lastReceivedAt = 0L)
-            val repo = Gt7Ps5RepositoryImpl(source, currentTimeMillis = { 10_000L })
-
-            assertFalse(repo.isConnected())
+                assertEquals(input.second, repo.isConnected(), case)
+            }
         }
 }

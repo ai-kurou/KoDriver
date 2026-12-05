@@ -6,9 +6,7 @@ import java.net.URI
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class GitHubAppReleaseRepositoryTest {
     @Test
@@ -25,41 +23,18 @@ class GitHubAppReleaseRepositoryTest {
         }
 
     @Test
-    fun `fetchがnullを返すときnullを返す`() =
+    fun `最新リリースを取得できないときnullを返す`() =
         runTest {
-            val repository = GitHubAppReleaseRepository(fetch = { null })
+            listOf<Pair<String, suspend () -> String?>>(
+                "fetchがnull" to { null },
+                "tag_nameが含まれない" to { """{"message":"Not Found"}""" },
+                "tag_nameがnull" to { """{"tag_name":null}""" },
+                "fetchが例外をスロー" to { error("network error") },
+            ).forEach { (case, fetch) ->
+                val repository = GitHubAppReleaseRepository(fetch = fetch)
 
-            assertNull(repository.getLatestRelease())
-        }
-
-    @Test
-    fun `tag_nameが含まれないJSONのときnullを返す`() =
-        runTest {
-            val repository =
-                GitHubAppReleaseRepository(
-                    fetch = { """{"message":"Not Found"}""" },
-                )
-
-            assertNull(repository.getLatestRelease())
-        }
-
-    @Test
-    fun `tag_nameがnullのJSONのときnullを返す`() =
-        runTest {
-            val repository =
-                GitHubAppReleaseRepository(
-                    fetch = { """{"tag_name":null}""" },
-                )
-
-            assertNull(repository.getLatestRelease())
-        }
-
-    @Test
-    fun `fetchが例外をスローするときnullを返す`() =
-        runTest {
-            val repository = GitHubAppReleaseRepository(fetch = { error("network error") })
-
-            assertNull(repository.getLatestRelease())
+                assertNull(repository.getLatestRelease(), case)
+            }
         }
 
     @Test
@@ -71,25 +46,16 @@ class GitHubAppReleaseRepositoryTest {
         }
 
     @Test
-    fun `GitHubの最新リリースURLは許可する`() {
-        val uri = URI("https://api.github.com/repos/ai-kurou/KoDriver/releases/latest")
-
-        assertTrue(uri.isAllowedGitHubLatestReleaseUri())
-    }
-
-    @Test
-    fun `GitHubの最新リリースURL以外は許可しない`() {
-        val uris =
-            listOf(
-                URI("http://api.github.com/repos/ai-kurou/KoDriver/releases/latest"),
-                URI("https://example.com/repos/ai-kurou/KoDriver/releases/latest"),
-                URI("https://api.github.com/repos/other-owner/OtherRepo/releases/latest"),
-                URI("https://api.github.com/repos/ai-kurou/KoDriver/releases/latest?redirect=https://example.com"),
-                URI("https://api.github.com/repos/ai-kurou/KoDriver/releases/latest#fragment"),
-            )
-
-        uris.forEach { uri ->
-            assertFalse(uri.isAllowedGitHubLatestReleaseUri())
+    fun `GitHubの最新リリースURLだけ許可する`() {
+        listOf(
+            "https://api.github.com/repos/ai-kurou/KoDriver/releases/latest" to true,
+            "http://api.github.com/repos/ai-kurou/KoDriver/releases/latest" to false,
+            "https://example.com/repos/ai-kurou/KoDriver/releases/latest" to false,
+            "https://api.github.com/repos/other-owner/OtherRepo/releases/latest" to false,
+            "https://api.github.com/repos/ai-kurou/KoDriver/releases/latest?redirect=https://example.com" to false,
+            "https://api.github.com/repos/ai-kurou/KoDriver/releases/latest#fragment" to false,
+        ).forEach { (uri, expected) ->
+            assertEquals(expected, URI(uri).isAllowedGitHubLatestReleaseUri(), uri)
         }
     }
 }
