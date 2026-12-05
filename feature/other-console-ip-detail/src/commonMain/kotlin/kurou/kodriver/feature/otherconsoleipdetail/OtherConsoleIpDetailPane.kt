@@ -17,10 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -47,9 +44,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.KoDriverRadioRow
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_UDP_PORT_ALTERNATE
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_UDP_PORT_DEFAULT
@@ -195,11 +195,12 @@ public fun OtherConsoleIpDetailPaneContent(
                                         placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
                                     ),
                             ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                KoDriverSymbol(
+                                    icon = MaterialSymbols.OPEN_IN_NEW,
                                     contentDescription = null,
+                                    style = KoDriverSymbolStyle.Outlined,
+                                    size = 12.dp,
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(12.dp),
                                 )
                             },
                     ),
@@ -273,11 +274,12 @@ public fun OtherConsoleIpDetailPaneContent(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.size(KoDriverSpacing.extraSmall))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                KoDriverSymbol(
+                    icon = MaterialSymbols.OPEN_IN_NEW,
                     contentDescription = null,
+                    style = KoDriverSymbolStyle.Outlined,
+                    size = 12.dp,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(12.dp),
                 )
             }
         }
