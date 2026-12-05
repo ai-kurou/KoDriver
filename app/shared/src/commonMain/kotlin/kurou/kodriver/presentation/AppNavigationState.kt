@@ -1,24 +1,20 @@
 package kurou.kodriver.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.HeadsetMic
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 
 internal enum class AppDestination(
-    val icon: ImageVector,
+    val icon: SymbolIcon,
 ) : NavKey {
-    AutoReadout(Icons.Default.HeadsetMic),
-    ManualReadout(Icons.Default.TouchApp),
-    SpeechRecognition(Icons.Default.Mic),
-    More(Icons.Default.MoreHoriz),
+    AutoReadout(MaterialSymbols.HEADSET_MIC),
+    ManualReadout(MaterialSymbols.TOUCH_APP),
+    SpeechRecognition(MaterialSymbols.MIC),
+    More(MaterialSymbols.MORE_HORIZ),
 }
 
 /**

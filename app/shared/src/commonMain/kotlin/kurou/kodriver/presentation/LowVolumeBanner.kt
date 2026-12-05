@@ -14,12 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.VolumeDown
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +24,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.app.shared.generated.resources.Res
 import kurou.kodriver.app.shared.generated.resources.low_volume_both
 import kurou.kodriver.app.shared.generated.resources.low_volume_device
@@ -85,11 +80,11 @@ internal fun LowVolumeBanner(
                         },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
+                AppSymbol(
+                    icon = MaterialSymbols.CLOSE,
                     contentDescription = stringResource(Res.string.low_volume_dismiss),
                     tint = contentColor,
-                    modifier = Modifier.size(14.dp),
+                    size = 14.dp,
                 )
             }
             Box(
@@ -112,18 +107,18 @@ internal fun LowVolumeBanner(
                     Crossfade(
                         targetState =
                             if (uiState.deviceVolume != null && uiState.silentReason == null) {
-                                Icons.AutoMirrored.Filled.VolumeDown
+                                MaterialSymbols.VOLUME_DOWN
                             } else {
-                                Icons.AutoMirrored.Filled.VolumeOff
+                                MaterialSymbols.VOLUME_OFF
                             },
                         animationSpec = tween(BANNER_ENTER_MILLIS),
                         label = "lowVolumeBannerIcon",
                     ) { icon ->
-                        Icon(
-                            imageVector = icon,
+                        AppSymbol(
+                            icon = icon,
                             contentDescription = null,
                             tint = contentColor,
-                            modifier = Modifier.size(18.dp),
+                            size = 18.dp,
                         )
                     }
                     Text(stringResource(message), style = MaterialTheme.typography.labelMedium, color = contentColor)
@@ -133,11 +128,12 @@ internal fun LowVolumeBanner(
                 modifier = Modifier.width(LowVolumeBannerActionWidth).fillMaxHeight(),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                AppSymbol(
+                    icon = MaterialSymbols.KEYBOARD_ARROW_RIGHT,
                     contentDescription = null,
                     tint = contentColor,
-                    modifier = Modifier.size(18.dp).testTag("lowVolumeBannerChevron"),
+                    size = 18.dp,
+                    modifier = Modifier.testTag("lowVolumeBannerChevron"),
                 )
             }
         }
