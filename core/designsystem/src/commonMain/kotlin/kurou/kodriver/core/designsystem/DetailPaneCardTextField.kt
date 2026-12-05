@@ -9,10 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +25,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -38,6 +33,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 
 /**
  * DetailPaneCard の bottomContent で、読み上げ文言などをユーザーが入力するための TextField を提供する公開関数。
@@ -167,7 +164,7 @@ private fun TextFieldTrailingActions(
     Row {
         if (onResetToDefault != null) {
             TextFieldActionButton(
-                imageVector = Icons.Outlined.RestartAlt,
+                icon = MaterialSymbols.RESTART_ALT,
                 contentDescription = resetContentDescription,
                 enabled = isResettable,
                 onClick = onResetToDefault,
@@ -176,7 +173,7 @@ private fun TextFieldTrailingActions(
         }
         if (onPreviewClick != null) {
             TextFieldActionButton(
-                imageVector = Icons.Outlined.PlayArrow,
+                icon = MaterialSymbols.PLAY_ARROW,
                 contentDescription = previewContentDescription,
                 enabled = enabled,
                 onClick = onPreviewClick,
@@ -218,18 +215,18 @@ private fun detailPaneTextFieldColors(selected: Boolean): TextFieldColors =
 
 @Composable
 private fun SelectedCheckIcon(contentDescription: String?) {
-    Icon(
-        imageVector = Icons.Default.Check,
+    KoDriverSymbol(
+        icon = MaterialSymbols.CHECK,
         contentDescription = contentDescription,
+        size = 18.dp,
         tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(18.dp),
     )
 }
 
 /** 押下時にハプティクスを実行してから [onClick] を呼ぶ、TextField 末尾用の小さなアイコンボタン。 */
 @Composable
 private fun TextFieldActionButton(
-    imageVector: ImageVector,
+    icon: SymbolIcon,
     contentDescription: String?,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -244,11 +241,12 @@ private fun TextFieldActionButton(
         enabled = enabled,
         modifier = Modifier.size(32.dp).then(modifier),
     ) {
-        Icon(
-            imageVector = imageVector,
+        KoDriverSymbol(
+            icon = icon,
             contentDescription = contentDescription,
+            style = KoDriverSymbolStyle.Outlined,
+            size = 18.dp,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
         )
     }
 }
