@@ -77,8 +77,8 @@ class SpeechRecognitionViewModelFailureReasonTest {
 
         events.tryEmit(SpeechRecognitionEvent.Failed(reason))
 
-        assertFalse(viewModel.uiState.value.enabled)
-        assertEquals(expected, viewModel.uiState.value.status)
+        assertFalse(viewModel.uiState.value.enabled, "reason=$reason")
+        assertEquals(expected, viewModel.uiState.value.status, "reason=$reason")
     }
 
     @Test
