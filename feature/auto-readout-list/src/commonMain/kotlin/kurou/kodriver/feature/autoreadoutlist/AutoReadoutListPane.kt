@@ -30,17 +30,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.DragIndicator
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.PlaylistRemove
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -65,7 +58,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.onKeyEvent
@@ -80,6 +72,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 import kotlinx.coroutines.launch
 import kurou.kodriver.core.designsystem.AcePreReleaseNotice
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
@@ -88,12 +82,14 @@ import kurou.kodriver.core.designsystem.KoDriverHintRow
 import kurou.kodriver.core.designsystem.KoDriverHintSheetRow
 import kurou.kodriver.core.designsystem.KoDriverListEntrance
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.KoDriverTopFloatingVisibility
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.ListRowPartsFocusState
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
-import kurou.kodriver.core.designsystem.ReadoutStartSoundIcons
+import kurou.kodriver.core.designsystem.ReadoutStartSoundSymbols
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
 import kurou.kodriver.core.designsystem.animateListRowSelectionStyle
 import kurou.kodriver.core.designsystem.handleListRowArrowKey
@@ -124,7 +120,7 @@ import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-private fun itemIcon(itemId: ReadoutItemKey): ImageVector =
+private fun itemIcon(itemId: ReadoutItemKey): SymbolIcon =
     when (itemId) {
         is LmuWindowsReadoutItemKey -> lmuWindowsItemIcon(itemId)
         is Gt7Ps5ReadoutItemKey -> gt7Ps5ItemIcon(itemId)
@@ -161,17 +157,17 @@ internal fun PriorityHintSheetContent(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
     ) {
         KoDriverHintSheetRow(
-            icon = Icons.Filled.DragIndicator,
+            icon = MaterialSymbols.DRAG_INDICATOR,
             title = stringResource(Res.string.priority_hint_title),
             description = stringResource(Res.string.priority_hint_description),
         )
         KoDriverHintSheetRow(
-            icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+            icon = MaterialSymbols.PLAYLIST_ADD,
             title = stringResource(Res.string.queue_toggle_description),
             description = stringResource(Res.string.queue_hint_description),
         )
         KoDriverHintSheetRow(
-            icon = ReadoutStartSoundIcons.FilledOn,
+            icon = ReadoutStartSoundSymbols.On,
             title = stringResource(Res.string.start_sound_toggle_description),
             description = stringResource(Res.string.start_sound_hint_description),
         )
@@ -505,10 +501,11 @@ private fun AutoReadoutListRankColumn(
                 textAlign = TextAlign.Center,
             )
         }
-        Icon(
-            imageVector = Icons.Filled.DragIndicator,
+        KoDriverSymbol(
+            icon = MaterialSymbols.DRAG_INDICATOR,
             contentDescription = stringResource(Res.string.drag_handle),
-            modifier = dragHandleModifier.size(20.dp),
+            size = 20.dp,
+            modifier = dragHandleModifier,
         )
     }
 }
@@ -559,8 +556,8 @@ private fun AutoReadoutListMainRow(
                     .background(tileColor, MaterialTheme.shapes.medium),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = itemIcon(item),
+            KoDriverSymbol(
+                icon = itemIcon(item),
                 contentDescription = null,
                 tint = tileContentColor,
             )
@@ -664,9 +661,10 @@ private fun AutoReadoutListChevronTarget(
                 },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = Icons.Outlined.ChevronRight,
+        KoDriverSymbol(
+            icon = MaterialSymbols.CHEVRON_RIGHT,
             contentDescription = null,
+            style = KoDriverSymbolStyle.Outlined,
         )
     }
 }
@@ -675,7 +673,7 @@ private fun AutoReadoutListChevronTarget(
 private fun AutoReadoutListBottomChip(
     checked: Boolean,
     enabled: Boolean,
-    icon: ImageVector,
+    icon: SymbolIcon,
     label: String,
     testTag: String,
     onCheckedChange: (Boolean) -> Unit,
@@ -717,8 +715,8 @@ private fun AutoReadoutListBottomChip(
         horizontalArrangement =
             Arrangement.spacedBy(KoDriverSpacing.extraSmall, alignment = Alignment.CenterHorizontally),
     ) {
-        Icon(
-            imageVector = icon,
+        KoDriverSymbol(
+            icon = icon,
             contentDescription = null,
             tint = resolvedContentColor,
         )
@@ -743,7 +741,7 @@ private fun AutoReadoutListStartSoundToggle(
     AutoReadoutListBottomChip(
         checked = checked,
         enabled = enabled,
-        icon = if (checked) ReadoutStartSoundIcons.FilledOn else ReadoutStartSoundIcons.FilledOff,
+        icon = if (checked) ReadoutStartSoundSymbols.On else ReadoutStartSoundSymbols.Off,
         label = stringResource(Res.string.start_sound_toggle_description),
         testTag = "autoReadoutListStartSoundTouchTarget:${item.value}",
         onCheckedChange = onCheckedChange,
@@ -762,7 +760,7 @@ private fun AutoReadoutListQueueToggle(
     AutoReadoutListBottomChip(
         checked = checked,
         enabled = enabled,
-        icon = if (checked) Icons.AutoMirrored.Filled.PlaylistAdd else Icons.Filled.PlaylistRemove,
+        icon = if (checked) MaterialSymbols.PLAYLIST_ADD else MaterialSymbols.PLAYLIST_REMOVE,
         label = stringResource(Res.string.queue_toggle_description),
         testTag = "autoReadoutListQueueTouchTarget:${item.value}",
         onCheckedChange = onCheckedChange,

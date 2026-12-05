@@ -14,11 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -39,9 +35,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneTopAppBar
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.ReadoutBackground
@@ -141,7 +140,11 @@ private fun RootDisabledBanner(
             horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.WarningAmber, contentDescription = null)
+            KoDriverSymbol(
+                icon = MaterialSymbols.WARNING,
+                contentDescription = null,
+                style = KoDriverSymbolStyle.Outlined,
+            )
             Text(
                 text = stringResource(Res.string.root_disabled_banner_message, itemName),
                 modifier = Modifier.weight(1f),
@@ -155,7 +158,7 @@ private fun RootDisabledBanner(
                     style = MaterialTheme.typography.labelLarge,
                     textDecoration = TextDecoration.Underline,
                 )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                KoDriverSymbol(icon = MaterialSymbols.KEYBOARD_ARROW_RIGHT, contentDescription = null)
             }
         }
     }

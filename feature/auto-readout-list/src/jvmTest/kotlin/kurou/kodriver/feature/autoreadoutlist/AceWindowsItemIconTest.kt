@@ -1,9 +1,6 @@
 package kurou.kodriver.feature.autoreadoutlist
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeviceThermostat
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Straighten
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,9 +9,9 @@ class AceWindowsItemIconTest {
     @Test
     fun `項目ごとのアイコンを返す`() {
         listOf(
-            AceWindowsReadoutItemKey.CarGap.Root to Icons.Filled.Straighten,
-            AceWindowsReadoutItemKey.BrakeTemperature.Root to Icons.Filled.DeviceThermostat,
-            AceWindowsReadoutItemKey.VehicleApproach.Root to Icons.Filled.DirectionsCar,
+            AceWindowsReadoutItemKey.CarGap.Root to MaterialSymbols.STRAIGHTEN,
+            AceWindowsReadoutItemKey.BrakeTemperature.Root to MaterialSymbols.DEVICE_THERMOSTAT,
+            AceWindowsReadoutItemKey.VehicleApproach.Root to MaterialSymbols.DIRECTIONS_CAR,
         ).forEach { (key, icon) ->
             assertEquals(icon, aceWindowsItemIcon(key), "項目=$key")
         }
