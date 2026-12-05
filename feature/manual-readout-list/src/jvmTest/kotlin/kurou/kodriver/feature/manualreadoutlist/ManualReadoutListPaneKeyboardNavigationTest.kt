@@ -78,6 +78,19 @@ class ManualReadoutListPaneKeyboardNavigationTest {
     }
 
     @Test
+    fun `2行のリストでも先頭の上キーと末尾の下キーでフォーカスは動かない`() {
+        setPane(listOf("行1", "行2"))
+        rule.onNodeWithText("行1").requestFocus()
+
+        press("行1", Key.DirectionUp)
+        rule.onNodeWithText("行1").assertIsFocused()
+
+        rule.onNodeWithText("行2").requestFocus()
+        press("行2", Key.DirectionDown)
+        rule.onNodeWithText("行2").assertIsFocused()
+    }
+
+    @Test
     fun `再生ボタンにフォーカスがあっても下キーで次の行のカードへ移る`() {
         setPane(listOf("行1", "行2"))
         rule.onNodeWithContentDescription("行1 を読み上げ").requestFocus()
