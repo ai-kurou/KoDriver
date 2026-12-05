@@ -62,6 +62,14 @@ KODRIVER_FAKE_HOTKEY=true ./gradlew :app:desktopApp:run
 - 修飾キーの Alt は、Mac では Option キーを使う。
 - 確認できないもの: OS への登録、ほかのアプリとのキーの競合、ゲーム中など KoDriver が手前にないときの動作。これらは Windows で確認する。
 
+## テレメトリログの手動確認用データ投入
+
+ログ一覧の手動UI確認用に、読み上げ結果（`queued` / `spoken` / `interrupted` / `skipped`）を1件ずつ、計4件を `telemetry_logs` へ直接 INSERT するスクリプトがある。アプリを終了した状態で実行し、その後アプリを起動して確認する。`sqlite3` が必要。
+
+- デスクトップ: `scripts/insert-test-telemetry-logs-desktop.sh`（`~/.kodriver/telemetry_logs.db` が対象。先にアプリを一度起動してDBを作る）
+- Android: `scripts/insert-test-telemetry-logs-android.sh [端末シリアル番号]`（デバッグビルドで `run-as` が使えること。`adb` が必要。DB のバージョンが古いままだと `narrationSource` 列がなく失敗するため、アプリ更新後に一度起動して DB を移行してから実行する）
+- `telemetry_logs` の列やドメインの値（`ReadoutItemKey`・`NarrationOutcome`・`NarrationSource`）を変えたら、両スクリプトの INSERT も合わせて更新する。`narrationSource` は NOT NULL で、新規インストールの DB には既定値がないため必ず指定する。
+
 GitHub Actions ワークフローの一覧・詳細な挙動・権限設計は [`docs/ci-workflows.md`](ci-workflows.md) を参照。
 
 ## preSubmitChecks を終了が確定できる形で起動する
