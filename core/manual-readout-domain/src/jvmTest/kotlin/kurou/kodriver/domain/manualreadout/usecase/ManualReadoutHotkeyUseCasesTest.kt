@@ -6,6 +6,7 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -24,7 +25,7 @@ class ManualReadoutHotkeyUseCasesTest {
             val request = ManualReadoutRequest("lmu_windows", "set-1")
             val states = listOf(HotkeyRegistrationState.Registering, HotkeyRegistrationState.Failed(5))
             every { repository.pressStream() } returns flowOf(request)
-            every { repository.registrationStateStream("lmu_windows", "set-1") } returns flowOf(*states.toTypedArray())
+            every { repository.registrationStateStream("lmu_windows", "set-1") } returns states.asFlow()
             coEvery { repository.retryRegistration("lmu_windows", "set-1") } returns Unit
             assertEquals(listOf(request), ObserveManualReadoutHotkeyPressesUseCase(repository)().toList())
             assertEquals(

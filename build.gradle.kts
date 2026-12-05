@@ -385,23 +385,28 @@ tasks.register("generateModuleGraphImages") {
                 val overviewColumns = listOf(
                     listOf(":app:androidApp", ":app:desktopApp"),
                     listOf(":app:shared", ":server"),
-                    listOf(
-                        featureGroup,
-                        *listOf(":feature:ace-windows", ":feature:lmu-windows", ":feature:gt7-ps5")
-                            .map { prefix -> simulatorFeatureGroups.first { it.first == prefix }.second }
-                            .toTypedArray(),
-                        ":core:data",
-                        ":core:ace-windows-data",
-                        ":core:lmu-windows-data",
-                        ":core:gt7-ps5-data",
-                        ":core:lmu-windows-rest-api-data",
-                        ":core:text-to-speech-data",
-                        ":core:device-volume-data",
-                        ":core:server-discovery-data",
-                        ":core:speech-recognition-data",
-                        ":core:windows-hotkey-data",
-                        ":core:windows-startup-data",
-                    ),
+                    buildList {
+                        add(featureGroup)
+                        addAll(
+                            listOf(":feature:ace-windows", ":feature:lmu-windows", ":feature:gt7-ps5")
+                                .map { prefix -> simulatorFeatureGroups.first { it.first == prefix }.second },
+                        )
+                        addAll(
+                            listOf(
+                                ":core:data",
+                                ":core:ace-windows-data",
+                                ":core:lmu-windows-data",
+                                ":core:gt7-ps5-data",
+                                ":core:lmu-windows-rest-api-data",
+                                ":core:text-to-speech-data",
+                                ":core:device-volume-data",
+                                ":core:server-discovery-data",
+                                ":core:speech-recognition-data",
+                                ":core:windows-hotkey-data",
+                                ":core:windows-startup-data",
+                            ),
+                        )
+                    },
                     listOf(":core:narrator", ":core:designsystem", ":core:windows-shared-memory"),
                     listOf(
                         ":core:lmu-windows-domain",
