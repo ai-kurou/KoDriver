@@ -25,7 +25,7 @@ class TabletopPostureTest {
                 isTabletop = true,
                 hingeList = listOf(horizontalSeparatingHinge(top = 400f, isVertical = true)),
             ),
-        ).forEach { posture -> assertNull(posture.tabletopTopPaneHeightPx()) }
+        ).forEachIndexed { index, posture -> assertNull(posture.tabletopTopPaneHeightPx(), "ケース$index") }
     }
 
     @Test
@@ -42,8 +42,8 @@ class TabletopPostureTest {
                     ),
             )
 
-        assertEquals(400f, single.tabletopTopPaneHeightPx())
-        assertEquals(500f, multiple.tabletopTopPaneHeightPx())
+        assertEquals(400f, single.tabletopTopPaneHeightPx(), "ヒンジ1つ")
+        assertEquals(500f, multiple.tabletopTopPaneHeightPx(), "複数ヒンジ")
     }
 
     @Test
@@ -51,7 +51,7 @@ class TabletopPostureTest {
         listOf(
             Posture(isTabletop = true, hingeList = emptyList()),
             Posture(isTabletop = false, hingeList = listOf(verticalSeparatingHinge(isFlat = false))),
-        ).forEach { posture -> assertTrue(posture.shouldCollapseDetailPane) }
+        ).forEachIndexed { index, posture -> assertTrue(posture.shouldCollapseDetailPane, "ケース$index") }
     }
 
     @Test
@@ -63,7 +63,7 @@ class TabletopPostureTest {
                 isTabletop = false,
                 hingeList = listOf(verticalSeparatingHinge(isFlat = false, isSeparating = false)),
             ),
-        ).forEach { posture -> assertFalse(posture.shouldCollapseDetailPane) }
+        ).forEachIndexed { index, posture -> assertFalse(posture.shouldCollapseDetailPane, "ケース$index") }
     }
 
     private fun verticalSeparatingHinge(
