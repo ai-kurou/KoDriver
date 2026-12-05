@@ -196,7 +196,12 @@ public fun OtherListContent(
     var lastOpenedItemKey by remember { mutableStateOf<String?>(null) }
     // 詳細を閉じるときの退出フェードの間も詳細を描画し続けるため、直前に開いた項目を覚えておく
     var lastSelectedItem by remember { mutableStateOf<OtherListItemType?>(null) }
-    uiState.selectedItem?.let { lastSelectedItem = it }
+    // 退出フェード中に添付ログIDが先にクリアされて表示が変わらないよう、選択中の値も覚えておく
+    var lastFeedbackTelemetryLogId by remember { mutableStateOf<Long?>(null) }
+    uiState.selectedItem?.let {
+        lastSelectedItem = it
+        lastFeedbackTelemetryLogId = uiState.selectedFeedbackTelemetryLogId
+    }
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
     val navigateBack = {
         predictiveBackProgress = 0f
@@ -316,7 +321,7 @@ public fun OtherListContent(
                                 selectedItem,
                                 navigator.canNavigateBack(),
                                 navigateBack,
-                                uiState.selectedFeedbackTelemetryLogId,
+                                lastFeedbackTelemetryLogId,
                                 uiState.feedbackAttachRequestId,
                                 onFeedbackSelected,
                             )
