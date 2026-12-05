@@ -10,14 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,9 +22,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.KoDriverHintRow
 import kurou.kodriver.core.designsystem.KoDriverHintSheetRow
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_hint_delete_description
@@ -125,34 +120,35 @@ internal fun ManualReadoutHintSheetContent(
         verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
     ) {
         KoDriverHintSheetRow(
-            icon = Icons.Filled.PlayArrow,
+            icon = MaterialSymbols.PLAY_ARROW,
             title = stringResource(Res.string.manual_readout_hint_readout_title),
             description = stringResource(Res.string.manual_readout_hint_readout_description),
         )
         KoDriverHintSheetRow(
-            icon = Icons.Filled.GridView,
+            icon = MaterialSymbols.GRID_VIEW,
             title = stringResource(Res.string.manual_readout_hint_layout_title),
             description = stringResource(Res.string.manual_readout_hint_layout_description),
         )
         KoDriverHintSheetRow(
-            icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+            icon = MaterialSymbols.PLAYLIST_ADD,
             title = stringResource(Res.string.manual_readout_hint_queue_title),
             description = stringResource(Res.string.manual_readout_hint_queue_description),
         )
         KoDriverHintSheetRow(
-            icon = Icons.Outlined.Info,
+            icon = MaterialSymbols.INFO,
+            iconStyle = KoDriverSymbolStyle.Outlined,
             title = stringResource(Res.string.manual_readout_hint_no_data_title),
             description = stringResource(Res.string.manual_readout_hint_no_data_description),
         )
         KoDriverHintSheetRow(
-            icon = Icons.Filled.Delete,
+            icon = MaterialSymbols.DELETE,
             title = stringResource(Res.string.manual_readout_hint_delete_title),
             description = stringResource(Res.string.manual_readout_hint_delete_description),
         )
         if (showHotkeyHint) {
             Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
                 KoDriverHintSheetRow(
-                    icon = Icons.Filled.Keyboard,
+                    icon = MaterialSymbols.KEYBOARD,
                     title = stringResource(Res.string.manual_readout_hint_hotkey_title),
                     description = stringResource(Res.string.manual_readout_hint_hotkey_description),
                 )
@@ -174,11 +170,12 @@ internal fun ManualReadoutHintSheetContent(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                        KoDriverSymbol(
+                            icon = MaterialSymbols.OPEN_IN_NEW,
                             contentDescription = null,
+                            style = KoDriverSymbolStyle.Outlined,
+                            size = 12.dp,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(12.dp),
                         )
                     }
                 }

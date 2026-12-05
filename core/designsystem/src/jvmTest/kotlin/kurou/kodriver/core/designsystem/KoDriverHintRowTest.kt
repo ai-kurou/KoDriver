@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -108,5 +109,31 @@ class KoDriverHintRowTest {
         rule.waitForIdle()
 
         assertSame(haptic, sheetHaptic)
+    }
+
+    @Test
+    fun `Material Symbols のアイコンでもシートの行を表示し、グリフ文字をテキストとして公開しない`() {
+        rule.setContent {
+            KoDriverTheme {
+                KoDriverHintRow(label = "読み上げ優先度", helpContentDescription = "優先度の説明") {
+                    KoDriverHintSheetRow(
+                        icon = MaterialSymbols.INFO,
+                        title = "塗り",
+                        description = "塗りつぶしの行です",
+                    )
+                    KoDriverHintSheetRow(
+                        icon = MaterialSymbols.INFO,
+                        title = "枠線",
+                        description = "枠線の行です",
+                        iconStyle = KoDriverSymbolStyle.Outlined,
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithContentDescription("優先度の説明").performClick()
+        rule.onNodeWithText("塗りつぶしの行です").assertIsDisplayed()
+        rule.onNodeWithText("枠線の行です").assertIsDisplayed()
+        rule.onNodeWithText("info").assertDoesNotExist()
     }
 }

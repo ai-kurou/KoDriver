@@ -28,8 +28,6 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,10 +52,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.AcePreReleaseNotice
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
 import kurou.kodriver.core.designsystem.KoDriverListEntrance
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
@@ -231,7 +231,7 @@ internal fun ManualReadoutListPaneContent(
                                         verticalArrangement =
                                             Arrangement.spacedBy(KoDriverSpacing.small, Alignment.CenterVertically),
                                     ) {
-                                        Icon(Icons.Filled.Add, contentDescription = null)
+                                        KoDriverSymbol(MaterialSymbols.ADD, contentDescription = null)
                                         Text(stringResource(Res.string.manual_readout_list_add_set))
                                     }
                                 }
@@ -323,8 +323,8 @@ internal fun ManualReadoutListPaneContent(
                 ExtendedFloatingActionButton(
                     onClick = addSet,
                     icon = {
-                        Icon(
-                            imageVector = Icons.Filled.Add,
+                        KoDriverSymbol(
+                            icon = MaterialSymbols.ADD,
                             contentDescription = stringResource(Res.string.manual_readout_list_add_set),
                         )
                     },

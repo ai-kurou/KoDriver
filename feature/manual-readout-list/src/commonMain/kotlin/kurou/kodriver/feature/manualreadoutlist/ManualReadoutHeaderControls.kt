@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ViewList
-import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -19,6 +16,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_layout_play_buttons
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_layout_standard
@@ -49,8 +48,8 @@ internal fun ManualReadoutLayoutSegment(
                 ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = if (playButtonLayout) Icons.Filled.GridView else Icons.AutoMirrored.Filled.ViewList,
+        KoDriverSymbol(
+            icon = if (playButtonLayout) MaterialSymbols.GRID_VIEW else MaterialSymbols.VIEW_LIST,
             contentDescription =
                 stringResource(
                     if (playButtonLayout) {
@@ -59,7 +58,7 @@ internal fun ManualReadoutLayoutSegment(
                         Res.string.manual_readout_layout_standard
                     },
                 ),
-            modifier = Modifier.size(20.dp),
+            size = 20.dp,
             tint =
                 if (selected) {
                     MaterialTheme.colorScheme.onPrimaryContainer
