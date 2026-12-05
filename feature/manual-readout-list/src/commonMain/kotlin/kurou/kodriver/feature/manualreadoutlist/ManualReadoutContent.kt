@@ -150,6 +150,9 @@ internal fun ManualReadoutContentScaffold(
     val scope = rememberCoroutineScope()
     // 詳細を閉じて一覧へ戻ったとき、直前に開いたセットの行へフォーカスを戻すために、開いたセットの ID を覚えておく
     var lastOpenedSetId by remember { mutableStateOf<String?>(null) }
+    // 詳細を閉じるときの退出フェードの間も詳細を描画し続けるため、直前に開いたセットの ID を覚えておく
+    var lastSelectedSetId by remember { mutableStateOf<String?>(null) }
+    uiState.selectedSetId?.let { lastSelectedSetId = it }
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
     val navigateBack = {
         predictiveBackProgress = 0f
@@ -209,7 +212,10 @@ internal fun ManualReadoutContentScaffold(
                 }
             },
             detailPane = {
-                uiState.selectedSetId?.let { setId ->
+                // 削除済みのセットは退出中でも描画しない
+                val detailSetId =
+                    uiState.selectedSetId ?: lastSelectedSetId?.takeIf { id -> uiState.sets.any { it.id == id } }
+                detailSetId?.let { setId ->
                     AnimatedPane(
                         enterTransition = KoDriverPaneEnterTransition,
                         exitTransition = KoDriverPaneExitTransition,

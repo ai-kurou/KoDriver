@@ -194,6 +194,9 @@ public fun OtherListContent(
     val scope = rememberCoroutineScope()
     // 詳細を閉じて一覧へ戻ったとき、直前に開いた行へフォーカスを戻すために、開いた項目のキーを覚えておく
     var lastOpenedItemKey by remember { mutableStateOf<String?>(null) }
+    // 詳細を閉じるときの退出フェードの間も詳細を描画し続けるため、直前に開いた項目を覚えておく
+    var lastSelectedItem by remember { mutableStateOf<OtherListItemType?>(null) }
+    uiState.selectedItem?.let { lastSelectedItem = it }
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
     val navigateBack = {
         predictiveBackProgress = 0f
@@ -302,7 +305,7 @@ public fun OtherListContent(
                 }
             },
             detailPane = {
-                uiState.selectedItem?.let { selectedItem ->
+                (uiState.selectedItem ?: lastSelectedItem)?.let { selectedItem ->
                     AnimatedPane(
                         enterTransition = KoDriverPaneEnterTransition,
                         exitTransition = KoDriverPaneExitTransition,
