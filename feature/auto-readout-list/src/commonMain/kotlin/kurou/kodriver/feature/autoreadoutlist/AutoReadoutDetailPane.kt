@@ -140,7 +140,11 @@ private fun RootDisabledBanner(
             horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            KoDriverSymbol(icon = MaterialSymbols.WARNING, contentDescription = null, style = KoDriverSymbolStyle.Outlined)
+            KoDriverSymbol(
+                icon = MaterialSymbols.WARNING,
+                contentDescription = null,
+                style = KoDriverSymbolStyle.Outlined,
+            )
             Text(
                 text = stringResource(Res.string.root_disabled_banner_message, itemName),
                 modifier = Modifier.weight(1f),

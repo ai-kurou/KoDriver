@@ -1,9 +1,9 @@
 package kurou.kodriver.feature.autoreadoutlist
 
 import dev.vicart.compose.material.symbols.MaterialSymbols
+import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 
 class AceWindowsItemIconTest {
     @Test
