@@ -33,31 +33,18 @@ class WindowsSpeechSettingsSenderRepositoryTest {
     }
 
     @Test
-    fun `プロセス起動でIOExceptionが発生しても例外を伝播せずSentryへ記録する`() {
-        val error = IOException("failed")
-        val captured = mutableListOf<Throwable>()
+    fun `プロセス起動で例外が発生しても伝播せずSentryへ記録する`() {
+        listOf<Throwable>(IOException("failed"), SecurityException("denied")).forEach { error ->
+            val captured = mutableListOf<Throwable>()
 
-        WindowsSpeechSettingsSenderRepository(
-            isWindows = true,
-            startProcess = { throw error },
-            captureException = { captured += it },
-        ).openWindowsSpeechSettings()
+            WindowsSpeechSettingsSenderRepository(
+                isWindows = true,
+                startProcess = { throw error },
+                captureException = { captured += it },
+            ).openWindowsSpeechSettings()
 
-        assertEquals(listOf<Throwable>(error), captured)
-    }
-
-    @Test
-    fun `プロセス起動でSecurityExceptionが発生しても例外を伝播せずSentryへ記録する`() {
-        val error = SecurityException("denied")
-        val captured = mutableListOf<Throwable>()
-
-        WindowsSpeechSettingsSenderRepository(
-            isWindows = true,
-            startProcess = { throw error },
-            captureException = { captured += it },
-        ).openWindowsSpeechSettings()
-
-        assertEquals(listOf<Throwable>(error), captured)
+            assertEquals(listOf(error), captured, "例外=${error::class.simpleName}")
+        }
     }
 
     @Test

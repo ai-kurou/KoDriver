@@ -7,8 +7,7 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.core.acewindowsdata.datasource.AceWindowsGraphicsSharedMemorySource
 import kurou.kodriver.core.windowssharedmemory.datasource.FakeWindowsSharedMemoryReader
 import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 class AceWindowsFuelRepositoryImplTest {
     private fun makeSource(
@@ -31,20 +30,13 @@ class AceWindowsFuelRepositoryImplTest {
         }
 
     @Test
-    fun `reader が open できるとき isConnected は true を返す`() =
+    fun `reader が open できるかどうかを isConnected として返す`() =
         runTest {
-            val fake = FakeWindowsSharedMemoryReader(openResults = listOf(true), bufferSize = 8_192)
-            val repo = AceWindowsFuelRepositoryImpl(source = makeSource(fake))
+            listOf(true, false).forEach { opened ->
+                val fake = FakeWindowsSharedMemoryReader(openResults = listOf(opened), bufferSize = 8_192)
+                val repo = AceWindowsFuelRepositoryImpl(source = makeSource(fake))
 
-            assertTrue(repo.isConnected())
-        }
-
-    @Test
-    fun `reader が open できないとき isConnected は false を返す`() =
-        runTest {
-            val fake = FakeWindowsSharedMemoryReader(openResults = listOf(false), bufferSize = 8_192)
-            val repo = AceWindowsFuelRepositoryImpl(source = makeSource(fake))
-
-            assertFalse(repo.isConnected())
+                assertEquals(opened, repo.isConnected(), "open結果=$opened")
+            }
         }
 }

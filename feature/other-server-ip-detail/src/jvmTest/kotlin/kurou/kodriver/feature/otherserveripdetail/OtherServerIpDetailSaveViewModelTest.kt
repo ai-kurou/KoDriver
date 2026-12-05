@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.otherserveripdetail
 
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -72,39 +73,27 @@ class OtherServerIpDetailSaveViewModelTest {
     )
 
     @Test
-    fun `入力せずに保存すると保存済みのIPアドレスで接続を確認して保存する`() =
+    fun `入力せずに保存すると保存済みのIPアドレスを保存する`() =
         runTest {
-            every { repository.serverIp() } returns ipFlow
-            coEvery { repository.saveServerIp("192.168.1.1") } returns Unit
-            val viewModel = createViewModel(reachable = true)
-            viewModel.uiState.launchIn(backgroundScope)
-            runCurrent()
+            listOf<Triple<String, Boolean, (OtherServerIpDetailViewModel) -> Unit>>(
+                Triple("接続を確認して保存", true) { it.onSave() },
+                Triple("接続確認なしで保存", false) { it.onSaveAnyway() },
+            ).forEach { (case, reachable, save) ->
+                clearMocks(repository)
+                every { repository.serverIp() } returns ipFlow
+                coEvery { repository.saveServerIp("192.168.1.1") } returns Unit
+                val viewModel = createViewModel(reachable = reachable)
+                viewModel.uiState.launchIn(backgroundScope)
+                runCurrent()
 
-            viewModel.onSave()
-            runCurrent()
+                save(viewModel)
+                runCurrent()
 
-            assertTrue(viewModel.uiState.value.isSaved)
-            verify(exactly = 1) { repository.serverIp() }
-            coVerify(exactly = 1) { repository.saveServerIp("192.168.1.1") }
-            confirmVerified(repository)
-        }
-
-    @Test
-    fun `入力せずに接続確認なしで保存すると保存済みのIPアドレスを保存する`() =
-        runTest {
-            every { repository.serverIp() } returns ipFlow
-            coEvery { repository.saveServerIp("192.168.1.1") } returns Unit
-            val viewModel = createViewModel(reachable = false)
-            viewModel.uiState.launchIn(backgroundScope)
-            runCurrent()
-
-            viewModel.onSaveAnyway()
-            runCurrent()
-
-            assertTrue(viewModel.uiState.value.isSaved)
-            verify(exactly = 1) { repository.serverIp() }
-            coVerify(exactly = 1) { repository.saveServerIp("192.168.1.1") }
-            confirmVerified(repository)
+                assertTrue(viewModel.uiState.value.isSaved, case)
+                verify(exactly = 1) { repository.serverIp() }
+                coVerify(exactly = 1) { repository.saveServerIp("192.168.1.1") }
+                confirmVerified(repository)
+            }
         }
 
     @Test
