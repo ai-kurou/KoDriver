@@ -10,48 +10,32 @@ import kotlin.test.assertEquals
 
 class DetermineActiveRaceFlagsTest {
     @Test
-    fun `アクティブなフラッグがない場合は空リストを返す`() {
-        val raceFlags = sampleRaceFlags()
-
-        assertEquals(emptyList(), determineActiveRaceFlags(raceFlags))
-    }
-
-    @Test
-    fun `playerFlagがBLUEの場合はBLUEを含む`() {
-        val raceFlags = sampleRaceFlags(playerFlag = PrimaryFlag.BLUE)
-
-        assertEquals(listOf(ActiveRaceFlag.BLUE), determineActiveRaceFlags(raceFlags))
-    }
-
-    @Test
-    fun `playerUnderYellowがtrueの場合はYELLOWを含む`() {
-        val raceFlags = sampleRaceFlags(playerUnderYellow = true)
-
-        assertEquals(listOf(ActiveRaceFlag.YELLOW), determineActiveRaceFlags(raceFlags))
-    }
-
-    @Test
-    fun `sectorFlagsにYELLOWが含まれる場合はYELLOWを含む`() {
-        val raceFlags =
-            sampleRaceFlags(
-                sectorFlags = listOf(SectorFlagState.CLEAR, SectorFlagState.YELLOW, SectorFlagState.CLEAR),
-            )
-
-        assertEquals(listOf(ActiveRaceFlag.YELLOW), determineActiveRaceFlags(raceFlags))
-    }
-
-    @Test
-    fun `gamePhaseがFULL_COURSE_YELLOWの場合はFULL_COURSE_YELLOWを含む`() {
-        val raceFlags = sampleRaceFlags(gamePhase = SessionPhase.FULL_COURSE_YELLOW)
-
-        assertEquals(listOf(ActiveRaceFlag.FULL_COURSE_YELLOW), determineActiveRaceFlags(raceFlags))
-    }
-
-    @Test
-    fun `gamePhaseがRED_FLAGの場合はREDを含む`() {
-        val raceFlags = sampleRaceFlags(gamePhase = SessionPhase.RED_FLAG)
-
-        assertEquals(listOf(ActiveRaceFlag.RED), determineActiveRaceFlags(raceFlags))
+    fun `状態に応じたアクティブなフラッグを返す`() {
+        assertEquals(emptyList(), determineActiveRaceFlags(sampleRaceFlags()))
+        assertEquals(
+            listOf(ActiveRaceFlag.BLUE),
+            determineActiveRaceFlags(sampleRaceFlags(playerFlag = PrimaryFlag.BLUE)),
+        )
+        assertEquals(
+            listOf(ActiveRaceFlag.YELLOW),
+            determineActiveRaceFlags(sampleRaceFlags(playerUnderYellow = true)),
+        )
+        assertEquals(
+            listOf(ActiveRaceFlag.YELLOW),
+            determineActiveRaceFlags(
+                sampleRaceFlags(
+                    sectorFlags = listOf(SectorFlagState.CLEAR, SectorFlagState.YELLOW, SectorFlagState.CLEAR),
+                ),
+            ),
+        )
+        assertEquals(
+            listOf(ActiveRaceFlag.FULL_COURSE_YELLOW),
+            determineActiveRaceFlags(sampleRaceFlags(gamePhase = SessionPhase.FULL_COURSE_YELLOW)),
+        )
+        assertEquals(
+            listOf(ActiveRaceFlag.RED),
+            determineActiveRaceFlags(sampleRaceFlags(gamePhase = SessionPhase.RED_FLAG)),
+        )
     }
 
     private fun sampleRaceFlags(

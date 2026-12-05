@@ -35,62 +35,35 @@ class LmuWindowsVehicleApproachPreferencesUseCasesTest {
         }
 
     @Test
-    fun `StartLeftReadoutTextの設定を取得し保存する`() =
+    fun `左右の開始文言と継続文言の設定を取得し保存する`() =
         runTest {
-            every { readoutTextRepository.observeStartLeftReadoutText() } returns flowOf("左注意")
-            coEvery { readoutTextRepository.saveStartLeftReadoutText("左注意") } returns Unit
+            every { readoutTextRepository.observeStartLeftReadoutText() } returns flowOf("左開始")
+            every { readoutTextRepository.observeStartRightReadoutText() } returns flowOf("右開始")
+            every { readoutTextRepository.observeSustainedLeftReadoutText() } returns flowOf("左継続")
+            every { readoutTextRepository.observeSustainedRightReadoutText() } returns flowOf("右継続")
+            coEvery { readoutTextRepository.saveStartLeftReadoutText("左開始") } returns Unit
+            coEvery { readoutTextRepository.saveStartRightReadoutText("右開始") } returns Unit
+            coEvery { readoutTextRepository.saveSustainedLeftReadoutText("左継続") } returns Unit
+            coEvery { readoutTextRepository.saveSustainedRightReadoutText("右継続") } returns Unit
             val useCases = LmuWindowsVehicleApproachPreferencesUseCases(repository, readoutTextRepository)
 
-            assertEquals("左注意", useCases.observeStartLeftReadoutText().first())
-            useCases.saveStartLeftReadoutText("左注意")
+            assertEquals("左開始", useCases.observeStartLeftReadoutText().first())
+            assertEquals("右開始", useCases.observeStartRightReadoutText().first())
+            assertEquals("左継続", useCases.observeSustainedLeftReadoutText().first())
+            assertEquals("右継続", useCases.observeSustainedRightReadoutText().first())
+            useCases.saveStartLeftReadoutText("左開始")
+            useCases.saveStartRightReadoutText("右開始")
+            useCases.saveSustainedLeftReadoutText("左継続")
+            useCases.saveSustainedRightReadoutText("右継続")
 
             verify(exactly = 1) { readoutTextRepository.observeStartLeftReadoutText() }
-            coVerify(exactly = 1) { readoutTextRepository.saveStartLeftReadoutText("左注意") }
-            confirmVerified(repository, readoutTextRepository)
-        }
-
-    @Test
-    fun `StartRightReadoutTextの設定を取得し保存する`() =
-        runTest {
-            every { readoutTextRepository.observeStartRightReadoutText() } returns flowOf("右注意")
-            coEvery { readoutTextRepository.saveStartRightReadoutText("右注意") } returns Unit
-            val useCases = LmuWindowsVehicleApproachPreferencesUseCases(repository, readoutTextRepository)
-
-            assertEquals("右注意", useCases.observeStartRightReadoutText().first())
-            useCases.saveStartRightReadoutText("右注意")
-
             verify(exactly = 1) { readoutTextRepository.observeStartRightReadoutText() }
-            coVerify(exactly = 1) { readoutTextRepository.saveStartRightReadoutText("右注意") }
-            confirmVerified(repository, readoutTextRepository)
-        }
-
-    @Test
-    fun `SustainedLeftReadoutTextの設定を取得し保存する`() =
-        runTest {
-            every { readoutTextRepository.observeSustainedLeftReadoutText() } returns flowOf("左注意")
-            coEvery { readoutTextRepository.saveSustainedLeftReadoutText("左注意") } returns Unit
-            val useCases = LmuWindowsVehicleApproachPreferencesUseCases(repository, readoutTextRepository)
-
-            assertEquals("左注意", useCases.observeSustainedLeftReadoutText().first())
-            useCases.saveSustainedLeftReadoutText("左注意")
-
             verify(exactly = 1) { readoutTextRepository.observeSustainedLeftReadoutText() }
-            coVerify(exactly = 1) { readoutTextRepository.saveSustainedLeftReadoutText("左注意") }
-            confirmVerified(repository, readoutTextRepository)
-        }
-
-    @Test
-    fun `SustainedRightReadoutTextの設定を取得し保存する`() =
-        runTest {
-            every { readoutTextRepository.observeSustainedRightReadoutText() } returns flowOf("右注意")
-            coEvery { readoutTextRepository.saveSustainedRightReadoutText("右注意") } returns Unit
-            val useCases = LmuWindowsVehicleApproachPreferencesUseCases(repository, readoutTextRepository)
-
-            assertEquals("右注意", useCases.observeSustainedRightReadoutText().first())
-            useCases.saveSustainedRightReadoutText("右注意")
-
             verify(exactly = 1) { readoutTextRepository.observeSustainedRightReadoutText() }
-            coVerify(exactly = 1) { readoutTextRepository.saveSustainedRightReadoutText("右注意") }
+            coVerify(exactly = 1) { readoutTextRepository.saveStartLeftReadoutText("左開始") }
+            coVerify(exactly = 1) { readoutTextRepository.saveStartRightReadoutText("右開始") }
+            coVerify(exactly = 1) { readoutTextRepository.saveSustainedLeftReadoutText("左継続") }
+            coVerify(exactly = 1) { readoutTextRepository.saveSustainedRightReadoutText("右継続") }
             confirmVerified(repository, readoutTextRepository)
         }
 }
