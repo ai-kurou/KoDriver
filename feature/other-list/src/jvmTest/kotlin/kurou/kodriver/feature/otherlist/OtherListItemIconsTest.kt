@@ -1,34 +1,7 @@
 package kurou.kodriver.feature.otherlist
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ListAlt
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.BedtimeOff
-import androidx.compose.material.icons.outlined.BrightnessHigh
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Feedback
-import androidx.compose.material.icons.outlined.FormatColorText
-import androidx.compose.material.icons.outlined.FormatSize
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.MicOff
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.Opacity
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.PowerSettingsNew
-import androidx.compose.material.icons.outlined.RecordVoiceOver
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.SportsEsports
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Vibration
-import androidx.compose.material.icons.outlined.Wifi
-import kurou.kodriver.core.designsystem.ReadoutStartSoundIcons
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import kurou.kodriver.core.designsystem.ReadoutStartSoundSymbols
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,43 +10,43 @@ class OtherListItemIconsTest {
     fun `全項目に対応するアイコンを返す`() {
         val expectedIcons =
             mapOf(
-                OtherListItemType.AccessLocalNetworkPermission to Icons.Outlined.Wifi,
-                OtherListItemType.ServerIp to Icons.Outlined.Computer,
-                OtherListItemType.ConsoleIp to Icons.Outlined.SportsEsports,
-                OtherListItemType.ShowLogs to Icons.AutoMirrored.Outlined.ListAlt,
-                OtherListItemType.DeleteAllLogs to Icons.Outlined.DeleteSweep,
-                OtherListItemType.ResetAutoReadoutSettings to Icons.Outlined.RestartAlt,
-                OtherListItemType.ResetManualReadoutSettings to Icons.Outlined.RestartAlt,
-                OtherListItemType.GitHubRepository to Icons.Outlined.Star,
-                OtherListItemType.ReleasePage to Icons.Outlined.NewReleases,
-                OtherListItemType.Feedback to Icons.Outlined.Feedback,
-                OtherListItemType.License to Icons.Outlined.Description,
-                OtherListItemType.DebugState to Icons.Outlined.Code,
-                OtherListItemType.Volume to Icons.AutoMirrored.Outlined.VolumeUp,
-                OtherListItemType.VoiceSpeed to Icons.Outlined.Speed,
-                OtherListItemType.VoicePitch to Icons.Outlined.GraphicEq,
-                OtherListItemType.AndroidAudioUsage to Icons.Outlined.Tune,
-                OtherListItemType.ReadoutStartSound to ReadoutStartSoundIcons.OutlinedOn,
-                OtherListItemType.OverlayVisible to Icons.Outlined.Layers,
-                OtherListItemType.OverlayTextSize to Icons.Outlined.FormatSize,
-                OtherListItemType.OverlayTextColor to Icons.Outlined.FormatColorText,
-                OtherListItemType.OverlayBackgroundOpacity to Icons.Outlined.Opacity,
-                OtherListItemType.MicrophoneCutQuietSound to Icons.Outlined.MicOff,
-                OtherListItemType.WakeWordHotkey to Icons.Outlined.Keyboard,
-                OtherListItemType.KeepScreenOn to Icons.Outlined.BedtimeOff,
-                OtherListItemType.Theme to Icons.Outlined.BrightnessHigh,
-                OtherListItemType.DynamicColor to Icons.Outlined.Palette,
-                OtherListItemType.HapticFeedback to Icons.Outlined.Vibration,
-                OtherListItemType.Startup to Icons.Outlined.PowerSettingsNew,
-                OtherListItemType.Voice to Icons.Outlined.RecordVoiceOver,
-                OtherListItemType.TtsEngineMissing to Icons.Outlined.RecordVoiceOver,
-                OtherListItemType.TtsLanguageDataMissing to Icons.Outlined.RecordVoiceOver,
-                OtherListItemType.WindowsSpeechUnavailable to Icons.Outlined.RecordVoiceOver,
+                OtherListItemType.AccessLocalNetworkPermission to MaterialSymbols.WIFI,
+                OtherListItemType.ServerIp to MaterialSymbols.COMPUTER,
+                OtherListItemType.ConsoleIp to MaterialSymbols.SPORTS_ESPORTS,
+                OtherListItemType.ShowLogs to MaterialSymbols.LIST_ALT,
+                OtherListItemType.DeleteAllLogs to MaterialSymbols.DELETE_SWEEP,
+                OtherListItemType.ResetAutoReadoutSettings to MaterialSymbols.RESTART_ALT,
+                OtherListItemType.ResetManualReadoutSettings to MaterialSymbols.RESTART_ALT,
+                OtherListItemType.GitHubRepository to MaterialSymbols.STAR,
+                OtherListItemType.ReleasePage to MaterialSymbols.NEW_RELEASES,
+                OtherListItemType.Feedback to MaterialSymbols.FEEDBACK,
+                OtherListItemType.License to MaterialSymbols.DESCRIPTION,
+                OtherListItemType.DebugState to MaterialSymbols.CODE,
+                OtherListItemType.Volume to MaterialSymbols.VOLUME_UP,
+                OtherListItemType.VoiceSpeed to MaterialSymbols.SPEED,
+                OtherListItemType.VoicePitch to MaterialSymbols.GRAPHIC_EQ,
+                OtherListItemType.AndroidAudioUsage to MaterialSymbols.TUNE,
+                OtherListItemType.ReadoutStartSound to ReadoutStartSoundSymbols.On,
+                OtherListItemType.OverlayVisible to MaterialSymbols.LAYERS,
+                OtherListItemType.OverlayTextSize to MaterialSymbols.FORMAT_SIZE,
+                OtherListItemType.OverlayTextColor to MaterialSymbols.FORMAT_COLOR_TEXT,
+                OtherListItemType.OverlayBackgroundOpacity to MaterialSymbols.OPACITY,
+                OtherListItemType.MicrophoneCutQuietSound to MaterialSymbols.MIC_OFF,
+                OtherListItemType.WakeWordHotkey to MaterialSymbols.KEYBOARD,
+                OtherListItemType.KeepScreenOn to MaterialSymbols.BEDTIME_OFF,
+                OtherListItemType.Theme to MaterialSymbols.BRIGHTNESS_HIGH,
+                OtherListItemType.DynamicColor to MaterialSymbols.PALETTE,
+                OtherListItemType.HapticFeedback to MaterialSymbols.VIBRATION,
+                OtherListItemType.Startup to MaterialSymbols.POWER_SETTINGS_NEW,
+                OtherListItemType.Voice to MaterialSymbols.RECORD_VOICE_OVER,
+                OtherListItemType.TtsEngineMissing to MaterialSymbols.RECORD_VOICE_OVER,
+                OtherListItemType.TtsLanguageDataMissing to MaterialSymbols.RECORD_VOICE_OVER,
+                OtherListItemType.WindowsSpeechUnavailable to MaterialSymbols.RECORD_VOICE_OVER,
             )
 
         assertEquals(OtherListItemType.entries.toSet(), expectedIcons.keys)
         expectedIcons.forEach { (itemType, expectedIcon) ->
-            assertEquals(expectedIcon, otherListItemLeadingIconVector(itemType), itemType.id)
+            assertEquals(expectedIcon, otherListItemLeadingSymbol(itemType), itemType.id)
         }
     }
 }
