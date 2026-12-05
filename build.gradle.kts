@@ -18,7 +18,6 @@ plugins {
     alias(libs.plugins.androidxBaselineProfile) apply false
 }
 
-val isCI = System.getenv("CI") != null
 data class RoborazziAggregateTask(
     val aggregateTaskName: String,
     val childTaskName: String,
@@ -36,7 +35,6 @@ detekt {
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
     allRules = false
-    autoCorrect = !isCI
 }
 
 // カバレッジ集計から除く対象。各モジュールのレポートとルートの統合レポートで共通に使う
@@ -93,9 +91,6 @@ subprojects {
         rootProject.dependencies.add("dokka", rootProject.dependencies.project(path))
     }
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
-    extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
-        autoCorrect = !isCI
-    }
     extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
         version.set(rootProject.libs.versions.ktlintCore.get())
     }
@@ -115,7 +110,6 @@ subprojects {
         )
     }
     dependencies {
-        "detektPlugins"(rootProject.libs.detekt.formatting)
         "detektPlugins"(rootProject.libs.detekt.composeRules)
     }
     pluginManager.withPlugin("org.jetbrains.kotlinx.kover") {
