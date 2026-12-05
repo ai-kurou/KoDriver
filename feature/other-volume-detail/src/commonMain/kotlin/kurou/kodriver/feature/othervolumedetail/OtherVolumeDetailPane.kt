@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.vicart.compose.material.symbols.MaterialSymbol
@@ -139,6 +140,7 @@ public fun OtherVolumeDetailPaneContent(
             ) {
                 MaterialSymbol.Filled(
                     icon = if (uiState.isPreviewing) MaterialSymbols.STOP else MaterialSymbols.PLAY_ARROW,
+                    modifier = Modifier.clearAndSetSemantics {},
                 )
                 Spacer(Modifier.width(KoDriverSpacing.small))
                 AnimatedContent(
