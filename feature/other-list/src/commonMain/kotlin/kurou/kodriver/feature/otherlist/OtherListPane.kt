@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
@@ -20,7 +21,6 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
-import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.handleListRowArrowKey
 
 /** アプリバージョン行の項目キー。項目の [OtherListItemType.id] と衝突しない値を使う。 */
@@ -83,11 +83,10 @@ public fun OtherListPane(
     onStartupEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onAppVersionTapped: () -> Unit = {},
-    scrollToTopRequest: Int = 0,
     restoreFocusItemKey: String? = null,
     onFocusRestored: () -> Unit = {},
+    listState: LazyListState = rememberLazyListState(),
 ) {
-    val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     val groupedItems = remember(uiState.items) { uiState.items.groupBy { it.section() } }
     val appVersionVisible = uiState.appVersionLabel.isNotBlank() && uiState.appVersion.isNotBlank()
@@ -110,10 +109,6 @@ public fun OtherListPane(
             if (index >= 0) rowLayout.lazyIndexes[index] else null
         },
     )
-
-    ScrollToTopEffect(scrollToTopRequest = scrollToTopRequest) {
-        listState.animateScrollToItem(0)
-    }
 
     LazyColumn(
         state = listState,
