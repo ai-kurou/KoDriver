@@ -14,12 +14,8 @@ class PitTimingLapGateTest {
         listOf<SpeechEvent>(LmuWindowsPitTimingWarning(laps, source = PitTimingSource.TyreWear))
 
     @Test
-    fun `イベントが無ければ空を返す`() {
+    fun `イベントが無いかPitTimingWarning以外のイベントだけなら空を返す`() {
         assertEquals(emptyList<SpeechEvent>(), gate.filter(currentLap = 1, events = emptyList()))
-    }
-
-    @Test
-    fun `PitTimingWarning以外のイベントは通さない`() {
         assertEquals(
             emptyList<SpeechEvent>(),
             gate.filter(currentLap = 1, events = listOf(LmuWindowsRedFlag())),
