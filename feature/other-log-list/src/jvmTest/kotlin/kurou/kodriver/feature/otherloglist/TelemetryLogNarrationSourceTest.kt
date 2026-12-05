@@ -1,14 +1,12 @@
 package kurou.kodriver.feature.otherloglist
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.HeadsetMic
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
@@ -48,8 +46,8 @@ class TelemetryLogNarrationSourceTest {
 
     @Test
     fun `narrationSourceIconは2種の経路に対応するアイコンを返す`() {
-        assertEquals(Icons.Default.HeadsetMic, narrationSourceIcon(NarrationSource.AUTO))
-        assertEquals(Icons.Default.TouchApp, narrationSourceIcon(NarrationSource.MANUAL))
+        assertEquals(MaterialSymbols.HEADSET_MIC, narrationSourceIcon(NarrationSource.AUTO))
+        assertEquals(MaterialSymbols.TOUCH_APP, narrationSourceIcon(NarrationSource.MANUAL))
     }
 
     @Test
