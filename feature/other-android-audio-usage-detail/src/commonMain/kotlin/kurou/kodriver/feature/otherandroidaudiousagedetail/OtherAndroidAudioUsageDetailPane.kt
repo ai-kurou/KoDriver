@@ -20,17 +20,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -49,10 +41,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlayingEqualizer
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
@@ -194,12 +189,20 @@ private fun AudioVolumeSection(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = null)
+                KoDriverSymbol(
+                    MaterialSymbols.VOLUME_UP,
+                    contentDescription = null,
+                    style = KoDriverSymbolStyle.Outlined,
+                )
                 Text(
                     stringResource(Res.string.audio_usage_volume_panel),
                     Modifier.weight(1f).padding(start = KoDriverSpacing.small),
                 )
-                Icon(Icons.Outlined.UnfoldMore, contentDescription = null)
+                KoDriverSymbol(
+                    MaterialSymbols.UNFOLD_MORE,
+                    contentDescription = null,
+                    style = KoDriverSymbolStyle.Outlined,
+                )
             }
             Text(
                 stringResource(Res.string.audio_usage_volume_panel_description),
@@ -215,12 +218,20 @@ private fun AudioVolumeSection(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.Outlined.Settings, contentDescription = null)
+                KoDriverSymbol(
+                    MaterialSymbols.SETTINGS,
+                    contentDescription = null,
+                    style = KoDriverSymbolStyle.Outlined,
+                )
                 Text(
                     stringResource(Res.string.audio_usage_sound_settings),
                     Modifier.weight(1f).padding(start = KoDriverSpacing.small),
                 )
-                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+                KoDriverSymbol(
+                    MaterialSymbols.OPEN_IN_NEW,
+                    contentDescription = null,
+                    style = KoDriverSymbolStyle.Outlined,
+                )
             }
             Text(
                 stringResource(Res.string.audio_usage_sound_settings_description),
@@ -313,8 +324,8 @@ private fun AndroidAudioUsageAvatar(
                 contentColor = colors.primaryContainer,
                 modifier = Modifier.size(CHECK_BADGE_SIZE).align(Alignment.BottomEnd),
             ) {
-                Icon(
-                    Icons.Default.Check,
+                KoDriverSymbol(
+                    MaterialSymbols.CHECK,
                     contentDescription = null,
                     modifier = Modifier.padding(CHECK_BADGE_PADDING),
                 )
@@ -370,8 +381,8 @@ private fun AndroidAudioUsagePreviewButton(
             if (animatedPreviewing) {
                 PlayingEqualizer(stringResource(Res.string.audio_usage_preview_stop_description, label))
             } else {
-                Icon(
-                    Icons.Default.PlayArrow,
+                KoDriverSymbol(
+                    MaterialSymbols.PLAY_ARROW,
                     contentDescription = stringResource(Res.string.audio_usage_preview_description, label),
                 )
             }
