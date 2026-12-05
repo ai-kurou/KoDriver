@@ -59,43 +59,22 @@ class ManualReadoutListPaneKeyboardNavigationTest {
     }
 
     @Test
-    fun `下キーで次の行のカードへフォーカスが移る`() {
+    fun `上下キーで隣の行のカードへフォーカスが移り先頭と末尾では折り返さない`() {
         setPane(listOf("行1", "行2", "行3"))
         rule.onNodeWithText("行1").requestFocus()
 
         press("行1", Key.DirectionDown)
-
         rule.onNodeWithText("行2").assertIsFocused()
-    }
-
-    @Test
-    fun `上キーで前の行のカードへフォーカスが移る`() {
-        setPane(listOf("行1", "行2", "行3"))
-        rule.onNodeWithText("行2").requestFocus()
 
         press("行2", Key.DirectionUp)
-
         rule.onNodeWithText("行1").assertIsFocused()
-    }
-
-    @Test
-    fun `先頭行で上キーを押してもフォーカスは動かず折り返さない`() {
-        setPane(listOf("行1", "行2"))
-        rule.onNodeWithText("行1").requestFocus()
 
         press("行1", Key.DirectionUp)
-
         rule.onNodeWithText("行1").assertIsFocused()
-    }
 
-    @Test
-    fun `末尾行で下キーを押してもフォーカスは動かず折り返さない`() {
-        setPane(listOf("行1", "行2"))
-        rule.onNodeWithText("行2").requestFocus()
-
-        press("行2", Key.DirectionDown)
-
-        rule.onNodeWithText("行2").assertIsFocused()
+        rule.onNodeWithText("行3").requestFocus()
+        press("行3", Key.DirectionDown)
+        rule.onNodeWithText("行3").assertIsFocused()
     }
 
     @Test

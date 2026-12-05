@@ -46,47 +46,26 @@ class LmuWindowsPitTimingPreferencesRepositoryImplTest {
     }
 
     @Test
-    fun `初期値は両方とも3周`() =
+    fun `初期値は3周`() =
         runTest {
             assertEquals(
                 LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_LAPS_DEFAULT,
                 repository.observeVirtualEnergyLaps().first(),
             )
             assertEquals(LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_LAPS_DEFAULT, repository.observeTyreWearLaps().first())
-        }
-
-    @Test
-    fun `燃料の初期値は両方とも3周`() =
-        runTest {
-            assertEquals(
-                LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_LAPS_DEFAULT,
-                repository.observeVirtualEnergyLaps().first(),
-            )
             assertEquals(LMU_WINDOWS_PIT_TIMING_FUEL_LAPS_DEFAULT, repository.observeFuelLaps().first())
         }
 
     @Test
-    fun `保存したバーチャルエネルギー予想残り周回数を取得できる`() =
+    fun `保存した予想残り周回数を取得できる`() =
         runTest {
             repository.saveVirtualEnergyLaps(1)
+            repository.saveTyreWearLaps(5)
+            repository.saveFuelLaps(6)
 
             assertEquals(1, repository.observeVirtualEnergyLaps().first())
-        }
-
-    @Test
-    fun `保存したタイヤ摩耗予想残り周回数を取得できる`() =
-        runTest {
-            repository.saveTyreWearLaps(5)
-
             assertEquals(5, repository.observeTyreWearLaps().first())
-        }
-
-    @Test
-    fun `保存した燃料予想残り周回数を取得できる`() =
-        runTest {
-            repository.saveFuelLaps(5)
-
-            assertEquals(5, repository.observeFuelLaps().first())
+            assertEquals(6, repository.observeFuelLaps().first())
         }
 
     @Test
@@ -123,25 +102,12 @@ class LmuWindowsPitTimingPreferencesRepositoryImplTest {
         runTest {
             repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy, true)
             repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.TyreWear, false)
-
-            assertEquals(
-                mapOf<ReadoutItemKey, Boolean>(
-                    LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy to true,
-                    LmuWindowsReadoutItemKey.PitTiming.TyreWear to false,
-                ),
-                repository.observeEnabledStates().first(),
-            )
-        }
-
-    @Test
-    fun `燃料の異なるキーで保存した値がすべて保持される`() =
-        runTest {
-            repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy, true)
             repository.saveEnabledState(LmuWindowsReadoutItemKey.PitTiming.Fuel, false)
 
             assertEquals(
                 mapOf<ReadoutItemKey, Boolean>(
                     LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy to true,
+                    LmuWindowsReadoutItemKey.PitTiming.TyreWear to false,
                     LmuWindowsReadoutItemKey.PitTiming.Fuel to false,
                 ),
                 repository.observeEnabledStates().first(),
