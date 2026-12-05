@@ -7,138 +7,77 @@ import kotlin.test.assertNull
 @Suppress("TooManyFunctions")
 class WavDurationTest {
     @Test
-    fun `fmt と data だけの WAV から再生時間を算出する`() {
-        val bytes = wav(chunks = listOf(fmtChunk(), dataChunk(BYTE_RATE)))
-
-        assertEquals(1000L, wavDurationMs(bytes))
+    fun `チャンク構成が正しい WAV から再生時間を算出する`() {
+        mapOf(
+            "fmt と data だけ" to
+                (wav(chunks = listOf(fmtChunk(), dataChunk(BYTE_RATE))) to 1000L),
+            "fmt と data の間に LIST チャンクがある" to
+                (wav(chunks = listOf(fmtChunk(), chunk("LIST", ByteArray(16)), dataChunk(BYTE_RATE / 2))) to 500L),
+            "奇数サイズのチャンクがありパディングを考慮する" to
+                (
+                    wav(
+                        chunks =
+                            listOf(
+                                fmtChunk(),
+                                chunk("LIST", ByteArray(15)) + byteArrayOf(0),
+                                dataChunk(BYTE_RATE),
+                            ),
+                    ) to 1000L
+                ),
+            "本文が空の補助チャンクを挟む" to
+                (
+                    wav(
+                        chunks =
+                            listOf(
+                                fmtChunk(),
+                                rawChunk("JUNK", size = 0, body = ByteArray(0)),
+                                dataChunk(BYTE_RATE),
+                            ),
+                    ) to 1000L
+                ),
+            "data のチャンクサイズが実バイト数を超える場合は実バイト数を使う" to
+                (
+                    wav(
+                        chunks =
+                            listOf(
+                                fmtChunk(),
+                                rawChunk("data", size = BYTE_RATE, body = ByteArray(BYTE_RATE / 2)),
+                            ),
+                    ) to 500L
+                ),
+        ).forEach { (name, case) -> assertEquals(case.second, wavDurationMs(case.first), name) }
     }
 
     @Test
-    fun `fmt と data の間に LIST チャンクがあっても再生時間を算出する`() {
-        val bytes = wav(chunks = listOf(fmtChunk(), chunk("LIST", ByteArray(16)), dataChunk(BYTE_RATE / 2)))
-
-        assertEquals(500L, wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `奇数サイズのチャンクがあってもパディングを考慮して data チャンクへ到達する`() {
-        val bytes =
-            wav(
-                chunks =
-                    listOf(
-                        fmtChunk(),
-                        chunk("LIST", ByteArray(15)) + byteArrayOf(0),
-                        dataChunk(BYTE_RATE),
-                    ),
-            )
-
-        assertEquals(1000L, wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `fmt チャンクが data チャンクより後にある WAV では再生時間を判定できない`() {
-        val bytes = wav(chunks = listOf(dataChunk(BYTE_RATE), fmtChunk()))
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `負のチャンクサイズでも無限ループせず null を返す`() {
-        val bytes = wav(chunks = listOf(rawChunk("LIST", size = -8, body = ByteArray(0)), dataChunk(BYTE_RATE)))
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `本文が空の補助チャンクを挟んでも再生時間を算出する`() {
-        val emptyJunk = rawChunk("JUNK", size = 0, body = ByteArray(0))
-        val bytes = wav(chunks = listOf(fmtChunk(), emptyJunk, dataChunk(BYTE_RATE)))
-
-        assertEquals(1000L, wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `本文が空の data チャンクでは null を返す`() {
-        val bytes = wav(chunks = listOf(fmtChunk(), dataChunk(0)))
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `チャンクサイズが巨大でもオーバーフローせず null を返す`() {
-        val hugeChunk = rawChunk("LIST", size = Int.MAX_VALUE, body = ByteArray(0))
-        val bytes = wav(chunks = listOf(hugeChunk, dataChunk(BYTE_RATE)))
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `data のチャンクサイズが実バイト数を超える場合は実バイト数で再生時間を算出する`() {
-        val truncatedData = rawChunk("data", size = BYTE_RATE, body = ByteArray(BYTE_RATE / 2))
-        val bytes = wav(chunks = listOf(fmtChunk(), truncatedData))
-
-        assertEquals(500L, wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `RIFF ヘッダが無いバイト列では null を返す`() {
-        val bytes = wav(chunks = listOf(fmtChunk(), dataChunk(BYTE_RATE)), riffId = "RIFX")
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `WAVE 以外のフォーマットでは null を返す`() {
-        val bytes = wav(chunks = listOf(fmtChunk(), dataChunk(BYTE_RATE)), formatId = "AVI ")
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `ヘッダ長に満たないバイト列では null を返す`() {
-        assertNull(wavDurationMs(ByteArray(11)))
-    }
-
-    @Test
-    fun `空のバイト列では null を返す`() {
-        assertNull(wavDurationMs(ByteArray(0)))
-    }
-
-    @Test
-    fun `byteRate が 0 の WAV では null を返す`() {
-        val bytes = wav(chunks = listOf(fmtChunk(byteRate = 0), dataChunk(BYTE_RATE)))
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `byteRate が負の WAV では null を返す`() {
-        val bytes = wav(chunks = listOf(fmtChunk(byteRate = -1), dataChunk(BYTE_RATE)))
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `data チャンクが無い WAV では null を返す`() {
-        val bytes = wav(chunks = listOf(fmtChunk()))
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `fmt の宣言サイズが byteRate に届かない場合は後続に data があっても null を返す`() {
-        val shortFmt = rawChunk("fmt ", size = 8, body = ByteArray(8))
-        val bytes = wav(chunks = listOf(shortFmt, dataChunk(BYTE_RATE)))
-
-        assertNull(wavDurationMs(bytes))
-    }
-
-    @Test
-    fun `fmt が宣言サイズ分のバイトを持たず途中で切れている場合は null を返す`() {
-        val truncatedFmt = rawChunk("fmt ", size = 16, body = ByteArray(4))
-        val bytes = wav(chunks = listOf(truncatedFmt))
-
-        assertNull(wavDurationMs(bytes))
+    fun `再生時間を判定できない WAV では null を返す`() {
+        mapOf(
+            "fmt チャンクが data チャンクより後にある" to
+                wav(chunks = listOf(dataChunk(BYTE_RATE), fmtChunk())),
+            "負のチャンクサイズでも無限ループしない" to
+                wav(chunks = listOf(rawChunk("LIST", size = -8, body = ByteArray(0)), dataChunk(BYTE_RATE))),
+            "本文が空の data チャンク" to wav(chunks = listOf(fmtChunk(), dataChunk(0))),
+            "チャンクサイズが巨大でもオーバーフローしない" to
+                wav(
+                    chunks =
+                        listOf(
+                            rawChunk("LIST", size = Int.MAX_VALUE, body = ByteArray(0)),
+                            dataChunk(BYTE_RATE),
+                        ),
+                ),
+            "RIFF ヘッダが無い" to
+                wav(chunks = listOf(fmtChunk(), dataChunk(BYTE_RATE)), riffId = "RIFX"),
+            "WAVE 以外のフォーマット" to
+                wav(chunks = listOf(fmtChunk(), dataChunk(BYTE_RATE)), formatId = "AVI "),
+            "ヘッダ長に満たない" to ByteArray(11),
+            "空のバイト列" to ByteArray(0),
+            "byteRate が 0" to wav(chunks = listOf(fmtChunk(byteRate = 0), dataChunk(BYTE_RATE))),
+            "byteRate が負" to wav(chunks = listOf(fmtChunk(byteRate = -1), dataChunk(BYTE_RATE))),
+            "data チャンクが無い" to wav(chunks = listOf(fmtChunk())),
+            "fmt の宣言サイズが byteRate に届かない" to
+                wav(chunks = listOf(rawChunk("fmt ", size = 8, body = ByteArray(8)), dataChunk(BYTE_RATE))),
+            "fmt が宣言サイズ分のバイトを持たず途中で切れている" to
+                wav(chunks = listOf(rawChunk("fmt ", size = 16, body = ByteArray(4)))),
+        ).forEach { (name, bytes) -> assertNull(wavDurationMs(bytes), name) }
     }
 
     private companion object {
