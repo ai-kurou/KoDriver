@@ -102,7 +102,7 @@ internal fun ManualReadoutItemPickerSheet(
 }
 
 // 追加候補は1セット3件上限の項目一覧のため、ImmutableList化のコストに見合わない。
-@Suppress("UnstableCollections", "DEPRECATION")
+@Suppress("UnstableCollections")
 @Composable
 internal fun ManualReadoutItemPickerSheetContent(
     itemKeys: List<String>,
@@ -156,7 +156,7 @@ internal fun ManualReadoutItemPickerSheetContent(
                         items.forEachIndexed { index, (key, name, note) ->
                             if (index > 0) HorizontalDivider()
                             ListItem(
-                                headlineContent = { Text(name) },
+                                content = { Text(name) },
                                 supportingContent =
                                     note?.let { lapNote ->
                                         {

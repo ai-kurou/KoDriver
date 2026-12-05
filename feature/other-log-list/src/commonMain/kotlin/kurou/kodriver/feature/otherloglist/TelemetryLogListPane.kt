@@ -341,7 +341,6 @@ private fun TelemetryLogEmptyState(
     }
 }
 
-@Suppress("DEPRECATION")
 @Composable
 private fun TelemetryLogListItem(
     log: TelemetryLog,
@@ -385,7 +384,7 @@ private fun TelemetryLogListItem(
     )
 
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = readoutItemDisplayName(log.readoutItemKey),
                 color = headlineColor,
