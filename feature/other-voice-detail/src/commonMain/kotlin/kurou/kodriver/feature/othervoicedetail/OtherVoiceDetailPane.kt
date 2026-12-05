@@ -25,13 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,11 +43,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneBodyText
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlayingEqualizer
 import kurou.kodriver.core.designsystem.koDriverMonospaceTextStyle
@@ -263,7 +259,7 @@ private fun SavedVoiceMissingNotice() {
             horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
             modifier = Modifier.padding(KoDriverSpacing.large),
         ) {
-            Icon(Icons.Default.Warning, contentDescription = null)
+            KoDriverSymbol(icon = MaterialSymbols.WARNING, contentDescription = null)
             Text(
                 stringResource(Res.string.voice_saved_missing),
                 style = MaterialTheme.typography.bodyMedium,
@@ -408,8 +404,8 @@ private fun VoicePreviewButton(
                         stringResource(Res.string.voice_preview_stop_description, voice.displayName),
                 )
             } else {
-                Icon(
-                    Icons.Default.PlayArrow,
+                KoDriverSymbol(
+                    icon = MaterialSymbols.PLAY_ARROW,
                     contentDescription = stringResource(Res.string.voice_preview_description, voice.displayName),
                 )
             }
@@ -433,7 +429,7 @@ private fun VoiceAvatar(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (voice.id == VOICE_ID_UNSPECIFIED) {
-                    Icon(Icons.Default.Settings, contentDescription = null)
+                    KoDriverSymbol(icon = MaterialSymbols.SETTINGS, contentDescription = null)
                 } else {
                     Text(voice.displayName.take(1), style = MaterialTheme.typography.titleMedium)
                 }
@@ -446,11 +442,10 @@ private fun VoiceAvatar(
                 contentColor = colors.primaryContainer,
                 modifier = Modifier.size(CHECK_BADGE_SIZE).align(Alignment.BottomEnd),
             ) {
-                Icon(
-                    Icons.Default.Check,
+                KoDriverSymbol(
+                    icon = MaterialSymbols.CHECK,
                     contentDescription = null,
-                    modifier =
-                        Modifier.padding(CHECK_BADGE_PADDING),
+                    modifier = Modifier.padding(CHECK_BADGE_PADDING),
                 )
             }
         }

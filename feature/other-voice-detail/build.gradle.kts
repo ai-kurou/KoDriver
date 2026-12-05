@@ -11,7 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.designsystem)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
             implementation(libs.compose.animation)
         }
         jvmTest.dependencies {
