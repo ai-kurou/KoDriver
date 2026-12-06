@@ -18,7 +18,21 @@ import org.koin.core.module.Module
  * 各 UseCase が必要とする Repository は composition root で束ねたモジュールから解決する。
  */
 internal fun Module.aceWindowsDebugStateDefinitions() {
-    factory { AceWindowsDebugStateUseCases(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory {
+        AceWindowsDebugStateUseCases(
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+        )
+    }
     factory { ObserveAceWindowsFuelUseCase(get()) }
     factory { ObserveAceWindowsFlagUseCase(get()) }
     factory { ObserveAceWindowsStatusUseCase(get()) }
