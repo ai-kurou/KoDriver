@@ -3,7 +3,6 @@ package kurou.kodriver.feature.othervoicedetail
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -53,6 +52,7 @@ import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlayingEqualizer
+import kurou.kodriver.core.designsystem.animateListRowSelectionColor
 import kurou.kodriver.core.designsystem.koDriverMonospaceTextStyle
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.model.TextToSpeechVoice
@@ -319,12 +319,12 @@ private fun VoiceCard(
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = animateSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
-        contentColor = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
+        color = animateListRowSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
+        contentColor = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
         border =
             BorderStroke(
                 CARD_BORDER_WIDTH,
-                animateSelectionColor(if (selected) colors.primary else colors.outlineVariant),
+                animateListRowSelectionColor(if (selected) colors.primary else colors.outlineVariant),
             ),
         modifier =
             modifier.selectable(
@@ -368,7 +368,7 @@ private fun VoiceCardLabel(
         Text(
             voice.cultureName,
             style = koDriverMonospaceTextStyle(),
-            color = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant),
+            color = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant),
         )
     }
 }
@@ -387,10 +387,10 @@ private fun VoicePreviewButton(
         colors =
             IconButtonDefaults.filledTonalIconButtonColors(
                 containerColor =
-                    animateSelectionColor(
+                    animateListRowSelectionColor(
                         if (selected) colors.primary else colors.surfaceContainerHighest,
                     ),
-                contentColor = animateSelectionColor(if (selected) colors.onPrimary else colors.primary),
+                contentColor = animateListRowSelectionColor(if (selected) colors.onPrimary else colors.primary),
             ),
     ) {
         AnimatedContent(
@@ -424,8 +424,8 @@ private fun VoiceAvatar(
     Box(modifier = modifier.size(AVATAR_SIZE)) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
-            color = animateSelectionColor(if (selected) colors.primary else colors.surfaceContainerHighest),
-            contentColor = animateSelectionColor(if (selected) colors.onPrimary else colors.onSurfaceVariant),
+            color = animateListRowSelectionColor(if (selected) colors.primary else colors.surfaceContainerHighest),
+            contentColor = animateListRowSelectionColor(if (selected) colors.onPrimary else colors.onSurfaceVariant),
             modifier = Modifier.fillMaxSize(),
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -468,17 +468,6 @@ private fun SelectionCheckBadge(
     ) {
         content()
     }
-}
-
-/** 選択状態で変わる色を、一覧の行の選択と同じ速さで切り替える。 */
-@Composable
-private fun animateSelectionColor(target: Color): Color {
-    val color by animateColorAsState(
-        targetValue = target,
-        animationSpec = listRowSelectionAnimationSpec(),
-        label = "selectionColor",
-    )
-    return color
 }
 
 @Preview(showBackground = true)
