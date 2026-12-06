@@ -23,14 +23,10 @@ class AutoReadoutListItemTypeAceWindowsTest {
             AceWindowsReadoutItemKey.TyreTemperature.Root to AceWindowsAutoReadoutListItemType.TyreTemperature,
             AceWindowsReadoutItemKey.BrakeTemperature.Root to AceWindowsAutoReadoutListItemType.BrakeTemperature,
             AceWindowsReadoutItemKey.VehicleApproach.Root to AceWindowsAutoReadoutListItemType.VehicleApproach,
+            AceWindowsReadoutItemKey.FfbClipping.Root to AceWindowsAutoReadoutListItemType.FfbClipping,
         ).forEach { (key, expected) ->
             assertEquals(expected, AutoReadoutListItemType.fromId(Simulator.AceWindows, key))
         }
-    }
-
-    @Test
-    fun `ace_windows のFFBクリッピングは詳細画面の追加までは項目種別を返さない`() {
-        assertNull(AutoReadoutListItemType.fromId(Simulator.AceWindows, AceWindowsReadoutItemKey.FfbClipping.Root))
     }
 
     @Test

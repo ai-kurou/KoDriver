@@ -275,7 +275,7 @@
 <title>feature:ace&#45;windows*</title>
 <path fill="#c8e6c9" stroke="#43a047" d="M845.75,-1243.86C845.75,-1243.86 639.35,-1243.86 639.35,-1243.86 633.35,-1243.86 627.35,-1237.86 627.35,-1231.86 627.35,-1231.86 627.35,-1208.86 627.35,-1208.86 627.35,-1202.86 633.35,-1196.86 639.35,-1196.86 639.35,-1196.86 845.75,-1196.86 845.75,-1196.86 851.75,-1196.86 857.75,-1202.86 857.75,-1208.86 857.75,-1208.86 857.75,-1231.86 857.75,-1231.86 857.75,-1237.86 851.75,-1243.86 845.75,-1243.86"/>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-1224.66" font-family="Helvetica,sans-Serif" font-size="16.00">feature:ace&#45;windows*</text>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-1205.16" font-family="Helvetica,sans-Serif" font-size="16.00">9 modules</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-1205.16" font-family="Helvetica,sans-Serif" font-size="16.00">10 modules</text>
 </g>
 <!-- :app:shared&#45;&gt;feature:ace&#45;windows* -->
 <g id="edge27" class="edge">

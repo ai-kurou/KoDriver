@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsEmptyReadoutTextUseCase
@@ -29,6 +30,7 @@ import kurou.kodriver.domain.engine.AceWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.AceWindowsBrakeTemperatureCurrentValue
 import kurou.kodriver.domain.engine.AceWindowsCarGapCurrentValue
 import kurou.kodriver.domain.engine.AceWindowsCheckeredFlag
+import kurou.kodriver.domain.engine.AceWindowsFfbClipping
 import kurou.kodriver.domain.engine.AceWindowsGreenFlag
 import kurou.kodriver.domain.engine.AceWindowsManualReadoutText
 import kurou.kodriver.domain.engine.AceWindowsMyBestLap
@@ -68,6 +70,7 @@ class AceWindowsReadoutTextSpeakerTest {
 
     private val observeFlagText: ObserveAceWindowsFlagReadoutTextUseCase = mockk()
     private val observeBrakeOverheat: ObserveAceWindowsBrakeTemperatureOverheatReadoutTextUseCase = mockk()
+    private val observeFfbClipping: ObserveAceWindowsFfbClippingReadoutTextUseCase = mockk()
     private val observeTyreOverheat: ObserveAceWindowsTyreTemperatureOverheatReadoutTextUseCase = mockk()
     private val observeVehicleApproach: ObserveAceWindowsVehicleApproachReadoutTextUseCase = mockk()
     private val observeRemainingFuel: ObserveAceWindowsRemainingFuelReadoutTextUseCase = mockk()
@@ -91,6 +94,7 @@ class AceWindowsReadoutTextSpeakerTest {
                     tyreOverheat = observeTyreOverheat,
                     myBestLap = observeMyBestLap,
                     brakeOverheat = observeBrakeOverheat,
+                    ffbClipping = observeFfbClipping,
                 ),
             checkTextToSpeechAvailable = checkAvailable,
             speakText = speakText,
@@ -280,6 +284,23 @@ class AceWindowsReadoutTextSpeakerTest {
             coVerify(exactly = 2) { checkAvailable() }
             coVerify(exactly = 1) { speakText("周囲に注意", volume = 42) }
             confirmVerified(observeVehicleApproach, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `FFBクリッピングは保存文言を読み上げ空白なら読み上げない`() =
+        runTest {
+            every { observeFfbClipping() } returnsMany listOf(flowOf("ステアリング限界"), flowOf("ステアリング限界"), flowOf(" "))
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("ステアリング限界", volume = 42) } just Runs
+
+            assertEquals("ステアリング限界", speaker.readoutText(AceWindowsFfbClipping()))
+            speaker(AceWindowsFfbClipping(), 42)
+            assertNull(speaker.readoutText(AceWindowsFfbClipping()))
+
+            verify(exactly = 3) { observeFfbClipping() }
+            coVerify(exactly = 2) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("ステアリング限界", volume = 42) }
+            confirmVerified(observeFfbClipping, checkAvailable, speakText)
         }
 
     @Test

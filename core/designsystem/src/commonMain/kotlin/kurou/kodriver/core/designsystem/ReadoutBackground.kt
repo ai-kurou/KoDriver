@@ -3,6 +3,7 @@ package kurou.kodriver.core.designsystem
 import kurou.kodriver.core.designsystem.generated.resources.Res
 import kurou.kodriver.core.designsystem.generated.resources.best_lap_row_background
 import kurou.kodriver.core.designsystem.generated.resources.brake_row_background
+import kurou.kodriver.core.designsystem.generated.resources.ffb_row_background
 import kurou.kodriver.core.designsystem.generated.resources.flag_row_background
 import kurou.kodriver.core.designsystem.generated.resources.fuel_row_background
 import kurou.kodriver.core.designsystem.generated.resources.pit_timing_row_background
@@ -45,4 +46,7 @@ public enum class ReadoutBackground(
 
     /** 車両故障。 */
     VEHICLE_FAILURE(Res.drawable.vehicle_failure_row_background),
+
+    /** FFB（フォースフィードバック）クリッピング。 */
+    FFB(Res.drawable.ffb_row_background),
 }

@@ -8,6 +8,7 @@ import kurou.kodriver.core.narrator.buildTelemetryLogJson
 import kurou.kodriver.core.narrator.toRawTelemetryLogJson
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
@@ -226,6 +227,36 @@ internal fun buildVehicleApproachTelemetryLogJson(
         current =
             TelemetryLogJsonCurrentField(
                 name = "vehicleApproach",
+                json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
+            ),
+        settingsJson = settings.toRawTelemetryLogJson(),
+        observedAtMs = observedAtMs,
+        finalStateJson = finalState.toRawTelemetryLogJson(),
+    )
+
+/**
+ * ACE の FFB クリッピング判定入力（[AceWindowsFfbClippingData]）は判定ロジック（
+ * [kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFfbClippingReadoutUseCase.determineFfbClipping]）と
+ * 共有しているため、フィールドを手動で選ばず [TelemetryLogJsonAllowingSpecialFloatingPoint] でシリアライズしてそのまま記録する。
+ */
+internal fun buildFfbClippingTelemetryLogJson(
+    state: AceWindowsNarratorState,
+    previous: AceWindowsFfbClippingData?,
+    current: AceWindowsFfbClippingData,
+    settings: AceWindowsNarratorReadoutSettings,
+    observedAtMs: Long,
+    finalState: AceWindowsNarratorState,
+): String =
+    buildTelemetryLogJson(
+        stateJson = state.toRawTelemetryLogJson(),
+        previous =
+            TelemetryLogJsonPreviousField(
+                name = "previousFfbClipping",
+                json = previous?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) },
+            ),
+        current =
+            TelemetryLogJsonCurrentField(
+                name = "ffbClipping",
                 json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
             ),
         settingsJson = settings.toRawTelemetryLogJson(),

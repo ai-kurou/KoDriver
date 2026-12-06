@@ -15,6 +15,7 @@ internal val defaultDebugStateCardOrder =
         AceWindowsDebugStateCardKey.BRAKE_TEMPERATURE,
         AceWindowsDebugStateCardKey.FUEL_CONSUMPTION,
         AceWindowsDebugStateCardKey.CAR_GAP,
+        AceWindowsDebugStateCardKey.FFB_CLIPPING,
     )
 
 @Immutable

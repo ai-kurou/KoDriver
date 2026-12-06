@@ -37,6 +37,10 @@ class KoDriverServerFeatureTest {
             "/ws/ace_windows/overall_position",
             KoDriverServerFeature.OVERALL_POSITION.webSocketPath(Simulator.AceWindows),
         )
+        assertEquals(
+            "/ws/ace_windows/ffb_clipping",
+            KoDriverServerFeature.FFB_CLIPPING.webSocketPath(Simulator.AceWindows),
+        )
         assertEquals("/ws/ace_windows/fuel", KoDriverServerFeature.FUEL.webSocketPath(Simulator.AceWindows))
         assertEquals("/ws/ace_windows/status", KoDriverServerFeature.STATUS.webSocketPath(Simulator.AceWindows))
         assertEquals(

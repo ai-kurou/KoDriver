@@ -164,6 +164,7 @@ class AceWindowsSpeechEventTest {
                 AceWindowsTyreOverheat(110),
                 AceWindowsBrakeOverheat(850),
                 AceWindowsVehicleApproach(),
+                AceWindowsFfbClipping(),
                 AceWindowsMyBestLap(83_456),
             )
 
@@ -278,6 +279,14 @@ class AceWindowsSpeechEventTest {
     }
 
     @Test
+    fun `ACEのFFBクリッピングは固定文言とRootキーを持つ`() {
+        val event = AceWindowsFfbClipping()
+
+        assertEquals(AceWindowsReadoutItemKey.FfbClipping.Root, event.readoutItemKey)
+        assertEquals("FFBクリッピング", event.narratedText)
+    }
+
+    @Test
     fun `ACEブレーキ過熱は閾値と判定時本文を保持する`() {
         val event = AceWindowsBrakeOverheat(850)
 
@@ -350,6 +359,7 @@ class AceWindowsSpeechEventTest {
                 AceWindowsOrangeCircleFlag(),
                 AceWindowsRedYellowStripesFlag(),
                 AceWindowsVehicleApproach(),
+                AceWindowsFfbClipping(),
             )
 
         events.forEach { event ->

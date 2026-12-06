@@ -41,6 +41,7 @@ Android の `WebSocketLmuWindowsRepository` は `/ws/lmu_windows/telemetry` か�
 | `/ws/ace_windows/remaining_fuel_laps` | `ObserveAceWindowsRemainingFuelLapsUseCase`（`AceWindowsRemainingFuelLapsRepository`） | `AceWindowsRemainingFuelLapsData`（同一値も継続配信） |
 | `/ws/ace_windows/car_gap` | `ObserveAceWindowsGapUseCase`（`AceWindowsGapRepository`） | `AceWindowsGapData`（同一値も継続配信） |
 | `/ws/ace_windows/overall_position` | `ObserveAceWindowsOverallPositionUseCase`（`AceWindowsOverallPositionRepository`） | `AceWindowsOverallPositionData`（同一値も継続配信） |
+| `/ws/ace_windows/ffb_clipping` | `ObserveAceWindowsFfbClippingUseCase`（`AceWindowsFfbClippingRepository`） | `AceWindowsFfbClippingData` |
 
 `/ws/lmu_windows/car_gap` は既存の配信モデルに全体ギャップ `overallGapAheadSeconds` / `overallGapBehindSeconds` を含める。Scoring の位置関係から自前計算し、対象車両なし・推定ラップタイム無効・Scoring 自車未取得時は null。既存4項目の Telemetry 生 float は実機確認の参考用として残す。Android も同じモデルを復元する。
 

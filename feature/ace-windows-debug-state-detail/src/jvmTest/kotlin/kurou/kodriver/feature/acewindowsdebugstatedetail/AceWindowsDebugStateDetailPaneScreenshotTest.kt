@@ -12,6 +12,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsCarLocation
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
@@ -68,6 +69,7 @@ class AceWindowsDebugStateDetailPaneScreenshotTest {
                                     AceWindowsNearbyVehicleData(distanceMeters = 3.06),
                                 ),
                         ),
+                    ffbClipping = AceWindowsFfbClippingData(ffbStrength = 1.0f),
                     brakeTemperature =
                         AceWindowsBrakeTemperatureData(
                             wheels =
