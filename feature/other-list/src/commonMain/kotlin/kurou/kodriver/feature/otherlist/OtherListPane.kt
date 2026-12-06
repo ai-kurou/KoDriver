@@ -97,6 +97,22 @@ public fun OtherListPane(
     val appVersionVisible = uiState.appVersionLabel.isNotBlank() && uiState.appVersion.isNotBlank()
     val rowLayout = remember(groupedItems, appVersionVisible) { otherListRowLayout(groupedItems, appVersionVisible) }
     val rowFocusState = remember { ListRowFocusState() }
+    val switchCallbacks =
+        remember(
+            onOverlayVisibleChange,
+            onKeepScreenOnChange,
+            onDynamicColorEnabledChange,
+            onHapticFeedbackEnabledChange,
+            onStartupEnabledChange,
+        ) {
+            OtherListSwitchCallbacks(
+                onOverlayVisibleChange = onOverlayVisibleChange,
+                onKeepScreenOnChange = onKeepScreenOnChange,
+                onDynamicColorEnabledChange = onDynamicColorEnabledChange,
+                onHapticFeedbackEnabledChange = onHapticFeedbackEnabledChange,
+                onStartupEnabledChange = onStartupEnabledChange,
+            )
+        }
     FocusFirstRowOnEntry(
         firstItemKey = rowLayout.itemKeys.firstOrNull(),
         enabled = restoreFocusItemKey == null && uiState.selectedItem == null,
@@ -146,11 +162,7 @@ public fun OtherListPane(
                         OtherListItem(
                             item = item,
                             uiState = uiState,
-                            onOverlayVisibleChange = onOverlayVisibleChange,
-                            onKeepScreenOnChange = onKeepScreenOnChange,
-                            onDynamicColorEnabledChange = onDynamicColorEnabledChange,
-                            onHapticFeedbackEnabledChange = onHapticFeedbackEnabledChange,
-                            onStartupEnabledChange = onStartupEnabledChange,
+                            switchCallbacks = switchCallbacks,
                             onItemClick = onItemClick,
                             modifier =
                                 Modifier.onFocusChanged {
