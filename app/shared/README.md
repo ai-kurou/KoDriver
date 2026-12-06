@@ -19,7 +19,7 @@ Android / Desktop / Web の各 `app` から共通利用される、アプリ全�
 - `AppTheme.kt` / `AppThemeMode.kt`: アプリ全体のテーマ（ダイナミックカラー等）適用。プラットフォームごとの実装は `AppTheme.android.kt` 等の expect/actual で分離。
 - `DesktopSplashHost.kt`: デスクトップアプリのスプラッシュ画面ホスト。
 - `KeepScreenOnEffect.kt` / `KeepScreenOnModifier.*.kt`: 画面の自動スリープ抑止。
-- `PredictiveBack.kt`: Android の予測的戻るジェスチャー対応。
+- `AppBackHandler.kt`: 予測的戻るジェスチャー対応の戻る処理ハンドラの型定義。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
