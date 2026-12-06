@@ -18,7 +18,7 @@ internal class OtherConsoleIpDetailFlow(
             savedPort,
             mutableState,
         ) { saved, port, m ->
-            val current = m.userInput ?: saved ?: ""
+            val current = (m.userInput ?: saved).orEmpty()
             OtherConsoleIpDetailUiState(
                 inputAddress = current,
                 isInputValid = current.isEmpty() || isValidConsoleIpAddress(current),

@@ -21,7 +21,7 @@ internal class OtherServerIpDetailFlow(
             discoveredServers,
             accessLocalNetworkPermissionGranted,
         ) { saved, m, discovered, permissionGranted ->
-            val current = m.userInput ?: saved ?: ""
+            val current = (m.userInput ?: saved).orEmpty()
             OtherServerIpDetailUiState(
                 inputIp = current,
                 isInputValid = current.isEmpty() || validateServerIpAddress(current),
