@@ -3,6 +3,7 @@
 package kurou.kodriver.core.acewindowsdata.mapper
 
 import kurou.kodriver.domain.acewindows.model.AceWindowsCarLocation
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusType
@@ -38,6 +39,18 @@ class AceWindowsMapperTest {
         const val OFF_CAR_IDS = 3940
         const val CAR_ID_STRIDE = 16
         const val BUFFER_SIZE = 8_192
+    }
+
+    @Test
+    fun `FFB強度はffb_strengthのオフセットから取得し隣接フィールドは読まない`() {
+        listOf(0.0f, 0.5f, 1.0f).forEach { strength ->
+            val buffer = ByteBuffer.allocate(BUFFER_SIZE).order(ByteOrder.LITTLE_ENDIAN)
+            buffer.putFloat(92, 0.3f)
+            buffer.putFloat(96, strength)
+            buffer.putFloat(100, 0.7f)
+
+            assertEquals(AceWindowsFfbClippingData(strength), AceWindowsMapper.mapFfbClipping(buffer))
+        }
     }
 
     @Test
