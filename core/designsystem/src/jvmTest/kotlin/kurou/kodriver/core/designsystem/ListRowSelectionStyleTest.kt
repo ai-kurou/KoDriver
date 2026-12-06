@@ -42,6 +42,23 @@ class ListRowSelectionStyleTest {
     }
 
     @Test
+    fun `選択状態で変わる色が目標色へ切り替わる`() {
+        var target by mutableStateOf(Color.Red)
+        var actual: Color? = null
+        rule.setContent {
+            KoDriverTheme {
+                actual = animateListRowSelectionColor(target)
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(Color.Red, actual)
+
+        target = Color.Blue
+        rule.waitForIdle()
+        assertEquals(Color.Blue, actual)
+    }
+
+    @Test
     fun `選択切り替えのアニメーション指定は500msである`() {
         assertEquals(500, listRowSelectionAnimationSpec<Color>().durationMillis)
     }
