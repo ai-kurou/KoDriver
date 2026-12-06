@@ -3,6 +3,7 @@ package kurou.kodriver.feature.acewindowsdebugstatedetail
 import androidx.compose.runtime.Immutable
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
@@ -24,6 +25,7 @@ internal data class AceWindowsDebugState(
     val gap: AceWindowsGapData? = null,
     val overallPosition: AceWindowsOverallPositionData? = null,
     val brakeTemperature: AceWindowsBrakeTemperatureData? = null,
+    val ffbClipping: AceWindowsFfbClippingData? = null,
 )
 
 internal val aceWindowsSupportedCardKeys =
@@ -37,4 +39,5 @@ internal val aceWindowsSupportedCardKeys =
         AceWindowsDebugStateCardKey.SIDE_BY_SIDE_VEHICLES,
         AceWindowsDebugStateCardKey.BEST_LAP,
         AceWindowsDebugStateCardKey.CAR_GAP,
+        AceWindowsDebugStateCardKey.FFB_CLIPPING,
     )
