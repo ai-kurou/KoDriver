@@ -8,6 +8,7 @@ import kurou.kodriver.core.narrator.platformSoundModule
 import kurou.kodriver.core.narrator.readStartSoundBytes
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
@@ -19,6 +20,7 @@ import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatur
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
@@ -75,7 +77,7 @@ import org.koin.dsl.module
  *
  * 提供: AceWindowsNarratorViewModel、AceWindowsNarratorEventProcessor、この feature 内で定義した
  *   UseCase 集約 data class（MyBestLapUseCases / RemainingFuelUseCases / RemainingFuelLapsUseCases /
- *   ManualReadoutUseCases / SimulatorUseCases / ReadoutListUseCases / FlagUseCases / TyreTemperatureUseCases / VehicleApproachUseCases / CarGapUseCases / BrakeTemperatureUseCases /
+ *   ManualReadoutUseCases / SimulatorUseCases / ReadoutListUseCases / FlagUseCases / TyreTemperatureUseCases / VehicleApproachUseCases / CarGapUseCases / BrakeTemperatureUseCases / FfbClippingUseCases /
  *   AceWindowsRemainingFuelReadoutTextUseCases / AceWindowsReadoutTextUseCases）、
  *   それらが束ねる各ドメイン UseCase、および
  *   named(Simulator.AceWindows.id) の音声再生系（PlaySpeechEventUseCase・PlayStartSoundForKeyUseCase・
@@ -109,13 +111,14 @@ public val aceWindowsNarratorModule: Module =
                 get(),
                 get(),
                 get(),
+                get(),
                 manualReadoutUseCases = get(),
                 observeDebugReadoutRequest = get(),
             )
         }
 
         // この feature 固有の UseCase 集約 data class（本モジュールで定義）
-        factory { NarratorUseCases(get(), get(), get(), get(), get(), get(), get()) }
+        factory { NarratorUseCases(get(), get(), get(), get(), get(), get(), get(), get()) }
         factory { MyBestLapUseCases(get()) }
         factory { RemainingFuelUseCases(get(), get()) }
         factory { RemainingFuelLapsUseCases(get(), get()) }
@@ -134,6 +137,7 @@ public val aceWindowsNarratorModule: Module =
         factory { TyreTemperatureUseCases(get(), get(), get()) }
         factory { VehicleApproachUseCases(get(), get(), get()) }
         factory { CarGapUseCases(get()) }
+        factory { FfbClippingUseCases(get()) }
         factory { BrakeTemperatureUseCases(get(), get(), get()) }
         factory {
             AceWindowsNarratorEventProcessor(
@@ -149,6 +153,7 @@ public val aceWindowsNarratorModule: Module =
         factory { DetermineAceWindowsRaceFlagReadoutUseCase() }
         factory { DetermineAceWindowsTyreReadoutUseCase() }
         factory { DetermineAceWindowsBrakeReadoutUseCase() }
+        factory { DetermineAceWindowsFfbClippingReadoutUseCase() }
         factory { DetermineAceWindowsVehicleReadoutUseCase() }
         factory { DetermineAceWindowsManualReadoutUseCase() }
         factory { SaveTelemetryLogUseCase(get()) }
@@ -164,6 +169,7 @@ public val aceWindowsNarratorModule: Module =
         factory { ObserveAceWindowsTyreTemperatureHighThresholdUseCase(get()) }
         factory { ObserveAceWindowsTyreTemperatureEnabledStatesUseCase(get()) }
         factory { ObserveAceWindowsBrakeTemperatureUseCase(get()) }
+        factory { ObserveAceWindowsFfbClippingUseCase(get()) }
         factory { ObserveAceWindowsBrakeTemperatureHighThresholdUseCase(get()) }
         factory { ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase(get()) }
         factory { ObserveAceWindowsVehicleApproachUseCase(get()) }

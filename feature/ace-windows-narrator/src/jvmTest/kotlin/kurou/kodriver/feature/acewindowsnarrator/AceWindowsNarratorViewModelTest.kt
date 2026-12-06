@@ -36,6 +36,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
@@ -48,6 +49,7 @@ import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemTextDef
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperaturePreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
@@ -61,6 +63,7 @@ import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachPref
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
@@ -71,6 +74,7 @@ import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseC
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
@@ -96,6 +100,7 @@ import kurou.kodriver.domain.engine.AceWindowsBlackFlag
 import kurou.kodriver.domain.engine.AceWindowsBlackWhiteFlag
 import kurou.kodriver.domain.engine.AceWindowsBlueFlag
 import kurou.kodriver.domain.engine.AceWindowsBrakeOverheat
+import kurou.kodriver.domain.engine.AceWindowsFfbClipping
 import kurou.kodriver.domain.engine.AceWindowsGreenFlag
 import kurou.kodriver.domain.engine.AceWindowsManualReadoutText
 import kurou.kodriver.domain.engine.AceWindowsMyBestLap
@@ -202,6 +207,8 @@ class AceWindowsNarratorViewModelTest {
 
     private val brakeTemperaturePreferencesRepository: AceWindowsBrakeTemperaturePreferencesRepository = mockk()
 
+    private val ffbClippingRepository: AceWindowsFfbClippingRepository = mockk()
+
     private val tyreCarcassTemperatureRepository: AceWindowsTyreCarcassTemperatureRepository = mockk()
 
     private val tyreTemperaturePreferencesRepository: AceWindowsTyreTemperaturePreferencesRepository = mockk()
@@ -232,6 +239,7 @@ class AceWindowsNarratorViewModelTest {
             DetermineAceWindowsTyreReadoutUseCase(),
             DetermineAceWindowsBrakeReadoutUseCase(),
             DetermineAceWindowsVehicleReadoutUseCase(),
+            DetermineAceWindowsFfbClippingReadoutUseCase(),
             DetermineAceWindowsManualReadoutUseCase(),
         )
 
@@ -246,6 +254,7 @@ class AceWindowsNarratorViewModelTest {
         bestLapTimeChannel: Channel<AceWindowsBestLapTimeData> = Channel(Channel.UNLIMITED),
         remainingFuelLapsChannel: Channel<AceWindowsRemainingFuelLapsData> = Channel(Channel.UNLIMITED),
         brakeTemperatureChannel: Channel<AceWindowsBrakeTemperatureData> = Channel(Channel.UNLIMITED),
+        ffbClippingChannel: Channel<AceWindowsFfbClippingData> = Channel(Channel.UNLIMITED),
         currentTimeMs: () -> Long = { 0L },
         readoutText: suspend (SpeechEvent) -> String? = { it.narratedText },
     ): AceWindowsNarratorViewModel {
@@ -260,6 +269,7 @@ class AceWindowsNarratorViewModelTest {
         every {
             brakeTemperatureRepository.brakeTemperatureStream()
         } returns brakeTemperatureChannel.receiveAsFlow()
+        every { ffbClippingRepository.ffbClippingStream() } returns ffbClippingChannel.receiveAsFlow()
         every { gapRepository.gapStream() } returns gapChannel.receiveAsFlow()
         every { bestLapTimeRepository.bestLapTimeStream() } returns bestLapTimeChannel.receiveAsFlow()
         every {
@@ -334,6 +344,7 @@ class AceWindowsNarratorViewModelTest {
                 ),
             carGapUseCases = CarGapUseCases(ObserveAceWindowsGapUseCase(gapRepository)),
             brakeTemperatureUseCases = createBrakeTemperatureUseCases(),
+            ffbClippingUseCases = FfbClippingUseCases(ObserveAceWindowsFfbClippingUseCase(ffbClippingRepository)),
             eventProcessor =
                 AceWindowsNarratorEventProcessor(
                     ttsEngine = ttsEngine,
@@ -810,6 +821,7 @@ class AceWindowsNarratorViewModelTest {
                 flagPreferencesRepository,
                 brakeTemperatureRepository,
                 brakeTemperaturePreferencesRepository,
+                ffbClippingRepository,
                 tyreCarcassTemperatureRepository,
                 tyreTemperaturePreferencesRepository,
                 vehicleApproachRepository,
@@ -1667,6 +1679,61 @@ class AceWindowsNarratorViewModelTest {
         }
 
     @Test
+    fun `FFBクリッピングが発生すると固定文言を読み上げ連続では読み上げない`() =
+        runTest(testDispatcher) {
+            val ffbClippingChannel = Channel<AceWindowsFfbClippingData>(Channel.UNLIMITED)
+            val spokenTexts = mutableListOf<SpeechEvent>()
+            val ttsEngine = mockTts(spokenTexts)
+            stubReadoutDefaults(
+                thresholdPercentage = 30,
+                enabledOverrides = mapOf(AceWindowsReadoutItemKey.FfbClipping.Root to true),
+            )
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    0L,
+                    Simulator.AceWindows,
+                    AceWindowsReadoutItemKey.FfbClipping.Root,
+                    "FFBクリッピング",
+                    NarrationOutcome.QUEUED,
+                    NarrationSource.AUTO,
+                    match { it.contains(""""ffbClipping":{"ffbStrength":1.0}""") },
+                )
+            } just Runs
+            createViewModel(
+                fuelChannel = Channel(Channel.UNLIMITED),
+                ttsEngine = ttsEngine,
+                ffbClippingChannel = ffbClippingChannel,
+            )
+
+            ffbClippingChannel.send(ffbClipping(0.5f))
+            ffbClippingChannel.send(ffbClipping(1.0f))
+            ffbClippingChannel.send(ffbClipping(1.0f))
+
+            assertEquals(listOf<SpeechEvent>(AceWindowsFfbClipping("FFBクリッピング")), spokenTexts)
+        }
+
+    @Test
+    fun `FFBクリッピングの一覧スイッチが無効のときは読み上げない`() =
+        runTest(testDispatcher) {
+            val ffbClippingChannel = Channel<AceWindowsFfbClippingData>(Channel.UNLIMITED)
+            val spokenTexts = mutableListOf<SpeechEvent>()
+            val ttsEngine = mockTts(spokenTexts)
+            stubReadoutDefaults(
+                thresholdPercentage = 30,
+                enabledOverrides = mapOf(AceWindowsReadoutItemKey.FfbClipping.Root to false),
+            )
+            createViewModel(
+                fuelChannel = Channel(Channel.UNLIMITED),
+                ttsEngine = ttsEngine,
+                ffbClippingChannel = ffbClippingChannel,
+            )
+
+            ffbClippingChannel.send(ffbClipping(1.0f))
+
+            assertEquals(emptyList<SpeechEvent>(), spokenTexts)
+        }
+
+    @Test
     fun `ブレーキ温度の一覧スイッチが無効のときは読み上げない`() =
         runTest(testDispatcher) {
             val brakeTemperatureChannel = Channel<AceWindowsBrakeTemperatureData>(Channel.UNLIMITED)
@@ -2163,6 +2230,8 @@ class AceWindowsNarratorViewModelTest {
     }
 
     private fun fuel(remainingPercent: Double) = AceWindowsFuelData(remainingPercent = FuelPercent(remainingPercent))
+
+    private fun ffbClipping(strength: Float) = AceWindowsFfbClippingData(ffbStrength = strength)
 
     private fun brakeTemperature(fl: Float) =
         AceWindowsBrakeTemperatureData(wheels = mapOf(WheelIndex.FRONT_LEFT to CelsiusReading(fl)))

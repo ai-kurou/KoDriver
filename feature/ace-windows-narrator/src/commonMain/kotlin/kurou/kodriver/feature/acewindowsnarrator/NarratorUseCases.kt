@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.acewindowsnarrator
 
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
@@ -15,5 +16,6 @@ internal data class NarratorUseCases(
     val tyreReadout: DetermineAceWindowsTyreReadoutUseCase,
     val brakeReadout: DetermineAceWindowsBrakeReadoutUseCase,
     val vehicleReadout: DetermineAceWindowsVehicleReadoutUseCase,
+    val ffbClippingReadout: DetermineAceWindowsFfbClippingReadoutUseCase,
     val manualReadout: DetermineAceWindowsManualReadoutUseCase,
 )

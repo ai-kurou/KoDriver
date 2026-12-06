@@ -15,6 +15,7 @@ import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
 import kurou.kodriver.data.desktopDataModule
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
@@ -25,6 +26,7 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureDa
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
@@ -374,6 +376,11 @@ class DesktopKoinModuleGraphTest {
                         single<AceWindowsBestLapTimeRepository> {
                             object : AceWindowsBestLapTimeRepository {
                                 override fun bestLapTimeStream() = emptyFlow<AceWindowsBestLapTimeData>()
+                            }
+                        }
+                        single<AceWindowsFfbClippingRepository> {
+                            object : AceWindowsFfbClippingRepository {
+                                override fun ffbClippingStream() = emptyFlow<AceWindowsFfbClippingData>()
                             }
                         }
                         single<AceWindowsGapRepository> {

@@ -7,6 +7,7 @@ import kurou.kodriver.core.narrator.speakWithOutcome
 import kurou.kodriver.core.narrator.toRawTelemetryLogJson
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
@@ -43,6 +44,7 @@ internal class AceWindowsNarratorEventProcessor(
     private var previousBrakeTemperature: AceWindowsBrakeTemperatureData? = null
     private var previousVehicleApproach: AceWindowsVehicleApproachData? = null
     private var previousBestLapTime: AceWindowsBestLapTimeData? = null
+    private var previousFfbClipping: AceWindowsFfbClippingData? = null
 
     /** 判定・テンプレート置換を通さず、通常の優先度・音声・ログ経路で処理する。 */
     suspend fun processDebugReadout(
@@ -245,6 +247,28 @@ internal class AceWindowsNarratorEventProcessor(
             )
         }
         previousVehicleApproach = vehicleApproach
+    }
+
+    suspend fun processFfbClipping(
+        ffbClipping: AceWindowsFfbClippingData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+        logContext: AceWindowsTelemetryLogContext,
+    ) {
+        val previous = previousFfbClipping
+        processEvents(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            buildFfbClippingTelemetryLogJson(
+                state = logContext.state,
+                previous = previous,
+                current = ffbClipping,
+                settings = logContext.settings,
+                observedAtMs = observedAtMs,
+                finalState = logContext.finalState,
+            )
+        }
+        previousFfbClipping = ffbClipping
     }
 
     /**

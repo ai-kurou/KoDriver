@@ -11,6 +11,7 @@ import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsTyreTemper
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsVehicleApproachPreferencesRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsBestLapTimeRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsBrakeTemperatureRepository
+import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsFfbClippingRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsFlagRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsFuelRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsGapRepository
@@ -22,6 +23,7 @@ import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsVehicleAp
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperaturePreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
@@ -73,6 +75,9 @@ public fun androidAceWindowsDataModule(context: Context): Module =
         }
         single<AceWindowsBrakeTemperatureRepository> {
             WebSocketAceWindowsBrakeTemperatureRepository(serverIpRepository = get(), client = get())
+        }
+        single<AceWindowsFfbClippingRepository> {
+            WebSocketAceWindowsFfbClippingRepository(serverIpRepository = get(), client = get())
         }
         single<AceWindowsTyreCarcassTemperatureRepository> {
             WebSocketAceWindowsTyreCarcassTemperatureRepository(serverIpRepository = get(), client = get())
