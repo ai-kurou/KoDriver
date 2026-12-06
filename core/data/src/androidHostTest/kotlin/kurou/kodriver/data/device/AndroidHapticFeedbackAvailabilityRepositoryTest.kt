@@ -5,6 +5,10 @@ package kurou.kodriver.data.device
 import android.content.Context
 import android.os.VibratorManager
 import androidx.test.core.app.ApplicationProvider
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,6 +32,16 @@ class AndroidHapticFeedbackAvailabilityRepositoryAndroid12Test {
         shadowOf(manager.defaultVibrator).setHasVibrator(false)
         assertFalse(repository.isHapticFeedbackAvailable())
     }
+
+    @Test
+    fun `Android12以上で振動サービスが無ければ利用不可を返す`() {
+        val nullContext = mockk<Context>()
+        every { nullContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) } returns null
+        assertFalse(AndroidHapticFeedbackAvailabilityRepository(nullContext).isHapticFeedbackAvailable())
+        verify(exactly = 1) { nullContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) }
+
+        confirmVerified(nullContext)
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -45,5 +59,15 @@ class AndroidHapticFeedbackAvailabilityRepositoryLegacyTest {
 
         shadowOf(vibrator).setHasVibrator(false)
         assertFalse(repository.isHapticFeedbackAvailable())
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `Android12未満で振動サービスが無ければ利用不可を返す`() {
+        val nullContext = mockk<Context>()
+        every { nullContext.getSystemService(Context.VIBRATOR_SERVICE) } returns null
+        assertFalse(AndroidHapticFeedbackAvailabilityRepository(nullContext).isHapticFeedbackAvailable())
+        verify(exactly = 1) { nullContext.getSystemService(Context.VIBRATOR_SERVICE) }
+        confirmVerified(nullContext)
     }
 }
