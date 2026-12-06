@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.autoreadoutlist
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -98,6 +99,7 @@ import kurou.kodriver.core.designsystem.handleListRowPartArrowKey
 import kurou.kodriver.core.designsystem.handleListRowReorderKey
 import kurou.kodriver.core.designsystem.koDriverNumericTextStyle
 import kurou.kodriver.core.designsystem.listRowSelection
+import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -687,19 +689,28 @@ private fun AutoReadoutListBottomChip(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    val containerColor =
-        if (checked) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        }
+    // ON/OFF・有効/無効の切り替えで色が瞬時に変わらないよう、一覧の行の選択と同じ速さでアニメーションする。
+    val containerColor by animateColorAsState(
+        targetValue =
+            if (checked) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+        animationSpec = listRowSelectionAnimationSpec(),
+        label = "bottomChipContainerColor",
+    )
     val contentColor =
         if (checked) {
             MaterialTheme.colorScheme.onPrimaryContainer
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         }
-    val resolvedContentColor = if (enabled) contentColor else contentColor.copy(alpha = DISABLED_CHIP_CONTENT_ALPHA)
+    val resolvedContentColor by animateColorAsState(
+        targetValue = if (enabled) contentColor else contentColor.copy(alpha = DISABLED_CHIP_CONTENT_ALPHA),
+        animationSpec = listRowSelectionAnimationSpec(),
+        label = "bottomChipContentColor",
+    )
     Row(
         modifier =
             modifier
@@ -722,11 +733,17 @@ private fun AutoReadoutListBottomChip(
         horizontalArrangement =
             Arrangement.spacedBy(KoDriverSpacing.extraSmall, alignment = Alignment.CenterHorizontally),
     ) {
-        KoDriverSymbol(
-            icon = icon,
-            contentDescription = null,
-            tint = resolvedContentColor,
-        )
+        Crossfade(
+            targetState = icon,
+            animationSpec = listRowSelectionAnimationSpec(),
+            label = "bottomChipIcon",
+        ) { targetIcon ->
+            KoDriverSymbol(
+                icon = targetIcon,
+                contentDescription = null,
+                tint = resolvedContentColor,
+            )
+        }
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
