@@ -7,17 +7,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
@@ -54,6 +51,7 @@ import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
 import kurou.kodriver.core.designsystem.KoDriverRadioRow
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
@@ -162,13 +160,7 @@ public fun OtherFeedbackDetailPaneContent(
         onBack = onBack,
         modifier = modifier,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(KoDriverSpacing.large),
-        ) {
+        KoDriverScrollableColumn(contentPadding = PaddingValues(KoDriverSpacing.large)) {
             FeedbackDescription(onOpenSentry = onOpenSentryWithHaptic)
             Spacer(modifier = Modifier.height(KoDriverSpacing.large))
             FeedbackTypeSelector(selectedType = uiState.type, onTypeSelected = onTypeSelected)

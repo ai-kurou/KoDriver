@@ -1,5 +1,8 @@
 package kurou.kodriver.feature.otherloglist
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -15,23 +18,34 @@ class TelemetryLogNarrationOutcomeTest {
     val rule = createComposeRule()
 
     @Test
-    fun `キュー経由で再生されたログはキュー経由で再生アイコンだけを表示する`() {
-        assertOnlyIconShown(NarrationOutcome.QUEUED, "キュー経由で再生")
-    }
+    fun `読み上げ結果ごとに対応するアイコンだけを表示する`() {
+        val cases =
+            listOf(
+                NarrationOutcome.QUEUED to "キュー経由で再生",
+                NarrationOutcome.SPOKEN to "通常再生",
+                NarrationOutcome.INTERRUPTED to "割り込み再生",
+                NarrationOutcome.SKIPPED to "読み上げなし",
+            )
+        var outcome by mutableStateOf(NarrationOutcome.QUEUED)
+        rule.setContent {
+            TelemetryLogListPane(
+                uiState =
+                    TelemetryLogListUiState(
+                        logs = listOf(createTelemetryLog(id = 1, narrationOutcome = outcome)),
+                    ),
+            )
+        }
+        cases.forEach { (narrationOutcome, expectedDescription) ->
+            rule.runOnIdle { outcome = narrationOutcome }
 
-    @Test
-    fun `通常再生されたログは通常再生アイコンだけを表示する`() {
-        assertOnlyIconShown(NarrationOutcome.SPOKEN, "通常再生")
-    }
-
-    @Test
-    fun `割り込み再生されたログは割り込み再生アイコンだけを表示する`() {
-        assertOnlyIconShown(NarrationOutcome.INTERRUPTED, "割り込み再生")
-    }
-
-    @Test
-    fun `読み上げされなかったログは読み上げなしアイコンだけを表示する`() {
-        assertOnlyIconShown(NarrationOutcome.SKIPPED, "読み上げなし")
+            withCaseName(expectedDescription) {
+                rule.onNodeWithContentDescription(expectedDescription).assertExists()
+                cases
+                    .map { it.second }
+                    .filterNot { it == expectedDescription }
+                    .forEach { rule.onNodeWithContentDescription(it).assertDoesNotExist() }
+            }
+        }
     }
 
     @Test
@@ -56,28 +70,16 @@ class TelemetryLogNarrationOutcomeTest {
             assertEquals(Color.Red, Color.Red.applySkippedAlpha(it))
         }
     }
+}
 
-    /** [narrationOutcome] の行に [expectedDescription] のアイコンだけが表示されることを検証する。 */
-    private fun assertOnlyIconShown(
-        narrationOutcome: NarrationOutcome,
-        expectedDescription: String,
-    ) {
-        rule.setContent {
-            TelemetryLogListPane(
-                uiState =
-                    TelemetryLogListUiState(
-                        logs = listOf(createTelemetryLog(id = 1, narrationOutcome = narrationOutcome)),
-                    ),
-            )
-        }
-
-        rule.onNodeWithContentDescription(expectedDescription).assertExists()
-        allDescriptions
-            .filterNot { it == expectedDescription }
-            .forEach { rule.onNodeWithContentDescription(it).assertDoesNotExist() }
-    }
-
-    private companion object {
-        val allDescriptions = listOf("キュー経由で再生", "通常再生", "割り込み再生", "読み上げなし")
+/** Compose の assert はメッセージを渡せないため、失敗時にどのケースか分かるようケース名を付けて投げ直す */
+private inline fun withCaseName(
+    name: String,
+    block: () -> Unit,
+) {
+    try {
+        block()
+    } catch (e: AssertionError) {
+        throw AssertionError("ケース $name: ${e.message}", e)
     }
 }

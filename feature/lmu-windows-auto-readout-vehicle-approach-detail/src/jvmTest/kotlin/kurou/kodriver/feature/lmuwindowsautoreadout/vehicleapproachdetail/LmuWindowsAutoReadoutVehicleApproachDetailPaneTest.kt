@@ -362,7 +362,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
     }
 
     @Test
-    fun `TTS利用不可では左右の入力と試聴を無効にし案内を表示する`() {
+    fun `TTS利用不可では開始時と継続時の左右の入力と試聴を無効にし案内を表示する`() {
         rule.setContent {
             MaterialTheme {
                 LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
@@ -376,6 +376,13 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
         rule.onAllNodes(hasContentDescription("入力した文言を再生"))[1].assertIsNotEnabled()
         rule
             .onAllNodes(hasText("この端末では音声合成を利用できないため、接近開始時は読み上げません"))
+            .assertCountEquals(2)
+        rule.onNode(hasText("キープライト") and isNotEnabled()).assertExists()
+        rule.onNode(hasText("キープレフト") and isNotEnabled()).assertExists()
+        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[2].assertIsNotEnabled()
+        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[3].assertIsNotEnabled()
+        rule
+            .onAllNodes(hasText("この端末では音声合成を利用できないため、接近継続時は読み上げません"))
             .assertCountEquals(2)
     }
 
@@ -414,24 +421,6 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
         assertEquals(listOf("継続右"), sustainedRightPreview)
         assertEquals(emptyList(), leftChangedTexts)
         assertEquals(emptyList(), rightChangedTexts)
-    }
-
-    @Test
-    fun `TTS利用不可では継続時の入力を無効にし継続用の案内を表示する`() {
-        rule.setContent {
-            MaterialTheme {
-                LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutVehicleApproachDetailUiState(isTextToSpeechAvailable = false),
-                )
-            }
-        }
-        rule.onNode(hasText("キープライト") and isNotEnabled()).assertExists()
-        rule.onNode(hasText("キープレフト") and isNotEnabled()).assertExists()
-        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[2].assertIsNotEnabled()
-        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[3].assertIsNotEnabled()
-        rule
-            .onAllNodes(hasText("この端末では音声合成を利用できないため、接近継続時は読み上げません"))
-            .assertCountEquals(2)
     }
 
     @Test

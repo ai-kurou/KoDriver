@@ -1,10 +1,7 @@
 package kurou.kodriver.feature.lmuwindowsautoreadout.vehicledamagedetail
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -14,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneCard
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneLabeledTextField
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.rememberPendingText
@@ -72,12 +70,7 @@ internal fun LmuWindowsAutoReadoutVehicleDamageDetailPaneContent(
     onTyreDetachedReadoutTextPreviewClicked: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-    ) {
+    KoDriverScrollableColumn(modifier = modifier) {
         DetailPaneDescription(text = stringResource(Res.string.vehicle_damage_description))
         DetailPaneCard(
             title = stringResource(Res.string.vehicle_damage_overheat_switch_label),

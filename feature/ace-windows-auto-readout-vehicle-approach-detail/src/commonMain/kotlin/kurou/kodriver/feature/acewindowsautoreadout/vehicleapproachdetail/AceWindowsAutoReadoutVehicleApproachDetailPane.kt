@@ -1,10 +1,6 @@
 package kurou.kodriver.feature.acewindowsautoreadout.vehicleapproachdetail
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -18,6 +14,7 @@ import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.HelpIconButton
 import kurou.kodriver.core.designsystem.KoDriverHelpSheetImageContent
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.ThresholdSlider
@@ -86,12 +83,7 @@ internal fun AceWindowsAutoReadoutVehicleApproachDetailPaneContent(
 ) {
     val thresholdLabel = stringResource(Res.string.vehicle_approach_threshold_label)
 
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-    ) {
+    KoDriverScrollableColumn(modifier = modifier) {
         DetailPaneDescription(
             text = stringResource(Res.string.vehicle_approach_description),
         )

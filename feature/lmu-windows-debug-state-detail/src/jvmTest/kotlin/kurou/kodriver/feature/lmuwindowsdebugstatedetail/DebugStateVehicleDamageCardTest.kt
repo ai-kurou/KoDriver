@@ -1,6 +1,9 @@
 package kurou.kodriver.feature.lmuwindowsdebugstatedetail
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -60,7 +63,8 @@ class DebugStateVehicleDamageCardTest {
     }
 
     @Test
-    fun `オーバーヒートと部品脱落がともにtrueのとき はいを表示する`() {
+    fun `オーバーヒートと部品脱落の真偽に応じてはい・いいえを表示する`() {
+        var flag by mutableStateOf(true)
         rule.setContent {
             MaterialTheme {
                 LmuWindowsDebugStateDetailPaneContent(
@@ -71,8 +75,8 @@ class DebugStateVehicleDamageCardTest {
                                 LmuWindowsDebugState(
                                     vehicleDamage =
                                         LmuWindowsVehicleDamageData(
-                                            overheating = true,
-                                            partDetached = true,
+                                            overheating = flag,
+                                            partDetached = flag,
                                             lastImpactMagnitude = 0.0,
                                         ),
                                 ),
@@ -85,31 +89,8 @@ class DebugStateVehicleDamageCardTest {
 
         rule.onNodeWithText("オーバーヒート: はい").assertIsDisplayed()
         rule.onNodeWithText("部品脱落: はい").assertIsDisplayed()
-    }
 
-    @Test
-    fun `オーバーヒートと部品脱落がともにfalseのとき いいえを表示する`() {
-        rule.setContent {
-            MaterialTheme {
-                LmuWindowsDebugStateDetailPaneContent(
-                    uiState =
-                        LmuWindowsDebugStateDetailUiState(
-                            cardOrder = listOf(LmuWindowsDebugStateCardKey.VEHICLE_DAMAGE),
-                            lmuWindows =
-                                LmuWindowsDebugState(
-                                    vehicleDamage =
-                                        LmuWindowsVehicleDamageData(
-                                            overheating = false,
-                                            partDetached = false,
-                                            lastImpactMagnitude = 0.0,
-                                        ),
-                                ),
-                        ),
-                    canNavigateBack = true,
-                    onBack = {},
-                )
-            }
-        }
+        rule.runOnIdle { flag = false }
 
         rule.onNodeWithText("オーバーヒート: いいえ").assertIsDisplayed()
         rule.onNodeWithText("部品脱落: いいえ").assertIsDisplayed()

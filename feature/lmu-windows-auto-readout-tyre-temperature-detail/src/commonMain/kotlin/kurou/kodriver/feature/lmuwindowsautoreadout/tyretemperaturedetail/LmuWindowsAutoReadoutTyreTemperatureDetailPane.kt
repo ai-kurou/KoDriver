@@ -1,20 +1,18 @@
 package kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -26,6 +24,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -39,6 +38,7 @@ import kurou.kodriver.core.designsystem.DetailPaneCard
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.HelpIconButton
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverTheme
@@ -51,6 +51,7 @@ import kurou.kodriver.core.designsystem.generated.resources.class_lmgt3
 import kurou.kodriver.core.designsystem.generated.resources.class_lmgte
 import kurou.kodriver.core.designsystem.generated.resources.class_p2
 import kurou.kodriver.core.designsystem.generated.resources.class_p3
+import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_CELSIUS_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MAX
@@ -145,12 +146,7 @@ internal fun LmuWindowsAutoReadoutTyreTemperatureDetailPaneContent(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-    ) {
+    KoDriverScrollableColumn(modifier = modifier) {
         DetailPaneDescription(
             text = stringResource(Res.string.tyre_temperature_description),
         )
@@ -388,9 +384,9 @@ private fun VehicleClassImageOption(
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = if (selected) colors.primaryContainer else colors.surfaceContainerLow,
-        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
-        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
+        color = animateSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
+        contentColor = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
+        border = BorderStroke(1.dp, animateSelectionColor(if (selected) colors.primary else colors.outlineVariant)),
         modifier =
             modifier.semantics { contentDescription = accessibleName }.selectable(
                 selected = selected,
@@ -412,6 +408,17 @@ private fun VehicleClassImageOption(
             Text("$celsius℃", style = MaterialTheme.typography.labelLarge)
         }
     }
+}
+
+/** 選択状態で変わる色を、一覧の行の選択と同じ速さで切り替える。 */
+@Composable
+private fun animateSelectionColor(target: Color): Color {
+    val color by animateColorAsState(
+        targetValue = target,
+        animationSpec = listRowSelectionAnimationSpec(),
+        label = "selectionColor",
+    )
+    return color
 }
 
 private val VEHICLE_CLASS_OPTION_WIDTH = 104.dp

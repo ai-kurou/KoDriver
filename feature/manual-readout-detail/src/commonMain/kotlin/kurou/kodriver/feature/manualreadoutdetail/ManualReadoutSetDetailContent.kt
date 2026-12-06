@@ -3,10 +3,8 @@ package kurou.kodriver.feature.manualreadoutdetail
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +29,7 @@ import kurou.kodriver.core.designsystem.DetailPaneLabeledTextField
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
 import kurou.kodriver.core.designsystem.KoDriverDestructiveConfirmDialog
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
@@ -167,8 +166,8 @@ internal fun ManualReadoutSetDetailPane(
             }
         },
     ) {
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(KoDriverSpacing.large),
+        KoDriverScrollableColumn(
+            contentPadding = PaddingValues(KoDriverSpacing.large),
             verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
         ) {
             if (number != null) {

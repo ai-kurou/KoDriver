@@ -1,9 +1,12 @@
 package kurou.kodriver.feature.otherandroidaudiousagedetail
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -16,10 +19,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -45,6 +46,7 @@ import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
@@ -127,7 +129,7 @@ internal fun OtherAndroidAudioUsageDetailPaneContent(
         onBack = onBack,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        KoDriverScrollableColumn {
             DetailPaneDescription(text = stringResource(Res.string.audio_usage_description))
             Column(Modifier.selectableGroup().padding(horizontal = KoDriverSpacing.large)) {
                 AndroidAudioUsage.entries.forEach { usage ->
@@ -317,12 +319,12 @@ private fun AndroidAudioUsageAvatar(
                 Text(label.take(1), style = MaterialTheme.typography.titleMedium)
             }
         }
-        if (selected) {
+        SelectionCheckBadge(visible = selected, modifier = Modifier.align(Alignment.BottomEnd)) {
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = colors.onPrimaryContainer,
                 contentColor = colors.primaryContainer,
-                modifier = Modifier.size(CHECK_BADGE_SIZE).align(Alignment.BottomEnd),
+                modifier = Modifier.size(CHECK_BADGE_SIZE),
             ) {
                 KoDriverSymbol(
                     MaterialSymbols.CHECK,
@@ -415,6 +417,23 @@ private fun audioUsageStreamLabel(usage: AndroidAudioUsage) =
         AndroidAudioUsage.ASSISTANT -> Res.string.audio_usage_media
         else -> audioUsageLabel(usage)
     }
+
+/** 選択中を示すチェックバッジを、選択色の切り替えと同じ速さで拡大・フェードしながら出し入れする。 */
+@Composable
+private fun SelectionCheckBadge(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn(listRowSelectionAnimationSpec()) + fadeIn(listRowSelectionAnimationSpec()),
+        exit = scaleOut(listRowSelectionAnimationSpec()) + fadeOut(listRowSelectionAnimationSpec()),
+        modifier = modifier,
+    ) {
+        content()
+    }
+}
 
 /** 選択状態で変わる色を、一覧の行の選択と同じ速さで切り替える。 */
 @Composable

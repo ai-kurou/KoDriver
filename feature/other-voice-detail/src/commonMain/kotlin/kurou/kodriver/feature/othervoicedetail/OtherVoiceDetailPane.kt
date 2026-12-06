@@ -7,6 +7,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
@@ -21,10 +23,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +48,7 @@ import kurou.kodriver.core.designsystem.DetailPaneBodyText
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverTheme
@@ -133,7 +134,7 @@ internal fun OtherVoiceDetailPaneContent(
         onBack = onBack,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        KoDriverScrollableColumn {
             DetailPaneDescription(text = stringResource(Res.string.voice_description))
             Column(
                 modifier = Modifier.selectableGroup().padding(horizontal = KoDriverSpacing.large),
@@ -435,12 +436,12 @@ private fun VoiceAvatar(
                 }
             }
         }
-        if (selected) {
+        SelectionCheckBadge(visible = selected, modifier = Modifier.align(Alignment.BottomEnd)) {
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = colors.onPrimaryContainer,
                 contentColor = colors.primaryContainer,
-                modifier = Modifier.size(CHECK_BADGE_SIZE).align(Alignment.BottomEnd),
+                modifier = Modifier.size(CHECK_BADGE_SIZE),
             ) {
                 KoDriverSymbol(
                     icon = MaterialSymbols.CHECK,
@@ -449,6 +450,23 @@ private fun VoiceAvatar(
                 )
             }
         }
+    }
+}
+
+/** 選択中を示すチェックバッジを、選択色の切り替えと同じ速さで拡大・フェードしながら出し入れする。 */
+@Composable
+private fun SelectionCheckBadge(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn(listRowSelectionAnimationSpec()) + fadeIn(listRowSelectionAnimationSpec()),
+        exit = scaleOut(listRowSelectionAnimationSpec()) + fadeOut(listRowSelectionAnimationSpec()),
+        modifier = modifier,
+    ) {
+        content()
     }
 }
 

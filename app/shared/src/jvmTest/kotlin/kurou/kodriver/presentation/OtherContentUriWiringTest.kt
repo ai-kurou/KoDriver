@@ -188,9 +188,11 @@ class OtherContentUriWiringTest {
     }
 
     @Test
-    fun `GitHubリポジトリリンクをクリックするとGitHubリポジトリのURLが開かれる`() {
+    fun `GitHubリポジトリとリリースページのリンクをクリックするとそれぞれのURLが開かれる`() {
         every { viewModel.uiState } returns
-            MutableStateFlow(OtherListUiState(items = listOf(OtherListItemType.GitHubRepository)))
+            MutableStateFlow(
+                OtherListUiState(items = listOf(OtherListItemType.GitHubRepository, OtherListItemType.ReleasePage)),
+            )
         every { viewModel.checkUpdate() } returns Unit
         every { viewModel.checkStartupEnabled() } returns Unit
         every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
@@ -198,38 +200,6 @@ class OtherContentUriWiringTest {
         every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
         every { uriHandler.openUri("https://github.com/ai-kurou/KoDriver") } returns Unit
-        startKoin { modules(module { single { viewModel } }) }
-        try {
-            rule.setContent {
-                CompositionLocalProvider(LocalUriHandler provides uriHandler) {
-                    AppTheme {
-                        OtherContent()
-                    }
-                }
-            }
-            rule.onNodeWithText("GitHubリポジトリ").performClick()
-
-            verify(exactly = 1) { uriHandler.openUri("https://github.com/ai-kurou/KoDriver") }
-            verify(exactly = 1) { viewModel.uiState }
-            verify(exactly = 1) { viewModel.checkUpdate() }
-            verify(exactly = 1) { viewModel.checkStartupEnabled() }
-            verify(exactly = 1) { viewModel.checkAccessLocalNetworkPermission() }
-            confirmVerified(viewModel, uriHandler)
-        } finally {
-            stopKoin()
-        }
-    }
-
-    @Test
-    fun `リリースページリンクをクリックするとリリースページのURLが開かれる`() {
-        every { viewModel.uiState } returns
-            MutableStateFlow(OtherListUiState(items = listOf(OtherListItemType.ReleasePage)))
-        every { viewModel.checkUpdate() } returns Unit
-        every { viewModel.checkStartupEnabled() } returns Unit
-        every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
-        every { viewModel.consumeResetResult() } returns Unit
-        every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
-        every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
         every { uriHandler.openUri("https://github.com/ai-kurou/KoDriver/releases") } returns Unit
         startKoin { modules(module { single { viewModel } }) }
         try {
@@ -240,8 +210,10 @@ class OtherContentUriWiringTest {
                     }
                 }
             }
+            rule.onNodeWithText("GitHubリポジトリ").performClick()
             rule.onNodeWithText("リリースページ").performClick()
 
+            verify(exactly = 1) { uriHandler.openUri("https://github.com/ai-kurou/KoDriver") }
             verify(exactly = 1) { uriHandler.openUri("https://github.com/ai-kurou/KoDriver/releases") }
             verify(exactly = 1) { viewModel.uiState }
             verify(exactly = 1) { viewModel.checkUpdate() }
