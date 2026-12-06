@@ -1710,6 +1710,18 @@ class AceWindowsNarratorViewModelTest {
             ffbClippingChannel.send(ffbClipping(1.0f))
 
             assertEquals(listOf<SpeechEvent>(AceWindowsFfbClipping("FFBクリッピング")), spokenTexts)
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    0L,
+                    Simulator.AceWindows,
+                    AceWindowsReadoutItemKey.FfbClipping.Root,
+                    "FFBクリッピング",
+                    NarrationOutcome.QUEUED,
+                    NarrationSource.AUTO,
+                    match { it.contains(""""ffbClipping":{"ffbStrength":1.0}""") },
+                )
+            }
+            confirmVerified(telemetryLogRepository)
         }
 
     @Test
