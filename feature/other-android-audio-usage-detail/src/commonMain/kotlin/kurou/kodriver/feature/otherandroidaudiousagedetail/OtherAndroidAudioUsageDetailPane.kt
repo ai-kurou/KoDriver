@@ -1,9 +1,12 @@
 package kurou.kodriver.feature.otherandroidaudiousagedetail
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -317,12 +320,12 @@ private fun AndroidAudioUsageAvatar(
                 Text(label.take(1), style = MaterialTheme.typography.titleMedium)
             }
         }
-        if (selected) {
+        SelectionCheckBadge(visible = selected, modifier = Modifier.align(Alignment.BottomEnd)) {
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = colors.onPrimaryContainer,
                 contentColor = colors.primaryContainer,
-                modifier = Modifier.size(CHECK_BADGE_SIZE).align(Alignment.BottomEnd),
+                modifier = Modifier.size(CHECK_BADGE_SIZE),
             ) {
                 KoDriverSymbol(
                     MaterialSymbols.CHECK,
@@ -415,6 +418,23 @@ private fun audioUsageStreamLabel(usage: AndroidAudioUsage) =
         AndroidAudioUsage.ASSISTANT -> Res.string.audio_usage_media
         else -> audioUsageLabel(usage)
     }
+
+/** 選択中を示すチェックバッジを、選択色の切り替えと同じ速さで拡大・フェードしながら出し入れする。 */
+@Composable
+private fun SelectionCheckBadge(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn(listRowSelectionAnimationSpec()) + fadeIn(listRowSelectionAnimationSpec()),
+        exit = scaleOut(listRowSelectionAnimationSpec()) + fadeOut(listRowSelectionAnimationSpec()),
+        modifier = modifier,
+    ) {
+        content()
+    }
+}
 
 /** 選択状態で変わる色を、一覧の行の選択と同じ速さで切り替える。 */
 @Composable
