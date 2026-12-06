@@ -7,6 +7,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
@@ -434,12 +436,12 @@ private fun VoiceAvatar(
                 }
             }
         }
-        if (selected) {
+        SelectionCheckBadge(visible = selected, modifier = Modifier.align(Alignment.BottomEnd)) {
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = colors.onPrimaryContainer,
                 contentColor = colors.primaryContainer,
-                modifier = Modifier.size(CHECK_BADGE_SIZE).align(Alignment.BottomEnd),
+                modifier = Modifier.size(CHECK_BADGE_SIZE),
             ) {
                 KoDriverSymbol(
                     icon = MaterialSymbols.CHECK,
@@ -448,6 +450,23 @@ private fun VoiceAvatar(
                 )
             }
         }
+    }
+}
+
+/** 選択中を示すチェックバッジを、選択色の切り替えと同じ速さで拡大・フェードしながら出し入れする。 */
+@Composable
+private fun SelectionCheckBadge(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn(listRowSelectionAnimationSpec()) + fadeIn(listRowSelectionAnimationSpec()),
+        exit = scaleOut(listRowSelectionAnimationSpec()) + fadeOut(listRowSelectionAnimationSpec()),
+        modifier = modifier,
+    ) {
+        content()
     }
 }
 
