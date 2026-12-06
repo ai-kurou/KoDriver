@@ -26,6 +26,12 @@ class AceWindowsAutoReadoutSettingsResetterDataStoreTest {
             scope = dataStoreScope,
             produceFile = { tempDir.resolve("brakeTemperature.pb") },
         )
+    private val ffbClippingDataStore =
+        DataStoreFactory.create(
+            serializer = AceWindowsFfbClippingPreferencesSerializer,
+            scope = dataStoreScope,
+            produceFile = { tempDir.resolve("ffbClipping.pb") },
+        )
     private val flagDataStore =
         DataStoreFactory.create(
             serializer = AceWindowsFlagPreferencesSerializer,
@@ -74,6 +80,7 @@ class AceWindowsAutoReadoutSettingsResetterDataStoreTest {
                 AceWindowsBrakeTemperaturePreferencesRepositoryImpl(
                     brakeTemperatureDataStore,
                 ),
+            ffbClippingPreferencesRepository = AceWindowsFfbClippingPreferencesRepositoryImpl(ffbClippingDataStore),
             flagPreferencesRepository = AceWindowsFlagPreferencesRepositoryImpl(flagDataStore),
             flagReadoutTextPreferencesRepository =
                 AceWindowsFlagReadoutTextPreferencesRepositoryImpl(
@@ -108,6 +115,7 @@ class AceWindowsAutoReadoutSettingsResetterDataStoreTest {
     fun `全対象のDataStoreを既定値へ戻す`() =
         runTest {
             changeBrakeTemperatureSettings()
+            changeFfbClippingSettings()
             changeFlagSettings()
             changeFlagReadoutTextSettings()
             changeMyBestLapSettings()
@@ -120,6 +128,7 @@ class AceWindowsAutoReadoutSettingsResetterDataStoreTest {
                 AceWindowsBrakeTemperaturePreferencesSerializer.defaultValue,
                 brakeTemperatureDataStore.data.first(),
             )
+            assertNotEquals(AceWindowsFfbClippingPreferencesSerializer.defaultValue, ffbClippingDataStore.data.first())
             assertNotEquals(AceWindowsFlagPreferencesSerializer.defaultValue, flagDataStore.data.first())
             assertNotEquals(
                 AceWindowsFlagReadoutTextPreferencesSerializer.defaultValue,
@@ -149,6 +158,7 @@ class AceWindowsAutoReadoutSettingsResetterDataStoreTest {
                 AceWindowsBrakeTemperaturePreferencesSerializer.defaultValue,
                 brakeTemperatureDataStore.data.first(),
             )
+            assertEquals(AceWindowsFfbClippingPreferencesSerializer.defaultValue, ffbClippingDataStore.data.first())
             assertEquals(AceWindowsFlagPreferencesSerializer.defaultValue, flagDataStore.data.first())
             assertEquals(
                 AceWindowsFlagReadoutTextPreferencesSerializer.defaultValue,
@@ -178,6 +188,10 @@ class AceWindowsAutoReadoutSettingsResetterDataStoreTest {
                 overheatReadoutText = "変更した文言",
             )
         }
+    }
+
+    private suspend fun changeFfbClippingSettings() {
+        ffbClippingDataStore.updateData { it.copy(readoutText = "変更した文言") }
     }
 
     private suspend fun changeFlagSettings() {

@@ -41,7 +41,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
 /**
  * ACE の保存した自由文言をOS標準TTSで読み上げる。空白・TTS利用不可なら読み上げない。
  * 対象イベント: Checkered・White・Green・Red・Blue・Yellow・Black・BlackWhite・OrangeCircle・RedYellowStripes・
- * VehicleApproach・TyreOverheat・BrakeOverheat・RemainingFuelWarning・RemainingFuelLapsWarning・MyBestLap・FfbClipping（固定文言）。
+ * VehicleApproach・TyreOverheat・BrakeOverheat・RemainingFuelWarning・RemainingFuelLapsWarning・MyBestLap・FfbClipping。
  */
 internal class AceWindowsReadoutTextSpeaker(
     private val readoutTexts: AceWindowsReadoutTextUseCases,
@@ -86,7 +86,6 @@ internal class AceWindowsReadoutTextSpeaker(
                 is AceWindowsTyreTemperatureCurrentValue,
                 is AceWindowsBrakeTemperatureCurrentValue,
                 is AceWindowsCarGapCurrentValue,
-                is AceWindowsFfbClipping,
                 -> event.narratedText
 
                 is AceWindowsManualReadoutText -> event.text
@@ -94,6 +93,8 @@ internal class AceWindowsReadoutTextSpeaker(
                 is AceWindowsFlagSpeechEvent -> flagText(event)
 
                 is AceWindowsVehicleApproach -> readoutTexts.vehicleApproach().first()
+
+                is AceWindowsFfbClipping -> readoutTexts.ffbClipping().first()
 
                 is AceWindowsTyreOverheat -> tyreOverheatText(event)
 

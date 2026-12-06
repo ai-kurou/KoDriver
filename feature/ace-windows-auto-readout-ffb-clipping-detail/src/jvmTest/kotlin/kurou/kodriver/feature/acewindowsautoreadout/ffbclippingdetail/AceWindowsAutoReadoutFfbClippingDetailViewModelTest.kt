@@ -1,0 +1,142 @@
+package kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail
+
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingPreferencesRepository
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingReadoutTextUseCase
+import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsFfbClippingReadoutTextUseCase
+import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
+import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
+import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
+import kurou.kodriver.domain.usecase.SpeakTextUseCase
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AceWindowsAutoReadoutFfbClippingDetailViewModelTest {
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private val repository: AceWindowsFfbClippingPreferencesRepository = mockk()
+    private val ttsEngine: TextToSpeechEngine = mockk()
+    private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
+    private val observeVolume: ObserveSoundVolumeUseCase = mockk()
+    private val speakText: SpeakTextUseCase = mockk()
+    private val textFlow = MutableStateFlow(ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT)
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+        every { repository.observeReadoutText() } returns textFlow
+        coEvery { checkAvailable() } returns true
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun createViewModel() =
+        AceWindowsAutoReadoutFfbClippingDetailViewModel(
+            observeReadoutText = ObserveAceWindowsFfbClippingReadoutTextUseCase(repository),
+            saveReadoutText = SaveAceWindowsFfbClippingReadoutTextUseCase(repository),
+            speakText = speakText,
+            playStartSoundForKey = PlayStartSoundForKeyUseCase(ttsEngine),
+            checkTextToSpeechAvailable = checkAvailable,
+            observeSoundVolume = observeVolume,
+        )
+
+    private fun verifyObservers() {
+        verify(exactly = 1) { repository.observeReadoutText() }
+        coVerify(exactly = 1) { checkAvailable() }
+        confirmVerified(repository, checkAvailable)
+    }
+
+    @Test
+    fun `初期状態は既定文言とTTS可否を返す`() =
+        runTest {
+            val viewModel = createViewModel()
+
+            assertEquals(
+                AceWindowsAutoReadoutFfbClippingDetailUiState(isTextToSpeechAvailable = true),
+                viewModel.uiState.first(),
+            )
+            verifyObservers()
+        }
+
+    @Test
+    fun `入力文言を正規化して保存し状態へ反映し既定へ戻せる`() =
+        runTest {
+            coEvery { repository.saveReadoutText("ステアリング限界") } answers { textFlow.update { "ステアリング限界" } }
+            coEvery { repository.saveReadoutText(ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT) } answers {
+                textFlow.update { ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT }
+            }
+            val viewModel = createViewModel()
+
+            viewModel.onReadoutTextChanged("  ステアリング限界  ")
+            assertEquals("ステアリング限界", viewModel.uiState.first().readoutText)
+            viewModel.onReadoutTextReset()
+            assertEquals(ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT, viewModel.uiState.first().readoutText)
+
+            coVerify(exactly = 1) { repository.saveReadoutText("ステアリング限界") }
+            coVerify(exactly = 1) { repository.saveReadoutText(ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT) }
+            verifyObservers()
+        }
+
+    @Test
+    fun `試聴はRoot開始音の完了後に入力文言を指定音量で読み上げる`() =
+        runTest {
+            val calls = mutableListOf<String>()
+            every { observeVolume() } returns flowOf(42)
+            coEvery { ttsEngine.playStartSound(AceWindowsReadoutItemKey.FfbClipping.Root) } answers { calls += "start" }
+            coEvery { speakText("ステアリング限界", volume = 42) } answers { calls += "text" }
+            val viewModel = createViewModel()
+
+            viewModel.onPreviewClicked("ステアリング限界")
+
+            assertEquals(listOf("start", "text"), calls)
+            verify(exactly = 1) { observeVolume() }
+            coVerify(exactly = 1) { ttsEngine.playStartSound(AceWindowsReadoutItemKey.FfbClipping.Root) }
+            coVerify(exactly = 1) { speakText("ステアリング限界", volume = 42) }
+            confirmVerified(observeVolume, ttsEngine, speakText)
+            verifyObservers()
+        }
+
+    @Test
+    fun `ペインを離れると開始音待機中の試聴を停止する`() =
+        runTest {
+            every { observeVolume() } returns flowOf(42)
+            val viewModel = createViewModel()
+            val pendingStartSound = CompletableDeferred<Unit>()
+            coEvery { ttsEngine.playStartSound(AceWindowsReadoutItemKey.FfbClipping.Root) } coAnswers
+                { pendingStartSound.await() }
+
+            viewModel.onPreviewClicked("ステアリング限界")
+            viewModel.onPreviewStopped()
+            pendingStartSound.complete(Unit)
+
+            verify(exactly = 1) { observeVolume() }
+            coVerify(exactly = 1) { ttsEngine.playStartSound(AceWindowsReadoutItemKey.FfbClipping.Root) }
+            coVerify(exactly = 0) { speakText("ステアリング限界", volume = 42) }
+            confirmVerified(observeVolume, ttsEngine, speakText)
+            verifyObservers()
+        }
+}

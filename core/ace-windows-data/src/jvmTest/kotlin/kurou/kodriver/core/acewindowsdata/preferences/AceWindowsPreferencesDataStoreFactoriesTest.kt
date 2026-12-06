@@ -55,5 +55,9 @@ class AceWindowsPreferencesDataStoreFactoriesTest {
                 val dataStore = createAceWindowsVehicleApproachPreferencesDataStore(dir)
                 dataStore.updateData { it.copy(thresholdMeters = 7.0) }
             }
+            assertWritesTo("ace_windows_auto_ffb_clipping_preferences.pb") { dir ->
+                val dataStore = createAceWindowsFfbClippingPreferencesDataStore(dir)
+                dataStore.updateData { it.copy(readoutText = "変更した文言") }
+            }
         }
 }

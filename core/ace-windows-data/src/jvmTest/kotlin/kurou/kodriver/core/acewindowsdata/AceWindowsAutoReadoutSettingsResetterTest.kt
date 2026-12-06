@@ -6,6 +6,7 @@ import io.mockk.confirmVerified
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapPreferencesRepository
@@ -19,6 +20,7 @@ import kotlin.test.assertSame
 
 class AceWindowsAutoReadoutSettingsResetterTest {
     private val brakeTemperaturePreferencesRepository: AceWindowsBrakeTemperaturePreferencesRepository = mockk()
+    private val ffbClippingPreferencesRepository: AceWindowsFfbClippingPreferencesRepository = mockk()
     private val flagPreferencesRepository: AceWindowsFlagPreferencesRepository = mockk()
     private val flagReadoutTextPreferencesRepository: AceWindowsFlagReadoutTextPreferencesRepository = mockk()
     private val myBestLapPreferencesRepository: AceWindowsMyBestLapPreferencesRepository = mockk()
@@ -29,6 +31,7 @@ class AceWindowsAutoReadoutSettingsResetterTest {
     private val resetter =
         AceWindowsAutoReadoutSettingsResetter(
             brakeTemperaturePreferencesRepository = brakeTemperaturePreferencesRepository,
+            ffbClippingPreferencesRepository = ffbClippingPreferencesRepository,
             flagPreferencesRepository = flagPreferencesRepository,
             flagReadoutTextPreferencesRepository = flagReadoutTextPreferencesRepository,
             myBestLapPreferencesRepository = myBestLapPreferencesRepository,
@@ -42,6 +45,7 @@ class AceWindowsAutoReadoutSettingsResetterTest {
     fun `対象のRepositoryをすべて一度ずつリセットする`() =
         runTest {
             coEvery { brakeTemperaturePreferencesRepository.resetToDefault() } returns Unit
+            coEvery { ffbClippingPreferencesRepository.resetToDefault() } returns Unit
             coEvery { flagPreferencesRepository.resetToDefault() } returns Unit
             coEvery { flagReadoutTextPreferencesRepository.resetToDefault() } returns Unit
             coEvery { myBestLapPreferencesRepository.resetToDefault() } returns Unit
@@ -53,6 +57,7 @@ class AceWindowsAutoReadoutSettingsResetterTest {
             resetter.resetToDefault()
 
             coVerify(exactly = 1) { brakeTemperaturePreferencesRepository.resetToDefault() }
+            coVerify(exactly = 1) { ffbClippingPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { flagPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { flagReadoutTextPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { myBestLapPreferencesRepository.resetToDefault() }
@@ -62,6 +67,7 @@ class AceWindowsAutoReadoutSettingsResetterTest {
             coVerify(exactly = 1) { vehicleApproachPreferencesRepository.resetToDefault() }
             confirmVerified(
                 brakeTemperaturePreferencesRepository,
+                ffbClippingPreferencesRepository,
                 flagPreferencesRepository,
                 flagReadoutTextPreferencesRepository,
                 myBestLapPreferencesRepository,
@@ -77,12 +83,14 @@ class AceWindowsAutoReadoutSettingsResetterTest {
         runTest {
             val failure = IllegalStateException("reset failed")
             coEvery { brakeTemperaturePreferencesRepository.resetToDefault() } returns Unit
+            coEvery { ffbClippingPreferencesRepository.resetToDefault() } returns Unit
             coEvery { flagPreferencesRepository.resetToDefault() } returns Unit
             coEvery { flagReadoutTextPreferencesRepository.resetToDefault() } throws failure
 
             assertSame(failure, assertFailsWith<IllegalStateException> { resetter.resetToDefault() })
 
             coVerify(exactly = 1) { brakeTemperaturePreferencesRepository.resetToDefault() }
+            coVerify(exactly = 1) { ffbClippingPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { flagPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { flagReadoutTextPreferencesRepository.resetToDefault() }
             coVerify(exactly = 0) { myBestLapPreferencesRepository.resetToDefault() }
@@ -92,6 +100,7 @@ class AceWindowsAutoReadoutSettingsResetterTest {
             coVerify(exactly = 0) { vehicleApproachPreferencesRepository.resetToDefault() }
             confirmVerified(
                 brakeTemperaturePreferencesRepository,
+                ffbClippingPreferencesRepository,
                 flagPreferencesRepository,
                 flagReadoutTextPreferencesRepository,
                 myBestLapPreferencesRepository,

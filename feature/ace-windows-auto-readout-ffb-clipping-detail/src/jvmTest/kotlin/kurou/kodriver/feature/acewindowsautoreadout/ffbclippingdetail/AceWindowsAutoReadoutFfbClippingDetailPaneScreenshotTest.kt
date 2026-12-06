@@ -20,7 +20,9 @@ class AceWindowsAutoReadoutFfbClippingDetailPaneScreenshotTest {
                 KoDriverTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
-                            AceWindowsAutoReadoutFfbClippingDetailPane()
+                            AceWindowsAutoReadoutFfbClippingDetailPaneContent(
+                                AceWindowsAutoReadoutFfbClippingDetailUiState(isTextToSpeechAvailable = true),
+                            )
                         }
                     }
                 }
@@ -35,7 +37,9 @@ class AceWindowsAutoReadoutFfbClippingDetailPaneScreenshotTest {
                 KoDriverTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
-                            AceWindowsAutoReadoutFfbClippingDetailPane()
+                            AceWindowsAutoReadoutFfbClippingDetailPaneContent(
+                                AceWindowsAutoReadoutFfbClippingDetailUiState(isTextToSpeechAvailable = true),
+                            )
                         }
                     }
                 }
