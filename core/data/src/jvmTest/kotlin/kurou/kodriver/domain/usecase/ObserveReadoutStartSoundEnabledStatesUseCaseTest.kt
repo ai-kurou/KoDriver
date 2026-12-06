@@ -58,6 +58,7 @@ class ObserveReadoutStartSoundEnabledStatesUseCaseTest {
                     AceWindowsReadoutItemKey.TyreTemperature.Root to true,
                     AceWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     AceWindowsReadoutItemKey.MyBestLap.Root to true,
+                    AceWindowsReadoutItemKey.FfbClipping.Root to true,
                 ),
                 useCase().first(),
             )

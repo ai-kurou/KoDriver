@@ -73,6 +73,7 @@ class AutoReadoutItemCategoryTest {
         }
         assertNull(autoReadoutItemCategory(AceWindowsReadoutItemKey.VehicleApproach.Root))
         assertNull(autoReadoutItemCategory(AceWindowsReadoutItemKey.Flag.Root))
+        assertNull(autoReadoutItemCategory(AceWindowsReadoutItemKey.FfbClipping.Root))
     }
 
     @Test

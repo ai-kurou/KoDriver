@@ -325,8 +325,9 @@ private fun ReorderableCollectionItemScope.AutoReadoutReorderableRow(
     onReadoutEnabledChanged: (ReadoutItemKey, Boolean) -> Unit,
     onStartSoundEnabledChanged: (ReadoutItemKey, Boolean) -> Unit,
 ) {
-    val isSelected =
-        AutoReadoutListItemType.fromId(uiState.selectedSimulator, item) == uiState.selectedItem
+    // 項目種別を持たない行（詳細画面が未実装の項目）は、未選択（null）と一致しても選択扱いにしない。
+    val itemType = AutoReadoutListItemType.fromId(uiState.selectedSimulator, item)
+    val isSelected = itemType != null && itemType == uiState.selectedItem
     AutoReadoutListItemCard(
         modifier =
             (sharedBounds?.modifier(item) ?: Modifier)

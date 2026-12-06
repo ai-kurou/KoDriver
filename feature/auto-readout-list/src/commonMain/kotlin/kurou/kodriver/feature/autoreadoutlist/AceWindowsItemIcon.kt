@@ -13,5 +13,6 @@ internal fun aceWindowsItemIcon(itemId: AceWindowsReadoutItemKey): SymbolIcon =
         is AceWindowsReadoutItemKey.TyreTemperature -> MaterialSymbols.DEVICE_THERMOSTAT
         is AceWindowsReadoutItemKey.BrakeTemperature -> MaterialSymbols.DEVICE_THERMOSTAT
         is AceWindowsReadoutItemKey.MyBestLap -> MaterialSymbols.TIMER
+        is AceWindowsReadoutItemKey.FfbClipping -> MaterialSymbols.VIBRATION
         is AceWindowsReadoutItemKey.CarGap -> MaterialSymbols.STRAIGHTEN
     }

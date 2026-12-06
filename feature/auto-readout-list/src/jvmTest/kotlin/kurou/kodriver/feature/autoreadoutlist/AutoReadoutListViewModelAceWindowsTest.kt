@@ -82,6 +82,7 @@ class AutoReadoutListViewModelAceWindowsTest {
                     AceWindowsReadoutItemKey.TyreTemperature.Root,
                     AceWindowsReadoutItemKey.BrakeTemperature.Root,
                     AceWindowsReadoutItemKey.MyBestLap.Root,
+                    AceWindowsReadoutItemKey.FfbClipping.Root,
                 ),
                 state.items,
             )
@@ -92,6 +93,7 @@ class AutoReadoutListViewModelAceWindowsTest {
             assertEquals(true, state.autoReadoutEnabledStates[AceWindowsReadoutItemKey.RemainingFuel.Root])
             assertEquals(true, state.autoReadoutEnabledStates[AceWindowsReadoutItemKey.RemainingFuelLaps.Root])
             assertEquals(false, state.autoReadoutEnabledStates[AceWindowsReadoutItemKey.MyBestLap.Root])
+            assertEquals(false, state.autoReadoutEnabledStates[AceWindowsReadoutItemKey.FfbClipping.Root])
             assertEquals(false, state.queueEnabledStates[AceWindowsReadoutItemKey.Flag.Root])
             assertEquals(null, state.queueEnabledStates[AceWindowsReadoutItemKey.VehicleApproach.Root])
             assertEquals(true, state.queueEnabledStates[AceWindowsReadoutItemKey.TyreTemperature.Root])
@@ -99,6 +101,7 @@ class AutoReadoutListViewModelAceWindowsTest {
             assertEquals(true, state.queueEnabledStates[AceWindowsReadoutItemKey.RemainingFuel.Root])
             assertEquals(true, state.queueEnabledStates[AceWindowsReadoutItemKey.RemainingFuelLaps.Root])
             assertEquals(false, state.queueEnabledStates[AceWindowsReadoutItemKey.MyBestLap.Root])
+            assertEquals(true, state.queueEnabledStates[AceWindowsReadoutItemKey.FfbClipping.Root])
             verify(exactly = 1) { simulatorRepository.selectedSimulator() }
             verify(exactly = 1) { readoutRepository.observeAutoReadoutEnabledStates("ace_windows") }
             verify(exactly = 1) { readoutRepository.observeAutoReadoutOrder("ace_windows") }

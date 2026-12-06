@@ -14,6 +14,7 @@ import kurou.kodriver.core.designsystem.generated.resources.readout_item_ace_yel
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_blue_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_brake_temperature
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_brake_wear
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_ffb_clipping
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_full_course_yellow
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_my_best_lap
@@ -174,6 +175,19 @@ private fun lmuStandaloneDisplayName(readoutItemKeyValue: String): String? =
         }
     }
 
+/** ACE 固有の項目。 */
+@Composable
+private fun aceWindowsStandaloneDisplayName(readoutItemKeyValue: String): String? =
+    when (readoutItemKeyValue) {
+        "ace_windows_auto_ffb_clipping" -> {
+            stringResource(Res.string.readout_item_ffb_clipping)
+        }
+
+        else -> {
+            null
+        }
+    }
+
 /** LMU・GT7・ACE をまたいで存在する自己ベストラップ・燃料関連の項目。 */
 @Composable
 private fun bestLapAndFuelDisplayName(readoutItemKeyValue: String): String? =
@@ -207,5 +221,6 @@ public fun readoutItemDisplayName(readoutItemKeyValue: String): String =
         ?: vehicleDamageDisplayName(readoutItemKeyValue)
         ?: tyreTemperatureDisplayName(readoutItemKeyValue)
         ?: lmuStandaloneDisplayName(readoutItemKeyValue)
+        ?: aceWindowsStandaloneDisplayName(readoutItemKeyValue)
         ?: bestLapAndFuelDisplayName(readoutItemKeyValue)
         ?: readoutItemKeyValue
