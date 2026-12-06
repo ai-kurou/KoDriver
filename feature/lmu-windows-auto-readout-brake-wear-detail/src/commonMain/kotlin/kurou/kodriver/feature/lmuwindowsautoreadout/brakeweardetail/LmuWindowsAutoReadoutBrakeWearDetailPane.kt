@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -48,6 +50,7 @@ import kurou.kodriver.core.designsystem.generated.resources.class_lmgt3
 import kurou.kodriver.core.designsystem.generated.resources.class_lmgte
 import kurou.kodriver.core.designsystem.generated.resources.class_p2
 import kurou.kodriver.core.designsystem.generated.resources.class_p3
+import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_LOW_THRESHOLD_PERCENT_MAX
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_LOW_THRESHOLD_PERCENT_MIN
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_PERCENT_PLACEHOLDER
@@ -273,9 +276,9 @@ private fun VehicleClassImageOption(
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = if (selected) colors.primaryContainer else colors.surfaceContainerLow,
-        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
-        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
+        color = animateSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
+        contentColor = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
+        border = BorderStroke(1.dp, animateSelectionColor(if (selected) colors.primary else colors.outlineVariant)),
         modifier =
             modifier.semantics { contentDescription = accessibleName }.selectable(
                 selected = selected,
@@ -297,6 +300,17 @@ private fun VehicleClassImageOption(
             Text("$percent%", style = MaterialTheme.typography.labelLarge)
         }
     }
+}
+
+/** 選択状態で変わる色を、一覧の行の選択と同じ速さで切り替える。 */
+@Composable
+private fun animateSelectionColor(target: Color): Color {
+    val color by animateColorAsState(
+        targetValue = target,
+        animationSpec = listRowSelectionAnimationSpec(),
+        label = "selectionColor",
+    )
+    return color
 }
 
 private val VEHICLE_CLASS_OPTION_WIDTH = 104.dp
