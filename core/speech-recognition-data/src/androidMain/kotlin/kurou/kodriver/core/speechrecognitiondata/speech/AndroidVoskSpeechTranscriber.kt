@@ -12,14 +12,55 @@ import java.io.File
 /** アプリに同梱した日本語モデルの assets 内のディレクトリ名。 */
 internal const val VOSK_MODEL_ASSET_DIRECTORY = "vosk-model-ja"
 
+/** Vosk の `Model` を閉じる窓口。 */
+internal interface VoskModelPort : AutoCloseable
+
+/** Vosk のネイティブ呼び出し（`LibVosk`・`Model`・`Recognizer`）を包む窓口。ホストJVMではネイティブを読めないため、フェイクに差し替えて検証する。 */
+internal interface VoskEngine {
+    /** [path] のモデルを開く。 */
+    fun openModel(path: String): VoskModelPort
+
+    /** [model] から認識器を作る。[grammar] が null のときは語彙を絞らない。 */
+    fun createRecognizer(
+        model: VoskModelPort,
+        grammar: String?,
+    ): VoskRecognizerPort
+}
+
+private class NativeVoskModel(
+    val model: Model,
+) : VoskModelPort {
+    override fun close() = model.close()
+}
+
+/** ネイティブの Vosk を呼ぶだけの薄いアダプターのため、ユニットテストの対象にしない。 */
+internal class NativeVoskEngine : VoskEngine {
+    override fun openModel(path: String): VoskModelPort {
+        LibVosk.setLogLevel(LogLevel.WARNINGS)
+        return NativeVoskModel(Model(path))
+    }
+
+    override fun createRecognizer(
+        model: VoskModelPort,
+        grammar: String?,
+    ): VoskRecognizerPort {
+        val native = (model as NativeVoskModel).model
+        val sampleRate = MICROPHONE_SAMPLE_RATE_HZ.toFloat()
+        return VoskRecognizerAdapter(
+            if (grammar == null) Recognizer(native, sampleRate) else Recognizer(native, sampleRate, grammar),
+        )
+    }
+}
+
 /**
  * assets に同梱した日本語モデルから [SpeechTranscriber] を作る。モデルが同梱されていないビルドでは利用不可になる。
  * Vosk の `Model` は assets を直接読めずディレクトリのパスを要求するため、初回とアプリの更新後に端末の内部ストレージへ展開する
  * （[VoskModelInstaller]。同梱モデルの差し替えが古いモデルのまま残らないよう、アプリの最終更新時刻を version にする）。
- * プラットフォームのAPIを直接呼ぶ薄いアダプターのため、ユニットテストの対象にしない。
+ * ネイティブ呼び出しは [VoskEngine] に閉じ込めている。
  */
 internal class AndroidVoskSpeechTranscriberFactory(
     private val context: Context,
+    private val engine: VoskEngine = NativeVoskEngine(),
 ) : SpeechTranscriberFactory {
     override fun isAvailable(): Boolean =
         context.assets
@@ -29,24 +70,13 @@ internal class AndroidVoskSpeechTranscriberFactory(
 
     override fun create(): SpeechTranscriber {
         val directory = installModel()
-        LibVosk.setLogLevel(LogLevel.WARNINGS)
-        val model = Model(directory.absolutePath)
-        var commandRecognizer: Recognizer? = null
-        var wakeWordRecognizer: Recognizer? = null
+        val model = engine.openModel(directory.absolutePath)
+        var commandRecognizer: VoskRecognizerPort? = null
+        var wakeWordRecognizer: VoskRecognizerPort? = null
         return try {
-            val commandGrammar = loadCommandGrammar(directory)
-            commandRecognizer =
-                if (commandGrammar == null) {
-                    Recognizer(model, MICROPHONE_SAMPLE_RATE_HZ.toFloat())
-                } else {
-                    Recognizer(model, MICROPHONE_SAMPLE_RATE_HZ.toFloat(), commandGrammar)
-                }
-            wakeWordRecognizer = Recognizer(model, MICROPHONE_SAMPLE_RATE_HZ.toFloat(), wakeWordGrammar())
-            ModeSwitchingTranscriber(
-                VoskRecognizerAdapter(commandRecognizer),
-                VoskRecognizerAdapter(wakeWordRecognizer),
-                model::close,
-            )
+            commandRecognizer = engine.createRecognizer(model, loadCommandGrammar(directory))
+            wakeWordRecognizer = engine.createRecognizer(model, wakeWordGrammar())
+            ModeSwitchingTranscriber(commandRecognizer, wakeWordRecognizer, model::close)
         } catch (e: Exception) {
             // 呼び出し側は閉じる対象を受け取れないため、作成済みのネイティブ資源はここで解放する
             wakeWordRecognizer?.close()
@@ -64,19 +94,20 @@ internal class AndroidVoskSpeechTranscriberFactory(
             copyModel = { copyAsset(context.assets, VOSK_MODEL_ASSET_DIRECTORY, it) },
         ).install()
     }
+}
 
-    private fun copyAsset(
-        assets: AssetManager,
-        path: String,
-        target: File,
-    ) {
-        val children = assets.list(path).orEmpty()
-        if (children.isEmpty()) {
-            assets.open(path).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
-        } else {
-            target.mkdirs()
-            children.forEach { copyAsset(assets, "$path/$it", File(target, it)) }
-        }
+/** assets の [path] 以下を [target] へ再帰的にコピーする。子が無ければファイルとして扱う。 */
+internal fun copyAsset(
+    assets: AssetManager,
+    path: String,
+    target: File,
+) {
+    val children = assets.list(path).orEmpty()
+    if (children.isEmpty()) {
+        assets.open(path).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+    } else {
+        target.mkdirs()
+        children.forEach { copyAsset(assets, "$path/$it", File(target, it)) }
     }
 }
 
