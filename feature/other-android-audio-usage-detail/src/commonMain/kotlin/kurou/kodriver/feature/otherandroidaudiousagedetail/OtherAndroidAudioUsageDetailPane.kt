@@ -2,7 +2,6 @@ package kurou.kodriver.feature.otherandroidaudiousagedetail
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -52,6 +51,7 @@ import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlayingEqualizer
+import kurou.kodriver.core.designsystem.animateListRowSelectionColor
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.model.AndroidAudioUsage
 import kurou.kodriver.feature.otherandroidaudiousagedetail.generated.resources.Res
@@ -260,12 +260,12 @@ private fun AndroidAudioUsageCard(
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = animateSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
-        contentColor = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
+        color = animateListRowSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
+        contentColor = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
         border =
             BorderStroke(
                 CARD_BORDER_WIDTH,
-                animateSelectionColor(if (selected) colors.primary else colors.outlineVariant),
+                animateListRowSelectionColor(if (selected) colors.primary else colors.outlineVariant),
             ),
         modifier =
             Modifier.fillMaxWidth().padding(vertical = KoDriverSpacing.small).selectable(
@@ -311,8 +311,8 @@ private fun AndroidAudioUsageAvatar(
     Box(modifier = Modifier.size(AVATAR_SIZE).clearAndSetSemantics {}) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
-            color = animateSelectionColor(if (selected) colors.primary else colors.surfaceContainerHighest),
-            contentColor = animateSelectionColor(if (selected) colors.onPrimary else colors.onSurfaceVariant),
+            color = animateListRowSelectionColor(if (selected) colors.primary else colors.surfaceContainerHighest),
+            contentColor = animateListRowSelectionColor(if (selected) colors.onPrimary else colors.onSurfaceVariant),
             modifier = Modifier.fillMaxSize(),
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -349,7 +349,7 @@ private fun AndroidAudioUsageTexts(
         Text(
             description,
             style = MaterialTheme.typography.bodyMedium,
-            color = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant),
+            color = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant),
         )
     }
 }
@@ -368,10 +368,10 @@ private fun AndroidAudioUsagePreviewButton(
         colors =
             IconButtonDefaults.filledTonalIconButtonColors(
                 containerColor =
-                    animateSelectionColor(
+                    animateListRowSelectionColor(
                         if (selected) colors.primary else colors.surfaceContainerHighest,
                     ),
-                contentColor = animateSelectionColor(if (selected) colors.onPrimary else colors.primary),
+                contentColor = animateListRowSelectionColor(if (selected) colors.onPrimary else colors.primary),
             ),
     ) {
         AnimatedContent(
@@ -433,17 +433,6 @@ private fun SelectionCheckBadge(
     ) {
         content()
     }
-}
-
-/** 選択状態で変わる色を、一覧の行の選択と同じ速さで切り替える。 */
-@Composable
-private fun animateSelectionColor(target: Color): Color {
-    val color by animateColorAsState(
-        targetValue = target,
-        animationSpec = listRowSelectionAnimationSpec(),
-        label = "selectionColor",
-    )
-    return color
 }
 
 @Preview(showBackground = true)

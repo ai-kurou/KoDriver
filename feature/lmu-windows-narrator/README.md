@@ -41,7 +41,7 @@ Koinモジュールは`ObserveVoiceSpeedUseCase`・`ObserveVoicePitchUseCase`を
 
 手動の「燃料残り周回数」の仕様は [`core/lmu-windows-domain/README.md`](../../core/lmu-windows-domain/README.md) を参照。
 
-`LmuWindowsNarratorFlow` は LMU の選択切り替え、有効状態・クラス別閾値・テレメトリ入力の合成、手動要求のマージを cold Flow として提供する。`LmuWindowsNarratorViewModel` は `viewModelScope` と `stateIn` / `shareIn`、初期値、最新値・受信時刻の保持と選択解除時の破棄、読み上げ判定・イベント処理を管理する。手動読み上げ項目の組み立て（鮮度判定・残存率・最高温度・残り周回数）は、最新値のスナップショットを受け取る `LmuWindowsManualReadoutComposer` が行う。
+`LmuWindowsNarratorFlow` は LMU の選択切り替え、有効状態・クラス別閾値・テレメトリ入力の合成、手動要求のマージを cold Flow として提供する。`LmuWindowsNarratorViewModel` は `viewModelScope` と `stateIn` / `shareIn`、初期値、最新値・受信時刻の保持と選択解除時の破棄、読み上げ判定・イベント処理を管理する。読み上げ判定に使う閾値・設定値の購読と初期値は `LmuWindowsNarratorReadoutThresholds` が持ち、ViewModel は判定のたびに有効状態と周回数を合わせて `LmuWindowsNarratorReadoutSettings` を作らせる。ピットタイミング3項目の判定・候補の選択・周回ゲート・履歴への記録は `LmuWindowsPitTimingDecider` が行う。手動読み上げ項目の組み立て（鮮度判定・残存率・最高温度・残り周回数）は、最新値のスナップショットを受け取る `LmuWindowsManualReadoutComposer` が行う。
 
 手動の「クラス内前後車とのギャップ」の仕様は [`core/lmu-windows-domain/README.md`](../../core/lmu-windows-domain/README.md) を参照。
 
@@ -80,7 +80,7 @@ SpeakerはLMU本文と各グループの本文を網羅的な `when` で解決�
 `LmuWindowsNarratorModule` は `isCustomSpeakEvent = ::isLmuWindowsCustomSpeakEvent` で対象を判定し、
 Speakerと同じくLMUイベントと `DebugReadoutText` を対象とする。他シミュレーターのイベントは解決済み本文を持つ場合も読み上げない。
 ピットタイミングの周回ゲートとソース選択は本文ではなく `laps` を使い続ける。
-読み上げ済みの周回数は、ソース選択と周回ゲートを通過した警告のみViewModelで記録する。
+読み上げ済みの周回数は、ソース選択と周回ゲートを通過した警告のみ `LmuWindowsPitTimingDecider` で記録する。
 
 自由文言の解決で例外が発生した場合はエラーを記録し、当該イベントの開始音・本文を要求せず、
 空文字と `SKIPPED` をテレメトリログに保存する。同じ入力の後続イベントと次回以降の収集は継続する。
@@ -157,7 +157,7 @@ ProtoNumber 8〜10を追加する。既存フィールド1〜7は維持し、旧
 燃料警告は `energySource == LmuWindowsEnergySource.Fuel`（P2/P2Elms/P3/GTE/Unknown）でのみ発火し、
 VEクラス・無効設定でも燃料消費の追跡と評価周の更新を続ける。詳細の燃料設定はクラスに関わらず表示し、listPaneは変更しない。
 `pitTimingJob` が `exactPercent / 100.0` を一度だけ追跡し、手動の燃料残り周回数と `pitTimingFuel.trackingState` を共有する。
-VE・タイヤ・燃料の候補の最小周回数を選び、共通の `PitTimingLapGate` を通った候補だけ読み上げ履歴へ記録する。
+`LmuWindowsPitTimingDecider` がVE・タイヤ・燃料の候補の最小周回数を選び、共通の `PitTimingLapGate` を通った候補だけ読み上げ履歴へ記録する。
 給油周を消費量の推定から除外し、給油で警告履歴を再武装、周回巻き戻りで追跡・評価履歴を初期化する。
 通常の既定文言は「燃料は残り約{laps}周」、0周以下は「燃料は残り1周未満」。保存文言の解決・開始音・優先度・キュー・ログは
 既存の `PitTiming.Root` の流儀を使い、ログに燃料スナップショットと判定状態を含める。
