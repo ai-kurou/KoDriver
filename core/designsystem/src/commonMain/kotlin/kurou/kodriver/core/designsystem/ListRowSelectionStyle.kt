@@ -49,6 +49,17 @@ public fun animateListRowSelectionStyle(isSelected: Boolean): ListRowSelectionSt
     return ListRowSelectionStyle(containerColor, borderColor, shadowElevation)
 }
 
+/** 選択状態で変わる色を、一覧の行の選択と同じ速さで切り替える。 */
+@Composable
+public fun animateListRowSelectionColor(target: Color): Color {
+    val color by animateColorAsState(
+        targetValue = target,
+        animationSpec = listRowSelectionAnimationSpec(),
+        label = "selectionColor",
+    )
+    return color
+}
+
 /** [style] の影と枠線を付ける。背景色はカード側に [ListRowSelectionStyle.containerColor] を渡す。 */
 @Composable
 public fun Modifier.listRowSelection(
