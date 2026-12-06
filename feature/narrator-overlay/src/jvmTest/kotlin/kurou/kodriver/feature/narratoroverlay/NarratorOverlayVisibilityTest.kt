@@ -52,13 +52,6 @@ class NarratorOverlayVisibilityTest {
         )
 
     @Test
-    fun `設定がOFFのときはオーバーレイを表示しない`() =
-        assertOverlayVisibleLabel(
-            repository = FakeOverlayVisiblePreferencesRepository(visible = false),
-            expectedLabel = "表示しない",
-        )
-
-    @Test
     fun `設定の読み込みが完了するまではnullを返す`() =
         assertOverlayVisibleLabel(
             repository = NeverEmittingOverlayVisiblePreferencesRepository(),

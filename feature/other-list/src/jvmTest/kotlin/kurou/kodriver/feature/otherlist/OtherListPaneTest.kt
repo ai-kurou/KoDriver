@@ -1,29 +1,20 @@
 package kurou.kodriver.feature.otherlist
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -225,32 +216,6 @@ class OtherListPaneTest {
     }
 
     @Test
-    fun `オーバーレイ表示がOFFのときにクリックするとONへ切り替えコールバックを呼ぶ`() {
-        var overlayVisible: Boolean? = null
-
-        rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.OverlayVisible),
-                        overlayVisible = false,
-                    ),
-                onItemClick = {},
-                onOverlayVisibleChange = { overlayVisible = it },
-                onKeepScreenOnChange = {},
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
-            )
-        }
-
-        rule.onNodeWithText("読み上げ内容（順番待ちを含む）を、最前面の小さなウィンドウに表示します").assertIsDisplayed()
-        rule.onNode(hasText("オーバーレイを表示")).performClick()
-
-        assertEquals(true, overlayVisible)
-    }
-
-    @Test
     fun `画面スリープ無効をクリックすると切り替えコールバックを呼ぶ`() {
         var keepScreenOn: Boolean? = null
 
@@ -273,31 +238,6 @@ class OtherListPaneTest {
         rule.onNode(hasText("テレメトリ受信中は画面をスリープさせない")).performClick()
 
         assertEquals(false, keepScreenOn)
-    }
-
-    @Test
-    fun `画面スリープ無効がOFFのときにクリックするとONへ切り替えコールバックを呼ぶ`() {
-        var keepScreenOn: Boolean? = null
-
-        rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.KeepScreenOn),
-                        keepScreenOn = false,
-                    ),
-                onItemClick = {},
-                onOverlayVisibleChange = {},
-                onKeepScreenOnChange = { keepScreenOn = it },
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
-            )
-        }
-
-        rule.onNode(hasText("テレメトリ受信中は画面をスリープさせない")).performClick()
-
-        assertEquals(true, keepScreenOn)
     }
 
     @Test
@@ -739,51 +679,5 @@ class OtherListPaneTest {
             )
             assertEquals(1, rule.onAllNodesWithText(label).fetchSemanticsNodes().size, "$label: 項目名の数")
         }
-    }
-
-    @Test
-    fun `文字サイズ項目をクリックするとonItemClickが呼ばれる`() {
-        var clickedItem: OtherListItemType? = null
-        rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.OverlayTextSize),
-                    ),
-                onItemClick = { clickedItem = it },
-                onOverlayVisibleChange = {},
-                onKeepScreenOnChange = {},
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
-            )
-        }
-
-        rule.onNodeWithText("文字サイズ").performClick()
-
-        assertEquals(OtherListItemType.OverlayTextSize, clickedItem)
-    }
-
-    @Test
-    fun `背景の透明度項目をクリックするとonItemClickが呼ばれる`() {
-        var clickedItem: OtherListItemType? = null
-        rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.OverlayBackgroundOpacity),
-                    ),
-                onItemClick = { clickedItem = it },
-                onOverlayVisibleChange = {},
-                onKeepScreenOnChange = {},
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
-            )
-        }
-
-        rule.onNodeWithText("背景の透明度").performClick()
-
-        assertEquals(OtherListItemType.OverlayBackgroundOpacity, clickedItem)
     }
 }

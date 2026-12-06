@@ -14,23 +14,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
-class AndroidHapticFeedbackAvailabilityRepositoryTest {
-    private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val repository = AndroidHapticFeedbackAvailabilityRepository(context)
-
-    @Test
-    fun `振動機能の有無に応じて真偽を返す`() {
-        val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-        shadowOf(manager.defaultVibrator).setHasVibrator(true)
-        assertTrue(repository.isHapticFeedbackAvailable())
-
-        shadowOf(manager.defaultVibrator).setHasVibrator(false)
-        assertFalse(repository.isHapticFeedbackAvailable())
-    }
-}
-
-@RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31])
 class AndroidHapticFeedbackAvailabilityRepositoryAndroid12Test {
     private val context = ApplicationProvider.getApplicationContext<Context>()

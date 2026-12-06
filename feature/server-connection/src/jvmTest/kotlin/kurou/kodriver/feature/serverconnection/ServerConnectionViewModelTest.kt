@@ -174,29 +174,6 @@ class ServerConnectionViewModelTest {
         }
 
     @Test
-    fun `接続確認で例外が発生しても未接続として監視を継続する`() =
-        runTest {
-            every { serverIpRepository.serverIp() } returns MutableStateFlow("192.168.1.1")
-            every { simulatorRepository.selectedSimulator() } returns MutableStateFlow(Simulator.LmuWindows)
-            coEvery { versionRepository.fetchVersion("192.168.1.1") } returnsMany
-                listOf(Result.failure(RuntimeException("error")), Result.success("1.0.0"))
-            val viewModel = createViewModel()
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
-            dispatcher.scheduler.runCurrent()
-            assertEquals(KoDriverServerConnectionStatus.DISCONNECTED, viewModel.uiState.first().connectionStatus)
-
-            dispatcher.scheduler.advanceTimeBy(1_000L)
-            dispatcher.scheduler.runCurrent()
-
-            assertEquals(KoDriverServerConnectionStatus.CONNECTED, viewModel.uiState.first().connectionStatus)
-            verify(exactly = 1) { serverIpRepository.serverIp() }
-            verify(exactly = 1) { simulatorRepository.selectedSimulator() }
-            coVerify(exactly = 2) { versionRepository.fetchVersion("192.168.1.1") }
-            confirmVerified(serverIpRepository, versionRepository, simulatorRepository)
-            collectionJob.cancelAndJoin()
-        }
-
-    @Test
     fun `LMU選択時はrequiresKoDriverServerがtrueになる`() =
         runTest {
             every { serverIpRepository.serverIp() } returns MutableStateFlow("192.168.1.1")

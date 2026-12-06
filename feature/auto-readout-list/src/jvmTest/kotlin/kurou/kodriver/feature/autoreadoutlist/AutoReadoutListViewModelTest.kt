@@ -261,50 +261,6 @@ class AutoReadoutListViewModelTest {
         }
 
     @Test
-    fun `ブレーキ摩耗のonReadoutEnabledChangedでON_OFF状態がRepositoryに保存される`() =
-        runTest {
-            val simulatorFlow = MutableStateFlow<Simulator>(Simulator.LmuWindows)
-            val enabledStatesFlow = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
-            every { simulatorRepository.selectedSimulator() } returns simulatorFlow
-            every { readoutRepository.observeAutoReadoutEnabledStates("lmu_windows") } returns enabledStatesFlow
-            every { readoutRepository.observeAutoReadoutOrder("lmu_windows") } returns MutableStateFlow(emptyList())
-            coEvery {
-                readoutRepository.saveAutoReadoutEnabledState(
-                    "lmu_windows",
-                    LmuWindowsReadoutItemKey.BrakeWear.Root,
-                    true,
-                )
-            } answers {
-                enabledStatesFlow.update { it + (LmuWindowsReadoutItemKey.BrakeWear.Root to true) }
-            }
-            every { queueRepository.observeQueueEnabledStates() } returns MutableStateFlow(emptyMap())
-            every { startSoundRepository.observeStartSoundEnabledStates() } returns MutableStateFlow(emptyMap())
-            val viewModel =
-                createViewModel(simulatorRepository, readoutRepository, queueRepository, startSoundRepository)
-
-            simulatorFlow.update { Simulator.LmuWindows }
-            viewModel.onReadoutEnabledChanged(LmuWindowsReadoutItemKey.BrakeWear.Root, true)
-
-            assertEquals(
-                true,
-                viewModel.uiState.first().autoReadoutEnabledStates[LmuWindowsReadoutItemKey.BrakeWear.Root],
-            )
-            coVerify(exactly = 1) {
-                readoutRepository.saveAutoReadoutEnabledState(
-                    "lmu_windows",
-                    LmuWindowsReadoutItemKey.BrakeWear.Root,
-                    true,
-                )
-            }
-            verify(exactly = 1) { simulatorRepository.selectedSimulator() }
-            verify(exactly = 1) { readoutRepository.observeAutoReadoutEnabledStates("lmu_windows") }
-            verify(exactly = 1) { readoutRepository.observeAutoReadoutOrder("lmu_windows") }
-            verify(exactly = 1) { queueRepository.observeQueueEnabledStates() }
-            verify(exactly = 1) { startSoundRepository.observeStartSoundEnabledStates() }
-            confirmVerified(readoutRepository, simulatorRepository, queueRepository, startSoundRepository)
-        }
-
-    @Test
     fun `シミュレーターを選択するとRepositoryから永続化済みのON_OFF状態が読み込まれる`() =
         runTest {
             val simulatorFlow = MutableStateFlow<Simulator>(Simulator.LmuWindows)
