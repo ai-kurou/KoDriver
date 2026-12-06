@@ -1,6 +1,9 @@
 package kurou.kodriver.presentation
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -27,83 +30,31 @@ class ConnectionBannerTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `CONNECTED状態でメッセージが表示される`() {
-        composeRule.setContent {
-            ConnectionBannerContent(
-                uiState =
-                    ConnectionBannerUiState(
-                        status = ConnectionBannerStatus.CONNECTED,
-                        message = "接続済み",
-                        iconType = ConnectionBannerIconType.NETWORK,
-                    ),
+    fun `状態とアイコンタイプの組ごとにメッセージが表示される`() {
+        val cases =
+            listOf(
+                ConnectionBannerUiState(ConnectionBannerStatus.CONNECTED, "接続済み", ConnectionBannerIconType.NETWORK),
+                ConnectionBannerUiState(ConnectionBannerStatus.DISCONNECTED, "切断中", ConnectionBannerIconType.NETWORK),
+                ConnectionBannerUiState(ConnectionBannerStatus.UNCHECKED, "確認中", ConnectionBannerIconType.NETWORK),
+                ConnectionBannerUiState(
+                    ConnectionBannerStatus.CONNECTED,
+                    "LMU接続済み",
+                    ConnectionBannerIconType.SIMULATOR,
+                ),
+                ConnectionBannerUiState(
+                    ConnectionBannerStatus.DISCONNECTED,
+                    "LMU未接続",
+                    ConnectionBannerIconType.SIMULATOR,
+                ),
             )
+        var uiState by mutableStateOf(cases.first())
+        composeRule.setContent { ConnectionBannerContent(uiState = uiState) }
+
+        cases.forEach { case ->
+            composeRule.runOnIdle { uiState = case }
+
+            composeRule.onNodeWithText(case.message).assertIsDisplayed()
         }
-
-        composeRule.onNodeWithText("接続済み").assertIsDisplayed()
-    }
-
-    @Test
-    fun `DISCONNECTED状態でメッセージが表示される`() {
-        composeRule.setContent {
-            ConnectionBannerContent(
-                uiState =
-                    ConnectionBannerUiState(
-                        status = ConnectionBannerStatus.DISCONNECTED,
-                        message = "切断中",
-                        iconType = ConnectionBannerIconType.NETWORK,
-                    ),
-            )
-        }
-
-        composeRule.onNodeWithText("切断中").assertIsDisplayed()
-    }
-
-    @Test
-    fun `UNCHECKED状態でメッセージが表示される`() {
-        composeRule.setContent {
-            ConnectionBannerContent(
-                uiState =
-                    ConnectionBannerUiState(
-                        status = ConnectionBannerStatus.UNCHECKED,
-                        message = "確認中",
-                        iconType = ConnectionBannerIconType.NETWORK,
-                    ),
-            )
-        }
-
-        composeRule.onNodeWithText("確認中").assertIsDisplayed()
-    }
-
-    @Test
-    fun `SIMULATORアイコンタイプかつCONNECTEDでメッセージが表示される`() {
-        composeRule.setContent {
-            ConnectionBannerContent(
-                uiState =
-                    ConnectionBannerUiState(
-                        status = ConnectionBannerStatus.CONNECTED,
-                        message = "LMU接続済み",
-                        iconType = ConnectionBannerIconType.SIMULATOR,
-                    ),
-            )
-        }
-
-        composeRule.onNodeWithText("LMU接続済み").assertIsDisplayed()
-    }
-
-    @Test
-    fun `SIMULATORアイコンタイプかつDISCONNECTEDでメッセージが表示される`() {
-        composeRule.setContent {
-            ConnectionBannerContent(
-                uiState =
-                    ConnectionBannerUiState(
-                        status = ConnectionBannerStatus.DISCONNECTED,
-                        message = "LMU未接続",
-                        iconType = ConnectionBannerIconType.SIMULATOR,
-                    ),
-            )
-        }
-
-        composeRule.onNodeWithText("LMU未接続").assertIsDisplayed()
     }
 
     @Test

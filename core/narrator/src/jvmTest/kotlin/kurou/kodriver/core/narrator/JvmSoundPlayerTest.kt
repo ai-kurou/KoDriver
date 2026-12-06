@@ -141,24 +141,6 @@ class JvmSoundPlayerTest {
         }
 
     @Test
-    fun `音量設定とstartの失敗でも停止と解放を行う`() =
-        runTest {
-            for (stage in listOf("gain", "start")) {
-                audio.line.calls.clear()
-                audio.streamClosed = false
-                audio.line.failures = setOf(stage)
-                val player = player(StandardTestDispatcher(testScheduler))
-
-                player.play(byteArrayOf(1))
-
-                assertEquals(listOf("stop", "close"), audio.line.calls.takeLast(2))
-                assertTrue(audio.streamClosed)
-                assertFalse(player.isPlaying)
-            }
-            assertEquals(2, errors.size)
-        }
-
-    @Test
     fun `読み取り失敗でも停止と解放を行い再生状態を戻す`() =
         runTest {
             audio.failureAt = "read"
@@ -173,9 +155,10 @@ class JvmSoundPlayerTest {
         }
 
     @Test
-    fun `書き込みとdrainの失敗でも停止と解放を行う`() =
+    fun `音量設定・start・書き込み・drain・stop・closeの失敗でも停止と解放を行い再生状態を解除する`() =
         runTest {
-            for (stage in listOf("write", "drain")) {
+            val stages = listOf("gain", "start", "write", "drain", "stop", "close")
+            for (stage in stages) {
                 audio.line.calls.clear()
                 audio.streamClosed = false
                 audio.line.failures = setOf(stage)
@@ -183,28 +166,11 @@ class JvmSoundPlayerTest {
 
                 player.play(byteArrayOf(1))
 
-                assertEquals(listOf("stop", "close"), audio.line.calls.takeLast(2))
-                assertFalse(player.isPlaying)
+                assertEquals(listOf("stop", "close"), audio.line.calls.takeLast(2), stage)
+                assertTrue(audio.streamClosed, stage)
+                assertFalse(player.isPlaying, stage)
             }
-            assertEquals(2, errors.size)
-        }
-
-    @Test
-    fun `stopとcloseの失敗でも再生状態を解除しストリームを閉じる`() =
-        runTest {
-            for (stage in listOf("stop", "close")) {
-                audio.line.calls.clear()
-                audio.streamClosed = false
-                audio.line.failures = setOf(stage)
-                val player = player(StandardTestDispatcher(testScheduler))
-
-                player.play(byteArrayOf(1))
-
-                assertEquals(listOf("stop", "close"), audio.line.calls.takeLast(2))
-                assertTrue(audio.streamClosed)
-                assertFalse(player.isPlaying)
-            }
-            assertEquals(2, errors.size)
+            assertEquals(stages.size, errors.size)
         }
 
     @Test

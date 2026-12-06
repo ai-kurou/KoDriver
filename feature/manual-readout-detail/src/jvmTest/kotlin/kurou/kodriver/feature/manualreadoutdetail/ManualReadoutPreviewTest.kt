@@ -50,152 +50,168 @@ class ManualReadoutPreviewTest {
         )
     }
 
-    @Test
-    fun `ACEタイヤ温度をサンプル温度に置換する`() {
-        val key = AceWindowsReadoutItemKey.TyreTemperature.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.AceWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("タイヤ温度は90℃", manualReadoutPreview(state))
-        assertEquals("温度90 {other}", manualReadoutPreview(state.copy(itemTexts = mapOf(key to "温度{celsius} {other}"))))
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-    }
+    private data class PreviewCase(
+        val name: String,
+        val simulatorId: String,
+        val key: String,
+        val defaultText: String,
+        val edits: List<Pair<String, String>> = emptyList(),
+        val appendedKey: String? = null,
+        val expectedWithAppended: String? = null,
+    )
 
-    @Test
-    fun `ACEブレーキ温度をサンプル温度に置換する`() {
-        val key = AceWindowsReadoutItemKey.BrakeTemperature.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.AceWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("ブレーキ温度は500℃", manualReadoutPreview(state))
-        assertEquals("温度500 {other}", manualReadoutPreview(state.copy(itemTexts = mapOf(key to "温度{celsius} {other}"))))
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-    }
-
-    @Test
-    fun `ACE前後車ギャップをサンプル秒数に置換する`() {
-        val key = AceWindowsReadoutItemKey.CarGap.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.AceWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("前方1.5秒、後方2.3秒", manualReadoutPreview(state))
-        assertEquals("2.3 {other}", manualReadoutPreview(state.copy(itemTexts = mapOf(key to "{behind} {other}"))))
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-    }
-
-    @Test
-    fun `ACE自己ベストラップをサンプルタイムに置換する`() {
-        val key = AceWindowsReadoutItemKey.MyBestLap.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.AceWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("自己ベストラップ 1分23秒456", manualReadoutPreview(state))
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-    }
-
-    @Test
-    fun `エネルギー周回数はサンプル周回数に置換し空欄を除いて保存順に連結する`() {
-        val key = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("バーチャルエネルギーは残り約3周", manualReadoutPreview(state))
-        assertEquals(
-            "エネルギーは残り約3周",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "エネルギーは残り約{laps}周"))),
-        )
-        assertEquals(
-            "あと3 {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "あと{laps} {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-        assertEquals(
-            "バーチャルエネルギーは残り約3周、タイヤ温度は90℃",
-            manualReadoutPreview(
-                state.copy(selectedItemKeys = listOf(key, LmuWindowsReadoutItemKey.TyreTemperature.Root.value)),
+    private val lmu = Simulator.LmuWindows.id
+    private val tyre = LmuWindowsReadoutItemKey.TyreTemperature.Root.value
+    private val previewCases =
+        listOf(
+            PreviewCase(
+                "ACEタイヤ温度",
+                Simulator.AceWindows.id,
+                AceWindowsReadoutItemKey.TyreTemperature.Root.value,
+                "タイヤ温度は90℃",
+                listOf("温度{celsius} {other}" to "温度90 {other}"),
+            ),
+            PreviewCase(
+                "ACEブレーキ温度",
+                Simulator.AceWindows.id,
+                AceWindowsReadoutItemKey.BrakeTemperature.Root.value,
+                "ブレーキ温度は500℃",
+                listOf("温度{celsius} {other}" to "温度500 {other}"),
+            ),
+            PreviewCase(
+                "ACE前後車ギャップ",
+                Simulator.AceWindows.id,
+                AceWindowsReadoutItemKey.CarGap.Root.value,
+                "前方1.5秒、後方2.3秒",
+                listOf("{behind} {other}" to "2.3 {other}"),
+            ),
+            PreviewCase(
+                "ACE自己ベストラップ",
+                Simulator.AceWindows.id,
+                AceWindowsReadoutItemKey.MyBestLap.Root.value,
+                "自己ベストラップ 1分23秒456",
+            ),
+            PreviewCase(
+                "エネルギー周回数",
+                lmu,
+                LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value,
+                "バーチャルエネルギーは残り約3周",
+                listOf("エネルギーは残り約{laps}周" to "エネルギーは残り約3周", "あと{laps} {unknown}" to "あと3 {unknown}"),
+                tyre,
+                "バーチャルエネルギーは残り約3周、タイヤ温度は90℃",
+            ),
+            PreviewCase(
+                "タイヤ摩耗周回数",
+                lmu,
+                LmuWindowsReadoutItemKey.PitTiming.TyreWear.value,
+                "タイヤは残り約3周",
+                listOf("あと{laps} {unknown}" to "あと3 {unknown}"),
+                tyre,
+                "タイヤは残り約3周、タイヤ温度は90℃",
+            ),
+            PreviewCase(
+                "燃料周回数",
+                lmu,
+                LmuWindowsReadoutItemKey.RemainingFuel.Laps.value,
+                "燃料は残り約3周",
+                listOf("あと{laps} {unknown}" to "あと3 {unknown}"),
+                tyre,
+                "燃料は残り約3周、タイヤ温度は90℃",
+            ),
+            PreviewCase(
+                "クラス内ギャップ",
+                lmu,
+                LmuWindowsReadoutItemKey.ClassCarGap.Root.value,
+                "前方1.5秒、後方1.5秒",
+                listOf("後ろ{behind} 前{ahead} {unknown}" to "後ろ1.5 前1.5 {unknown}"),
+                tyre,
+                "前方1.5秒、後方1.5秒、タイヤ温度は90℃",
+            ),
+            PreviewCase(
+                "LMU自己ベスト",
+                lmu,
+                LmuWindowsReadoutItemKey.MyBestLap.Root.value,
+                "自己ベストラップ 1分23秒456",
+                listOf("記録{laptime} {unknown}" to "記録1分23秒456 {unknown}"),
+                tyre,
+                "自己ベストラップ 1分23秒456、タイヤ温度は90℃",
+            ),
+            PreviewCase(
+                "GT7自己ベスト",
+                Simulator.Gt7Ps5.id,
+                Gt7Ps5ReadoutItemKey.MyBestLap.Root.value,
+                "自己ベストラップ 1分23秒456",
+                listOf("記録{laptime} {unknown}" to "記録1分23秒456 {unknown}"),
+                Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value,
+                "自己ベストラップ 1分23秒456、タイヤ温度は90℃",
+            ),
+            PreviewCase(
+                "GT7タイヤ温度",
+                Simulator.Gt7Ps5.id,
+                Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value,
+                "タイヤ温度は90℃",
+                listOf("温度{celsius}℃ {unknown}" to "温度90℃ {unknown}"),
+                Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value,
+                "タイヤ温度は90℃、燃料は残り約3周",
+            ),
+            PreviewCase(
+                "LMUタイヤ温度",
+                lmu,
+                tyre,
+                "タイヤ温度は90℃",
+                listOf("温度{celsius}℃ {unknown}" to "温度90℃ {unknown}"),
+                LmuWindowsReadoutItemKey.BrakeTemperature.Root.value,
+                "タイヤ温度は90℃、ブレーキ温度は500℃",
+            ),
+            PreviewCase(
+                "LMUブレーキ温度",
+                lmu,
+                LmuWindowsReadoutItemKey.BrakeTemperature.Root.value,
+                "ブレーキ温度は500℃",
+                listOf("温度{celsius}℃ {unknown}" to "温度500℃ {unknown}"),
+            ),
+            PreviewCase(
+                "LMUブレーキ残量",
+                lmu,
+                LmuWindowsReadoutItemKey.BrakeWear.Root.value,
+                "ブレーキは残り50%",
+                listOf("残り{percent}% {unknown}" to "残り50% {unknown}"),
+            ),
+            PreviewCase(
+                "LMUタイヤ摩耗",
+                lmu,
+                LmuWindowsReadoutItemKey.TyreWear.Root.value,
+                "タイヤは残り50%",
+                listOf("残り{percent}%" to "残り50%"),
             ),
         )
-    }
 
     @Test
-    fun `タイヤ摩耗周回数はサンプル周回数に置換し空欄を除いて保存順に連結する`() {
-        val key = LmuWindowsReadoutItemKey.PitTiming.TyreWear.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("タイヤは残り約3周", manualReadoutPreview(state))
-        assertEquals(
-            "あと3 {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "あと{laps} {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-        assertEquals(
-            "タイヤは残り約3周、タイヤ温度は90℃",
-            manualReadoutPreview(
-                state.copy(selectedItemKeys = listOf(key, LmuWindowsReadoutItemKey.TyreTemperature.Root.value)),
-            ),
-        )
-    }
-
-    @Test
-    fun `燃料周回数はサンプル周回数に置換し空欄を除いて保存順に連結する`() {
-        val key = LmuWindowsReadoutItemKey.RemainingFuel.Laps.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("燃料は残り約3周", manualReadoutPreview(state))
-        assertEquals(
-            "あと3 {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "あと{laps} {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-        assertEquals(
-            "燃料は残り約3周、タイヤ温度は90℃",
-            manualReadoutPreview(
-                state.copy(selectedItemKeys = listOf(key, LmuWindowsReadoutItemKey.TyreTemperature.Root.value)),
-            ),
-        )
-    }
-
-    @Test
-    fun `クラス内ギャップはサンプル秒数に置換し空欄を除いて保存順に連結する`() {
-        val key = LmuWindowsReadoutItemKey.ClassCarGap.Root.value
-        val state =
-            ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("前方1.5秒、後方1.5秒", manualReadoutPreview(state))
-        assertEquals(
-            "後ろ1.5 前1.5 {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "後ろ{behind} 前{ahead} {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-        assertEquals(
-            "前方1.5秒、後方1.5秒、タイヤ温度は90℃",
-            manualReadoutPreview(
-                state.copy(selectedItemKeys = listOf(key, LmuWindowsReadoutItemKey.TyreTemperature.Root.value)),
-            ),
-        )
-    }
-
-    @Test
-    fun `自己ベストはサンプルラップタイムに置換し空欄を除いて保存順に連結する`() {
-        val key = LmuWindowsReadoutItemKey.MyBestLap.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("自己ベストラップ 1分23秒456", manualReadoutPreview(state))
-        assertEquals(
-            "記録1分23秒456 {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "記録{laptime} {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-        assertEquals(
-            "自己ベストラップ 1分23秒456、タイヤ温度は90℃",
-            manualReadoutPreview(
-                state.copy(selectedItemKeys = listOf(key, LmuWindowsReadoutItemKey.TyreTemperature.Root.value)),
-            ),
-        )
-    }
-
-    @Test
-    fun `GT7の自己ベストはサンプルラップタイムに置換し空欄を除いて保存順に連結する`() {
-        val key = Gt7Ps5ReadoutItemKey.MyBestLap.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.Gt7Ps5.id, selectedItemKeys = listOf(key))
-        assertEquals("自己ベストラップ 1分23秒456", manualReadoutPreview(state))
-        assertEquals(
-            "記録1分23秒456 {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "記録{laptime} {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-        assertEquals(
-            "自己ベストラップ 1分23秒456、タイヤ温度は90℃",
-            manualReadoutPreview(
-                state.copy(selectedItemKeys = listOf(key, Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value)),
-            ),
-        )
+    fun `項目ごとの既定文言と編集文言はサンプル値に置換し空欄は読まず保存順に連結する`() {
+        previewCases.forEach { case ->
+            val state =
+                ManualReadoutSetDetailUiState(simulatorId = case.simulatorId, selectedItemKeys = listOf(case.key))
+            assertEquals(case.defaultText, manualReadoutPreview(state), "${case.name} の既定文言")
+            case.edits.forEach { (text, expected) ->
+                assertEquals(
+                    expected,
+                    manualReadoutPreview(state.copy(itemTexts = mapOf(case.key to text))),
+                    "${case.name} の編集文言 $text",
+                )
+            }
+            assertEquals(
+                "",
+                manualReadoutPreview(state.copy(itemTexts = mapOf(case.key to ""))),
+                "${case.name} の空欄",
+            )
+            case.appendedKey?.let { appended ->
+                assertEquals(
+                    case.expectedWithAppended,
+                    manualReadoutPreview(state.copy(selectedItemKeys = listOf(case.key, appended))),
+                    "${case.name} の連結",
+                )
+            }
+        }
     }
 
     @Test
@@ -235,74 +251,6 @@ class ManualReadoutPreviewTest {
             )
             assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))), "$simulatorId の空欄")
         }
-    }
-
-    @Test
-    fun `GT7のタイヤ温度の既定文言と編集文言はサンプル値に置換する`() {
-        val key = Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.Gt7Ps5.id, selectedItemKeys = listOf(key))
-        assertEquals("タイヤ温度は90℃", manualReadoutPreview(state))
-        assertEquals(
-            "温度90℃ {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "温度{celsius}℃ {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-        assertEquals(
-            "タイヤ温度は90℃、燃料は残り約3周",
-            manualReadoutPreview(
-                state.copy(selectedItemKeys = listOf(key, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value)),
-            ),
-        )
-    }
-
-    @Test
-    fun `タイヤ温度の既定文言と編集文言はサンプル値に置換する`() {
-        val key = LmuWindowsReadoutItemKey.TyreTemperature.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("タイヤ温度は90℃", manualReadoutPreview(state))
-        assertEquals(
-            "温度90℃ {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "温度{celsius}℃ {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-        assertEquals(
-            "タイヤ温度は90℃、ブレーキ温度は500℃",
-            manualReadoutPreview(
-                state.copy(selectedItemKeys = listOf(key, LmuWindowsReadoutItemKey.BrakeTemperature.Root.value)),
-            ),
-        )
-    }
-
-    @Test
-    fun `ブレーキ温度の既定文言と編集文言はサンプル値に置換する`() {
-        val key = LmuWindowsReadoutItemKey.BrakeTemperature.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("ブレーキ温度は500℃", manualReadoutPreview(state))
-        assertEquals(
-            "温度500℃ {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "温度{celsius}℃ {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-    }
-
-    @Test
-    fun `ブレーキ残量の既定文言と編集文言はサンプル値に置換する`() {
-        val key = LmuWindowsReadoutItemKey.BrakeWear.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("ブレーキは残り50%", manualReadoutPreview(state))
-        assertEquals(
-            "残り50% {unknown}",
-            manualReadoutPreview(state.copy(itemTexts = mapOf(key to "残り{percent}% {unknown}"))),
-        )
-        assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))))
-    }
-
-    @Test
-    fun `タイヤ摩耗の既定文言と編集文言はサンプル値に置換する`() {
-        val key = LmuWindowsReadoutItemKey.TyreWear.Root.value
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
-        assertEquals("タイヤは残り50%", manualReadoutPreview(state))
-        assertEquals("残り50%", manualReadoutPreview(state.copy(itemTexts = mapOf(key to "残り{percent}%"))))
     }
 
     @Test

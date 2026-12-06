@@ -3,12 +3,14 @@ package kurou.kodriver.feature.otherlist
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -50,38 +52,34 @@ class OtherListPaneOverlayTest {
     }
 
     @Test
-    fun `文字サイズが極小の場合は極小を表示する`() {
-        assertTextSizeLabel(OverlayTextSize.EXTRA_SMALL, "極小")
-    }
-
-    @Test
-    fun `文字サイズが小の場合は小を表示する`() {
-        assertTextSizeLabel(OverlayTextSize.SMALL, "小")
-    }
-
-    @Test
-    fun `文字サイズが中の場合は中を表示する`() {
-        assertTextSizeLabel(OverlayTextSize.MEDIUM, "中")
-    }
-
-    @Test
-    fun `文字サイズが大の場合は大を表示する`() {
-        assertTextSizeLabel(OverlayTextSize.LARGE, "大")
-    }
-
-    @Test
-    fun `文字サイズが特大の場合は特大を表示する`() {
-        assertTextSizeLabel(OverlayTextSize.EXTRA_LARGE, "特大")
-    }
-
-    @Test
-    fun `文字サイズが超特大の場合は超特大を表示する`() {
-        assertTextSizeLabel(OverlayTextSize.HUGE, "超特大")
-    }
-
-    @Test
-    fun `文字サイズが最大の場合は最大を表示する`() {
-        assertTextSizeLabel(OverlayTextSize.MAXIMUM, "最大")
+    fun `文字サイズに応じたラベルを表示する`() {
+        val cases =
+            listOf(
+                OverlayTextSize.EXTRA_SMALL to "極小",
+                OverlayTextSize.SMALL to "小",
+                OverlayTextSize.MEDIUM to "中",
+                OverlayTextSize.LARGE to "大",
+                OverlayTextSize.EXTRA_LARGE to "特大",
+                OverlayTextSize.HUGE to "超特大",
+                OverlayTextSize.MAXIMUM to "最大",
+            )
+        val caseIndex =
+            setPaneCases(
+                cases.map { (textSize, _) ->
+                    OtherListUiState(
+                        items = listOf(OtherListItemType.OverlayTextSize),
+                        overlayTextSize = textSize,
+                    )
+                },
+            )
+        cases.forEachIndexed { index, (_, label) ->
+            rule.runOnIdle { caseIndex.value = index }
+            withCaseName(label) {
+                rule.onNode(hasText("文字サイズ") and hasText(label)).assertIsDisplayed()
+                rule.onAllNodesWithText(label).assertCountEquals(1)
+            }
+        }
+        confirmVerified(onItemClick)
     }
 
     @Test
@@ -162,21 +160,6 @@ class OtherListPaneOverlayTest {
         confirmVerified(onItemClick)
     }
 
-    private fun assertTextSizeLabel(
-        textSize: OverlayTextSize,
-        label: String,
-    ) {
-        setPane(
-            OtherListUiState(
-                items = listOf(OtherListItemType.OverlayTextSize),
-                overlayTextSize = textSize,
-            ),
-        )
-
-        rule.onNode(hasText("文字サイズ") and hasText(label)).assertIsDisplayed()
-        confirmVerified(onItemClick)
-    }
-
     private fun setPane(uiState: OtherListUiState) {
         rule.setContent {
             OtherListPane(
@@ -208,5 +191,17 @@ class OtherListPaneOverlayTest {
             }
         }
         return caseIndex
+    }
+}
+
+/** Compose の assert はメッセージを渡せないため、失敗時にどのケースか分かるようケース名を付けて投げ直す */
+private inline fun withCaseName(
+    name: String,
+    block: () -> Unit,
+) {
+    try {
+        block()
+    } catch (e: AssertionError) {
+        throw AssertionError("ケース $name: ${e.message}", e)
     }
 }

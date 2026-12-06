@@ -101,80 +101,34 @@ class AppScreenEffectsTest {
     }
 
     @Test
-    fun `TTSエンジンがない場合はPlayストアを開く`() {
-        var openedUri: String? = null
-        var openUriCount = 0
-        var openTtsSettingsCount = 0
-        var openWindowsSpeechSettingsCount = 0
+    fun `TTS利用不可の案内ごとに対応する画面だけを開く`() {
+        // 期待値は (openUri, openTtsSettings, openWindowsSpeechSettings) の呼び出し回数
+        val cases =
+            listOf(
+                Triple(TtsUnavailableGuidance.EngineMissing, "EngineMissing", Triple(1, 0, 0)),
+                Triple(TtsUnavailableGuidance.LanguageDataMissing, "LanguageDataMissing", Triple(0, 1, 0)),
+                Triple(TtsUnavailableGuidance.WindowsSpeechUnavailable, "WindowsSpeechUnavailable", Triple(0, 0, 1)),
+                Triple(null, "案内なし", Triple(0, 0, 0)),
+            )
+        cases.forEach { (guidance, name, expected) ->
+            val openedUris = mutableListOf<String>()
+            var openTtsSettingsCount = 0
+            var openWindowsSpeechSettingsCount = 0
 
-        handleTtsUnavailableAction(
-            guidance = TtsUnavailableGuidance.EngineMissing,
-            openUri = {
-                openedUri = it
-                openUriCount++
-            },
-            openTtsSettings = { openTtsSettingsCount++ },
-            openWindowsSpeechSettings = { openWindowsSpeechSettingsCount++ },
-        )
+            handleTtsUnavailableAction(
+                guidance = guidance,
+                openUri = { openedUris += it },
+                openTtsSettings = { openTtsSettingsCount++ },
+                openWindowsSpeechSettings = { openWindowsSpeechSettingsCount++ },
+            )
 
-        assertEquals(TTS_ENGINE_PLAY_STORE_URL, openedUri)
-        assertEquals(1, openUriCount)
-        assertEquals(0, openTtsSettingsCount)
-        assertEquals(0, openWindowsSpeechSettingsCount)
-    }
-
-    @Test
-    fun `TTSの言語データがない場合はTTS設定を開く`() {
-        var openUriCount = 0
-        var openTtsSettingsCount = 0
-        var openWindowsSpeechSettingsCount = 0
-
-        handleTtsUnavailableAction(
-            guidance = TtsUnavailableGuidance.LanguageDataMissing,
-            openUri = { openUriCount++ },
-            openTtsSettings = { openTtsSettingsCount++ },
-            openWindowsSpeechSettings = { openWindowsSpeechSettingsCount++ },
-        )
-
-        assertEquals(0, openUriCount)
-        assertEquals(1, openTtsSettingsCount)
-        assertEquals(0, openWindowsSpeechSettingsCount)
-    }
-
-    @Test
-    fun `Windowsの音声が利用できない場合はWindows音声設定を開く`() {
-        var openUriCount = 0
-        var openTtsSettingsCount = 0
-        var openWindowsSpeechSettingsCount = 0
-
-        handleTtsUnavailableAction(
-            guidance = TtsUnavailableGuidance.WindowsSpeechUnavailable,
-            openUri = { openUriCount++ },
-            openTtsSettings = { openTtsSettingsCount++ },
-            openWindowsSpeechSettings = { openWindowsSpeechSettingsCount++ },
-        )
-
-        assertEquals(0, openUriCount)
-        assertEquals(0, openTtsSettingsCount)
-        assertEquals(1, openWindowsSpeechSettingsCount)
-    }
-
-    @Test
-    fun `TTS利用不可の案内がない場合は何も開かない`() {
-        var openUriCount = 0
-        var openTtsSettingsCount = 0
-        var openWindowsSpeechSettingsCount = 0
-
-        handleTtsUnavailableAction(
-            guidance = null,
-            openUri = { openUriCount++ },
-            openTtsSettings = { openTtsSettingsCount++ },
-            openWindowsSpeechSettings = { openWindowsSpeechSettingsCount++ },
-        )
-
-        assertEquals(0, openUriCount)
-        assertEquals(0, openTtsSettingsCount)
-        assertEquals(0, openWindowsSpeechSettingsCount)
+            assertEquals(expected.first, openedUris.size, name)
+            assertEquals(expected.second, openTtsSettingsCount, name)
+            assertEquals(expected.third, openWindowsSpeechSettingsCount, name)
+            if (guidance == TtsUnavailableGuidance.EngineMissing) {
+                assertEquals(listOf(TTS_ENGINE_PLAY_STORE_URL), openedUris, name)
+            }
+        }
     }
 
     @Test

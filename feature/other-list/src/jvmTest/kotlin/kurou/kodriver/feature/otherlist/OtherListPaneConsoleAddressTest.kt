@@ -1,5 +1,8 @@
 package kurou.kodriver.feature.otherlist
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -13,23 +16,32 @@ class OtherListPaneConsoleAddressTest {
     val rule = createComposeRule()
 
     @Test
-    fun `ゲーム機のIPアドレスと直接接続のポートを表示する`() {
-        assertConsoleAddressLabel("192.168.1.100", 33740, "192.168.1.100:33740")
-    }
-
-    @Test
-    fun `SimHubのIPアドレスとポートを表示する`() {
-        assertConsoleAddressLabel("192.168.1.100", 33741, "192.168.1.100:33741")
-    }
-
-    @Test
-    fun `IPアドレスがない場合はポートを表示せず未設定を表示する`() {
-        assertConsoleAddressLabel(null, 33740, "未設定")
-    }
-
-    @Test
-    fun `IPアドレスが空の場合は未設定を表示する`() {
-        assertConsoleAddressLabel("", 33741, "未設定")
+    fun `ゲーム機のIPアドレスとポートを表示し、未設定や空のときはポートを表示せず未設定を表示する`() {
+        val cases =
+            listOf(
+                Triple("192.168.1.100", 33740, "192.168.1.100:33740"),
+                Triple("192.168.1.100", 33741, "192.168.1.100:33741"),
+                Triple(null, 33740, "未設定"),
+                Triple("", 33741, "未設定"),
+            )
+        val caseIndex =
+            setPaneCases(
+                cases.map { (address, port, _) ->
+                    OtherListUiState(
+                        items = listOf(OtherListItemType.Voice, OtherListItemType.ConsoleIp),
+                        consoleAddress = address,
+                        consolePort = port,
+                    )
+                },
+            )
+        cases.forEachIndexed { index, (_, _, label) ->
+            rule.runOnIdle { caseIndex.value = index }
+            withCaseName(label) {
+                rule.onAllNodesWithText(label).assertCountEquals(1)
+                rule.onNode(hasText("ゲーム機・SimHubへ接続するIPアドレス") and hasText(label)).assertIsDisplayed()
+                rule.onNode(hasText("読み上げ音声") and hasText(label)).assertDoesNotExist()
+            }
+        }
     }
 
     @Test
@@ -65,30 +77,34 @@ class OtherListPaneConsoleAddressTest {
         rule.onAllNodesWithText("ACE (Win)").assertCountEquals(0)
     }
 
-    private fun assertConsoleAddressLabel(
-        consoleAddress: String?,
-        consolePort: Int,
-        label: String,
-    ) {
+    /** ケースごとに Pane を作り直し、表示状態を検証できるよう key で区切る */
+    private fun setPaneCases(uiStates: List<OtherListUiState>): MutableState<Int> {
+        val caseIndex = mutableStateOf(0)
         rule.setContent {
-            OtherListPane(
-                uiState =
-                    OtherListUiState(
-                        items = listOf(OtherListItemType.Voice, OtherListItemType.ConsoleIp),
-                        consoleAddress = consoleAddress,
-                        consolePort = consolePort,
-                    ),
-                onItemClick = {},
-                onOverlayVisibleChange = {},
-                onKeepScreenOnChange = {},
-                onDynamicColorEnabledChange = {},
-                onHapticFeedbackEnabledChange = {},
-                onStartupEnabledChange = {},
-            )
+            key(caseIndex.value) {
+                OtherListPane(
+                    uiState = uiStates[caseIndex.value],
+                    onItemClick = {},
+                    onOverlayVisibleChange = {},
+                    onKeepScreenOnChange = {},
+                    onDynamicColorEnabledChange = {},
+                    onHapticFeedbackEnabledChange = {},
+                    onStartupEnabledChange = {},
+                )
+            }
         }
+        return caseIndex
+    }
+}
 
-        rule.onAllNodesWithText(label).assertCountEquals(1)
-        rule.onNode(hasText("ゲーム機・SimHubへ接続するIPアドレス") and hasText(label)).assertIsDisplayed()
-        rule.onNode(hasText("読み上げ音声") and hasText(label)).assertDoesNotExist()
+/** Compose の assert はメッセージを渡せないため、失敗時にどのケースか分かるようケース名を付けて投げ直す */
+private inline fun withCaseName(
+    name: String,
+    block: () -> Unit,
+) {
+    try {
+        block()
+    } catch (e: AssertionError) {
+        throw AssertionError("ケース $name: ${e.message}", e)
     }
 }
