@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.TextToSpeechVoice
 import kurou.kodriver.domain.runCapturingErrors
 import kurou.kodriver.domain.runCapturingErrorsOrNull
@@ -68,7 +69,8 @@ internal class OtherVoiceDetailViewModel(
                     speakText(text, volume = volume, voiceId = voiceId)
                 } catch (e: CancellationException) {
                     throw e
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    captureError(e)
                     // 試聴に失敗しても画面の操作を続けられるようにする。
                 } finally {
                     if (previewRequest == request) previewingVoiceId.update { null }
