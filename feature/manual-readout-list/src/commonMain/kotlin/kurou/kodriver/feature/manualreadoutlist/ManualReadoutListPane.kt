@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,6 +59,7 @@ import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
 import kurou.kodriver.core.designsystem.KoDriverListEntrance
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverVerticalScrollbar
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
@@ -251,60 +253,66 @@ internal fun ManualReadoutListPaneContent(
                         }
                     } else {
                         val sets = uiState.sets.ifEmpty { lastSets }
-                        LazyColumn(
-                            state = listState,
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .onKeyEvent { event ->
-                                        handleListRowArrowKey(
-                                            event = event,
-                                            focusState = rowFocusState,
-                                            itemKeys = itemKeys,
-                                            firstItemLazyIndex = 0,
-                                            listState = listState,
-                                            coroutineScope = coroutineScope,
-                                        )
-                                    },
-                            contentPadding =
-                                PaddingValues(bottom = 56.dp + KoDriverSpacing.large + bottomEndOverlayInset),
-                        ) {
-                            itemsIndexed(sets, key = { _, set -> set.id }) { index, set ->
-                                ManualReadoutSetEntry(
-                                    animate = additionBaseline?.let { set.id !in it } == true,
-                                    setId = set.id,
-                                    enteredSetIds = enteredSetIds,
-                                    modifier =
-                                        Modifier
-                                            .onFocusChanged { rowFocusState.onRowFocusChanged(set.id, it.hasFocus) }
-                                            .animateItem(
-                                                fadeInSpec = null,
-                                                placementSpec = tween(200),
-                                                fadeOutSpec = null,
-                                            ),
-                                ) {
-                                    ManualReadoutSetRow(
-                                        setNumber = set.number.takeIf { it > 0 } ?: (index + 1),
-                                        simulatorId = simulatorId,
-                                        set = set,
-                                        isSelected = set.id == uiState.selectedSetId,
-                                        showHotkeyChip = showHotkeyChip,
-                                        canReadSet = uiState.canReadSets,
-                                        onReadSet = { onReadSet(set.id) },
-                                        onSetClick = {
-                                            handleManualReadoutRowClick(
-                                                set.id,
-                                                uiState.selectedSetId,
-                                                onSetClick,
-                                                onSelectedSetClick,
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                state = listState,
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .onKeyEvent { event ->
+                                            handleListRowArrowKey(
+                                                event = event,
+                                                focusState = rowFocusState,
+                                                itemKeys = itemKeys,
+                                                firstItemLazyIndex = 0,
+                                                listState = listState,
+                                                coroutineScope = coroutineScope,
                                             )
                                         },
-                                        onEditSet = { onSetClick(set.id) },
-                                        onDeleteSet = { onDeleteSet(set.id) },
-                                        rowFocusRequester = rowFocusState.requesterFor(set.id),
-                                    )
+                                contentPadding =
+                                    PaddingValues(bottom = 56.dp + KoDriverSpacing.large + bottomEndOverlayInset),
+                            ) {
+                                itemsIndexed(sets, key = { _, set -> set.id }) { index, set ->
+                                    ManualReadoutSetEntry(
+                                        animate = additionBaseline?.let { set.id !in it } == true,
+                                        setId = set.id,
+                                        enteredSetIds = enteredSetIds,
+                                        modifier =
+                                            Modifier
+                                                .onFocusChanged { rowFocusState.onRowFocusChanged(set.id, it.hasFocus) }
+                                                .animateItem(
+                                                    fadeInSpec = null,
+                                                    placementSpec = tween(200),
+                                                    fadeOutSpec = null,
+                                                ),
+                                    ) {
+                                        ManualReadoutSetRow(
+                                            setNumber = set.number.takeIf { it > 0 } ?: (index + 1),
+                                            simulatorId = simulatorId,
+                                            set = set,
+                                            isSelected = set.id == uiState.selectedSetId,
+                                            showHotkeyChip = showHotkeyChip,
+                                            canReadSet = uiState.canReadSets,
+                                            onReadSet = { onReadSet(set.id) },
+                                            onSetClick = {
+                                                handleManualReadoutRowClick(
+                                                    set.id,
+                                                    uiState.selectedSetId,
+                                                    onSetClick,
+                                                    onSelectedSetClick,
+                                                )
+                                            },
+                                            onEditSet = { onSetClick(set.id) },
+                                            onDeleteSet = { onDeleteSet(set.id) },
+                                            rowFocusRequester = rowFocusState.requesterFor(set.id),
+                                        )
+                                    }
                                 }
                             }
+                            KoDriverVerticalScrollbar(
+                                listState = listState,
+                                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                            )
                         }
                     }
                 }
