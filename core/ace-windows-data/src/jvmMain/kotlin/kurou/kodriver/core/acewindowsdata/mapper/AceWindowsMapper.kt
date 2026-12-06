@@ -3,6 +3,7 @@ package kurou.kodriver.core.acewindowsdata.mapper
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsCarLocation
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
@@ -40,6 +41,8 @@ import kotlin.math.sqrt
  *   [+64] pitspeeding_delta (float)
  *   [+68] gear_int (int16)
  *   [+72] rpm_percent 〜 car_ffb_multiplier (float x8, +2バイトパディング後)
+ *     rpm_percent[+72], gas_percent[+76], brake_percent[+80], handbrake_percent[+84], clutch_percent[+88],
+ *     steering_percent[+92], ffb_strength[+96] ← FfbClipping 取得対象, car_ffb_multiplier[+100]
  *   [+104] water_temperature_percent, water_pressure_bar, fuel_pressure_bar (float x3)
  *   [+116] water_temperature_c, air_temperature_c (int8 x2)
  *   [+120] oil_temperature_c 〜 turbo_boost_perc (float x9, +2バイトパディング後)
@@ -101,6 +104,7 @@ import kotlin.math.sqrt
  */
 internal object AceWindowsMapper {
     private const val OFF_STATUS = 4
+    private const val OFF_FFB_STRENGTH = 96
     private const val OFF_PLAYER_CAR_ID_A = 24
     private const val OFF_PLAYER_CAR_ID_B = 32
     private const val OFF_FUEL_LITER_CURRENT_QUANTITY_PERCENT = 200
@@ -187,6 +191,10 @@ internal object AceWindowsMapper {
         } else {
             minOf(rawZeroBased, Int.MAX_VALUE - 1) + 1
         }
+
+    // ffb_strength は 0.0〜1.0 で、1.0 がクリッピング。
+    fun mapFfbClipping(buffer: ByteBuffer): AceWindowsFfbClippingData =
+        AceWindowsFfbClippingData(ffbStrength = buffer.getFloat(OFF_FFB_STRENGTH))
 
     fun mapGap(buffer: ByteBuffer): AceWindowsGapData =
         AceWindowsGapData(
