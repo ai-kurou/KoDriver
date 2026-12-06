@@ -8,7 +8,6 @@ import dev.vicart.compose.material.symbols.SymbolIcon
  *
  * 様式（Outlined / Filled）は [KoDriverSymbol] の `style` で呼び出し側が指定する。
  * feature モジュール側でアイコンを直接指定せず、ここの値を参照すること。
- * [ReadoutStartSoundIcons]（`ImageVector` 版）は、使う側が残っている間だけ併存させる。
  */
 public object ReadoutStartSoundSymbols {
     /** 開始音あり。 */

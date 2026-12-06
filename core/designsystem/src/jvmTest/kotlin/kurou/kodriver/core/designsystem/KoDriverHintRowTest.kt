@@ -1,7 +1,5 @@
 package kurou.kodriver.core.designsystem
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -43,7 +41,7 @@ class KoDriverHintRowTest {
                     trailingText = "上から順",
                 ) {
                     KoDriverHintSheetRow(
-                        icon = Icons.Default.Info,
+                        icon = MaterialSymbols.INFO,
                         title = "並べ替え",
                         description = "ドラッグで並べ替えます",
                     )

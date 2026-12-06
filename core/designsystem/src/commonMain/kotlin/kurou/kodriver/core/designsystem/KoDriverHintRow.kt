@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -95,28 +94,6 @@ public fun KoDriverHintRow(
 }
 
 /** アイコンバッジとタイトル・説明を並べるヘルプシートの行。 */
-@Composable
-public fun KoDriverHintSheetRow(
-    icon: ImageVector,
-    title: String,
-    description: String,
-    modifier: Modifier = Modifier,
-) {
-    HintSheetRowLayout(
-        title = title,
-        description = description,
-        modifier = modifier,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
-/** [KoDriverHintSheetRow] の Material Symbols 版。 */
 @Composable
 public fun KoDriverHintSheetRow(
     icon: SymbolIcon,
