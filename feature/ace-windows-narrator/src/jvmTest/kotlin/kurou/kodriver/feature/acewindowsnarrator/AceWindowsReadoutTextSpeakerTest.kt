@@ -29,6 +29,7 @@ import kurou.kodriver.domain.engine.AceWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.AceWindowsBrakeTemperatureCurrentValue
 import kurou.kodriver.domain.engine.AceWindowsCarGapCurrentValue
 import kurou.kodriver.domain.engine.AceWindowsCheckeredFlag
+import kurou.kodriver.domain.engine.AceWindowsFfbClipping
 import kurou.kodriver.domain.engine.AceWindowsGreenFlag
 import kurou.kodriver.domain.engine.AceWindowsManualReadoutText
 import kurou.kodriver.domain.engine.AceWindowsMyBestLap
@@ -127,6 +128,7 @@ class AceWindowsReadoutTextSpeakerTest {
                 AceWindowsCarGapCurrentValue(AceWindowsGapData(1.5f, 2.3f)),
                 AceWindowsMyBestLapCurrentValue(83_456),
                 AceWindowsRemainingFuelCurrentValue(42),
+                AceWindowsFfbClipping(),
             ).forEach { event ->
                 coEvery { checkAvailable() } returns true
                 coEvery { speakText(event.narratedText, volume = 80) } just Runs
@@ -136,7 +138,7 @@ class AceWindowsReadoutTextSpeakerTest {
 
                 coVerify(exactly = 1) { speakText(event.narratedText, volume = 80) }
             }
-            coVerify(exactly = 10) { checkAvailable() }
+            coVerify(exactly = 12) { checkAvailable() }
             confirmVerified(checkAvailable, speakText)
         }
 
