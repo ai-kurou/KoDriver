@@ -265,7 +265,7 @@ internal fun SpeechRecognitionChip(
             KoDriverSymbol(
                 icon = icon,
                 contentDescription = null,
-                modifier = Modifier.size(CHIP_ICON_SIZE),
+                size = CHIP_ICON_SIZE,
                 style = iconStyle,
                 tint = animatedContentColor,
             )
