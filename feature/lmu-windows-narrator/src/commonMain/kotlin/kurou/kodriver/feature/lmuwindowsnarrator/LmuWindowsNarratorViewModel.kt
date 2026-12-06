@@ -10,28 +10,11 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
-import kurou.kodriver.domain.engine.LmuWindowsPitTimingWarning
-import kurou.kodriver.domain.engine.SpeechEvent
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_FUEL_LAPS_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_LAPS_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_LAPS_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SKIP_FIRST_LAP_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_CLASS_UNKNOWN_KEY
-import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
-import kurou.kodriver.domain.lmuwindows.model.lmuWindowsTyreTemperatureLowWarningDefaultPhases
-import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault
-import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault
-import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorState
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingItemState
 import kurou.kodriver.domain.lmuwindows.usecase.TyreTemperatureReadoutInput
 import kurou.kodriver.domain.manualreadout.usecase.mergeManualReadoutRequests
-import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.NARRATOR_CURRENT_VALUE_MAX_AGE_MS
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -66,8 +49,7 @@ internal class LmuWindowsNarratorViewModel(
     private var narratorState = LmuWindowsNarratorState()
     private val manualReadoutComposer = LmuWindowsManualReadoutComposer(narratorUseCases.manualReadout)
 
-    // ピットタイミング警告は同一ラップ内で予想残り周回数が最も低いものだけを読み上げる（別tickの後着もより緊急なら読み上げる）。
-    private val pitTimingLapGate = PitTimingLapGate()
+    private val pitTimingDecider = LmuWindowsPitTimingDecider(narratorUseCases.pitTimingReadout)
 
     private val selectedSimulator =
         simulatorUseCases
@@ -129,98 +111,20 @@ internal class LmuWindowsNarratorViewModel(
                 tyreTemperatureUseCases.observeVehicleClass()
             }.shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
 
-    private val energySourceFlow =
-        narratorFlow
-            .energySource(vehicleClassFlow)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    private val tyreHighThreshold =
-        narratorFlow
-            .tyreHighThreshold(
-                vehicleClassFlow,
-                tyreTemperatureUseCases.observeVehicleClassHighThreshold(),
-            ).stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    private val tyreLowWarningPhases =
-        tyreTemperatureUseCases
-            .observeLowWarningPhases()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, lmuWindowsTyreTemperatureLowWarningDefaultPhases)
-
-    private val tyreWearThresholdPercentage =
-        tyreWearUseCases
-            .observeThresholdPercentage()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT)
-
-    private val brakeTemperatureHighThresholdCelsius =
-        narratorFlow
-            .brakeHighThreshold(
-                vehicleClassFlow,
-                brakeTemperatureUseCases.observeVehicleClassHighThreshold(),
-            ).stateIn(
-                viewModelScope,
-                SharingStarted.Eagerly,
-                Celsius(
-                    lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault(
-                        LmuWindowsVehicleClassData.Unknown(LMU_WINDOWS_VEHICLE_CLASS_UNKNOWN_KEY),
-                    ),
-                ),
-            )
-
-    private val brakeWearLowThresholdPercent =
-        narratorFlow
-            .brakeLowThreshold(
-                vehicleClassFlow,
-                brakeWearUseCases.observeVehicleClassLowThreshold(),
-            ).stateIn(
-                viewModelScope,
-                SharingStarted.Eagerly,
-                lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault(
-                    LmuWindowsVehicleClassData.Unknown(LMU_WINDOWS_VEHICLE_CLASS_UNKNOWN_KEY),
-                ),
-            )
-
-    private val remainingVirtualEnergyThresholdPercentage =
-        remainingVirtualEnergyUseCases
-            .observeThresholdPercentage()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Eagerly,
-                LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_THRESHOLD_PERCENTAGE_DEFAULT,
-            )
-
-    private val remainingFuelThresholdPercentage =
-        remainingFuelUseCases
-            .observeThresholdPercentage()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
-
-    private val pitTimingVirtualEnergyLapsThreshold =
-        pitTimingUseCases
-            .observeVirtualEnergyLapsThreshold()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_LAPS_DEFAULT)
-
-    private val pitTimingTyreWearLapsThreshold =
-        pitTimingUseCases
-            .observeTyreWearLapsThreshold()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_LAPS_DEFAULT)
-
-    private val pitTimingFuelLapsThreshold =
-        pitTimingUseCases
-            .observeFuelLapsThreshold()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, LMU_WINDOWS_PIT_TIMING_FUEL_LAPS_DEFAULT)
-
-    private val skipFirstLap =
-        vehicleApproachUseCases
-            .observeSkipFirstLap()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, LMU_WINDOWS_VEHICLE_APPROACH_SKIP_FIRST_LAP_DEFAULT)
-
-    private val sustainedApproachDurationSeconds =
-        vehicleApproachUseCases
-            .observeSustainedApproachDuration()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Eagerly,
-                LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT,
-            )
+    private val readoutThresholds =
+        LmuWindowsNarratorReadoutThresholds(
+            scope = viewModelScope,
+            narratorFlow = narratorFlow,
+            vehicleClassFlow = vehicleClassFlow,
+            vehicleApproachUseCases = vehicleApproachUseCases,
+            tyreTemperatureUseCases = tyreTemperatureUseCases,
+            tyreWearUseCases = tyreWearUseCases,
+            brakeTemperatureUseCases = brakeTemperatureUseCases,
+            brakeWearUseCases = brakeWearUseCases,
+            remainingVirtualEnergyUseCases = remainingVirtualEnergyUseCases,
+            remainingFuelUseCases = remainingFuelUseCases,
+            pitTimingUseCases = pitTimingUseCases,
+        )
 
     @Suppress("UnusedPrivateProperty")
     private val debugReadoutRequestJob =
@@ -725,75 +629,25 @@ internal class LmuWindowsNarratorViewModel(
                 virtualEnergyFlow,
                 tyreWearFlow,
                 fuelFlow,
-            ).onEachCapturingErrors { snapshot ->
-                val (telemetry, virtualEnergy, tyreWear, receivedFuel) = snapshot
-                val fuel =
-                    receivedFuel?.takeIf {
-                        it.receivedAtMs?.let { receivedAt ->
-                            currentTimeMs() - receivedAt <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS
-                        } ?: true
-                    }
+            ).onEachCapturingErrors { receivedSnapshot ->
+                val snapshot =
+                    receivedSnapshot.copy(
+                        fuel =
+                            receivedSnapshot.fuel?.takeIf {
+                                it.receivedAtMs?.let { receivedAt ->
+                                    currentTimeMs() - receivedAt <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS
+                                } ?: true
+                            },
+                    )
                 val observedAtMs = currentTimeMs()
                 latestTelemetry.pitTimingUpdatedAtMs = observedAtMs
                 val state = narratorState
                 val settings = currentSettings
-                val virtualEnergyDecision =
-                    virtualEnergy?.let {
-                        narratorUseCases.pitTimingReadout.determinePitTimingVirtualEnergy(
-                            state = state,
-                            telemetry = telemetry,
-                            virtualEnergy = virtualEnergy,
-                            settings = settings,
-                            observedAtMs = observedAtMs,
-                        )
-                    } ?: LmuWindowsNarratorReadoutDecision(state, emptyList())
-                narratorState = virtualEnergyDecision.state
-                val tyreWearDecision =
-                    tyreWear?.let {
-                        narratorUseCases.pitTimingReadout.determinePitTimingTyreWear(
-                            state = virtualEnergyDecision.state,
-                            telemetry = telemetry,
-                            tyreWear = tyreWear,
-                            settings = settings,
-                            observedAtMs = observedAtMs,
-                        )
-                    } ?: LmuWindowsNarratorReadoutDecision(virtualEnergyDecision.state, emptyList())
-                val fuelDecision =
-                    fuel?.let {
-                        narratorUseCases.pitTimingReadout.determinePitTimingFuel(
-                            state = tyreWearDecision.state,
-                            telemetry = telemetry,
-                            fuel = fuel,
-                            settings = settings,
-                            observedAtMs = observedAtMs,
-                        )
-                    } ?: LmuWindowsNarratorReadoutDecision(tyreWearDecision.state, emptyList())
-                val pitTimingEvents =
-                    pitTimingLapGate.filter(
-                        currentLap = telemetry.timing.currentLap,
-                        events =
-                            selectLowerPitTimingEvent(
-                                virtualEnergyDecision.events,
-                                tyreWearDecision.events,
-                                fuelDecision.events,
-                            ),
-                    )
-                // 採用された警告だけ履歴へ反映する。優先度・音声再生の成否はこの周回ゲートとは別に扱う。
-                narratorState =
-                    pitTimingEvents
-                        .filterIsInstance<LmuWindowsPitTimingWarning>()
-                        .fold(fuelDecision.state) { finalState, event ->
-                            narratorUseCases.pitTimingReadout.recordPitTimingAnnounced(finalState, event)
-                        }
+                val decision = pitTimingDecider.decide(state, snapshot, settings, observedAtMs)
+                narratorState = decision.state
                 eventProcessor.processPitTiming(
-                    snapshot =
-                        LmuWindowsPitTimingSnapshot(
-                            telemetry = telemetry,
-                            virtualEnergy = virtualEnergy,
-                            tyreWear = tyreWear,
-                            fuel = fuel,
-                        ),
-                    events = pitTimingEvents,
+                    snapshot = snapshot,
+                    events = decision.events,
                     autoReadoutOrder = autoReadoutOrder.value,
                     queueEnabledStates = queueEnabledStates.value,
                     observedAtMs = observedAtMs,
@@ -801,43 +655,11 @@ internal class LmuWindowsNarratorViewModel(
                         LmuWindowsPitTimingLogContext(
                             state = state,
                             settings = settings,
-                            finalState = narratorState,
+                            finalState = decision.state,
                         ),
                 )
             }.launchIn(viewModelScope)
 
     private val currentSettings: LmuWindowsNarratorReadoutSettings
-        get() =
-            LmuWindowsNarratorReadoutSettings(
-                enabledStates = mergedEnabledStates.value,
-                currentLap = currentLap.value,
-                skipFirstLap = skipFirstLap.value,
-                vehicleApproachSustainedApproachDurationSeconds = sustainedApproachDurationSeconds.value,
-                tyreTemperatureHighThresholdCelsius = tyreHighThreshold.value,
-                tyreTemperatureLowWarningPhases = tyreLowWarningPhases.value,
-                tyreWearThresholdPercentage = tyreWearThresholdPercentage.value,
-                brakeTemperatureHighThresholdCelsius = brakeTemperatureHighThresholdCelsius.value,
-                brakeWearLowThresholdPercent = brakeWearLowThresholdPercent.value,
-                remainingVirtualEnergyThresholdPercentage = remainingVirtualEnergyThresholdPercentage.value,
-                remainingFuelThresholdPercentage = remainingFuelThresholdPercentage.value,
-                energySource = energySourceFlow.value,
-                pitTimingVirtualEnergyLapsThreshold = pitTimingVirtualEnergyLapsThreshold.value,
-                pitTimingTyreWearLapsThreshold = pitTimingTyreWearLapsThreshold.value,
-                pitTimingFuelLapsThreshold = pitTimingFuelLapsThreshold.value,
-            )
+        get() = readoutThresholds.toSettings(mergedEnabledStates.value, currentLap.value)
 }
-
-/**
- * バーチャルエネルギー・タイヤ摩耗・燃料のピットタイミング警告が同一tickで発火した場合、
- * 予想残り周回数が低い方（＝ピット作業がより緊急な方）のみを1回読み上げる。
- */
-internal fun selectLowerPitTimingEvent(
-    virtualEnergyEvents: List<SpeechEvent>,
-    tyreWearEvents: List<SpeechEvent>,
-    fuelEvents: List<SpeechEvent>,
-): List<LmuWindowsPitTimingWarning> =
-    listOfNotNull(
-        (virtualEnergyEvents + tyreWearEvents + fuelEvents)
-            .filterIsInstance<LmuWindowsPitTimingWarning>()
-            .minByOrNull { it.laps },
-    )
