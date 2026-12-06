@@ -29,6 +29,11 @@ class AutoReadoutListItemTypeAceWindowsTest {
     }
 
     @Test
+    fun `ace_windows のFFBクリッピングは詳細画面の追加までは項目種別を返さない`() {
+        assertNull(AutoReadoutListItemType.fromId(Simulator.AceWindows, AceWindowsReadoutItemKey.FfbClipping.Root))
+    }
+
+    @Test
     fun `ace_windows でシミュレーターに属さないキーは null を返す`() {
         assertNull(AutoReadoutListItemType.fromId(Simulator.AceWindows, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root))
     }
@@ -40,7 +45,7 @@ class AutoReadoutListItemTypeAceWindowsTest {
     }
 
     @Test
-    fun `ace_windows のデフォルト並び順はフラッグ・車両接近・燃料残り周回数・燃料残量・タイヤ温度・ブレーキ温度・自己ベストラップの順`() {
+    fun `ace_windows のデフォルト並び順はフラッグ・車両接近・燃料残り周回数・燃料残量・タイヤ温度・ブレーキ温度・自己ベストラップ・FFBクリッピングの順`() {
         assertEquals(
             listOf(
                 AceWindowsReadoutItemKey.Flag.Root,
@@ -50,6 +55,7 @@ class AutoReadoutListItemTypeAceWindowsTest {
                 AceWindowsReadoutItemKey.TyreTemperature.Root,
                 AceWindowsReadoutItemKey.BrakeTemperature.Root,
                 AceWindowsReadoutItemKey.MyBestLap.Root,
+                AceWindowsReadoutItemKey.FfbClipping.Root,
             ),
             AutoReadoutListItemType.defaultOrder(Simulator.AceWindows),
         )

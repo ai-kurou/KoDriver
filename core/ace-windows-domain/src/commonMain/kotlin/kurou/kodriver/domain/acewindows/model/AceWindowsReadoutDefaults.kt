@@ -17,6 +17,7 @@ internal val ACE_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT: Map<ReadoutItemKey,
         AceWindowsReadoutItemKey.RemainingFuel.Root to true,
         AceWindowsReadoutItemKey.RemainingFuelLaps.Root to true,
         AceWindowsReadoutItemKey.MyBestLap.Root to false,
+        AceWindowsReadoutItemKey.FfbClipping.Root to false,
     )
 
 /**
@@ -32,6 +33,7 @@ internal val ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT: Map<ReadoutI
         AceWindowsReadoutItemKey.TyreTemperature.Root to true,
         AceWindowsReadoutItemKey.BrakeTemperature.Root to true,
         AceWindowsReadoutItemKey.MyBestLap.Root to true,
+        AceWindowsReadoutItemKey.FfbClipping.Root to true,
     )
 
 /**
@@ -46,6 +48,7 @@ internal val ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT: Map<ReadoutItemKey, Boolea
         AceWindowsReadoutItemKey.TyreTemperature.Root to true,
         AceWindowsReadoutItemKey.BrakeTemperature.Root to true,
         AceWindowsReadoutItemKey.MyBestLap.Root to false,
+        AceWindowsReadoutItemKey.FfbClipping.Root to true,
     )
 
 /** 一覧画面の TopLevel 項目と Narrator が共有する読み上げ順序の初期値。 */
@@ -64,4 +67,5 @@ private fun aceWindowsOrderIndex(key: AceWindowsReadoutItemKey.TopLevel): Int =
         AceWindowsReadoutItemKey.TyreTemperature.Root -> 4
         AceWindowsReadoutItemKey.BrakeTemperature.Root -> 5
         AceWindowsReadoutItemKey.MyBestLap.Root -> 6
+        AceWindowsReadoutItemKey.FfbClipping.Root -> 7
     }

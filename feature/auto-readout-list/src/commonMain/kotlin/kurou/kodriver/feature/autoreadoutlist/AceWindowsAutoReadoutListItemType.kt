@@ -29,7 +29,8 @@ public sealed class AceWindowsAutoReadoutListItemType(
         public fun fromId(id: ReadoutItemKey): AceWindowsAutoReadoutListItemType? =
             if (id is AceWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
 
-        private fun fromTopLevel(id: AceWindowsReadoutItemKey.TopLevel): AceWindowsAutoReadoutListItemType =
+        // FfbClipping は listPane / detailPane を別PRで追加するまで項目種別を持たない（null）。
+        private fun fromTopLevel(id: AceWindowsReadoutItemKey.TopLevel): AceWindowsAutoReadoutListItemType? =
             when (id) {
                 AceWindowsReadoutItemKey.VehicleApproach.Root -> VehicleApproach
                 AceWindowsReadoutItemKey.Flag.Root -> Flag
@@ -38,6 +39,7 @@ public sealed class AceWindowsAutoReadoutListItemType(
                 AceWindowsReadoutItemKey.RemainingFuel.Root -> RemainingFuel
                 AceWindowsReadoutItemKey.RemainingFuelLaps.Root -> RemainingFuelLaps
                 AceWindowsReadoutItemKey.MyBestLap.Root -> MyBestLap
+                AceWindowsReadoutItemKey.FfbClipping.Root -> null
             }
     }
 }

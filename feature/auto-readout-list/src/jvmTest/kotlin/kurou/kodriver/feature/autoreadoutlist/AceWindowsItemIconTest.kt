@@ -12,6 +12,7 @@ class AceWindowsItemIconTest {
             AceWindowsReadoutItemKey.CarGap.Root to MaterialSymbols.STRAIGHTEN,
             AceWindowsReadoutItemKey.BrakeTemperature.Root to MaterialSymbols.DEVICE_THERMOSTAT,
             AceWindowsReadoutItemKey.VehicleApproach.Root to MaterialSymbols.DIRECTIONS_CAR,
+            AceWindowsReadoutItemKey.FfbClipping.Root to MaterialSymbols.VIBRATION,
         ).forEach { (key, icon) ->
             assertEquals(icon, aceWindowsItemIcon(key), "項目=$key")
         }
