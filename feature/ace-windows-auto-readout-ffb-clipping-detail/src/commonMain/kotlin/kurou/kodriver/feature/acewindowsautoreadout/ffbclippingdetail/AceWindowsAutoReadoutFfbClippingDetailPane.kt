@@ -10,11 +10,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.Res
+import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_countermeasure_description
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_description
+import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_detection_description
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * ACE の FFB クリッピングアナウンスの詳細ペイン。現在は説明文のみを表示する。
+ * ACE の FFB クリッピングアナウンスの詳細ペイン。説明文のみを縦に並べて表示する。
  */
 @Composable
 public fun AceWindowsAutoReadoutFfbClippingDetailPane(modifier: Modifier = Modifier) {
@@ -25,6 +27,8 @@ public fun AceWindowsAutoReadoutFfbClippingDetailPane(modifier: Modifier = Modif
                 .verticalScroll(rememberScrollState()),
     ) {
         DetailPaneDescription(text = stringResource(Res.string.ffb_clipping_description))
+        DetailPaneDescription(text = stringResource(Res.string.ffb_clipping_detection_description))
+        DetailPaneDescription(text = stringResource(Res.string.ffb_clipping_countermeasure_description))
     }
 }
 
