@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ffb_clipping_description">FFB（フォースフィードバック）の出力が上限に達して頭打ち（クリッピング）になったときに、音声でお知らせします。</string>
+</resources>
