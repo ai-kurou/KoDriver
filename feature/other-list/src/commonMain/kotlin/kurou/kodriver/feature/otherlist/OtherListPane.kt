@@ -1,9 +1,12 @@
 package kurou.kodriver.feature.otherlist
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -11,6 +14,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onKeyEvent
@@ -18,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.KoDriverVerticalScrollbar
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
@@ -110,64 +115,86 @@ public fun OtherListPane(
         },
     )
 
-    LazyColumn(
-        state = listState,
-        // 右下に重なる音声認識のチップに、末尾の項目が隠れないよう下端を空ける
-        contentPadding = PaddingValues(bottom = LocalBottomEndOverlayInset.current),
-        modifier =
-            modifier
-                .fillMaxSize()
-                .onKeyEvent { event ->
-                    handleListRowArrowKey(
-                        event = event,
-                        focusState = rowFocusState,
-                        itemKeys = rowLayout.itemKeys,
-                        firstItemLazyIndex = 0,
-                        listState = listState,
-                        coroutineScope = coroutineScope,
-                        lazyIndexOf = { rowLayout.lazyIndexes[it] },
-                    )
-                }.padding(vertical = KoDriverSpacing.small),
-    ) {
-        otherListSections.forEach { section ->
-            val sectionItems = groupedItems[section].orEmpty()
-            if (sectionItems.isNotEmpty()) {
-                item(key = "section_${section.name}") {
-                    OtherListSectionHeader(section)
-                    HorizontalDivider()
-                }
-                items(sectionItems, key = { it.id }) { item ->
-                    OtherListItem(
-                        item = item,
-                        uiState = uiState,
-                        onOverlayVisibleChange = onOverlayVisibleChange,
-                        onKeepScreenOnChange = onKeepScreenOnChange,
-                        onDynamicColorEnabledChange = onDynamicColorEnabledChange,
-                        onHapticFeedbackEnabledChange = onHapticFeedbackEnabledChange,
-                        onStartupEnabledChange = onStartupEnabledChange,
-                        onItemClick = onItemClick,
-                        modifier = Modifier.onFocusChanged { rowFocusState.onRowFocusChanged(item.id, it.hasFocus) },
-                        rowFocusRequester = rowFocusState.requesterFor(item.id),
-                    )
-                    HorizontalDivider()
-                }
-                if (section == OtherListSection.Information && appVersionVisible) {
-                    item(key = OTHER_APP_VERSION_ROW_KEY) {
-                        OtherAppVersionListItem(
-                            appVersionLabel = uiState.appVersionLabel,
-                            appVersion = uiState.appVersion,
-                            onAppVersionTapped = onAppVersionTapped,
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            // 右下に重なる音声認識のチップに、末尾の項目が隠れないよう下端を空ける
+            contentPadding = PaddingValues(bottom = LocalBottomEndOverlayInset.current),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .onKeyEvent { event ->
+                        handleListRowArrowKey(
+                            event = event,
+                            focusState = rowFocusState,
+                            itemKeys = rowLayout.itemKeys,
+                            firstItemLazyIndex = 0,
+                            listState = listState,
+                            coroutineScope = coroutineScope,
+                            lazyIndexOf = { rowLayout.lazyIndexes[it] },
+                        )
+                    }.padding(vertical = KoDriverSpacing.small),
+        ) {
+            otherListSections.forEach { section ->
+                val sectionItems = groupedItems[section].orEmpty()
+                if (sectionItems.isNotEmpty()) {
+                    item(key = "section_${section.name}") {
+                        OtherListSectionHeader(section)
+                        HorizontalDivider()
+                    }
+                    items(sectionItems, key = { it.id }) { item ->
+                        OtherListItem(
+                            item = item,
+                            uiState = uiState,
+                            onOverlayVisibleChange = onOverlayVisibleChange,
+                            onKeepScreenOnChange = onKeepScreenOnChange,
+                            onDynamicColorEnabledChange = onDynamicColorEnabledChange,
+                            onHapticFeedbackEnabledChange = onHapticFeedbackEnabledChange,
+                            onStartupEnabledChange = onStartupEnabledChange,
+                            onItemClick = onItemClick,
                             modifier =
                                 Modifier.onFocusChanged {
-                                    rowFocusState.onRowFocusChanged(OTHER_APP_VERSION_ROW_KEY, it.hasFocus)
+                                    rowFocusState.onRowFocusChanged(
+                                        item.id,
+                                        it.hasFocus,
+                                    )
                                 },
-                            rowFocusRequester = rowFocusState.requesterFor(OTHER_APP_VERSION_ROW_KEY),
+                            rowFocusRequester = rowFocusState.requesterFor(item.id),
                         )
                         HorizontalDivider()
+                    }
+                    if (section == OtherListSection.Information) {
+                        otherAppVersionItem(uiState, appVersionVisible, rowFocusState, onAppVersionTapped)
                     }
                 }
             }
         }
+        KoDriverVerticalScrollbar(
+            listState = listState,
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+        )
+    }
+}
+
+private fun LazyListScope.otherAppVersionItem(
+    uiState: OtherListUiState,
+    visible: Boolean,
+    rowFocusState: ListRowFocusState,
+    onAppVersionTapped: () -> Unit,
+) {
+    if (!visible) return
+    item(key = OTHER_APP_VERSION_ROW_KEY) {
+        OtherAppVersionListItem(
+            appVersionLabel = uiState.appVersionLabel,
+            appVersion = uiState.appVersion,
+            onAppVersionTapped = onAppVersionTapped,
+            modifier =
+                Modifier.onFocusChanged {
+                    rowFocusState.onRowFocusChanged(OTHER_APP_VERSION_ROW_KEY, it.hasFocus)
+                },
+            rowFocusRequester = rowFocusState.requesterFor(OTHER_APP_VERSION_ROW_KEY),
+        )
+        HorizontalDivider()
     }
 }
 

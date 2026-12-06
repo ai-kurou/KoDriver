@@ -3,8 +3,6 @@ package kurou.kodriver.feature.otherwakewordhotkeydetail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
@@ -84,7 +83,7 @@ internal fun OtherWakeWordHotkeyDetailContent(
         onBack = onBack,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+        KoDriverScrollableColumn {
             DetailPaneDescription(text = stringResource(Res.string.wake_word_hotkey_description))
             if (showHotkey) {
                 Column(

@@ -1,6 +1,8 @@
 package kurou.kodriver.core.designsystem
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,6 +34,22 @@ class KoDriverVerticalScrollbarTest {
                         listState = listState,
                         modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
                     )
+                }
+            }
+        }
+
+        rule.onNodeWithText("項目0").assertIsDisplayed()
+    }
+
+    @Test
+    fun `縦スクロールする列にスクロールバーを重ねても内容が表示される`() {
+        rule.setContent {
+            KoDriverTheme {
+                KoDriverScrollableColumn(
+                    contentPadding = PaddingValues(KoDriverSpacing.large),
+                    verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
+                ) {
+                    repeat(100) { Text("項目$it") }
                 }
             }
         }

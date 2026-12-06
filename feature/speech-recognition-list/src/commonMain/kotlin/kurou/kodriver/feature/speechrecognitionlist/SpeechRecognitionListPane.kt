@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,6 +47,7 @@ import kurou.kodriver.core.designsystem.KoDriverPhraseChip
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.KoDriverVerticalScrollbar
 import kurou.kodriver.core.designsystem.LapEstimateNoteText
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
@@ -122,37 +124,43 @@ internal fun SpeechRecognitionListPaneContent(
     ScrollToTopEffect(scrollToTopRequest = scrollToTopRequest) {
         listState.animateScrollToItem(0)
     }
-    LazyColumn(
-        state = listState,
-        modifier = modifier.fillMaxSize().testTag(SPEECH_RECOGNITION_LIST_PANE_TEST_TAG),
-        contentPadding =
-            PaddingValues(
-                start = KoDriverSpacing.small,
-                end = KoDriverSpacing.small,
-                top = KoDriverSpacing.large,
-                bottom = BOTTOM_END_OVERLAY_CLEARANCE + KoDriverSpacing.large + bottomEndOverlayInset,
-            ),
-        verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
-    ) {
-        if (uiState.isAceSelected) {
-            item(key = "acePreReleaseNotice") { AcePreReleaseNotice(modifier = Modifier.animateItem()) }
-        }
-        // 上の通知が出入りしたときに位置をアニメーションできるよう、固定のキーを付ける。
-        item(key = "wakeWordGuide") { Box(modifier = Modifier.animateItem()) { WakeWordGuide() } }
-        item(key = "recognitionCard") { Box(modifier = Modifier.animateItem()) { recognitionCard() } }
-        uiState.groups.forEach { group ->
-            item(key = "category-${group.category.name}") {
-                CategoryHeader(group.category, group.items.size, modifier = Modifier.animateItem())
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().testTag(SPEECH_RECOGNITION_LIST_PANE_TEST_TAG),
+            contentPadding =
+                PaddingValues(
+                    start = KoDriverSpacing.small,
+                    end = KoDriverSpacing.small,
+                    top = KoDriverSpacing.large,
+                    bottom = BOTTOM_END_OVERLAY_CLEARANCE + KoDriverSpacing.large + bottomEndOverlayInset,
+                ),
+            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
+        ) {
+            if (uiState.isAceSelected) {
+                item(key = "acePreReleaseNotice") { AcePreReleaseNotice(modifier = Modifier.animateItem()) }
             }
-            items(group.items, key = { speechCommandItemListKey(it.key) }) { item ->
-                SpeechCommandGuideCard(
-                    category = group.category,
-                    item = item,
-                    highlight = highlight?.takeIf { it.itemKey == item.key },
-                    modifier = Modifier.animateItem(),
-                )
+            // 上の通知が出入りしたときに位置をアニメーションできるよう、固定のキーを付ける。
+            item(key = "wakeWordGuide") { Box(modifier = Modifier.animateItem()) { WakeWordGuide() } }
+            item(key = "recognitionCard") { Box(modifier = Modifier.animateItem()) { recognitionCard() } }
+            uiState.groups.forEach { group ->
+                item(key = "category-${group.category.name}") {
+                    CategoryHeader(group.category, group.items.size, modifier = Modifier.animateItem())
+                }
+                items(group.items, key = { speechCommandItemListKey(it.key) }) { item ->
+                    SpeechCommandGuideCard(
+                        category = group.category,
+                        item = item,
+                        highlight = highlight?.takeIf { it.itemKey == item.key },
+                        modifier = Modifier.animateItem(),
+                    )
+                }
             }
         }
+        KoDriverVerticalScrollbar(
+            listState = listState,
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+        )
     }
 }
 

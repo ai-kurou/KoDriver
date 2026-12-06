@@ -1,5 +1,6 @@
 package kurou.kodriver.core.designsystem
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.ScrollbarStyle
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.defaultScrollbarStyle
@@ -14,17 +15,32 @@ public actual fun KoDriverVerticalScrollbar(
     listState: LazyListState,
     modifier: Modifier,
 ) {
-    val thumbColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val style: ScrollbarStyle =
-        defaultScrollbarStyle().copy(
-            shape = MaterialTheme.shapes.extraSmall,
-            unhoverColor = thumbColor.copy(alpha = UNHOVER_ALPHA),
-            hoverColor = thumbColor.copy(alpha = HOVER_ALPHA),
-        )
     VerticalScrollbar(
         adapter = rememberScrollbarAdapter(listState),
         modifier = modifier,
-        style = style,
+        style = koDriverScrollbarStyle(),
+    )
+}
+
+@Composable
+public actual fun KoDriverVerticalScrollbar(
+    scrollState: ScrollState,
+    modifier: Modifier,
+) {
+    VerticalScrollbar(
+        adapter = rememberScrollbarAdapter(scrollState),
+        modifier = modifier,
+        style = koDriverScrollbarStyle(),
+    )
+}
+
+@Composable
+private fun koDriverScrollbarStyle(): ScrollbarStyle {
+    val thumbColor = MaterialTheme.colorScheme.onSurfaceVariant
+    return defaultScrollbarStyle().copy(
+        shape = MaterialTheme.shapes.extraSmall,
+        unhoverColor = thumbColor.copy(alpha = UNHOVER_ALPHA),
+        hoverColor = thumbColor.copy(alpha = HOVER_ALPHA),
     )
 }
 
