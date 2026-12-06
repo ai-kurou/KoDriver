@@ -275,7 +275,9 @@ class ManualReadoutSetPreferencesRepositoryImplTest {
     @Test
     fun `削除しても既存番号を保持し最大番号の次を採番する`() =
         runTest {
-            (1..3).forEach { repository.addSet(ManualReadoutSet("set-$it")) }
+            for (i in 1..3) {
+                repository.addSet(ManualReadoutSet("set-$i"))
+            }
             repository.deleteSet("set-2")
             repository.addSet(ManualReadoutSet("set-4"))
             assertEquals(
