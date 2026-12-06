@@ -34,12 +34,14 @@ class ManualReadoutSetPreferencesRepositoryFactoryTest {
         runTest {
             val repository = createManualReadoutSetPreferencesRepository(tempDir.absolutePath, Simulator.LmuWindows)
 
-            repository.saveSets(
-                listOf(ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR")), ManualReadoutSet("set-2")),
-            )
+            repository.addSet(ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR")))
+            repository.addSet(ManualReadoutSet("set-2"))
 
             assertEquals(
-                listOf(ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR")), ManualReadoutSet("set-2")),
+                listOf(
+                    ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR"), number = 1),
+                    ManualReadoutSet("set-2", number = 2),
+                ),
                 repository.observeSets().first(),
             )
         }
@@ -55,29 +57,31 @@ class ManualReadoutSetPreferencesRepositoryFactoryTest {
             val gt7Repository =
                 createManualReadoutSetPreferencesRepository(tempDir.absolutePath, Simulator.Gt7Ps5)
 
-            lmuRepository.saveSets(
-                listOf(ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR")), ManualReadoutSet("set-2")),
-            )
+            lmuRepository.addSet(ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR")))
             assertEquals(emptyList(), aceRepository.observeSets().first())
 
-            aceRepository.saveSets(
-                listOf(ManualReadoutSet("set-1", listOf("BEST_LAP", "SIMULATOR")), ManualReadoutSet("set-2")),
-            )
+            aceRepository.addSet(ManualReadoutSet("set-1", listOf("BEST_LAP", "SIMULATOR")))
             assertEquals(emptyList(), gt7Repository.observeSets().first())
-            gt7Repository.saveSets(
-                listOf(ManualReadoutSet("set-1", listOf("CURRENT_LAP", "SIMULATOR")), ManualReadoutSet("set-2")),
-            )
+            gt7Repository.addSet(ManualReadoutSet("set-1", listOf("CURRENT_LAP", "SIMULATOR")))
+            gt7Repository.addSet(ManualReadoutSet("set-2"))
             assertEquals(
-                listOf(ManualReadoutSet("set-1", listOf("CURRENT_LAP", "SIMULATOR")), ManualReadoutSet("set-2")),
+                listOf(
+                    ManualReadoutSet("set-1", listOf("CURRENT_LAP", "SIMULATOR"), number = 1),
+                    ManualReadoutSet("set-2", number = 2),
+                ),
                 gt7Repository.observeSets().first(),
             )
 
+            lmuRepository.addSet(ManualReadoutSet("set-2"))
             assertEquals(
-                listOf(ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR")), ManualReadoutSet("set-2")),
+                listOf(
+                    ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR"), number = 1),
+                    ManualReadoutSet("set-2", number = 2),
+                ),
                 lmuRepository.observeSets().first(),
             )
             assertEquals(
-                listOf(ManualReadoutSet("set-1", listOf("BEST_LAP", "SIMULATOR")), ManualReadoutSet("set-2")),
+                listOf(ManualReadoutSet("set-1", listOf("BEST_LAP", "SIMULATOR"), number = 1)),
                 aceRepository.observeSets().first(),
             )
         }
@@ -87,17 +91,15 @@ class ManualReadoutSetPreferencesRepositoryFactoryTest {
         runTest {
             registerReadoutItemKeys()
             val repository = createManualReadoutSetPreferencesRepository(tempDir.absolutePath, Simulator.LmuWindows)
-            repository.saveSets(
-                listOf(
-                    ManualReadoutSet(
-                        "set-1",
-                        listOf("lmu_windows_auto_class_car_gap_behind", "lmu_windows_auto_class_car_gap_ahead"),
-                    ),
+            repository.addSet(
+                ManualReadoutSet(
+                    "set-1",
+                    listOf("lmu_windows_auto_class_car_gap_behind", "lmu_windows_auto_class_car_gap_ahead"),
                 ),
             )
 
             assertEquals(
-                listOf(ManualReadoutSet("set-1", listOf("lmu_windows_auto_class_car_gap"))),
+                listOf(ManualReadoutSet("set-1", listOf("lmu_windows_auto_class_car_gap"), number = 1)),
                 repository.observeSets().first(),
             )
         }
@@ -107,9 +109,9 @@ class ManualReadoutSetPreferencesRepositoryFactoryTest {
         runTest {
             registerReadoutItemKeys()
             val repository = createManualReadoutSetPreferencesRepository(tempDir.absolutePath, Simulator.AceWindows)
-            val sets = listOf(ManualReadoutSet("set-1", listOf("lmu_windows_auto_class_car_gap_ahead")))
-            repository.saveSets(sets)
+            val set = ManualReadoutSet("set-1", listOf("lmu_windows_auto_class_car_gap_ahead"), number = 1)
+            repository.addSet(set)
 
-            assertEquals(sets, repository.observeSets().first())
+            assertEquals(listOf(set), repository.observeSets().first())
         }
 }
