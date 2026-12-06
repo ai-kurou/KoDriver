@@ -263,11 +263,7 @@ private fun otherListItemSupportingContent(
 internal fun OtherListItem(
     item: OtherListItemType,
     uiState: OtherListUiState,
-    onOverlayVisibleChange: (Boolean) -> Unit,
-    onKeepScreenOnChange: (Boolean) -> Unit,
-    onDynamicColorEnabledChange: (Boolean) -> Unit,
-    onHapticFeedbackEnabledChange: (Boolean) -> Unit,
-    onStartupEnabledChange: (Boolean) -> Unit,
+    switchCallbacks: OtherListSwitchCallbacks,
     onItemClick: (OtherListItemType) -> Unit,
     rowFocusRequester: FocusRequester,
     modifier: Modifier = Modifier,
@@ -276,6 +272,7 @@ internal fun OtherListItem(
     val openAccessLocalNetworkPermissionSettings = rememberOpenAccessLocalNetworkPermissionSettings()
     val openTtsSettings = rememberOpenTtsSettings()
     val isSelected = item == uiState.selectedItem
+    val switchBinding = switchCallbacks.bindingFor(item, uiState)
     val containerColor by animateColorAsState(
         targetValue =
             if (isSelected) {
@@ -315,72 +312,13 @@ internal fun OtherListItem(
             OtherListItemLeadingIcon(item, uiState.hasAppUpdate, uiState.accessLocalNetworkPermissionGranted)
         },
         trailingContent = {
-            when (item) {
-                OtherListItemType.OverlayVisible -> {
-                    KoDriverSwitch(
-                        checked = uiState.overlayVisible,
-                        onCheckedChange = onOverlayVisibleChange,
-                    )
-                }
-
-                OtherListItemType.KeepScreenOn -> {
-                    KoDriverSwitch(
-                        checked = uiState.keepScreenOn,
-                        onCheckedChange = onKeepScreenOnChange,
-                    )
-                }
-
-                OtherListItemType.DynamicColor -> {
-                    KoDriverSwitch(
-                        checked = uiState.dynamicColorEnabled,
-                        onCheckedChange = onDynamicColorEnabledChange,
-                    )
-                }
-
-                OtherListItemType.HapticFeedback -> {
-                    KoDriverSwitch(
-                        checked = uiState.hapticFeedbackEnabled,
-                        onCheckedChange = onHapticFeedbackEnabledChange,
-                    )
-                }
-
-                OtherListItemType.Startup -> {
-                    KoDriverSwitch(
-                        checked = uiState.startupEnabled,
-                        onCheckedChange = onStartupEnabledChange,
-                    )
-                }
-
-                OtherListItemType.AccessLocalNetworkPermission,
-                OtherListItemType.ServerIp,
-                OtherListItemType.ConsoleIp,
-                OtherListItemType.Volume,
-                OtherListItemType.Voice,
-                OtherListItemType.VoiceSpeed,
-                OtherListItemType.VoicePitch,
-                OtherListItemType.AndroidAudioUsage,
-                OtherListItemType.ReadoutStartSound,
-                OtherListItemType.TtsEngineMissing,
-                OtherListItemType.TtsLanguageDataMissing,
-                OtherListItemType.WindowsSpeechUnavailable,
-                OtherListItemType.Theme,
-                OtherListItemType.OverlayTextSize,
-                OtherListItemType.OverlayTextColor,
-                OtherListItemType.OverlayBackgroundOpacity,
-                OtherListItemType.MicrophoneCutQuietSound,
-                OtherListItemType.WakeWordHotkey,
-                OtherListItemType.ShowLogs,
-                OtherListItemType.DeleteAllLogs,
-                OtherListItemType.ResetAutoReadoutSettings,
-                OtherListItemType.ResetManualReadoutSettings,
-                OtherListItemType.GitHubRepository,
-                OtherListItemType.ReleasePage,
-                OtherListItemType.Feedback,
-                OtherListItemType.License,
-                OtherListItemType.DebugState,
-                -> {
-                    OtherListItemTrailingIcon(item, isSelected)
-                }
+            if (switchBinding != null) {
+                KoDriverSwitch(
+                    checked = switchBinding.checked,
+                    onCheckedChange = switchBinding.onCheckedChange,
+                )
+            } else {
+                OtherListItemTrailingIcon(item, isSelected)
             }
         },
         containerColor = containerColor,
@@ -395,12 +333,7 @@ internal fun OtherListItem(
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                     handleOtherListItemClick(
                         item = item,
-                        uiState = uiState,
-                        onOverlayVisibleChange = onOverlayVisibleChange,
-                        onKeepScreenOnChange = onKeepScreenOnChange,
-                        onDynamicColorEnabledChange = onDynamicColorEnabledChange,
-                        onHapticFeedbackEnabledChange = onHapticFeedbackEnabledChange,
-                        onStartupEnabledChange = onStartupEnabledChange,
+                        switchBinding = switchBinding,
                         openAccessLocalNetworkPermissionSettings = openAccessLocalNetworkPermissionSettings,
                         openTtsSettings = openTtsSettings,
                         onItemClick = onItemClick,
@@ -409,85 +342,21 @@ internal fun OtherListItem(
     )
 }
 
-@Suppress("LongParameterList")
 private fun handleOtherListItemClick(
     item: OtherListItemType,
-    uiState: OtherListUiState,
-    onOverlayVisibleChange: (Boolean) -> Unit,
-    onKeepScreenOnChange: (Boolean) -> Unit,
-    onDynamicColorEnabledChange: (Boolean) -> Unit,
-    onHapticFeedbackEnabledChange: (Boolean) -> Unit,
-    onStartupEnabledChange: (Boolean) -> Unit,
+    switchBinding: OtherListSwitchBinding?,
     openAccessLocalNetworkPermissionSettings: () -> Unit,
     openTtsSettings: () -> Unit,
     onItemClick: (OtherListItemType) -> Unit,
 ) {
-    when (item) {
-        OtherListItemType.DeleteAllLogs,
-        OtherListItemType.ResetAutoReadoutSettings,
-        OtherListItemType.ResetManualReadoutSettings,
-        -> {
-            onItemClick(item)
-        }
+    when {
+        // スイッチ付きの項目は、行のタップでもスイッチを切り替える
+        switchBinding != null -> switchBinding.onCheckedChange(!switchBinding.checked)
 
-        OtherListItemType.OverlayVisible -> {
-            onOverlayVisibleChange(!uiState.overlayVisible)
-        }
+        item == OtherListItemType.AccessLocalNetworkPermission -> openAccessLocalNetworkPermissionSettings()
 
-        OtherListItemType.KeepScreenOn -> {
-            onKeepScreenOnChange(!uiState.keepScreenOn)
-        }
+        item == OtherListItemType.TtsLanguageDataMissing -> openTtsSettings()
 
-        OtherListItemType.DynamicColor -> {
-            onDynamicColorEnabledChange(!uiState.dynamicColorEnabled)
-        }
-
-        OtherListItemType.HapticFeedback -> {
-            onHapticFeedbackEnabledChange(!uiState.hapticFeedbackEnabled)
-        }
-
-        OtherListItemType.Startup -> {
-            onStartupEnabledChange(!uiState.startupEnabled)
-        }
-
-        OtherListItemType.AccessLocalNetworkPermission -> {
-            openAccessLocalNetworkPermissionSettings()
-        }
-
-        OtherListItemType.TtsLanguageDataMissing -> {
-            openTtsSettings()
-        }
-
-        OtherListItemType.WindowsSpeechUnavailable -> {
-            onItemClick(item)
-        }
-
-        OtherListItemType.AndroidAudioUsage -> {
-            onItemClick(item)
-        }
-
-        OtherListItemType.ServerIp,
-        OtherListItemType.ConsoleIp,
-        OtherListItemType.Volume,
-        OtherListItemType.Voice,
-        OtherListItemType.VoiceSpeed,
-        OtherListItemType.VoicePitch,
-        OtherListItemType.ReadoutStartSound,
-        OtherListItemType.TtsEngineMissing,
-        OtherListItemType.Theme,
-        OtherListItemType.OverlayTextSize,
-        OtherListItemType.OverlayTextColor,
-        OtherListItemType.OverlayBackgroundOpacity,
-        OtherListItemType.MicrophoneCutQuietSound,
-        OtherListItemType.WakeWordHotkey,
-        OtherListItemType.GitHubRepository,
-        OtherListItemType.ReleasePage,
-        OtherListItemType.ShowLogs,
-        OtherListItemType.Feedback,
-        OtherListItemType.License,
-        OtherListItemType.DebugState,
-        -> {
-            onItemClick(item)
-        }
+        else -> onItemClick(item)
     }
 }
