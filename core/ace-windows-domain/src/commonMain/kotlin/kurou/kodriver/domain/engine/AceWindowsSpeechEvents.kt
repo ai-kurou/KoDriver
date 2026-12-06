@@ -176,7 +176,7 @@ public data class AceWindowsTyreOverheat(
     override fun withResolvedText(text: String): AceWindowsTyreOverheat = copy(resolvedText = text)
 }
 
-/** ACE の FFB クリッピング発生を知らせるイベント。文言は固定で、利用者による編集対象ではない。 */
+/** ACE の FFB クリッピング発生を知らせるイベント。文言は利用者が編集でき、未解決時の既定は [ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT]。 */
 public data class AceWindowsFfbClipping(
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {

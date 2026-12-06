@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelPreferencesRepository
@@ -88,6 +89,13 @@ class AceWindowsObserveReadoutTextUseCasesTest {
             expected = "車両接近",
             observe = { observeReadoutText() },
             useCase = { ObserveAceWindowsVehicleApproachReadoutTextUseCase(it)() },
+        )
+
+        assertObserves<AceWindowsFfbClippingPreferencesRepository>(
+            useCaseName = "ObserveAceWindowsFfbClippingReadoutTextUseCase",
+            expected = "FFBクリッピング",
+            observe = { observeReadoutText() },
+            useCase = { ObserveAceWindowsFfbClippingReadoutTextUseCase(it)() },
         )
     }
 }

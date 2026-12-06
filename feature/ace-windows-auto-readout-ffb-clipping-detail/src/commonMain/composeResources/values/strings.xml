@@ -3,4 +3,10 @@
     <string name="ffb_clipping_description">FFB（フォースフィードバック）クリッピングは、ステアリングに伝える力の出力が上限に達して頭打ちになった状態です。出力が上限を超えた分は切り捨てられるため、力の強弱の差が潰れ、路面やタイヤの情報が手に伝わりにくくなります。</string>
     <string name="ffb_clipping_detection_description">Assetto Corsa EVO では、共有メモリの FFB 強度（ffb_strength、0〜1）を元に判定します。この値が 1.0 に達している状態をクリッピングとみなします。</string>
     <string name="ffb_clipping_countermeasure_description">クリッピングが続く場合は、ホイール側の FFB 強さの設定や、ACE 側の FFB ゲインを下げると、出力の頭打ちを減らせる目安になります。ホイールの設定を下げすぎると路面情報も弱くなるため、走行しながら調整してください。</string>
+    <string name="ffb_clipping_text_title">読み上げる文言</string>
+    <string name="ffb_clipping_text_supporting">空欄のままなら読み上げません</string>
+    <string name="ffb_clipping_text_unavailable">この端末では音声合成を利用できないため、読み上げません</string>
+    <string name="ffb_clipping_text_preview">入力した文言を再生</string>
+    <string name="ffb_clipping_text_selected_icon">この文言を読み上げます</string>
+    <string name="ffb_clipping_text_reset_to_default">デフォルトに戻す</string>
 </resources>

@@ -20,6 +20,7 @@ import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatur
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagReadoutTextUseCase
@@ -185,6 +186,7 @@ public val aceWindowsNarratorModule: Module =
         // TTS依存は他シミュレーターのunqualified登録と区別する。
         factory(named(Simulator.AceWindows.id)) { ObserveAceWindowsFlagReadoutTextUseCase(get()) }
         factory(named(Simulator.AceWindows.id)) { ObserveAceWindowsVehicleApproachReadoutTextUseCase(get()) }
+        factory(named(Simulator.AceWindows.id)) { ObserveAceWindowsFfbClippingReadoutTextUseCase(get()) }
         factory(named(Simulator.AceWindows.id)) { ObserveAceWindowsTyreTemperatureOverheatReadoutTextUseCase(get()) }
         factory(named(Simulator.AceWindows.id)) { ObserveAceWindowsBrakeTemperatureOverheatReadoutTextUseCase(get()) }
         factory(named(Simulator.AceWindows.id)) { ObserveAceWindowsRemainingFuelReadoutTextUseCase(get()) }
@@ -218,6 +220,7 @@ public val aceWindowsNarratorModule: Module =
                         tyreOverheat = get(named(Simulator.AceWindows.id)),
                         myBestLap = get(named(Simulator.AceWindows.id)),
                         brakeOverheat = get(named(Simulator.AceWindows.id)),
+                        ffbClipping = get(named(Simulator.AceWindows.id)),
                     ),
                 checkTextToSpeechAvailable = get(named(Simulator.AceWindows.id)),
                 speakText = get(named(Simulator.AceWindows.id)),

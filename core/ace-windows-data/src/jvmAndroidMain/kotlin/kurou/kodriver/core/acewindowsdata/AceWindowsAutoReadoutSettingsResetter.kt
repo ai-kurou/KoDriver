@@ -1,6 +1,7 @@
 package kurou.kodriver.core.acewindowsdata
 
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapPreferencesRepository
@@ -14,6 +15,7 @@ import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 @Suppress("LongParameterList")
 internal class AceWindowsAutoReadoutSettingsResetter(
     private val brakeTemperaturePreferencesRepository: AceWindowsBrakeTemperaturePreferencesRepository,
+    private val ffbClippingPreferencesRepository: AceWindowsFfbClippingPreferencesRepository,
     private val flagPreferencesRepository: AceWindowsFlagPreferencesRepository,
     private val flagReadoutTextPreferencesRepository: AceWindowsFlagReadoutTextPreferencesRepository,
     private val myBestLapPreferencesRepository: AceWindowsMyBestLapPreferencesRepository,
@@ -24,6 +26,7 @@ internal class AceWindowsAutoReadoutSettingsResetter(
 ) : AutoReadoutSettingsResetter {
     override suspend fun resetToDefault() {
         brakeTemperaturePreferencesRepository.resetToDefault()
+        ffbClippingPreferencesRepository.resetToDefault()
         flagPreferencesRepository.resetToDefault()
         flagReadoutTextPreferencesRepository.resetToDefault()
         myBestLapPreferencesRepository.resetToDefault()
