@@ -69,25 +69,43 @@ class LowVolumeWarningViewModelTest {
         }
 
     @Test
-    fun `端末音量だけの警告をマッピングする`() =
-        assertMapped(
-            warning = LowVolumeWarning(deviceVolume = 20, soundVolume = null),
-            expected = LowVolumeWarningUiState(deviceVolume = 20),
-        )
+    fun `端末音量・KoDriver音量・両方の警告をマッピングする`() =
+        runTest(dispatcher) {
+            val warnings = MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning(deviceVolume = 20, soundVolume = null))
+            every { observeWarning() } returns warnings
+            val viewModel = LowVolumeWarningViewModel(observeWarning)
+            val job = launch { viewModel.uiState.collect() }
+            advanceUntilIdle()
 
-    @Test
-    fun `KoDriver音量だけの警告をマッピングする`() =
-        assertMapped(
-            warning = LowVolumeWarning(deviceVolume = null, soundVolume = 20),
-            expected = LowVolumeWarningUiState(soundVolume = 20),
-        )
+            val cases =
+                listOf(
+                    "端末音量だけ" to
+                        (
+                            LowVolumeWarning(deviceVolume = 20, soundVolume = null) to
+                                LowVolumeWarningUiState(deviceVolume = 20)
+                        ),
+                    "KoDriver音量だけ" to
+                        (
+                            LowVolumeWarning(deviceVolume = null, soundVolume = 20) to
+                                LowVolumeWarningUiState(soundVolume = 20)
+                        ),
+                    "両方" to
+                        (
+                            LowVolumeWarning(deviceVolume = 20, soundVolume = 30) to
+                                LowVolumeWarningUiState(deviceVolume = 20, soundVolume = 30)
+                        ),
+                )
+            cases.forEach { (name, case) ->
+                warnings.update { case.first }
+                advanceUntilIdle()
 
-    @Test
-    fun `両方の警告をマッピングする`() =
-        assertMapped(
-            warning = LowVolumeWarning(deviceVolume = 20, soundVolume = 30),
-            expected = LowVolumeWarningUiState(deviceVolume = 20, soundVolume = 30),
-        )
+                assertEquals(case.second, viewModel.uiState.value, name)
+                assertTrue(viewModel.uiState.value.isVisible, name)
+            }
+            job.cancelAndJoin()
+            verify(exactly = 1) { observeWarning() }
+            confirmVerified(observeWarning)
+        }
 
     @Test
     fun `dismissすると警告が続く間は非表示のままにする`() =
@@ -149,21 +167,4 @@ class LowVolumeWarningViewModelTest {
             verify(exactly = 1) { observeWarning() }
             confirmVerified(observeWarning)
         }
-
-    private fun assertMapped(
-        warning: LowVolumeWarning,
-        expected: LowVolumeWarningUiState,
-    ) = runTest(dispatcher) {
-        val warnings = MutableStateFlow<LowVolumeWarning?>(warning)
-        every { observeWarning() } returns warnings
-        val viewModel = LowVolumeWarningViewModel(observeWarning)
-        val job = launch { viewModel.uiState.collect() }
-        advanceUntilIdle()
-
-        assertEquals(expected, viewModel.uiState.first())
-        assertTrue(viewModel.uiState.first().isVisible)
-        job.cancelAndJoin()
-        verify(exactly = 1) { observeWarning() }
-        confirmVerified(observeWarning)
-    }
 }

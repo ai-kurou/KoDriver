@@ -27,13 +27,15 @@ class AndroidSplashOverlayTest {
     }
 
     @Test
-    fun `保存状態から復元されたときは表示しない`() {
-        assertFalse(shouldShowAndroidSplashOverlay(isRestored = true, alreadyShown = false, animatorDurationScale = 1f))
-    }
-
-    @Test
-    fun `このプロセスで表示済みのときは表示しない`() {
-        assertFalse(shouldShowAndroidSplashOverlay(isRestored = false, alreadyShown = true, animatorDurationScale = 1f))
+    fun `保存状態から復元されたときとこのプロセスで表示済みのときは表示しない`() {
+        assertFalse(
+            shouldShowAndroidSplashOverlay(isRestored = true, alreadyShown = false, animatorDurationScale = 1f),
+            "復元時",
+        )
+        assertFalse(
+            shouldShowAndroidSplashOverlay(isRestored = false, alreadyShown = true, animatorDurationScale = 1f),
+            "表示済み",
+        )
     }
 
     @Test

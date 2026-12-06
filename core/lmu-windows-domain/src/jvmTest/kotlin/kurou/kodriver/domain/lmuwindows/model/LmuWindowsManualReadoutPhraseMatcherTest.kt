@@ -14,7 +14,7 @@ class LmuWindowsManualReadoutPhraseMatcherTest {
     }
 
     @Test
-    fun `語句に一致する発話は対応する項目キーを返す`() {
+    fun `語句に一致する発話は空白を無視して対応する項目キーを返す`() {
         assertEquals(
             LmuWindowsReadoutItemKey.RemainingFuel.Root.value,
             matchLmuWindowsManualReadoutItemKey(listOf("燃料残量を教えて")),
@@ -22,6 +22,14 @@ class LmuWindowsManualReadoutPhraseMatcherTest {
         assertEquals(
             LmuWindowsReadoutItemKey.MyBestLap.Root.value,
             matchLmuWindowsManualReadoutItemKey(listOf("自己ベストを教えて")),
+        )
+        assertEquals(
+            LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value,
+            matchLmuWindowsManualReadoutItemKey(listOf("バーチャル エネルギー残量")),
+        )
+        assertEquals(
+            LmuWindowsReadoutItemKey.TyreTemperature.Root.value,
+            matchLmuWindowsManualReadoutItemKey(listOf("タイヤ 温度")),
         )
     }
 
@@ -49,18 +57,6 @@ class LmuWindowsManualReadoutPhraseMatcherTest {
     fun `英字だけの発話はLMUの語句に一致しない`() {
         assertNull(matchLmuWindowsManualReadoutItemKey(listOf("have a nice day")))
         assertNull(matchLmuWindowsManualReadoutItemKey(listOf("VE")))
-    }
-
-    @Test
-    fun `空白を無視する`() {
-        assertEquals(
-            LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value,
-            matchLmuWindowsManualReadoutItemKey(listOf("バーチャル エネルギー残量")),
-        )
-        assertEquals(
-            LmuWindowsReadoutItemKey.TyreTemperature.Root.value,
-            matchLmuWindowsManualReadoutItemKey(listOf("タイヤ 温度")),
-        )
     }
 
     @Test

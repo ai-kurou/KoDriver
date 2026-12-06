@@ -201,27 +201,19 @@ class OtherFeedbackDetailPaneTest {
     }
 
     @Test
-    fun `送信成功を表示する`() {
+    fun `送信成功と送信失敗の結果を表示する`() {
+        var sendStatus by mutableStateOf<FeedbackSendStatus>(FeedbackSendStatus.Sent)
         rule.setContent {
             MaterialTheme {
                 OtherFeedbackDetailPaneContent(
-                    uiState = OtherFeedbackDetailUiState(sendStatus = FeedbackSendStatus.Sent),
+                    uiState = OtherFeedbackDetailUiState(sendStatus = sendStatus),
                 )
             }
         }
 
         rule.onNodeWithText("フィードバックを送信しました。").assertExists()
-    }
 
-    @Test
-    fun `送信失敗を表示する`() {
-        rule.setContent {
-            MaterialTheme {
-                OtherFeedbackDetailPaneContent(
-                    uiState = OtherFeedbackDetailUiState(sendStatus = FeedbackSendStatus.Failed),
-                )
-            }
-        }
+        rule.runOnIdle { sendStatus = FeedbackSendStatus.Failed }
 
         rule.onNodeWithText("送信に失敗しました。時間をおいてもう一度お試しください。").assertExists()
     }

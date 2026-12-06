@@ -79,27 +79,15 @@ class SpeechRecognitionChipTest {
     }
 
     @Test
-    fun `聞き取り中は呼びかけ待ちの説明を付けて表示する`() {
-        rule.setContent {
-            KoDriverTheme {
-                SpeechRecognitionChip(
-                    uiState = SpeechRecognitionUiState(enabled = true, status = SpeechRecognitionStatus.Listening),
-                )
-            }
-        }
+    fun `聞き取り中とコマンド待ちは状態ごとの説明を付けて表示する`() {
+        var uiState by mutableStateOf(
+            SpeechRecognitionUiState(enabled = true, status = SpeechRecognitionStatus.Listening),
+        )
+        rule.setContent { KoDriverTheme { SpeechRecognitionChip(uiState = uiState) } }
 
         rule.onNodeWithContentDescription("「コドライバー」の呼びかけを待っています（マイクを使用中）").assertIsDisplayed()
-    }
 
-    @Test
-    fun `コマンド待ちはコマンド聞き取り中の説明を付けて表示する`() {
-        rule.setContent {
-            KoDriverTheme {
-                SpeechRecognitionChip(
-                    uiState = SpeechRecognitionUiState(enabled = true, status = SpeechRecognitionStatus.CommandWaiting),
-                )
-            }
-        }
+        uiState = uiState.copy(status = SpeechRecognitionStatus.CommandWaiting)
 
         rule.onNodeWithContentDescription("コマンドを聞き取り中（マイクを使用中）").assertIsDisplayed()
     }

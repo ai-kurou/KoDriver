@@ -599,18 +599,20 @@ class AutoReadoutListPaneTest {
 
 class ReadoutItemStartIndexTest {
     @Test
-    fun `ACE以外・GT7デスクトップヒント非表示の場合はヘッダー1件分のオフセットを返す`() {
-        assertEquals(1, autoReadoutItemStartIndex(isAceSelected = false, isGt7Ps5DesktopHintShown = false))
-    }
-
-    @Test
-    fun `ACEを選択している場合はタイミングヒント分を加えた2件分のオフセットを返す`() {
-        assertEquals(2, autoReadoutItemStartIndex(isAceSelected = true, isGt7Ps5DesktopHintShown = false))
-    }
-
-    @Test
-    fun `GT7デスクトップヒント表示時は再生元ヒント分を加えた2件分のオフセットを返す`() {
-        assertEquals(2, autoReadoutItemStartIndex(isAceSelected = false, isGt7Ps5DesktopHintShown = true))
+    fun `ヒントの表示有無に応じてヘッダー分を含む先頭オフセットを返す`() {
+        val cases =
+            listOf(
+                Triple("ACE以外・GT7デスクトップヒント非表示はヘッダー1件分", false to false, 1),
+                Triple("ACE選択時はタイミングヒント分を加えた2件分", true to false, 2),
+                Triple("GT7デスクトップヒント表示時は再生元ヒント分を加えた2件分", false to true, 2),
+            )
+        cases.forEach { (name, flags, expected) ->
+            assertEquals(
+                expected,
+                autoReadoutItemStartIndex(isAceSelected = flags.first, isGt7Ps5DesktopHintShown = flags.second),
+                name,
+            )
+        }
     }
 }
 

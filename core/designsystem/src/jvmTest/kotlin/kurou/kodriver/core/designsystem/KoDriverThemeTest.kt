@@ -5,6 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import org.junit.Rule
 import org.junit.Test
@@ -16,17 +19,15 @@ class KoDriverThemeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `darkTheme=falseでクラッシュしない`() {
+    fun `darkThemeがfalseでもtrueでもクラッシュしない`() {
+        var darkTheme by mutableStateOf(false)
         composeRule.setContent {
-            KoDriverTheme(darkTheme = false) {}
+            KoDriverTheme(darkTheme = darkTheme) {}
         }
-    }
+        composeRule.waitForIdle()
 
-    @Test
-    fun `darkTheme=trueでクラッシュしない`() {
-        composeRule.setContent {
-            KoDriverTheme(darkTheme = true) {}
-        }
+        darkTheme = true
+        composeRule.waitForIdle()
     }
 
     @Test
