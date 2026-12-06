@@ -25,12 +25,14 @@ public sealed class AceWindowsAutoReadoutListItemType(
 
     public data object MyBestLap : AceWindowsAutoReadoutListItemType(AceWindowsReadoutItemKey.MyBestLap.Root)
 
+    public data object FfbClipping :
+        AceWindowsAutoReadoutListItemType(AceWindowsReadoutItemKey.FfbClipping.Root)
+
     public companion object {
         public fun fromId(id: ReadoutItemKey): AceWindowsAutoReadoutListItemType? =
             if (id is AceWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
 
-        // FfbClipping は listPane / detailPane を別PRで追加するまで項目種別を持たない（null）。
-        private fun fromTopLevel(id: AceWindowsReadoutItemKey.TopLevel): AceWindowsAutoReadoutListItemType? =
+        private fun fromTopLevel(id: AceWindowsReadoutItemKey.TopLevel): AceWindowsAutoReadoutListItemType =
             when (id) {
                 AceWindowsReadoutItemKey.VehicleApproach.Root -> VehicleApproach
                 AceWindowsReadoutItemKey.Flag.Root -> Flag
@@ -39,7 +41,7 @@ public sealed class AceWindowsAutoReadoutListItemType(
                 AceWindowsReadoutItemKey.RemainingFuel.Root -> RemainingFuel
                 AceWindowsReadoutItemKey.RemainingFuelLaps.Root -> RemainingFuelLaps
                 AceWindowsReadoutItemKey.MyBestLap.Root -> MyBestLap
-                AceWindowsReadoutItemKey.FfbClipping.Root -> null
+                AceWindowsReadoutItemKey.FfbClipping.Root -> FfbClipping
             }
     }
 }
