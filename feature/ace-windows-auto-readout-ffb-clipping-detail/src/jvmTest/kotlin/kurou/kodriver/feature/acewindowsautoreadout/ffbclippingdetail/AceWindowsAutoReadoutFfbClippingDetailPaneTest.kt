@@ -7,6 +7,9 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import org.junit.Rule
 import org.junit.Test
 
+private const val DESCRIPTION =
+    "FFB（フォースフィードバック）の出力が上限に達して頭打ち（クリッピング）になったときに、音声でお知らせします。"
+
 class AceWindowsAutoReadoutFfbClippingDetailPaneTest {
     @get:Rule
     val rule = createComposeRule()
@@ -18,6 +21,6 @@ class AceWindowsAutoReadoutFfbClippingDetailPaneTest {
                 AceWindowsAutoReadoutFfbClippingDetailPane()
             }
         }
-        rule.onNodeWithText("FFB（フォースフィードバック）", substring = true).assertIsDisplayed()
+        rule.onNodeWithText(DESCRIPTION).assertIsDisplayed()
     }
 }
