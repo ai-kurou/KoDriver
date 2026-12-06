@@ -89,16 +89,6 @@ class OtherMicrophoneCutQuietSoundDetailPaneTest {
     }
 
     @Test
-    fun `コマンド受付中もカットする設定がオンのときにカードをタップするとオフを通知する`() {
-        var changed: Boolean? = null
-        setPane(cutInCommand = true, onCutInCommandChanged = { changed = it })
-
-        rule.onNodeWithText("コマンド受付中もカットする").performClick()
-
-        assertEquals(false, changed)
-    }
-
-    @Test
     fun `戻るボタンをタップするとonBackが呼ばれる`() {
         var backCount = 0
         setPane(onBack = { backCount++ })

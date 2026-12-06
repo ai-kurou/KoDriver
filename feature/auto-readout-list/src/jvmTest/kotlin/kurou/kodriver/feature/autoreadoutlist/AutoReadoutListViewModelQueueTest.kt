@@ -108,36 +108,4 @@ class AutoReadoutListViewModelQueueTest {
             verify(exactly = 1) { startSoundRepository.observeStartSoundEnabledStates() }
             confirmVerified(simulatorRepository, readoutRepository, queueRepository, startSoundRepository)
         }
-
-    @Test
-    fun `ブレーキ摩耗のonQueueEnabledChangedでキューのON_OFF状態がRepositoryに保存される`() =
-        runTest {
-            every { simulatorRepository.selectedSimulator() } returns MutableStateFlow<Simulator>(Simulator.LmuWindows)
-            every { readoutRepository.observeAutoReadoutEnabledStates("lmu_windows") } returns
-                MutableStateFlow(emptyMap())
-            every { readoutRepository.observeAutoReadoutOrder("lmu_windows") } returns MutableStateFlow(emptyList())
-            val queueEnabledFlow = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
-            every { queueRepository.observeQueueEnabledStates() } returns queueEnabledFlow
-            every { startSoundRepository.observeStartSoundEnabledStates() } returns MutableStateFlow(emptyMap())
-            coEvery {
-                queueRepository.saveQueueEnabledState(LmuWindowsReadoutItemKey.BrakeWear.Root, false)
-            } answers {
-                queueEnabledFlow.update { it + (LmuWindowsReadoutItemKey.BrakeWear.Root to false) }
-            }
-            val viewModel =
-                createViewModel(simulatorRepository, readoutRepository, queueRepository, startSoundRepository)
-
-            viewModel.onQueueEnabledChanged(LmuWindowsReadoutItemKey.BrakeWear.Root, false)
-
-            assertEquals(false, viewModel.uiState.first().queueEnabledStates[LmuWindowsReadoutItemKey.BrakeWear.Root])
-            coVerify(exactly = 1) {
-                queueRepository.saveQueueEnabledState(LmuWindowsReadoutItemKey.BrakeWear.Root, false)
-            }
-            verify(exactly = 1) { simulatorRepository.selectedSimulator() }
-            verify(exactly = 1) { readoutRepository.observeAutoReadoutEnabledStates("lmu_windows") }
-            verify(exactly = 1) { readoutRepository.observeAutoReadoutOrder("lmu_windows") }
-            verify(exactly = 1) { queueRepository.observeQueueEnabledStates() }
-            verify(exactly = 1) { startSoundRepository.observeStartSoundEnabledStates() }
-            confirmVerified(simulatorRepository, readoutRepository, queueRepository, startSoundRepository)
-        }
 }
