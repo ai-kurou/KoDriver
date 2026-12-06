@@ -216,6 +216,7 @@ class OtherFeedbackDetailPaneTest {
         rule.runOnIdle { sendStatus = FeedbackSendStatus.Failed }
 
         rule.onNodeWithText("送信に失敗しました。時間をおいてもう一度お試しください。").assertExists()
+        rule.onNodeWithText("フィードバックを送信しました。").assertDoesNotExist()
     }
 
     @Test

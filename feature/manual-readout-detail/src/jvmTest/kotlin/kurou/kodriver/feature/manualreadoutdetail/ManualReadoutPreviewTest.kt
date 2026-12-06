@@ -50,7 +50,7 @@ class ManualReadoutPreviewTest {
         )
     }
 
-    private class PreviewCase(
+    private data class PreviewCase(
         val name: String,
         val simulatorId: String,
         val key: String,

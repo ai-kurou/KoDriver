@@ -99,8 +99,8 @@ class LowVolumeWarningViewModelTest {
                 warnings.update { case.first }
                 advanceUntilIdle()
 
-                assertEquals(case.second, viewModel.uiState.value, name)
-                assertTrue(viewModel.uiState.value.isVisible, name)
+                assertEquals(case.second, viewModel.uiState.first(), name)
+                assertTrue(viewModel.uiState.first().isVisible, name)
             }
             job.cancelAndJoin()
             verify(exactly = 1) { observeWarning() }

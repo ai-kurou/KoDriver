@@ -35,9 +35,11 @@ class OtherListPaneThemeTest {
             )
         cases.forEachIndexed { index, (_, label) ->
             rule.runOnIdle { caseIndex.value = index }
-            rule.onAllNodesWithText(label).assertCountEquals(1)
-            rule.onNode(hasText("テーマ") and hasText(label)).assertIsDisplayed()
-            rule.onNode(hasText("読み上げ音声") and hasText(label)).assertDoesNotExist()
+            withCaseName(label) {
+                rule.onAllNodesWithText(label).assertCountEquals(1)
+                rule.onNode(hasText("テーマ") and hasText(label)).assertIsDisplayed()
+                rule.onNode(hasText("読み上げ音声") and hasText(label)).assertDoesNotExist()
+            }
         }
     }
 
@@ -58,5 +60,17 @@ class OtherListPaneThemeTest {
             }
         }
         return caseIndex
+    }
+}
+
+/** Compose の assert はメッセージを渡せないため、失敗時にどのケースか分かるようケース名を付けて投げ直す */
+private inline fun withCaseName(
+    name: String,
+    block: () -> Unit,
+) {
+    try {
+        block()
+    } catch (e: AssertionError) {
+        throw AssertionError("ケース $name: ${e.message}", e)
     }
 }

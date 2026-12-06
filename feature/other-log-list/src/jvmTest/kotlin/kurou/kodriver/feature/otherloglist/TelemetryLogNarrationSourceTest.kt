@@ -60,10 +60,12 @@ class TelemetryLogNarrationSourceTest {
         cases.forEach { case ->
             rule.runOnIdle { current = case }
 
-            rule.onNodeWithContentDescription(case.expectedDescription).assertIsDisplayed()
-            listOf("自動読み上げ", "手動読み上げ")
-                .filterNot { it == case.expectedDescription }
-                .forEach { rule.onNodeWithContentDescription(it).assertDoesNotExist() }
+            withCaseName(case.toString()) {
+                rule.onNodeWithContentDescription(case.expectedDescription).assertIsDisplayed()
+                listOf("自動読み上げ", "手動読み上げ")
+                    .filterNot { it == case.expectedDescription }
+                    .forEach { rule.onNodeWithContentDescription(it).assertDoesNotExist() }
+            }
         }
     }
 
@@ -92,5 +94,17 @@ class TelemetryLogNarrationSourceTest {
             .onNodeWithText("手動読み上げタブの操作やホットキーで、読み上げが要求されました。")
             .performScrollTo()
             .assertIsDisplayed()
+    }
+}
+
+/** Compose の assert はメッセージを渡せないため、失敗時にどのケースか分かるようケース名を付けて投げ直す */
+private inline fun withCaseName(
+    name: String,
+    block: () -> Unit,
+) {
+    try {
+        block()
+    } catch (e: AssertionError) {
+        throw AssertionError("ケース $name: ${e.message}", e)
     }
 }

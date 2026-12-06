@@ -74,8 +74,10 @@ class OtherListPaneOverlayTest {
             )
         cases.forEachIndexed { index, (_, label) ->
             rule.runOnIdle { caseIndex.value = index }
-            rule.onNode(hasText("文字サイズ") and hasText(label)).assertIsDisplayed()
-            rule.onAllNodesWithText(label).assertCountEquals(1)
+            withCaseName(label) {
+                rule.onNode(hasText("文字サイズ") and hasText(label)).assertIsDisplayed()
+                rule.onAllNodesWithText(label).assertCountEquals(1)
+            }
         }
         confirmVerified(onItemClick)
     }
@@ -189,5 +191,17 @@ class OtherListPaneOverlayTest {
             }
         }
         return caseIndex
+    }
+}
+
+/** Compose の assert はメッセージを渡せないため、失敗時にどのケースか分かるようケース名を付けて投げ直す */
+private inline fun withCaseName(
+    name: String,
+    block: () -> Unit,
+) {
+    try {
+        block()
+    } catch (e: AssertionError) {
+        throw AssertionError("ケース $name: ${e.message}", e)
     }
 }

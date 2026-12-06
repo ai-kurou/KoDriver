@@ -38,11 +38,13 @@ class TelemetryLogNarrationOutcomeTest {
         cases.forEach { (narrationOutcome, expectedDescription) ->
             rule.runOnIdle { outcome = narrationOutcome }
 
-            rule.onNodeWithContentDescription(expectedDescription).assertExists()
-            cases
-                .map { it.second }
-                .filterNot { it == expectedDescription }
-                .forEach { rule.onNodeWithContentDescription(it).assertDoesNotExist() }
+            withCaseName(expectedDescription) {
+                rule.onNodeWithContentDescription(expectedDescription).assertExists()
+                cases
+                    .map { it.second }
+                    .filterNot { it == expectedDescription }
+                    .forEach { rule.onNodeWithContentDescription(it).assertDoesNotExist() }
+            }
         }
     }
 
@@ -67,5 +69,17 @@ class TelemetryLogNarrationOutcomeTest {
         listOf(NarrationOutcome.QUEUED, NarrationOutcome.INTERRUPTED, NarrationOutcome.SPOKEN).forEach {
             assertEquals(Color.Red, Color.Red.applySkippedAlpha(it))
         }
+    }
+}
+
+/** Compose の assert はメッセージを渡せないため、失敗時にどのケースか分かるようケース名を付けて投げ直す */
+private inline fun withCaseName(
+    name: String,
+    block: () -> Unit,
+) {
+    try {
+        block()
+    } catch (e: AssertionError) {
+        throw AssertionError("ケース $name: ${e.message}", e)
     }
 }
