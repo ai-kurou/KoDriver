@@ -17,13 +17,14 @@ class ObserveAceWindowsFfbClippingUseCaseTest {
     @Test
     fun `invoke はリポジトリの ffbClippingStream を順番通りに流す`() =
         runTest {
-            val data = listOf(AceWindowsFfbClippingData(0.2f), AceWindowsFfbClippingData(1.0f))
-            every { repo.ffbClippingStream() } returns flowOf(*data.toTypedArray())
+            val first = AceWindowsFfbClippingData(0.2f)
+            val second = AceWindowsFfbClippingData(1.0f)
+            every { repo.ffbClippingStream() } returns flowOf(first, second)
             val useCase = ObserveAceWindowsFfbClippingUseCase(repo)
 
             val results = buildList { useCase().collect { add(it) } }
 
-            assertEquals(data, results)
+            assertEquals(listOf(first, second), results)
             verify(exactly = 1) { repo.ffbClippingStream() }
             confirmVerified(repo)
         }

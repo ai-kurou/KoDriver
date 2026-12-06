@@ -14,9 +14,7 @@ public data class AceWindowsFfbClippingData(
     /** FFB がクリッピングしている（強度が 1.0 以上）かどうか。 */
     val isClipping: Boolean
         get() = ffbStrength >= CLIPPING_THRESHOLD
-
-    public companion object {
-        /** クリッピングとみなす FFB 強度の下限。 */
-        public const val CLIPPING_THRESHOLD: Float = 1.0f
-    }
 }
+
+/** クリッピングとみなす FFB 強度の下限。 */
+private const val CLIPPING_THRESHOLD: Float = 1.0f
