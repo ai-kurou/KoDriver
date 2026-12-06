@@ -32,6 +32,7 @@ private val debugStateCardStyles =
         AceWindowsDebugStateCardKey.BRAKE_TEMPERATURE to DebugStateCardStyle("◉", DebugStateCardAccent.ERROR),
         AceWindowsDebugStateCardKey.FUEL_CONSUMPTION to DebugStateCardStyle("⛽", DebugStateCardAccent.WARNING),
         AceWindowsDebugStateCardKey.CAR_GAP to DebugStateCardStyle("↕", DebugStateCardAccent.TERTIARY),
+        AceWindowsDebugStateCardKey.FFB_CLIPPING to DebugStateCardStyle("〰", DebugStateCardAccent.WARNING),
     )
 
 internal fun debugStateCardSymbol(cardKey: AceWindowsDebugStateCardKey): String =

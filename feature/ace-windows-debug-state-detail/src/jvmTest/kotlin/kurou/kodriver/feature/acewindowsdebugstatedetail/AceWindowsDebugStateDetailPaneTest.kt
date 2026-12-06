@@ -89,7 +89,7 @@ class AceWindowsDebugStateDetailPaneTest {
     }
 
     @Test
-    fun `ACEの9枚だけを表示し未受信の8枚は未取得になる`() {
+    fun `ACEの10枚だけを表示し未受信の9枚は未取得になる`() {
         rule.setContent {
             MaterialTheme {
                 AceWindowsDebugStateDetailPaneContent(
@@ -112,10 +112,11 @@ class AceWindowsDebugStateDetailPaneTest {
             "ブレーキ温度",
             "燃料消費",
             "総合順位と前後車両との時間差",
+            "FFB",
         ).forEach { title ->
             rule.onNodeWithText(title).assertIsDisplayed()
         }
-        rule.onAllNodesWithText("未取得").assertCountEquals(8)
+        rule.onAllNodesWithText("未取得").assertCountEquals(9)
         rule.onNodeWithText("車両クラス").assertDoesNotExist()
     }
 

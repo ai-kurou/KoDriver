@@ -19,6 +19,7 @@ import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.Res
 import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.debug_state_best_lap_title
 import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.debug_state_brake_temperature_title
 import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.debug_state_car_gap_title
+import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.debug_state_ffb_clipping_title
 import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.debug_state_flag_info_title
 import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.debug_state_fuel_consumption_title
 import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.debug_state_side_by_side_title
@@ -125,6 +126,7 @@ private val debugStateCardTitles: Map<AceWindowsDebugStateCardKey, StringResourc
         AceWindowsDebugStateCardKey.TYRE_CARCASS_TEMPERATURE to Res.string.debug_state_tyre_carcass_temperature_title,
         AceWindowsDebugStateCardKey.BRAKE_TEMPERATURE to Res.string.debug_state_brake_temperature_title,
         AceWindowsDebugStateCardKey.FUEL_CONSUMPTION to Res.string.debug_state_fuel_consumption_title,
+        AceWindowsDebugStateCardKey.FFB_CLIPPING to Res.string.debug_state_ffb_clipping_title,
     )
 
 private val debugStateCardContents:
@@ -152,6 +154,9 @@ private val debugStateCardContents:
         },
         AceWindowsDebugStateCardKey.FUEL_CONSUMPTION to { uiState ->
             FuelConsumptionContent(uiState.aceWindows.fuel, uiState.aceWindows.remainingFuelLaps)
+        },
+        AceWindowsDebugStateCardKey.FFB_CLIPPING to { uiState ->
+            FfbClippingContent(uiState.aceWindows.ffbClipping)
         },
     )
 
