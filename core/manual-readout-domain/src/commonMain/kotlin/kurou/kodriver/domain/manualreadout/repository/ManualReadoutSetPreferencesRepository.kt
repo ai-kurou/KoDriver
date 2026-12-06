@@ -12,7 +12,5 @@ public interface ManualReadoutSetPreferencesRepository {
 
     public suspend fun deleteSet(id: String)
 
-    public suspend fun saveSets(sets: List<ManualReadoutSet>)
-
     public suspend fun resetToDefault()
 }

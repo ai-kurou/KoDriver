@@ -46,12 +46,6 @@ internal class ManualReadoutSetPreferencesRepositoryImpl(
     override suspend fun resetToDefault() {
         dataStore.updateData { ManualReadoutSetPreferences() }
     }
-
-    override suspend fun saveSets(sets: List<ManualReadoutSet>) {
-        dataStore.saveProperty(sets) { prefs, value ->
-            prefs.copy(sets = value.map { it.toPreference() })
-        }
-    }
 }
 
 private fun ManualReadoutSet.toPreference() =

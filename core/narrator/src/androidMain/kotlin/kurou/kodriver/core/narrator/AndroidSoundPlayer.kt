@@ -28,7 +28,6 @@ internal class AndroidSoundPlayer internal constructor(
     private var soundPoolUsage = initialUsage
 
     private val loadLock = Any()
-    private var currentStreamId: Int = 0
 
     // 前の音声をアンロードする前に次の音声をロードすることで、Bluetooth A2DP 接続のアイドル化を防ぐ
     private var loadedSoundId: Int = 0
@@ -40,9 +39,6 @@ internal class AndroidSoundPlayer internal constructor(
         usageProvider,
         ::createSoundPool,
     )
-
-    override val isPlaying: Boolean
-        get() = currentStreamId != 0
 
     override suspend fun play(
         bytes: ByteArray,
@@ -64,7 +60,6 @@ internal class AndroidSoundPlayer internal constructor(
                     soundPool = soundPoolFactory(usage)
                     soundPoolUsage = usage
                     loadedSoundId = 0
-                    currentStreamId = 0
                 }
             }
             val playbackFile =
@@ -83,7 +78,6 @@ internal class AndroidSoundPlayer internal constructor(
                 captureError(IllegalStateException("SoundPool.play() failed"))
                 return
             }
-            synchronized(loadLock) { currentStreamId = streamId }
             // 新しい音声の再生開始後に前の音声をアンロードする（セッションを維持）
             val prevSoundId =
                 synchronized(loadLock) {
@@ -94,7 +88,6 @@ internal class AndroidSoundPlayer internal constructor(
                 delay(durationMs)
             } finally {
                 pool.stop(streamId)
-                synchronized(loadLock) { currentStreamId = 0 }
             }
         } catch (e: CancellationException) {
             throw e

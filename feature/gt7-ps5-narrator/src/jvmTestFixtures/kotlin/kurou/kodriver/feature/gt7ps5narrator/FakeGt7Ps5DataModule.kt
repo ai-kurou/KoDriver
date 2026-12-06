@@ -143,8 +143,6 @@ private class FakeGt7Ps5TyreTemperaturePreferencesRepository : Gt7Ps5TyreTempera
 }
 
 private class NoOpSoundPlayer : SoundPlayer {
-    override val isPlaying: Boolean = false
-
     override suspend fun play(
         bytes: ByteArray,
         volume: Int,
