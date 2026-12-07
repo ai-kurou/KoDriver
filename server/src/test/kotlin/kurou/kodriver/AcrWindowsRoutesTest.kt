@@ -1,0 +1,79 @@
+package kurou.kodriver
+
+import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.plugins.websocket.webSocket
+import io.ktor.server.testing.testApplication
+import io.ktor.websocket.Frame
+import io.ktor.websocket.readText
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.withTimeout
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusType
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
+
+class AcrWindowsRoutesTest {
+    private val vehicleRepository: AcrWindowsVehicleRepository = mockk()
+    private val statusRepository: AcrWindowsStatusRepository = mockk()
+
+    @Test
+    fun `車両の状態とステータスを同一値も含めて配信し車両は送信間隔を空ける`() =
+        testApplication {
+            val vehicle = AcrWindowsVehicleData(isActive = true, speedKmh = 81.5f, engineRpm = 5000, gear = 3)
+            val status = AcrWindowsStatusData(AcrWindowsStatusType.LIVE)
+            every { vehicleRepository.vehicleStream() } returns
+                flow {
+                    emit(vehicle)
+                    delay(10)
+                    emit(vehicle)
+                }
+            every { statusRepository.statusStream() } returns flowOf(status, status)
+            application {
+                module(
+                    KoDriverServerUseCases(
+                        lmuWindows = emptyLmuWindowsServerUseCases(),
+                        aceWindows = emptyAceWindowsServerUseCases(),
+                        acrWindows =
+                            AcrWindowsServerUseCases(
+                                ObserveAcrWindowsVehicleUseCase(vehicleRepository),
+                                ObserveAcrWindowsStatusUseCase(statusRepository),
+                            ),
+                    ),
+                )
+            }
+            val webSocketClient = client.config { install(WebSockets) }
+
+            val started = TimeSource.Monotonic.markNow()
+            webSocketClient.webSocket("/ws/acr_windows/vehicle") {
+                repeat(2) {
+                    val message = withTimeout(5_000) { (incoming.receive() as Frame.Text).readText() }
+                    assertEquals(vehicle, serverJson.decodeFromString<AcrWindowsVehicleData>(message))
+                }
+            }
+            assertTrue(started.elapsedNow() >= 100.milliseconds)
+            webSocketClient.webSocket("/ws/acr_windows/status") {
+                repeat(2) {
+                    val message = withTimeout(5_000) { (incoming.receive() as Frame.Text).readText() }
+                    assertEquals("""{"status":"LIVE"}""", message)
+                }
+            }
+
+            verify(exactly = 1) { vehicleRepository.vehicleStream() }
+            verify(exactly = 1) { statusRepository.statusStream() }
+            confirmVerified(vehicleRepository, statusRepository)
+        }
+}

@@ -188,8 +188,8 @@ moduleGraphAssert {
         // シミュレーター固有ドメインを参照できるモジュール（他シミュレーターのドメインへの依存は restricted で禁止）
         ":feature:.* -> :core:.+-domain",
         ":core:.*data -> :core:.+-domain",
-        // server は WebSocket 配信対象の LMU / ACE のみ（GT7 は参照しない）
-        ":server -> :core:(lmu|ace)-windows-domain",
+        // server は WebSocket 配信対象の LMU / ACE / ACR のみ（GT7 は参照しない）
+        ":server -> :core:(lmu|ace|acr)-windows-domain",
     )
     // restricted は allowed に含まれない依存を禁止するための補助ルール。
     // allowed がホワイトリストで、上記以外の依存は allowed に合致せず失敗する。

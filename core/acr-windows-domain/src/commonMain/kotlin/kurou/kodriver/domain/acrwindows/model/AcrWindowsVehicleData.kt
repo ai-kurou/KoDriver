@@ -1,5 +1,7 @@
 package kurou.kodriver.domain.acrwindows.model
 
+import kotlinx.serialization.Serializable
+
 /**
  * ACR の Physics 共有メモリから読み取る車両の状態。
  *
@@ -8,6 +10,7 @@ package kurou.kodriver.domain.acrwindows.model
  *
  * [gear] は -1 がリバース、0 がニュートラル、1 以上が前進ギア。
  */
+@Serializable
 public data class AcrWindowsVehicleData(
     val isActive: Boolean,
     val speedKmh: Float,
