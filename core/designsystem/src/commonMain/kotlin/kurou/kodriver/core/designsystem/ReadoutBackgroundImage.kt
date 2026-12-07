@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 
@@ -71,17 +72,25 @@ internal fun bottomBackgroundImageSide(
  * 正方形の [painter] を右寄せ・縦中央で描き、左端から [fadeColor]（カードの背景色）へ溶け込ませる。
  * 一辺は [backgroundImageSide] で決め、幅が広くても [BACKGROUND_IMAGE_MAX_HEIGHT_FRACTION] を超えて大きくならない。
  * 縦は描画領域からはみ出す分を切り取る。
+ * [mirrored] が true のときは画像だけを左右反転して描く（画像タイルの中心を軸に反転し、フェードは反転させない）。
  */
 public fun Modifier.rightAlignedBackgroundImage(
     painter: Painter,
     fadeColor: Color,
+    mirrored: Boolean = false,
 ): Modifier =
     drawBehind {
         val side = backgroundImageSide(size.width, size.height)
         val left = size.width - side
         clipRect(left = left) {
             translate(left = left, top = (size.height - side) / 2f) {
-                with(painter) { draw(Size(side, side)) }
+                if (mirrored) {
+                    scale(scaleX = -1f, scaleY = 1f, pivot = Offset(side / 2f, side / 2f)) {
+                        with(painter) { draw(Size(side, side)) }
+                    }
+                } else {
+                    with(painter) { draw(Size(side, side)) }
+                }
             }
         }
         drawRect(

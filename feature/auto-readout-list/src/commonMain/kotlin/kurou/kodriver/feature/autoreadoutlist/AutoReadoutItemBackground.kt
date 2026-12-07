@@ -38,3 +38,7 @@ private fun categoryBackground(item: ReadoutItemKey): ReadoutBackground? =
         ManualReadoutItemCategory.TIME -> ReadoutBackground.BEST_LAP
         else -> null
     }
+
+/** 一覧の背景画像を左右反転して描くか。タイヤの画像だけを反転する。 */
+internal fun autoReadoutBackgroundMirrored(background: ReadoutBackground?): Boolean =
+    background == ReadoutBackground.TYRE
