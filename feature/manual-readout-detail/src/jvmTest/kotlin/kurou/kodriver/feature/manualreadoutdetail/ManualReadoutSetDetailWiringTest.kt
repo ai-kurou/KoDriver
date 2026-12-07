@@ -280,7 +280,7 @@ class ManualReadoutSetDetailWiringTest {
             rule.onNodeWithText("割り当てを解除").performClick()
             rule.onNodeWithText("割り当てなし").assertIsDisplayed()
             verify(exactly = 4) { repository.observeSets() }
-            verify(exactly = 2) { otherRepository.observeSets() }
+            verify(exactly = 3) { otherRepository.observeSets() }
             coVerify(exactly = 1) { repository.updateSet(assigned) }
             coVerify(exactly = 2) { repository.updateSet(modified) }
             verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.Gt7Ps5.id, "target") }

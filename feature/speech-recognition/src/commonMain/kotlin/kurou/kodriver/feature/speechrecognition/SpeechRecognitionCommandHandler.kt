@@ -56,11 +56,13 @@ private suspend fun RequestManualReadoutItemUseCase.requestMatchedReadouts(
     selected: Simulator,
     candidates: List<String>,
 ): Boolean {
+    // ACR の音声コマンドは未実装。
     val match =
         when (selected) {
             Simulator.LmuWindows -> matchLmuWindowsManualReadoutPhrase(candidates)
             Simulator.Gt7Ps5 -> matchGt7Ps5ManualReadoutPhrase(candidates)
             Simulator.AceWindows -> matchAceWindowsManualReadoutPhrase(candidates)
+            Simulator.AcrWindows -> null
         } ?: return false
     this(ManualReadoutItemRequest(selected.id, match.itemKey, playStartSound = false, matchedPhrase = match.phrase))
     return true

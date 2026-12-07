@@ -11,6 +11,7 @@ public sealed class AutoReadoutListItemType(
     internal fun belongsTo(simulator: Simulator): Boolean = this.simulator == simulator
 
     public companion object {
+        // ACR の読み上げ項目は未実装。
         public fun fromId(
             simulator: Simulator,
             id: ReadoutItemKey,
@@ -19,6 +20,7 @@ public sealed class AutoReadoutListItemType(
                 is Simulator.LmuWindows -> LmuWindowsAutoReadoutListItemType.fromId(id)
                 is Simulator.Gt7Ps5 -> Gt7Ps5AutoReadoutListItemType.fromId(id)
                 is Simulator.AceWindows -> AceWindowsAutoReadoutListItemType.fromId(id)
+                is Simulator.AcrWindows -> null
             }
 
         public fun defaultOrder(simulator: Simulator): List<ReadoutItemKey> = defaultAutoReadoutOrder(simulator)

@@ -219,10 +219,12 @@ private class BannerFakes(
     val gt7 = FakeGt7Ps5Repository(Simulator.Gt7Ps5 in connected, failures)
 
     fun setConnected(simulator: Simulator) {
+        // ACR は接続確認が未実装。
         when (simulator) {
             Simulator.LmuWindows -> lmu.isConnected = true
             Simulator.AceWindows -> ace.isConnected = true
             Simulator.Gt7Ps5 -> gt7.isConnected = true
+            Simulator.AcrWindows -> Unit
         }
     }
 }

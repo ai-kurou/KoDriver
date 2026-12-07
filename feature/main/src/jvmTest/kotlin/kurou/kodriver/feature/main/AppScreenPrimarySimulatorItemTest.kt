@@ -75,8 +75,10 @@ class AppScreenPrimarySimulatorItemTest {
         rule.onNode(hasText("Gran Turismo 7（PS5）")).assertDoesNotExist()
         rule.onNode(hasContentDescription("Assetto Corsa EVO（Windows版）")).assertExists()
         rule.onNode(hasText("Assetto Corsa EVO（Windows版）")).assertDoesNotExist()
-        // プラットフォーム名はLMUとACEの2枚のカードに表示される。
-        rule.onAllNodes(hasText("Windows版")).assertCountEquals(2)
+        rule.onNode(hasContentDescription("Assetto Corsa Rally（Windows版）")).assertExists()
+        rule.onNode(hasText("Assetto Corsa Rally（Windows版）")).assertDoesNotExist()
+        // プラットフォーム名はLMU・ACE・ACRの3枚のカードに表示される。
+        rule.onAllNodes(hasText("Windows版")).assertCountEquals(3)
     }
 
     @Test

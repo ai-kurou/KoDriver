@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -25,6 +26,7 @@ import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListUiState
 import kurou.kodriver.feature.otherlist.generated.resources.Res
 import kurou.kodriver.feature.otherlist.generated.resources.item_license
+import kurou.kodriver.feature.otherlist.generated.resources.item_server_ip
 import kurou.kodriver.feature.otherlist.generated.resources.item_volume
 import org.jetbrains.compose.resources.stringResource
 import org.junit.Rule
@@ -107,10 +109,11 @@ class OtherContentScrollTest {
     @Test
     fun `scrollToTopRequestが増えると一覧を先頭へ戻す`() {
         var scrollToTopRequest by mutableIntStateOf(0)
-        var firstItemText = ""
+        var topItemText = ""
         var lastItemText = ""
         rule.setContent {
-            firstItemText = stringResource(Res.string.item_volume)
+            // 一覧の最上部は「接続設定」セクションの項目になる。
+            topItemText = stringResource(Res.string.item_server_ip)
             lastItemText = stringResource(Res.string.item_license)
             AppTheme {
                 Box(modifier = Modifier.height(240.dp)) {
@@ -127,10 +130,10 @@ class OtherContentScrollTest {
         }
 
         rule.onNode(hasScrollAction()).performScrollToNode(hasText(lastItemText))
-        rule.onNodeWithText(firstItemText).assertDoesNotExist()
+        rule.onNodeWithText(topItemText).assertIsNotDisplayed()
         rule.runOnIdle { scrollToTopRequest++ }
         rule.waitForIdle()
 
-        rule.onNodeWithText(firstItemText).assertIsDisplayed()
+        rule.onNodeWithText(topItemText).assertIsDisplayed()
     }
 }

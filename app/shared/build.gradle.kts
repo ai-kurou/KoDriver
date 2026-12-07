@@ -28,6 +28,7 @@ kotlin {
             implementation(projects.feature.lmuWindowsNarrator)
             implementation(projects.feature.gt7Ps5Narrator)
             implementation(projects.feature.aceWindowsNarrator)
+            implementation(projects.feature.acrWindowsNarrator)
             implementation(projects.feature.narratorOverlay)
             implementation(projects.feature.lmuWindowsDebugStateDetail)
             implementation(projects.feature.gt7Ps5DebugStateDetail)

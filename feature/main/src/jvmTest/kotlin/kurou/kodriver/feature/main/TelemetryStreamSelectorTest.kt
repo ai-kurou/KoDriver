@@ -41,6 +41,10 @@ class TelemetryStreamSelectorTest {
             ace,
             selectTelemetryStream(Simulator.AceWindows, observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus),
         )
+        assertSame(
+            emptyFlow<Unit>(),
+            selectTelemetryStream(Simulator.AcrWindows, observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus),
+        )
         verify(exactly = 1) { observeLmuWindows() }
         verify(exactly = 1) { observeGt7Ps5() }
         verify(exactly = 1) { observeAceWindowsStatus() }

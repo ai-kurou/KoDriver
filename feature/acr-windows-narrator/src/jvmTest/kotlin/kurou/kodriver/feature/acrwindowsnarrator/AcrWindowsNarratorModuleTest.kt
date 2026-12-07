@@ -1,0 +1,63 @@
+package kurou.kodriver.feature.acrwindowsnarrator
+
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.flowOf
+import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.repository.ReadoutStartSoundEnabledPreferencesRepository
+import kurou.kodriver.domain.repository.ReadoutStartSoundPreferencesRepository
+import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
+import kurou.kodriver.domain.repository.TextToSpeechRepository
+import kurou.kodriver.domain.repository.VoicePitchPreferencesRepository
+import kurou.kodriver.domain.repository.VoicePreferencesRepository
+import kurou.kodriver.domain.repository.VoiceSpeedPreferencesRepository
+import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
+import kurou.kodriver.domain.usecase.SpeakTextUseCase
+import org.koin.core.qualifier.named
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
+import kotlin.test.Test
+import kotlin.test.assertNotNull
+
+class AcrWindowsNarratorModuleTest {
+    @Test
+    fun `ACRの名前付き依存を解決できる`() {
+        val volume: SoundVolumePreferencesRepository = mockk()
+        val startSound: ReadoutStartSoundPreferencesRepository = mockk()
+        val startSoundEnabled: ReadoutStartSoundEnabledPreferencesRepository = mockk()
+        every { volume.volume() } returns flowOf(100)
+        every { startSound.observeType() } returns flowOf(ReadoutStartSoundType.FORMULA_RADIO)
+        every { startSoundEnabled.observeStartSoundEnabledStates() } returns flowOf(emptyMap())
+        val application =
+            koinApplication {
+                modules(
+                    acrWindowsNarratorModule,
+                    module {
+                        single { volume }
+                        single { startSound }
+                        single { startSoundEnabled }
+                        single<TextToSpeechRepository> { mockk() }
+                        single<VoicePreferencesRepository> { mockk() }
+                        single<VoiceSpeedPreferencesRepository> { mockk() }
+                        single<VoicePitchPreferencesRepository> { mockk() }
+                    },
+                )
+            }
+        try {
+            val acr = named(Simulator.AcrWindows.id)
+            assertNotNull(application.koin.get<TextToSpeechEngine>(acr))
+            assertNotNull(application.koin.get<PlayStartSoundForKeyUseCase>(acr))
+            assertNotNull(application.koin.get<SpeakTextUseCase>(acr))
+            verify(exactly = 1) { volume.volume() }
+            verify(exactly = 1) { startSound.observeType() }
+            verify(exactly = 1) { startSoundEnabled.observeStartSoundEnabledStates() }
+            confirmVerified(volume, startSound, startSoundEnabled)
+        } finally {
+            application.close()
+        }
+    }
+}

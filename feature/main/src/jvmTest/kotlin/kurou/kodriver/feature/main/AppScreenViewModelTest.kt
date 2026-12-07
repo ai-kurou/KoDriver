@@ -168,6 +168,9 @@ class AppScreenViewModelTest {
                 every { aceWindowsStatusRepository.statusStream() } returns
                     if (isTelemetryReceiving) flowOf(FAKE_ACE_WINDOWS_STATUS_DATA) else emptyFlow()
             }
+
+            // ACR はテレメトリの読み取りが未実装で、スタブする Repository がない。
+            is Simulator.AcrWindows -> {}
         }
     }
 
