@@ -10,6 +10,7 @@ import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.aceWin
 import kurou.kodriver.feature.acewindowsautoreadout.vehicleapproachdetail.aceWindowsAutoReadoutVehicleApproachDetailModule
 import kurou.kodriver.feature.acewindowsdebugstatedetail.aceWindowsDebugStateDetailModule
 import kurou.kodriver.feature.acewindowsnarrator.aceWindowsNarratorModule
+import kurou.kodriver.feature.acrwindowsdebugstatedetail.acrWindowsDebugStateDetailModule
 import kurou.kodriver.feature.acrwindowsnarrator.acrWindowsNarratorModule
 import kurou.kodriver.feature.autoreadoutlist.autoReadoutListModule
 import kurou.kodriver.feature.gt7ps5autoreadout.mybestlapdetail.gt7Ps5AutoReadoutMyBestLapDetailModule
@@ -84,6 +85,7 @@ public val featureModules: List<Module> =
         lmuWindowsDebugStateDetailModule,
         gt7Ps5DebugStateDetailModule,
         aceWindowsDebugStateDetailModule,
+        acrWindowsDebugStateDetailModule,
         otherListModule,
         otherFeedbackDetailModule,
         otherReadoutStartSoundDetailModule,

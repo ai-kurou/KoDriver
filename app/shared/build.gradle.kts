@@ -33,6 +33,7 @@ kotlin {
             implementation(projects.feature.lmuWindowsDebugStateDetail)
             implementation(projects.feature.gt7Ps5DebugStateDetail)
             implementation(projects.feature.aceWindowsDebugStateDetail)
+            implementation(projects.feature.acrWindowsDebugStateDetail)
             implementation(projects.feature.otherLicenseDetail)
             implementation(projects.feature.otherAndroidAudioUsageDetail)
             implementation(projects.feature.otherList)

@@ -9,62 +9,74 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 256)">
 <title>G</title>
 <polygon fill="white" stroke="none" points="-4,4 -4,-256 496.12,-256 496.12,4 -4,4"/>
-<!-- :app:desktopApp -->
+<!-- :app:androidApp -->
 <g id="node1" class="node">
-<title>:app:desktopApp</title>
-<path fill="#ffe0b2" stroke="#fb8c00" d="M285.62,-252C285.62,-252 174.38,-252 174.38,-252 168.38,-252 162.38,-246 162.38,-240 162.38,-240 162.38,-228 162.38,-228 162.38,-222 168.38,-216 174.38,-216 174.38,-216 285.62,-216 285.62,-216 291.62,-216 297.62,-222 297.62,-228 297.62,-228 297.62,-240 297.62,-240 297.62,-246 291.62,-252 285.62,-252"/>
-<text xml:space="preserve" text-anchor="middle" x="230" y="-229.32" font-family="Times,serif" font-size="14.00">:app:desktopApp</text>
+<title>:app:androidApp</title>
+<path fill="#ffe0b2" stroke="#fb8c00" d="M208.88,-252C208.88,-252 99.12,-252 99.12,-252 93.12,-252 87.12,-246 87.12,-240 87.12,-240 87.12,-228 87.12,-228 87.12,-222 93.12,-216 99.12,-216 99.12,-216 208.88,-216 208.88,-216 214.88,-216 220.88,-222 220.88,-228 220.88,-228 220.88,-240 220.88,-240 220.88,-246 214.88,-252 208.88,-252"/>
+<text xml:space="preserve" text-anchor="middle" x="154" y="-229.32" font-family="Times,serif" font-size="14.00">:app:androidApp</text>
 </g>
 <!-- :core:acr&#45;windows&#45;data -->
-<g id="node2" class="node">
+<g id="node3" class="node">
 <title>:core:acr&#45;windows&#45;data</title>
 <path fill="#bbdefb" stroke="#1e88e5" stroke-width="2.5" d="M308.5,-180C308.5,-180 151.5,-180 151.5,-180 145.5,-180 139.5,-174 139.5,-168 139.5,-168 139.5,-156 139.5,-156 139.5,-150 145.5,-144 151.5,-144 151.5,-144 308.5,-144 308.5,-144 314.5,-144 320.5,-150 320.5,-156 320.5,-156 320.5,-168 320.5,-168 320.5,-174 314.5,-180 308.5,-180"/>
 <text xml:space="preserve" text-anchor="middle" x="230" y="-157.32" font-family="Times,serif" font-size="14.00">:core:acr&#45;windows&#45;data</text>
 </g>
-<!-- :app:desktopApp&#45;&gt;:core:acr&#45;windows&#45;data -->
+<!-- :app:androidApp&#45;&gt;:core:acr&#45;windows&#45;data -->
 <g id="edge1" class="edge">
+<title>:app:androidApp&#45;&gt;:core:acr&#45;windows&#45;data</title>
+<path fill="none" stroke="black" d="M172.79,-215.7C181.63,-207.56 192.35,-197.68 202.11,-188.69"/>
+<polygon fill="black" stroke="black" points="204.27,-191.46 209.26,-182.11 199.53,-186.31 204.27,-191.46"/>
+</g>
+<!-- :app:desktopApp -->
+<g id="node2" class="node">
+<title>:app:desktopApp</title>
+<path fill="#ffe0b2" stroke="#fb8c00" d="M362.62,-252C362.62,-252 251.38,-252 251.38,-252 245.38,-252 239.38,-246 239.38,-240 239.38,-240 239.38,-228 239.38,-228 239.38,-222 245.38,-216 251.38,-216 251.38,-216 362.62,-216 362.62,-216 368.62,-216 374.62,-222 374.62,-228 374.62,-228 374.62,-240 374.62,-240 374.62,-246 368.62,-252 362.62,-252"/>
+<text xml:space="preserve" text-anchor="middle" x="307" y="-229.32" font-family="Times,serif" font-size="14.00">:app:desktopApp</text>
+</g>
+<!-- :app:desktopApp&#45;&gt;:core:acr&#45;windows&#45;data -->
+<g id="edge2" class="edge">
 <title>:app:desktopApp&#45;&gt;:core:acr&#45;windows&#45;data</title>
-<path fill="none" stroke="black" d="M230,-215.7C230,-208.71 230,-200.44 230,-192.55"/>
-<polygon fill="black" stroke="black" points="233.5,-192.59 230,-182.59 226.5,-192.59 233.5,-192.59"/>
+<path fill="none" stroke="black" d="M287.97,-215.7C279.01,-207.56 268.15,-197.68 258.26,-188.69"/>
+<polygon fill="black" stroke="black" points="260.76,-186.24 251.01,-182.1 256.05,-191.42 260.76,-186.24"/>
 </g>
 <!-- :core:acr&#45;windows&#45;domain -->
-<g id="node3" class="node">
+<g id="node4" class="node">
 <title>:core:acr&#45;windows&#45;domain</title>
 <path fill="#e1bee7" stroke="#8e24aa" d="M190,-108C190,-108 12,-108 12,-108 6,-108 0,-102 0,-96 0,-96 0,-84 0,-84 0,-78 6,-72 12,-72 12,-72 190,-72 190,-72 196,-72 202,-78 202,-84 202,-84 202,-96 202,-96 202,-102 196,-108 190,-108"/>
 <text xml:space="preserve" text-anchor="middle" x="101" y="-85.33" font-family="Times,serif" font-size="14.00">:core:acr&#45;windows&#45;domain</text>
 </g>
 <!-- :core:acr&#45;windows&#45;data&#45;&gt;:core:acr&#45;windows&#45;domain -->
-<g id="edge3" class="edge">
+<g id="edge4" class="edge">
 <title>:core:acr&#45;windows&#45;data&#45;&gt;:core:acr&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M196.44,-142.79C180.09,-133.92 160.27,-123.16 142.93,-113.75"/>
 <polygon fill="black" stroke="black" points="144.84,-110.81 134.38,-109.12 141.51,-116.96 144.84,-110.81"/>
 </g>
 <!-- :core:domain -->
-<g id="node4" class="node">
+<g id="node5" class="node">
 <title>:core:domain</title>
 <path fill="#e1bee7" stroke="#8e24aa" d="M207.12,-36C207.12,-36 122.88,-36 122.88,-36 116.88,-36 110.88,-30 110.88,-24 110.88,-24 110.88,-12 110.88,-12 110.88,-6 116.88,0 122.88,0 122.88,0 207.12,0 207.12,0 213.12,0 219.12,-6 219.12,-12 219.12,-12 219.12,-24 219.12,-24 219.12,-30 213.12,-36 207.12,-36"/>
 <text xml:space="preserve" text-anchor="middle" x="165" y="-13.32" font-family="Times,serif" font-size="14.00">:core:domain</text>
 </g>
 <!-- :core:acr&#45;windows&#45;data&#45;&gt;:core:domain -->
-<g id="edge2" class="edge">
+<g id="edge3" class="edge">
 <title>:core:acr&#45;windows&#45;data&#45;&gt;:core:domain</title>
 <path fill="none" stroke="black" d="M228.82,-143.08C227,-124.46 222.42,-94.91 211,-72 206.13,-62.23 199.03,-52.81 191.87,-44.69"/>
 <polygon fill="black" stroke="black" points="194.58,-42.46 185.2,-37.53 189.46,-47.24 194.58,-42.46"/>
 </g>
 <!-- :core:windows&#45;shared&#45;memory -->
-<g id="node5" class="node">
+<g id="node6" class="node">
 <title>:core:windows&#45;shared&#45;memory</title>
 <path fill="#fff9c4" stroke="#f9a825" d="M480.12,-108C480.12,-108 269.88,-108 269.88,-108 263.88,-108 257.88,-102 257.88,-96 257.88,-96 257.88,-84 257.88,-84 257.88,-78 263.88,-72 269.88,-72 269.88,-72 480.12,-72 480.12,-72 486.12,-72 492.12,-78 492.12,-84 492.12,-84 492.12,-96 492.12,-96 492.12,-102 486.12,-108 480.12,-108"/>
 <text xml:space="preserve" text-anchor="middle" x="375" y="-85.33" font-family="Times,serif" font-size="14.00">:core:windows&#45;shared&#45;memory</text>
 </g>
 <!-- :core:acr&#45;windows&#45;data&#45;&gt;:core:windows&#45;shared&#45;memory -->
-<g id="edge4" class="edge">
+<g id="edge5" class="edge">
 <title>:core:acr&#45;windows&#45;data&#45;&gt;:core:windows&#45;shared&#45;memory</title>
 <path fill="none" stroke="black" d="M267.72,-142.79C286.35,-133.79 309.01,-122.86 328.69,-113.36"/>
 <polygon fill="black" stroke="black" points="330.12,-116.55 337.61,-109.05 327.08,-110.25 330.12,-116.55"/>
 </g>
 <!-- :core:acr&#45;windows&#45;domain&#45;&gt;:core:domain -->
-<g id="edge5" class="edge">
+<g id="edge6" class="edge">
 <title>:core:acr&#45;windows&#45;domain&#45;&gt;:core:domain</title>
 <path fill="none" stroke="black" d="M116.82,-71.7C124.34,-63.47 133.47,-53.48 141.76,-44.42"/>
 <polygon fill="black" stroke="black" points="144.18,-46.96 148.34,-37.22 139.01,-42.24 144.18,-46.96"/>

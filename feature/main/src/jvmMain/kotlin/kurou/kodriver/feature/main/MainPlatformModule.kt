@@ -1,6 +1,5 @@
 package kurou.kodriver.feature.main
 
-import kurou.kodriver.domain.acrwindows.usecase.CheckAcrWindowsConnectionUseCase
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -13,8 +12,5 @@ public actual val mainPlatformModule: Module =
     module {
         factory<LmuBannerConnectionChecker> { LmuWindowsBannerConnectionChecker(get()) }
         factory<AceBannerConnectionChecker> { AceWindowsBannerConnectionChecker(get()) }
-        // ACR の Repository は Desktop にしか登録しないため、UseCase も mainModule ではなくここで生成する。
-        factory<AcrBannerConnectionChecker> {
-            AcrWindowsBannerConnectionChecker(CheckAcrWindowsConnectionUseCase(get()))
-        }
+        factory<AcrBannerConnectionChecker> { AcrWindowsBannerConnectionChecker(get()) }
     }

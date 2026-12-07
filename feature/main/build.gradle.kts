@@ -47,14 +47,12 @@ kotlin {
             implementation(projects.core.serverConnectionDomain)
             implementation(projects.core.gt7Ps5Domain)
             implementation(projects.core.aceWindowsDomain)
+            implementation(projects.core.acrWindowsDomain)
             implementation(projects.core.lmuWindowsDomain)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
             implementation(projects.core.designsystem)
             implementation(libs.compose.material.symbols)
-        }
-        jvmMain.dependencies {
-            implementation(projects.core.acrWindowsDomain)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

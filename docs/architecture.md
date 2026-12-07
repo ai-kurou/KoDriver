@@ -43,7 +43,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:lmu-windows-debug-state-detail` | LMUのデバッグ状態表示（18枚のカード・状態集約・カード順序保存を備える専用モジュール。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-lmu-windows-debug-state-detail.svg) |
 | `:feature:gt7-ps5-debug-state-detail` | GT7（PS5）専用のデバッグ状態表示（6枚のカード・状態集約・カード順序保存。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-gt7-ps5-debug-state-detail.svg) |
 | `:feature:ace-windows-debug-state-detail` | ACEのデバッグ状態表示（9枚のカード・状態集約・カード順序保存を備える専用モジュール。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-ace-windows-debug-state-detail.svg) |
-| `:feature:acr-windows-debug-state-detail` | ACR（Assetto Corsa Rally）専用のデバッグ状態表示（現時点では枠のみ） | [図](graphs/feature-acr-windows-debug-state-detail.svg) |
+| `:feature:acr-windows-debug-state-detail` | ACR（Assetto Corsa Rally）専用のデバッグ状態表示 | [図](graphs/feature-acr-windows-debug-state-detail.svg) |
 | `:feature:main` | アプリ全体のメイン画面状態管理（接続バナー・音量警告・シミュレーター切り替え・ウィンドウ位置） | [図](graphs/feature-main.svg) |
 | `:feature:speech-recognition` | 音声認識（ウェイクワード方式）の状態管理・チップ・状態カード・コマンド照合・入力デバイス選択 | [図](graphs/feature-speech-recognition.svg) |
 | `:feature:server-connection` | KoDriver サーバー（Ktor）への接続状態確認を担当する | [図](graphs/feature-server-connection.svg) |
