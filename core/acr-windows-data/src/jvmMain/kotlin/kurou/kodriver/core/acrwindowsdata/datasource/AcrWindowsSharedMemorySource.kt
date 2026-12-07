@@ -12,7 +12,7 @@ import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryRea
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_PACKET_ID_STALE_THRESHOLD_MILLIS
 import kurou.kodriver.domain.captureError
 import java.nio.ByteBuffer
-import kotlin.time.Clock
+import kotlin.time.TimeSource
 
 /** ACR が公開する共有メモリのブロック。[sizeBytes] は読み取るフィールドを含む実データサイズ。 */
 internal enum class AcrWindowsSharedMemoryBlock(
@@ -21,6 +21,11 @@ internal enum class AcrWindowsSharedMemoryBlock(
 ) {
     PHYSICS("Local\\acpmf_physics", 800),
     GRAPHICS("Local\\acpmf_graphics", 976),
+}
+
+private fun monotonicTimeMs(): () -> Long {
+    val start = TimeSource.Monotonic.markNow()
+    return { start.elapsedNow().inWholeMilliseconds }
 }
 
 /**
@@ -39,7 +44,8 @@ internal class AcrWindowsSharedMemorySource(
                 captureError = ::captureError,
             )
         },
-    private val currentTimeMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    // システム時計が戻っても切断を検知できるよう、単調増加する時刻で経過時間を測る。
+    private val currentTimeMs: () -> Long = monotonicTimeMs(),
 ) {
     private val pollingSource =
         SharedMemoryPollingSource(
