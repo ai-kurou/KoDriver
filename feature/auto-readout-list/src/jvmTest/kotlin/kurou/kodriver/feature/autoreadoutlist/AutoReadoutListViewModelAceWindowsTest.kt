@@ -101,7 +101,7 @@ class AutoReadoutListViewModelAceWindowsTest {
             assertEquals(true, state.queueEnabledStates[AceWindowsReadoutItemKey.RemainingFuel.Root])
             assertEquals(true, state.queueEnabledStates[AceWindowsReadoutItemKey.RemainingFuelLaps.Root])
             assertEquals(false, state.queueEnabledStates[AceWindowsReadoutItemKey.MyBestLap.Root])
-            assertEquals(true, state.queueEnabledStates[AceWindowsReadoutItemKey.FfbClipping.Root])
+            assertEquals(false, state.queueEnabledStates[AceWindowsReadoutItemKey.FfbClipping.Root])
             verify(exactly = 1) { simulatorRepository.selectedSimulator() }
             verify(exactly = 1) { readoutRepository.observeAutoReadoutEnabledStates("ace_windows") }
             verify(exactly = 1) { readoutRepository.observeAutoReadoutOrder("ace_windows") }
