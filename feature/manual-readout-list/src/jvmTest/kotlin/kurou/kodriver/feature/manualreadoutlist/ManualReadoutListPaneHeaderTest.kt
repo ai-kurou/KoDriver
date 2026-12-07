@@ -43,6 +43,10 @@ class ManualReadoutListPaneHeaderTest {
         notice.assertIsDisplayed()
         simulatorId.value = "lmu_windows"
         notice.assertDoesNotExist()
+        simulatorId.value = "ace_windows"
+        notice.assertIsDisplayed()
+        simulatorId.value = "unknown_simulator"
+        notice.assertDoesNotExist()
     }
 
     @Test
