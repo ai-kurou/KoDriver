@@ -31,8 +31,11 @@ jobs:
       # スクリーンショットテストは *-screenshot-test-verify ジョブで実行するため除外する
       # 全マシンが全モジュールをレポート対象にし、担当外のテストだけを -x で外す。
       # モジュールごとに集計対象を分けると、他モジュールのテストで通る行が未カバーになるため
-      - run: |
-          excludes="$(scripts/unit-test-shard-excludes.sh ${{ matrix.shard }} ${{ strategy.job-total }})"
+      - env:
+          SHARD: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ strategy.job-total }}
+        run: |
+          excludes="$(scripts/unit-test-shard-excludes.sh "$SHARD" "$SHARD_COUNT")"
           # shellcheck disable=SC2086
           ./gradlew :koverXmlReport -PexcludeScreenshotTests=true $excludes
 
