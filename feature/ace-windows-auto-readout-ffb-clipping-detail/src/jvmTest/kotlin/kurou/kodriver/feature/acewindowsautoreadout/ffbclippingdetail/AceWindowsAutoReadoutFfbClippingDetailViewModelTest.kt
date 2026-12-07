@@ -21,8 +21,13 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_FFB_CLIPPING_READOUT_T
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsFfbClippingReadoutTextUseCase
+import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
+import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
+import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
@@ -36,6 +41,8 @@ import kotlin.test.assertEquals
 class AceWindowsAutoReadoutFfbClippingDetailViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private val repository: AceWindowsFfbClippingPreferencesRepository = mockk()
+    private val enabledRepository: AutoReadoutPreferencesRepository = mockk()
+    private val enabledFlow = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
     private val ttsEngine: TextToSpeechEngine = mockk()
     private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
     private val observeVolume: ObserveSoundVolumeUseCase = mockk()
@@ -46,6 +53,7 @@ class AceWindowsAutoReadoutFfbClippingDetailViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { repository.observeReadoutText() } returns textFlow
+        every { enabledRepository.observeAutoReadoutEnabledStates(Simulator.AceWindows.id) } returns enabledFlow
         coEvery { checkAvailable() } returns true
     }
 
@@ -62,12 +70,18 @@ class AceWindowsAutoReadoutFfbClippingDetailViewModelTest {
             playStartSoundForKey = PlayStartSoundForKeyUseCase(ttsEngine),
             checkTextToSpeechAvailable = checkAvailable,
             observeSoundVolume = observeVolume,
+            enabledUseCases =
+                FfbClippingEnabledUseCases(
+                    ObserveAutoReadoutEnabledStatesUseCase(enabledRepository),
+                    SaveAutoReadoutEnabledStateUseCase(enabledRepository),
+                ),
         )
 
     private fun verifyObservers() {
         verify(exactly = 1) { repository.observeReadoutText() }
+        verify(exactly = 1) { enabledRepository.observeAutoReadoutEnabledStates(Simulator.AceWindows.id) }
         coVerify(exactly = 1) { checkAvailable() }
-        confirmVerified(repository, checkAvailable)
+        confirmVerified(repository, enabledRepository, checkAvailable)
     }
 
     @Test
@@ -79,6 +93,32 @@ class AceWindowsAutoReadoutFfbClippingDetailViewModelTest {
                 AceWindowsAutoReadoutFfbClippingDetailUiState(isTextToSpeechAvailable = true),
                 viewModel.uiState.first(),
             )
+            verifyObservers()
+        }
+
+    @Test
+    fun `有効スイッチの変更をDetailEnabledへ保存し状態へ反映する`() =
+        runTest {
+            coEvery {
+                enabledRepository.saveAutoReadoutEnabledState(
+                    Simulator.AceWindows.id,
+                    AceWindowsReadoutItemKey.FfbClipping.DetailEnabled,
+                    false,
+                )
+            } answers { enabledFlow.update { it + (AceWindowsReadoutItemKey.FfbClipping.DetailEnabled to false) } }
+            val viewModel = createViewModel()
+            assertEquals(true, viewModel.uiState.first().enabled)
+
+            viewModel.onEnabledChanged(false)
+
+            assertEquals(false, viewModel.uiState.first().enabled)
+            coVerify(exactly = 1) {
+                enabledRepository.saveAutoReadoutEnabledState(
+                    Simulator.AceWindows.id,
+                    AceWindowsReadoutItemKey.FfbClipping.DetailEnabled,
+                    false,
+                )
+            }
             verifyObservers()
         }
 

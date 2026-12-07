@@ -39,17 +39,21 @@ class DetermineAceWindowsFfbClippingReadoutUseCaseTest {
     }
 
     @Test
-    fun `項目が無効でも状態は更新するが読み上げない`() {
-        val decision = determine(AceWindowsNarratorState(), 1.0f, enabled = false)
+    fun `RootまたはDetailEnabledが無効でも状態は更新するが読み上げない`() {
+        val rootDisabled = determine(AceWindowsNarratorState(), 1.0f, enabled = false)
+        val detailDisabled = determine(AceWindowsNarratorState(), 1.0f, detailEnabled = false)
 
-        assertEquals(emptyList(), decision.events)
-        assertEquals(true, decision.state.ffbClipping)
+        assertEquals(emptyList(), rootDisabled.events)
+        assertEquals(true, rootDisabled.state.ffbClipping)
+        assertEquals(emptyList(), detailDisabled.events)
+        assertEquals(true, detailDisabled.state.ffbClipping)
     }
 
     private fun determine(
         state: AceWindowsNarratorState,
         ffbStrength: Float,
         enabled: Boolean = true,
+        detailEnabled: Boolean = true,
     ): AceWindowsNarratorReadoutDecision =
         useCase.determineFfbClipping(
             state = state,
@@ -59,6 +63,7 @@ class DetermineAceWindowsFfbClippingReadoutUseCaseTest {
                     enabledStates =
                         mapOf<ReadoutItemKey, Boolean>(
                             AceWindowsReadoutItemKey.FfbClipping.Root to enabled,
+                            AceWindowsReadoutItemKey.FfbClipping.DetailEnabled to detailEnabled,
                         ),
                     remainingFuelThresholdPercentage = 30,
                 ),

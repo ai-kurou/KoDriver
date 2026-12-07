@@ -14,7 +14,8 @@ public class DetermineAceWindowsFfbClippingReadoutUseCase {
     ): AceWindowsNarratorReadoutDecision {
         val shouldAnnounce =
             !state.ffbClipping && data.isClipping &&
-                settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.FfbClipping.Root)
+                settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.FfbClipping.Root) &&
+                settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.FfbClipping.DetailEnabled)
         return AceWindowsNarratorReadoutDecision(
             state = state.copy(ffbClipping = data.isClipping),
             events = if (shouldAnnounce) listOf(AceWindowsFfbClipping()) else emptyList(),

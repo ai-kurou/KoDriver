@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,8 +41,23 @@ class AceWindowsAutoReadoutFfbClippingDetailPaneTest {
         rule.onNodeWithText(DESCRIPTION).assertIsDisplayed()
         rule.onNodeWithText(DETECTION_DESCRIPTION).assertIsDisplayed()
         rule.onNodeWithText(COUNTERMEASURE_DESCRIPTION).assertIsDisplayed()
-        rule.onNodeWithText("読み上げる文言").assertIsDisplayed()
-        rule.onNode(hasText("FFBクリッピング")).assertExists()
+        rule.onAllNodesWithText("FFBクリッピング")[0].assertIsDisplayed()
+        rule.onAllNodesWithText("FFBクリッピング")[1].assertExists()
+    }
+
+    @Test
+    fun `スイッチをタップするとonEnabledChangedが呼ばれる`() {
+        var changedEnabled: Boolean? = null
+        rule.setContent {
+            KoDriverTheme {
+                AceWindowsAutoReadoutFfbClippingDetailPaneContent(
+                    uiState = AceWindowsAutoReadoutFfbClippingDetailUiState(enabled = true),
+                    onEnabledChanged = { changedEnabled = it },
+                )
+            }
+        }
+        rule.onAllNodesWithText("FFBクリッピング")[0].performClick()
+        assertEquals(false, changedEnabled)
     }
 
     @Test

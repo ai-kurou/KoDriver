@@ -33,6 +33,7 @@ public val ACE_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         AceWindowsReadoutItemKey.MyBestLap.Root,
         AceWindowsReadoutItemKey.MyBestLap.DetailEnabled,
         AceWindowsReadoutItemKey.FfbClipping.Root,
+        AceWindowsReadoutItemKey.FfbClipping.DetailEnabled,
         AceWindowsReadoutItemKey.CarGap.Root,
     )
 

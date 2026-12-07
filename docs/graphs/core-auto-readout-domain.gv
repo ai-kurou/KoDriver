@@ -7,6 +7,7 @@ digraph G {
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:gt7-ps5-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:lmu-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
+  ":feature:ace-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-auto-readout-remaining-fuel-laps-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -33,6 +34,8 @@ digraph G {
   ":core:gt7-ps5-data" -> ":core:auto-readout-domain"
   ":core:lmu-windows-data" -> ":core:domain"
   ":core:lmu-windows-data" -> ":core:auto-readout-domain"
+  ":feature:ace-windows-auto-readout-ffb-clipping-detail" -> ":core:domain"
+  ":feature:ace-windows-auto-readout-ffb-clipping-detail" -> ":core:auto-readout-domain"
   ":feature:ace-windows-auto-readout-my-best-lap-detail" -> ":core:domain"
   ":feature:ace-windows-auto-readout-my-best-lap-detail" -> ":core:auto-readout-domain"
   ":feature:ace-windows-auto-readout-remaining-fuel-detail" -> ":core:domain"
