@@ -217,14 +217,14 @@ class OtherVoiceSpeedDetailViewModelTest {
 
                 assertFalse(viewModel.uiState.value.isPreviewing)
                 verify(exactly = 1) { captureError(error) }
+                verify(exactly = 1) { repository.voiceSpeed() }
+                verify(exactly = 1) { observeSoundVolume() }
+                coVerify(exactly = 1) { speakText("試聴", volume = 42) }
+                confirmVerified(repository, observeSoundVolume, speakText, errorCapture)
             } finally {
                 subscription.cancel()
                 unmockkStatic(errorCapture)
             }
-            verify(exactly = 1) { repository.voiceSpeed() }
-            verify(exactly = 1) { observeSoundVolume() }
-            coVerify(exactly = 1) { speakText("試聴", volume = 42) }
-            confirmVerified(repository, observeSoundVolume, speakText, errorCapture)
         }
 
     @Test

@@ -221,14 +221,14 @@ class OtherVoicePitchDetailViewModelTest {
                 viewModel.onPreviewClicked("試聴")
                 runCurrent()
                 assertFalse(viewModel.uiState.value.isPreviewing)
+                verify(exactly = 1) { repository.voicePitch() }
+                verify(exactly = 2) { observeSoundVolume() }
+                coVerify(exactly = 2) { speakText("試聴", volume = 42) }
+                confirmVerified(repository, observeSoundVolume, speakText, errorCapture)
             } finally {
                 subscription.cancel()
                 unmockkStatic(errorCapture)
             }
-            verify(exactly = 1) { repository.voicePitch() }
-            verify(exactly = 2) { observeSoundVolume() }
-            coVerify(exactly = 2) { speakText("試聴", volume = 42) }
-            confirmVerified(repository, observeSoundVolume, speakText, errorCapture)
         }
 
     @Test
