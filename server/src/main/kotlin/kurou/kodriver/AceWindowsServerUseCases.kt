@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
@@ -14,6 +15,7 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureDa
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
@@ -24,6 +26,7 @@ import kurou.kodriver.domain.acewindows.repository.AceWindowsTyreCarcassTemperat
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
@@ -46,6 +49,7 @@ internal data class AceWindowsServerUseCases(
     val observeAceWindowsRemainingFuelLaps: ObserveAceWindowsRemainingFuelLapsUseCase,
     val observeAceWindowsGap: ObserveAceWindowsGapUseCase,
     val observeAceWindowsOverallPosition: ObserveAceWindowsOverallPositionUseCase,
+    val observeAceWindowsFfbClipping: ObserveAceWindowsFfbClippingUseCase,
 )
 
 internal fun aceWindowsServerUseCasesFrom(koin: Koin): AceWindowsServerUseCases =
@@ -78,6 +82,7 @@ internal fun aceWindowsServerUseCasesFrom(koin: Koin): AceWindowsServerUseCases 
             ObserveAceWindowsOverallPositionUseCase(
                 koin.get<AceWindowsOverallPositionRepository>(),
             ),
+        observeAceWindowsFfbClipping = ObserveAceWindowsFfbClippingUseCase(koin.get<AceWindowsFfbClippingRepository>()),
     )
 
 internal fun emptyAceWindowsServerUseCases(): AceWindowsServerUseCases =
@@ -110,6 +115,7 @@ internal fun emptyAceWindowsServerUseCases(): AceWindowsServerUseCases =
             ObserveAceWindowsOverallPositionUseCase(
                 EmptyAceWindowsOverallPositionRepository,
             ),
+        observeAceWindowsFfbClipping = ObserveAceWindowsFfbClippingUseCase(EmptyAceWindowsFfbClippingRepository),
     )
 
 private object EmptyAceWindowsFuelRepository : AceWindowsFuelRepository {
@@ -152,4 +158,8 @@ private object EmptyAceWindowsGapRepository : AceWindowsGapRepository {
 
 private object EmptyAceWindowsOverallPositionRepository : AceWindowsOverallPositionRepository {
     override fun overallPositionStream(): Flow<AceWindowsOverallPositionData> = emptyFlow()
+}
+
+private object EmptyAceWindowsFfbClippingRepository : AceWindowsFfbClippingRepository {
+    override fun ffbClippingStream(): Flow<AceWindowsFfbClippingData> = emptyFlow()
 }

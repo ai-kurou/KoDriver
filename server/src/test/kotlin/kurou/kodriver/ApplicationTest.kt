@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.withTimeout
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
@@ -31,6 +32,7 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureDa
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
@@ -41,6 +43,7 @@ import kurou.kodriver.domain.acewindows.repository.AceWindowsTyreCarcassTemperat
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
@@ -1940,6 +1943,87 @@ class ApplicationTest {
         }
 
     @Test
+    fun `ACEのFFBクリッピングをJSONでWebSocketへ送信し、同一値は重複して送信されない`() =
+        testApplication {
+            val repository = FakeAceWindowsFfbClippingRepository()
+            application {
+                module(
+                    KoDriverServerUseCases(
+                        lmuWindows =
+                            LmuWindowsServerUseCases(
+                                observeLmuWindowsRaceFlags =
+                                    ObserveLmuWindowsRaceFlagsUseCase(
+                                        FakeLmuWindowsFlagRepository(),
+                                    ),
+                                observeLmuWindowsNearbyVehicles =
+                                    ObserveLmuWindowsNearbyVehiclesUseCase(
+                                        EmptyLmuWindowsVehicleApproachRepository,
+                                    ),
+                                observeLmuWindowsVehicleDamage =
+                                    ObserveLmuWindowsVehicleDamageUseCase(
+                                        EmptyLmuWindowsVehicleDamageRepository,
+                                    ),
+                                observeLmuWindowsTyreCarcassTemperature =
+                                    ObserveLmuWindowsTyreCarcassTemperatureUseCase(
+                                        EmptyLmuWindowsTyreCarcassTemperatureRepository,
+                                    ),
+                                observeLmuWindowsBrakeTemperature =
+                                    ObserveLmuWindowsBrakeTemperatureUseCase(
+                                        EmptyLmuWindowsBrakeTemperatureRepository,
+                                    ),
+                                observeLmuWindowsVehicleClass =
+                                    ObserveLmuWindowsVehicleClassUseCase(
+                                        EmptyLmuWindowsVehicleClassRepository,
+                                    ),
+                                observeLmuWindowsTyreWear =
+                                    ObserveLmuWindowsTyreWearUseCase(
+                                        EmptyLmuWindowsTyreWearRepository,
+                                    ),
+                                observeLmuWindows = ObserveLmuWindowsUseCase(EmptyLmuWindowsRepository),
+                                observeLmuWindowsVirtualEnergy =
+                                    ObserveLmuWindowsVirtualEnergyUseCase(
+                                        EmptyLmuWindowsVirtualEnergyRepository,
+                                    ),
+                                observeLmuWindowsPitStatus =
+                                    ObserveLmuWindowsPitStatusUseCase(
+                                        EmptyLmuWindowsPitStatusRepository,
+                                    ),
+                                observeLmuWindowsBrakeWear =
+                                    ObserveLmuWindowsBrakeWearUseCase(EmptyLmuWindowsBrakeWearRepository),
+                                observeLmuWindowsTyreDetached =
+                                    ObserveLmuWindowsTyreDetachedUseCase(
+                                        EmptyLmuWindowsTyreDetachedRepository,
+                                    ),
+                                observeLmuWindowsCarGap =
+                                    ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
+                                observeLmuWindowsClassCarGap =
+                                    ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                            ),
+                        aceWindows =
+                            emptyAceWindowsServerUseCases().copy(
+                                observeAceWindowsFfbClipping = ObserveAceWindowsFfbClippingUseCase(repository),
+                            ),
+                    ),
+                )
+            }
+
+            client
+                .config {
+                    install(WebSockets)
+                }.webSocket("/ws/ace_windows/ffb_clipping") {
+                    repository.emit(aceFfbClippingData)
+                    repository.emit(aceFfbClippingData)
+                    repository.emit(AceWindowsFfbClippingData(ffbStrength = 0.5f))
+
+                    val message = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    val nextMessage = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+
+                    assertEquals(ACE_FFB_CLIPPING_JSON, message)
+                    assertEquals("""{"ffbStrength":0.5}""", nextMessage)
+                }
+        }
+
+    @Test
     fun `ピット状態をJSONでWebSocketへ送信し、同一値は重複して送信されない`() =
         testApplication {
             val repository = FakeLmuWindowsPitStatusRepository()
@@ -2387,6 +2471,7 @@ class ApplicationTest {
                         single<AceWindowsBestLapTimeRepository> { EmptyAceWindowsBestLapTimeRepository }
                         single<AceWindowsGapRepository> { EmptyAceWindowsGapRepository }
                         single<AceWindowsOverallPositionRepository> { EmptyAceWindowsOverallPositionRepository }
+                        single<AceWindowsFfbClippingRepository> { EmptyAceWindowsFfbClippingRepository }
                         single<AceWindowsRemainingFuelLapsRepository> {
                             EmptyAceWindowsRemainingFuelLapsRepository
                         }
@@ -3026,6 +3111,20 @@ private object EmptyAceWindowsOverallPositionRepository : AceWindowsOverallPosit
     override fun overallPositionStream(): Flow<AceWindowsOverallPositionData> = emptyFlow()
 }
 
+private object EmptyAceWindowsFfbClippingRepository : AceWindowsFfbClippingRepository {
+    override fun ffbClippingStream(): Flow<AceWindowsFfbClippingData> = emptyFlow()
+}
+
+private class FakeAceWindowsFfbClippingRepository : AceWindowsFfbClippingRepository {
+    private val channel = Channel<AceWindowsFfbClippingData>(capacity = Channel.UNLIMITED)
+
+    override fun ffbClippingStream(): Flow<AceWindowsFfbClippingData> = channel.receiveAsFlow()
+
+    fun emit(data: AceWindowsFfbClippingData) {
+        channel.trySend(data).getOrThrow()
+    }
+}
+
 private class FakeAceWindowsGapRepository : AceWindowsGapRepository {
     private val channel = Channel<AceWindowsGapData>(capacity = Channel.UNLIMITED)
 
@@ -3054,3 +3153,7 @@ private class FakeAceWindowsOverallPositionRepository : AceWindowsOverallPositio
 private val aceOverallPositionData = AceWindowsOverallPositionData(position = 2, totalDrivers = 20)
 
 private const val ACE_OVERALL_POSITION_JSON = """{"position":2,"totalDrivers":20}"""
+
+private val aceFfbClippingData = AceWindowsFfbClippingData(ffbStrength = 1.0f)
+
+private const val ACE_FFB_CLIPPING_JSON = """{"ffbStrength":1.0}"""

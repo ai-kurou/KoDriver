@@ -2,6 +2,7 @@ package kurou.kodriver.presentation
 
 import androidx.compose.runtime.Composable
 import kurou.kodriver.feature.acewindowsautoreadout.braketemperaturedetail.AceWindowsAutoReadoutBrakeTemperatureDetailPane
+import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.AceWindowsAutoReadoutFfbClippingDetailPane
 import kurou.kodriver.feature.acewindowsautoreadout.flagdetail.AceWindowsAutoReadoutFlagDetailPane
 import kurou.kodriver.feature.acewindowsautoreadout.mybestlapdetail.AceWindowsAutoReadoutMyBestLapDetailPane
 import kurou.kodriver.feature.acewindowsautoreadout.remainingfueldetail.AceWindowsAutoReadoutRemainingFuelDetailPane
@@ -39,6 +40,10 @@ internal fun AceWindowsAutoReadoutItemDetailContent(itemType: AceWindowsAutoRead
 
         AceWindowsAutoReadoutListItemType.MyBestLap -> {
             AceWindowsAutoReadoutMyBestLapDetailPane()
+        }
+
+        AceWindowsAutoReadoutListItemType.FfbClipping -> {
+            AceWindowsAutoReadoutFfbClippingDetailPane()
         }
     }
 }

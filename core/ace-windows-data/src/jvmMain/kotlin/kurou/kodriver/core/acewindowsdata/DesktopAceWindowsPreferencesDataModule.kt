@@ -1,6 +1,7 @@
 package kurou.kodriver.core.acewindowsdata
 
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsFlagPreferencesRepository
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsMyBestLapPreferencesRepository
@@ -9,6 +10,7 @@ import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsRemainingF
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsTyreTemperaturePreferencesRepository
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsVehicleApproachPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapPreferencesRepository
@@ -29,6 +31,7 @@ public fun desktopAceWindowsPreferencesDataModule(directory: String): Module =
         single {
             AceWindowsAutoReadoutSettingsResetter(
                 brakeTemperaturePreferencesRepository = get(),
+                ffbClippingPreferencesRepository = get(),
                 flagPreferencesRepository = get(),
                 flagReadoutTextPreferencesRepository = get(),
                 myBestLapPreferencesRepository = get(),
@@ -58,6 +61,9 @@ public fun desktopAceWindowsPreferencesDataModule(directory: String): Module =
         }
         single<AceWindowsBrakeTemperaturePreferencesRepository> {
             createAceWindowsBrakeTemperaturePreferencesRepository(directory = directory)
+        }
+        single<AceWindowsFfbClippingPreferencesRepository> {
+            createAceWindowsFfbClippingPreferencesRepository(directory = directory)
         }
         single<AceWindowsVehicleApproachPreferencesRepository> {
             createAceWindowsVehicleApproachPreferencesRepository(directory = directory)

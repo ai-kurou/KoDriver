@@ -21,6 +21,7 @@ import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseC
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
@@ -98,6 +99,10 @@ internal data class VehicleApproachUseCases(
     val thresholds: AceWindowsVehicleApproachThresholdsUseCases,
 )
 
+internal data class FfbClippingUseCases(
+    val observeAceWindowsFfbClipping: ObserveAceWindowsFfbClippingUseCase,
+)
+
 internal data class CarGapUseCases(
     val observeGap: ObserveAceWindowsGapUseCase,
 )
@@ -125,6 +130,7 @@ internal class AceWindowsNarratorViewModel(
     vehicleApproachUseCases: VehicleApproachUseCases,
     carGapUseCases: CarGapUseCases,
     brakeTemperatureUseCases: BrakeTemperatureUseCases,
+    ffbClippingUseCases: FfbClippingUseCases,
     private val eventProcessor: AceWindowsNarratorEventProcessor,
     private val narratorUseCases: NarratorUseCases,
     manualReadoutUseCases: ManualReadoutUseCases,
@@ -239,6 +245,11 @@ internal class AceWindowsNarratorViewModel(
     private val brakeTemperatureFlow =
         narratorFlow
             .telemetry { brakeTemperatureUseCases.observeAceWindowsBrakeTemperature() }
+            .shareIn(viewModelScope, SharingStarted.Eagerly)
+
+    private val ffbClippingFlow =
+        narratorFlow
+            .telemetry { ffbClippingUseCases.observeAceWindowsFfbClipping() }
             .shareIn(viewModelScope, SharingStarted.Eagerly)
 
     private val gapFlow =
@@ -482,6 +493,35 @@ internal class AceWindowsNarratorViewModel(
                         logContext = it.logContext,
                     )
                 }
+            }.launchIn(viewModelScope)
+
+    @Suppress("UnusedPrivateProperty")
+    private val ffbClippingJob =
+        ffbClippingFlow
+            .onEachCapturingErrors { ffbClipping ->
+                val observedAtMs = currentTimeMs()
+                val state = narratorState
+                val settings = currentSettings
+                val decision =
+                    narratorUseCases.ffbClippingReadout.determineFfbClipping(
+                        state = state,
+                        data = ffbClipping,
+                        settings = settings,
+                    )
+                narratorState = decision.state
+                eventProcessor.processFfbClipping(
+                    ffbClipping = ffbClipping,
+                    events = decision.events,
+                    autoReadoutOrder = autoReadoutOrder.value,
+                    queueEnabledStates = queueEnabledStates.value,
+                    observedAtMs = observedAtMs,
+                    logContext =
+                        AceWindowsTelemetryLogContext(
+                            state = state,
+                            settings = settings,
+                            finalState = decision.state,
+                        ),
+                )
             }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")

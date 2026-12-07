@@ -50,6 +50,7 @@ class AutoReadoutItemBackgroundTest {
                     ),
                 ReadoutBackground.PIT_TIMING to listOf(LmuWindowsReadoutItemKey.PitTiming.Root),
                 ReadoutBackground.VEHICLE_FAILURE to listOf(LmuWindowsReadoutItemKey.VehicleDamage.Root),
+                ReadoutBackground.FFB to listOf(AceWindowsReadoutItemKey.FfbClipping.Root),
                 null to listOf(LmuWindowsReadoutItemKey.ClassCarGap.Root),
             )
         expected.forEach { (background, keys) ->
