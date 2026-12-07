@@ -17,7 +17,7 @@ import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.deb
 import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.debug_state_ffb_clipping_strength
 import org.jetbrains.compose.resources.stringResource
 
-/** FFB 強度（0〜1 を百分率で表示）と、クリッピング中かどうかを表示する。 */
+/** FFB 強度（-1〜1 を百分率で表示）と、クリッピング中かどうかを表示する。 */
 @Composable
 internal fun FfbClippingContent(ffbClipping: AceWindowsFfbClippingData?) {
     if (ffbClipping == null) {

@@ -22,7 +22,7 @@ import kotlin.test.assertEquals
 private const val DESCRIPTION =
     "FFB（フォースフィードバック）クリッピングは、ステアリングに伝える力の出力が上限に達して頭打ちになった状態です。出力が上限を超えた分は切り捨てられるため、力の強弱の差が潰れ、路面やタイヤの情報が手に伝わりにくくなります。"
 private const val DETECTION_DESCRIPTION =
-    "Assetto Corsa EVO では、共有メモリの FFB 強度（ffb_strength、0〜1）を元に判定します。この値が 1.0 に達している状態をクリッピングとみなします。"
+    "Assetto Corsa EVO では、共有メモリの FFB 強度（ffb_strength、-1〜1）を元に判定します。この値の絶対値が 1.0 に達している状態をクリッピングとみなします。"
 private const val COUNTERMEASURE_DESCRIPTION =
     "クリッピングが続く場合は、ホイール側の FFB 強さの設定や、ACE 側の FFB ゲインを下げると、出力の頭打ちを減らせる目安になります。ホイールの設定を下げすぎると路面情報も弱くなるため、走行しながら調整してください。"
 
