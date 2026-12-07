@@ -96,9 +96,6 @@ class AndroidVoskSpeechTranscriberTest {
             SimulatorReadoutSpec(
                 Simulator.LmuWindows,
                 emptyList(),
-                emptyMap(),
-                emptyMap(),
-                emptyMap(),
                 emptyList(),
                 ManualReadoutSimulatorSpec(emptyMap(), itemPhrases = mapOf("fuel" to listOf("燃料 残量"))),
             ),

@@ -2187,5 +2187,7 @@ private fun gt7Telemetry(tyreTemperature: Gt7Ps5TyreTemperatureData) =
 /** 他シミュレーターの読み上げキーを表す、このテスト専用のキー。 */
 private data object OtherSimulatorReadoutItemKey : ReadoutItemKey.TopLevel {
     override val value = "other_simulator_flag"
-    override val supportsQueue = false
+    override val autoReadoutEnabledDefault = true
+    override val startSoundEnabledDefault = true
+    override val queueEnabledDefault: Boolean? = null
 }

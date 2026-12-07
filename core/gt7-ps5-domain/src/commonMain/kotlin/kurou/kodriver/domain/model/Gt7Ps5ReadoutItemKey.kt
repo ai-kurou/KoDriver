@@ -8,7 +8,9 @@ public sealed interface Gt7Ps5ReadoutItemKey : ReadoutItemKey {
     public sealed interface MyBestLap : Gt7Ps5ReadoutItemKey {
         public data object Root : MyBestLap, TopLevel {
             override val value: String = "gt7_ps5_auto_my_best_lap"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = false
         }
 
         public data object DetailEnabled : MyBestLap {
@@ -19,7 +21,9 @@ public sealed interface Gt7Ps5ReadoutItemKey : ReadoutItemKey {
     public sealed interface RemainingFuelLaps : Gt7Ps5ReadoutItemKey {
         public data object Root : RemainingFuelLaps, TopLevel {
             override val value: String = "gt7_ps5_auto_remaining_fuel_laps"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object DetailEnabled : RemainingFuelLaps {
@@ -30,7 +34,9 @@ public sealed interface Gt7Ps5ReadoutItemKey : ReadoutItemKey {
     public sealed interface RemainingFuel : Gt7Ps5ReadoutItemKey {
         public data object Root : RemainingFuel, TopLevel {
             override val value: String = "gt7_ps5_auto_remaining_fuel"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object DetailEnabled : RemainingFuel {
@@ -41,7 +47,9 @@ public sealed interface Gt7Ps5ReadoutItemKey : ReadoutItemKey {
     public sealed interface TyreTemperature : Gt7Ps5ReadoutItemKey {
         public data object Root : TyreTemperature, TopLevel {
             override val value: String = "gt7_ps5_auto_tyre_temperature"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object OverheatWarning : TyreTemperature {

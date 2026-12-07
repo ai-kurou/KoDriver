@@ -20,12 +20,24 @@ public class ManualReadoutSimulatorSpec(
 public class SimulatorReadoutSpec(
     public val simulator: Simulator,
     public val keys: List<ReadoutItemKey>,
-    public val autoReadoutEnabledStateDefault: Map<ReadoutItemKey, Boolean>,
-    public val startSoundEnabledStateDefault: Map<ReadoutItemKey, Boolean>,
-    public val queueEnabledStateDefault: Map<ReadoutItemKey, Boolean>,
     public val defaultAutoReadoutOrder: List<ReadoutItemKey>,
     public val manualReadout: ManualReadoutSimulatorSpec? = null,
-)
+) {
+    private val topLevelKeys: List<ReadoutItemKey.TopLevel>
+        get() = keys.filterIsInstance<ReadoutItemKey.TopLevel>()
+
+    public val autoReadoutEnabledStateDefault: Map<ReadoutItemKey, Boolean>
+        get() = topLevelKeys.associate { it to it.autoReadoutEnabledDefault }
+
+    public val startSoundEnabledStateDefault: Map<ReadoutItemKey, Boolean>
+        get() = topLevelKeys.associate { it to it.startSoundEnabledDefault }
+
+    public val queueEnabledStateDefault: Map<ReadoutItemKey, Boolean>
+        get() =
+            topLevelKeys
+                .mapNotNull { key -> key.queueEnabledDefault?.let { key to it } }
+                .toMap()
+}
 
 /** Thread-safe registry; updates replace an immutable snapshot. */
 public object ReadoutItemKeyRegistry {
@@ -101,9 +113,6 @@ internal class ReadoutItemKeyRegistryState {
         SimulatorReadoutSpec(
             simulator = simulator,
             keys = keys.toList(),
-            autoReadoutEnabledStateDefault = autoReadoutEnabledStateDefault.toMap(),
-            startSoundEnabledStateDefault = startSoundEnabledStateDefault.toMap(),
-            queueEnabledStateDefault = queueEnabledStateDefault.toMap(),
             defaultAutoReadoutOrder = defaultAutoReadoutOrder.toList(),
             manualReadout =
                 manualReadout?.let {

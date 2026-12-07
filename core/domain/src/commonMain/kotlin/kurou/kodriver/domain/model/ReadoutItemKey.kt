@@ -17,11 +17,20 @@ public interface ReadoutItemKey {
     /**
      * listPane のトップレベル項目（Root）であることを表すマーカー。
      * キューへ積んで後で読み上げてよいかどうかは Root 単位でのみ判定するため、
-     * supportsQueue は TopLevel にのみ存在し、サブ項目には存在しない。
-     * デフォルト値は持たせず、新規追加時に必ず true/false を明示させる。
+     * そのため [queueEnabledDefault] と [supportsQueue] は TopLevel にのみ存在し、サブ項目には存在しない。
+     * 各初期値はインターフェース側に既定の実装を持たせず、新規追加時に必ず明示させる。
      */
     public interface TopLevel : ReadoutItemKey {
-        public val supportsQueue: Boolean
+        /** 自動読み上げの有効状態の初期値。一覧画面と Narrator が共有する。 */
+        public val autoReadoutEnabledDefault: Boolean
+
+        /** 開始音の有効状態の初期値。 */
+        public val startSoundEnabledDefault: Boolean
+
+        /** キュー有効状態の初期値。キューに対応しない項目は null。 */
+        public val queueEnabledDefault: Boolean?
+
+        public val supportsQueue: Boolean get() = queueEnabledDefault != null
     }
 
     public companion object {

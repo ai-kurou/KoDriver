@@ -1,8 +1,5 @@
 package kurou.kodriver.domain.model
 
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,14 +41,26 @@ class LmuWindowsReadoutItemKeyTest {
     }
 
     @Test
-    fun `LMU defaults cover all TopLevel keys and queueable keys`() {
-        val topLevel = LMU_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>()
-        assertEquals(topLevel.toSet(), LMU_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT.keys)
-        val tyreTemperature = LmuWindowsReadoutItemKey.TyreTemperature.Root
-        assertEquals(false, LMU_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT.getValue(tyreTemperature))
-        assertEquals(true, LMU_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT.getValue(tyreTemperature))
-        assertEquals(topLevel.toSet(), LMU_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT.keys)
-        assertEquals(topLevel.filter { it.supportsQueue }.toSet(), LMU_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT.keys)
+    fun `LMU TopLevel keys keep their default values and order`() {
+        // 自動読み上げ・開始音・キュー（null は非対応）の順。
+        assertEquals(
+            mapOf<ReadoutItemKey.TopLevel, Triple<Boolean, Boolean, Boolean?>>(
+                LmuWindowsReadoutItemKey.Flag.Root to Triple(true, true, false),
+                LmuWindowsReadoutItemKey.VehicleApproach.Root to Triple(true, false, null),
+                LmuWindowsReadoutItemKey.PitTiming.Root to Triple(true, true, true),
+                LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to Triple(false, true, true),
+                LmuWindowsReadoutItemKey.RemainingFuel.Root to Triple(false, true, true),
+                LmuWindowsReadoutItemKey.TyreWear.Root to Triple(false, true, true),
+                LmuWindowsReadoutItemKey.TyreTemperature.Root to Triple(false, true, true),
+                LmuWindowsReadoutItemKey.BrakeTemperature.Root to Triple(false, true, true),
+                LmuWindowsReadoutItemKey.BrakeWear.Root to Triple(false, true, true),
+                LmuWindowsReadoutItemKey.VehicleDamage.Root to Triple(false, true, false),
+                LmuWindowsReadoutItemKey.MyBestLap.Root to Triple(false, true, false),
+            ),
+            LMU_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>().associateWith { key ->
+                Triple(key.autoReadoutEnabledDefault, key.startSoundEnabledDefault, key.queueEnabledDefault)
+            },
+        )
         assertEquals(Simulator.LmuWindows, lmuWindowsReadoutSpec.simulator)
         assertEquals(
             listOf(
