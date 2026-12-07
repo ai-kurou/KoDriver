@@ -6,8 +6,10 @@ import io.ktor.server.routing.Route
 import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.close
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.transform
@@ -17,6 +19,8 @@ import kurou.kodriver.domain.model.KoDriverServerFeature
 import kurou.kodriver.domain.model.Simulator
 import kotlin.time.Duration
 
+private const val SEND_BACKLOG_CAPACITY = 64
+
 /**
  * [feature] / [simulator] から求まる WebSocket パスへ、[flow] が返す Flow を JSON として配信する。
  *
@@ -24,6 +28,7 @@ import kotlin.time.Duration
  * エンドポイント（車両クラスの受信順に依存するブレーキ摩耗など）は、[distinct] を false にして毎回送信する。
  *
  * [minSendInterval] を指定すると、接続ごとの送信間隔に下限を設ける（[limitSendRate]）。
+ * どちらの場合も、送信が追いつかない接続の古い値は捨てる（[decoupleFromSender]）。
  *
  * 接続ごとに独立した Flow を生成する（cold flow）ため、[flow] は毎回呼び出す関数として受け取る。
  * ここで固定の `Flow<T>` を受け取ると、複数クライアントが同一の Flow インスタンスを共有してしまう。
@@ -62,10 +67,24 @@ internal fun <T> Route.telemetryWebSocketRoute(
         }
         flow()
             .let { if (distinct) it.distinctUntilChanged() else it }
-            .let { if (minSendInterval.isPositive()) it.limitSendRate(minSendInterval) else it }
+            .decoupleFromSender(minSendInterval)
             .let { sendJsonMessages(it, serializer) }
     }
 }
+
+/**
+ * 送信が詰まった接続が、全接続で共有している上流（共有メモリの読み取り）を止めないようにする。
+ *
+ * [minInterval] を指定した場合は [limitSendRate] が最新値だけを残す。指定しない場合は一時的な送信遅れでは値を失わないよう
+ * 直近の [SEND_BACKLOG_CAPACITY] 件を残し、あふれた分は古い値から捨てる。
+ */
+internal fun <T> Flow<T>.decoupleFromSender(minInterval: Duration): Flow<T> =
+    if (minInterval.isPositive()) {
+        limitSendRate(minInterval)
+    } else {
+        // BUFFERED と DROP_OLDEST の組み合わせは容量1になるため、件数を明示する。
+        buffer(SEND_BACKLOG_CAPACITY, BufferOverflow.DROP_OLDEST)
+    }
 
 /**
  * 値を流す間隔を [minInterval] 以上に空ける。最初の値はすぐに流し、待機中に届いた値は最新の1件だけを残す。
