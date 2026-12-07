@@ -21,7 +21,7 @@ internal val ACE_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT: Map<ReadoutItemKey,
     )
 
 /**
- * ACE の開始音有効状態。車両接近は頻繁に再生されるためOFF、それ以外はON。
+ * ACE の開始音有効状態。車両接近は頻繁に再生されるためOFF、FFBクリッピングは既定OFF、それ以外はON。
  * 新しい TopLevel は必ずここにも列挙すること（省略＝デフォルトtrue、ではない）。
  */
 internal val ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT: Map<ReadoutItemKey, Boolean> =
@@ -33,7 +33,7 @@ internal val ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT: Map<ReadoutI
         AceWindowsReadoutItemKey.TyreTemperature.Root to true,
         AceWindowsReadoutItemKey.BrakeTemperature.Root to true,
         AceWindowsReadoutItemKey.MyBestLap.Root to true,
-        AceWindowsReadoutItemKey.FfbClipping.Root to true,
+        AceWindowsReadoutItemKey.FfbClipping.Root to false,
     )
 
 /**
@@ -48,7 +48,7 @@ internal val ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT: Map<ReadoutItemKey, Boolea
         AceWindowsReadoutItemKey.TyreTemperature.Root to true,
         AceWindowsReadoutItemKey.BrakeTemperature.Root to true,
         AceWindowsReadoutItemKey.MyBestLap.Root to false,
-        AceWindowsReadoutItemKey.FfbClipping.Root to true,
+        AceWindowsReadoutItemKey.FfbClipping.Root to false,
     )
 
 /** 一覧画面の TopLevel 項目と Narrator が共有する読み上げ順序の初期値。 */

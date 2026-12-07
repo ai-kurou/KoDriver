@@ -56,7 +56,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AceWindowsReadoutItemKey.TyreTemperature.Root to true,
                     AceWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     AceWindowsReadoutItemKey.MyBestLap.Root to false,
-                    AceWindowsReadoutItemKey.FfbClipping.Root to true,
+                    AceWindowsReadoutItemKey.FfbClipping.Root to false,
                 ),
                 useCase().first(),
             )
@@ -98,7 +98,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AceWindowsReadoutItemKey.TyreTemperature.Root to true,
                     AceWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     AceWindowsReadoutItemKey.MyBestLap.Root to false,
-                    AceWindowsReadoutItemKey.FfbClipping.Root to true,
+                    AceWindowsReadoutItemKey.FfbClipping.Root to false,
                 ),
                 useCase().first(),
             )

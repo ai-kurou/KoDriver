@@ -34,11 +34,11 @@ class AceWindowsReadoutItemKeyTest {
     }
 
     @Test
-    fun `ACE FFB clipping auto readout is off by default while start sound and queue stay on`() {
+    fun `ACE FFB clipping auto readout, start sound and queue are all off by default`() {
         val key = AceWindowsReadoutItemKey.FfbClipping.Root
         assertEquals(false, ACE_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT[key])
-        assertEquals(true, ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT[key])
-        assertEquals(true, ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT[key])
+        assertEquals(false, ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT[key])
+        assertEquals(false, ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT[key])
     }
 
     @Test

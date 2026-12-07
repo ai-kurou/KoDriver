@@ -1687,6 +1687,7 @@ class AceWindowsNarratorViewModelTest {
             stubReadoutDefaults(
                 thresholdPercentage = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.FfbClipping.Root to true),
+                queueEnabledOverrides = mapOf(AceWindowsReadoutItemKey.FfbClipping.Root to true),
             )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
