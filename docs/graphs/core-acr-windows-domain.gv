@@ -1,0 +1,16 @@
+digraph G {
+  rankdir=TB
+  node [shape=box, style="rounded,filled"]
+  ":core:acr-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
+  ":core:acr-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=2.5]
+  ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":feature:acr-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":core:acr-windows-data" -> ":core:domain"
+  ":core:acr-windows-data" -> ":core:acr-windows-domain"
+  ":core:acr-windows-domain" -> ":core:domain"
+  ":feature:acr-windows-debug-state-detail" -> ":core:domain"
+  ":feature:acr-windows-debug-state-detail" -> ":core:acr-windows-domain"
+  ":feature:acr-windows-narrator" -> ":core:domain"
+  ":feature:acr-windows-narrator" -> ":core:acr-windows-domain"
+}
