@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kurou.kodriver.feature.acewindowsdebugstatedetail.AceWindowsDebugStateDetailPane
+import kurou.kodriver.feature.acrwindowsdebugstatedetail.AcrWindowsDebugStateDetailPane
 import kurou.kodriver.feature.gt7ps5debugstatedetail.Gt7Ps5DebugStateDetailPane
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.LmuWindowsDebugStateDetailPane
 import kurou.kodriver.feature.otherandroidaudiousagedetail.OtherAndroidAudioUsageDetailPane
@@ -31,14 +32,16 @@ import kurou.kodriver.feature.otherwakewordhotkeydetail.OtherWakeWordHotkeyDetai
 internal const val LMU_WINDOWS_SIMULATOR_ID = "lmu_windows"
 internal const val GT7_PS5_SIMULATOR_ID = "gt7_ps5"
 internal const val ACE_WINDOWS_SIMULATOR_ID = "ace_windows"
+internal const val ACR_WINDOWS_SIMULATOR_ID = "acr_windows"
 
-internal enum class DebugStateDetailType { LMU_WINDOWS, GT7_PS5, ACE_WINDOWS, UNKNOWN }
+internal enum class DebugStateDetailType { LMU_WINDOWS, GT7_PS5, ACE_WINDOWS, ACR_WINDOWS, UNKNOWN }
 
 internal fun debugStateDetailType(selectedSimulatorId: String): DebugStateDetailType =
     when (selectedSimulatorId) {
         LMU_WINDOWS_SIMULATOR_ID -> DebugStateDetailType.LMU_WINDOWS
         GT7_PS5_SIMULATOR_ID -> DebugStateDetailType.GT7_PS5
         ACE_WINDOWS_SIMULATOR_ID -> DebugStateDetailType.ACE_WINDOWS
+        ACR_WINDOWS_SIMULATOR_ID -> DebugStateDetailType.ACR_WINDOWS
         else -> DebugStateDetailType.UNKNOWN
     }
 
@@ -56,11 +59,15 @@ internal fun DebugStateDetailPane(
     aceWindowsPane: @Composable (canNavigateBack: Boolean, onBack: () -> Unit) -> Unit = { canBack, back ->
         AceWindowsDebugStateDetailPane(canBack, back)
     },
+    acrWindowsPane: @Composable (canNavigateBack: Boolean, onBack: () -> Unit) -> Unit = { canBack, back ->
+        AcrWindowsDebugStateDetailPane(canBack, back)
+    },
 ) {
     when (debugStateDetailType(selectedSimulatorId)) {
         DebugStateDetailType.LMU_WINDOWS -> lmuWindowsPane(canNavigateBack, onBack)
         DebugStateDetailType.GT7_PS5 -> gt7Ps5Pane(canNavigateBack, onBack)
         DebugStateDetailType.ACE_WINDOWS -> aceWindowsPane(canNavigateBack, onBack)
+        DebugStateDetailType.ACR_WINDOWS -> acrWindowsPane(canNavigateBack, onBack)
         DebugStateDetailType.UNKNOWN -> Unit
     }
 }

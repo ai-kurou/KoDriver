@@ -2,6 +2,8 @@ package kurou.kodriver.feature.main
 
 import kurou.kodriver.domain.acewindows.usecase.CheckAceWindowsConnectionUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
+import kurou.kodriver.domain.acrwindows.usecase.CheckAcrWindowsConnectionUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.CheckGt7Ps5ConnectionUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
 import kurou.kodriver.domain.lmuwindows.usecase.CheckLmuWindowsConnectionUseCase
@@ -59,10 +61,12 @@ public val mainModule: Module =
         // 接続状況バナー（ConnectionBannerViewModel・各 BannerConnectionChecker）が使う接続確認 UseCase
         factory { CheckLmuWindowsConnectionUseCase(get()) }
         factory { CheckAceWindowsConnectionUseCase(get()) }
+        factory { CheckAcrWindowsConnectionUseCase(get()) }
         factory { CheckGt7Ps5ConnectionUseCase(get()) }
         factory { ObserveLmuWindowsUseCase(get()) }
         factory { ObserveGt7Ps5UseCase(get()) }
         factory { ObserveAceWindowsStatusUseCase(get()) }
+        factory { ObserveAcrWindowsStatusUseCase(get()) }
         factory { ObserveDeviceVolumeUseCase(get()) }
         factory { ObserveSoundVolumeUseCase(get()) }
         factory { ObserveSilentOutputCauseUseCase(get()) }
@@ -71,8 +75,15 @@ public val mainModule: Module =
             val observeLmuWindows: ObserveLmuWindowsUseCase = get()
             val observeGt7Ps5: ObserveGt7Ps5UseCase = get()
             val observeAceWindowsStatus: ObserveAceWindowsStatusUseCase = get()
+            val observeAcrWindowsStatus: ObserveAcrWindowsStatusUseCase = get()
             ObserveTelemetryReceivingUseCase(get()) { simulator ->
-                selectTelemetryStream(simulator, observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus)
+                selectTelemetryStream(
+                    simulator,
+                    observeLmuWindows,
+                    observeGt7Ps5,
+                    observeAceWindowsStatus,
+                    observeAcrWindowsStatus,
+                )
             }
         }
         factory { ObserveEffectiveKeepScreenOnUseCase(get(), get()) }

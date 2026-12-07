@@ -2,14 +2,10 @@ package kurou.kodriver.core.acrwindowsdata
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kurou.kodriver.core.acrwindowsdata.datasource.AcrWindowsSharedMemoryBlock
 import kurou.kodriver.core.acrwindowsdata.datasource.AcrWindowsSharedMemorySource
 import kurou.kodriver.core.acrwindowsdata.repository.AcrWindowsStatusRepositoryImpl
 import kurou.kodriver.core.acrwindowsdata.repository.AcrWindowsVehicleRepositoryImpl
-import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
-import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import org.koin.core.module.Module
@@ -22,7 +18,7 @@ private val isWindows = System.getProperty("os.name").lowercase().startsWith("wi
  * （:core:acr-windows-data。JVM 専用）。
  *
  * 共有メモリ読み取りは Windows 専用のため、非 Windows では読み取り元を生成せず、
- * No-Op 実装（下部の private class）にフォールバックする。
+ * No-Op 実装にフォールバックする。
  */
 public val acrWindowsDataModule: Module =
     module {
@@ -44,13 +40,3 @@ public val acrWindowsDataModule: Module =
 
 private fun createSource(block: AcrWindowsSharedMemoryBlock): AcrWindowsSharedMemorySource =
     AcrWindowsSharedMemorySource(block = block, scope = CoroutineScope(SupervisorJob()))
-
-private class NoOpAcrWindowsVehicleRepository : AcrWindowsVehicleRepository {
-    override fun vehicleStream(): Flow<AcrWindowsVehicleData> = emptyFlow()
-
-    override suspend fun isConnected(): Boolean = false
-}
-
-private class NoOpAcrWindowsStatusRepository : AcrWindowsStatusRepository {
-    override fun statusStream(): Flow<AcrWindowsStatusData> = emptyFlow()
-}

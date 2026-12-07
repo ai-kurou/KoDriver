@@ -7,6 +7,8 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.emptyFlow
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5TelemetryData
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTelemetryData
@@ -19,6 +21,7 @@ class TelemetryStreamSelectorTest {
     private val observeLmuWindows: ObserveLmuWindowsUseCase = mockk()
     private val observeGt7Ps5: ObserveGt7Ps5UseCase = mockk()
     private val observeAceWindowsStatus: ObserveAceWindowsStatusUseCase = mockk()
+    private val observeAcrWindowsStatus: ObserveAcrWindowsStatusUseCase = mockk()
 
     @Test
     fun `選択中シミュレーターのUseCaseだけを購読する`() {
@@ -29,25 +32,29 @@ class TelemetryStreamSelectorTest {
         every { observeGt7Ps5() } returns gt7
         every { observeAceWindowsStatus() } returns ace
 
-        assertSame(
-            lmu,
-            selectTelemetryStream(Simulator.LmuWindows, observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus),
-        )
-        assertSame(
-            gt7,
-            selectTelemetryStream(Simulator.Gt7Ps5, observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus),
-        )
-        assertSame(
-            ace,
-            selectTelemetryStream(Simulator.AceWindows, observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus),
-        )
-        assertSame(
-            emptyFlow<Unit>(),
-            selectTelemetryStream(Simulator.AcrWindows, observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus),
-        )
+        val acr = emptyFlow<AcrWindowsStatusData>()
+        every { observeAcrWindowsStatus() } returns acr
+
+        listOf(
+            Simulator.LmuWindows to lmu,
+            Simulator.Gt7Ps5 to gt7,
+            Simulator.AceWindows to ace,
+            Simulator.AcrWindows to acr,
+        ).forEach { (simulator, expected) ->
+            val actual =
+                selectTelemetryStream(
+                    simulator,
+                    observeLmuWindows,
+                    observeGt7Ps5,
+                    observeAceWindowsStatus,
+                    observeAcrWindowsStatus,
+                )
+            assertSame(expected, actual, "simulator=$simulator")
+        }
         verify(exactly = 1) { observeLmuWindows() }
         verify(exactly = 1) { observeGt7Ps5() }
         verify(exactly = 1) { observeAceWindowsStatus() }
-        confirmVerified(observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus)
+        verify(exactly = 1) { observeAcrWindowsStatus() }
+        confirmVerified(observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus, observeAcrWindowsStatus)
     }
 }
