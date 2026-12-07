@@ -196,6 +196,7 @@ internal class AceWindowsNarratorViewModel(
     private var latestGap = AceWindowsReceivedValue<AceWindowsGapData>()
     private var latestBestLap: AceWindowsBestLapTimeData? = null
 
+    // 以下の `...Job` は参照しないが、初期化時に `launchIn(viewModelScope)` で購読を開始するために保持している（削除すると購読が始まらない）。
     @Suppress("UnusedPrivateProperty")
     private val resetLatestTelemetryJob =
         selectedSimulator
