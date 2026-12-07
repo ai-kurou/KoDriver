@@ -14,6 +14,11 @@ jobs:
     # 再利用ワークフローのジョブIDはすべて run のため、unit-test 専用のキャッシュ枠を分けて他ジョブとの取り合いを防ぐ
     env:
       GRADLE_BUILD_ACTION_CACHE_KEY_JOB: unit-test
+    # テストの実行だけをモジュール単位で分担する。台数を変えるときは codecov.yml の after_n_builds も合わせる
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,7 +29,15 @@ jobs:
 
       # ワーカー数・ヒープは .github/actions/setup が CI 用に上書きする（gradle.properties はローカル向け）
       # スクリーンショットテストは *-screenshot-test-verify ジョブで実行するため除外する
-      - run: ./gradlew koverXmlReport -PexcludeScreenshotTests=true
+      # 全マシンが全モジュールをレポート対象にし、担当外のテストだけを -x で外す。
+      # モジュールごとに集計対象を分けると、他モジュールのテストで通る行が未カバーになるため
+      - env:
+          SHARD: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ strategy.job-total }}
+        run: |
+          excludes="$(scripts/unit-test-shard-excludes.sh "$SHARD" "$SHARD_COUNT")"
+          # shellcheck disable=SC2086
+          ./gradlew :koverXmlReport -PexcludeScreenshotTests=true $excludes
 
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
@@ -36,7 +49,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: unit-test-results
+          name: unit-test-results-${{ matrix.shard }}
           path: "**/build/test-results/**/*.xml"
           retention-days: 7
           if-no-files-found: ignore
