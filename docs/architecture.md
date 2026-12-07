@@ -12,6 +12,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:app:shared` | Compose Multiplatform 共通 UI・ナビゲーション。各 feature モジュールを組み合わせた画面遷移を担当する | [図](graphs/app-shared.svg) |
 | `:core:domain` | ドメインモデル・リポジトリ抽象・ユースケース | [図](graphs/core-domain.svg) |
 | `:core:ace-windows-domain` | ACE固有のドメインモデル・シミュレーター固有の sealed `ReadoutItemKey` subtype・registry spec と読み上げ既定値、リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-ace-windows-domain.svg) |
+| `:core:acr-windows-domain` | ACR（Assetto Corsa Rally）固有のドメイン層（現時点では枠のみ） | [図](graphs/core-acr-windows-domain.svg) |
 | `:core:gt7-ps5-domain` | GT7固有のドメインモデル・シミュレーター固有の sealed `ReadoutItemKey` subtype・registry spec と読み上げ既定値、リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-gt7-ps5-domain.svg) |
 | `:core:lmu-windows-domain` | LMU固有のドメインモデル・シミュレーター固有の sealed `ReadoutItemKey` subtype・registry spec と読み上げ既定値、リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-lmu-windows-domain.svg) |
 | `:core:auto-readout-domain` | 自動読み上げの有効状態・順序・設定リセットのリポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-auto-readout-domain.svg) |
@@ -28,19 +29,21 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:lmu-windows-rest-api-data` | LMU内蔵ローカルREST API利用（JVM）向けのモジュール。現時点ではブレーキ摩耗用に `RepairAndRefuel` の DataSource・`wearables.brakes` のポーリング Repository と Mapper のみ実装（過去に実装した天気予報機能は削除済み、詳細は `docs/lmu-windows-rest-api.md` の調査メモを参照） | [図](graphs/core-lmu-windows-rest-api-data.svg) |
 | `:core:gt7-ps5-data` | GT7 PS5 UDP テレメトリ読み取り・設定永続化・リポジトリ実装（JVM / Android） | [図](graphs/core-gt7-ps5-data.svg) |
 | `:core:ace-windows-data` | Assetto Corsa EVO Windows共有メモリ読み取り・設定永続化・Android WebSocketクライアント（JVM / Android） | [図](graphs/core-ace-windows-data.svg) |
+| `:core:acr-windows-data` | ACR（Assetto Corsa Rally）向けのデータ実装（現時点では枠のみ） | [図](graphs/core-acr-windows-data.svg) |
 | `:core:device-volume-data` | 端末（OS）のマスター音量取得・設定のリポジトリ実装 | [図](graphs/core-device-volume-data.svg) |
 | `:core:server-discovery-data` | LAN 内の Windows 版 KoDriver サーバーの検出（Desktop は jmDNS、Android は NsdManager）と TCP 疎通確認のリポジトリ実装 | [図](graphs/core-server-discovery-data.svg) |
 | `:core:speech-recognition-data` | マイク入力（Desktop は Java Sound）・音声認識（Android・Desktop とも Vosk）・マイク権限のリポジトリ実装 | [図](graphs/core-speech-recognition-data.svg) |
 | `:core:text-to-speech-data` | OS標準の音声合成（Windows SAPI / Android TextToSpeech）と音声設定の起動のリポジトリ実装 | [図](graphs/core-text-to-speech-data.svg) |
 | `:core:windows-startup-data` | OS起動時のKoDriver自動起動設定（Windowsレジストリ）のリポジトリ実装 | [図](graphs/core-windows-startup-data.svg) |
 | `:core:windows-hotkey-data` | Windowsグローバルホットキーの検出・ManualReadoutHotkeyRepository / WakeWordHotkeyRepository・Koinバインド（domain依存） | [図](graphs/core-windows-hotkey-data.svg) |
-| `:core:windows-shared-memory` | Windows共有メモリI/Oの汎用基盤（`lmu-windows-data` / `ace-windows-data` が共通利用） | [図](graphs/core-windows-shared-memory.svg) |
+| `:core:windows-shared-memory` | Windows共有メモリI/Oの汎用基盤（`lmu-windows-data` / `ace-windows-data` / `acr-windows-data` が共通利用） | [図](graphs/core-windows-shared-memory.svg) |
 | `:core:designsystem` | アプリ全体で共有する Composable コンポーネント | [図](graphs/core-designsystem.svg) |
 | `:core:narrator` | 開始音のWAV再生・TTS読み上げ制御の共通基盤（lmu/gt7/ace の各narrator featureが共通利用） | [図](graphs/core-narrator.svg) |
 | `:feature:splash` | スプラッシュの共通部品（背景写真・光の演出・アイコン）と、デスクトップ起動時の初期化進捗管理・画面表示、Android の OS スプラッシュ直後に重ねるオーバーレイ | [図](graphs/feature-splash.svg) |
 | `:feature:lmu-windows-debug-state-detail` | LMUのデバッグ状態表示（18枚のカード・状態集約・カード順序保存を備える専用モジュール。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-lmu-windows-debug-state-detail.svg) |
 | `:feature:gt7-ps5-debug-state-detail` | GT7（PS5）専用のデバッグ状態表示（6枚のカード・状態集約・カード順序保存。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-gt7-ps5-debug-state-detail.svg) |
 | `:feature:ace-windows-debug-state-detail` | ACEのデバッグ状態表示（9枚のカード・状態集約・カード順序保存を備える専用モジュール。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-ace-windows-debug-state-detail.svg) |
+| `:feature:acr-windows-debug-state-detail` | ACR（Assetto Corsa Rally）専用のデバッグ状態表示（現時点では枠のみ） | [図](graphs/feature-acr-windows-debug-state-detail.svg) |
 | `:feature:main` | アプリ全体のメイン画面状態管理（接続バナー・音量警告・シミュレーター切り替え・ウィンドウ位置） | [図](graphs/feature-main.svg) |
 | `:feature:speech-recognition` | 音声認識（ウェイクワード方式）の状態管理・チップ・状態カード・コマンド照合・入力デバイス選択 | [図](graphs/feature-speech-recognition.svg) |
 | `:feature:server-connection` | KoDriver サーバー（Ktor）への接続状態確認を担当する | [図](graphs/feature-server-connection.svg) |
@@ -83,6 +86,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:gt7-ps5-auto-readout-tyre-temperature-detail` | GT7 タイヤ温度アナウンスの詳細設定 UI | [図](graphs/feature-gt7-ps5-auto-readout-tyre-temperature-detail.svg) |
 | `:feature:gt7-ps5-narrator` | GT7 PS5 向け WAV開始音・OS標準TTS本文の音声再生とアナウンス制御を担当する | [図](graphs/feature-gt7-ps5-narrator.svg) |
 | `:feature:ace-windows-narrator` | ACE (Assetto Corsa EVO) 向け WAV開始音・OS標準TTS本文の音声再生とアナウンス制御を担当する | [図](graphs/feature-ace-windows-narrator.svg) |
+| `:feature:acr-windows-narrator` | ACR（Assetto Corsa Rally）向けの読み上げ判定とアナウンス制御（現時点では枠のみ） | [図](graphs/feature-acr-windows-narrator.svg) |
 | `:feature:ace-windows-auto-readout-remaining-fuel-detail` | ACE 燃料残量アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-remaining-fuel-detail.svg) |
 | `:feature:ace-windows-auto-readout-flag-detail` | ACE フラッグアナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-flag-detail.svg) |
 | `:feature:ace-windows-auto-readout-tyre-temperature-detail` | ACE タイヤ温度アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-tyre-temperature-detail.svg) |

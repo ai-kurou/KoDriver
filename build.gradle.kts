@@ -177,8 +177,8 @@ moduleGraphAssert {
         ":feature:.* -> :core:designsystem",
         // core:data 系 → core:domain（.*data にマッチ: core:data, core:*-data。core:designsystem は除外される）
         ":core:.*data -> :core:domain",
-        // LMU / ACE の Windows 共有メモリ系データモジュール → core:windows-shared-memory（Windows共有メモリI/Oの共通基盤）
-        ":core:(lmu|ace)-windows-data -> :core:windows-shared-memory",
+        // LMU / ACE / ACR の Windows 共有メモリ系データモジュール → core:windows-shared-memory（Windows共有メモリI/Oの共通基盤）
+        ":core:(lmu|ace|acr)-windows-data -> :core:windows-shared-memory",
         // narrator系featureモジュール → core:narrator（開始音のWAV再生・TTS読み上げ制御・SoundPlayer・NarratorEngineの共通基盤。
         // core:narrator自体はcore:domainに依存させず、SpeechEvent等はfeature側が型パラメータとして渡す）
         ":feature:.*narrator -> :core:narrator",
@@ -196,14 +196,16 @@ moduleGraphAssert {
     // restricted は allowed の `.+-domain` が広いため、シミュレーター間の参照（cross-sim）だけを追加で禁止する。
     restricted = arrayOf(
         // シミュレーター固有の data は、他シミュレーターのドメインに依存しない
-        ":core:lmu-windows-.*data -X> :core:(ace-windows|gt7-ps5)-domain",
-        ":core:ace-windows-.*data -X> :core:(lmu-windows|gt7-ps5)-domain",
-        ":core:gt7-ps5-.*data -X> :core:(lmu-windows|ace-windows)-domain",
+        ":core:lmu-windows-.*data -X> :core:(ace-windows|acr-windows|gt7-ps5)-domain",
+        ":core:ace-windows-.*data -X> :core:(lmu-windows|acr-windows|gt7-ps5)-domain",
+        ":core:acr-windows-.*data -X> :core:(lmu-windows|ace-windows|gt7-ps5)-domain",
+        ":core:gt7-ps5-.*data -X> :core:(lmu-windows|ace-windows|acr-windows)-domain",
         // シミュレーター固有の feature は、他シミュレーターのドメインに依存しない
         // （feature:main や feature:other-* のように複数シミュレーターを扱うモジュールは対象外）
-        ":feature:lmu-windows-.* -X> :core:(ace-windows|gt7-ps5)-domain",
-        ":feature:ace-windows-.* -X> :core:(lmu-windows|gt7-ps5)-domain",
-        ":feature:gt7-ps5-.* -X> :core:(lmu-windows|ace-windows)-domain",
+        ":feature:lmu-windows-.* -X> :core:(ace-windows|acr-windows|gt7-ps5)-domain",
+        ":feature:ace-windows-.* -X> :core:(lmu-windows|acr-windows|gt7-ps5)-domain",
+        ":feature:acr-windows-.* -X> :core:(lmu-windows|ace-windows|gt7-ps5)-domain",
+        ":feature:gt7-ps5-.* -X> :core:(lmu-windows|ace-windows|acr-windows)-domain",
     )
 }
 
@@ -332,6 +334,7 @@ tasks.register("generateModuleGraphImages") {
         val simulatorFeatureGroups = listOf(
             ":feature:lmu-windows" to "feature:lmu-windows*",
             ":feature:ace-windows" to "feature:ace-windows*",
+            ":feature:acr-windows" to "feature:acr-windows*",
             ":feature:gt7-ps5" to "feature:gt7-ps5*",
         )
 
@@ -388,13 +391,14 @@ tasks.register("generateModuleGraphImages") {
                     buildList {
                         add(featureGroup)
                         addAll(
-                            listOf(":feature:ace-windows", ":feature:lmu-windows", ":feature:gt7-ps5")
+                            listOf(":feature:ace-windows", ":feature:acr-windows", ":feature:lmu-windows", ":feature:gt7-ps5")
                                 .map { prefix -> simulatorFeatureGroups.first { it.first == prefix }.second },
                         )
                         addAll(
                             listOf(
                                 ":core:data",
                                 ":core:ace-windows-data",
+                                ":core:acr-windows-data",
                                 ":core:lmu-windows-data",
                                 ":core:gt7-ps5-data",
                                 ":core:lmu-windows-rest-api-data",
@@ -411,6 +415,7 @@ tasks.register("generateModuleGraphImages") {
                     listOf(
                         ":core:lmu-windows-domain",
                         ":core:ace-windows-domain",
+                        ":core:acr-windows-domain",
                         ":core:gt7-ps5-domain",
                         ":core:auto-readout-domain",
                         ":core:telemetry-log-domain",
