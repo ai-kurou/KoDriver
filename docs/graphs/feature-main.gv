@@ -22,8 +22,8 @@ digraph G {
   ":feature:main" -> ":core:server-connection-domain"
   ":feature:main" -> ":core:gt7-ps5-domain"
   ":feature:main" -> ":core:ace-windows-domain"
+  ":feature:main" -> ":core:acr-windows-domain"
   ":feature:main" -> ":core:lmu-windows-domain"
   ":feature:main" -> ":core:designsystem"
-  ":feature:main" -> ":core:acr-windows-domain"
   ":feature:main" -> ":core:debug-domain"
 }
