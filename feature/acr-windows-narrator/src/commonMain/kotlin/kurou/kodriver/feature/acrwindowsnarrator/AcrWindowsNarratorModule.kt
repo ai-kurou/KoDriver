@@ -16,6 +16,7 @@ import kurou.kodriver.domain.usecase.ObserveVoicePitchUseCase
 import kurou.kodriver.domain.usecase.ObserveVoiceSpeedUseCase
 import kurou.kodriver.domain.usecase.ObserveVoiceUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
+import kurou.kodriver.domain.usecase.ReportSpeechPlaybackActiveUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -29,6 +30,7 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
         val acr = named(Simulator.AcrWindows.id)
         includes(platformSoundModule(acr))
         single<TextToSpeechEngine>(acr) {
+            val reportSpeechPlaybackActive = ReportSpeechPlaybackActiveUseCase(get())
             AcrWindowsNarratorEngine(
                 NarratorEngine(
                     soundPlayer = get(acr),
@@ -48,6 +50,7 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
                     volumeFlow = ObserveSoundVolumeUseCase(get())(),
                     startSoundTypeFlow = ObserveReadoutStartSoundTypeUseCase(get())(),
                     startSoundEnabledStatesFlow = ObserveReadoutStartSoundEnabledStatesUseCase(get())(),
+                    onPlaybackActiveChanged = { active -> reportSpeechPlaybackActive(Simulator.AcrWindows.id, active) },
                 ),
             )
         }
