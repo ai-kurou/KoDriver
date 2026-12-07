@@ -54,7 +54,7 @@ internal class SpeechRecognitionListViewModel(
             SpeechRecognitionListUiState(
                 groups = groups,
                 highlight = highlight,
-                isAceSelected = simulator is Simulator.AceWindows,
+                preReleaseSimulatorId = simulator.takeIf { it.isPreRelease }?.id,
             )
         }.stateIn(
             viewModelScope,

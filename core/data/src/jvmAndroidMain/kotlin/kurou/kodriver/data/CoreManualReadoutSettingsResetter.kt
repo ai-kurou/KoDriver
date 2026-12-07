@@ -5,16 +5,12 @@ import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreference
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSettingsResetter
 
 internal class CoreManualReadoutSettingsResetter(
-    private val lmuWindowsManualReadoutSetPreferencesRepository: ManualReadoutSetPreferencesRepository,
-    private val aceWindowsManualReadoutSetPreferencesRepository: ManualReadoutSetPreferencesRepository,
-    private val gt7Ps5ManualReadoutSetPreferencesRepository: ManualReadoutSetPreferencesRepository,
+    private val manualReadoutSetPreferencesRepositories: List<ManualReadoutSetPreferencesRepository>,
     private val manualReadoutPlayButtonLayoutEnabledPreferencesRepository:
         ManualReadoutPlayButtonLayoutEnabledPreferencesRepository,
 ) : ManualReadoutSettingsResetter {
     override suspend fun resetToDefault() {
-        lmuWindowsManualReadoutSetPreferencesRepository.resetToDefault()
-        aceWindowsManualReadoutSetPreferencesRepository.resetToDefault()
-        gt7Ps5ManualReadoutSetPreferencesRepository.resetToDefault()
+        manualReadoutSetPreferencesRepositories.forEach { it.resetToDefault() }
         manualReadoutPlayButtonLayoutEnabledPreferencesRepository.resetToDefault()
     }
 }

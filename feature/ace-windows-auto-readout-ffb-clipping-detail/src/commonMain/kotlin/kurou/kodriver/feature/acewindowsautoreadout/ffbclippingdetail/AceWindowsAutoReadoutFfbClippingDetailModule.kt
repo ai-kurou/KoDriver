@@ -2,6 +2,8 @@ package kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail
 
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsFfbClippingReadoutTextUseCase
+import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
+import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import org.koin.core.module.Module
@@ -27,10 +29,14 @@ public val aceWindowsAutoReadoutFfbClippingDetailModule: Module =
                 get(named(Simulator.AceWindows.id)),
                 get(named(Simulator.AceWindows.id)),
                 get(),
+                get(),
             )
         }
 
         factoryOf(::ObserveAceWindowsFfbClippingReadoutTextUseCase)
         factoryOf(::SaveAceWindowsFfbClippingReadoutTextUseCase)
         factoryOf(::ObserveSoundVolumeUseCase)
+        factory { FfbClippingEnabledUseCases(get(), get()) }
+        factoryOf(::ObserveAutoReadoutEnabledStatesUseCase)
+        factoryOf(::SaveAutoReadoutEnabledStateUseCase)
     }

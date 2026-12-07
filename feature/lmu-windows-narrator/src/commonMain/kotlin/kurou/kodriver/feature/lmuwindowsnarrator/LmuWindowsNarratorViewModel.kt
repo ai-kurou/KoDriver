@@ -128,6 +128,7 @@ internal class LmuWindowsNarratorViewModel(
             pitTimingUseCases = pitTimingUseCases,
         )
 
+    // 以下の `...Job` は参照しないが、初期化時に `launchIn(viewModelScope)` で購読を開始するために保持している（削除すると購読が始まらない）。
     @Suppress("UnusedPrivateProperty")
     private val debugReadoutRequestJob =
         observeDebugReadoutRequest()

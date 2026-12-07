@@ -145,9 +145,8 @@ public fun androidDataModule(context: Context): Module =
         } bind AutoReadoutSettingsResetter::class
         single {
             CoreManualReadoutSettingsResetter(
-                lmuWindowsManualReadoutSetPreferencesRepository = get(named(Simulator.LmuWindows.id)),
-                aceWindowsManualReadoutSetPreferencesRepository = get(named(Simulator.AceWindows.id)),
-                gt7Ps5ManualReadoutSetPreferencesRepository = get(named(Simulator.Gt7Ps5.id)),
+                manualReadoutSetPreferencesRepositories =
+                    Simulator.entries.map { get<ManualReadoutSetPreferencesRepository>(named(it.id)) },
                 manualReadoutPlayButtonLayoutEnabledPreferencesRepository = get(),
             )
         } bind ManualReadoutSettingsResetter::class
@@ -177,7 +176,7 @@ public fun androidDataModule(context: Context): Module =
         }
         // :core:lmu-windows-data / :core:ace-windows-data の Android WebSocket リポジトリは、このバインドを get() で解決して共有する（WebSockets プラグインと ping 間隔の設定を含むため、削除すると WebSocket が動かなくなる）。
         single<HttpClient> { createWebSocketHttpClient() }
-        includes(androidDataModuleCommonSimulatorPreferences(context))
+        includes(androidDataModuleSimulatorPreferences(context))
         includes(androidDataModuleCommonPreferences(context))
         includes(androidDataModuleAppSettings(context))
         includes(androidDataModuleMisc(context))
@@ -188,18 +187,6 @@ public fun androidDataModule(context: Context): Module =
  */
 private fun androidDataModuleMisc(context: Context) =
     module {
-        single<DebugStateCardOrderPreferencesRepository>(named(Simulator.LmuWindows.id)) {
-            createDebugStateCardOrderPreferencesRepository(context.filesDir.absolutePath, Simulator.LmuWindows)
-        }
-        single<ManualReadoutSetPreferencesRepository>(named(Simulator.LmuWindows.id)) {
-            createManualReadoutSetPreferencesRepository(context.filesDir.absolutePath, Simulator.LmuWindows)
-        }
-        single<DebugStateCardOrderPreferencesRepository>(named(Simulator.AceWindows.id)) {
-            createDebugStateCardOrderPreferencesRepository(context.filesDir.absolutePath, Simulator.AceWindows)
-        }
-        single<ManualReadoutSetPreferencesRepository>(named(Simulator.AceWindows.id)) {
-            createManualReadoutSetPreferencesRepository(context.filesDir.absolutePath, Simulator.AceWindows)
-        }
         single<SoundVolumePreferencesRepository> {
             createSoundVolumePreferencesRepository(context.filesDir.absolutePath)
         }
@@ -310,13 +297,15 @@ private fun androidDataModuleCommonPreferences(context: Context) =
         }
     }
 
-/** GT7 向けの共通 DataStore Repository バインド。 */
-private fun androidDataModuleCommonSimulatorPreferences(context: Context) =
+/** 全シミュレーター向けの DataStore Repository バインド（[Simulator.entries] から登録する）。 */
+private fun androidDataModuleSimulatorPreferences(context: Context) =
     module {
-        single<DebugStateCardOrderPreferencesRepository>(named(Simulator.Gt7Ps5.id)) {
-            createDebugStateCardOrderPreferencesRepository(context.filesDir.absolutePath, Simulator.Gt7Ps5)
-        }
-        single<ManualReadoutSetPreferencesRepository>(named(Simulator.Gt7Ps5.id)) {
-            createManualReadoutSetPreferencesRepository(context.filesDir.absolutePath, Simulator.Gt7Ps5)
+        Simulator.entries.forEach { simulator ->
+            single<DebugStateCardOrderPreferencesRepository>(named(simulator.id)) {
+                createDebugStateCardOrderPreferencesRepository(context.filesDir.absolutePath, simulator)
+            }
+            single<ManualReadoutSetPreferencesRepository>(named(simulator.id)) {
+                createManualReadoutSetPreferencesRepository(context.filesDir.absolutePath, simulator)
+            }
         }
     }

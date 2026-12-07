@@ -76,7 +76,6 @@ import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbols
 import dev.vicart.compose.material.symbols.SymbolIcon
 import kotlinx.coroutines.launch
-import kurou.kodriver.core.designsystem.AcePreReleaseNotice
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.KoDriverHintRow
@@ -91,6 +90,7 @@ import kurou.kodriver.core.designsystem.KoDriverVerticalScrollbar
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.ListRowPartsFocusState
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
+import kurou.kodriver.core.designsystem.PreReleaseNotice
 import kurou.kodriver.core.designsystem.ReadoutStartSoundSymbols
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
 import kurou.kodriver.core.designsystem.animateListRowSelectionStyle
@@ -192,9 +192,9 @@ internal fun AutoReadoutListPane(
     listState: LazyListState = rememberLazyListState(),
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val isAceSelected = uiState.selectedSimulator is Simulator.AceWindows
+    val preReleaseSimulatorId = uiState.selectedSimulator.takeIf { it.isPreRelease }?.id
     val isGt7Ps5DesktopHintShown = shouldShowGt7Ps5DesktopAutoReadoutHint(uiState.selectedSimulator)
-    val autoReadoutItemStartIndex = autoReadoutItemStartIndex(isAceSelected, isGt7Ps5DesktopHintShown)
+    val autoReadoutItemStartIndex = autoReadoutItemStartIndex(preReleaseSimulatorId != null, isGt7Ps5DesktopHintShown)
     val isAtTop by remember {
         derivedStateOf {
             listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
@@ -259,7 +259,7 @@ internal fun AutoReadoutListPane(
                                 )
                         }.padding(vertical = KoDriverSpacing.large),
             ) {
-                autoReadoutHeaderItems(isAceSelected, isGt7Ps5DesktopHintShown)
+                autoReadoutHeaderItems(preReleaseSimulatorId, isGt7Ps5DesktopHintShown)
                 itemsIndexed(uiState.items, key = { _, item -> item.value }) { index, item ->
                     ReorderableItem(reorderableState, key = item.value) {
                         AutoReadoutReorderableRow(
@@ -296,12 +296,13 @@ internal fun AutoReadoutListPane(
 }
 
 private fun LazyListScope.autoReadoutHeaderItems(
-    isAceSelected: Boolean,
+    preReleaseSimulatorId: String?,
     isGt7Ps5DesktopHintShown: Boolean,
 ) {
-    if (isAceSelected) {
-        item(key = "acePreReleaseNotice") {
-            AcePreReleaseNotice(
+    if (preReleaseSimulatorId != null) {
+        item(key = "preReleaseNotice") {
+            PreReleaseNotice(
+                simulatorId = preReleaseSimulatorId,
                 modifier = Modifier.animateItem().padding(start = KoDriverSpacing.small, end = KoDriverSpacing.small),
             )
         }

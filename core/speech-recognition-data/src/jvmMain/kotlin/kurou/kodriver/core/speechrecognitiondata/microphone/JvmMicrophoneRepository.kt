@@ -19,6 +19,8 @@ import kurou.kodriver.domain.microphone.repository.MicrophoneRepository
 
 private const val MILLIS_PER_SECOND = 1_000
 private const val CHUNK_MILLIS = 100
+
+/** 読み取りは成功するのに全サンプルが0のままこの時間続いたら、OS側でマイクのアクセスが拒否・ミュートされている等とみなし、デバイス故障（Unavailable）と区別して NoSignal で失敗させる。 */
 private const val SILENCE_LIMIT_MILLIS = 5_000
 
 /** 0バイトの読み込みがこの回数続いたら、デバイスが使えなくなったとみなす（待機なしの空回りを防ぐ）。 */

@@ -18,9 +18,7 @@ class CoreManualReadoutSettingsResetterTest {
     private val playButtonRepository: ManualReadoutPlayButtonLayoutEnabledPreferencesRepository = mockk()
     private val resetter =
         CoreManualReadoutSettingsResetter(
-            lmuWindowsManualReadoutSetPreferencesRepository = lmuRepository,
-            aceWindowsManualReadoutSetPreferencesRepository = aceRepository,
-            gt7Ps5ManualReadoutSetPreferencesRepository = gt7Repository,
+            manualReadoutSetPreferencesRepositories = listOf(lmuRepository, aceRepository, gt7Repository),
             manualReadoutPlayButtonLayoutEnabledPreferencesRepository = playButtonRepository,
         )
 

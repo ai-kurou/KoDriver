@@ -303,14 +303,14 @@ internal fun OtherListItemTrailingIcon(
     when (itemType) {
         OtherListItemType.ServerIp -> {
             OtherListGameTagsWithChevron(
-                simulators = listOf(Simulator.LmuWindows, Simulator.AceWindows),
+                simulators = Simulator.entries.filter { it.requiresKoDriverServer },
                 isSelected = isSelected,
             )
         }
 
         OtherListItemType.ConsoleIp -> {
             OtherListGameTagsWithChevron(
-                simulators = listOf(Simulator.Gt7Ps5),
+                simulators = Simulator.entries.filterNot { it.requiresKoDriverServer },
                 isSelected = isSelected,
             )
         }

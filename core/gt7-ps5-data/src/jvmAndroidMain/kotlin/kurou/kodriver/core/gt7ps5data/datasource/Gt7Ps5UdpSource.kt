@@ -153,11 +153,15 @@ internal class Gt7Ps5UdpSource(
 
     companion object {
         const val LISTEN_PORT = GT7_PS5_UDP_PORT_DEFAULT
+
+        /** PS5（GT7）側がハートビートを待ち受けるポートで、GT7 の仕様で固定されている（詳細は docs/gt7-ps5-telemetry.md）。 */
         const val SEND_PORT = 33739
         const val PACKET_MIN_SIZE = 0x170 // 368 bytes
         const val MAGIC_OFFSET = 0
         const val MAGIC = 0x47375330 // 'G7S0' in little-endian
         const val IV_OFFSET = 0x40
+
+        /** ハートビートが一定時間途絶えると GT7 がテレメトリ送信を止めるため、受信100パケットごとに再送して送信を継続させる。 */
         const val HEARTBEAT_INTERVAL_PACKETS = 100
 
         /** 不正パケットだけが続く間に、前回送信からこの時間経過したらハートビートを再送する。 */

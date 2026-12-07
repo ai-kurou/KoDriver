@@ -123,6 +123,10 @@ public sealed interface AceWindowsReadoutItemKey : ReadoutItemKey {
             override val value: String = "ace_windows_auto_ffb_clipping"
             override val supportsQueue: Boolean = true
         }
+
+        public data object DetailEnabled : FfbClipping {
+            override val value: String = "ace_windows_auto_ffb_clipping_detail_enabled"
+        }
     }
 
     /** 手動読み上げ専用の前後車ギャップ項目。自動読み上げのスイッチは持たない。 */

@@ -31,9 +31,8 @@ class CoreManualReadoutSettingsResetterDataStoreTest {
         )
     private val resetter =
         CoreManualReadoutSettingsResetter(
-            lmuWindowsManualReadoutSetPreferencesRepository = ManualReadoutSetPreferencesRepositoryImpl(lmuDataStore),
-            aceWindowsManualReadoutSetPreferencesRepository = ManualReadoutSetPreferencesRepositoryImpl(aceDataStore),
-            gt7Ps5ManualReadoutSetPreferencesRepository = ManualReadoutSetPreferencesRepositoryImpl(gt7DataStore),
+            manualReadoutSetPreferencesRepositories =
+                listOf(lmuDataStore, aceDataStore, gt7DataStore).map { ManualReadoutSetPreferencesRepositoryImpl(it) },
             manualReadoutPlayButtonLayoutEnabledPreferencesRepository =
                 ManualReadoutPlayButtonLayoutPreferencesRepositoryImpl(playButtonDataStore),
         )

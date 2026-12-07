@@ -8,6 +8,9 @@ import com.sun.jna.platform.win32.Ole32
 import com.sun.jna.ptr.FloatByReference
 import com.sun.jna.ptr.PointerByReference
 
+// Windows SDK の列挙値を JNA から使うため直書きしている。
+// CLSCTX_ALL は CLSCTX（combaseapi.h / wtypesbase.h）の INPROC_SERVER|INPROC_HANDLER|LOCAL_SERVER|REMOTE_SERVER(=1|2|4|16)、
+// E_RENDER は EDataFlow、E_MULTIMEDIA は ERole（いずれも mmdeviceapi.h）の値。
 private const val CLSCTX_ALL = 23
 private const val E_RENDER = 0
 private const val E_MULTIMEDIA = 1
