@@ -335,13 +335,29 @@ tasks.register("generateModuleGraphImages") {
             ":feature:gt7-ps5" to "feature:gt7-ps5*",
         )
 
+        // domain はシミュレーター別と :core:domain をそのまま表示し、それ以外を1ノードにまとめる
+        val domainGroup = ":core:*-domain"
+        val ungroupedDomains = setOf(
+            ":core:domain",
+            ":core:lmu-windows-domain",
+            ":core:ace-windows-domain",
+            ":core:acr-windows-domain",
+            ":core:gt7-ps5-domain",
+        )
+
         fun overviewNode(module: String): String = when {
+            moduleCategory(module) == "domain" && module !in ungroupedDomains -> domainGroup
             !module.startsWith(":feature:") -> module
             else -> simulatorFeatureGroups.firstOrNull { (prefix, _) -> module.startsWith(prefix) }?.second
                 ?: featureGroup
         }
 
-        val featureGroupNodes = allModules.filter { it.startsWith(":feature:") }.groupingBy(::overviewNode).eachCount()
+        // まとめたノードごとのモジュール数
+        val groupNodeCounts = allModules.filter { overviewNode(it) != it }.groupingBy(::overviewNode).eachCount()
+
+        // まとめた feature のノード名は種別を判定できる形ではないため、:feature: 配下として扱う
+        fun overviewCategory(node: String): String =
+            if (node in groupNodeCounts && node != domainGroup) ":feature:x" else node
 
         val overviewEdges = parsedEdges
             .map { (from, to, _) -> overviewNode(from) to overviewNode(to) }
@@ -349,7 +365,7 @@ tasks.register("generateModuleGraphImages") {
             .toSet()
             .sortedWith(compareBy<Pair<String, String>> { it.first }.thenBy { it.second })
 
-        val overviewNodes = (overviewEdges.flatMap { (from, to) -> listOf(from, to) } + featureGroupNodes.keys)
+        val overviewNodes = (overviewEdges.flatMap { (from, to) -> listOf(from, to) } + groupNodeCounts.keys)
             .toSet()
             .sorted()
 
@@ -366,19 +382,19 @@ tasks.register("generateModuleGraphImages") {
                 )
                 appendLine("  edge [arrowsize=0.6, penwidth=0.9]")
                 overviewNodes.forEach { node ->
-                    val featureCount = featureGroupNodes[node]
-                    val category = if (featureCount != null) ":feature:x" else node
+                    val moduleCount = groupNodeCounts[node]
+                    val category = overviewCategory(node)
                     val fillColor = moduleFillColor(category)
                     val strokeColor = moduleStrokeColor(category)
-                    val label = if (featureCount != null) "$node\\n${moduleCountLabel(featureCount)}" else node
+                    val label = if (moduleCount != null) "$node\\n${moduleCountLabel(moduleCount)}" else node
                     appendLine(
                         "  \"$node\" [label=\"$label\", fillcolor=\"$fillColor\", color=\"$strokeColor\"]",
                     )
                 }
                 // どの種別から出た依存かを追えるよう、線は依存元の枠色を半透明（末尾の 80）にして描く。
                 overviewEdges.forEach { (from, to) ->
-                    val sourceCategory = if (from in featureGroupNodes) ":feature:x" else from
-                    appendLine("  \"$from\" -> \"$to\" [color=\"${moduleStrokeColor(sourceCategory)}80\"]")
+                    val strokeColor = moduleStrokeColor(overviewCategory(from))
+                    appendLine("  \"$from\" -> \"$to\" [color=\"${strokeColor}80\"]")
                 }
 
                 // 依存の向き（左→右）に合わせて列を構成する。新規モジュールは必要に応じて追加し、未列挙のモジュールは dot に配置させる。
@@ -411,16 +427,9 @@ tasks.register("generateModuleGraphImages") {
                     listOf(
                         ":core:lmu-windows-domain",
                         ":core:ace-windows-domain",
+                        ":core:acr-windows-domain",
                         ":core:gt7-ps5-domain",
-                        ":core:auto-readout-domain",
-                        ":core:telemetry-log-domain",
-                        ":core:server-connection-domain",
-                        ":core:overlay-domain",
-                        ":core:manual-readout-domain",
-                        ":core:microphone-domain",
-                        ":core:speech-recognition-domain",
-                        ":core:feedback-domain",
-                        ":core:debug-domain",
+                        domainGroup,
                     ),
                     listOf(":core:domain"),
                 )
