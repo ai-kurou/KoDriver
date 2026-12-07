@@ -1,3 +1,11 @@
+# unit-test は3台に分かれてレポートを送るため、揃うまで判定・コメントしない（_unit-test.yml の台数と合わせる）
+codecov:
+  notify:
+    after_n_builds: 3
+
+comment:
+  after_n_builds: 3
+
 coverage:
   status:
     patch:
