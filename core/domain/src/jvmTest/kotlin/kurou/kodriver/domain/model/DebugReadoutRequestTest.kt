@@ -10,7 +10,9 @@ class DebugReadoutRequestTest {
         val key =
             object : ReadoutItemKey.TopLevel {
                 override val value = "test"
-                override val supportsQueue = true
+                override val autoReadoutEnabledDefault = true
+                override val startSoundEnabledDefault = true
+                override val queueEnabledDefault = false
             }
         val event = DebugReadoutText(key, " {laps} ")
         assertEquals(" {laps} ", event.narratedText)

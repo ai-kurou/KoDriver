@@ -30,9 +30,6 @@ class RegistrySpeechCommandGuideRepositoryTest {
         SimulatorReadoutSpec(
             simulator,
             emptyList(),
-            emptyMap(),
-            emptyMap(),
-            emptyMap(),
             emptyList(),
             manualReadout,
         ),

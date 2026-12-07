@@ -1,8 +1,5 @@
 package kurou.kodriver.domain.model
 
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsDefaultAutoReadoutOrder
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemPhrases
@@ -50,9 +47,6 @@ internal val lmuWindowsReadoutSpec: SimulatorReadoutSpec
         SimulatorReadoutSpec(
             Simulator.LmuWindows,
             LMU_WINDOWS_READOUT_ITEM_KEYS,
-            LMU_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT,
-            LMU_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT,
-            LMU_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT,
             lmuWindowsDefaultAutoReadoutOrder(),
             ManualReadoutSimulatorSpec(
                 lmuWindowsManualReadoutItemDefinitions,

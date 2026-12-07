@@ -8,7 +8,11 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface VehicleApproach : LmuWindowsReadoutItemKey {
         public data object Root : VehicleApproach, TopLevel {
             override val value: String = "lmu_windows_auto_vehicle_approach"
-            override val supportsQueue: Boolean = false
+            override val autoReadoutEnabledDefault: Boolean = true
+
+            // 車両接近は頻繁に再生されるため、開始音は既定でOFF。
+            override val startSoundEnabledDefault: Boolean = false
+            override val queueEnabledDefault: Boolean? = null
         }
 
         public data object Sustained : VehicleApproach {
@@ -23,7 +27,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface MyBestLap : LmuWindowsReadoutItemKey {
         public data object Root : MyBestLap, TopLevel {
             override val value: String = "lmu_windows_auto_my_best_lap"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = false
         }
 
         public data object DetailEnabled : MyBestLap {
@@ -34,7 +40,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface Flag : LmuWindowsReadoutItemKey {
         public data object Root : Flag, TopLevel {
             override val value: String = "lmu_windows_auto_flag"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = false
         }
 
         public data object BlueFlag : Flag {
@@ -57,7 +65,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface VehicleDamage : LmuWindowsReadoutItemKey {
         public data object Root : VehicleDamage, TopLevel {
             override val value: String = "lmu_windows_auto_vehicle_damage"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = false
         }
 
         public data object Overheat : VehicleDamage {
@@ -76,7 +86,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface TyreTemperature : LmuWindowsReadoutItemKey {
         public data object Root : TyreTemperature, TopLevel {
             override val value: String = "lmu_windows_auto_tyre_temperature"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object OverheatWarning : TyreTemperature {
@@ -91,7 +103,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface PitTiming : LmuWindowsReadoutItemKey {
         public data object Root : PitTiming, TopLevel {
             override val value: String = "lmu_windows_auto_pit_timing"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object VirtualEnergy : PitTiming {
@@ -110,7 +124,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface RemainingVirtualEnergy : LmuWindowsReadoutItemKey {
         public data object Root : RemainingVirtualEnergy, TopLevel {
             override val value: String = "lmu_windows_auto_remaining_virtual_energy"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object WarningReadout : RemainingVirtualEnergy {
@@ -121,7 +137,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface RemainingFuel : LmuWindowsReadoutItemKey {
         public data object Root : RemainingFuel, TopLevel {
             override val value: String = "lmu_windows_auto_remaining_fuel"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object WarningReadout : RemainingFuel {
@@ -136,7 +154,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface TyreWear : LmuWindowsReadoutItemKey {
         public data object Root : TyreWear, TopLevel {
             override val value: String = "lmu_windows_auto_tyre_wear"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object WarningReadout : TyreWear {
@@ -147,7 +167,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface BrakeTemperature : LmuWindowsReadoutItemKey {
         public data object Root : BrakeTemperature, TopLevel {
             override val value: String = "lmu_windows_auto_brake_temperature"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object WarningReadout : BrakeTemperature {
@@ -158,7 +180,9 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface BrakeWear : LmuWindowsReadoutItemKey {
         public data object Root : BrakeWear, TopLevel {
             override val value: String = "lmu_windows_auto_brake_wear"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object WarningReadout : BrakeWear {

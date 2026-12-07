@@ -28,9 +28,9 @@ class ObserveResolvedAutoReadoutOrderUseCaseTest {
         val gt7 = listOf("gt7_best", "gt7_fuel", "gt7_laps", "gt7_tyre").map(::TestReadoutItemKey)
         val ace = listOf("ace_flag").map(::TestReadoutItemKey)
         listOf(
-            SimulatorReadoutSpec(Simulator.LmuWindows, lmu, emptyMap(), emptyMap(), emptyMap(), lmu),
-            SimulatorReadoutSpec(Simulator.Gt7Ps5, gt7, emptyMap(), emptyMap(), emptyMap(), gt7),
-            SimulatorReadoutSpec(Simulator.AceWindows, ace, emptyMap(), emptyMap(), emptyMap(), ace),
+            SimulatorReadoutSpec(Simulator.LmuWindows, lmu, lmu),
+            SimulatorReadoutSpec(Simulator.Gt7Ps5, gt7, gt7),
+            SimulatorReadoutSpec(Simulator.AceWindows, ace, ace),
         ).forEach { ReadoutItemKeyRegistry.register(it) }
     }
 
