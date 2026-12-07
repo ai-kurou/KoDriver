@@ -42,7 +42,7 @@ internal fun VehicleContent(vehicle: AcrWindowsVehicleData?) {
                     Res.string.debug_state_vehicle_speed,
                     formatOneDecimal(vehicle.speedKmh.toDouble()),
                 ),
-            style = koDriverNumericTextStyle(MaterialTheme.typography.headlineMedium),
+            style = koDriverNumericTextStyle(MaterialTheme.typography.titleLarge),
         )
         Text(
             text = stringResource(Res.string.debug_state_vehicle_rpm, vehicle.engineRpm.toString()),

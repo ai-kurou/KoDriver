@@ -4,7 +4,7 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
@@ -25,14 +25,14 @@ class TelemetryStreamSelectorTest {
 
     @Test
     fun `選択中シミュレーターのUseCaseだけを購読する`() {
-        val lmu = emptyFlow<LmuWindowsTelemetryData>()
+        val lmu = flow<LmuWindowsTelemetryData> {}
+        // 分岐の取り違えを assertSame で検出できるよう、別インスタンスになる flow ビルダーを使う（emptyFlow は共有）。
+        val gt7 = flow<Gt7Ps5TelemetryData> {}
+        val ace = flow<AceWindowsStatusData> {}
         every { observeLmuWindows() } returns lmu
-        val gt7 = emptyFlow<Gt7Ps5TelemetryData>()
-        val ace = emptyFlow<AceWindowsStatusData>()
         every { observeGt7Ps5() } returns gt7
         every { observeAceWindowsStatus() } returns ace
-
-        val acr = emptyFlow<AcrWindowsStatusData>()
+        val acr = flow<AcrWindowsStatusData> {}
         every { observeAcrWindowsStatus() } returns acr
 
         listOf(
