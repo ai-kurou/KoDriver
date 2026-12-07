@@ -386,11 +386,10 @@ internal fun manualReadoutSetTitle(
     simulatorId: String,
     setNumber: Int,
 ): String =
-    when (simulatorId) {
-        "lmu_windows" -> stringResource(Res.string.manual_readout_list_set_title_lmu, setNumber)
-        "gt7_ps5" -> stringResource(Res.string.manual_readout_list_set_title_gt7, setNumber)
-        "ace_windows" -> stringResource(Res.string.manual_readout_list_set_title_ace, setNumber)
-        else -> error("未対応のsimulatorId: $simulatorId")
+    when (Simulator.fromId(simulatorId) ?: error("未対応のsimulatorId: $simulatorId")) {
+        Simulator.LmuWindows -> stringResource(Res.string.manual_readout_list_set_title_lmu, setNumber)
+        Simulator.Gt7Ps5 -> stringResource(Res.string.manual_readout_list_set_title_gt7, setNumber)
+        Simulator.AceWindows -> stringResource(Res.string.manual_readout_list_set_title_ace, setNumber)
     }
 
 /** 詳細を開いている行の再タップは詳細を閉じ、それ以外の行のタップは詳細を開く。 */
