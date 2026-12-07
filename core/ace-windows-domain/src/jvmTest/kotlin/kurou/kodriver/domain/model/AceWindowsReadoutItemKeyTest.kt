@@ -15,7 +15,7 @@ class AceWindowsReadoutItemKeyTest {
 
     @Test
     fun `ACE keys retain legacy order and every key round trips`() {
-        assertEquals(25, ACE_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(26, ACE_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(AceWindowsReadoutItemKey.VehicleApproach.Root, ACE_WINDOWS_READOUT_ITEM_KEYS.first())
         assertEquals(AceWindowsReadoutItemKey.CarGap.Root, ACE_WINDOWS_READOUT_ITEM_KEYS.last())
         assertEquals(
@@ -39,6 +39,10 @@ class AceWindowsReadoutItemKeyTest {
         assertEquals(false, ACE_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT[key])
         assertEquals(false, ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT[key])
         assertEquals(false, ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT[key])
+        assertEquals(
+            true,
+            emptyMap<ReadoutItemKey, Boolean>().readoutEnabled(AceWindowsReadoutItemKey.FfbClipping.DetailEnabled),
+        )
     }
 
     @Test

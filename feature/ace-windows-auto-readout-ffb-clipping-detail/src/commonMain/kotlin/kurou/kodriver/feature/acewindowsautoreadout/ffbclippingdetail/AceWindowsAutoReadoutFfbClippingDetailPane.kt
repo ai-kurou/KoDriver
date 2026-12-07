@@ -20,17 +20,17 @@ import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_countermeasure_description
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_description
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_detection_description
+import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_enabled
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_text_preview
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_text_reset_to_default
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_text_selected_icon
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_text_supporting
-import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_text_title
 import kurou.kodriver.feature.acewindowsautoreadout.ffbclippingdetail.generated.resources.ffb_clipping_text_unavailable
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * ACE の FFB クリッピングアナウンスの詳細ペイン。説明文と、読み上げ文言の編集欄を縦に並べて表示する。
+ * ACE の FFB クリッピングアナウンスの詳細ペイン。説明文と、有効スイッチ付きの読み上げ文言の編集欄を縦に並べて表示する。
  */
 @Composable
 public fun AceWindowsAutoReadoutFfbClippingDetailPane(modifier: Modifier = Modifier) {
@@ -41,6 +41,7 @@ public fun AceWindowsAutoReadoutFfbClippingDetailPane(modifier: Modifier = Modif
     }
     AceWindowsAutoReadoutFfbClippingDetailPaneContent(
         uiState = uiState,
+        onEnabledChanged = viewModel::onEnabledChanged,
         onReadoutTextChanged = viewModel::onReadoutTextChanged,
         onReadoutTextReset = viewModel::onReadoutTextReset,
         onPreviewClicked = viewModel::onPreviewClicked,
@@ -48,9 +49,11 @@ public fun AceWindowsAutoReadoutFfbClippingDetailPane(modifier: Modifier = Modif
     )
 }
 
+@Suppress("LongParameterList")
 @Composable
 internal fun AceWindowsAutoReadoutFfbClippingDetailPaneContent(
     uiState: AceWindowsAutoReadoutFfbClippingDetailUiState = AceWindowsAutoReadoutFfbClippingDetailUiState(),
+    onEnabledChanged: (Boolean) -> Unit = {},
     onReadoutTextChanged: (String) -> Unit = {},
     onReadoutTextReset: () -> Unit = {},
     onPreviewClicked: (String) -> Unit = {},
@@ -63,7 +66,9 @@ internal fun AceWindowsAutoReadoutFfbClippingDetailPaneContent(
         val textState = rememberPendingText(uiState.readoutText, READOUT_CUSTOM_TEXT_MAX_LENGTH)
         val currentText = textState.currentText
         DetailPaneCard(
-            title = stringResource(Res.string.ffb_clipping_text_title),
+            title = stringResource(Res.string.ffb_clipping_enabled),
+            checked = uiState.enabled,
+            onCheckedChange = onEnabledChanged,
             modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
             bottomContent = {
                 DetailPaneCardTextField(
