@@ -9,8 +9,8 @@ on:
 jobs:
   run:
     runs-on: ubuntu-latest
-    # PR ではビルドキャッシュのミス量で所要時間が 1〜28 分と大きく変動するため、余裕を持たせて 40 分とする
-    timeout-minutes: 40
+    # ビルドキャッシュのミス量で所要時間が変動する（3台分担時の実測はキャッシュ無効で最大約 14 分）ため、余裕を持たせて 25 分とする
+    timeout-minutes: 25
     # 再利用ワークフローのジョブIDはすべて run のため、unit-test 専用のキャッシュ枠を分けて他ジョブとの取り合いを防ぐ
     env:
       GRADLE_BUILD_ACTION_CACHE_KEY_JOB: unit-test
