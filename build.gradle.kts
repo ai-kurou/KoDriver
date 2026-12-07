@@ -114,13 +114,7 @@ subprojects {
     }
     pluginManager.withPlugin("org.jetbrains.kotlinx.kover") {
         // kover を適用したモジュールをルートの集計対象に自動で加える
-        // 計測用: -PtestShard / -PtestShardCount を指定すると担当分だけを集計対象にする
-        val shardCount = providers.gradleProperty("testShardCount").orNull?.toInt() ?: 1
-        val shard = providers.gradleProperty("testShard").orNull?.toInt() ?: 0
-        val modulePaths = rootProject.subprojects.filter { it.buildFile.exists() }.map { it.path }.sorted()
-        if (modulePaths.indexOf(path) % shardCount == shard) {
-            rootProject.dependencies.add("kover", rootProject.dependencies.project(path))
-        }
+        rootProject.dependencies.add("kover", rootProject.dependencies.project(path))
         extensions.configure<kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension> {
             reports {
                 filters {
