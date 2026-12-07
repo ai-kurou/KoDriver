@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,7 +64,7 @@ public fun ThresholdSlider(
                         onResetToDefault()
                     },
                     enabled = isDifferentFromDefault,
-                    modifier = Modifier.size(32.dp).graphicsLayer { alpha = resetButtonAlpha },
+                    modifier = Modifier.graphicsLayer { alpha = resetButtonAlpha },
                 ) {
                     KoDriverSymbol(
                         icon = MaterialSymbols.RESTART_ALT,
