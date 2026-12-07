@@ -17,6 +17,7 @@ internal class ConnectionBannerFlow(
     private val observeConsoleAddress: () -> Flow<String?>,
     private val checkLmuConnection: LmuBannerConnectionChecker,
     private val checkAceConnection: AceBannerConnectionChecker,
+    private val checkAcrConnection: AcrBannerConnectionChecker,
     private val checkGt7Ps5Connection: suspend () -> Boolean,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,9 +41,10 @@ internal class ConnectionBannerFlow(
                             .map { ConnectionBannerVmUiState(it, simulator) }
                     }
 
-                    // ACR は共有メモリの読み取りが未実装のため、接続待ちを表示する。
                     is Simulator.AcrWindows -> {
-                        flowOf(ConnectionBannerVmUiState(ConnectionBannerVmStatus.DISCONNECTED, simulator))
+                        checkAcrConnection
+                            .statusFlow()
+                            .map { ConnectionBannerVmUiState(it, simulator) }
                     }
                 }
             }

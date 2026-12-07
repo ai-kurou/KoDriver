@@ -3,6 +3,7 @@ package kurou.kodriver
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
+import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
@@ -336,6 +337,7 @@ class DesktopKoinModuleGraphTest {
                 textToSpeechDataModule,
                 windowsStartupDataModule,
                 lmuWindowsRestApiDataModule,
+                acrWindowsDataModule,
             ) +
                 featureModules +
                 listOf(

@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kurou.kodriver.core.acewindowsdata.aceWindowsDataModule
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
+import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
@@ -155,6 +156,7 @@ public fun main() {
                                                 lmuWindowsRestApiDataModule,
                                                 gt7Ps5DataModule,
                                                 aceWindowsDataModule,
+                                                acrWindowsDataModule,
                                                 deviceVolumeDataModule,
                                                 serverDiscoveryDataModule,
                                                 speechRecognitionDataModule,

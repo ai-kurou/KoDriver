@@ -28,6 +28,7 @@ import kotlin.test.assertTrue
 class ConnectionBannerFlowTest {
     private val lmuChecker: LmuBannerConnectionChecker = mockk()
     private val aceChecker: AceBannerConnectionChecker = mockk()
+    private val acrChecker: AcrBannerConnectionChecker = mockk()
 
     @Test
     fun `購読時だけ選択中のステータスを監視し切り替え時に旧購読を解除する`() =
@@ -37,6 +38,8 @@ class ConnectionBannerFlowTest {
             val aceStatus = MutableStateFlow(ConnectionBannerVmStatus.UNCHECKED)
             every { lmuChecker.statusFlow() } returns lmuStatus
             every { aceChecker.statusFlow() } returns aceStatus
+            val acrStatus = MutableStateFlow(ConnectionBannerVmStatus.CONNECTED)
+            every { acrChecker.statusFlow() } returns acrStatus
             val states = mutableListOf<ConnectionBannerVmUiState>()
             val flow = createFlow(selectedSimulator)
             assertEquals(0, lmuStatus.subscriptionCount.value)
@@ -69,10 +72,7 @@ class ConnectionBannerFlowTest {
             selectedSimulator.update { Simulator.AcrWindows }
             runCurrent()
             assertEquals(0, aceStatus.subscriptionCount.value)
-            assertEquals(
-                ConnectionBannerVmUiState(ConnectionBannerVmStatus.DISCONNECTED, Simulator.AcrWindows),
-                states.last(),
-            )
+            assertEquals(ConnectionBannerVmUiState(acrStatus.value, Simulator.AcrWindows), states.last())
 
             selectedSimulator.update { Simulator.LmuWindows }
             runCurrent()
@@ -83,7 +83,8 @@ class ConnectionBannerFlowTest {
             assertEquals(0, lmuStatus.subscriptionCount.value)
             verify(exactly = 2) { lmuChecker.statusFlow() }
             verify(exactly = 1) { aceChecker.statusFlow() }
-            confirmVerified(lmuChecker, aceChecker)
+            verify(exactly = 1) { acrChecker.statusFlow() }
+            confirmVerified(lmuChecker, aceChecker, acrChecker)
         }
 
     @Test
@@ -247,6 +248,7 @@ class ConnectionBannerFlowTest {
         observeConsoleAddress = { consoleAddress },
         checkLmuConnection = lmuChecker,
         checkAceConnection = aceChecker,
+        checkAcrConnection = acrChecker,
         checkGt7Ps5Connection = checkGt7Ps5Connection,
     )
 }
