@@ -35,7 +35,7 @@ Le Mans Ultimate（LMU）、Gran Turismo 7（GT7 PS5）、Assetto Corsa EVO（AC
 - アナウンス優先度のドラッグ＆ドロップによる並び替え
 - 開始音の WAV 再生と、全項目の OS 標準 TTS（自由文言）によるリアルタイムアナウンス
 - 読み上げ音声（Windows / Android）の選択と試聴
-- LMU (Windows版) / ACE (Windows版) 由来の走行情報を WebSocket で配信（Android アプリで受信・表示可能）
+- LMU (Windows版) / ACE (Windows版) / ACR (Windows版) 由来の走行情報を WebSocket で配信（Android アプリで受信・表示可能）
 - GT7 PS5 のテレメトリを UDP で直接受信（Android / Windows 対応、SimHub 経由も可）
 - テレメトリログの記録・一覧表示・詳細確認
 - ウェイクワード「コドライバー」に続けて語句を言うと対応する項目を読み上げる音声認識（オフライン。Android / Windows）。言うと何が読み上げられるかは「音声」タブで確認できる
