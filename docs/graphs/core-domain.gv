@@ -89,6 +89,7 @@ digraph G {
   ":server" [fillcolor="#F8BBD0", color="#D81B60", penwidth=1]
   ":server" -> ":core:domain"
   ":server" -> ":core:ace-windows-domain"
+  ":server" -> ":core:acr-windows-domain"
   ":server" -> ":core:lmu-windows-domain"
   ":core:ace-windows-data" -> ":core:domain"
   ":core:ace-windows-data" -> ":core:ace-windows-domain"

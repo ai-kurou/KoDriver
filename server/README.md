@@ -4,7 +4,7 @@
 
 ## WebSocket エンドポイント
 
-WebSocket エンドポイントは `/ws/<Simulator.id>/<feature>` のパターンに従う（例: `/ws/lmu_windows/flags`）。パスは `KoDriverServerFeature.webSocketPath(simulator)` で組み立てられ、サーバー側の登録（`LmuWindowsRoutes.kt` / `AceWindowsRoutes.kt` の `telemetryWebSocket(...)`）とクライアント側の `WebSocket*Repository` で共有される。各エンドポイントは UseCase 経由で Repository を購読し、送信型を JSON として送信する。テレメトリに含まれる非有限値は、JSON 標準外の `NaN` / `Infinity` / `-Infinity` としてそのまま送信するため、受信側の `Json` にも `allowSpecialFloatingPointValues = true` が必要（Android は各 data モジュールの `webSocketJson` を使う）。
+WebSocket エンドポイントは `/ws/<Simulator.id>/<feature>` のパターンに従う（例: `/ws/lmu_windows/flags`）。パスは `KoDriverServerFeature.webSocketPath(simulator)` で組み立てられ、サーバー側の登録（`LmuWindowsRoutes.kt` / `AceWindowsRoutes.kt` / `AcrWindowsRoutes.kt` の `telemetryWebSocket(...)`）とクライアント側の `WebSocket*Repository` で共有される。各エンドポイントは UseCase 経由で Repository を購読し、送信型を JSON として送信する。テレメトリに含まれる非有限値は、JSON 標準外の `NaN` / `Infinity` / `-Infinity` としてそのまま送信するため、受信側の `Json` にも `allowSpecialFloatingPointValues = true` が必要（Android は各 data モジュールの `webSocketJson` を使う）。
 
 ### LMU（`/ws/lmu_windows/...`）
 
@@ -42,6 +42,13 @@ Android の `WebSocketLmuWindowsRepository` は `/ws/lmu_windows/telemetry` か�
 | `/ws/ace_windows/car_gap` | `ObserveAceWindowsGapUseCase`（`AceWindowsGapRepository`） | `AceWindowsGapData`（同一値も継続配信） |
 | `/ws/ace_windows/overall_position` | `ObserveAceWindowsOverallPositionUseCase`（`AceWindowsOverallPositionRepository`） | `AceWindowsOverallPositionData`（同一値も継続配信） |
 | `/ws/ace_windows/ffb_clipping` | `ObserveAceWindowsFfbClippingUseCase`（`AceWindowsFfbClippingRepository`） | `AceWindowsFfbClippingData` |
+
+### ACR（`/ws/acr_windows/...`）
+
+| パス | データソース（UseCase） | 送信型 |
+| --- | --- | --- |
+| `/ws/acr_windows/vehicle` | `ObserveAcrWindowsVehicleUseCase`（`AcrWindowsVehicleRepository`） | `AcrWindowsVehicleData`（同一値も継続配信。接続ごとに送信間隔を100ms以上空ける） |
+| `/ws/acr_windows/status` | `ObserveAcrWindowsStatusUseCase`（`AcrWindowsStatusRepository`） | `AcrWindowsStatusData`（同一値も継続配信） |
 
 `/ws/lmu_windows/car_gap` は既存の配信モデルに全体ギャップ `overallGapAheadSeconds` / `overallGapBehindSeconds` を含める。Scoring の位置関係から自前計算し、対象車両なし・推定ラップタイム無効・Scoring 自車未取得時は null。既存4項目の Telemetry 生 float は実機確認の参考用として残す。Android も同じモデルを復元する。
 
