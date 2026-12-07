@@ -12,9 +12,9 @@ import kurou.kodriver.feature.autoreadoutlist.generated.resources.gt7_ps5_deskto
 import org.jetbrains.compose.resources.stringResource
 
 internal fun autoReadoutItemStartIndex(
-    isAceSelected: Boolean,
+    isPreReleaseNoticeShown: Boolean,
     isGt7Ps5DesktopHintShown: Boolean = false,
-): Int = 1 + (if (isAceSelected) 1 else 0) + (if (isGt7Ps5DesktopHintShown) 1 else 0)
+): Int = 1 + (if (isPreReleaseNoticeShown) 1 else 0) + (if (isGt7Ps5DesktopHintShown) 1 else 0)
 
 internal fun shouldShowGt7Ps5DesktopAutoReadoutHint(selectedSimulator: Simulator): Boolean =
     selectedSimulator is Simulator.Gt7Ps5 && isDesktopPlatform()

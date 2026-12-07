@@ -8,10 +8,13 @@ package kurou.kodriver.domain.model
  *
  * [requiresKoDriverServer] が true のシミュレーターは、Android 側から直接データを読めないため
  * Windows デスクトップアプリ内の KoDriver サーバー経由で購読する。
+ *
+ * [isPreRelease] が true のシミュレーターは、正式リリース前でバージョンの組み合わせによっては正しく動作しないため、各タブの最上部に案内を出す。
  */
 public sealed class Simulator(
     public val id: String,
     public val requiresKoDriverServer: Boolean,
+    public val isPreRelease: Boolean = false,
 ) {
     /** LMU の Windows 共有メモリを、Windows デスクトップアプリ経由で読むシミュレーター。 */
     public data object LmuWindows : Simulator(id = "lmu_windows", requiresKoDriverServer = true)
@@ -20,7 +23,7 @@ public sealed class Simulator(
     public data object Gt7Ps5 : Simulator(id = "gt7_ps5", requiresKoDriverServer = false)
 
     /** Assetto Corsa EVO の Windows 共有メモリを、Windows デスクトップアプリ経由で読むシミュレーター。 */
-    public data object AceWindows : Simulator(id = "ace_windows", requiresKoDriverServer = true)
+    public data object AceWindows : Simulator(id = "ace_windows", requiresKoDriverServer = true, isPreRelease = true)
 
     public companion object {
         /** 全シミュレーターの一覧。 */

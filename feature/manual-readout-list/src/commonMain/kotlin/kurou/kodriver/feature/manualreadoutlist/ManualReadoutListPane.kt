@@ -54,7 +54,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbols
-import kurou.kodriver.core.designsystem.AcePreReleaseNotice
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
 import kurou.kodriver.core.designsystem.KoDriverListEntrance
 import kurou.kodriver.core.designsystem.KoDriverSpacing
@@ -62,6 +61,7 @@ import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverVerticalScrollbar
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
+import kurou.kodriver.core.designsystem.PreReleaseNotice
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
 import kurou.kodriver.core.designsystem.handleListGridArrowKey
 import kurou.kodriver.core.designsystem.handleListRowArrowKey
@@ -134,7 +134,7 @@ internal fun ManualReadoutListPaneContent(
     KoDriverListEntrance(modifier = modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().padding(vertical = KoDriverSpacing.large)) {
-                ManualReadoutAcePreReleaseNotice(simulatorId)
+                ManualReadoutPreReleaseNotice(simulatorId)
                 ManualReadoutHintRow(
                     setCount = uiState.sets.size,
                     showSimHubGuideLink = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulatorId),
@@ -408,10 +408,10 @@ private fun focusesFirstRowOnEntry(
     selectedSetId: String?,
 ): Boolean = restoreFocusSetId == null && selectedSetId == null
 
-/** ACE を選択しているときだけ、正式リリース前の案内を最上部に表示する。 */
+/** 正式リリース前のシミュレーターを選択しているときだけ、正式リリース前の案内を最上部に表示する。 */
 @Composable
-private fun ManualReadoutAcePreReleaseNotice(simulatorId: String) {
-    if (simulatorId == Simulator.AceWindows.id) {
-        AcePreReleaseNotice(modifier = Modifier.padding(horizontal = KoDriverSpacing.small))
+private fun ManualReadoutPreReleaseNotice(simulatorId: String) {
+    if (Simulator.fromId(simulatorId)?.isPreRelease == true) {
+        PreReleaseNotice(simulatorId = simulatorId, modifier = Modifier.padding(horizontal = KoDriverSpacing.small))
     }
 }

@@ -4,12 +4,12 @@ import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideGroup
 
 /**
  * 音声タブの一覧の表示状態。選択中のシミュレーターの案内を、カテゴリごとにまとめて持つ。
- * [isAceSelected] は ACE を選択中のとき、正式リリース前の案内を出すための値。[highlight] は、直近に読み上げられた依頼の語句を強調するための指示。強調しない間は null。
+ * [preReleaseSimulatorId] は正式リリース前のシミュレーターを選択中のとき、その案内を出すための `Simulator.id`。それ以外は null。[highlight] は、直近に読み上げられた依頼の語句を強調するための指示。強調しない間は null。
  */
 internal data class SpeechRecognitionListUiState(
     val groups: List<SpeechCommandGuideGroup> = emptyList(),
     val highlight: SpeechPhraseHighlight? = null,
-    val isAceSelected: Boolean = false,
+    val preReleaseSimulatorId: String? = null,
 )
 
 /**

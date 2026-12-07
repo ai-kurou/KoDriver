@@ -425,7 +425,7 @@ class AutoReadoutListPaneTest {
     }
 
     @Test
-    fun `ACE選択時のみ正式リリース前の案内を表示する`() {
+    fun `正式リリース前でないシミュレーターの選択時は正式リリース前の案内を表示しない`() {
         rule.setContent {
             KoDriverTheme {
                 AutoReadoutListPane(
@@ -446,13 +446,13 @@ class AutoReadoutListPaneTest {
 
         rule
             .onNodeWithText(
-                "Assetto Corsa EVOは現在正式リリース前のため、" +
+                "Assetto Corsa EVO（Windows版）は現在正式リリース前のため、" +
                     "シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
             ).assertDoesNotExist()
     }
 
     @Test
-    fun `ACE選択時は正式リリース前の案内を表示する`() {
+    fun `正式リリース前のシミュレーターの選択時は正式リリース前の案内を表示する`() {
         rule.setContent {
             KoDriverTheme {
                 AutoReadoutListPane(
@@ -473,7 +473,7 @@ class AutoReadoutListPaneTest {
 
         rule
             .onNodeWithText(
-                "Assetto Corsa EVOは現在正式リリース前のため、" +
+                "Assetto Corsa EVO（Windows版）は現在正式リリース前のため、" +
                     "シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
             ).assertIsDisplayed()
     }
@@ -603,13 +603,16 @@ class ReadoutItemStartIndexTest {
         val cases =
             listOf(
                 Triple("ACE以外・GT7デスクトップヒント非表示はヘッダー1件分", false to false, 1),
-                Triple("ACE選択時はタイミングヒント分を加えた2件分", true to false, 2),
+                Triple("正式リリース前の案内を表示する場合はその分を加えた2件分", true to false, 2),
                 Triple("GT7デスクトップヒント表示時は再生元ヒント分を加えた2件分", false to true, 2),
             )
         cases.forEach { (name, flags, expected) ->
             assertEquals(
                 expected,
-                autoReadoutItemStartIndex(isAceSelected = flags.first, isGt7Ps5DesktopHintShown = flags.second),
+                autoReadoutItemStartIndex(
+                    isPreReleaseNoticeShown = flags.first,
+                    isGt7Ps5DesktopHintShown = flags.second,
+                ),
                 name,
             )
         }
