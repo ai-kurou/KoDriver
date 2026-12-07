@@ -86,21 +86,6 @@ class NarratorEngineTest {
         }
 
     @Test
-    fun `soundPlayer isPlaying が true でも実行中のジョブがなければ音声を再生する`() =
-        runTest {
-            val player = FakeSoundPlayer(isPlaying = true)
-            val engine = createEngine(player)
-            runCurrent()
-
-            engine.speak(CAR_LEFT)
-            runCurrent()
-
-            assertEquals(2, player.playedSounds.size)
-            assertContentEquals(FORMULA_RADIO_SOUND, player.playedSounds[0])
-            assertContentEquals(CAR_LEFT_SOUND, player.playedSounds[1])
-        }
-
-    @Test
     fun `stop直後のspeakは前の再生の停止処理が完了するまで次の音声を再生しない`() =
         runTest {
             val cancellationSignal = CompletableDeferred<Unit>()
@@ -621,20 +606,6 @@ class NarratorEngineTest {
             runCurrent()
 
             assertEquals(emptyList(), player.playedSounds)
-        }
-
-    @Test
-    fun `previewStartSoundはsoundPlayer isPlayingが trueでも実行中のジョブがなければ再生する`() =
-        runTest {
-            val player = FakeSoundPlayer(isPlaying = true)
-            val engine = createEngine(player)
-            runCurrent()
-
-            engine.previewStartSound(FORMULA_RADIO)
-            runCurrent()
-
-            assertEquals(1, player.playedSounds.size)
-            assertContentEquals(FORMULA_RADIO_SOUND, player.playedSounds.single())
         }
 
     @Test
@@ -1574,7 +1545,6 @@ class NarratorEngineTest {
 }
 
 private class FakeSoundPlayer(
-    override val isPlaying: Boolean = false,
     private val blockingSound: ByteArray? = null,
     private val cancellationSignal: CompletableDeferred<Unit>? = null,
     private val playFailure: Throwable? = null,

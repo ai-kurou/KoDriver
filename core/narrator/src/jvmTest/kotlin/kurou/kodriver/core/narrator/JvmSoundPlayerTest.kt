@@ -25,14 +25,11 @@ class JvmSoundPlayerTest {
     private fun player(dispatcher: CoroutineDispatcher): JvmSoundPlayer = JvmSoundPlayer(audio, dispatcher, errors::add)
 
     @Test
-    fun `標準コンストラクタの初期状態は停止中で不正なWAVでも例外を伝播しない`() =
+    fun `標準コンストラクタで生成したプレイヤーは不正なWAVでも例外を伝播しない`() =
         runTest {
             val player = JvmSoundPlayer()
-            assertFalse(player.isPlaying)
 
             player.play(ByteArray(0))
-
-            assertFalse(player.isPlaying)
         }
 
     @Test
@@ -40,8 +37,6 @@ class JvmSoundPlayerTest {
         runTest {
             val player = player(StandardTestDispatcher(testScheduler))
             val bytes = byteArrayOf(9, 8)
-            val playing = mutableListOf<Boolean>()
-            audio.line.onWrite = { playing.add(player.isPlaying) }
 
             player.play(bytes)
 
@@ -54,9 +49,7 @@ class JvmSoundPlayerTest {
             )
             assertContentEquals(audio.samples, audio.line.writes[0])
             assertContentEquals(ByteArray(600), audio.line.writes[1])
-            assertEquals(listOf(true, true), playing)
             assertTrue(audio.streamClosed)
-            assertFalse(player.isPlaying)
             assertTrue(errors.isEmpty())
         }
 
@@ -89,21 +82,6 @@ class JvmSoundPlayerTest {
         }
 
     @Test
-    fun `デバイスが停止中なら再生処理中でもisPlayingはfalseを返す`() =
-        runTest {
-            val player = player(StandardTestDispatcher(testScheduler))
-            val playing = mutableListOf<Boolean>()
-            audio.line.onWrite = {
-                audio.line.running = false
-                playing.add(player.isPlaying)
-            }
-
-            player.play(byteArrayOf(1))
-
-            assertEquals(listOf(false, false), playing)
-        }
-
-    @Test
     fun `デコード失敗を記録して再生デバイスに触れない`() =
         runTest {
             audio.failureAt = "decode"
@@ -113,7 +91,6 @@ class JvmSoundPlayerTest {
 
             assertEquals(listOf<Throwable>(audio.failure), errors)
             assertTrue(audio.line.calls.isEmpty())
-            assertFalse(player.isPlaying)
         }
 
     @Test
@@ -150,7 +127,6 @@ class JvmSoundPlayerTest {
 
             assertEquals(listOf("stop", "close"), audio.line.calls.takeLast(2))
             assertTrue(audio.streamClosed)
-            assertFalse(player.isPlaying)
             assertEquals(audio.failure.message, assertIs<IOException>(errors.single()).message)
         }
 
@@ -168,7 +144,6 @@ class JvmSoundPlayerTest {
 
                 assertEquals(listOf("stop", "close"), audio.line.calls.takeLast(2), stage)
                 assertTrue(audio.streamClosed, stage)
-                assertFalse(player.isPlaying, stage)
             }
             assertEquals(stages.size, errors.size)
         }
@@ -182,7 +157,6 @@ class JvmSoundPlayerTest {
             player.play(byteArrayOf(1))
 
             assertEquals(listOf<Throwable>(audio.failure), errors)
-            assertFalse(player.isPlaying)
         }
 
     @Test
@@ -200,7 +174,6 @@ class JvmSoundPlayerTest {
             assertFalse("drain" in audio.line.calls)
             assertEquals(listOf("stop", "close"), audio.line.calls.takeLast(2))
             assertTrue(audio.streamClosed)
-            assertFalse(player.isPlaying)
             assertTrue(errors.isEmpty())
         }
 
@@ -218,7 +191,6 @@ class JvmSoundPlayerTest {
             assertTrue(playback.isCancelled)
             assertTrue(audio.line.writes.isEmpty())
             assertFalse("drain" in audio.line.calls)
-            assertFalse(player.isPlaying)
             assertTrue(errors.isEmpty())
         }
 
@@ -235,7 +207,6 @@ class JvmSoundPlayerTest {
             assertEquals(cancellation.message, thrown.message)
             assertEquals(listOf("stop", "close"), audio.line.calls.takeLast(2))
             assertTrue(audio.streamClosed)
-            assertFalse(player.isPlaying)
             assertTrue(errors.isEmpty())
         }
 }

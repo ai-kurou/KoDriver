@@ -19,12 +19,6 @@ internal class JvmSoundPlayer internal constructor(
 ) : SoundPlayer {
     constructor() : this(JavaSoundAudioBackend(), Dispatchers.IO, ::captureNarratorError)
 
-    @Volatile
-    private var currentLine: SourceDataLine? = null
-
-    override val isPlaying: Boolean
-        get() = currentLine?.isRunning == true
-
     override suspend fun play(
         bytes: ByteArray,
         volume: Int,
@@ -32,19 +26,14 @@ internal class JvmSoundPlayer internal constructor(
         try {
             audio.openStream(bytes).use { stream ->
                 val line = audio.getLine(stream.format)
-                try {
-                    line.use {
-                        line.open(stream.format)
-                        // useを重ね、停止や解放の失敗で元の例外やキャンセルを上書きしない。
-                        AutoCloseable { line.stop() }.use {
-                            applyVolume(line, volume)
-                            line.start()
-                            currentLine = line
-                            writeStream(stream, line)
-                        }
+                line.use {
+                    line.open(stream.format)
+                    // useを重ね、停止や解放の失敗で元の例外やキャンセルを上書きしない。
+                    AutoCloseable { line.stop() }.use {
+                        applyVolume(line, volume)
+                        line.start()
+                        writeStream(stream, line)
                     }
-                } finally {
-                    currentLine = null
                 }
             }
         } catch (e: CancellationException) {
