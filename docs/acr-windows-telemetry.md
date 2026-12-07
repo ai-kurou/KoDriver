@@ -128,9 +128,9 @@ ACR と ACE（→ [`docs/ace-windows-telemetry.md`](ace-windows-telemetry.md)）
 | 384 | float[4] | `tyreTempM` | | **0** |
 | 400 | float[4] | `tyreTempO` | | **0** |
 | 416 | int32 | `isAIControlled` | | **0** |
-| 420 | float[4][3] | `tyreContactPoint` | ワールド XYZ（m） | 有効 |
-| 468 | float[4][3] | `tyreContactNormal` | 単位ベクトル | 有効 |
-| 516 | float[4][3] | `tyreContactHeading` | 単位ベクトル | 有効 |
+| 420 | `float[4][3]` | `tyreContactPoint` | ワールド XYZ（m） | 有効 |
+| 468 | `float[4][3]` | `tyreContactNormal` | 単位ベクトル | 有効 |
+| 516 | `float[4][3]` | `tyreContactHeading` | 単位ベクトル | 有効 |
 | 564 | float | `brakeBias` | 0.5〜0.67 程度（フロント側の割合） | 有効 |
 | 568 | float[3] | `localVelocity` | m/s（車体座標系） | 有効 |
 | 580 | int32 | `P2PActivations` | | **0** |
@@ -191,7 +191,7 @@ ACR と ACE（→ [`docs/ace-windows-telemetry.md`](ace-windows-telemetry.md)）
 | 244 | float | `replayTimeMultiplier` | （242 に 2 bytes のパディング） | 未確認 |
 | 248 | float | `normalizedCarPosition` | | **0**（`distanceTraveled / trackSplineLength` で代用する） |
 | 252 | int32 | `activeCars` | | 未確認 |
-| 256 | float[60][3] | `carCoordinates` | ワールド XYZ（m）。自車は `[0]` で読める | `[0]` は有効。**他車はラリーステージでは 0** |
+| 256 | `float[60][3]` | `carCoordinates` | ワールド XYZ（m）。自車は `[0]` で読める | `[0]` は有効。**他車はラリーステージでは 0** |
 
 ### 976 bytes 以降（不確か）
 
@@ -350,7 +350,7 @@ ACR はステージの開始・ゴールのフラグを公開していないた�
 
 ## 実装上の注意
 
-- **レイアウトを起動時に検証する**。共有メモリからバージョンを判定できないため、jixy2012 は上記 6 つのオフセットを確かめ、値が妥当でなければ起動しない。ゲームの更新で並びが変わる可能性がある。
+- **レイアウトを起動時に検証する**。共有メモリからバージョンを判定できないため、jixy2012 は「オフセットの確度」の表のうち実機で確かめた 6 つ（Graphics の `distanceTraveled`・`carCoordinates`、Static の `carModel`・`track`・`playerName`・`trackSplineLength`）を確かめ、値が妥当でなければ起動しない。ゲームの更新で並びが変わる可能性がある。
 - **`packetId` で生存判定しない**。`wheelsPressure` や温度で、走行中のページかを判定する。
 - **重複サンプルを捨てる**。Physics は約 330 Hz で書き換わる。jixy2012 は 100 Hz でポーリングし、`packetId` が変わったときだけ記録する（実測で約 96 Hz）。
 - **温度はケルビンから摂氏に変換する**（-273.15）。
