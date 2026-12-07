@@ -422,9 +422,7 @@ private fun AutoReadoutListItemCard(
     val accentAlpha by animateFloatAsState(visualStyle.accentAlpha, label = "accentAlpha")
     val tileColor by animateColorAsState(visualStyle.tileColor, label = "tileColor")
     val tileContentColor by animateColorAsState(visualStyle.tileContentColor, label = "tileContentColor")
-    val background = autoReadoutBackground(item)
-    val backgroundImage = background?.let { painterResource(it.drawable) }
-    val backgroundMirrored = autoReadoutBackgroundMirrored(background)
+    val backgroundImage = autoReadoutBackground(item)?.let { painterResource(it.drawable) }
     val cardShape = CardDefaults.elevatedShape
     val selectionStyle = animateListRowSelectionStyle(isSelected)
     val containerColor = selectionStyle.containerColor
@@ -441,7 +439,7 @@ private fun AutoReadoutListItemCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .then(optionalRightAlignedBackgroundImage(backgroundImage, containerColor, backgroundMirrored))
+                    .then(optionalRightAlignedBackgroundImage(backgroundImage, containerColor))
                     .drawBehind {
                         drawRect(
                             color = accentColor.copy(alpha = accentAlpha),

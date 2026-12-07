@@ -59,13 +59,4 @@ class AutoReadoutItemBackgroundTest {
             }
         }
     }
-
-    @Test
-    fun `タイヤの背景画像だけを左右反転する`() {
-        assertEquals(true, autoReadoutBackgroundMirrored(ReadoutBackground.TYRE))
-        ReadoutBackground.entries.filter { it != ReadoutBackground.TYRE }.forEach {
-            assertEquals(false, autoReadoutBackgroundMirrored(it), it.name)
-        }
-        assertEquals(false, autoReadoutBackgroundMirrored(null))
-    }
 }

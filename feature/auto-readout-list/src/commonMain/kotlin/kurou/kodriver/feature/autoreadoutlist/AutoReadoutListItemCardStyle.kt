@@ -30,5 +30,4 @@ internal fun autoReadoutRowPartEnabled(
 internal fun optionalRightAlignedBackgroundImage(
     painter: Painter?,
     fadeColor: Color,
-    mirrored: Boolean = false,
-): Modifier = if (painter != null) Modifier.rightAlignedBackgroundImage(painter, fadeColor, mirrored) else Modifier
+): Modifier = if (painter != null) Modifier.rightAlignedBackgroundImage(painter, fadeColor) else Modifier
