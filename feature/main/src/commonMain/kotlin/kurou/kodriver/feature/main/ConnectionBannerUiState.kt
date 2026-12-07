@@ -12,6 +12,7 @@ public data class ConnectionBannerVmUiState(
 ) {
     val isGt7Ps5: Boolean get() = selectedSimulator is Simulator.Gt7Ps5
     val isAceWindows: Boolean get() = selectedSimulator is Simulator.AceWindows
+    val isAcrWindows: Boolean get() = selectedSimulator is Simulator.AcrWindows
 }
 
 /**

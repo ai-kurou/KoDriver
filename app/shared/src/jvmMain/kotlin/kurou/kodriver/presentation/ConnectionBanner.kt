@@ -22,16 +22,17 @@ internal actual fun rememberConnectionBannerUiState(): ConnectionBannerUiState {
 
     val isGt7 = uiState.isGt7Ps5
     val isAceWindows = uiState.isAceWindows
+    val isAcrWindows = uiState.isAcrWindows
     val connectedMessage = stringResource(Res.string.banner_simulator_connected)
     val disconnectedMessage = stringResource(Res.string.banner_simulator_disconnected)
     val consoleIpNotConfiguredMessage = stringResource(Res.string.banner_console_ip_not_configured)
     val snackbarConnectedMessage =
         stringResource(
-            connectionBannerSnackbarConnectedMessageRes(isGt7, isAceWindows),
+            connectionBannerSnackbarConnectedMessageRes(isGt7, isAceWindows, isAcrWindows),
         )
     val snackbarDisconnectedMessage =
         stringResource(
-            connectionBannerSnackbarDisconnectedMessageRes(isGt7, isAceWindows),
+            connectionBannerSnackbarDisconnectedMessageRes(isGt7, isAceWindows, isAcrWindows),
         )
     val status =
         when (uiState.connectionStatus) {

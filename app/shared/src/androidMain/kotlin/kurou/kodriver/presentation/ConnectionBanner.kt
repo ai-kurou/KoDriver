@@ -36,6 +36,7 @@ internal actual fun rememberConnectionBannerUiState(): ConnectionBannerUiState {
 
     val isGt7 = uiState.isGt7Ps5
     val isAceWindows = uiState.isAceWindows
+    val isAcrWindows = uiState.isAcrWindows
 
     val connectedMessage =
         stringResource(
@@ -51,11 +52,11 @@ internal actual fun rememberConnectionBannerUiState(): ConnectionBannerUiState {
         )
     val snackbarConnectedMessage =
         stringResource(
-            connectionBannerSnackbarConnectedMessageRes(isGt7, isAceWindows),
+            connectionBannerSnackbarConnectedMessageRes(isGt7, isAceWindows, isAcrWindows),
         )
     val snackbarDisconnectedMessage =
         stringResource(
-            connectionBannerSnackbarDisconnectedMessageRes(isGt7, isAceWindows),
+            connectionBannerSnackbarDisconnectedMessageRes(isGt7, isAceWindows, isAcrWindows),
         )
 
     val vmStatus = uiState.connectionStatus

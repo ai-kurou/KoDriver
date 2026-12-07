@@ -69,6 +69,7 @@ digraph G {
   ":app:desktopApp" -> ":server" [color="#FB8C0080"]
   ":app:shared" -> "feature" [color="#FB8C0080"]
   ":app:shared" -> "feature:ace-windows*" [color="#FB8C0080"]
+  ":app:shared" -> "feature:acr-windows*" [color="#FB8C0080"]
   ":app:shared" -> "feature:gt7-ps5*" [color="#FB8C0080"]
   ":app:shared" -> "feature:lmu-windows*" [color="#FB8C0080"]
   ":core:ace-windows-data" -> ":core:ace-windows-domain" [color="#1E88E580"]

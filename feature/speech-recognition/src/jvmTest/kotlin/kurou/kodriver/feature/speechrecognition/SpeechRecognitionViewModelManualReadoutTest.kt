@@ -133,6 +133,16 @@ class SpeechRecognitionViewModelManualReadoutTest {
     }
 
     @Test
+    fun `音声コマンドが未実装のACRを選択中なら依頼しない`() {
+        simulatorRepository.selected.value = Simulator.AcrWindows
+        createListeningViewModel()
+
+        events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("燃料周回を教えて")))
+
+        assertEquals(emptyList(), itemRequestRepository.requests)
+    }
+
+    @Test
     fun `選択中でないシミュレーターの語句だけに一致したときは依頼せずコマンド待ちを続ける`() {
         simulatorRepository.selected.value = Simulator.Gt7Ps5
         val viewModel = createListeningViewModel()

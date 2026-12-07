@@ -39,6 +39,11 @@ internal class ConnectionBannerFlow(
                             .statusFlow()
                             .map { ConnectionBannerVmUiState(it, simulator) }
                     }
+
+                    // ACR は共有メモリの読み取りが未実装のため、接続待ちを表示する。
+                    is Simulator.AcrWindows -> {
+                        flowOf(ConnectionBannerVmUiState(ConnectionBannerVmStatus.DISCONNECTED, simulator))
+                    }
                 }
             }
 

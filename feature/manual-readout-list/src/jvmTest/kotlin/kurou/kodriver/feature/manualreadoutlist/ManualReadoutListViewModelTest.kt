@@ -232,7 +232,7 @@ class ManualReadoutListViewModelTest {
         }
 
     @Test
-    fun `全シミュレーターの初期状態と購読状態は全て読み上げ可能で依頼に各IDを渡す`() =
+    fun `全シミュレーターの初期状態と購読状態はACR以外は読み上げ可能で依頼に各IDを渡す`() =
         runTest(dispatcher) {
             every { repository.observeSets() } returns MutableStateFlow(emptyList())
             every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
@@ -254,7 +254,7 @@ class ManualReadoutListViewModelTest {
                     )
                 val collection = backgroundScope.launch(dispatcher) { viewModel.uiState.collect {} }
                 try {
-                    val expected = ManualReadoutListUiState(canReadSets = true)
+                    val expected = ManualReadoutListUiState(canReadSets = simulator != Simulator.AcrWindows)
                     assertEquals(expected, viewModel.uiState.value)
                     assertEquals(expected, viewModel.uiState.first())
                     viewModel.readSet("set-1")

@@ -66,6 +66,14 @@ class ConnectionBannerFlowTest {
             runCurrent()
             assertEquals(ConnectionBannerVmUiState(aceStatus.value, Simulator.AceWindows), states.last())
 
+            selectedSimulator.update { Simulator.AcrWindows }
+            runCurrent()
+            assertEquals(0, aceStatus.subscriptionCount.value)
+            assertEquals(
+                ConnectionBannerVmUiState(ConnectionBannerVmStatus.DISCONNECTED, Simulator.AcrWindows),
+                states.last(),
+            )
+
             selectedSimulator.update { Simulator.LmuWindows }
             runCurrent()
             assertEquals(0, aceStatus.subscriptionCount.value)

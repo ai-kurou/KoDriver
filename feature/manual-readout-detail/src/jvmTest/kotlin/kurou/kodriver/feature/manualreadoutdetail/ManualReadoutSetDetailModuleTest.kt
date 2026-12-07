@@ -47,6 +47,7 @@ class ManualReadoutSetDetailModuleTest {
     private val lmuRepository: ManualReadoutSetPreferencesRepository = mockk()
     private val gt7Repository: ManualReadoutSetPreferencesRepository = mockk()
     private val aceRepository: ManualReadoutSetPreferencesRepository = mockk()
+    private val acrRepository: ManualReadoutSetPreferencesRepository = mockk()
 
     @BeforeTest
     fun setUp() {
@@ -67,6 +68,7 @@ class ManualReadoutSetDetailModuleTest {
                     Simulator.LmuWindows.id to lmuRepository,
                     Simulator.Gt7Ps5.id to gt7Repository,
                     Simulator.AceWindows.id to aceRepository,
+                    Simulator.AcrWindows.id to acrRepository,
                 )
             repositories.forEach { (id, repository) ->
                 every { repository.observeSets() } returns flowOf(listOf(ManualReadoutSet(id = id)))
@@ -119,7 +121,7 @@ class ManualReadoutSetDetailModuleTest {
                 repositories.values.forEach { repository ->
                     verify(exactly = 1) { repository.observeSets() }
                 }
-                confirmVerified(lmuRepository, gt7Repository, aceRepository)
+                confirmVerified(lmuRepository, gt7Repository, aceRepository, acrRepository)
             } finally {
                 application.close()
             }
