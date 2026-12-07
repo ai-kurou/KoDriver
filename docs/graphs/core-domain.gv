@@ -3,6 +3,8 @@ digraph G {
   node [shape=box, style="rounded,filled"]
   ":core:ace-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:ace-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:acr-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
+  ":core:acr-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:auto-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:debug-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
@@ -35,6 +37,8 @@ digraph G {
   ":feature:ace-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:auto-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -91,6 +95,9 @@ digraph G {
   ":core:ace-windows-data" -> ":core:auto-readout-domain"
   ":core:ace-windows-data" -> ":core:server-connection-domain"
   ":core:ace-windows-domain" -> ":core:domain"
+  ":core:acr-windows-data" -> ":core:domain"
+  ":core:acr-windows-data" -> ":core:acr-windows-domain"
+  ":core:acr-windows-domain" -> ":core:domain"
   ":core:auto-readout-domain" -> ":core:domain"
   ":core:data" -> ":core:gt7-ps5-domain"
   ":core:data" -> ":core:domain"
@@ -165,6 +172,10 @@ digraph G {
   ":feature:ace-windows-narrator" -> ":core:ace-windows-domain"
   ":feature:ace-windows-narrator" -> ":core:debug-domain"
   ":feature:ace-windows-narrator" -> ":core:manual-readout-domain"
+  ":feature:acr-windows-debug-state-detail" -> ":core:domain"
+  ":feature:acr-windows-debug-state-detail" -> ":core:acr-windows-domain"
+  ":feature:acr-windows-narrator" -> ":core:domain"
+  ":feature:acr-windows-narrator" -> ":core:acr-windows-domain"
   ":feature:auto-readout-list" -> ":core:domain"
   ":feature:auto-readout-list" -> ":core:auto-readout-domain"
   ":feature:auto-readout-list" -> ":core:lmu-windows-domain"

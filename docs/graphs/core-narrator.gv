@@ -3,9 +3,11 @@ digraph G {
   node [shape=box, style="rounded,filled"]
   ":core:narrator" [fillcolor="#FFF9C4", color="#F9A825", penwidth=2.5]
   ":feature:ace-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-narrator" -> ":core:narrator"
+  ":feature:acr-windows-narrator" -> ":core:narrator"
   ":feature:gt7-ps5-narrator" -> ":core:narrator"
   ":feature:lmu-windows-narrator" -> ":core:narrator"
 }
