@@ -22,8 +22,10 @@ import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 class AcrWindowsRoutesTest {
@@ -35,8 +37,11 @@ class AcrWindowsRoutesTest {
         testApplication {
             val vehicle = AcrWindowsVehicleData(isActive = true, speedKmh = 81.5f, engineRpm = 5000, gear = 3)
             val status = AcrWindowsStatusData(AcrWindowsStatusType.LIVE)
+            // 接続にかかる時間を含めないよう、1件目を流した時点から2件目を受信するまでを測る。
+            var firstEmitted: TimeMark? = null
             every { vehicleRepository.vehicleStream() } returns
                 flow {
+                    firstEmitted = TimeSource.Monotonic.markNow()
                     emit(vehicle)
                     delay(10)
                     emit(vehicle)
@@ -57,14 +62,13 @@ class AcrWindowsRoutesTest {
             }
             val webSocketClient = client.config { install(WebSockets) }
 
-            val started = TimeSource.Monotonic.markNow()
             webSocketClient.webSocket("/ws/acr_windows/vehicle") {
                 repeat(2) {
                     val message = withTimeout(5_000) { (incoming.receive() as Frame.Text).readText() }
                     assertEquals(vehicle, serverJson.decodeFromString<AcrWindowsVehicleData>(message))
                 }
+                assertTrue(assertNotNull(firstEmitted).elapsedNow() >= 100.milliseconds)
             }
-            assertTrue(started.elapsedNow() >= 100.milliseconds)
             webSocketClient.webSocket("/ws/acr_windows/status") {
                 repeat(2) {
                     val message = withTimeout(5_000) { (incoming.receive() as Frame.Text).readText() }
