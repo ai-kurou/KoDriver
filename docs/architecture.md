@@ -12,7 +12,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:app:shared` | Compose Multiplatform 共通 UI・ナビゲーション。各 feature モジュールを組み合わせた画面遷移を担当する | [図](graphs/app-shared.svg) |
 | `:core:domain` | ドメインモデル・リポジトリ抽象・ユースケース | [図](graphs/core-domain.svg) |
 | `:core:ace-windows-domain` | ACE固有のドメインモデル・シミュレーター固有の sealed `ReadoutItemKey` subtype・registry spec と読み上げ既定値、リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-ace-windows-domain.svg) |
-| `:core:acr-windows-domain` | ACR（Assetto Corsa Rally）固有のドメイン層（現時点では枠のみ） | [図](graphs/core-acr-windows-domain.svg) |
+| `:core:acr-windows-domain` | ACR（Assetto Corsa Rally）固有のドメイン層（車両状態・`AC_STATUS` のモデル・Repository・UseCase） | [図](graphs/core-acr-windows-domain.svg) |
 | `:core:gt7-ps5-domain` | GT7固有のドメインモデル・シミュレーター固有の sealed `ReadoutItemKey` subtype・registry spec と読み上げ既定値、リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-gt7-ps5-domain.svg) |
 | `:core:lmu-windows-domain` | LMU固有のドメインモデル・シミュレーター固有の sealed `ReadoutItemKey` subtype・registry spec と読み上げ既定値、リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-lmu-windows-domain.svg) |
 | `:core:auto-readout-domain` | 自動読み上げの有効状態・順序・設定リセットのリポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-auto-readout-domain.svg) |
@@ -29,7 +29,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:lmu-windows-rest-api-data` | LMU内蔵ローカルREST API利用（JVM）向けのモジュール。現時点ではブレーキ摩耗用に `RepairAndRefuel` の DataSource・`wearables.brakes` のポーリング Repository と Mapper のみ実装（過去に実装した天気予報機能は削除済み、詳細は `docs/lmu-windows-rest-api.md` の調査メモを参照） | [図](graphs/core-lmu-windows-rest-api-data.svg) |
 | `:core:gt7-ps5-data` | GT7 PS5 UDP テレメトリ読み取り・設定永続化・リポジトリ実装（JVM / Android） | [図](graphs/core-gt7-ps5-data.svg) |
 | `:core:ace-windows-data` | Assetto Corsa EVO Windows共有メモリ読み取り・設定永続化・Android WebSocketクライアント（JVM / Android） | [図](graphs/core-ace-windows-data.svg) |
-| `:core:acr-windows-data` | ACR（Assetto Corsa Rally）向けのデータ実装（現時点では枠のみ） | [図](graphs/core-acr-windows-data.svg) |
+| `:core:acr-windows-data` | ACR（Assetto Corsa Rally）向けのデータ実装（共有メモリの読み取り。アプリには未接続） | [図](graphs/core-acr-windows-data.svg) |
 | `:core:device-volume-data` | 端末（OS）のマスター音量取得・設定のリポジトリ実装 | [図](graphs/core-device-volume-data.svg) |
 | `:core:server-discovery-data` | LAN 内の Windows 版 KoDriver サーバーの検出（Desktop は jmDNS、Android は NsdManager）と TCP 疎通確認のリポジトリ実装 | [図](graphs/core-server-discovery-data.svg) |
 | `:core:speech-recognition-data` | マイク入力（Desktop は Java Sound）・音声認識（Android・Desktop とも Vosk）・マイク権限のリポジトリ実装 | [図](graphs/core-speech-recognition-data.svg) |
