@@ -192,7 +192,7 @@ internal object AceWindowsMapper {
             minOf(rawZeroBased, Int.MAX_VALUE - 1) + 1
         }
 
-    // ffb_strength は 0.0〜1.0 で、1.0 がクリッピング。
+    // ffb_strength は力の向きを表す符号付きの値（-1.0〜1.0）で、絶対値 1.0 がクリッピング。
     fun mapFfbClipping(buffer: ByteBuffer): AceWindowsFfbClippingData =
         AceWindowsFfbClippingData(ffbStrength = buffer.getFloat(OFF_FFB_STRENGTH))
 
