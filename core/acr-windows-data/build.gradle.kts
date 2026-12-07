@@ -25,10 +25,18 @@ kotlin {
             dependencies {
                 implementation(projects.core.domain)
                 implementation(projects.core.acrWindowsDomain)
+                implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
+                implementation(libs.kotlinx.coroutinesCore)
             }
         }
         jvmMain {
             dependencies { implementation(projects.core.windowsSharedMemory) }
+        }
+        jvmTest.dependencies {
+            implementation(libs.kotlin.testJunit)
+            implementation(libs.junit)
+            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
+            implementation(libs.kotlinx.coroutinesTest)
         }
     }
 }

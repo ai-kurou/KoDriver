@@ -1,0 +1,86 @@
+package kurou.kodriver.core.acrwindowsdata.datasource
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.flowOn
+import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryPollingSource
+import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
+import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryReader
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_PACKET_ID_STALE_THRESHOLD_MILLIS
+import kurou.kodriver.domain.captureError
+import java.nio.ByteBuffer
+import kotlin.time.Clock
+
+/** ACR が公開する共有メモリのブロック。[sizeBytes] は読み取るフィールドを含む実データサイズ。 */
+internal enum class AcrWindowsSharedMemoryBlock(
+    val segmentName: String,
+    val sizeBytes: Int,
+) {
+    PHYSICS("Local\\acpmf_physics", 800),
+    GRAPHICS("Local\\acpmf_graphics", 976),
+}
+
+/**
+ * ACR の共有メモリの 1 ブロックをポーリングし、`packetId` が変わるたびに ByteBuffer として配信する。
+ */
+internal class AcrWindowsSharedMemorySource(
+    block: AcrWindowsSharedMemoryBlock,
+    scope: CoroutineScope,
+    pollingIntervalMs: Long = 25L,
+    reconnectIntervalMs: Long = 1_000L,
+    readerFactory: (segmentName: String, sizeBytes: Int) -> SharedMemoryReader =
+        { segmentName, sizeBytes ->
+            WindowsSharedMemoryReader(
+                segmentName = segmentName,
+                sizeBytes = sizeBytes,
+                captureError = ::captureError,
+            )
+        },
+    private val currentTimeMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+) {
+    private val pollingSource =
+        SharedMemoryPollingSource(
+            reader = readerFactory(block.segmentName, block.sizeBytes),
+            pollingIntervalMs = pollingIntervalMs,
+            reconnectIntervalMs = reconnectIntervalMs,
+            changeKey = { it.getInt(PACKET_ID_OFFSET) },
+            scope = scope,
+        )
+    private var lastKnownPacketId: Int? = null
+    private var lastPacketIdChangeTimeMs: Long = 0L
+
+    val bufferFlow: Flow<ByteBuffer> = pollingSource.bufferFlow
+
+    /**
+     * `packetId` が進んでいるかで、ACR が動作中かを判定する。Physics の `packetId` はメニューやポーズ中も進むため、
+     * 走行中かどうかの判定には使えない。Graphics はポーズ中に止まるため、接続判定には Physics を使うこと。
+     */
+    suspend fun isConnected(): Boolean =
+        pollingSource.withReaderLock { reader ->
+            // 他プロセスの参照でセクションが残る場合に備え、一度 close してから開き直す。
+            reader.close()
+            if (!reader.open()) return@withReaderLock false
+            val buffer = reader.readBuffer() ?: return@withReaderLock false
+
+            val currentPacketId = buffer.getInt(PACKET_ID_OFFSET)
+            val nowMs = currentTimeMs()
+            if (currentPacketId != lastKnownPacketId) {
+                lastKnownPacketId = currentPacketId
+                lastPacketIdChangeTimeMs = nowMs
+            }
+            nowMs - lastPacketIdChangeTimeMs < ACR_WINDOWS_PACKET_ID_STALE_THRESHOLD_MILLIS
+        }
+
+    private companion object {
+        const val PACKET_ID_OFFSET = 0
+    }
+}
+
+/**
+ * ここまでの上流（バッファの変換を含む）を、購読側のスレッドではなく [Dispatchers.Default] で実行する。
+ * 遅い購読側に古い値が滞留しないよう、バッファは持たせない。
+ */
+internal fun <T> Flow<T>.convertOnDefaultDispatcher(): Flow<T> = flowOn(Dispatchers.Default).buffer(Channel.RENDEZVOUS)
