@@ -23,7 +23,7 @@ class ManualReadoutListPaneHeaderTest {
     val rule = createComposeRule()
 
     @Test
-    fun `ACE選択時だけ最上部に正式リリース前の案内を表示する`() {
+    fun `正式リリース前のシミュレーターの選択時だけ最上部に正式リリース前の案内を表示する`() {
         val simulatorId = mutableStateOf("ace_windows")
         rule.setContent {
             KoDriverTheme {
@@ -38,7 +38,7 @@ class ManualReadoutListPaneHeaderTest {
         }
         val notice =
             rule.onNodeWithText(
-                "Assetto Corsa EVOは現在正式リリース前のため、シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
+                "Assetto Corsa EVO（Windows版）は現在正式リリース前のため、シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
             )
         notice.assertIsDisplayed()
         simulatorId.value = "lmu_windows"
