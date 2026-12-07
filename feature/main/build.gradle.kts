@@ -53,6 +53,9 @@ kotlin {
             implementation(projects.core.designsystem)
             implementation(libs.compose.material.symbols)
         }
+        jvmMain.dependencies {
+            implementation(projects.core.acrWindowsDomain)
+        }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
         }

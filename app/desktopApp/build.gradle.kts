@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.core.lmuWindowsRestApiData)
     implementation(projects.core.gt7Ps5Data)
     implementation(projects.core.aceWindowsData)
+    implementation(projects.core.acrWindowsData)
     implementation(projects.core.deviceVolumeData)
     implementation(projects.core.serverDiscoveryData)
     implementation(projects.core.speechRecognitionData)

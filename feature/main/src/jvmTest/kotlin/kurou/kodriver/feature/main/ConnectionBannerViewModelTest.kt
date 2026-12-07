@@ -203,6 +203,7 @@ class ConnectionBannerViewModelTest {
     ) = ConnectionBannerViewModel(
         checkLmuConnection = fakes.lmu,
         checkAceConnection = fakes.ace,
+        checkAcrConnection = fakes.acr,
         checkGt7Ps5Connection = CheckGt7Ps5ConnectionUseCase(fakes.gt7),
         observeConsoleAddress = ObserveConsoleAddressUseCase(consoleAddressRepository),
         observeSelectedSimulator = ObserveSelectedSimulatorUseCase(simulatorRepository),
@@ -216,15 +217,15 @@ private class BannerFakes(
     private val failures = if (failFirstCheck) 1 else 0
     val lmu = FakeLmuBannerConnectionChecker(Simulator.LmuWindows in connected, failures)
     val ace = FakeAceBannerConnectionChecker(Simulator.AceWindows in connected, failures)
+    val acr = FakeAcrBannerConnectionChecker(Simulator.AcrWindows in connected, failures)
     val gt7 = FakeGt7Ps5Repository(Simulator.Gt7Ps5 in connected, failures)
 
     fun setConnected(simulator: Simulator) {
-        // ACR は接続確認が未実装。
         when (simulator) {
             Simulator.LmuWindows -> lmu.isConnected = true
             Simulator.AceWindows -> ace.isConnected = true
             Simulator.Gt7Ps5 -> gt7.isConnected = true
-            Simulator.AcrWindows -> Unit
+            Simulator.AcrWindows -> acr.isConnected = true
         }
     }
 }
@@ -255,6 +256,28 @@ private class FakeAceBannerConnectionChecker(
     var isConnected: Boolean,
     var throwCount: Int = 0,
 ) : AceBannerConnectionChecker {
+    override fun statusFlow() =
+        flow {
+            while (true) {
+                val status =
+                    if (throwCount > 0) {
+                        throwCount--
+                        ConnectionBannerVmStatus.DISCONNECTED
+                    } else if (isConnected) {
+                        ConnectionBannerVmStatus.CONNECTED
+                    } else {
+                        ConnectionBannerVmStatus.DISCONNECTED
+                    }
+                emit(status)
+                delay(CONNECTION_CHECK_INTERVAL_MS_DEFAULT)
+            }
+        }
+}
+
+private class FakeAcrBannerConnectionChecker(
+    var isConnected: Boolean,
+    var throwCount: Int = 0,
+) : AcrBannerConnectionChecker {
     override fun statusFlow() =
         flow {
             while (true) {

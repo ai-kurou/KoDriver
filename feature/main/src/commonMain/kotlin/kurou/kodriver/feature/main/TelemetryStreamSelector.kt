@@ -7,7 +7,7 @@ import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.model.Simulator
 
-/** ACR は共有メモリの読み取りが未実装のため、何も流さない。 */
+/** ACR はテレメトリの配線が未実装のため、何も流さない。 */
 internal fun selectTelemetryStream(
     simulator: Simulator,
     observeLmuWindows: ObserveLmuWindowsUseCase,

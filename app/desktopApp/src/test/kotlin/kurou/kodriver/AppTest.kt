@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.acewindowsdata.aceWindowsDataModule
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
+import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
 import kurou.kodriver.core.speechrecognitiondata.speechRecognitionDataModule
 import kurou.kodriver.core.texttospeechdata.textToSpeechDataModule
@@ -88,6 +89,7 @@ class AppTest {
                         desktopAceWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
                         aceWindowsDataModule,
+                        acrWindowsDataModule,
                         textToSpeechDataModule,
                         speechRecognitionDataModule,
                     ) +
