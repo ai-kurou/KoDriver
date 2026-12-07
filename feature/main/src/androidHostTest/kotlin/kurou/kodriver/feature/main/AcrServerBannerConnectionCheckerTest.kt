@@ -1,18 +1,13 @@
-@file:Suppress("FunctionNaming")
-
 package kurou.kodriver.feature.main
 
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.Flow
+import kurou.kodriver.domain.serverconnection.usecase.FetchServerVersionUseCase
+import kurou.kodriver.domain.serverconnection.usecase.ObserveServerIpUseCase
 
-class AcrServerBannerConnectionCheckerTest {
-    @Test
-    fun `サーバーが未対応のためDISCONNECTEDだけを返して完了する`() =
-        runTest {
-            val statuses = AcrServerBannerConnectionChecker().statusFlow().toList()
-
-            assertEquals(listOf(ConnectionBannerVmStatus.DISCONNECTED), statuses)
-        }
+class AcrServerBannerConnectionCheckerTest : ServerBannerConnectionCheckerTestContract() {
+    override fun createStatusFlow(
+        fetchServerVersion: FetchServerVersionUseCase,
+        observeServerIp: ObserveServerIpUseCase,
+    ): Flow<ConnectionBannerVmStatus> =
+        AcrServerBannerConnectionChecker(fetchServerVersion, observeServerIp).statusFlow()
 }

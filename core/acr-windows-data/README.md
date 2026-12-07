@@ -7,8 +7,10 @@ ACR（Assetto Corsa Rally）向けのデータ実装を提供する Kotlin Multi
 - 走行中かどうかは空気圧（`wheelsPressure[0]`）が 0 でないかで判定する。Physics の `packetId` はメニューやポーズ中も進むため使えない。
 - 接続判定は Physics の `packetId` が進んでいるかで行う。
 - オフセットは実機で未確認。
-- Koin モジュール（`acrWindowsDataModule`）はデスクトップアプリに登録している。Windows 以外では何も読み取らない。Android 版は `androidAcrWindowsDataModule` で何も流さない実装を登録する。
+- Koin モジュール（`acrWindowsDataModule`）はデスクトップアプリに登録している。Windows 以外では何も読み取らない。Android 版は `androidAcrWindowsDataModule` で、KoDriver サーバーの WebSocket（`androidMain`）から車両の状態とステータスを受信する。
 - ACR の 2026 年 9 月パッチ以降が前提。それより前の版では空気圧が提供されないため、走行中と判定できない。
+
+WebSocket helper は、data 系モジュール間の依存が `moduleGraphAssert` で禁止されているため、ACE と同じものを `internal` のまま `kurou.kodriver.core.acrwindowsdata.websocket` に複製している。
 
 共有メモリのフィールドは [`docs/acr-windows-telemetry.md`](../../docs/acr-windows-telemetry.md) を参照。
 
