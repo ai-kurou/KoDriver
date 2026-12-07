@@ -2,11 +2,15 @@ package kurou.kodriver.feature.otherlist
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import org.junit.Rule
 import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class OtherListPaneServerIpTest {
     @get:Rule
@@ -53,8 +57,20 @@ class OtherListPaneServerIpTest {
         rule.onNode(hasText("Windows版KoDriverへ接続するIPアドレス") and hasText("LMU (Win)")).assertIsDisplayed()
         rule.onAllNodesWithText("ACE (Win)").assertCountEquals(1)
         rule.onNode(hasText("Windows版KoDriverへ接続するIPアドレス") and hasText("ACE (Win)")).assertIsDisplayed()
+        rule.onAllNodesWithText("ACR (Win)").assertCountEquals(1)
+        rule.onNode(hasText("Windows版KoDriverへ接続するIPアドレス") and hasText("ACR (Win)")).assertIsDisplayed()
         rule.onAllNodesWithText("GT7").assertCountEquals(0)
+
+        val lmu = tagBounds("LMU (Win)")
+        val ace = tagBounds("ACE (Win)")
+        val acr = tagBounds("ACR (Win)")
+        assertEquals(lmu.top, ace.top)
+        assertTrue(lmu.right < ace.left)
+        assertEquals(lmu.left, acr.left)
+        assertTrue(lmu.bottom < acr.top)
     }
+
+    private fun tagBounds(text: String) = rule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot()
 
     private fun assertServerIpLabel(
         serverIp: String?,

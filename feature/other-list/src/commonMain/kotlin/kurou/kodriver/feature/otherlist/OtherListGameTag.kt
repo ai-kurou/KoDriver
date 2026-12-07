@@ -22,9 +22,11 @@ import kurou.kodriver.core.designsystem.koDriverTagTextStyle
 import kurou.kodriver.core.designsystem.simulatorShortName
 import kurou.kodriver.domain.model.Simulator
 
+private const val GAME_TAG_COLUMNS = 2
+
 /**
- * [simulators] のゲーム名タグを指定された順に縦に積んで中央寄せにし、その右に詳細へ進む矢印を表示する。
- * 対象ゲームは最大2件の固定リストのため、ImmutableList化のコストに見合わない。
+ * [simulators] のゲーム名タグを指定された順に左から右へ2列で並べ、その右に詳細へ進む矢印を表示する。
+ * 対象ゲームは数件の固定リストのため、ImmutableList化のコストに見合わない。
  */
 @Suppress("UnstableCollections")
 @Composable
@@ -36,12 +38,13 @@ internal fun OtherListGameTagsWithChevron(
         horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            simulators.forEach { simulator ->
-                OtherListGameTag(simulator = simulator, isSelected = isSelected)
+        Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
+            simulators.chunked(GAME_TAG_COLUMNS).forEach { rowSimulators ->
+                Row(horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
+                    rowSimulators.forEach { simulator ->
+                        OtherListGameTag(simulator = simulator, isSelected = isSelected)
+                    }
+                }
             }
         }
         KoDriverSymbol(
