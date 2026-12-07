@@ -96,6 +96,7 @@ digraph G {
   ":core:ace-windows-data" -> ":core:auto-readout-domain"
   ":core:ace-windows-data" -> ":core:server-connection-domain"
   ":core:ace-windows-domain" -> ":core:domain"
+  ":core:acr-windows-data" -> ":core:server-connection-domain"
   ":core:acr-windows-data" -> ":core:domain"
   ":core:acr-windows-data" -> ":core:acr-windows-domain"
   ":core:acr-windows-domain" -> ":core:domain"

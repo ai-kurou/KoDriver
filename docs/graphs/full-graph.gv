@@ -82,6 +82,7 @@ digraph G {
   ":core:ace-windows-domain" -> ":core:domain" [color="#8E24AA80"]
   ":core:acr-windows-data" -> ":core:acr-windows-domain" [color="#1E88E580"]
   ":core:acr-windows-data" -> ":core:domain" [color="#1E88E580"]
+  ":core:acr-windows-data" -> ":core:server-connection-domain" [color="#1E88E580"]
   ":core:acr-windows-data" -> ":core:windows-shared-memory" [color="#1E88E580"]
   ":core:acr-windows-domain" -> ":core:domain" [color="#8E24AA80"]
   ":core:auto-readout-domain" -> ":core:domain" [color="#8E24AA80"]
