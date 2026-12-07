@@ -1,8 +1,5 @@
 package kurou.kodriver.domain.model
 
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_AUTO_READOUT_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_QUEUE_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_READOUT_START_SOUND_ENABLED_STATE_DEFAULT
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,11 +23,19 @@ class Gt7Ps5ReadoutItemKeyTest {
     }
 
     @Test
-    fun `GT7 defaults cover all TopLevel keys and queueable keys`() {
-        val topLevel = GT7_PS5_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>()
-        assertEquals(topLevel.toSet(), GT7_PS5_AUTO_READOUT_ENABLED_STATE_DEFAULT.keys)
-        assertEquals(topLevel.toSet(), GT7_PS5_READOUT_START_SOUND_ENABLED_STATE_DEFAULT.keys)
-        assertEquals(topLevel.filter { it.supportsQueue }.toSet(), GT7_PS5_QUEUE_ENABLED_STATE_DEFAULT.keys)
+    fun `GT7 TopLevel keys keep their default values and order`() {
+        // 自動読み上げ・開始音・キュー（null は非対応）の順。
+        assertEquals(
+            mapOf<ReadoutItemKey.TopLevel, Triple<Boolean, Boolean, Boolean?>>(
+                Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root to Triple(true, true, true),
+                Gt7Ps5ReadoutItemKey.RemainingFuel.Root to Triple(true, true, true),
+                Gt7Ps5ReadoutItemKey.TyreTemperature.Root to Triple(true, true, true),
+                Gt7Ps5ReadoutItemKey.MyBestLap.Root to Triple(true, true, false),
+            ),
+            GT7_PS5_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>().associateWith { key ->
+                Triple(key.autoReadoutEnabledDefault, key.startSoundEnabledDefault, key.queueEnabledDefault)
+            },
+        )
         assertEquals(Simulator.Gt7Ps5, gt7Ps5ReadoutSpec.simulator)
         assertEquals(
             listOf(

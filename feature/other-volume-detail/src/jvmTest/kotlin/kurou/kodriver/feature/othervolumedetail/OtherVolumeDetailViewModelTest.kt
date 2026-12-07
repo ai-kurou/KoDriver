@@ -365,10 +365,10 @@ class OtherVolumeDetailViewModelTest {
                 assertFalse(viewModel.uiState.first().isPreviewing)
                 verify(exactly = 1) { captureError(error) }
                 coVerify(exactly = 1) { speakText("自己ベストラップ更新 1分23秒456", volume = 80) }
+                confirmVerified(speakText, errorCapture)
             } finally {
                 unmockkStatic(errorCapture)
             }
-            confirmVerified(speakText, errorCapture)
         }
 
     @Test

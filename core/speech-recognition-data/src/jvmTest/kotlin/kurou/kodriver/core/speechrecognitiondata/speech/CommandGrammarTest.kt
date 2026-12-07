@@ -18,9 +18,6 @@ class CommandGrammarTest {
         SimulatorReadoutSpec(
             simulator,
             emptyList(),
-            emptyMap(),
-            emptyMap(),
-            emptyMap(),
             emptyList(),
             ManualReadoutSimulatorSpec(emptyMap(), itemPhrases = phrases),
         ),

@@ -9,8 +9,11 @@ import kotlin.test.assertNull
 class ReadoutItemKeyRegistryTest {
     private data class TestKey(
         override val value: String,
-        override val supportsQueue: Boolean,
-    ) : ReadoutItemKey.TopLevel
+        override val autoReadoutEnabledDefault: Boolean,
+    ) : ReadoutItemKey.TopLevel {
+        override val startSoundEnabledDefault: Boolean = true
+        override val queueEnabledDefault: Boolean = false
+    }
 
     private data class ChildKey(
         override val value: String,
@@ -28,14 +31,11 @@ class ReadoutItemKeyRegistryTest {
         prefix: String,
         enabled: Boolean = true,
     ): SimulatorReadoutSpec {
-        val root = TestKey("${prefix}_root", supportsQueue = true)
+        val root = TestKey("${prefix}_root", autoReadoutEnabledDefault = enabled)
         val child = ChildKey("${prefix}_child")
         return SimulatorReadoutSpec(
             simulator = simulator,
             keys = listOf(root, child),
-            autoReadoutEnabledStateDefault = mapOf(root to enabled),
-            startSoundEnabledStateDefault = mapOf(root to true),
-            queueEnabledStateDefault = mapOf(root to false),
             defaultAutoReadoutOrder = listOf(root),
         )
     }
@@ -117,9 +117,6 @@ class ReadoutItemKeyRegistryTest {
             SimulatorReadoutSpec(
                 Simulator.LmuWindows,
                 emptyList(),
-                emptyMap(),
-                emptyMap(),
-                emptyMap(),
                 emptyList(),
                 ManualReadoutSimulatorSpec(mapOf("key" to definition)),
             )
@@ -127,9 +124,6 @@ class ReadoutItemKeyRegistryTest {
             SimulatorReadoutSpec(
                 Simulator.Gt7Ps5,
                 emptyList(),
-                emptyMap(),
-                emptyMap(),
-                emptyMap(),
                 emptyList(),
                 ManualReadoutSimulatorSpec(mapOf("key" to definition), showSimHubGuideLink = false),
             )
@@ -169,9 +163,6 @@ class ReadoutItemKeyRegistryTest {
             SimulatorReadoutSpec(
                 Simulator.LmuWindows,
                 emptyList(),
-                emptyMap(),
-                emptyMap(),
-                emptyMap(),
                 emptyList(),
                 ManualReadoutSimulatorSpec(definitions),
             ),
@@ -204,9 +195,6 @@ class ReadoutItemKeyRegistryTest {
             SimulatorReadoutSpec(
                 Simulator.LmuWindows,
                 emptyList(),
-                emptyMap(),
-                emptyMap(),
-                emptyMap(),
                 emptyList(),
                 manual,
             )
@@ -246,9 +234,6 @@ class ReadoutItemKeyRegistryTest {
             SimulatorReadoutSpec(
                 Simulator.LmuWindows,
                 emptyList(),
-                emptyMap(),
-                emptyMap(),
-                emptyMap(),
                 emptyList(),
                 manual,
             )
