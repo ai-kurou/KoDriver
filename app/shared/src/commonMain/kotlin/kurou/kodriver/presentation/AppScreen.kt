@@ -5,6 +5,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +77,11 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private const val TAB_FADE_IN_MILLIS = 300
 private const val TAB_FADE_OUT_MILLIS = 200
+private const val SIMULATOR_SELECTION_ENTER_MILLIS = 300
+private const val SIMULATOR_SELECTION_EXIT_MILLIS = 200
+
+/** シミュレーター選択画面がスライドする距離を、画面の高さの何分の一にするか。 */
+private const val SIMULATOR_SELECTION_SLIDE_DIVISOR = 8
 
 /** 下部ナビバー表示時に、ナビバーの直上へ重ねる要素（Snackbar・音声認識チップ）の下余白。 */
 private val NAVIGATION_BAR_OVERLAY_BOTTOM_OFFSET = 96.dp
@@ -574,14 +581,24 @@ private fun SimulatorSelectionOverlay(
     onSimulatorSelected: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    if (!visible) return
     // タブ内の画面より後に登録して、戻る操作を選択画面で先に受け取る
-    backHandler(true, {}, onDismiss)
-    SimulatorSelectionScreen(
-        selectedSimulatorId = selectedSimulatorId,
-        onSimulatorSelected = onSimulatorSelected,
-        onDismiss = onDismiss,
-    )
+    if (visible) backHandler(true, {}, onDismiss)
+    AnimatedVisibility(
+        visible = visible,
+        enter =
+            fadeIn(tween(SIMULATOR_SELECTION_ENTER_MILLIS)) +
+                slideInVertically(tween(SIMULATOR_SELECTION_ENTER_MILLIS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
+        exit =
+            fadeOut(tween(SIMULATOR_SELECTION_EXIT_MILLIS)) +
+                slideOutVertically(tween(SIMULATOR_SELECTION_EXIT_MILLIS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
+    ) {
+        SimulatorSelectionScreen(
+            selectedSimulatorId = selectedSimulatorId,
+            // 閉じるアニメーション中のタップでは選択を変えない
+            onSimulatorSelected = { if (visible) onSimulatorSelected(it) },
+            onDismiss = onDismiss,
+        )
+    }
 }
 
 /** 全画面の表示を重ねている間、背面の要素をフォーカス移動と読み上げの対象から外す。 */
