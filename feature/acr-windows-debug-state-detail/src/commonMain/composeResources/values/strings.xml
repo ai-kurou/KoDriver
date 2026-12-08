@@ -7,4 +7,8 @@
     <string name="debug_state_vehicle_speed">速度: %1$s km/h</string>
     <string name="debug_state_vehicle_rpm">回転数: %1$s rpm</string>
     <string name="debug_state_vehicle_gear">ギア: %1$s</string>
+    <string name="debug_state_brake_temperature_title">ブレーキ温度</string>
+    <string name="debug_state_brake_temperature_value">%1$s %2$s℃</string>
+    <string name="debug_state_tyre_pressure_title">タイヤ空気圧</string>
+    <string name="debug_state_tyre_pressure_value">%1$s %2$s kPa</string>
 </resources>

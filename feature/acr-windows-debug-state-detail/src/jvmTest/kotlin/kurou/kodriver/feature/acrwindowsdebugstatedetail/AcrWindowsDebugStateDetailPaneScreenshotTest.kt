@@ -10,6 +10,9 @@ import kurou.kodriver.buildlogic.screenshottest.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
+import kurou.kodriver.domain.model.CelsiusReading
+import kurou.kodriver.domain.model.PressureKpa
+import kurou.kodriver.domain.model.WheelIndex
 import org.junit.Test
 
 class AcrWindowsDebugStateDetailPaneScreenshotTest {
@@ -53,7 +56,19 @@ class AcrWindowsDebugStateDetailPaneScreenshotTest {
 
     private val filledUiState =
         AcrWindowsDebugStateDetailUiState(
-            vehicle = AcrWindowsVehicleData(isActive = true, speedKmh = 123.4f, engineRpm = 6500, gear = 4),
+            vehicle =
+                AcrWindowsVehicleData(
+                    isActive = true,
+                    speedKmh = 123.4f,
+                    engineRpm = 6500,
+                    gear = 4,
+                    brakeTemperatures =
+                        WheelIndex.entries
+                            .associateWith {
+                                CelsiusReading(350.5f)
+                            },
+                    tyrePressures = WheelIndex.entries.associateWith { PressureKpa(206.8) },
+                ),
             enabledCardKeys = AcrWindowsDebugStateCardKey.entries.toSet(),
         )
 }

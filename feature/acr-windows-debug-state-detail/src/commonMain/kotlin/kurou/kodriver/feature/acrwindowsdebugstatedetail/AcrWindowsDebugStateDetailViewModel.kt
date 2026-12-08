@@ -41,6 +41,8 @@ internal class AcrWindowsDebugStateDetailViewModel(
                     setOfNotNull(
                         AcrWindowsDebugStateCardKey.SIMULATOR,
                         AcrWindowsDebugStateCardKey.VEHICLE.takeIf { vehicle != null },
+                        AcrWindowsDebugStateCardKey.BRAKE_TEMPERATURE.takeIf { vehicle != null },
+                        AcrWindowsDebugStateCardKey.TYRE_PRESSURE.takeIf { vehicle != null },
                     ),
                 cardOrder = cardOrder,
             )

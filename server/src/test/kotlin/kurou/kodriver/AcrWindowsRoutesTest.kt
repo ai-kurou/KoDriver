@@ -35,7 +35,15 @@ class AcrWindowsRoutesTest {
     @Test
     fun `車両の状態とステータスを同一値も含めて配信し車両は送信間隔を空ける`() =
         testApplication {
-            val vehicle = AcrWindowsVehicleData(isActive = true, speedKmh = 81.5f, engineRpm = 5000, gear = 3)
+            val vehicle =
+                AcrWindowsVehicleData(
+                    isActive = true,
+                    speedKmh = 81.5f,
+                    engineRpm = 5000,
+                    gear = 3,
+                    brakeTemperatures = emptyMap(),
+                    tyrePressures = emptyMap(),
+                )
             val status = AcrWindowsStatusData(AcrWindowsStatusType.LIVE)
             // 接続にかかる時間を含めないよう、1件目を流した時点から2件目を受信するまでを測る。
             var firstEmitted: TimeMark? = null
