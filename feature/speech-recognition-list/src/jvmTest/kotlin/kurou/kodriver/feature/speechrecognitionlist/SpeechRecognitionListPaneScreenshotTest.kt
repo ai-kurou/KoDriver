@@ -16,6 +16,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
+import kurou.kodriver.domain.model.registerAcrWindowsReadoutItemKeys
 import kurou.kodriver.domain.model.registerGt7Ps5ReadoutItemKeys
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 import kurou.kodriver.domain.speechrecognition.model.toSpeechCommandGuideGroups
@@ -34,6 +35,9 @@ class SpeechRecognitionListPaneScreenshotTest {
 
     @Test
     fun `項目あり_ACE`() = captureProductionPhrases(Simulator.AceWindows, "ACE", ::registerAceWindowsReadoutItemKeys)
+
+    @Test
+    fun `項目あり_ACR`() = captureProductionPhrases(Simulator.AcrWindows, "ACR", ::registerAcrWindowsReadoutItemKeys)
 }
 
 /**

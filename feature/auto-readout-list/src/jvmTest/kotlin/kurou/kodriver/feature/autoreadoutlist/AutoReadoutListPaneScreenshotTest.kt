@@ -189,6 +189,32 @@ class AutoReadoutListPaneScreenshotTest {
         }
 
     @Test
+    fun `acr_windows選択`() =
+        composeScreenshotTest {
+            setContent {
+                KoDriverTheme {
+                    Surface {
+                        Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
+                            AutoReadoutListPane(
+                                uiState =
+                                    AutoReadoutListUiState(
+                                        selectedSimulator = Simulator.AcrWindows,
+                                        items = AutoReadoutListItemType.defaultOrder(Simulator.AcrWindows),
+                                    ),
+                                onMove = { _, _ -> },
+                                onReadoutEnabledChanged = { _, _ -> },
+                                onQueueEnabledChanged = { _, _ -> },
+                                onStartSoundEnabledChanged = { _, _ -> },
+                                onItemClick = { _ -> },
+                            )
+                        }
+                    }
+                }
+            }
+            onRoot().captureRoboImage()
+        }
+
+    @Test
     fun `選択状態の切り替え中に枠線と影を表示する`() =
         composeScreenshotTest {
             val selectedItem = mutableStateOf<AutoReadoutListItemType?>(null)
