@@ -78,6 +78,14 @@ class AcrWindowsBrakeTemperaturePreferencesRepositoryImplTest {
         }
 
     @Test
+    fun `登録されていないキーの有効状態は読み飛ばす`() =
+        runTest {
+            dataStore.updateData { it.copy(enabledStates = mapOf("removed_key" to true)) }
+
+            assertEquals(emptyMap(), repository.observeEnabledStates().first())
+        }
+
+    @Test
     fun `saveEnabledState で保存した値を observeEnabledStates で取得できる`() =
         runTest {
             repository.saveEnabledState(AcrWindowsReadoutItemKey.BrakeTemperature.OverheatWarning, false)

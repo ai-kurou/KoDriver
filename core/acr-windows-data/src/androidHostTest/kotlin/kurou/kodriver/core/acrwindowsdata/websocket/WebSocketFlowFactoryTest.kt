@@ -18,6 +18,7 @@ import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okio.ByteString.Companion.encodeUtf8
 import java.io.EOFException
 import java.io.IOException
 import java.net.ConnectException
@@ -219,6 +220,8 @@ class WebSocketFlowFactoryTest {
                             webSocket: WebSocket,
                             response: Response,
                         ) {
+                            // テキスト以外のフレームは読み飛ばす。
+                            webSocket.send("binary".encodeUtf8())
                             webSocket.send("hello")
                             webSocket.close(1000, "done")
                         }
