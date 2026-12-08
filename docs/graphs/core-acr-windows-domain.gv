@@ -6,6 +6,7 @@ digraph G {
   ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":feature:acr-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-auto-readout-tyre-pressure-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:acr-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:auto-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -24,6 +25,8 @@ digraph G {
   ":core:data" -> ":core:acr-windows-domain"
   ":feature:acr-windows-auto-readout-brake-temperature-detail" -> ":core:domain"
   ":feature:acr-windows-auto-readout-brake-temperature-detail" -> ":core:acr-windows-domain"
+  ":feature:acr-windows-auto-readout-tyre-pressure-detail" -> ":core:domain"
+  ":feature:acr-windows-auto-readout-tyre-pressure-detail" -> ":core:acr-windows-domain"
   ":feature:acr-windows-debug-state-detail" -> ":core:domain"
   ":feature:acr-windows-debug-state-detail" -> ":core:acr-windows-domain"
   ":feature:acr-windows-narrator" -> ":core:domain"
