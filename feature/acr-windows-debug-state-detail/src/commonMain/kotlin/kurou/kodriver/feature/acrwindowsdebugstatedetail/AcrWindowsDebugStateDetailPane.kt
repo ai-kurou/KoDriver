@@ -16,7 +16,6 @@ import kurou.kodriver.core.designsystem.SimulatorInfoContent
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.Res
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_simulator_info_title
-import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_status_title
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_title
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_vehicle_title
 import org.jetbrains.compose.resources.StringResource
@@ -87,7 +86,6 @@ private val debugStateCardTitles: Map<AcrWindowsDebugStateCardKey, StringResourc
     mapOf(
         AcrWindowsDebugStateCardKey.SIMULATOR to Res.string.debug_state_simulator_info_title,
         AcrWindowsDebugStateCardKey.VEHICLE to Res.string.debug_state_vehicle_title,
-        AcrWindowsDebugStateCardKey.STATUS to Res.string.debug_state_status_title,
     )
 
 private val debugStateCardContents:
@@ -95,14 +93,12 @@ private val debugStateCardContents:
     mapOf(
         AcrWindowsDebugStateCardKey.SIMULATOR to { SimulatorInfoContent(simulatorId = Simulator.AcrWindows.id) },
         AcrWindowsDebugStateCardKey.VEHICLE to { uiState -> VehicleContent(uiState.vehicle) },
-        AcrWindowsDebugStateCardKey.STATUS to { uiState -> StatusContent(uiState.status) },
     )
 
 private val debugStateCardStyles =
     mapOf(
         AcrWindowsDebugStateCardKey.SIMULATOR to DebugStateCardStyle("🎮", DebugStateCardAccent.PRIMARY),
         AcrWindowsDebugStateCardKey.VEHICLE to DebugStateCardStyle("⌖", DebugStateCardAccent.PRIMARY),
-        AcrWindowsDebugStateCardKey.STATUS to DebugStateCardStyle("⚑", DebugStateCardAccent.TERTIARY),
     )
 
 @Preview(showBackground = true)
