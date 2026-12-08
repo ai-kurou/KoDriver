@@ -1,0 +1,93 @@
+package kurou.kodriver.feature.main
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import org.junit.Rule
+import org.junit.Test
+import kotlin.test.assertEquals
+
+class SimulatorSelectionScreenTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    @Test
+    fun `すべてのシミュレーターのカードを表示する`() {
+        rule.setContent {
+            SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
+        }
+
+        rule.onNode(hasText("シミュレーターを選択")).assertExists()
+        listOf(
+            "Le Mans Ultimate（Windows版）",
+            "Gran Turismo 7（PS5）",
+            "Assetto Corsa EVO（Windows版）",
+            "Assetto Corsa Rally（Windows版）",
+        ).forEach { name ->
+            rule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(hasContentDescription(name))
+            rule.onNode(hasContentDescription(name)).assertExists()
+            rule.onNode(hasText(name)).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `プラットフォーム名はWindows版のカードに表示する`() {
+        rule.setContent {
+            SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
+        }
+
+        rule.onAllNodes(hasText("Windows版")).assertCountEquals(3)
+    }
+
+    @Test
+    fun `カードをタップすると選択して閉じ振動する`() {
+        val events = mutableListOf<String>()
+        val feedback = mutableListOf<HapticFeedbackType>()
+        val haptic =
+            object : HapticFeedback {
+                override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+                    feedback += hapticFeedbackType
+                }
+            }
+        rule.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                SimulatorSelectionScreen(
+                    selectedSimulatorId = "lmu_windows",
+                    onSimulatorSelected = { events += it },
+                    onDismiss = { events += "dismiss" },
+                )
+            }
+        }
+
+        rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
+        rule.waitForIdle()
+
+        assertEquals(listOf("gt7_ps5", "dismiss"), events)
+        assertEquals(listOf(HapticFeedbackType.ContextClick), feedback)
+    }
+
+    @Test
+    fun `閉じるボタンをタップすると選択せずに閉じる`() {
+        val events = mutableListOf<String>()
+        rule.setContent {
+            SimulatorSelectionScreen(
+                selectedSimulatorId = "lmu_windows",
+                onSimulatorSelected = { events += it },
+                onDismiss = { events += "dismiss" },
+            )
+        }
+
+        rule.onNode(hasContentDescription("閉じる")).performClick()
+        rule.waitForIdle()
+
+        assertEquals(listOf("dismiss"), events)
+    }
+}

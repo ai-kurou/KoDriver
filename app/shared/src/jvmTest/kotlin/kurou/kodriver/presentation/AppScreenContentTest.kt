@@ -389,4 +389,28 @@ class AppScreenContentTest {
 
         assertEquals("gt7_ps5", selectedId)
     }
+
+    @Test
+    fun `シミュレーター選択画面は戻る操作で閉じて背面の操作に戻る`() {
+        var onBack: (() -> Unit)? = null
+        var selectedId: String? = null
+        rule.setContent {
+            AppScreenContent(
+                layoutType = NavigationSuiteType.NavigationBar,
+                selectedSimulatorId = "lmu_windows",
+                onSimulatorSelected = { selectedId = it },
+                backHandler = { _, _, back -> onBack = back },
+            )
+        }
+
+        rule.onNode(hasText("LMU (Win)")).performClick()
+        rule.waitForIdle()
+        rule.onNode(hasText("LMU (Win)")).assertDoesNotExist()
+        rule.runOnIdle { checkNotNull(onBack)() }
+        rule.waitForIdle()
+
+        rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).assertDoesNotExist()
+        rule.onNode(hasText("LMU (Win)")).assertExists()
+        assertEquals(null, selectedId)
+    }
 }
