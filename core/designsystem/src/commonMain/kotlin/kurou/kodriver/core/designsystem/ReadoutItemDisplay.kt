@@ -160,7 +160,10 @@ private fun lmuStandaloneDisplayName(readoutItemKeyValue: String): String? =
             stringResource(Res.string.readout_item_tyre_wear)
         }
 
-        "lmu_windows_auto_brake_temperature", "ace_windows_auto_brake_temperature" -> {
+        "lmu_windows_auto_brake_temperature",
+        "ace_windows_auto_brake_temperature",
+        "acr_windows_auto_brake_temperature",
+        -> {
             stringResource(
                 Res.string.readout_item_brake_temperature,
             )

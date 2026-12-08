@@ -11,7 +11,7 @@ public sealed class AutoReadoutListItemType(
     internal fun belongsTo(simulator: Simulator): Boolean = this.simulator == simulator
 
     public companion object {
-        // ACR の読み上げ項目は未実装。
+        // ACR は詳細画面が未実装のため、項目を選択できない。
         public fun fromId(
             simulator: Simulator,
             id: ReadoutItemKey,
