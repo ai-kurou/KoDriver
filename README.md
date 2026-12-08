@@ -15,7 +15,7 @@
 ![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-1.13.0-4285F4?logo=jetpackcompose)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/ai-kurou/KoDriver)
 
-Le Mans Ultimate（LMU）、Gran Turismo 7（GT7 PS5）、Assetto Corsa EVO（ACE）の走行情報に応じて、開始音の WAV 再生や OS 標準の音声合成（TTS）による自由文言の読み上げをリアルタイムに行う Compose Multiplatform アプリ。
+Le Mans Ultimate（LMU）、Gran Turismo 7（GT7 PS5）、Assetto Corsa EVO（ACE）、Assetto Corsa Rally（ACR）の走行情報に応じて、開始音の WAV 再生や OS 標準の音声合成（TTS）による自由文言の読み上げをリアルタイムに行う Compose Multiplatform アプリ。
 
 | バーチャルエネルギー残り周回数 | ブレーキ温度 |
 | -- | -- |
@@ -45,13 +45,13 @@ Le Mans Ultimate（LMU）、Gran Turismo 7（GT7 PS5）、Assetto Corsa EVO（AC
 **デスクトップアプリ（Windows）**
 
 - Windows 10 以降
-- Le Mans Ultimate（Windows版、LMU 使用時）、Gran Turismo 7 PS5（GT7 使用時）、または Assetto Corsa EVO（Windows版、ACE 使用時）
+- Le Mans Ultimate（Windows版、LMU 使用時）、Gran Turismo 7 PS5（GT7 使用時）、Assetto Corsa EVO（Windows版、ACE 使用時）、または Assetto Corsa Rally（Windows版、ACR 使用時）
 - 音声認識を使う場合: マイク（入力デバイス）
 
 **Android アプリ**
 
 - Android 9.0 以降
-- LMU (Windows版) / ACE (Windows版) 情報を受信する場合: デスクトップアプリと同一 LAN への接続
+- LMU (Windows版) / ACE (Windows版) / ACR (Windows版) 情報を受信する場合: デスクトップアプリと同一 LAN への接続
 - GT7 PS5 テレメトリを受信する場合: PS5 または SimHub を実行している PC と同一 LAN への接続
 - 音声認識を使う場合: マイク（マイクの権限の許可が必要）
 
@@ -61,7 +61,7 @@ Le Mans Ultimate（LMU）、Gran Turismo 7（GT7 PS5）、Assetto Corsa EVO（AC
 
 [Releases](https://github.com/ai-kurou/KoDriver/releases) から最新の MSI インストーラーをダウンロードして実行してください。
 
-Windows 版 KoDriver をあらかじめ起動しておいてください。LMU (Windows版) または ACE (Windows版) が起動すると KoDriver が自動的に接続します。
+Windows 版 KoDriver をあらかじめ起動しておいてください。LMU (Windows版)・ACE (Windows版)・ACR (Windows版) のいずれかが起動すると KoDriver が自動的に接続します。
 
 インストール時に Windows SmartScreen の警告が表示される場合があります。詳しい手順、ファイアウォール設定、既知の制限は [Windows 版のインストール手順](docs/windows-install.md) を参照してください。
 
@@ -73,7 +73,7 @@ Windows 版 KoDriver をあらかじめ起動しておいてください。LMU (
 
 Android 17（API 37）以降では、「その他」の接続先IPアドレス設定画面を開いたときに許可を求められます。見逃した場合は、画面上部の接続バナー（「ローカルネットワークの許可が必要です」）をタップして、ローカルネットワークへのアクセスを許可してください。許可しないとWindows版KoDriverやPS5・SimHubとの通信ができません。拒否を繰り返した場合は、バナーのタップでアプリの設定が開きます（「その他 → ローカルネットワークへのアクセス許可」からも開けます）。
 
-LMU (Windows版) / ACE (Windows版)との接続先の設定は、[Windows版のインストール手順](docs/windows-install.md#android-アプリと連携する場合)を参照してください。
+LMU (Windows版) / ACE (Windows版) / ACR (Windows版)との接続先の設定は、[Windows版のインストール手順](docs/windows-install.md#android-アプリと連携する場合)を参照してください。
 
 ## 音声認識の使い方
 
