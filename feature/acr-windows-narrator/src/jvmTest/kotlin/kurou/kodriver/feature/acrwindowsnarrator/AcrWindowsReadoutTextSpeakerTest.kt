@@ -1,0 +1,66 @@
+package kurou.kodriver.feature.acrwindowsnarrator
+
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
+import kurou.kodriver.domain.engine.SpeechEvent
+import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
+import kurou.kodriver.domain.usecase.SpeakTextUseCase
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class AcrWindowsReadoutTextSpeakerTest {
+    private val repository: AcrWindowsBrakeTemperaturePreferencesRepository = mockk()
+    private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
+    private val speakText: SpeakTextUseCase = mockk()
+    private val speaker =
+        AcrWindowsReadoutTextSpeaker(
+            ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase(repository),
+            checkAvailable,
+            speakText,
+        )
+
+    @Test
+    fun `保存文言の温度を置換して読み上げ解決済み本文はそのまま再生する`() =
+        runTest {
+            every { repository.observeOverheatReadoutText() } returns flowOf("ブレーキ{celsius}度")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("ブレーキ600度", volume = 50) } returns Unit
+            coEvery { speakText("確定済み", volume = 50) } returns Unit
+
+            assertEquals("ブレーキ600度", speaker.readoutText(AcrWindowsBrakeOverheat(600)))
+            speaker(AcrWindowsBrakeOverheat(600), 50)
+            speaker(AcrWindowsBrakeOverheat(600, resolvedText = "確定済み"), 50)
+
+            verify(exactly = 2) { repository.observeOverheatReadoutText() }
+            coVerify(exactly = 2) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("ブレーキ600度", volume = 50) }
+            coVerify(exactly = 1) { speakText("確定済み", volume = 50) }
+            confirmVerified(repository, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `空白とTTS利用不可と対象外イベントは読み上げない`() =
+        runTest {
+            val other: SpeechEvent = mockk()
+            every { repository.observeOverheatReadoutText() } returnsMany listOf(flowOf(" "), flowOf("過熱"))
+            coEvery { checkAvailable() } returns false
+
+            assertNull(speaker.readoutText(AcrWindowsBrakeOverheat(600)))
+            speaker(AcrWindowsBrakeOverheat(600), 50)
+            speaker(other, 50)
+
+            verify(exactly = 2) { repository.observeOverheatReadoutText() }
+            coVerify(exactly = 1) { checkAvailable() }
+            confirmVerified(repository, checkAvailable, speakText, other)
+        }
+}
