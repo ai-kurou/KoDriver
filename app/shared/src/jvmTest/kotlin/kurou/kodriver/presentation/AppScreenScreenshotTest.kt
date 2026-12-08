@@ -11,12 +11,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -153,7 +154,7 @@ class AppScreenScreenshotTest {
         }
 
     @Test
-    fun `NavigationRail シミュレーター選択ポップアップ`() =
+    fun `NavigationRail シミュレーター選択画面`() =
         composeScreenshotTest {
             setAppContent {
                 val bannerMessage = stringResource(Res.string.banner_simulator_disconnected)
@@ -174,14 +175,14 @@ class AppScreenScreenshotTest {
             }
             onNodeWithTag("primarySimulatorNavItem").performClick()
             waitUntil {
-                onAllNodesWithTag("simulatorSelectionPopup").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("simulatorSelectionScreen").fetchSemanticsNodes().isNotEmpty()
             }
             waitForIdle()
-            onNodeWithTag("simulatorSelectionPopup").captureRoboImage()
+            onNodeWithTag("simulatorSelectionScreen").captureRoboImage()
         }
 
     @Test
-    fun `NavigationRail シミュレーター選択ポップアップ 最下部までスクロール`() =
+    fun `NavigationRail シミュレーター選択画面 最下部までスクロール`() =
         composeScreenshotTest {
             setAppContent {
                 val bannerMessage = stringResource(Res.string.banner_simulator_disconnected)
@@ -202,12 +203,14 @@ class AppScreenScreenshotTest {
             }
             onNodeWithTag("primarySimulatorNavItem").performClick()
             waitUntil {
-                onAllNodesWithTag("simulatorSelectionPopup").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("simulatorSelectionScreen").fetchSemanticsNodes().isNotEmpty()
             }
-            // ポップアップは最大高さを超えるとスクロールするため、最後のカードまでスクロールして表示を確認する。
-            onNodeWithTag("simulatorCard_${Simulator.entries.last().id}").performScrollTo().assertIsDisplayed()
+            // 画面に収まらない場合はスクロールするため、最後のカードまでスクロールして表示を確認する。
+            onNodeWithTag("simulatorSelectionGrid")
+                .performScrollToNode(hasTestTag("simulatorCard_${Simulator.entries.last().id}"))
+            onNodeWithTag("simulatorCard_${Simulator.entries.last().id}").assertIsDisplayed()
             waitForIdle()
-            onNodeWithTag("simulatorSelectionPopup").captureRoboImage()
+            onNodeWithTag("simulatorSelectionScreen").captureRoboImage()
         }
 
     @Test
@@ -290,7 +293,7 @@ class AppScreenScreenshotTest {
         }
 
     @Test
-    fun `NavigationBar シミュレーター選択ポップアップ`() =
+    fun `NavigationBar シミュレーター選択画面`() =
         composeScreenshotTest {
             setAppContent {
                 val bannerMessage = stringResource(Res.string.banner_simulator_disconnected)
@@ -311,14 +314,14 @@ class AppScreenScreenshotTest {
             }
             onNodeWithTag("primarySimulatorNavItem").performClick()
             waitUntil {
-                onAllNodesWithTag("simulatorSelectionPopup").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("simulatorSelectionScreen").fetchSemanticsNodes().isNotEmpty()
             }
             waitForIdle()
-            onNodeWithTag("simulatorSelectionPopup").captureRoboImage()
+            onNodeWithTag("simulatorSelectionScreen").captureRoboImage()
         }
 
     @Test
-    fun `NavigationBar シミュレーター選択ポップアップ 最下部までスクロール`() =
+    fun `NavigationBar シミュレーター選択画面 最下部までスクロール`() =
         composeScreenshotTest {
             setAppContent {
                 val bannerMessage = stringResource(Res.string.banner_simulator_disconnected)
@@ -339,12 +342,14 @@ class AppScreenScreenshotTest {
             }
             onNodeWithTag("primarySimulatorNavItem").performClick()
             waitUntil {
-                onAllNodesWithTag("simulatorSelectionPopup").fetchSemanticsNodes().isNotEmpty()
+                onAllNodesWithTag("simulatorSelectionScreen").fetchSemanticsNodes().isNotEmpty()
             }
-            // ポップアップは最大高さを超えるとスクロールするため、最後のカードまでスクロールして表示を確認する。
-            onNodeWithTag("simulatorCard_${Simulator.entries.last().id}").performScrollTo().assertIsDisplayed()
+            // 画面に収まらない場合はスクロールするため、最後のカードまでスクロールして表示を確認する。
+            onNodeWithTag("simulatorSelectionGrid")
+                .performScrollToNode(hasTestTag("simulatorCard_${Simulator.entries.last().id}"))
+            onNodeWithTag("simulatorCard_${Simulator.entries.last().id}").assertIsDisplayed()
             waitForIdle()
-            onNodeWithTag("simulatorSelectionPopup").captureRoboImage()
+            onNodeWithTag("simulatorSelectionScreen").captureRoboImage()
         }
 
     @Test

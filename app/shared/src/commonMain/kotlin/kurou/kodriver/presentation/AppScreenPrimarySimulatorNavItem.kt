@@ -1,7 +1,6 @@
 package kurou.kodriver.presentation
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -24,10 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -39,15 +36,9 @@ import kurou.kodriver.app.shared.generated.resources.nav_auto_readout
 import kurou.kodriver.app.shared.generated.resources.nav_manual_readout
 import kurou.kodriver.app.shared.generated.resources.nav_more
 import kurou.kodriver.app.shared.generated.resources.nav_speech_recognition
-import kurou.kodriver.feature.main.AppScreenPrimarySimulatorIndicator
+import kurou.kodriver.feature.main.AppScreenPrimarySimulatorIcon
 import kurou.kodriver.feature.main.appScreenPrimarySimulatorLabel
 import org.jetbrains.compose.resources.stringResource
-
-/**
- * シミュレーター選択項目のドロップダウン矢印アイコンを、メニュー展開時に回転させる角度。
- */
-private const val DROPDOWN_ARROW_ROTATION_MILLIS = 200
-internal const val HALF_ROTATION_DEGREES = 180f
 
 /**
  * NavigationRail ヘッダーに表示するシミュレーターロゴのサイズ。
@@ -108,12 +99,8 @@ internal fun AppNavIcon(
 /**
  * NavigationBar / NavigationRail の先頭に表示する、現在選択中のシミュレーターの項目。
  * 他の [AppDestination] とは異なりタブ切り替えの対象ではないため、常に非選択として扱う。
- * タップするとシミュレーター選択メニューを開く。ラベル横にドロップダウン矢印アイコンを添えて、
- * 単なるタブではなくメニューを開く操作対象であることを視覚的に示す。NavigationBar ではメニューが
- * 上方向に展開されるため矢印を上向き（[MaterialSymbols.ARROW_DROP_UP]）にし、NavigationRail では
- * 右方向に展開されるため矢印を右向き（[MaterialSymbols.ARROW_RIGHT]）にする。
- * ポップアップメニューの開閉状態（[expanded]）に応じて矢印アイコンを180度回転させ、
- * 開いているときは向きが反対になり、閉じると元の向きに戻ることでメニューの開閉状態を視覚的に示す。
+ * タップすると [onClick] でシミュレーター選択画面を開く。ラベル横に矢印アイコン
+ * （NavigationBar は上向き、NavigationRail は右向き）を添えて、単なるタブではないことを示す。
  *
  * NavigationRail では、通常のナビ項目より大きくロゴを表示したうえで [HorizontalDivider] を添え、
  * シミュレーター選択（ヘッダ）とタブ切り替え（ナビ項目）が別の操作であることを視覚的に示すヘッダーとして表示する。
@@ -123,28 +110,18 @@ internal fun AppNavIcon(
 internal fun AppScreenPrimarySimulatorNavItem(
     resolvedLayoutType: NavigationSuiteType,
     selectedSimulatorId: String,
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    onSimulatorSelected: (String) -> Unit,
+    onClick: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
     if (resolvedLayoutType == NavigationSuiteType.NavigationBar) {
         NavigationSuiteItem(
             icon = {
-                AppScreenPrimarySimulatorIndicator(
+                AppScreenPrimarySimulatorIcon(
                     simulatorId = selectedSimulatorId,
-                    expanded = expanded,
-                    onExpandedChange = onExpandedChange,
-                    onSimulatorSelected = onSimulatorSelected,
                     modifier = Modifier.size(24.dp),
                 )
             },
             label = {
-                val dropdownArrowRotation by
-                    animateFloatAsState(
-                        targetValue = if (expanded) HALF_ROTATION_DEGREES else 0f,
-                        animationSpec = tween(DROPDOWN_ARROW_ROTATION_MILLIS),
-                    )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = appScreenPrimarySimulatorLabel(selectedSimulatorId),
@@ -156,14 +133,13 @@ internal fun AppScreenPrimarySimulatorNavItem(
                         icon = MaterialSymbols.ARROW_DROP_UP,
                         contentDescription = null,
                         size = 20.dp,
-                        modifier = Modifier.rotate(dropdownArrowRotation),
                     )
                 }
             },
             selected = false,
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                onExpandedChange(true)
+                onClick()
             },
             navigationSuiteType = resolvedLayoutType,
             modifier = Modifier.testTag("primarySimulatorNavItem"),
@@ -176,22 +152,14 @@ internal fun AppScreenPrimarySimulatorNavItem(
                     .padding(vertical = AppSpacing.medium)
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        onExpandedChange(true)
+                        onClick()
                     }.testTag("primarySimulatorNavItem"),
         ) {
-            AppScreenPrimarySimulatorIndicator(
+            AppScreenPrimarySimulatorIcon(
                 simulatorId = selectedSimulatorId,
-                expanded = expanded,
-                onExpandedChange = onExpandedChange,
-                onSimulatorSelected = onSimulatorSelected,
                 modifier = Modifier.size(PrimarySimulatorRailHeaderIconSize),
             )
             Spacer(modifier = Modifier.height(AppSpacing.extraSmall))
-            val dropdownArrowRotation by
-                animateFloatAsState(
-                    targetValue = if (expanded) HALF_ROTATION_DEGREES else 0f,
-                    animationSpec = tween(DROPDOWN_ARROW_ROTATION_MILLIS),
-                )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = appScreenPrimarySimulatorLabel(selectedSimulatorId).replace(" (", "\n("),
@@ -202,7 +170,6 @@ internal fun AppScreenPrimarySimulatorNavItem(
                     icon = MaterialSymbols.ARROW_RIGHT,
                     contentDescription = null,
                     size = 20.dp,
-                    modifier = Modifier.rotate(dropdownArrowRotation),
                 )
             }
             Spacer(modifier = Modifier.height(AppSpacing.medium))
