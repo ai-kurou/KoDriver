@@ -7,6 +7,7 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kurou.kodriver.core.narrator.SoundPlayer
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
@@ -56,6 +57,7 @@ class AcrWindowsNarratorModuleTest {
                         single { startSound }
                         single { startSoundEnabled }
                         single<TextToSpeechRepository> { mockk() }
+                        single<AcrWindowsBrakeTemperaturePreferencesRepository> { mockk() }
                         single<VoicePreferencesRepository> { mockk() }
                         single<VoiceSpeedPreferencesRepository> { mockk() }
                         single<VoicePitchPreferencesRepository> { mockk() }

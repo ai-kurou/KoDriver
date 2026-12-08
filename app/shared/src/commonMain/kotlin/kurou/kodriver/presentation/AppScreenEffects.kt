@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import kurou.kodriver.feature.acewindowsnarrator.AceWindowsNarratorEffect
+import kurou.kodriver.feature.acrwindowsnarrator.AcrWindowsNarratorEffect
 import kurou.kodriver.feature.gt7ps5narrator.Gt7Ps5NarratorEffect
 import kurou.kodriver.feature.lmuwindowsnarrator.LmuWindowsNarratorEffect
 import kurou.kodriver.feature.otherlist.OtherListItemType
@@ -114,6 +115,7 @@ internal fun AppNarratorEffects(hapticFeedbackEnabled: Boolean) {
     LmuWindowsNarratorEffect()
     Gt7Ps5NarratorEffect()
     AceWindowsNarratorEffect()
+    AcrWindowsNarratorEffect()
     VersionMismatchBottomSheetEffect(hapticFeedbackEnabled)
 }
 
