@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.acrwindows.usecase
 
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
+import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.CelsiusReading
 import kurou.kodriver.domain.model.MANUAL_READOUT_NO_ITEMS_TEXT
@@ -30,6 +31,14 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
         assertEquals("今は300度", text(set.copy(itemTexts = mapOf(key to "今は{celsius}度")), vehicle(300f)))
         assertEquals("", text(set.copy(itemTexts = mapOf(key to " ")), null))
         assertEquals(MANUAL_READOUT_NO_ITEMS_TEXT, text(set.copy(itemKeys = listOf("other")), vehicle(300f)))
+    }
+
+    @Test
+    fun `手動読み上げイベントは解決した本文を読み上げ内容にする`() {
+        val event = AcrWindowsManualReadoutText("本文")
+
+        assertEquals("本文", event.narratedText)
+        assertEquals("解決後", event.withResolvedText("解決後").narratedText)
     }
 
     private fun text(

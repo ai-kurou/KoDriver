@@ -13,6 +13,7 @@ import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutDecisio
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorState
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
+import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
@@ -22,6 +23,7 @@ import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kotlin.test.Test
+import kotlin.test.assertFalse
 
 class AcrWindowsNarratorEventProcessorTest {
     private val ttsEngine: TextToSpeechEngine = mockk()
@@ -84,6 +86,47 @@ class AcrWindowsNarratorEventProcessorTest {
                     narrationOutcome = NarrationOutcome.SKIPPED,
                     narrationSource = NarrationSource.AUTO,
                     telemetryJson = json.captured,
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
+    @Test
+    fun `手動読み上げの本文が空白なら再生せずスキップを記録して未読み上げを返す`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    narrationSource = NarrationSource.MANUAL,
+                    telemetryJson = "{\"vehicle\":null,\"observedAtMs\":1000}",
+                )
+            } returns Unit
+            val processor =
+                AcrWindowsNarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) { " " }
+
+            assertFalse(
+                processor.processManualReadout(
+                    event = AcrWindowsManualReadoutText(" "),
+                    vehicle = null,
+                    observedAtMs = 1000L,
+                    playStartSound = true,
+                ),
+            )
+
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    narrationSource = NarrationSource.MANUAL,
+                    telemetryJson = "{\"vehicle\":null,\"observedAtMs\":1000}",
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
