@@ -10,7 +10,7 @@ class AcrWindowsReadoutItemKeysTest {
 
         val key = AcrWindowsReadoutItemKey.BrakeTemperature.Root
         val spec = ReadoutItemKeyRegistry.specOf(Simulator.AcrWindows)
-        assertEquals(listOf<ReadoutItemKey>(key), spec.keys)
+        assertEquals(listOf<ReadoutItemKey>(key, AcrWindowsReadoutItemKey.BrakeTemperature.OverheatWarning), spec.keys)
         assertEquals(listOf<ReadoutItemKey>(key), spec.defaultAutoReadoutOrder)
         assertEquals(mapOf<ReadoutItemKey, Boolean>(key to false), spec.autoReadoutEnabledStateDefault)
         assertEquals(mapOf<ReadoutItemKey, Boolean>(key to true), spec.startSoundEnabledStateDefault)

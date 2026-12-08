@@ -5,6 +5,7 @@ import kurou.kodriver.domain.acrwindows.model.acrWindowsDefaultAutoReadoutOrder
 public val ACR_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
     listOf(
         AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+        AcrWindowsReadoutItemKey.BrakeTemperature.OverheatWarning,
     )
 
 internal val acrWindowsReadoutSpec: SimulatorReadoutSpec

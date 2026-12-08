@@ -51,7 +51,7 @@ class AndroidKoinModuleGraphTest {
                 androidDataModule(context),
                 androidLmuWindowsDataModule(context),
                 androidAceWindowsDataModule(context),
-                androidAcrWindowsDataModule,
+                androidAcrWindowsDataModule(context),
                 gt7Ps5DataModule,
                 deviceVolumeDataModule,
                 serverDiscoveryDataModule,

@@ -49,7 +49,7 @@ ACE自己ベストラップ更新は保存した自由文言をOS標準TTSで読
 
 | 項目 | listPane キー | detailPane キー | Narrator の判定 | 保存先 |
 | --- | --- | --- | --- | --- |
-| ブレーキ温度 | `BrakeTemperature.Root` | 未実装 | 未実装（スイッチを切り替えても読み上げには影響しない） | 読み上げ・開始音・キューの共通設定に `Root` で保存 |
+| ブレーキ温度 | `BrakeTemperature.Root` | `BrakeTemperature.OverheatWarning` | 未実装（設定を変えても走行中の読み上げには影響しない） | 読み上げ・開始音・キューの共通設定に `Root` で保存。過熱警告の有効/無効・文言・閾値（300〜1000℃、既定600℃）は `AcrWindowsBrakeTemperaturePreferencesRepository` |
 
 ## 項目表（LMU Windows）
 

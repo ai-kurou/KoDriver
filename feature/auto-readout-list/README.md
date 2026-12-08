@@ -11,7 +11,7 @@
 - `AutoReadoutListModule.kt`: この feature の Koin モジュール定義。
 - `AutoReadoutItemDisplayName.kt`: `ReadoutItemKey`（ASCIIの内部ID）から画面表示名への変換。
 - `AutoReadoutListItemType.kt`: 一覧に表示する行の種別（通常項目 / 見出し等）を表す型。
-- `LmuWindowsAutoReadoutListItemType.kt` / `Gt7Ps5AutoReadoutListItemType.kt` / `AceWindowsAutoReadoutListItemType.kt`: `AutoReadoutListItemType` のシミュレーター別サブクラス（項目定義とキーからの逆引き）。ACR は詳細画面が未実装のためサブクラスを持たず、一覧の項目を選んでも詳細は開かない。
+- `LmuWindowsAutoReadoutListItemType.kt` / `Gt7Ps5AutoReadoutListItemType.kt` / `AceWindowsAutoReadoutListItemType.kt` / `AcrWindowsAutoReadoutListItemType.kt`: `AutoReadoutListItemType` のシミュレーター別サブクラス（項目定義とキーからの逆引き）。
 - `AutoReadoutListHints.kt`: 一覧画面のヒント表示（初回操作案内等）。
 
 読み上げ優先度のヘルプでは、キューOFF時の割り込み・省略条件と、キューON時は優先順位に関係なく順番待ちすることを説明する。ヘルプ全体は縦スクロールに対応し、低い画面や大きな文字設定でも末尾まで読める。

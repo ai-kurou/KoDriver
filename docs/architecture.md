@@ -93,6 +93,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:ace-windows-auto-readout-vehicle-approach-detail` | ACE 車両接近アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-vehicle-approach-detail.svg) |
 | `:feature:ace-windows-auto-readout-my-best-lap-detail` | ACE 自己ベストラップアナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-my-best-lap-detail.svg) |
 | `:feature:ace-windows-auto-readout-remaining-fuel-laps-detail` | ACE 燃料残り周回数アナウンスの詳細設定 UI（有効/無効・閾値・リセット・試聴。設定は Narrator の読み上げ判定に反映） | [図](graphs/feature-ace-windows-auto-readout-remaining-fuel-laps-detail.svg) |
+| `:feature:acr-windows-auto-readout-brake-temperature-detail` | ACR ブレーキ温度アナウンスの詳細設定 UI | [図](graphs/feature-acr-windows-auto-readout-brake-temperature-detail.svg) |
 | `:feature:ace-windows-auto-readout-brake-temperature-detail` | ACE ブレーキ温度アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-brake-temperature-detail.svg) |
 | `:feature:ace-windows-auto-readout-ffb-clipping-detail` | ACE FFBクリッピングアナウンスの詳細ペイン（説明文と読み上げ文言の編集） | [図](graphs/feature-ace-windows-auto-readout-ffb-clipping-detail.svg) |
 | `:feature:other-log-list` | テレメトリログの一覧表示 UI | [図](graphs/feature-other-log-list.svg) |

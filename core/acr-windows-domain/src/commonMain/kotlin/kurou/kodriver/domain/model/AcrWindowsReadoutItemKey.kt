@@ -12,5 +12,9 @@ public sealed interface AcrWindowsReadoutItemKey : ReadoutItemKey {
             override val startSoundEnabledDefault: Boolean = true
             override val queueEnabledDefault: Boolean? = true
         }
+
+        public data object OverheatWarning : BrakeTemperature {
+            override val value: String = "acr_windows_auto_brake_temperature_overheat_warning"
+        }
     }
 }
