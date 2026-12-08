@@ -4,9 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
-import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
 
@@ -16,12 +14,6 @@ internal class FakeAcrWindowsVehicleRepository : AcrWindowsVehicleRepository {
     override fun vehicleStream(): Flow<AcrWindowsVehicleData> = vehicle
 
     override suspend fun isConnected(): Boolean = false
-}
-
-internal class FakeAcrWindowsStatusRepository : AcrWindowsStatusRepository {
-    val status = MutableSharedFlow<AcrWindowsStatusData>(replay = 1)
-
-    override fun statusStream(): Flow<AcrWindowsStatusData> = status
 }
 
 internal class FakeCardOrderRepository : DebugStateCardOrderPreferencesRepository {

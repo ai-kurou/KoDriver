@@ -10,10 +10,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
-import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusType
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
-import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
 import kurou.kodriver.domain.model.Simulator
@@ -47,7 +44,7 @@ class AcrWindowsDebugStateDetailPaneTest {
             ).around(rule)
 
     @Test
-    fun `車両の状態とステータスの値に応じた表示に切り替わる`() {
+    fun `車両の状態の値に応じた表示に切り替わる`() {
         val state = mutableStateOf(AcrWindowsDebugStateDetailUiState())
         rule.setContent {
             MaterialTheme {
@@ -66,22 +63,12 @@ class AcrWindowsDebugStateDetailPaneTest {
             rule.onNodeWithText("ギア: $label").assertIsDisplayed()
         }
 
-        mapOf(
-            AcrWindowsStatusType.OFF to "Off（未起動）",
-            AcrWindowsStatusType.REPLAY to "Replay（リプレイ中）",
-            AcrWindowsStatusType.LIVE to "Live（走行中）",
-            AcrWindowsStatusType.PAUSE to "Pause（ポーズ中）",
-            AcrWindowsStatusType.UNKNOWN to "不明",
-        ).forEach { (type, label) ->
-            state.value =
-                AcrWindowsDebugStateDetailUiState(
-                    vehicle = AcrWindowsVehicleData(isActive = false, speedKmh = 0f, engineRpm = 0, gear = 0),
-                    status = AcrWindowsStatusData(type),
-                    enabledCardKeys = AcrWindowsDebugStateCardKey.entries.toSet(),
-                )
-            rule.onNodeWithText("走行していません").assertIsDisplayed()
-            rule.onNodeWithText(label).assertIsDisplayed()
-        }
+        state.value =
+            AcrWindowsDebugStateDetailUiState(
+                vehicle = AcrWindowsVehicleData(isActive = false, speedKmh = 0f, engineRpm = 0, gear = 0),
+                enabledCardKeys = AcrWindowsDebugStateCardKey.entries.toSet(),
+            )
+        rule.onNodeWithText("走行していません").assertIsDisplayed()
     }
 
     @Test
@@ -95,7 +82,6 @@ class AcrWindowsDebugStateDetailPaneTest {
                 acrWindowsDebugStateDetailModule,
                 module {
                     single<AcrWindowsVehicleRepository> { vehicleRepository }
-                    single<AcrWindowsStatusRepository> { FakeAcrWindowsStatusRepository() }
                     single<DebugStateCardOrderPreferencesRepository>(named(Simulator.AcrWindows.id)) {
                         FakeCardOrderRepository()
                     }

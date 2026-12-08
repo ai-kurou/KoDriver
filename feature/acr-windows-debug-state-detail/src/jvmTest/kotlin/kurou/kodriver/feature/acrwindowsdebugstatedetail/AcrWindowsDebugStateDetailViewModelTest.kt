@@ -8,10 +8,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
-import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusType
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
-import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
 import kurou.kodriver.domain.debug.usecase.ObserveDebugStateCardOrderUseCase
@@ -25,7 +22,6 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class AcrWindowsDebugStateDetailViewModelTest {
     private val vehicleRepository = FakeAcrWindowsVehicleRepository()
-    private val statusRepository = FakeAcrWindowsStatusRepository()
     private val cardOrderRepository = FakeCardOrderRepository()
 
     @BeforeTest
@@ -35,7 +31,7 @@ class AcrWindowsDebugStateDetailViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `受信したブロックのカードだけを有効にして値を反映する`() =
+    fun `車両の状態を受信したら車両のカードを有効にして値を反映する`() =
         runTest {
             val viewModel = createViewModel()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
@@ -48,11 +44,6 @@ class AcrWindowsDebugStateDetailViewModelTest {
                 setOf(AcrWindowsDebugStateCardKey.SIMULATOR, AcrWindowsDebugStateCardKey.VEHICLE),
                 viewModel.uiState.value.enabledCardKeys,
             )
-
-            val status = AcrWindowsStatusData(AcrWindowsStatusType.LIVE)
-            statusRepository.status.emit(status)
-            assertEquals(status, viewModel.uiState.value.status)
-            assertEquals(AcrWindowsDebugStateCardKey.entries.toSet(), viewModel.uiState.value.enabledCardKeys)
         }
 
     @Test
@@ -61,12 +52,11 @@ class AcrWindowsDebugStateDetailViewModelTest {
             val viewModel = createViewModel()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
 
-            viewModel.moveCard(0, 2)
+            viewModel.moveCard(0, 1)
 
             val expected =
                 listOf(
                     AcrWindowsDebugStateCardKey.VEHICLE,
-                    AcrWindowsDebugStateCardKey.STATUS,
                     AcrWindowsDebugStateCardKey.SIMULATOR,
                 )
             assertEquals(expected, viewModel.uiState.value.cardOrder)
@@ -76,7 +66,6 @@ class AcrWindowsDebugStateDetailViewModelTest {
     private fun createViewModel() =
         AcrWindowsDebugStateDetailViewModel(
             ObserveAcrWindowsVehicleUseCase(vehicleRepository),
-            ObserveAcrWindowsStatusUseCase(statusRepository),
             DebugStateCardOrderUseCases(
                 AcrWindowsDebugStateCardKey.entries,
                 ObserveDebugStateCardOrderUseCase(cardOrderRepository),

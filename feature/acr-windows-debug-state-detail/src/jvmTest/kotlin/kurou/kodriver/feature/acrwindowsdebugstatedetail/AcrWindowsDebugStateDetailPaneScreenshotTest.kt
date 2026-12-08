@@ -9,8 +9,6 @@ import androidx.compose.ui.unit.dp
 import kurou.kodriver.buildlogic.screenshottest.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
-import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
-import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusType
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import org.junit.Test
 
@@ -56,7 +54,6 @@ class AcrWindowsDebugStateDetailPaneScreenshotTest {
     private val filledUiState =
         AcrWindowsDebugStateDetailUiState(
             vehicle = AcrWindowsVehicleData(isActive = true, speedKmh = 123.4f, engineRpm = 6500, gear = 4),
-            status = AcrWindowsStatusData(AcrWindowsStatusType.LIVE),
             enabledCardKeys = AcrWindowsDebugStateCardKey.entries.toSet(),
         )
 }
