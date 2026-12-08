@@ -58,17 +58,12 @@ jobs:
             git push
           fi
 
-  detekt:
+  detekt-ktlint:
     uses: ./.github/workflows/_gradle-check.yml
     with:
-      command: "./gradlew detekt"
-      timeoutMinutes: 13
-
-  ktlint:
-    uses: ./.github/workflows/_gradle-check.yml
-    with:
-      command: "./gradlew ktlintCheck"
-      timeoutMinutes: 6
+      # --continue: 片方が失敗しても、もう片方の結果を確認できるようにする
+      command: "./gradlew detekt ktlintCheck --continue"
+      timeoutMinutes: 15
 
   unit-test:
     uses: ./.github/workflows/_unit-test.yml
