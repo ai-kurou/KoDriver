@@ -30,6 +30,7 @@ kotlin {
             implementation(projects.core.gt7Ps5Domain)
             implementation(projects.core.domain)
             implementation(projects.core.aceWindowsDomain)
+            implementation(projects.core.acrWindowsDomain)
             implementation(projects.core.lmuWindowsDomain)
             implementation(projects.core.autoReadoutDomain)
             implementation(projects.core.telemetryLogDomain)

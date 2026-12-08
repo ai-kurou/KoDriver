@@ -10,7 +10,7 @@ Kunos による ACR 向けの公式仕様書は見つからなかった。本ド
 
 > **注意（早期アクセス）**: ACR は早期アクセス中で、フィールドの埋まり方はバージョンで変わってきた（例: タイヤコア温度は 0.3 で理想温度に固定、空気圧は 2026 年 9 月のパッチで模擬されるようになった）。Static の `acVersion` / `smVersion` は空で、**共有メモリからゲームのバージョンを判定できない**。「常に 0」という記述はバージョンとセッションに依存するものとして扱い、実装時は手元のビルドでダンプして確かめること。
 
-**KoDriver は現時点で ACR に未対応**であり、本ドキュメントは対応を検討するための事前調査資料である。
+本ドキュメントは ACR 対応のための事前調査資料である。KoDriver の対応状況は [`core/acr-windows-data/README.md`](../core/acr-windows-data/README.md) を参照。
 
 ---
 
@@ -361,7 +361,7 @@ ACR はステージの開始・ゴールのフラグを公開していないた�
 
 ## KoDriver で対応する場合の候補
 
-現時点で未実装。ACE の既存機能に対応するフィールドの候補を挙げる。モジュール構成は [`docs/architecture.md`](architecture.md) を正とし、実装時の配置はそちらに従う。シミュレーターの追加手順は [`docs/simulator-addition-checklist.md`](simulator-addition-checklist.md) を参照。
+ACE の既存機能に対応するフィールドの候補を挙げる。モジュール構成は [`docs/architecture.md`](architecture.md) を正とし、実装時の配置はそちらに従う。シミュレーターの追加手順は [`docs/simulator-addition-checklist.md`](simulator-addition-checklist.md) を参照。
 
 | KoDriver の機能 | ACR のフィールド | 備考 |
 |---|---|---|

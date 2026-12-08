@@ -20,6 +20,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kurou.kodriver.core.acewindowsdata.aceWindowsDataModule
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
+import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
+import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
@@ -76,6 +78,15 @@ private fun acquireSingleInstanceLock(): SingleInstanceLock? {
     )
     return lock
 }
+
+/** 保存先ディレクトリを必要とするデータ層モジュール。 */
+private fun desktopPreferencesModules(directory: String) =
+    listOf(
+        desktopDataModule(directory),
+        desktopAceWindowsPreferencesDataModule(directory),
+        desktopAcrWindowsPreferencesDataModule(directory),
+        desktopLmuWindowsPreferencesDataModule(directory),
+    )
 
 /**
  * アプリケーションを起動するエントリーポイント。
@@ -147,21 +158,20 @@ public fun main() {
                                         // （featureModules）＋ アプリバージョン定数（named("appVersion")。server-connection 等が
                                         // get で解決）を束ねる。
                                         modules(
-                                            listOf(
-                                                desktopDataModule(kodriverDirectory),
-                                                desktopAceWindowsPreferencesDataModule(kodriverDirectory),
-                                                desktopLmuWindowsPreferencesDataModule(kodriverDirectory),
-                                                lmuWindowsDataModule,
-                                                lmuWindowsRestApiDataModule,
-                                                gt7Ps5DataModule,
-                                                aceWindowsDataModule,
-                                                deviceVolumeDataModule,
-                                                serverDiscoveryDataModule,
-                                                speechRecognitionDataModule,
-                                                textToSpeechDataModule,
-                                                windowsStartupDataModule,
-                                                windowsHotkeyDataModule,
-                                            ) +
+                                            desktopPreferencesModules(kodriverDirectory) +
+                                                listOf(
+                                                    lmuWindowsDataModule,
+                                                    lmuWindowsRestApiDataModule,
+                                                    gt7Ps5DataModule,
+                                                    aceWindowsDataModule,
+                                                    acrWindowsDataModule,
+                                                    deviceVolumeDataModule,
+                                                    serverDiscoveryDataModule,
+                                                    speechRecognitionDataModule,
+                                                    textToSpeechDataModule,
+                                                    windowsStartupDataModule,
+                                                    windowsHotkeyDataModule,
+                                                ) +
                                                 featureModules +
                                                 listOf(module { single(named("appVersion")) { APP_VERSION } }),
                                         )

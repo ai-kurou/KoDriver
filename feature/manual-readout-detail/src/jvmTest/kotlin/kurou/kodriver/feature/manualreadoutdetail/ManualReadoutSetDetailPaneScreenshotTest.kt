@@ -21,6 +21,7 @@ import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinit
 import kurou.kodriver.domain.gt7ps5.model.gt7Ps5ManualReadoutItemDefinitions
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemKeys
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
@@ -256,6 +257,36 @@ class ManualReadoutSetDetailPaneAceScreenshotTest {
         }
 }
 
+class ManualReadoutSetDetailPaneAcrScreenshotTest {
+    init {
+        registerAllManualReadoutSimulators()
+    }
+
+    @Test
+    fun `ACRのブレーキ温度の文言欄と連結プレビュー`() =
+        screenshot(listOf(AcrWindowsReadoutItemKey.BrakeTemperature.Root.value), selected = true)
+
+    @Test
+    fun `ACRの項目追加シート`() =
+        composeScreenshotTest {
+            setContent {
+                KoDriverTheme {
+                    Surface {
+                        Column(modifier = Modifier.requiredSize(480.dp, 1080.dp)) {
+                            ManualReadoutItemPickerSheetContent(
+                                itemKeys = listOf(AcrWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                                selectedCount = 0,
+                                onSelect = {},
+                            )
+                        }
+                    }
+                }
+            }
+            onNodeWithText("ブレーキ温度").assertIsDisplayed()
+            onRoot().captureRoboImage()
+        }
+}
+
 private fun screenshot(
     keys: List<String>,
     canNavigateBack: Boolean = true,
@@ -303,5 +334,6 @@ private fun simulatorIdForKeys(keys: List<String>): String =
     when {
         keys.any { it in gt7Ps5ManualReadoutItemDefinitions.keys.toList() } -> Simulator.Gt7Ps5.id
         keys.any { it in aceWindowsManualReadoutItemDefinitions.keys.toList() } -> Simulator.AceWindows.id
+        AcrWindowsReadoutItemKey.BrakeTemperature.Root.value in keys -> Simulator.AcrWindows.id
         else -> Simulator.LmuWindows.id
     }

@@ -453,7 +453,7 @@ class ManualReadoutSetDetailViewModelTest {
                     vm.viewModelScope.cancel()
                 }
             }
-            verify(exactly = 4) { repository.observeSets() }
+            verify(exactly = 5) { repository.observeSets() }
             confirmVerified(repository)
         }
 

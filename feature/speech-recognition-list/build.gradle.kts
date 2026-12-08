@@ -20,6 +20,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(projects.core.aceWindowsDomain)
+            implementation(projects.core.acrWindowsDomain)
             implementation(projects.core.gt7Ps5Domain)
             implementation(projects.core.lmuWindowsDomain)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

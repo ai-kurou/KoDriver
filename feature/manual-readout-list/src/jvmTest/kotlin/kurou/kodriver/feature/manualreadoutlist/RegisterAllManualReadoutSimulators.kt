@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.manualreadoutlist
 
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
+import kurou.kodriver.domain.model.registerAcrWindowsReadoutItemKeys
 import kurou.kodriver.domain.model.registerGt7Ps5ReadoutItemKeys
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 
@@ -9,4 +10,5 @@ internal fun registerAllManualReadoutSimulators() {
     registerLmuWindowsReadoutItemKeys()
     registerGt7Ps5ReadoutItemKeys()
     registerAceWindowsReadoutItemKeys()
+    registerAcrWindowsReadoutItemKeys()
 }

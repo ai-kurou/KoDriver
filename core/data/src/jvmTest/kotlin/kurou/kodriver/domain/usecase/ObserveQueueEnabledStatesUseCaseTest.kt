@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.data.registerReadoutItemKeys
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -57,6 +58,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AceWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     AceWindowsReadoutItemKey.MyBestLap.Root to false,
                     AceWindowsReadoutItemKey.FfbClipping.Root to false,
+                    AcrWindowsReadoutItemKey.BrakeTemperature.Root to true,
                 ),
                 useCase().first(),
             )
@@ -99,6 +101,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AceWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     AceWindowsReadoutItemKey.MyBestLap.Root to false,
                     AceWindowsReadoutItemKey.FfbClipping.Root to false,
+                    AcrWindowsReadoutItemKey.BrakeTemperature.Root to true,
                 ),
                 useCase().first(),
             )

@@ -19,6 +19,7 @@ public sealed class AutoReadoutListItemType(
                 is Simulator.LmuWindows -> LmuWindowsAutoReadoutListItemType.fromId(id)
                 is Simulator.Gt7Ps5 -> Gt7Ps5AutoReadoutListItemType.fromId(id)
                 is Simulator.AceWindows -> AceWindowsAutoReadoutListItemType.fromId(id)
+                is Simulator.AcrWindows -> AcrWindowsAutoReadoutListItemType.fromId(id)
             }
 
         public fun defaultOrder(simulator: Simulator): List<ReadoutItemKey> = defaultAutoReadoutOrder(simulator)

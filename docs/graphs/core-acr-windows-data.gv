@@ -1,0 +1,22 @@
+digraph G {
+  rankdir=TB
+  node [shape=box, style="rounded,filled"]
+  ":app:androidApp" [fillcolor="#FFE0B2", color="#FB8C00", penwidth=1]
+  ":app:desktopApp" [fillcolor="#FFE0B2", color="#FB8C00", penwidth=1]
+  ":core:acr-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=2.5]
+  ":core:acr-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:auto-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:server-connection-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:windows-shared-memory" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
+  ":app:androidApp" -> ":core:acr-windows-data"
+  ":app:desktopApp" -> ":core:acr-windows-data"
+  ":core:acr-windows-data" -> ":core:server-connection-domain"
+  ":core:acr-windows-data" -> ":core:domain"
+  ":core:acr-windows-data" -> ":core:acr-windows-domain"
+  ":core:acr-windows-data" -> ":core:auto-readout-domain"
+  ":core:acr-windows-data" -> ":core:windows-shared-memory"
+  ":core:acr-windows-domain" -> ":core:domain"
+  ":core:auto-readout-domain" -> ":core:domain"
+  ":core:server-connection-domain" -> ":core:domain"
+}

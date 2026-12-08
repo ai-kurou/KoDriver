@@ -15,6 +15,7 @@ import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 public class ConnectionBannerViewModel(
     checkLmuConnection: LmuBannerConnectionChecker,
     checkAceConnection: AceBannerConnectionChecker,
+    checkAcrConnection: AcrBannerConnectionChecker,
     checkGt7Ps5Connection: CheckGt7Ps5ConnectionUseCase,
     observeConsoleAddress: ObserveConsoleAddressUseCase,
     observeSelectedSimulator: ObserveSelectedSimulatorUseCase,
@@ -25,6 +26,7 @@ public class ConnectionBannerViewModel(
             observeConsoleAddress = { observeConsoleAddress() },
             checkLmuConnection = checkLmuConnection,
             checkAceConnection = checkAceConnection,
+            checkAcrConnection = checkAcrConnection,
             checkGt7Ps5Connection = { checkGt7Ps5Connection() },
         ).uiState.stateIn(
             scope = viewModelScope,

@@ -1,0 +1,20 @@
+package kurou.kodriver.domain.model
+
+public sealed interface AcrWindowsReadoutItemKey : ReadoutItemKey {
+    public sealed interface TopLevel :
+        AcrWindowsReadoutItemKey,
+        ReadoutItemKey.TopLevel
+
+    public sealed interface BrakeTemperature : AcrWindowsReadoutItemKey {
+        public data object Root : BrakeTemperature, TopLevel {
+            override val value: String = "acr_windows_auto_brake_temperature"
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
+        }
+
+        public data object OverheatWarning : BrakeTemperature {
+            override val value: String = "acr_windows_auto_brake_temperature_overheat_warning"
+        }
+    }
+}

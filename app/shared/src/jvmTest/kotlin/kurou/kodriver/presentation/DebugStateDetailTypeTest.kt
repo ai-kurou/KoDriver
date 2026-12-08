@@ -23,6 +23,7 @@ internal class DebugStateDetailTypeTest(
                 arrayOf("lmu_windows", DebugStateDetailType.LMU_WINDOWS),
                 arrayOf("gt7_ps5", DebugStateDetailType.GT7_PS5),
                 arrayOf("ace_windows", DebugStateDetailType.ACE_WINDOWS),
+                arrayOf("acr_windows", DebugStateDetailType.ACR_WINDOWS),
                 arrayOf("unknown", DebugStateDetailType.UNKNOWN),
             )
     }

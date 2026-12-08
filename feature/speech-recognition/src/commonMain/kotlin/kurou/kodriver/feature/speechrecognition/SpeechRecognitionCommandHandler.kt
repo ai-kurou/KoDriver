@@ -3,6 +3,7 @@ package kurou.kodriver.feature.speechrecognition
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kurou.kodriver.domain.acewindows.model.matchAceWindowsManualReadoutPhrase
+import kurou.kodriver.domain.acrwindows.model.matchAcrWindowsManualReadoutPhrase
 import kurou.kodriver.domain.captureErrorTypeOnly
 import kurou.kodriver.domain.gt7ps5.model.matchGt7Ps5ManualReadoutPhrase
 import kurou.kodriver.domain.lmuwindows.model.matchLmuWindowsManualReadoutPhrase
@@ -61,6 +62,7 @@ private suspend fun RequestManualReadoutItemUseCase.requestMatchedReadouts(
             Simulator.LmuWindows -> matchLmuWindowsManualReadoutPhrase(candidates)
             Simulator.Gt7Ps5 -> matchGt7Ps5ManualReadoutPhrase(candidates)
             Simulator.AceWindows -> matchAceWindowsManualReadoutPhrase(candidates)
+            Simulator.AcrWindows -> matchAcrWindowsManualReadoutPhrase(candidates)
         } ?: return false
     this(ManualReadoutItemRequest(selected.id, match.itemKey, playStartSound = false, matchedPhrase = match.phrase))
     return true

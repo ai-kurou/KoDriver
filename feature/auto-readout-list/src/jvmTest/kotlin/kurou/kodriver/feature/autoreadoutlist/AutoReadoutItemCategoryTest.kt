@@ -3,6 +3,7 @@ package kurou.kodriver.feature.autoreadoutlist
 import androidx.compose.ui.graphics.Color
 import kurou.kodriver.core.designsystem.ExtendedColorScheme
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
@@ -74,6 +75,14 @@ class AutoReadoutItemCategoryTest {
         assertNull(autoReadoutItemCategory(AceWindowsReadoutItemKey.VehicleApproach.Root))
         assertNull(autoReadoutItemCategory(AceWindowsReadoutItemKey.Flag.Root))
         assertNull(autoReadoutItemCategory(AceWindowsReadoutItemKey.FfbClipping.Root))
+    }
+
+    @Test
+    fun `ACRのブレーキ温度はブレーキに分類する`() {
+        assertEquals(
+            ManualReadoutItemCategory.BRAKE,
+            autoReadoutItemCategory(AcrWindowsReadoutItemKey.BrakeTemperature.Root),
+        )
     }
 
     @Test

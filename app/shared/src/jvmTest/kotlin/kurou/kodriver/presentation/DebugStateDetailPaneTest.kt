@@ -25,6 +25,7 @@ class DebugStateDetailPaneTest {
             lmuWindowsPane = { _, _ -> Text(LMU_TEXT) },
             gt7Ps5Pane = { _, _ -> Text(GT7_TEXT) },
             aceWindowsPane = { _, _ -> Text(ACE_TEXT) },
+            acrWindowsPane = { _, _ -> Text(ACR_TEXT) },
         )
     }
 
@@ -32,7 +33,12 @@ class DebugStateDetailPaneTest {
     fun `選択中のシミュレーターに対応するペインだけを表示する`() {
         var simulatorId by mutableStateOf("lmu_windows")
         rule.setContent { TestDebugStateDetailPane(simulatorId) }
-        mapOf("lmu_windows" to LMU_TEXT, "gt7_ps5" to GT7_TEXT, "ace_windows" to ACE_TEXT).forEach { (id, text) ->
+        mapOf(
+            "lmu_windows" to LMU_TEXT,
+            "gt7_ps5" to GT7_TEXT,
+            "ace_windows" to ACE_TEXT,
+            "acr_windows" to ACR_TEXT,
+        ).forEach { (id, text) ->
             rule.runOnIdle { simulatorId = id }
             rule.onNodeWithText(text).assertIsDisplayed()
             ALL_TEXTS.filter { it != text }.forEach { rule.onNodeWithText(it).assertDoesNotExist() }
@@ -76,6 +82,7 @@ class DebugStateDetailPaneTest {
                 lmuWindowsPane = { _, _ -> },
                 gt7Ps5Pane = { canNavigateBack, back -> received = canNavigateBack to back },
                 aceWindowsPane = { _, _ -> },
+                acrWindowsPane = { _, _ -> },
             )
         }
         rule.runOnIdle {
@@ -88,6 +95,7 @@ class DebugStateDetailPaneTest {
         const val LMU_TEXT = "LMU Pane"
         const val GT7_TEXT = "GT7 Pane"
         const val ACE_TEXT = "ACE Pane"
-        val ALL_TEXTS = listOf(LMU_TEXT, GT7_TEXT, ACE_TEXT)
+        const val ACR_TEXT = "ACR Pane"
+        val ALL_TEXTS = listOf(LMU_TEXT, GT7_TEXT, ACE_TEXT, ACR_TEXT)
     }
 }

@@ -60,10 +60,7 @@ class ManualReadoutListFlowTest {
                         simulatorId = simulator.id,
                     )
 
-                assertEquals(
-                    simulator in setOf(Simulator.LmuWindows, Simulator.Gt7Ps5, Simulator.AceWindows),
-                    flow.uiState.first().canReadSets,
-                )
+                assertEquals(true, flow.uiState.first().canReadSets)
             }
 
             val unknownSimulatorFlow =

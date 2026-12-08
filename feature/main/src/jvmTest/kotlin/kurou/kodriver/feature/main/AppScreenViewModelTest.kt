@@ -24,6 +24,10 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusType
 import kurou.kodriver.domain.acewindows.repository.AceWindowsStatusRepository
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusType
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5FuelUnit
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5TelemetryData
@@ -84,6 +88,7 @@ class AppScreenViewModelTest {
     private val gt7Ps5Repository: Gt7Ps5Repository = mockk()
 
     private val aceWindowsStatusRepository: AceWindowsStatusRepository = mockk()
+    private val acrWindowsStatusRepository: AcrWindowsStatusRepository = mockk()
 
     private val accessLocalNetworkPermissionRepository: AccessLocalNetworkPermissionRepository = mockk()
 
@@ -138,6 +143,7 @@ class AppScreenViewModelTest {
                                             ObserveLmuWindowsUseCase(lmuWindowsRepository),
                                             ObserveGt7Ps5UseCase(gt7Ps5Repository),
                                             ObserveAceWindowsStatusUseCase(aceWindowsStatusRepository),
+                                            ObserveAcrWindowsStatusUseCase(acrWindowsStatusRepository),
                                         )
                                     },
                                 ),
@@ -167,6 +173,16 @@ class AppScreenViewModelTest {
             is Simulator.AceWindows -> {
                 every { aceWindowsStatusRepository.statusStream() } returns
                     if (isTelemetryReceiving) flowOf(FAKE_ACE_WINDOWS_STATUS_DATA) else emptyFlow()
+            }
+
+            // ACR はテレメトリの読み取りが未実装で、スタブする Repository がない。
+            is Simulator.AcrWindows -> {
+                every { acrWindowsStatusRepository.statusStream() } returns
+                    if (isTelemetryReceiving) {
+                        flowOf(AcrWindowsStatusData(AcrWindowsStatusType.LIVE))
+                    } else {
+                        emptyFlow()
+                    }
             }
         }
     }

@@ -46,6 +46,7 @@ import androidx.window.core.layout.WindowSizeClass
 import kurou.kodriver.app.shared.generated.resources.Res
 import kurou.kodriver.app.shared.generated.resources.banner_access_local_network_permission_required
 import kurou.kodriver.feature.autoreadoutlist.AceWindowsAutoReadoutListItemType
+import kurou.kodriver.feature.autoreadoutlist.AcrWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.autoreadoutlist.AutoReadoutContent
 import kurou.kodriver.feature.autoreadoutlist.AutoReadoutListItemType
 import kurou.kodriver.feature.autoreadoutlist.AutoReadoutListViewModel
@@ -568,6 +569,7 @@ internal fun ReadoutItemDetailContent(itemType: AutoReadoutListItemType) {
         is LmuWindowsAutoReadoutListItemType -> LmuWindowsAutoReadoutItemDetailContent(itemType)
         is Gt7Ps5AutoReadoutListItemType -> Gt7Ps5AutoReadoutItemDetailContent(itemType)
         is AceWindowsAutoReadoutListItemType -> AceWindowsAutoReadoutItemDetailContent(itemType)
+        is AcrWindowsAutoReadoutListItemType -> AcrWindowsAutoReadoutItemDetailContent(itemType)
     }
 }
 

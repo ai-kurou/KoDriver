@@ -1,0 +1,43 @@
+package kurou.kodriver.feature.acrwindowsnarrator
+
+import kotlinx.coroutines.flow.first
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
+import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
+import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
+import kurou.kodriver.domain.engine.SpeechEvent
+import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
+import kurou.kodriver.domain.usecase.SpeakTextUseCase
+
+/** ACR の保存した自由文言をOS標準TTSで読み上げる。空白・TTS利用不可なら読み上げない。 */
+internal class AcrWindowsReadoutTextSpeaker(
+    private val observeBrakeOverheatText: ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase,
+    private val checkTextToSpeechAvailable: CheckTextToSpeechAvailableUseCase,
+    private val speakText: SpeakTextUseCase,
+) {
+    /** 解決済み本文は利用可否を確認済みのため、そのまま再生する。 */
+    suspend operator fun invoke(
+        event: SpeechEvent,
+        volume: Int,
+    ) {
+        val text = (event as? AcrWindowsSpeechEvent)?.resolvedText ?: readoutText(event) ?: return
+        speakText(text, volume = volume)
+    }
+
+    /** 現在の読み上げ文言。空白・TTS利用不可・対象外イベントは null。 */
+    suspend fun readoutText(event: SpeechEvent): String? {
+        if (event !is AcrWindowsSpeechEvent) return null
+        val text =
+            when (event) {
+                is AcrWindowsManualReadoutText -> {
+                    event.text
+                }
+
+                is AcrWindowsBrakeOverheat -> {
+                    formatAcrWindowsBrakeTemperatureReadoutText(observeBrakeOverheatText().first(), event.celsius)
+                }
+            }
+        return text.takeIf { it.isNotBlank() && checkTextToSpeechAvailable() }
+    }
+}

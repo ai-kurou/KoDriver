@@ -1,8 +1,10 @@
 package kurou.kodriver.feature.autoreadoutlist
 
+import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kotlin.test.Test
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AutoReadoutListItemTypeTest {
@@ -17,5 +19,10 @@ class AutoReadoutListItemTypeTest {
         assertTrue(Gt7Ps5AutoReadoutListItemType.MyBestLap.belongsTo(Simulator.Gt7Ps5))
         assertTrue(AceWindowsAutoReadoutListItemType.Flag.belongsTo(Simulator.AceWindows))
         assertFalse(AceWindowsAutoReadoutListItemType.Flag.belongsTo(Simulator.LmuWindows))
+    }
+
+    @Test
+    fun `読み上げ項目が未実装のACRはfromIdがnullを返す`() {
+        assertNull(AutoReadoutListItemType.fromId(Simulator.AcrWindows, LmuWindowsReadoutItemKey.Flag.Root))
     }
 }
