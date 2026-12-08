@@ -28,6 +28,7 @@ import kurou.kodriver.core.designsystem.generated.resources.readout_item_remaini
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_sector_yellow_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_tyre_low_warning
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_tyre_overheat_warning
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_tyre_pressure
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_tyre_temperature
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_tyre_wear
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_vehicle_approach
@@ -112,7 +113,7 @@ private fun vehicleApproachDisplayName(readoutItemKeyValue: String): String? =
     }
 
 @Composable
-private fun tyreTemperatureDisplayName(readoutItemKeyValue: String): String? =
+private fun tyreDisplayName(readoutItemKeyValue: String): String? =
     when (readoutItemKeyValue) {
         "lmu_windows_auto_tyre_temperature", "gt7_ps5_auto_tyre_temperature", "ace_windows_auto_tyre_temperature" -> {
             stringResource(Res.string.readout_item_tyre_temperature)
@@ -120,6 +121,10 @@ private fun tyreTemperatureDisplayName(readoutItemKeyValue: String): String? =
 
         "lmu_windows_auto_tyre_temperature_overheat_warning" -> {
             stringResource(Res.string.readout_item_tyre_overheat_warning)
+        }
+
+        "acr_windows_auto_tyre_pressure" -> {
+            stringResource(Res.string.readout_item_tyre_pressure)
         }
 
         "lmu_windows_auto_tyre_temperature_low_warning" -> {
@@ -222,7 +227,7 @@ public fun readoutItemDisplayName(readoutItemKeyValue: String): String =
     flagDisplayName(readoutItemKeyValue)
         ?: vehicleApproachDisplayName(readoutItemKeyValue)
         ?: vehicleDamageDisplayName(readoutItemKeyValue)
-        ?: tyreTemperatureDisplayName(readoutItemKeyValue)
+        ?: tyreDisplayName(readoutItemKeyValue)
         ?: lmuStandaloneDisplayName(readoutItemKeyValue)
         ?: aceWindowsStandaloneDisplayName(readoutItemKeyValue)
         ?: bestLapAndFuelDisplayName(readoutItemKeyValue)

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tyre_pressure_description">いずれかのタイヤの空気圧が閾値に達すると読み上げます。一度読み上げると、すべてのタイヤが閾値から5 kPa以上戻るまで再び読み上げません。</string>
+    <string name="tyre_pressure_threshold_label">%1$s kPa</string>
+    <string name="tyre_pressure_text_preview_unavailable">この端末では音声合成を利用できないため、読み上げません</string>
+    <string name="tyre_pressure_text_selected_icon">この文言を読み上げます</string>
+    <string name="tyre_pressure_text_supporting">空欄のままなら読み上げません</string>
+    <string name="tyre_pressure_kpa_insert">{kpa}を挿入</string>
+    <string name="tyre_pressure_kpa_placeholder_hint">{kpa} は閾値（kPa）に置き換わります</string>
+    <string name="tyre_pressure_text_unknown_placeholders">未対応のプレースホルダー %1$s はそのまま読み上げられます</string>
+    <string name="tyre_pressure_low_card_title">低下警告</string>
+    <string name="tyre_pressure_low_threshold_subtitle">低下の閾値</string>
+    <string name="tyre_pressure_low_threshold_description">空気圧が%1$d kPa以下になると読み上げます。</string>
+    <string name="tyre_pressure_low_threshold_reset">低下の閾値をデフォルトに戻す</string>
+    <string name="tyre_pressure_low_text_label">空気圧が閾値以下になったときの文言</string>
+    <string name="tyre_pressure_low_text_preview">低下警告の文言を再生</string>
+    <string name="tyre_pressure_low_text_reset">低下警告の文言をデフォルトに戻す</string>
+    <string name="tyre_pressure_high_card_title">上昇警告</string>
+    <string name="tyre_pressure_high_threshold_subtitle">上昇の閾値</string>
+    <string name="tyre_pressure_high_threshold_description">空気圧が%1$d kPa以上になると読み上げます。</string>
+    <string name="tyre_pressure_high_threshold_reset">上昇の閾値をデフォルトに戻す</string>
+    <string name="tyre_pressure_high_text_label">空気圧が閾値以上になったときの文言</string>
+    <string name="tyre_pressure_high_text_preview">上昇警告の文言を再生</string>
+    <string name="tyre_pressure_high_text_reset">上昇警告の文言をデフォルトに戻す</string>
+</resources>

@@ -50,6 +50,7 @@ ACE自己ベストラップ更新は保存した自由文言をOS標準TTSで読
 | 項目 | listPane キー | detailPane キー | Narrator の判定 | 保存先 |
 | --- | --- | --- | --- | --- |
 | ブレーキ温度 | `BrakeTemperature.Root` | `BrakeTemperature.OverheatWarning` | `Root` と `OverheatWarning` の有効判定（`DetermineAcrWindowsBrakeReadoutUseCase`）。いずれかの輪が閾値以上で1回（全輪が閾値より100℃以上下がると再武装、値がないメニュー・ポーズ中は状態を維持）。`{celsius}` は判定時の過熱閾値に置換 | 読み上げ・開始音・キューの共通設定に `Root` で保存。過熱警告の有効/無効・文言・閾値（300〜1000℃、既定600℃）は `AcrWindowsBrakeTemperaturePreferencesRepository` |
+| タイヤ空気圧 | `TyrePressure.Root` | `TyrePressure.LowWarning` / `TyrePressure.HighWarning` | `Root` と各警告の有効判定（`DetermineAcrWindowsTyrePressureReadoutUseCase`）。いずれかの輪が閾値以下（低下）・以上（上昇）で1回（全輪が閾値から5 kPa以上戻ると再武装、値がないメニュー・ポーズ中は状態を維持）。`{kpa}` は判定時の閾値に置換 | 読み上げ・開始音・キューの共通設定に `Root` で保存。有効/無効・閾値（低下100〜200・既定180、上昇210〜300・既定240 kPa）は `AcrWindowsTyrePressurePreferencesRepository`、文言は `AcrWindowsTyrePressureReadoutTextPreferencesRepository` |
 
 ## 項目表（LMU Windows）
 

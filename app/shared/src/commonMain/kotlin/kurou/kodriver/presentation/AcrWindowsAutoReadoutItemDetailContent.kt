@@ -2,6 +2,7 @@ package kurou.kodriver.presentation
 
 import androidx.compose.runtime.Composable
 import kurou.kodriver.feature.acrwindowsautoreadout.braketemperaturedetail.AcrWindowsAutoReadoutBrakeTemperatureDetailPane
+import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.AcrWindowsAutoReadoutTyrePressureDetailPane
 import kurou.kodriver.feature.autoreadoutlist.AcrWindowsAutoReadoutListItemType
 
 @Composable
@@ -9,6 +10,10 @@ internal fun AcrWindowsAutoReadoutItemDetailContent(itemType: AcrWindowsAutoRead
     when (itemType) {
         AcrWindowsAutoReadoutListItemType.BrakeTemperature -> {
             AcrWindowsAutoReadoutBrakeTemperatureDetailPane()
+        }
+
+        AcrWindowsAutoReadoutListItemType.TyrePressure -> {
+            AcrWindowsAutoReadoutTyrePressureDetailPane()
         }
     }
 }

@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressurePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressureReadoutTextPreferencesRepository
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.PressureKpa
+import kurou.kodriver.domain.model.ReadoutItemKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -36,6 +38,25 @@ class AcrWindowsTyrePressureSettingsUseCasesTest {
             verify(exactly = 1) { repository.observeHighThresholdKpa() }
             coVerify(exactly = 1) { repository.saveLowThresholdKpa(PressureKpa(160.0)) }
             coVerify(exactly = 1) { repository.saveHighThresholdKpa(PressureKpa(260.0)) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `有効状態は既定値を補って監視し保存をRepositoryへ委譲する`() =
+        runTest {
+            val low = AcrWindowsReadoutItemKey.TyrePressure.LowWarning
+            val high = AcrWindowsReadoutItemKey.TyrePressure.HighWarning
+            every { repository.observeEnabledStates() } returns flowOf(mapOf<ReadoutItemKey, Boolean>(low to false))
+            coEvery { repository.saveEnabledState(high, false) } returns Unit
+
+            assertEquals(
+                mapOf<ReadoutItemKey, Boolean>(low to false, high to true),
+                ObserveAcrWindowsTyrePressureEnabledStatesUseCase(repository)().first(),
+            )
+            SaveAcrWindowsTyrePressureEnabledStateUseCase(repository)(high, false)
+
+            verify(exactly = 1) { repository.observeEnabledStates() }
+            coVerify(exactly = 1) { repository.saveEnabledState(high, false) }
             confirmVerified(repository)
         }
 

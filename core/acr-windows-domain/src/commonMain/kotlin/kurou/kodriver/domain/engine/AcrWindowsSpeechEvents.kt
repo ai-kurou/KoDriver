@@ -1,7 +1,10 @@
 package kurou.kodriver.domain.engine
 
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureReadoutText
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 
@@ -21,6 +24,30 @@ public data class AcrWindowsBrakeOverheat(
         )
 
     override fun withResolvedText(text: String): AcrWindowsBrakeOverheat = copy(resolvedText = text)
+}
+
+/** 判定時点の閾値と解決済み本文を保持するタイヤ空気圧低下イベント。 */
+public data class AcrWindowsTyrePressureLow(
+    val kpa: Int,
+    override val resolvedText: String? = null,
+) : AcrWindowsSpeechEvent {
+    override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.TyrePressure.Root
+    override val narratedText: String =
+        formatAcrWindowsTyrePressureReadoutText(ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT, kpa)
+
+    override fun withResolvedText(text: String): AcrWindowsTyrePressureLow = copy(resolvedText = text)
+}
+
+/** 判定時点の閾値と解決済み本文を保持するタイヤ空気圧上昇イベント。 */
+public data class AcrWindowsTyrePressureHigh(
+    val kpa: Int,
+    override val resolvedText: String? = null,
+) : AcrWindowsSpeechEvent {
+    override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.TyrePressure.Root
+    override val narratedText: String =
+        formatAcrWindowsTyrePressureReadoutText(ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT, kpa)
+
+    override fun withResolvedText(text: String): AcrWindowsTyrePressureHigh = copy(resolvedText = text)
 }
 
 /** 手動で依頼された現在値の読み上げ。本文は依頼時点の値で確定している。 */

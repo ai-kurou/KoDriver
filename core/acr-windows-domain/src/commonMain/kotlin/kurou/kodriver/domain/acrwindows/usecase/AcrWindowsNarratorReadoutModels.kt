@@ -3,18 +3,23 @@ package kurou.kodriver.domain.acrwindows.usecase
 import kotlinx.serialization.Serializable
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.model.Celsius
+import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.ReadoutItemKey
 
 /** ACR の読み上げ判定に使う設定。テレメトリログにそのまま記録する。 */
 public data class AcrWindowsNarratorReadoutSettings(
     val enabledStates: Map<ReadoutItemKey, Boolean>,
     val brakeTemperatureHighThresholdCelsius: Celsius,
+    val tyrePressureLowThreshold: PressureKpa,
+    val tyrePressureHighThreshold: PressureKpa,
 )
 
 /** ACR の読み上げ判定が引き継ぐ状態。 */
 @Serializable
 public data class AcrWindowsNarratorState(
     val brakeOverheating: Boolean = false,
+    val tyrePressureLow: Boolean = false,
+    val tyrePressureHigh: Boolean = false,
 )
 
 /** ACR の読み上げ判定の結果。 */
