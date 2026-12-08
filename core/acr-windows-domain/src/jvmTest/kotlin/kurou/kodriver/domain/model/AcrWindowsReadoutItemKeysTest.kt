@@ -16,5 +16,14 @@ class AcrWindowsReadoutItemKeysTest {
         assertEquals(mapOf<ReadoutItemKey, Boolean>(key to true), spec.startSoundEnabledStateDefault)
         assertEquals(mapOf<ReadoutItemKey, Boolean>(key to true), spec.queueEnabledStateDefault)
         assertEquals(key, ReadoutItemKeyRegistry.fromValue("acr_windows_auto_brake_temperature"))
+        val manualReadout = requireNotNull(spec.manualReadout)
+        assertEquals(emptyMap(), manualReadout.itemPhrases)
+        val definition = manualReadout.itemDefinitions.values.single()
+        assertEquals(key.value, definition.key)
+        assertEquals(ManualReadoutItemCategory.BRAKE, definition.category)
+        assertEquals("ブレーキ温度", definition.name)
+        assertEquals("ブレーキ温度は{celsius}℃", definition.textDefault)
+        assertEquals("ブレーキ温度は500℃", definition.previewFormatter(definition.textDefault))
+        assertEquals(listOf("{other}"), definition.findUnknownPlaceholders("{celsius}{other}"))
     }
 }

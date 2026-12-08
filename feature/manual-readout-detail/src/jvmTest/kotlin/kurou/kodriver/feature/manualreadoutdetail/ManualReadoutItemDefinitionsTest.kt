@@ -13,8 +13,7 @@ class ManualReadoutItemDefinitionsTest {
     @Test
     fun `simulator別定義をレジストリ登録済みのSimulator順に集約し未知IDを空で扱う`() {
         assertEquals(
-            // ACR は手動読み上げの項目が未実装でレジストリに登録されない。
-            (Simulator.entries - Simulator.AcrWindows).map { it.id },
+            Simulator.entries.map { it.id },
             manualReadoutItemDefinitions.keys.toList(),
         )
         manualReadoutItemDefinitions.forEach { (simulatorId, definitions) ->
