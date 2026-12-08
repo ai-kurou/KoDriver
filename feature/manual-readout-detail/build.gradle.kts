@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.core.manualReadoutDomain)
             implementation(projects.core.speechRecognitionDomain)
             implementation(projects.core.aceWindowsDomain)
+            implementation(projects.core.acrWindowsDomain)
             implementation(projects.core.lmuWindowsDomain)
             implementation(libs.compose.foundation)
             implementation(libs.compose.animation)

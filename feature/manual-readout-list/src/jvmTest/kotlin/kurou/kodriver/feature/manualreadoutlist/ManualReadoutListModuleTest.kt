@@ -93,7 +93,7 @@ class ManualReadoutListModuleTest {
                     try {
                         val state = viewModel.uiState.first { it.sets.isNotEmpty() }
                         assertEquals(listOf(ManualReadoutSet(id = simulator.id)), state.sets)
-                        assertEquals(simulator != Simulator.AcrWindows, state.canReadSets)
+                        assertEquals(true, state.canReadSets)
                         val request = ManualReadoutRequest(simulator.id, simulator.id)
                         coEvery { requestRepository.request(request) } returns Unit
                         viewModel.readSet(simulator.id)

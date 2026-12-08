@@ -66,6 +66,10 @@ GT7 PS5 の補足は次のとおり。
 - 空欄テンプレートなら、0周以下やデータ無しでも読まない。
 - GT7 と LMU のキーはそれぞれ `gt7_ps5_`・`lmu_windows_` 接頭辞を持ち衝突しない。
 
+### ACR Windows（1項目）
+
+「ブレーキ温度」（`AcrWindowsReadoutItemKey.BrakeTemperature.Root`、`acr_windows_auto_brake_temperature`）は項目の追加・編集・試聴まで対応済み。ACR の Narrator は手動読み上げの依頼に未対応のため、一覧の ▶・ホットキーで依頼しても読み上げない。音声認識の語句は未登録。
+
 ### ACE Windows（6項目）
 
 キーは `AceWindowsReadoutItemKey.` の接頭辞を省略し、`value` の値（`ace_windows_` 接頭辞）を括弧内に示す。手動項目の順は「燃料残量」「燃料残り周回数」「自己ベストラップ」「タイヤ温度」「ブレーキ温度」「前後車ギャップ」。
