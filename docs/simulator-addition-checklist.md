@@ -19,6 +19,9 @@
 - [ ] `app/desktopApp` の `Main.kt` と `app/androidApp` の `KoDriverApplication.kt`: データ層の Koin モジュールを追加する。
 - [ ] データ層の Koin モジュール: 自動タブの設定リセット実装を `bind AutoReadoutSettingsResetter::class` で登録する（漏れると「設定を初期化」の対象から外れる）。
 - [ ] `app/shared` の `FeatureModules.kt`: Narrator・デバッグ状態ペイン・自動タブの詳細ペインの Koin モジュールを追加する。
+- [ ] Narrator の Koin モジュール（例: `feature/ace-windows-narrator` の `AceWindowsNarratorModule.kt`）: シミュレーターを登録する時点で（読み上げの実装を後回しにする場合でも）、次を `named(シミュレーターID)` で登録する。漏れてもコンパイルエラーにはならず、依存解決が実行時に失敗する。
+  - `TextToSpeechEngine`: 開始音設定の試聴が解決する（`OtherReadoutStartSoundDetailModule`）。この `TextToSpeechEngine` を作る `NarratorEngine` には `onPlaybackActiveChanged`（再生状態の通知）も渡す。無いと試聴音を音声認識が拾う。
+  - `PlayStartSoundForKeyUseCase`・`SpeakTextUseCase`: 手動読み上げセット詳細が解決する（`ManualReadoutSetDetailModule`）。`PlayStartSoundForKeyUseCase` は `TextToSpeechEngine` を、`SpeakTextUseCase` は `ObserveVoiceUseCase`・`ObserveVoiceSpeedUseCase`・`ObserveVoicePitchUseCase` も必要とするため、これらも `named` で登録する。
 - [ ] `app/shared` の `AppScreenEffects.kt`: `AppNarratorEffects` に Narrator の Effect を追加する。Narrator は共通化せずコピーして作る（[`narrator-viewmodel-design.md`](narrator-viewmodel-design.md)）。
 - [ ] `server`（KoDriver サーバー経由で配信する場合）: `*Routes.kt` と `*ServerUseCases.kt` を作り、`Application.kt` の `KoDriverServerUseCases`・`createKoDriverServer`・`routing` に追加する。
 
