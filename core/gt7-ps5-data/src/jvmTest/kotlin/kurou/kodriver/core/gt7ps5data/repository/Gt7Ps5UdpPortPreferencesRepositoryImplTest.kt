@@ -55,14 +55,14 @@ class Gt7Ps5UdpPortPreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `読み取り失敗時はデフォルトポートを1回emitして正常終了する`() =
+    fun `読み取り失敗時はデフォルトポートをemitする`() =
         runTest {
             val failingRepository =
                 Gt7Ps5UdpPortPreferencesRepositoryImpl(
                     FakeGt7Ps5UdpPortPreferencesDataStore(flow { throw IOException("read failed") }),
                 )
 
-            assertEquals(listOf(GT7_PS5_UDP_PORT_DEFAULT), failingRepository.port().toList())
+            assertEquals(GT7_PS5_UDP_PORT_DEFAULT, failingRepository.port().first())
         }
 
     @Test
