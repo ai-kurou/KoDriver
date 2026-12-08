@@ -79,6 +79,7 @@ kotlin {
             implementation(projects.feature.aceWindowsAutoReadoutMyBestLapDetail)
             implementation(projects.feature.aceWindowsAutoReadoutRemainingFuelLapsDetail)
             implementation(projects.feature.aceWindowsAutoReadoutBrakeTemperatureDetail)
+            implementation(projects.feature.acrWindowsAutoReadoutBrakeTemperatureDetail)
             implementation(projects.feature.aceWindowsAutoReadoutFfbClippingDetail)
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)

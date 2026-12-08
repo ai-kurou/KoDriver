@@ -25,7 +25,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AutoReadoutListViewModelAcrWindowsTest {
@@ -79,9 +78,8 @@ class AutoReadoutListViewModelAcrWindowsTest {
             viewModel.onStartSoundEnabledChanged(key, false)
             viewModel.onQueueEnabledChanged(key, false)
 
-            // 詳細画面が未実装のため、項目を選んでも選択状態にならない。
             viewModel.onItemSelected(key)
-            assertNull(viewModel.uiState.first().selectedItem)
+            assertEquals(AcrWindowsAutoReadoutListItemType.BrakeTemperature, viewModel.uiState.first().selectedItem)
 
             coVerify(exactly = 1) { readoutRepository.saveAutoReadoutEnabledState("acr_windows", key, true) }
             coVerify(exactly = 1) { startSoundRepository.saveStartSoundEnabledState(key, false) }

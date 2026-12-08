@@ -27,6 +27,10 @@ kotlin {
             dependencies {
                 implementation(projects.core.domain)
                 implementation(projects.core.acrWindowsDomain)
+                implementation(projects.core.autoReadoutDomain)
+                implementation(libs.androidx.datastore.core)
+                implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
+                implementation(libs.kotlinx.serialization.protobuf)
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(libs.kotlinx.coroutinesCore)
                 implementation(project.dependencies.platform(libs.koin.bom))
@@ -48,6 +52,8 @@ kotlin {
             dependencies { implementation(projects.core.windowsSharedMemory) }
         }
         jvmTest.dependencies {
+            implementation(libs.mockk)
+            implementation(libs.androidx.datastore.core)
             implementation(libs.kotlin.testJunit)
             implementation(libs.junit)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

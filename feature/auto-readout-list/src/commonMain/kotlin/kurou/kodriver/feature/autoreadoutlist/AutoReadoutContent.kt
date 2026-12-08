@@ -281,11 +281,12 @@ private fun AutoReadoutSelectedDetailPane(
 
 /**
  * 詳細から一覧へ戻るときにも共有要素のアニメーションを付ける項目か。
- * 試験導入のため、現在はLMU・ACE・GT7の全項目。
+ * 試験導入のため、現在はLMU・ACE・ACR・GT7の全項目。
  */
 private fun AutoReadoutListItemType?.hasBackTransition(): Boolean =
     this is LmuWindowsAutoReadoutListItemType ||
         this is AceWindowsAutoReadoutListItemType ||
+        this is AcrWindowsAutoReadoutListItemType ||
         this is Gt7Ps5AutoReadoutListItemType
 
 @Preview(showBackground = true)

@@ -1,0 +1,18 @@
+package kurou.kodriver.domain.acrwindows.model
+
+import kurou.kodriver.domain.model.Celsius
+
+/** ACR (Assetto Corsa Rally) のブレーキ過熱警告の高温閾値（摂氏）のデフォルト値。 */
+public val ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT: Celsius = Celsius(600)
+
+/** ACR (Assetto Corsa Rally) のブレーキ過熱警告の高温閾値スライダーの下限（摂氏）。 */
+public val ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MIN: Celsius = Celsius(300)
+
+/** ACR (Assetto Corsa Rally) のブレーキ過熱警告の高温閾値スライダーの上限（摂氏）。 */
+public val ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MAX: Celsius = Celsius(1000)
+
+/** ACR (Assetto Corsa Rally) のブレーキ温度警告文言の摂氏温度プレースホルダー。 */
+public const val ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACRHOLDER: String = "{celsius}"
+
+/** ACR (Assetto Corsa Rally) のブレーキ過熱警告の読み上げ文言のデフォルト値。 */
+public const val ACR_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT: String = "ブレーキ温度は{celsius}℃以上"

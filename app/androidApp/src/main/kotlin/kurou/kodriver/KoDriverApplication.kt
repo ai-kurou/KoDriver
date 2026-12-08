@@ -53,7 +53,7 @@ public class KoDriverApplication : Application() {
                     androidDataModule(this@KoDriverApplication),
                     androidLmuWindowsDataModule(this@KoDriverApplication),
                     androidAceWindowsDataModule(this@KoDriverApplication),
-                    androidAcrWindowsDataModule,
+                    androidAcrWindowsDataModule(this@KoDriverApplication),
                     gt7Ps5DataModule,
                     deviceVolumeDataModule,
                     serverDiscoveryDataModule,
