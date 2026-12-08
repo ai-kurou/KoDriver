@@ -1,5 +1,7 @@
 package kurou.kodriver.domain.model
 
+import kurou.kodriver.domain.acrwindows.model.matchAcrWindowsManualReadoutPhrase
+import kurou.kodriver.domain.util.ManualReadoutPhraseMatch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -17,7 +19,14 @@ class AcrWindowsReadoutItemKeysTest {
         assertEquals(mapOf<ReadoutItemKey, Boolean>(key to true), spec.queueEnabledStateDefault)
         assertEquals(key, ReadoutItemKeyRegistry.fromValue("acr_windows_auto_brake_temperature"))
         val manualReadout = requireNotNull(spec.manualReadout)
-        assertEquals(emptyMap(), manualReadout.itemPhrases)
+        assertEquals(
+            mapOf(key.value to listOf("ブレーキ温度", "ブレーキの温度", "ブレーキ熱")),
+            manualReadout.itemPhrases,
+        )
+        assertEquals(
+            ManualReadoutPhraseMatch(key.value, "ブレーキの温度"),
+            matchAcrWindowsManualReadoutPhrase(listOf("ブレーキの温度を教えて")),
+        )
         val definition = manualReadout.itemDefinitions.values.single()
         assertEquals(key.value, definition.key)
         assertEquals(ManualReadoutItemCategory.BRAKE, definition.category)

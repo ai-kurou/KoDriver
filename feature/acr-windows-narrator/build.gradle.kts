@@ -14,6 +14,7 @@ kotlin {
             implementation(projects.core.acrWindowsDomain)
             implementation(projects.core.narrator)
             implementation(projects.core.autoReadoutDomain)
+            implementation(projects.core.manualReadoutDomain)
             implementation(projects.core.telemetryLogDomain)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)

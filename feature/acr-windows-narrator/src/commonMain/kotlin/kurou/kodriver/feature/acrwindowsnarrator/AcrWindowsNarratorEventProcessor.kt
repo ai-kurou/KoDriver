@@ -14,6 +14,7 @@ import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorState
+import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -69,17 +70,61 @@ internal class AcrWindowsNarratorEventProcessor(
         previousVehicle = vehicle
     }
 
+    /** 手動読み上げを手動優先で再生してログに保存する。読み上げに至れば true。 */
+    suspend fun processManualReadout(
+        event: AcrWindowsManualReadoutText,
+        vehicle: AcrWindowsVehicleData?,
+        observedAtMs: Long,
+        playStartSound: Boolean,
+    ): Boolean {
+        val text = runCatchingNarratorError { readoutText(event) }?.takeIf { it.isNotBlank() }
+        val outcome =
+            if (text == null) {
+                NarrationOutcome.SKIPPED
+            } else {
+                speak(
+                    event.withResolvedText(text),
+                    autoReadoutOrder = emptyList(),
+                    queueEnabledStates = emptyMap(),
+                    isManual = true,
+                    playStartSound = playStartSound,
+                )
+            }
+        runCatchingTelemetryLogSave {
+            saveTelemetryLog(
+                createdAt = observedAtMs,
+                narrationOutcome = outcome,
+                narrationSource = NarrationSource.MANUAL,
+                simulator = Simulator.AcrWindows,
+                readoutItemKey = event.readoutItemKey,
+                narratedText = text.orEmpty(),
+                telemetryJson = manualTelemetryJson(vehicle, observedAtMs),
+            )
+        }
+        return outcome != NarrationOutcome.SKIPPED
+    }
+
+    private fun manualTelemetryJson(
+        vehicle: AcrWindowsVehicleData?,
+        observedAtMs: Long,
+    ): String {
+        val vehicleJson = vehicle?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) }
+        return """{"vehicle":$vehicleJson,"observedAtMs":$observedAtMs}"""
+    }
+
     private fun speak(
         event: AcrWindowsSpeechEvent,
         autoReadoutOrder: List<ReadoutItemKey>,
         queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        isManual: Boolean = false,
+        playStartSound: Boolean = true,
     ): NarrationOutcome =
         speakWithOutcome(
             eventKey = event.readoutItemKey,
             currentKey = { ttsEngine.currentReadoutItemKey },
             autoReadoutOrder = autoReadoutOrder,
             queueEnabled = queueEnabledStates[event.readoutItemKey] == true,
-            speak = { queue -> ttsEngine.speak(event, queue, isManual = false, playStartSound = true) },
+            speak = { queue -> ttsEngine.speak(event, queue, isManual, playStartSound) },
             outcomes =
                 SpeakOutcomes(
                     skipped = NarrationOutcome.SKIPPED,
@@ -87,7 +132,7 @@ internal class AcrWindowsNarratorEventProcessor(
                     interrupted = NarrationOutcome.INTERRUPTED,
                     spoken = NarrationOutcome.SPOKEN,
                 ),
-            isManual = false,
+            isManual = isManual,
             currentIsManual = { ttsEngine.currentIsManual },
         )
 

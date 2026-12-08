@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
+import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
@@ -29,6 +30,10 @@ internal class AcrWindowsReadoutTextSpeaker(
         if (event !is AcrWindowsSpeechEvent) return null
         val text =
             when (event) {
+                is AcrWindowsManualReadoutText -> {
+                    event.text
+                }
+
                 is AcrWindowsBrakeOverheat -> {
                     formatAcrWindowsBrakeTemperatureReadoutText(observeBrakeOverheatText().first(), event.celsius)
                 }

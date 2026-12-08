@@ -17,10 +17,12 @@ import kurou.kodriver.domain.microphone.usecase.CheckRecordAudioPermissionGrante
 import kurou.kodriver.domain.microphone.usecase.ObserveMicrophoneCutQuietSoundInCommandUseCase
 import kurou.kodriver.domain.microphone.usecase.ObserveMicrophoneCutQuietSoundLevelUseCase
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
+import kurou.kodriver.domain.model.registerAcrWindowsReadoutItemKeys
 import kurou.kodriver.domain.model.registerGt7Ps5ReadoutItemKeys
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 import kurou.kodriver.domain.speechrecognition.model.SpeechRecognitionEvent
@@ -50,6 +52,7 @@ class SpeechRecognitionViewModelManualReadoutTest {
         registerLmuWindowsReadoutItemKeys()
         registerGt7Ps5ReadoutItemKeys()
         registerAceWindowsReadoutItemKeys()
+        registerAcrWindowsReadoutItemKeys()
         Dispatchers.setMain(UnconfinedTestDispatcher())
     }
 
@@ -133,13 +136,18 @@ class SpeechRecognitionViewModelManualReadoutTest {
     }
 
     @Test
-    fun `音声コマンドが未実装のACRを選択中なら依頼しない`() {
+    fun `ACRを選択中ならACRの項目だけを依頼する`() {
         simulatorRepository.selected.value = Simulator.AcrWindows
         createListeningViewModel()
 
-        events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("燃料周回を教えて")))
+        events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("ブレーキ温度を教えて")))
 
-        assertEquals(emptyList(), itemRequestRepository.requests)
+        assertEquals(
+            listOf(
+                voiceRequest(Simulator.AcrWindows.id, AcrWindowsReadoutItemKey.BrakeTemperature.Root.value, "ブレーキ温度"),
+            ),
+            itemRequestRepository.requests,
+        )
     }
 
     @Test

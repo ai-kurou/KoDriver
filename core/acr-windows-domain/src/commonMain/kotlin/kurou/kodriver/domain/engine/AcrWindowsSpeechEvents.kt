@@ -22,3 +22,14 @@ public data class AcrWindowsBrakeOverheat(
 
     override fun withResolvedText(text: String): AcrWindowsBrakeOverheat = copy(resolvedText = text)
 }
+
+/** 手動で依頼された現在値の読み上げ。本文は依頼時点の値で確定している。 */
+public data class AcrWindowsManualReadoutText(
+    val text: String,
+    override val resolvedText: String? = null,
+) : AcrWindowsSpeechEvent {
+    override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.BrakeTemperature.Root
+    override val narratedText: String = resolvedText ?: text
+
+    override fun withResolvedText(text: String): AcrWindowsManualReadoutText = copy(resolvedText = text)
+}
