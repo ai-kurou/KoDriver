@@ -221,6 +221,7 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 4) { setRepository.observeSets() }
             verify(exactly = 2) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 2) { ttsEngine.speak(event, false, true, true) }
+            assertEquals(2, json.size)
             json.forEach { telemetryJson ->
                 coVerify(exactly = 2) {
                     telemetryLogRepository.saveTelemetryLog(
