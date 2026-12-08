@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,22 +25,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Feedback
-import androidx.compose.material.icons.filled.HeadsetMic
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlaylistRemove
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -62,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -70,13 +58,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 import kotlinx.coroutines.launch
 import kurou.kodriver.core.designsystem.KoDriverHintRow
 import kurou.kodriver.core.designsystem.KoDriverHintSheetRow
 import kurou.kodriver.core.designsystem.KoDriverListEntrance
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.KoDriverTopFloatingVisibility
+import kurou.kodriver.core.designsystem.KoDriverVerticalScrollbar
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.core.designsystem.simulatorDisplayName
@@ -199,6 +192,11 @@ private fun TelemetryLogListContent(
             onDeleteClick = onDeleteClick,
         )
 
+        KoDriverVerticalScrollbar(
+            listState = listState,
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+        )
+
         KoDriverTopFloatingVisibility(
             visible = showNewLogsButton,
             modifier =
@@ -311,10 +309,11 @@ private fun TelemetryLogEmptyState(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
         ) {
-            Icon(
-                imageVector = Icons.Outlined.Inbox,
+            KoDriverSymbol(
+                icon = MaterialSymbols.INBOX,
                 contentDescription = null,
-                modifier = Modifier.size(TELEMETRY_LOG_EMPTY_STATE_ICON_SIZE),
+                style = KoDriverSymbolStyle.Outlined,
+                size = TELEMETRY_LOG_EMPTY_STATE_ICON_SIZE,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
@@ -426,8 +425,8 @@ private fun TelemetryLogListItem(
                     isSelected = isSelected,
                     narrationOutcome = log.narrationOutcome,
                 )
-                Icon(
-                    imageVector = narrationOutcomeIcon(log.narrationOutcome),
+                KoDriverSymbol(
+                    icon = narrationOutcomeIcon(log.narrationOutcome),
                     contentDescription =
                         stringResource(
                             when (log.narrationOutcome) {
@@ -461,8 +460,8 @@ private fun TelemetryLogListItem(
                             menuExpanded = true
                         },
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
+                        KoDriverSymbol(
+                            icon = MaterialSymbols.MORE_VERT,
                             contentDescription = stringResource(Res.string.telemetry_log_more_button),
                         )
                     }
@@ -472,7 +471,12 @@ private fun TelemetryLogListItem(
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(Res.string.telemetry_log_feedback_menu_item)) },
-                            leadingIcon = { Icon(imageVector = Icons.Default.Feedback, contentDescription = null) },
+                            leadingIcon = {
+                                KoDriverSymbol(
+                                    icon = MaterialSymbols.FEEDBACK,
+                                    contentDescription = null,
+                                )
+                            },
                             onClick = {
                                 menuExpanded = false
                                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -487,8 +491,8 @@ private fun TelemetryLogListItem(
                                 )
                             },
                             leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
+                                KoDriverSymbol(
+                                    icon = MaterialSymbols.DELETE,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.error,
                                 )
@@ -597,8 +601,8 @@ private fun TelemetryLogNarrationSourceBadge(
                 .background(backgroundColor.copy(alpha = backgroundColor.alpha * backgroundAlpha)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = narrationSourceIcon(source),
+        KoDriverSymbol(
+            icon = narrationSourceIcon(source),
             contentDescription =
                 stringResource(
                     when (source) {
@@ -607,23 +611,23 @@ private fun TelemetryLogNarrationSourceBadge(
                     },
                 ),
             tint = contentColor.applySkippedAlpha(narrationOutcome),
-            modifier = Modifier.size(18.dp),
+            size = 18.dp,
         )
     }
 }
 
-internal fun narrationSourceIcon(source: NarrationSource): ImageVector =
+internal fun narrationSourceIcon(source: NarrationSource): SymbolIcon =
     when (source) {
-        NarrationSource.AUTO -> Icons.Default.HeadsetMic
-        NarrationSource.MANUAL -> Icons.Default.TouchApp
+        NarrationSource.AUTO -> MaterialSymbols.HEADSET_MIC
+        NarrationSource.MANUAL -> MaterialSymbols.TOUCH_APP
     }
 
-internal fun narrationOutcomeIcon(outcome: NarrationOutcome): ImageVector =
+internal fun narrationOutcomeIcon(outcome: NarrationOutcome): SymbolIcon =
     when (outcome) {
-        NarrationOutcome.QUEUED -> Icons.AutoMirrored.Filled.PlaylistAdd
-        NarrationOutcome.SPOKEN -> Icons.AutoMirrored.Filled.VolumeUp
-        NarrationOutcome.INTERRUPTED -> Icons.Filled.PlaylistRemove
-        NarrationOutcome.SKIPPED -> Icons.AutoMirrored.Filled.VolumeOff
+        NarrationOutcome.QUEUED -> MaterialSymbols.PLAYLIST_ADD
+        NarrationOutcome.SPOKEN -> MaterialSymbols.VOLUME_UP
+        NarrationOutcome.INTERRUPTED -> MaterialSymbols.PLAYLIST_REMOVE
+        NarrationOutcome.SKIPPED -> MaterialSymbols.VOLUME_OFF
     }
 
 private fun formatTimeOfDay(milliseconds: Long): String {

@@ -95,6 +95,34 @@ class ManualReadoutContentTest {
     }
 
     @Test
+    fun `選択中のセットが削除されて選択も解除されたら詳細を残さない`() {
+        val state =
+            mutableStateOf(
+                ManualReadoutListUiState(sets = listOf(ManualReadoutSet("target")), selectedSetId = "target"),
+            )
+        rule.setContent {
+            KoDriverTheme {
+                Box(modifier = Modifier.requiredSize(360.dp, 640.dp)) {
+                    ManualReadoutContentScaffold(
+                        uiState = state.value,
+                        simulatorId = "lmu_windows",
+                        simulatorName = "LMU",
+                        windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(360f, 640f),
+                        onAddSet = {},
+                        onReadSet = {},
+                        onSetClick = {},
+                        onClearSelectedSet = {},
+                        detailContent = { id, _, _ -> Text("詳細 $id") },
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("詳細 target").assertExists()
+        rule.runOnIdle { state.value = ManualReadoutListUiState(sets = emptyList(), selectedSetId = null) }
+        rule.onNodeWithText("詳細 target").assertDoesNotExist()
+    }
+
+    @Test
     fun `行の選択で詳細スロットへIDを渡し戻る操作で一覧へ戻す`() {
         val state = mutableStateOf(ManualReadoutListUiState(sets = listOf(ManualReadoutSet("target"))))
         rule.setContent {

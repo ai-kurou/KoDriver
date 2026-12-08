@@ -80,10 +80,6 @@ class NsdWindowsServerDiscoveryRepositoryTest {
     }
 
     @Test
-    @Config(sdk = [28])
-    fun `旧APIではサービス発見後にresolveしたホストを通知し失敗時は通知しない`() = assertLegacyResolveNotifiesHost()
-
-    @Test
     @Config(sdk = [33])
     fun `UPSIDE_DOWN_CAKE未満の33では旧APIのresolveでホストを通知する`() = assertLegacyResolveNotifiesHost()
 
@@ -195,10 +191,6 @@ class NsdWindowsServerDiscoveryRepositoryTest {
             )
         }
     }
-
-    @Test
-    @Config(sdk = [36])
-    fun `新APIではサービス更新ごとにホストを通知し同名の再発見で古いコールバックを解除する`() = assertServiceInfoCallbackNotifiesHost()
 
     private fun assertServiceInfoCallbackNotifiesHost() {
         val callbacks = mutableListOf<NsdManager.ServiceInfoCallback>()

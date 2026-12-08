@@ -80,7 +80,7 @@ class SpeechRecognitionListViewModelTest {
         }
 
     @Test
-    fun `ACE選択中だけ正式リリース前の案内を出す指示にする`() =
+    fun `正式リリース前のシミュレーター選択中だけ正式リリース前の案内を出す指示にする`() =
         runTest(dispatcher) {
             every { simulatorRepository.selectedSimulator() } returns flowOf(Simulator.AceWindows)
             every { guideRepository.guideGroups(Simulator.AceWindows) } returns emptyList()
@@ -88,7 +88,7 @@ class SpeechRecognitionListViewModelTest {
             val viewModel = createViewModel()
             val collector = launch(dispatcher) { viewModel.uiState.collect {} }
             try {
-                assertEquals(true, viewModel.uiState.value.isAceSelected)
+                assertEquals("ace_windows", viewModel.uiState.value.preReleaseSimulatorId)
             } finally {
                 collector.cancel()
                 viewModel.viewModelScope.cancel()

@@ -10,6 +10,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.Posture
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
@@ -36,10 +37,14 @@ import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.launch
 import kurou.kodriver.core.designsystem.AppBackHandler
 import kurou.kodriver.core.designsystem.KoDriverListPaneWidth
+import kurou.kodriver.core.designsystem.KoDriverPaneBoundsAnimationSpec
+import kurou.kodriver.core.designsystem.KoDriverPaneEnterTransition
+import kurou.kodriver.core.designsystem.KoDriverPaneExitTransition
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.predictiveBackDetailPane
 import kurou.kodriver.core.designsystem.shouldCollapseDetailPane
+import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -145,6 +150,9 @@ internal fun ManualReadoutContentScaffold(
     val scope = rememberCoroutineScope()
     // 詳細を閉じて一覧へ戻ったとき、直前に開いたセットの行へフォーカスを戻すために、開いたセットの ID を覚えておく
     var lastOpenedSetId by remember { mutableStateOf<String?>(null) }
+    // 詳細を閉じるときの退出フェードの間も詳細を描画し続けるため、直前に開いたセットの ID を覚えておく
+    var lastSelectedSetId by remember { mutableStateOf<String?>(null) }
+    uiState.selectedSetId?.let { lastSelectedSetId = it }
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
     val navigateBack = {
         predictiveBackProgress = 0f
@@ -172,35 +180,50 @@ internal fun ManualReadoutContentScaffold(
 
     Box(modifier = modifier.constrainToTabletopTopPane(windowPosture)) {
         ListDetailPaneScaffold(
-            directive = navigator.scaffoldDirective,
+            directive = navigator.scaffoldDirective.withoutAutoFocusOnCurrentDestination(),
             scaffoldState = navigator.scaffoldState,
             paneExpansionState = paneExpansionState,
             paneExpansionDragHandle = { VerticalDivider() },
             modifier = Modifier.fillMaxSize(),
             listPane = {
-                ManualReadoutListPaneContent(
-                    uiState = uiState,
-                    simulatorId = simulatorId,
-                    listState = listState,
-                    gridState = gridState,
-                    simulatorName = simulatorName,
-                    onAddSet = onAddSet,
-                    onReadSet = onReadSet,
-                    onDeleteSet = onDeleteSet,
-                    onTogglePlayButtonLayout = onTogglePlayButtonLayout,
-                    onSetClick = {
-                        lastOpenedSetId = it
-                        onSetClick(it)
-                    },
-                    onSelectedSetClick = onClearSelectedSet,
-                    restoreFocusSetId = lastOpenedSetId.takeIf { uiState.selectedSetId == null },
-                    onFocusRestored = { lastOpenedSetId = null },
-                )
+                AnimatedPane(
+                    enterTransition = KoDriverPaneEnterTransition,
+                    exitTransition = KoDriverPaneExitTransition,
+                    boundsAnimationSpec = KoDriverPaneBoundsAnimationSpec,
+                ) {
+                    ManualReadoutListPaneContent(
+                        uiState = uiState,
+                        simulatorId = simulatorId,
+                        listState = listState,
+                        gridState = gridState,
+                        simulatorName = simulatorName,
+                        onAddSet = onAddSet,
+                        onReadSet = onReadSet,
+                        onDeleteSet = onDeleteSet,
+                        onTogglePlayButtonLayout = onTogglePlayButtonLayout,
+                        onSetClick = {
+                            lastOpenedSetId = it
+                            onSetClick(it)
+                        },
+                        onSelectedSetClick = onClearSelectedSet,
+                        restoreFocusSetId = lastOpenedSetId.takeIf { uiState.selectedSetId == null },
+                        onFocusRestored = { lastOpenedSetId = null },
+                    )
+                }
             },
             detailPane = {
-                uiState.selectedSetId?.let { setId ->
-                    Box(modifier = Modifier.predictiveBackDetailPane(predictiveBackProgress)) {
-                        key(setId) { detailContent(setId, navigator.canNavigateBack(), navigateBack) }
+                // 削除済みのセットは退出中でも描画しない
+                val detailSetId =
+                    uiState.selectedSetId ?: lastSelectedSetId?.takeIf { id -> uiState.sets.any { it.id == id } }
+                detailSetId?.let { setId ->
+                    AnimatedPane(
+                        enterTransition = KoDriverPaneEnterTransition,
+                        exitTransition = KoDriverPaneExitTransition,
+                        boundsAnimationSpec = KoDriverPaneBoundsAnimationSpec,
+                    ) {
+                        Box(modifier = Modifier.predictiveBackDetailPane(predictiveBackProgress)) {
+                            key(setId) { detailContent(setId, navigator.canNavigateBack(), navigateBack) }
+                        }
                     }
                 }
             },

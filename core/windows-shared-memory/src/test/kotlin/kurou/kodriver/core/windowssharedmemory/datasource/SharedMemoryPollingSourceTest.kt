@@ -79,6 +79,8 @@ class SharedMemoryPollingSourceTest {
             val values = CopyOnWriteArrayList<Int>()
             val job = launch { source.bufferFlow.collect { values.add(it.getInt(0)) } }
 
+            // 読み取り回数だけでは受信を保証できないため、値が届くのを待つ。
+            withTimeout(5_000) { while (values.isEmpty()) delay(1) }
             awaitReads(reader, 5)
 
             assertEquals(listOf(0), values.toList())
@@ -114,6 +116,8 @@ class SharedMemoryPollingSourceTest {
             val values = CopyOnWriteArrayList<Int>()
             val job = launch { source.bufferFlow.collect { values.add(it.getInt(0)) } }
 
+            // 読み取り回数だけでは受信を保証できないため、値が届くのを待つ。
+            withTimeout(5_000) { while (values.isEmpty()) delay(1) }
             awaitReads(reader, 5)
             job.cancelAndJoin()
 

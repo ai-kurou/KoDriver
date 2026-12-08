@@ -1,7 +1,5 @@
 package kurou.kodriver.core.designsystem
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -15,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -42,7 +41,7 @@ class KoDriverHintRowTest {
                     trailingText = "上から順",
                 ) {
                     KoDriverHintSheetRow(
-                        icon = Icons.Default.Info,
+                        icon = MaterialSymbols.INFO,
                         title = "並べ替え",
                         description = "ドラッグで並べ替えます",
                     )
@@ -108,5 +107,31 @@ class KoDriverHintRowTest {
         rule.waitForIdle()
 
         assertSame(haptic, sheetHaptic)
+    }
+
+    @Test
+    fun `Material Symbols のアイコンでもシートの行を表示し、グリフ文字をテキストとして公開しない`() {
+        rule.setContent {
+            KoDriverTheme {
+                KoDriverHintRow(label = "読み上げ優先度", helpContentDescription = "優先度の説明") {
+                    KoDriverHintSheetRow(
+                        icon = MaterialSymbols.INFO,
+                        title = "塗り",
+                        description = "塗りつぶしの行です",
+                    )
+                    KoDriverHintSheetRow(
+                        icon = MaterialSymbols.INFO,
+                        title = "枠線",
+                        description = "枠線の行です",
+                        iconStyle = KoDriverSymbolStyle.Outlined,
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithContentDescription("優先度の説明").performClick()
+        rule.onNodeWithText("塗りつぶしの行です").assertIsDisplayed()
+        rule.onNodeWithText("枠線の行です").assertIsDisplayed()
+        rule.onNodeWithText("info").assertDoesNotExist()
     }
 }

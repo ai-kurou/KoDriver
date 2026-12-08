@@ -7,23 +7,16 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
@@ -54,10 +47,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
 import kurou.kodriver.core.designsystem.KoDriverRadioRow
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.feedback.model.FeedbackType
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -163,13 +160,7 @@ public fun OtherFeedbackDetailPaneContent(
         onBack = onBack,
         modifier = modifier,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(KoDriverSpacing.large),
-        ) {
+        KoDriverScrollableColumn(contentPadding = PaddingValues(KoDriverSpacing.large)) {
             FeedbackDescription(onOpenSentry = onOpenSentryWithHaptic)
             Spacer(modifier = Modifier.height(KoDriverSpacing.large))
             FeedbackTypeSelector(selectedType = uiState.type, onTypeSelected = onTypeSelected)
@@ -232,11 +223,12 @@ private fun FeedbackDescription(onOpenSentry: () -> Unit) {
                                 placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
                             ),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                        KoDriverSymbol(
+                            icon = MaterialSymbols.OPEN_IN_NEW,
                             contentDescription = null,
+                            style = KoDriverSymbolStyle.Outlined,
+                            size = 12.dp,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(12.dp),
                         )
                     },
             ),
@@ -430,10 +422,10 @@ private fun AttachedTelemetryLogChip(
                 },
                 modifier = Modifier.size(InputChipDefaults.IconSize),
             ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
+                KoDriverSymbol(
+                    icon = MaterialSymbols.CLOSE,
                     contentDescription = stringResource(Res.string.feedback_detach_telemetry_log),
-                    modifier = Modifier.size(InputChipDefaults.IconSize),
+                    size = InputChipDefaults.IconSize,
                 )
             }
         },

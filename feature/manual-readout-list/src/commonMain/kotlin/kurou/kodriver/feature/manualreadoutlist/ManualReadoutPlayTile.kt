@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -36,9 +34,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kotlinx.coroutines.delay
 import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.PlayingEqualizer
 import kurou.kodriver.core.designsystem.fullBackgroundImages
 import kurou.kodriver.domain.model.ManualReadoutSet
@@ -145,10 +145,10 @@ private fun ManualReadoutPlayTileIcon(
             PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
         }
     } else {
-        Icon(
-            imageVector = Icons.Filled.PlayArrow,
+        KoDriverSymbol(
+            icon = MaterialSymbols.PLAY_ARROW,
             contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
-            modifier = Modifier.size(32.dp),
+            size = 32.dp,
         )
     }
 }
@@ -197,10 +197,10 @@ private fun ManualReadoutPlayTileCategoryChips(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
                     ) {
-                        Icon(
-                            imageVector = manualReadoutCategoryIcon(category),
+                        KoDriverSymbol(
+                            icon = manualReadoutCategoryIcon(category),
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            size = 16.dp,
                         )
                         Text(
                             text = manualReadoutCategoryLabel(category),

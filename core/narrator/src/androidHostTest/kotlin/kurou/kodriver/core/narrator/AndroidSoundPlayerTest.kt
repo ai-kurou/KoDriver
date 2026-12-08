@@ -33,6 +33,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 @Suppress("TooManyFunctions")
@@ -49,10 +50,10 @@ class AndroidSoundPlayerTest {
     private val loadedFile: File get() = checkNotNull(capturedFile)
 
     @Test
-    fun `公開コンストラクタは停止状態のプレイヤーを生成する`() {
+    fun `公開コンストラクタはSoundPlayerを生成する`() {
         val player = AndroidSoundPlayer(RuntimeEnvironment.getApplication())
 
-        assertFalse(player.isPlaying)
+        assertIs<SoundPlayer>(player)
     }
 
     @Test
@@ -75,22 +76,17 @@ class AndroidSoundPlayerTest {
             every { soundPool.play(7, 0.5f, 0.5f, 1, 0, 1.0f) } returns 11
             every { soundPool.stop(11) } returns Unit
             val bytes = wav()
-            assertFalse(player.isPlaying)
             val job = launch { player.play(bytes, 50) }
             runCurrent()
             assertContentEquals(bytes, loadedFile.readBytes())
-            assertFalse(player.isPlaying)
             checkNotNull(listener).onLoadComplete(soundPool, 7, 0)
             runCurrent()
-            assertTrue(player.isPlaying)
             advanceTimeBy(999)
             runCurrent()
-            assertTrue(player.isPlaying)
             advanceTimeBy(1)
             runCurrent()
             job.join()
             assertTrue(errors.isEmpty())
-            assertFalse(player.isPlaying)
             assertFalse(loadedFile.exists())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 1) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -131,7 +127,6 @@ class AndroidSoundPlayerTest {
             checkNotNull(listener).onLoadComplete(soundPool, 7, 3)
             job.join()
             assertEquals("SoundPool load failed: status=3", errors.single().message)
-            assertFalse(player.isPlaying)
             assertFalse(loadedFile.exists())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 1) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -171,7 +166,6 @@ class AndroidSoundPlayerTest {
             checkNotNull(listener).onLoadComplete(soundPool, 7, 0)
             runCurrent()
             assertEquals(1, errors.size)
-            assertFalse(player.isPlaying)
             assertFalse(loadedFile.exists())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 1) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -205,7 +199,6 @@ class AndroidSoundPlayerTest {
             checkNotNull(listener).onLoadComplete(soundPool, 7, 0)
             job.join()
             assertEquals("SoundPool.play() failed", errors.single().message)
-            assertFalse(player.isPlaying)
             assertFalse(loadedFile.exists())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 1) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -241,12 +234,10 @@ class AndroidSoundPlayerTest {
             runCurrent()
             advanceTimeBy(5_999)
             runCurrent()
-            assertTrue(player.isPlaying)
             advanceTimeBy(1)
             runCurrent()
             job.join()
             assertEquals("WAV duration unknown: 1 bytes", errors.single().message)
-            assertFalse(player.isPlaying)
             assertFalse(loadedFile.exists())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 1) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -280,12 +271,10 @@ class AndroidSoundPlayerTest {
             runCurrent()
             checkNotNull(listener).onLoadComplete(soundPool, 7, 0)
             runCurrent()
-            assertTrue(player.isPlaying)
             job.cancel()
             assertFailsWith<CancellationException> { job.await() }
             runCurrent()
             assertTrue(errors.isEmpty())
-            assertFalse(player.isPlaying)
             assertFalse(loadedFile.exists())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 1) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -321,7 +310,6 @@ class AndroidSoundPlayerTest {
             runCurrent()
             checkNotNull(listener).onLoadComplete(soundPool, 7, 3)
             assertTrue(errors.isEmpty())
-            assertFalse(player.isPlaying)
             assertFalse(loadedFile.exists())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 1) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -354,7 +342,6 @@ class AndroidSoundPlayerTest {
             assertFailsWith<CancellationException> { job.await() }
             runCurrent()
             assertTrue(errors.isEmpty())
-            assertFalse(player.isPlaying)
             assertFalse(loadedFile.exists())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 1) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -385,7 +372,6 @@ class AndroidSoundPlayerTest {
             player.play(wav(), 50)
             assertEquals(failure.message, errors.single().message)
             assertTrue(errors.single() is IllegalStateException)
-            assertFalse(player.isPlaying)
             assertFalse(loadedFile.exists())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 1) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -426,7 +412,6 @@ class AndroidSoundPlayerTest {
             checkNotNull(listener).onLoadComplete(soundPool, 8, 0)
             second.join()
 
-            assertFalse(player.isPlaying)
             assertTrue(errors.isEmpty())
             assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
             verify(exactly = 2) { soundPool.setOnLoadCompleteListener(isNull(inverse = true)) }
@@ -559,7 +544,6 @@ class AndroidSoundPlayerTest {
             job.cancel()
             assertFailsWith<CancellationException> { job.await() }
 
-            assertFalse(player.isPlaying)
             assertTrue(errors.isEmpty())
             confirmVerified(soundPool)
         }

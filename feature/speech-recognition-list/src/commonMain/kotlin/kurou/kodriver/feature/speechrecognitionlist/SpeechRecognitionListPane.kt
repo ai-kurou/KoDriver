@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,16 +19,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.DonutLarge
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,20 +33,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kurou.kodriver.core.designsystem.AcePreReleaseNotice
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.KoDriverPhraseChip
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.KoDriverVerticalScrollbar
 import kurou.kodriver.core.designsystem.LapEstimateNoteText
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
+import kurou.kodriver.core.designsystem.PreReleaseNotice
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
@@ -66,6 +63,7 @@ import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_c
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_tyre
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_virtual_energy
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_phrase_count
+import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_priority_note
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_say_to_end_note
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_step_chime
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_wake_step_phrase
@@ -120,43 +118,55 @@ internal fun SpeechRecognitionListPaneContent(
     val highlight = uiState.highlight
     LaunchedEffect(highlight) {
         if (highlight != null) {
-            listState.scrollToSpeechCommandItem(uiState.groups, highlight.itemKey, uiState.isAceSelected)
+            listState.scrollToSpeechCommandItem(
+                uiState.groups,
+                highlight.itemKey,
+                uiState.preReleaseSimulatorId != null,
+            )
         }
     }
     ScrollToTopEffect(scrollToTopRequest = scrollToTopRequest) {
         listState.animateScrollToItem(0)
     }
-    LazyColumn(
-        state = listState,
-        modifier = modifier.fillMaxSize().testTag(SPEECH_RECOGNITION_LIST_PANE_TEST_TAG),
-        contentPadding =
-            PaddingValues(
-                start = KoDriverSpacing.small,
-                end = KoDriverSpacing.small,
-                top = KoDriverSpacing.large,
-                bottom = BOTTOM_END_OVERLAY_CLEARANCE + KoDriverSpacing.large + bottomEndOverlayInset,
-            ),
-        verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
-    ) {
-        if (uiState.isAceSelected) {
-            item(key = "acePreReleaseNotice") { AcePreReleaseNotice(modifier = Modifier.animateItem()) }
-        }
-        // 上の通知が出入りしたときに位置をアニメーションできるよう、固定のキーを付ける。
-        item(key = "wakeWordGuide") { Box(modifier = Modifier.animateItem()) { WakeWordGuide() } }
-        item(key = "recognitionCard") { Box(modifier = Modifier.animateItem()) { recognitionCard() } }
-        uiState.groups.forEach { group ->
-            item(key = "category-${group.category.name}") {
-                CategoryHeader(group.category, group.items.size, modifier = Modifier.animateItem())
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().testTag(SPEECH_RECOGNITION_LIST_PANE_TEST_TAG),
+            contentPadding =
+                PaddingValues(
+                    start = KoDriverSpacing.small,
+                    end = KoDriverSpacing.small,
+                    top = KoDriverSpacing.large,
+                    bottom = BOTTOM_END_OVERLAY_CLEARANCE + KoDriverSpacing.large + bottomEndOverlayInset,
+                ),
+            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
+        ) {
+            if (uiState.preReleaseSimulatorId != null) {
+                item(key = "preReleaseNotice") {
+                    PreReleaseNotice(simulatorId = uiState.preReleaseSimulatorId, modifier = Modifier.animateItem())
+                }
             }
-            items(group.items, key = { speechCommandItemListKey(it.key) }) { item ->
-                SpeechCommandGuideCard(
-                    category = group.category,
-                    item = item,
-                    highlight = highlight?.takeIf { it.itemKey == item.key },
-                    modifier = Modifier.animateItem(),
-                )
+            // 上の通知が出入りしたときに位置をアニメーションできるよう、固定のキーを付ける。
+            item(key = "wakeWordGuide") { Box(modifier = Modifier.animateItem()) { WakeWordGuide() } }
+            item(key = "recognitionCard") { Box(modifier = Modifier.animateItem()) { recognitionCard() } }
+            uiState.groups.forEach { group ->
+                item(key = "category-${group.category.name}") {
+                    CategoryHeader(group.category, group.items.size, modifier = Modifier.animateItem())
+                }
+                items(group.items, key = { speechCommandItemListKey(it.key) }) { item ->
+                    SpeechCommandGuideCard(
+                        category = group.category,
+                        item = item,
+                        highlight = highlight?.takeIf { it.itemKey == item.key },
+                        modifier = Modifier.animateItem(),
+                    )
+                }
             }
         }
+        KoDriverVerticalScrollbar(
+            listState = listState,
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+        )
     }
 }
 
@@ -169,11 +179,11 @@ private fun speechCommandItemListKey(itemKey: String) = "item-$itemKey"
 private suspend fun LazyListState.scrollToSpeechCommandItem(
     groups: List<SpeechCommandGuideGroup>,
     itemKey: String,
-    isAceSelected: Boolean,
+    isPreReleaseNoticeShown: Boolean,
 ) {
-    // 先頭は（ACE選択中のみ）正式リリース前の案内、呼びかけの案内、音声認識の状態カード（スロットが空でも item は残る）。
+    // 先頭は（正式リリース前のシミュレーター選択中のみ）正式リリース前の案内、呼びかけの案内、音声認識の状態カード（スロットが空でも item は残る）。
     // その後に種類ごとに「見出し + 項目」が並ぶ
-    var index = if (isAceSelected) 3 else 2
+    var index = if (isPreReleaseNoticeShown) 3 else 2
     for (group in groups) {
         index += 1
         val offset = group.items.indexOfFirst { it.key == itemKey }
@@ -257,6 +267,10 @@ private fun WakeWordGuide() {
                 text = stringResource(Res.string.speech_command_guide_say_to_end_note),
                 style = MaterialTheme.typography.bodySmall,
             )
+            Text(
+                text = stringResource(Res.string.speech_command_guide_priority_note),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
@@ -297,10 +311,10 @@ private fun CategoryHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
     ) {
-        Icon(
-            imageVector = speechCommandGuideCategoryIcon(category),
+        KoDriverSymbol(
+            icon = speechCommandGuideCategoryIcon(category),
             contentDescription = null,
-            modifier = Modifier.size(CATEGORY_ICON_SIZE),
+            size = CATEGORY_ICON_SIZE,
             tint = color,
         )
         Text(
@@ -348,10 +362,10 @@ private fun SpeechCommandGuideCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
             ) {
-                Icon(
-                    imageVector = speechCommandGuideCategoryIcon(category),
+                KoDriverSymbol(
+                    icon = speechCommandGuideCategoryIcon(category),
                     contentDescription = null,
-                    modifier = Modifier.size(CATEGORY_ICON_SIZE),
+                    size = CATEGORY_ICON_SIZE,
                     tint = color,
                 )
                 Text(
@@ -421,13 +435,13 @@ private fun speechCommandGuideCategoryColor(category: ManualReadoutItemCategory)
 }
 
 /** 手動タブの種類チップと同じアイコン。 */
-private fun speechCommandGuideCategoryIcon(category: ManualReadoutItemCategory): ImageVector =
+private fun speechCommandGuideCategoryIcon(category: ManualReadoutItemCategory): SymbolIcon =
     when (category) {
-        ManualReadoutItemCategory.VIRTUAL_ENERGY -> Icons.Default.Bolt
-        ManualReadoutItemCategory.FUEL -> Icons.Default.LocalGasStation
-        ManualReadoutItemCategory.TYRE -> Icons.Default.DonutLarge
-        ManualReadoutItemCategory.BRAKE -> Icons.Default.Album
-        ManualReadoutItemCategory.TIME -> Icons.Default.Timer
+        ManualReadoutItemCategory.VIRTUAL_ENERGY -> MaterialSymbols.BOLT
+        ManualReadoutItemCategory.FUEL -> MaterialSymbols.LOCAL_GAS_STATION
+        ManualReadoutItemCategory.TYRE -> MaterialSymbols.DONUT_LARGE
+        ManualReadoutItemCategory.BRAKE -> MaterialSymbols.ALBUM
+        ManualReadoutItemCategory.TIME -> MaterialSymbols.TIMER
     }
 
 @Composable

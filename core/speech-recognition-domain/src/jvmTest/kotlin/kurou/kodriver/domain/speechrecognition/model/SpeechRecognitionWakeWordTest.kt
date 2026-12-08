@@ -6,30 +6,21 @@ import kotlin.test.assertTrue
 
 class SpeechRecognitionWakeWordTest {
     @Test
-    fun `ドライバーを含む候補を検出する`() {
-        assertTrue(containsSpeechRecognitionWakeWord(listOf("ドライバー")))
-    }
+    fun `ウェイクワードを含む候補を検出する`() {
+        val cases =
+            listOf(
+                "ドライバー" to listOf("ドライバー"),
+                "表記ゆれのドライバ" to listOf("ドライバ"),
+                "表記ゆれのドライヴァー" to listOf("ドライヴァー"),
+                "コドライバー" to listOf("コドライバー"),
+                "このドライバー" to listOf("このドライバー"),
+                "後続の語が付いている" to listOf("コドライバー燃料"),
+                "2番目以降の候補だけに含まれる" to listOf("ドライ", "このドライバー"),
+            )
 
-    @Test
-    fun `表記ゆれのドライバとドライヴァーを検出する`() {
-        assertTrue(containsSpeechRecognitionWakeWord(listOf("ドライバ")))
-        assertTrue(containsSpeechRecognitionWakeWord(listOf("ドライヴァー")))
-    }
-
-    @Test
-    fun `コドライバーやこのドライバーも検出する`() {
-        assertTrue(containsSpeechRecognitionWakeWord(listOf("コドライバー")))
-        assertTrue(containsSpeechRecognitionWakeWord(listOf("このドライバー")))
-    }
-
-    @Test
-    fun `後続の語が付いていても検出する`() {
-        assertTrue(containsSpeechRecognitionWakeWord(listOf("コドライバー燃料")))
-    }
-
-    @Test
-    fun `2番目以降の候補だけに含まれていても検出する`() {
-        assertTrue(containsSpeechRecognitionWakeWord(listOf("ドライ", "このドライバー")))
+        cases.forEach { (name, candidates) ->
+            assertTrue(containsSpeechRecognitionWakeWord(candidates), name)
+        }
     }
 
     @Test

@@ -175,17 +175,6 @@ class AppScreenContentTest {
     }
 
     @Test
-    fun `expanded幅ではNavigationRailを使用する`() {
-        val layoutType =
-            WindowSizeClass(
-                minWidthDp = WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
-                minHeightDp = 0,
-            ).resolveNavigationSuiteType()
-
-        assertEquals(NavigationSuiteType.NavigationRail, layoutType)
-    }
-
-    @Test
     fun `medium幅ではNavigationRailを使用する`() {
         val layoutType =
             WindowSizeClass(

@@ -8,7 +8,11 @@ public sealed interface AceWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface VehicleApproach : AceWindowsReadoutItemKey {
         public data object Root : VehicleApproach, TopLevel {
             override val value: String = "ace_windows_auto_vehicle_approach"
-            override val supportsQueue: Boolean = false
+            override val autoReadoutEnabledDefault: Boolean = true
+
+            // 車両接近は頻繁に再生されるため、開始音は既定でOFF。
+            override val startSoundEnabledDefault: Boolean = false
+            override val queueEnabledDefault: Boolean? = null
         }
 
         public data object StartReadout : VehicleApproach {
@@ -19,7 +23,9 @@ public sealed interface AceWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface Flag : AceWindowsReadoutItemKey {
         public data object Root : Flag, TopLevel {
             override val value: String = "ace_windows_auto_flag"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = false
         }
 
         public data object WhiteFlag : Flag {
@@ -66,7 +72,9 @@ public sealed interface AceWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface RemainingFuel : AceWindowsReadoutItemKey {
         public data object Root : RemainingFuel, TopLevel {
             override val value: String = "ace_windows_auto_remaining_fuel"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object DetailEnabled : RemainingFuel {
@@ -77,7 +85,9 @@ public sealed interface AceWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface RemainingFuelLaps : AceWindowsReadoutItemKey {
         public data object Root : RemainingFuelLaps, TopLevel {
             override val value: String = "ace_windows_auto_remaining_fuel_laps"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object DetailEnabled : RemainingFuelLaps {
@@ -88,7 +98,9 @@ public sealed interface AceWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface MyBestLap : AceWindowsReadoutItemKey {
         public data object Root : MyBestLap, TopLevel {
             override val value: String = "ace_windows_auto_my_best_lap"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = false
         }
 
         public data object DetailEnabled : MyBestLap {
@@ -99,7 +111,9 @@ public sealed interface AceWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface TyreTemperature : AceWindowsReadoutItemKey {
         public data object Root : TyreTemperature, TopLevel {
             override val value: String = "ace_windows_auto_tyre_temperature"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object OverheatWarning : TyreTemperature {
@@ -110,11 +124,26 @@ public sealed interface AceWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface BrakeTemperature : AceWindowsReadoutItemKey {
         public data object Root : BrakeTemperature, TopLevel {
             override val value: String = "ace_windows_auto_brake_temperature"
-            override val supportsQueue: Boolean = true
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
         }
 
         public data object OverheatWarning : BrakeTemperature {
             override val value: String = "ace_windows_auto_brake_temperature_overheat_warning"
+        }
+    }
+
+    public sealed interface FfbClipping : AceWindowsReadoutItemKey {
+        public data object Root : FfbClipping, TopLevel {
+            override val value: String = "ace_windows_auto_ffb_clipping"
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = false
+            override val queueEnabledDefault: Boolean? = false
+        }
+
+        public data object DetailEnabled : FfbClipping {
+            override val value: String = "ace_windows_auto_ffb_clipping_detail_enabled"
         }
     }
 

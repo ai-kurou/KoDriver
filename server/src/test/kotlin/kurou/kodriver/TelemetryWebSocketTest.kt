@@ -7,19 +7,24 @@ import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import kurou.kodriver.domain.model.KoDriverServerFeature
 import kurou.kodriver.domain.model.Simulator
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import io.ktor.server.websocket.WebSockets as ServerWebSockets
 
@@ -152,5 +157,36 @@ class TelemetryWebSocketTest {
                     .toList()
 
             assertEquals(listOf(0L to 1, 150L to 1), actual)
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `送信が詰まっても上流を止めず直近の値を残して古い値を捨てる`() =
+        runTest {
+            val resume = CompletableDeferred<Unit>()
+            var emittedCount = 0
+            val source =
+                flow {
+                    for (value in 0 until 1_000) {
+                        emit(value)
+                        emittedCount++
+                        yield()
+                    }
+                }
+
+            val received = mutableListOf<Int>()
+            val job =
+                launch {
+                    source.decoupleFromSender(Duration.ZERO).collect {
+                        received += it
+                        resume.await()
+                    }
+                }
+            advanceUntilIdle()
+            assertEquals(1_000, emittedCount)
+
+            resume.complete(Unit)
+            job.join()
+            assertEquals(listOf(0) + (936 until 1_000).toList(), received)
         }
 }

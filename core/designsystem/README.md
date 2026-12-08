@@ -137,8 +137,8 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 
 ## 読み上げ開始音のアイコン
 
-- `ReadoutStartSoundIcons` は読み上げ開始音のアイコンを定義する。設定一覧は `OutlinedOn`（Outlined MusicNote）、自動読み上げ一覧は `FilledOn` / `FilledOff`（Filled MusicNote / MusicOff）を使う。
-- 画面ごとに直接 `Icons.*` を指定せず、この値を参照する。
+- `ReadoutStartSoundSymbols` は読み上げ開始音の Material Symbols を定義する（`On` は MusicNote、`Off` は MusicOff）。様式は `KoDriverSymbol` の `style` で指定する。設定一覧は Outlined、自動読み上げ一覧は Filled を使う。
+- 画面ごとに直接 `MaterialSymbols.*` を指定せず、この値を参照する。
 
 ## デバッグ状態の共通部品
 

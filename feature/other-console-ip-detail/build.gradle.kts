@@ -17,7 +17,7 @@ kotlin {
             implementation(projects.core.serverConnectionDomain)
             implementation(projects.core.gt7Ps5Domain)
             implementation(projects.core.designsystem)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
         }
         jvmTest.dependencies {
             implementation(libs.mockk)

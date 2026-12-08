@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.NavigateNext
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +21,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.app.shared.generated.resources.Res
 import kurou.kodriver.app.shared.generated.resources.tts_engine_title
 import kurou.kodriver.app.shared.generated.resources.tts_language_title
@@ -62,19 +59,20 @@ internal fun TtsUnavailableBanner(
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.VolumeOff,
+            AppSymbol(
+                icon = MaterialSymbols.VOLUME_OFF,
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
             )
             Text(stringResource(title), style = MaterialTheme.typography.labelMedium, color = contentColor)
         }
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.NavigateNext,
+        AppSymbol(
+            icon = MaterialSymbols.NAVIGATE_NEXT,
             contentDescription = null,
             tint = contentColor,
-            modifier = Modifier.align(Alignment.CenterEnd).size(18.dp),
+            size = 18.dp,
+            modifier = Modifier.align(Alignment.CenterEnd),
         )
     }
 }

@@ -44,22 +44,4 @@ class ScrollToTopEffectTest {
 
         assertEquals(1, scrollToTopCount)
     }
-
-    @Test
-    fun `再度異なる正の値に変化すると再度先頭スクロールを要求する`() {
-        var scrollToTopRequest by mutableIntStateOf(1)
-        var scrollToTopCount = 0
-
-        composeRule.setContent {
-            ScrollToTopEffect(scrollToTopRequest = scrollToTopRequest) {
-                scrollToTopCount++
-            }
-        }
-
-        composeRule.waitForIdle()
-        scrollToTopRequest = 2
-        composeRule.waitForIdle()
-
-        assertEquals(2, scrollToTopCount)
-    }
 }

@@ -4,9 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -66,13 +64,14 @@ public fun ThresholdSlider(
                         onResetToDefault()
                     },
                     enabled = isDifferentFromDefault,
-                    modifier = Modifier.size(32.dp).graphicsLayer { alpha = resetButtonAlpha },
+                    modifier = Modifier.graphicsLayer { alpha = resetButtonAlpha },
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.RestartAlt,
+                    KoDriverSymbol(
+                        icon = MaterialSymbols.RESTART_ALT,
                         contentDescription = resetContentDescription,
+                        style = KoDriverSymbolStyle.Outlined,
+                        size = 18.dp,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp),
                     )
                 }
             }

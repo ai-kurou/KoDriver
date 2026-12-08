@@ -38,9 +38,20 @@ class LmuWindowsFuelBaselineTrackerTest {
     }
 
     @Test
-    fun `給油で燃料量が増えたら起点を取り直す`() {
-        tracker.update(telemetry(10.0, 4))
-        assertEquals(LmuWindowsFuelBaseline(60.0, 5), tracker.update(telemetry(60.0, 5)))
+    fun `給油で燃料量が増えるか周回数が巻き戻ったら起点を取り直す`() {
+        val cases =
+            listOf(
+                Triple("給油で燃料量が増えた", telemetry(10.0, 4) to telemetry(60.0, 5), LmuWindowsFuelBaseline(60.0, 5)),
+                Triple("周回数が巻き戻った", telemetry(10.0, 4) to telemetry(9.0, 0), LmuWindowsFuelBaseline(9.0, 0)),
+            )
+
+        cases.forEach { (name, initialAndNext, expected) ->
+            val (initial, next) = initialAndNext
+            val caseTracker = LmuWindowsFuelBaselineTracker()
+            caseTracker.update(initial)
+
+            assertEquals(expected, caseTracker.update(next), name)
+        }
     }
 
     @Test
@@ -49,12 +60,6 @@ class LmuWindowsFuelBaselineTrackerTest {
         tracker.update(telemetry(10.0, 4))
         assertEquals(LmuWindowsFuelBaseline(20.0, 2), tracker.update(telemetry(10.3, 4)))
         assertEquals(LmuWindowsFuelBaseline(10.6, 4), tracker.update(telemetry(10.6, 4)))
-    }
-
-    @Test
-    fun `周回数が巻き戻ったら起点を取り直す`() {
-        tracker.update(telemetry(10.0, 4))
-        assertEquals(LmuWindowsFuelBaseline(9.0, 0), tracker.update(telemetry(9.0, 0)))
     }
 
     @Test

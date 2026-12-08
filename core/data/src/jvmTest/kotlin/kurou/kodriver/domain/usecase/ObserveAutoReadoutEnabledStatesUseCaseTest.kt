@@ -146,6 +146,7 @@ class ObserveAutoReadoutEnabledStatesUseCaseTest {
                     AceWindowsReadoutItemKey.RemainingFuel.Root to true,
                     AceWindowsReadoutItemKey.RemainingFuelLaps.Root to true,
                     AceWindowsReadoutItemKey.MyBestLap.Root to false,
+                    AceWindowsReadoutItemKey.FfbClipping.Root to false,
                 ),
                 useCase("ace_windows").first(),
             )

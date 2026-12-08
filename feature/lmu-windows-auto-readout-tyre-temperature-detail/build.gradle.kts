@@ -11,7 +11,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.lmuWindowsDomain)
             implementation(projects.core.designsystem)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
         }
         jvmTest.dependencies {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

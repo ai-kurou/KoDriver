@@ -1,8 +1,5 @@
 package kurou.kodriver.domain.model
 
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT
 import kurou.kodriver.domain.acewindows.model.aceWindowsDefaultAutoReadoutOrder
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemPhrases
@@ -32,6 +29,8 @@ public val ACE_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         AceWindowsReadoutItemKey.BrakeTemperature.OverheatWarning,
         AceWindowsReadoutItemKey.MyBestLap.Root,
         AceWindowsReadoutItemKey.MyBestLap.DetailEnabled,
+        AceWindowsReadoutItemKey.FfbClipping.Root,
+        AceWindowsReadoutItemKey.FfbClipping.DetailEnabled,
         AceWindowsReadoutItemKey.CarGap.Root,
     )
 
@@ -40,9 +39,6 @@ internal val aceWindowsReadoutSpec: SimulatorReadoutSpec
         SimulatorReadoutSpec(
             Simulator.AceWindows,
             ACE_WINDOWS_READOUT_ITEM_KEYS,
-            ACE_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT,
-            ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT,
-            ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT,
             aceWindowsDefaultAutoReadoutOrder(),
             ManualReadoutSimulatorSpec(
                 aceWindowsManualReadoutItemDefinitions,

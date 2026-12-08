@@ -3,10 +3,11 @@ package kurou.kodriver.feature.othervoicedetail
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
@@ -21,17 +22,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,13 +42,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneBodyText
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlayingEqualizer
+import kurou.kodriver.core.designsystem.animateListRowSelectionColor
 import kurou.kodriver.core.designsystem.koDriverMonospaceTextStyle
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.model.TextToSpeechVoice
@@ -137,7 +134,7 @@ internal fun OtherVoiceDetailPaneContent(
         onBack = onBack,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        KoDriverScrollableColumn {
             DetailPaneDescription(text = stringResource(Res.string.voice_description))
             Column(
                 modifier = Modifier.selectableGroup().padding(horizontal = KoDriverSpacing.large),
@@ -263,7 +260,7 @@ private fun SavedVoiceMissingNotice() {
             horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
             modifier = Modifier.padding(KoDriverSpacing.large),
         ) {
-            Icon(Icons.Default.Warning, contentDescription = null)
+            KoDriverSymbol(icon = MaterialSymbols.WARNING, contentDescription = null)
             Text(
                 stringResource(Res.string.voice_saved_missing),
                 style = MaterialTheme.typography.bodyMedium,
@@ -322,12 +319,12 @@ private fun VoiceCard(
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = animateSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
-        contentColor = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
+        color = animateListRowSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
+        contentColor = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
         border =
             BorderStroke(
                 CARD_BORDER_WIDTH,
-                animateSelectionColor(if (selected) colors.primary else colors.outlineVariant),
+                animateListRowSelectionColor(if (selected) colors.primary else colors.outlineVariant),
             ),
         modifier =
             modifier.selectable(
@@ -371,7 +368,7 @@ private fun VoiceCardLabel(
         Text(
             voice.cultureName,
             style = koDriverMonospaceTextStyle(),
-            color = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant),
+            color = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant),
         )
     }
 }
@@ -390,10 +387,10 @@ private fun VoicePreviewButton(
         colors =
             IconButtonDefaults.filledTonalIconButtonColors(
                 containerColor =
-                    animateSelectionColor(
+                    animateListRowSelectionColor(
                         if (selected) colors.primary else colors.surfaceContainerHighest,
                     ),
-                contentColor = animateSelectionColor(if (selected) colors.onPrimary else colors.primary),
+                contentColor = animateListRowSelectionColor(if (selected) colors.onPrimary else colors.primary),
             ),
     ) {
         AnimatedContent(
@@ -408,8 +405,8 @@ private fun VoicePreviewButton(
                         stringResource(Res.string.voice_preview_stop_description, voice.displayName),
                 )
             } else {
-                Icon(
-                    Icons.Default.PlayArrow,
+                KoDriverSymbol(
+                    icon = MaterialSymbols.PLAY_ARROW,
                     contentDescription = stringResource(Res.string.voice_preview_description, voice.displayName),
                 )
             }
@@ -427,45 +424,50 @@ private fun VoiceAvatar(
     Box(modifier = modifier.size(AVATAR_SIZE)) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
-            color = animateSelectionColor(if (selected) colors.primary else colors.surfaceContainerHighest),
-            contentColor = animateSelectionColor(if (selected) colors.onPrimary else colors.onSurfaceVariant),
+            color = animateListRowSelectionColor(if (selected) colors.primary else colors.surfaceContainerHighest),
+            contentColor = animateListRowSelectionColor(if (selected) colors.onPrimary else colors.onSurfaceVariant),
             modifier = Modifier.fillMaxSize(),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (voice.id == VOICE_ID_UNSPECIFIED) {
-                    Icon(Icons.Default.Settings, contentDescription = null)
+                    KoDriverSymbol(icon = MaterialSymbols.SETTINGS, contentDescription = null)
                 } else {
                     Text(voice.displayName.take(1), style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
-        if (selected) {
+        SelectionCheckBadge(visible = selected, modifier = Modifier.align(Alignment.BottomEnd)) {
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = colors.onPrimaryContainer,
                 contentColor = colors.primaryContainer,
-                modifier = Modifier.size(CHECK_BADGE_SIZE).align(Alignment.BottomEnd),
+                modifier = Modifier.size(CHECK_BADGE_SIZE),
             ) {
-                Icon(
-                    Icons.Default.Check,
+                KoDriverSymbol(
+                    icon = MaterialSymbols.CHECK,
                     contentDescription = null,
-                    modifier =
-                        Modifier.padding(CHECK_BADGE_PADDING),
+                    modifier = Modifier.padding(CHECK_BADGE_PADDING),
                 )
             }
         }
     }
 }
 
-/** 選択状態で変わる色を、一覧の行の選択と同じ速さで切り替える。 */
+/** 選択中を示すチェックバッジを、選択色の切り替えと同じ速さで拡大・フェードしながら出し入れする。 */
 @Composable
-private fun animateSelectionColor(target: Color): Color {
-    val color by animateColorAsState(
-        targetValue = target,
-        animationSpec = listRowSelectionAnimationSpec(),
-        label = "selectionColor",
-    )
-    return color
+private fun SelectionCheckBadge(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn(listRowSelectionAnimationSpec()) + fadeIn(listRowSelectionAnimationSpec()),
+        exit = scaleOut(listRowSelectionAnimationSpec()) + fadeOut(listRowSelectionAnimationSpec()),
+        modifier = modifier,
+    ) {
+        content()
+    }
 }
 
 @Preview(showBackground = true)

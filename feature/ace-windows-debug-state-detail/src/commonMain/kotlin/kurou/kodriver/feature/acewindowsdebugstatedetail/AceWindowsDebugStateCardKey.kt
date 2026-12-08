@@ -10,4 +10,5 @@ public enum class AceWindowsDebugStateCardKey {
     BRAKE_TEMPERATURE,
     FUEL_CONSUMPTION,
     CAR_GAP,
+    FFB_CLIPPING,
 }

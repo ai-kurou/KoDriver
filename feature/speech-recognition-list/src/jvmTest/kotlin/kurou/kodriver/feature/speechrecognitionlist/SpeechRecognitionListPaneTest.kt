@@ -54,26 +54,26 @@ class SpeechRecognitionListPaneTest {
     }
 
     @Test
-    fun `ACE選択中は最上部に正式リリース前の案内を表示する`() {
+    fun `正式リリース前のシミュレーターの選択中は最上部に正式リリース前の案内を表示する`() {
         rule.setContent {
             KoDriverTheme {
-                SpeechRecognitionListPaneContent(SpeechRecognitionListUiState(isAceSelected = true))
+                SpeechRecognitionListPaneContent(SpeechRecognitionListUiState(preReleaseSimulatorId = "ace_windows"))
             }
         }
 
         rule
             .onNodeWithText(
-                "Assetto Corsa EVOは現在正式リリース前のため、シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
+                "Assetto Corsa EVO（Windows版）は現在正式リリース前のため、シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
             ).assertIsDisplayed()
     }
 
     @Test
-    fun `ACE以外では正式リリース前の案内を表示しない`() {
+    fun `正式リリース前でないシミュレーターでは正式リリース前の案内を表示しない`() {
         rule.setContent { KoDriverTheme { SpeechRecognitionListPaneContent(SpeechRecognitionListUiState()) } }
 
         rule
             .onNodeWithText(
-                "Assetto Corsa EVOは現在正式リリース前のため、シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
+                "Assetto Corsa EVO（Windows版）は現在正式リリース前のため、シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
             ).assertDoesNotExist()
     }
 
@@ -278,7 +278,9 @@ class SpeechRecognitionListPaneTest {
     fun `ACE選択中も、強調の指示では対象の項目が先頭に来るまでスクロールし、1つ手前の項目は画面の外に出る`() {
         val items = (1..30).map { SpeechCommandGuideItem("item-$it", "項目$it", listOf("語句$it")) }
         val groups = listOf(SpeechCommandGuideGroup(ManualReadoutItemCategory.FUEL, items))
-        var uiState by mutableStateOf(SpeechRecognitionListUiState(groups = groups, isAceSelected = true))
+        var uiState by mutableStateOf(
+            SpeechRecognitionListUiState(groups = groups, preReleaseSimulatorId = "ace_windows"),
+        )
         rule.setContent {
             KoDriverTheme { SpeechRecognitionListPaneContent(uiState, recognitionCard = { Text("認識カード") }) }
         }

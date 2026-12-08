@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
@@ -26,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
+import dev.vicart.compose.material.symbols.MaterialSymbols
 
 /**
  * DetailPaneCard を提供する公開関数。
@@ -158,8 +157,8 @@ internal fun DetailPaneCardChips(
             leadingIcon =
                 if (selected) {
                     {
-                        Icon(
-                            imageVector = Icons.Default.Check,
+                        KoDriverSymbol(
+                            icon = MaterialSymbols.CHECK,
                             contentDescription = null,
                         )
                     }

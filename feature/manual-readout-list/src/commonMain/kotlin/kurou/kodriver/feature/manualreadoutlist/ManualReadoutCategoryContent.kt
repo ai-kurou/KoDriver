@@ -7,12 +7,6 @@ import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.DonutLarge
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,10 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_brake
@@ -50,13 +46,13 @@ internal fun manualReadoutCategoryColor(category: ManualReadoutItemCategory): Co
     }
 }
 
-internal fun manualReadoutCategoryIcon(category: ManualReadoutItemCategory): ImageVector =
+internal fun manualReadoutCategoryIcon(category: ManualReadoutItemCategory): SymbolIcon =
     when (category) {
-        ManualReadoutItemCategory.VIRTUAL_ENERGY -> Icons.Default.Bolt
-        ManualReadoutItemCategory.FUEL -> Icons.Default.LocalGasStation
-        ManualReadoutItemCategory.TYRE -> Icons.Default.DonutLarge
-        ManualReadoutItemCategory.BRAKE -> Icons.Default.Album
-        ManualReadoutItemCategory.TIME -> Icons.Default.Timer
+        ManualReadoutItemCategory.VIRTUAL_ENERGY -> MaterialSymbols.BOLT
+        ManualReadoutItemCategory.FUEL -> MaterialSymbols.LOCAL_GAS_STATION
+        ManualReadoutItemCategory.TYRE -> MaterialSymbols.DONUT_LARGE
+        ManualReadoutItemCategory.BRAKE -> MaterialSymbols.ALBUM
+        ManualReadoutItemCategory.TIME -> MaterialSymbols.TIMER
     }
 
 @Composable
@@ -107,10 +103,10 @@ internal fun ManualReadoutCategoryChips(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
                     ) {
-                        Icon(
-                            imageVector = manualReadoutCategoryIcon(category),
+                        KoDriverSymbol(
+                            icon = manualReadoutCategoryIcon(category),
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            size = 16.dp,
                             tint = color,
                         )
                         Text(

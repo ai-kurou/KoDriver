@@ -85,7 +85,7 @@ class AutoReadoutListPaneTest {
         }
 
         val priorityDescription =
-            "一覧の上にある項目ほど優先度が高くなります。キューがOFFの項目は、読み上げ中の項目より優先度が高ければ割り込み、同じか低ければ読み上げを省略します。読み上げ中の項目がなければ、そのまま読み上げます。"
+            "一覧の上にある項目ほど優先度が高くなります。キューがOFFの項目は、読み上げ中の項目より優先度が高ければ割り込み、同じか低ければ読み上げを省略します。読み上げ中の項目がなければ、そのまま読み上げます。手動・音声の読み上げ中は、キューがOFFの項目は読み上げを省略します。"
         rule.onNodeWithContentDescription(priorityDescription).performClick()
 
         rule.onNodeWithText("優先度").assertIsDisplayed()
@@ -425,7 +425,7 @@ class AutoReadoutListPaneTest {
     }
 
     @Test
-    fun `ACE選択時のみ正式リリース前の案内を表示する`() {
+    fun `正式リリース前でないシミュレーターの選択時は正式リリース前の案内を表示しない`() {
         rule.setContent {
             KoDriverTheme {
                 AutoReadoutListPane(
@@ -446,13 +446,13 @@ class AutoReadoutListPaneTest {
 
         rule
             .onNodeWithText(
-                "Assetto Corsa EVOは現在正式リリース前のため、" +
+                "Assetto Corsa EVO（Windows版）は現在正式リリース前のため、" +
                     "シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
             ).assertDoesNotExist()
     }
 
     @Test
-    fun `ACE選択時は正式リリース前の案内を表示する`() {
+    fun `正式リリース前のシミュレーターの選択時は正式リリース前の案内を表示する`() {
         rule.setContent {
             KoDriverTheme {
                 AutoReadoutListPane(
@@ -473,7 +473,7 @@ class AutoReadoutListPaneTest {
 
         rule
             .onNodeWithText(
-                "Assetto Corsa EVOは現在正式リリース前のため、" +
+                "Assetto Corsa EVO（Windows版）は現在正式リリース前のため、" +
                     "シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
             ).assertIsDisplayed()
     }
@@ -599,18 +599,23 @@ class AutoReadoutListPaneTest {
 
 class ReadoutItemStartIndexTest {
     @Test
-    fun `ACE以外・GT7デスクトップヒント非表示の場合はヘッダー1件分のオフセットを返す`() {
-        assertEquals(1, autoReadoutItemStartIndex(isAceSelected = false, isGt7Ps5DesktopHintShown = false))
-    }
-
-    @Test
-    fun `ACEを選択している場合はタイミングヒント分を加えた2件分のオフセットを返す`() {
-        assertEquals(2, autoReadoutItemStartIndex(isAceSelected = true, isGt7Ps5DesktopHintShown = false))
-    }
-
-    @Test
-    fun `GT7デスクトップヒント表示時は再生元ヒント分を加えた2件分のオフセットを返す`() {
-        assertEquals(2, autoReadoutItemStartIndex(isAceSelected = false, isGt7Ps5DesktopHintShown = true))
+    fun `ヒントの表示有無に応じてヘッダー分を含む先頭オフセットを返す`() {
+        val cases =
+            listOf(
+                Triple("ACE以外・GT7デスクトップヒント非表示はヘッダー1件分", false to false, 1),
+                Triple("正式リリース前の案内を表示する場合はその分を加えた2件分", true to false, 2),
+                Triple("GT7デスクトップヒント表示時は再生元ヒント分を加えた2件分", false to true, 2),
+            )
+        cases.forEach { (name, flags, expected) ->
+            assertEquals(
+                expected,
+                autoReadoutItemStartIndex(
+                    isPreReleaseNoticeShown = flags.first,
+                    isGt7Ps5DesktopHintShown = flags.second,
+                ),
+                name,
+            )
+        }
     }
 }
 

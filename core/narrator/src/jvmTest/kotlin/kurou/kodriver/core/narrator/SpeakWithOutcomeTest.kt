@@ -5,99 +5,27 @@ import kotlin.test.assertEquals
 
 class SpeakWithOutcomeTest {
     @Test
-    fun `キュー再生が有効なら queued を返す`() {
-        val calls = mutableListOf<String>()
+    fun `自動の読み上げはキュー設定と優先度に応じて queued・skipped・interrupted・spoken を返す`() {
+        listOf(
+            AutoCase("キュー再生が有効", "low", "high", true, "queued", listOf("speak:true")),
+            AutoCase("優先度に負けた", "low", "high", false, "skipped", emptyList()),
+            AutoCase("優先度に勝った", "high", "low", false, "interrupted", listOf("speak:false")),
+            AutoCase("再生中のイベントがない", "high", null, false, "spoken", listOf("speak:false")),
+        ).forEach { (name, eventKey, currentKey, queueEnabled, expected, expectedCalls) ->
+            val calls = mutableListOf<String>()
+            val result =
+                speakWithOutcome(
+                    eventKey = eventKey,
+                    currentKey = { currentKey },
+                    autoReadoutOrder = listOf("high", "low"),
+                    queueEnabled = queueEnabled,
+                    speak = { queue -> calls += "speak:$queue" },
+                    outcomes = OUTCOMES,
+                )
 
-        val result =
-            speakWithOutcome(
-                eventKey = "low",
-                currentKey = { "high" },
-                autoReadoutOrder = listOf("high", "low"),
-                queueEnabled = true,
-                speak = { queue -> calls += "speak:$queue" },
-                outcomes =
-                    SpeakOutcomes(
-                        skipped = "skipped",
-                        queued = "queued",
-                        interrupted = "interrupted",
-                        spoken = "spoken",
-                    ),
-            )
-
-        assertEquals("queued", result)
-        assertEquals(listOf("speak:true"), calls)
-    }
-
-    @Test
-    fun `優先度に負けた場合は skipped を返す`() {
-        val calls = mutableListOf<String>()
-
-        val result =
-            speakWithOutcome(
-                eventKey = "low",
-                currentKey = { "high" },
-                autoReadoutOrder = listOf("high", "low"),
-                queueEnabled = false,
-                speak = { queue -> calls += "speak:$queue" },
-                outcomes =
-                    SpeakOutcomes(
-                        skipped = "skipped",
-                        queued = "queued",
-                        interrupted = "interrupted",
-                        spoken = "spoken",
-                    ),
-            )
-
-        assertEquals("skipped", result)
-        assertEquals(emptyList(), calls)
-    }
-
-    @Test
-    fun `優先度に勝った場合は interrupted を返す`() {
-        val calls = mutableListOf<String>()
-
-        val result =
-            speakWithOutcome(
-                eventKey = "high",
-                currentKey = { "low" },
-                autoReadoutOrder = listOf("high", "low"),
-                queueEnabled = false,
-                speak = { queue -> calls += "speak:$queue" },
-                outcomes =
-                    SpeakOutcomes(
-                        skipped = "skipped",
-                        queued = "queued",
-                        interrupted = "interrupted",
-                        spoken = "spoken",
-                    ),
-            )
-
-        assertEquals("interrupted", result)
-        assertEquals(listOf("speak:false"), calls)
-    }
-
-    @Test
-    fun `再生中のイベントがなければ spoken を返す`() {
-        val calls = mutableListOf<String>()
-
-        val result =
-            speakWithOutcome(
-                eventKey = "high",
-                currentKey = { null },
-                autoReadoutOrder = listOf("high", "low"),
-                queueEnabled = false,
-                speak = { queue -> calls += "speak:$queue" },
-                outcomes =
-                    SpeakOutcomes(
-                        skipped = "skipped",
-                        queued = "queued",
-                        interrupted = "interrupted",
-                        spoken = "spoken",
-                    ),
-            )
-
-        assertEquals("spoken", result)
-        assertEquals(listOf("speak:false"), calls)
+            assertEquals(expected, result, name)
+            assertEquals(expectedCalls, calls, name)
+        }
     }
 
     @Test
@@ -151,6 +79,15 @@ class SpeakWithOutcomeTest {
             isManual = true,
             currentIsManual = { currentIsManual },
         )
+
+    private data class AutoCase(
+        val name: String,
+        val eventKey: String,
+        val currentKey: String?,
+        val queueEnabled: Boolean,
+        val expected: String,
+        val expectedCalls: List<String>,
+    )
 
     private data class Quad(
         val currentKey: String?,

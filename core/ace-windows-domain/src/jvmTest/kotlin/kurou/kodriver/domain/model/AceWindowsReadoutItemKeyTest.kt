@@ -1,8 +1,5 @@
 package kurou.kodriver.domain.model
 
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +12,7 @@ class AceWindowsReadoutItemKeyTest {
 
     @Test
     fun `ACE keys retain legacy order and every key round trips`() {
-        assertEquals(24, ACE_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(26, ACE_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(AceWindowsReadoutItemKey.VehicleApproach.Root, ACE_WINDOWS_READOUT_ITEM_KEYS.first())
         assertEquals(AceWindowsReadoutItemKey.CarGap.Root, ACE_WINDOWS_READOUT_ITEM_KEYS.last())
         assertEquals(
@@ -26,19 +23,31 @@ class AceWindowsReadoutItemKeyTest {
     }
 
     @Test
-    fun `ACE brake temperature auto readout is off by default while start sound and queue stay on`() {
-        val key = AceWindowsReadoutItemKey.BrakeTemperature.Root
-        assertEquals(false, ACE_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT[key])
-        assertEquals(true, ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT[key])
-        assertEquals(true, ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT[key])
+    fun `TopLevelではないサブ項目の読み上げは既定で有効になる`() {
+        assertEquals(
+            true,
+            emptyMap<ReadoutItemKey, Boolean>().readoutEnabled(AceWindowsReadoutItemKey.FfbClipping.DetailEnabled),
+        )
     }
 
     @Test
-    fun `ACE defaults cover all TopLevel keys and queueable keys`() {
-        val topLevel = ACE_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>()
-        assertEquals(topLevel.toSet(), ACE_WINDOWS_AUTO_READOUT_ENABLED_STATE_DEFAULT.keys)
-        assertEquals(topLevel.toSet(), ACE_WINDOWS_READOUT_START_SOUND_ENABLED_STATE_DEFAULT.keys)
-        assertEquals(topLevel.filter { it.supportsQueue }.toSet(), ACE_WINDOWS_QUEUE_ENABLED_STATE_DEFAULT.keys)
+    fun `ACE TopLevel keys keep their default values and order`() {
+        // 自動読み上げ・開始音・キュー（null は非対応）の順。
+        assertEquals(
+            mapOf<ReadoutItemKey.TopLevel, Triple<Boolean, Boolean, Boolean?>>(
+                AceWindowsReadoutItemKey.Flag.Root to Triple(true, true, false),
+                AceWindowsReadoutItemKey.VehicleApproach.Root to Triple(true, false, null),
+                AceWindowsReadoutItemKey.RemainingFuelLaps.Root to Triple(true, true, true),
+                AceWindowsReadoutItemKey.RemainingFuel.Root to Triple(true, true, true),
+                AceWindowsReadoutItemKey.TyreTemperature.Root to Triple(true, true, true),
+                AceWindowsReadoutItemKey.BrakeTemperature.Root to Triple(false, true, true),
+                AceWindowsReadoutItemKey.MyBestLap.Root to Triple(false, true, false),
+                AceWindowsReadoutItemKey.FfbClipping.Root to Triple(false, false, false),
+            ),
+            ACE_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>().associateWith { key ->
+                Triple(key.autoReadoutEnabledDefault, key.startSoundEnabledDefault, key.queueEnabledDefault)
+            },
+        )
         assertEquals(Simulator.AceWindows, aceWindowsReadoutSpec.simulator)
         assertEquals(
             listOf(
@@ -49,6 +58,7 @@ class AceWindowsReadoutItemKeyTest {
                 AceWindowsReadoutItemKey.TyreTemperature.Root,
                 AceWindowsReadoutItemKey.BrakeTemperature.Root,
                 AceWindowsReadoutItemKey.MyBestLap.Root,
+                AceWindowsReadoutItemKey.FfbClipping.Root,
             ),
             aceWindowsReadoutSpec.defaultAutoReadoutOrder,
         )

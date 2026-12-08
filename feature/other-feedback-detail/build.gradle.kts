@@ -17,7 +17,7 @@ kotlin {
             implementation(projects.core.feedbackDomain)
             implementation(projects.core.telemetryLogDomain)
             implementation(projects.core.lmuWindowsDomain)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
         }
         jvmTest.dependencies {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

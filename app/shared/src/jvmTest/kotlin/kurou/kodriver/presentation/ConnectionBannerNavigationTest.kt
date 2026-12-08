@@ -5,46 +5,25 @@ import kotlin.test.assertEquals
 
 class ConnectionBannerNavigationTest {
     @Test
-    fun `Android版LMUではサーバーIP設定へ遷移する`() {
-        assertEquals(
-            ConnectionBannerNavigationTarget.ServerIp,
-            connectionBannerNavigationTarget(
-                isGt7 = false,
-                supportsLmuServerIpNavigation = true,
-            ),
-        )
-    }
+    fun `接続バナーの遷移先はシミュレーターとプラットフォームに応じて決まる`() {
+        val cases =
+            listOf(
+                Triple("Android版LMU", false to true, ConnectionBannerNavigationTarget.ServerIp),
+                Triple("Android版GT7", true to true, ConnectionBannerNavigationTarget.ConsoleIp),
+                Triple("Desktop版LMU", false to false, null),
+                Triple("Desktop版GT7", true to false, ConnectionBannerNavigationTarget.ConsoleIp),
+            )
 
-    @Test
-    fun `Android版GT7ではコンソールIP設定へ遷移する`() {
-        assertEquals(
-            ConnectionBannerNavigationTarget.ConsoleIp,
-            connectionBannerNavigationTarget(
-                isGt7 = true,
-                supportsLmuServerIpNavigation = true,
-            ),
-        )
-    }
-
-    @Test
-    fun `Desktop版LMUでは画面遷移しない`() {
-        assertEquals(
-            null,
-            connectionBannerNavigationTarget(
-                isGt7 = false,
-                supportsLmuServerIpNavigation = false,
-            ),
-        )
-    }
-
-    @Test
-    fun `Desktop版GT7ではコンソールIP設定へ遷移する`() {
-        assertEquals(
-            ConnectionBannerNavigationTarget.ConsoleIp,
-            connectionBannerNavigationTarget(
-                isGt7 = true,
-                supportsLmuServerIpNavigation = false,
-            ),
-        )
+        cases.forEach { (name, flags, expected) ->
+            val (isGt7, supportsLmuServerIpNavigation) = flags
+            assertEquals(
+                expected,
+                connectionBannerNavigationTarget(
+                    isGt7 = isGt7,
+                    supportsLmuServerIpNavigation = supportsLmuServerIpNavigation,
+                ),
+                name,
+            )
+        }
     }
 }

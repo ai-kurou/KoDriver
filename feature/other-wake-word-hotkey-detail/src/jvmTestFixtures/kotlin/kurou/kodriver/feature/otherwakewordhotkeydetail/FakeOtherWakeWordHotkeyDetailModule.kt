@@ -65,7 +65,5 @@ class FakeEmptyManualReadoutSetPreferencesRepository : ManualReadoutSetPreferenc
 
     override suspend fun deleteSet(id: String) = Unit
 
-    override suspend fun saveSets(sets: List<ManualReadoutSet>) = Unit
-
     override suspend fun resetToDefault() = Unit
 }

@@ -26,6 +26,7 @@ class AceWindowsRepositoryDispatcherTest {
                 case("BestLapTime") { AceWindowsBestLapTimeRepositoryImpl(it).bestLapTimeStream() },
                 case("BrakeTemperature") { AceWindowsBrakeTemperatureRepositoryImpl(it).brakeTemperatureStream() },
                 case("Flag") { AceWindowsFlagRepositoryImpl(it).flagStream() },
+                case("FfbClipping") { AceWindowsFfbClippingRepositoryImpl(it).ffbClippingStream() },
                 case("Fuel") { AceWindowsFuelRepositoryImpl(it).fuelStream() },
                 case("Gap") { AceWindowsGapRepositoryImpl(it).gapStream() },
                 case("OverallPosition") { AceWindowsOverallPositionRepositoryImpl(it).overallPositionStream() },

@@ -15,27 +15,22 @@ class ValidateServerIpAddressUseCaseTest {
     }
 
     @Test
-    fun `区切りが4つでなければ無効`() {
-        assertFalse(useCase("192.168.1"))
-        assertFalse(useCase("192.168.1.1.1"))
-    }
+    fun `区切りが4つでない・数値でない・範囲外・符号や全角数字や先頭ゼロがある区切りは無効`() {
+        val cases =
+            listOf(
+                "区切りが3つ" to "192.168.1",
+                "区切りが5つ" to "192.168.1.1.1",
+                "数値でない区切り" to "192.168.a.1",
+                "負の区切り" to "192.168.1.-1",
+                "256以上の区切り" to "192.168.1.256",
+                "符号付きの区切り" to "+1.+2.+3.+4",
+                "符号付きの0" to "-0.0.0.0",
+                "全角数字の区切り" to "１９２.168.1.2",
+                "先頭ゼロの区切り" to "010.0.0.1",
+            )
 
-    @Test
-    fun `数値でない区切りがあれば無効`() {
-        assertFalse(useCase("192.168.a.1"))
-    }
-
-    @Test
-    fun `範囲外の区切りがあれば無効`() {
-        assertFalse(useCase("192.168.1.-1"))
-        assertFalse(useCase("192.168.1.256"))
-    }
-
-    @Test
-    fun `符号や全角数字や先頭ゼロがある区切りは無効`() {
-        assertFalse(useCase("+1.+2.+3.+4"))
-        assertFalse(useCase("-0.0.0.0"))
-        assertFalse(useCase("１９２.168.1.2"))
-        assertFalse(useCase("010.0.0.1"))
+        cases.forEach { (name, address) ->
+            assertFalse(useCase(address), "$name: $address")
+        }
     }
 }

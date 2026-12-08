@@ -77,6 +77,7 @@ kotlin {
             implementation(projects.feature.aceWindowsAutoReadoutMyBestLapDetail)
             implementation(projects.feature.aceWindowsAutoReadoutRemainingFuelLapsDetail)
             implementation(projects.feature.aceWindowsAutoReadoutBrakeTemperatureDetail)
+            implementation(projects.feature.aceWindowsAutoReadoutFfbClippingDetail)
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
             implementation(libs.compose.runtime)
@@ -90,7 +91,7 @@ kotlin {
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
             implementation(libs.koin.compose.viewmodel)
         }
         commonTest.dependencies {

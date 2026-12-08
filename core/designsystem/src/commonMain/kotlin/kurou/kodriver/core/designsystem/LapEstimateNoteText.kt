@@ -3,8 +3,6 @@ package kurou.kodriver.core.designsystem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.generated.resources.Res
 import kurou.kodriver.core.designsystem.generated.resources.lap_estimate_after_launch
 import kurou.kodriver.core.designsystem.generated.resources.lap_estimate_excluding_pit
@@ -44,10 +43,11 @@ public fun LapEstimateNoteText(
         horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
         modifier = modifier.testTag(LAP_ESTIMATE_NOTE_TEST_TAG),
     ) {
-        Icon(
-            imageVector = Icons.Outlined.Info,
+        KoDriverSymbol(
+            icon = MaterialSymbols.INFO,
             contentDescription = null,
-            modifier = Modifier.size(NOTE_ICON_SIZE),
+            style = KoDriverSymbolStyle.Outlined,
+            size = NOTE_ICON_SIZE,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(

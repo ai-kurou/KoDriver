@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
@@ -28,6 +29,7 @@ class AceWindowsServerUseCasesTest {
     private val aceWindowsFlagRepository: AceWindowsFlagRepository = mockk()
     private val aceWindowsStatusRepository: AceWindowsStatusRepository = mockk()
     private val aceWindowsBrakeTemperatureRepository: AceWindowsBrakeTemperatureRepository = mockk()
+    private val aceWindowsFfbClippingRepository: AceWindowsFfbClippingRepository = mockk()
     private val aceWindowsTyreCarcassTemperatureRepository: AceWindowsTyreCarcassTemperatureRepository = mockk()
     private val aceWindowsVehicleApproachRepository: AceWindowsVehicleApproachRepository = mockk()
     private val aceWindowsBestLapTimeRepository: AceWindowsBestLapTimeRepository = mockk()
@@ -47,6 +49,7 @@ class AceWindowsServerUseCasesTest {
         every { aceWindowsRemainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
         every { aceWindowsGapRepository.gapStream() } returns emptyFlow()
         every { aceWindowsOverallPositionRepository.overallPositionStream() } returns emptyFlow()
+        every { aceWindowsFfbClippingRepository.ffbClippingStream() } returns emptyFlow()
         val koin =
             startKoin {
                 modules(
@@ -63,6 +66,7 @@ class AceWindowsServerUseCasesTest {
                         single<AceWindowsRemainingFuelLapsRepository> { aceWindowsRemainingFuelLapsRepository }
                         single<AceWindowsGapRepository> { aceWindowsGapRepository }
                         single<AceWindowsOverallPositionRepository> { aceWindowsOverallPositionRepository }
+                        single<AceWindowsFfbClippingRepository> { aceWindowsFfbClippingRepository }
                     },
                 )
             }.koin
@@ -78,6 +82,7 @@ class AceWindowsServerUseCasesTest {
             useCases.observeAceWindowsRemainingFuelLaps()
             useCases.observeAceWindowsGap()
             useCases.observeAceWindowsOverallPosition()
+            useCases.observeAceWindowsFfbClipping()
             verify(exactly = 1) { aceWindowsFuelRepository.fuelStream() }
             verify(exactly = 1) { aceWindowsFlagRepository.flagStream() }
             verify(exactly = 1) { aceWindowsStatusRepository.statusStream() }
@@ -88,6 +93,7 @@ class AceWindowsServerUseCasesTest {
             verify(exactly = 1) { aceWindowsRemainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { aceWindowsGapRepository.gapStream() }
             verify(exactly = 1) { aceWindowsOverallPositionRepository.overallPositionStream() }
+            verify(exactly = 1) { aceWindowsFfbClippingRepository.ffbClippingStream() }
             confirmVerified(
                 aceWindowsFuelRepository,
                 aceWindowsFlagRepository,
@@ -99,6 +105,7 @@ class AceWindowsServerUseCasesTest {
                 aceWindowsRemainingFuelLapsRepository,
                 aceWindowsGapRepository,
                 aceWindowsOverallPositionRepository,
+                aceWindowsFfbClippingRepository,
             )
         } finally {
             stopKoin()
@@ -118,6 +125,7 @@ class AceWindowsServerUseCasesTest {
             assertEquals(emptyList(), useCases.observeAceWindowsBestLapTime().toList())
             assertEquals(emptyList(), useCases.observeAceWindowsRemainingFuelLaps().toList())
             assertEquals(emptyList(), useCases.observeAceWindowsGap().toList())
+            assertEquals(emptyList(), useCases.observeAceWindowsFfbClipping().toList())
             assertEquals(emptyList(), useCases.observeAceWindowsOverallPosition().toList())
         }
 }

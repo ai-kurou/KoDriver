@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -25,10 +23,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 
 /** ヘルプシートを開く見出し行。開閉状態は保存・復元する。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,10 +70,11 @@ public fun KoDriverHintRow(
             },
             modifier = Modifier.size(24.dp),
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+            KoDriverSymbol(
+                icon = MaterialSymbols.HELP,
                 contentDescription = helpContentDescription,
-                modifier = Modifier.size(20.dp),
+                style = KoDriverSymbolStyle.Outlined,
+                size = 20.dp,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -96,13 +96,35 @@ public fun KoDriverHintRow(
 /** アイコンバッジとタイトル・説明を並べるヘルプシートの行。 */
 @Composable
 public fun KoDriverHintSheetRow(
-    icon: ImageVector,
+    icon: SymbolIcon,
     title: String,
     description: String,
     modifier: Modifier = Modifier,
+    iconStyle: KoDriverSymbolStyle = KoDriverSymbolStyle.Filled,
+) {
+    HintSheetRowLayout(
+        title = title,
+        description = description,
+        modifier = modifier,
+    ) {
+        KoDriverSymbol(
+            icon = icon,
+            contentDescription = null,
+            style = iconStyle,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    }
+}
+
+@Composable
+private fun HintSheetRowLayout(
+    title: String,
+    description: String,
+    modifier: Modifier,
+    icon: @Composable () -> Unit,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium)) {
-        HintIconBadge(icon = icon)
+        HintIconBadge(icon)
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
@@ -122,7 +144,7 @@ public fun KoDriverHintSheetRow(
 }
 
 @Composable
-private fun HintIconBadge(icon: ImageVector) {
+private fun HintIconBadge(icon: @Composable () -> Unit) {
     Box(
         modifier =
             Modifier
@@ -131,11 +153,6 @@ private fun HintIconBadge(icon: ImageVector) {
                 .padding(KoDriverSpacing.small),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(24.dp),
-        )
+        icon()
     }
 }

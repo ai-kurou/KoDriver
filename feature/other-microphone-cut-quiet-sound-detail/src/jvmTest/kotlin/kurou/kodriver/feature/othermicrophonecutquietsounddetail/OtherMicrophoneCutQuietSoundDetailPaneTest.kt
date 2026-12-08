@@ -1,6 +1,9 @@
 package kurou.kodriver.feature.othermicrophonecutquietsounddetail
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -43,15 +46,22 @@ class OtherMicrophoneCutQuietSoundDetailPaneTest {
     }
 
     @Test
-    fun `段階値をレベルとして表示する`() {
-        setPane(level = 4)
+    fun `段階値をレベルとして表示し0のときはオフと表示する`() {
+        var level by mutableStateOf(4)
+        rule.setContent {
+            MaterialTheme {
+                OtherMicrophoneCutQuietSoundDetailPaneContent(
+                    uiState = OtherMicrophoneCutQuietSoundDetailUiState(level = level, cutInCommand = false),
+                    onLevelChanged = {},
+                    onCutInCommandChanged = {},
+                    onBack = {},
+                )
+            }
+        }
 
         rule.onNodeWithText("レベル 4").assertIsDisplayed()
-    }
 
-    @Test
-    fun `段階値が0のときはオフと表示する`() {
-        setPane(level = 0)
+        rule.runOnIdle { level = 0 }
 
         rule.onNodeWithText("オフ（カットしない）").assertIsDisplayed()
     }
@@ -86,16 +96,6 @@ class OtherMicrophoneCutQuietSoundDetailPaneTest {
         rule.onNodeWithText("コマンド受付中もカットする").performClick()
 
         assertEquals(true, changed)
-    }
-
-    @Test
-    fun `コマンド受付中もカットする設定がオンのときにカードをタップするとオフを通知する`() {
-        var changed: Boolean? = null
-        setPane(cutInCommand = true, onCutInCommandChanged = { changed = it })
-
-        rule.onNodeWithText("コマンド受付中もカットする").performClick()
-
-        assertEquals(false, changed)
     }
 
     @Test

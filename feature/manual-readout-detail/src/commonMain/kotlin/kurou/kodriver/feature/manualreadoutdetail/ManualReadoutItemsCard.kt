@@ -14,14 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DragIndicator
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -51,9 +45,11 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneCard
 import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.handleColumnRowReorderKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
@@ -238,27 +234,29 @@ private fun ReorderableListItemScope.ManualReadoutDragHandle(
     onMoveItem: (Int, Int) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    Icon(
-        Icons.Default.DragIndicator,
-        stringResource(Res.string.manual_readout_drag_item, name),
-        Modifier
-            .onKeyEvent { event ->
-                handleColumnRowReorderKey(
-                    event = event,
-                    index = index,
-                    itemKeys = itemKeys,
-                    focusState = reorderFocusState,
-                    onMove = onMoveItem,
-                )
-            }.focusable()
-            .draggableHandle(
-                onDragStarted = { _ ->
-                    haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                },
-                onDragStopped = { _ ->
-                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                },
-            ).size(20.dp),
+    KoDriverSymbol(
+        icon = MaterialSymbols.DRAG_INDICATOR,
+        contentDescription = stringResource(Res.string.manual_readout_drag_item, name),
+        size = 20.dp,
+        modifier =
+            Modifier
+                .onKeyEvent { event ->
+                    handleColumnRowReorderKey(
+                        event = event,
+                        index = index,
+                        itemKeys = itemKeys,
+                        focusState = reorderFocusState,
+                        onMove = onMoveItem,
+                    )
+                }.focusable()
+                .draggableHandle(
+                    onDragStarted = { _ ->
+                        haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                    },
+                    onDragStopped = { _ ->
+                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                    },
+                ),
     )
 }
 
@@ -272,9 +270,9 @@ private fun ManualReadoutRemoveButton(
         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
         onRemove()
     }) {
-        Icon(
-            Icons.Default.Close,
-            stringResource(Res.string.manual_readout_remove_item, name),
+        KoDriverSymbol(
+            icon = MaterialSymbols.CLOSE,
+            contentDescription = stringResource(Res.string.manual_readout_remove_item, name),
         )
     }
 }
@@ -374,8 +372,8 @@ private fun ManualReadoutPreviewSection(
                         uiState.selectedItemKeys.isNotEmpty() &&
                         previewText.isNotBlank(),
             ) {
-                Icon(
-                    imageVector = if (uiState.isPreviewing) Icons.Default.Stop else Icons.Default.PlayArrow,
+                KoDriverSymbol(
+                    icon = if (uiState.isPreviewing) MaterialSymbols.STOP else MaterialSymbols.PLAY_ARROW,
                     contentDescription = null,
                 )
                 Spacer(Modifier.width(KoDriverSpacing.small))

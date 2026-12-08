@@ -189,7 +189,7 @@ ACE は `Local\` 名前空間に3つの名前付きファイルマッピング�
 | float | `handbrake_percent` | 0–1 |
 | float | `clutch_percent` | 0–1 |
 | float | `steering_percent` | -1〜1 |
-| float | `ffb_strength` | 0–1（1.0=クリッピング） |
+| float | `ffb_strength` | -1〜1（符号は力の向き。絶対値 1.0=クリッピング） |
 | float | `car_ffb_multiplier`（公式ヘッダでは `car_ffb_mupliplier`） | 車種別 FFB スケール |
 
 ### エンジン計器値

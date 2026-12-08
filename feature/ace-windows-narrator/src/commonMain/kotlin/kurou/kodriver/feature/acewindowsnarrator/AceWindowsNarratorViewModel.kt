@@ -7,17 +7,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_VEHICLE_APPROACH_THRESHOLD_METERS_DEFAULT
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
+import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorState
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
@@ -25,6 +21,7 @@ import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseC
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
@@ -40,6 +37,7 @@ import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsVehicleApproach
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
+import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyPressesUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemRequestsUseCase
@@ -101,6 +99,10 @@ internal data class VehicleApproachUseCases(
     val thresholds: AceWindowsVehicleApproachThresholdsUseCases,
 )
 
+internal data class FfbClippingUseCases(
+    val observeAceWindowsFfbClipping: ObserveAceWindowsFfbClippingUseCase,
+)
+
 internal data class CarGapUseCases(
     val observeGap: ObserveAceWindowsGapUseCase,
 )
@@ -128,6 +130,7 @@ internal class AceWindowsNarratorViewModel(
     vehicleApproachUseCases: VehicleApproachUseCases,
     carGapUseCases: CarGapUseCases,
     brakeTemperatureUseCases: BrakeTemperatureUseCases,
+    ffbClippingUseCases: FfbClippingUseCases,
     private val eventProcessor: AceWindowsNarratorEventProcessor,
     private val narratorUseCases: NarratorUseCases,
     manualReadoutUseCases: ManualReadoutUseCases,
@@ -175,42 +178,15 @@ internal class AceWindowsNarratorViewModel(
             .observeQueueEnabledStates()
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap<ReadoutItemKey, Boolean>())
 
-    private val remainingFuelThreshold =
-        remainingFuelUseCases
-            .observeThresholdPercentage()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
-
-    private val remainingFuelLapsThreshold =
-        remainingFuelLapsUseCases
-            .observeThreshold()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, ACE_WINDOWS_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT)
-
-    private val tyreTemperatureHighThreshold =
-        tyreTemperatureUseCases
-            .observeHighThreshold()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Eagerly,
-                ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT,
-            )
-
-    private val brakeTemperatureHighThreshold =
-        brakeTemperatureUseCases
-            .observeHighThreshold()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Eagerly,
-                ACE_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT,
-            )
-
-    private val vehicleApproachThreshold =
-        vehicleApproachUseCases.thresholds
-            .observeThresholdMeters()
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Eagerly,
-                ACE_WINDOWS_VEHICLE_APPROACH_THRESHOLD_METERS_DEFAULT,
-            )
+    private val readoutThresholds =
+        AceWindowsNarratorReadoutThresholds(
+            scope = viewModelScope,
+            remainingFuelUseCases = remainingFuelUseCases,
+            remainingFuelLapsUseCases = remainingFuelLapsUseCases,
+            tyreTemperatureUseCases = tyreTemperatureUseCases,
+            brakeTemperatureUseCases = brakeTemperatureUseCases,
+            vehicleApproachUseCases = vehicleApproachUseCases,
+        )
 
     private var narratorState = AceWindowsNarratorState()
     private var latestFuel = AceWindowsReceivedValue<AceWindowsFuelData>()
@@ -220,6 +196,7 @@ internal class AceWindowsNarratorViewModel(
     private var latestGap = AceWindowsReceivedValue<AceWindowsGapData>()
     private var latestBestLap: AceWindowsBestLapTimeData? = null
 
+    // 以下の `...Job` は参照しないが、初期化時に `launchIn(viewModelScope)` で購読を開始するために保持している（削除すると購読が始まらない）。
     @Suppress("UnusedPrivateProperty")
     private val resetLatestTelemetryJob =
         selectedSimulator
@@ -239,15 +216,7 @@ internal class AceWindowsNarratorViewModel(
     }
 
     private val currentSettings: AceWindowsNarratorReadoutSettings
-        get() =
-            AceWindowsNarratorReadoutSettings(
-                enabledStates = mergedEnabledStates.value,
-                remainingFuelThresholdPercentage = remainingFuelThreshold.value,
-                tyreTemperatureHighThresholdCelsius = tyreTemperatureHighThreshold.value,
-                vehicleApproachThresholdMeters = vehicleApproachThreshold.value,
-                remainingFuelLapsThreshold = remainingFuelLapsThreshold.value,
-                brakeTemperatureHighThresholdCelsius = brakeTemperatureHighThreshold.value,
-            )
+        get() = readoutThresholds.toSettings(mergedEnabledStates.value)
 
     private val bestLapTimeFlow =
         narratorFlow
@@ -277,6 +246,11 @@ internal class AceWindowsNarratorViewModel(
     private val brakeTemperatureFlow =
         narratorFlow
             .telemetry { brakeTemperatureUseCases.observeAceWindowsBrakeTemperature() }
+            .shareIn(viewModelScope, SharingStarted.Eagerly)
+
+    private val ffbClippingFlow =
+        narratorFlow
+            .telemetry { ffbClippingUseCases.observeAceWindowsFfbClipping() }
             .shareIn(viewModelScope, SharingStarted.Eagerly)
 
     private val gapFlow =
@@ -369,62 +343,44 @@ internal class AceWindowsNarratorViewModel(
     private val myBestLapJob =
         bestLapTimeFlow
             .onEachCapturingErrors { bestLapTime ->
-                val observedAtMs = currentTimeMs()
-                latestBestLap = bestLapTime
-                val state = narratorState
-                val settings = currentSettings
-                val decision =
-                    narratorUseCases.myBestLapReadout.determineMyBestLap(
-                        state = state,
-                        data = bestLapTime,
-                        settings = settings,
+                runReadout(
+                    decide = { state, settings, observedAtMs ->
+                        latestBestLap = bestLapTime
+                        narratorUseCases.myBestLapReadout.determineMyBestLap(state, bestLapTime, settings)
+                    },
+                ) {
+                    eventProcessor.processMyBestLap(
+                        bestLapTime = bestLapTime,
+                        events = it.events,
+                        autoReadoutOrder = it.autoReadoutOrder,
+                        queueEnabledStates = it.queueEnabledStates,
+                        observedAtMs = it.observedAtMs,
+                        logContext = it.logContext,
                     )
-                narratorState = decision.state
-                eventProcessor.processMyBestLap(
-                    bestLapTime = bestLapTime,
-                    events = decision.events,
-                    autoReadoutOrder = autoReadoutOrder.value,
-                    queueEnabledStates = queueEnabledStates.value,
-                    observedAtMs = observedAtMs,
-                    logContext =
-                        AceWindowsTelemetryLogContext(
-                            state = state,
-                            settings = settings,
-                            finalState = decision.state,
-                        ),
-                )
+                }
             }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")
     private val fuelJob =
         fuelFlow
             .onEachCapturingErrors { fuel ->
-                val observedAtMs = currentTimeMs()
-                latestFuel = AceWindowsReceivedValue(fuel, observedAtMs)
-                val state = narratorState
-                val settings = currentSettings
-                val decision =
-                    narratorUseCases.fuelReadout.determineRemainingFuel(
-                        state = state,
-                        data = fuel,
-                        settings = settings,
-                    )
-                narratorState = decision.state
-                if (
-                    eventProcessor.processRemainingFuel(
-                        fuel = fuel,
-                        events = decision.events,
-                        autoReadoutOrder = autoReadoutOrder.value,
-                        queueEnabledStates = queueEnabledStates.value,
-                        observedAtMs = observedAtMs,
-                        logContext =
-                            AceWindowsTelemetryLogContext(
-                                state = state,
-                                settings = settings,
-                                finalState = decision.state,
-                            ),
-                    )
-                ) {
+                val dropped =
+                    runReadout(
+                        decide = { state, settings, observedAtMs ->
+                            latestFuel = AceWindowsReceivedValue(fuel, observedAtMs)
+                            narratorUseCases.fuelReadout.determineRemainingFuel(state, fuel, settings)
+                        },
+                    ) {
+                        eventProcessor.processRemainingFuel(
+                            fuel = fuel,
+                            events = it.events,
+                            autoReadoutOrder = it.autoReadoutOrder,
+                            queueEnabledStates = it.queueEnabledStates,
+                            observedAtMs = it.observedAtMs,
+                            logContext = it.logContext,
+                        )
+                    }
+                if (dropped) {
                     narratorState = narratorState.copy(remainingFuelWarned = false)
                 }
             }.launchIn(viewModelScope)
@@ -433,137 +389,129 @@ internal class AceWindowsNarratorViewModel(
     private val remainingFuelLapsJob =
         remainingFuelLapsFlow
             .onEachCapturingErrors { remainingFuelLaps ->
-                val observedAtMs = currentTimeMs()
-                latestFuelLaps = AceWindowsReceivedValue(remainingFuelLaps, observedAtMs)
-                val state = narratorState
-                val settings = currentSettings
-                val decision =
-                    narratorUseCases.fuelReadout.determineRemainingFuelLaps(
-                        state = state,
-                        data = remainingFuelLaps,
-                        settings = settings,
+                runReadout(
+                    decide = { state, settings, observedAtMs ->
+                        latestFuelLaps = AceWindowsReceivedValue(remainingFuelLaps, observedAtMs)
+                        narratorUseCases.fuelReadout.determineRemainingFuelLaps(state, remainingFuelLaps, settings)
+                    },
+                ) {
+                    eventProcessor.processRemainingFuelLaps(
+                        remainingFuelLaps = remainingFuelLaps,
+                        events = it.events,
+                        autoReadoutOrder = it.autoReadoutOrder,
+                        queueEnabledStates = it.queueEnabledStates,
+                        observedAtMs = it.observedAtMs,
+                        logContext = it.logContext,
                     )
-                narratorState = decision.state
-                eventProcessor.processRemainingFuelLaps(
-                    remainingFuelLaps = remainingFuelLaps,
-                    events = decision.events,
-                    autoReadoutOrder = autoReadoutOrder.value,
-                    queueEnabledStates = queueEnabledStates.value,
-                    observedAtMs = observedAtMs,
-                    logContext =
-                        AceWindowsTelemetryLogContext(
-                            state = state,
-                            settings = settings,
-                            finalState = decision.state,
-                        ),
-                )
+                }
             }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")
     private val flagJob =
         flagFlow
             .onEachCapturingErrors { flag ->
-                val observedAtMs = currentTimeMs()
-                val state = narratorState
-                val settings = currentSettings
-                val decision =
-                    narratorUseCases.raceFlagReadout.determineFlag(
-                        state = state,
-                        data = flag,
-                        settings = settings,
+                runReadout(
+                    decide = { state, settings, observedAtMs ->
+                        narratorUseCases.raceFlagReadout.determineFlag(state, flag, settings)
+                    },
+                ) {
+                    eventProcessor.processFlag(
+                        flag = flag,
+                        events = it.events,
+                        autoReadoutOrder = it.autoReadoutOrder,
+                        queueEnabledStates = it.queueEnabledStates,
+                        observedAtMs = it.observedAtMs,
+                        logContext = it.logContext,
                     )
-                narratorState = decision.state
-                eventProcessor.processFlag(
-                    flag = flag,
-                    events = decision.events,
-                    autoReadoutOrder = autoReadoutOrder.value,
-                    queueEnabledStates = queueEnabledStates.value,
-                    observedAtMs = observedAtMs,
-                    logContext =
-                        AceWindowsTelemetryLogContext(
-                            state = state,
-                            settings = settings,
-                            finalState = decision.state,
-                        ),
-                )
+                }
             }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")
     private val tyreTemperatureJob =
         tyreTemperatureFlow
             .onEachCapturingErrors { tyreCarcassTemperature ->
-                val observedAtMs = currentTimeMs()
-                latestTyreTemperature = AceWindowsReceivedValue(tyreCarcassTemperature, observedAtMs)
-                val state = narratorState
-                val settings = currentSettings
-                val decision =
-                    narratorUseCases.tyreReadout.determineTyreTemperatureOverheat(
-                        state = state,
-                        data = tyreCarcassTemperature,
-                        settings = settings,
+                runReadout(
+                    decide = { state, settings, observedAtMs ->
+                        latestTyreTemperature = AceWindowsReceivedValue(tyreCarcassTemperature, observedAtMs)
+                        narratorUseCases.tyreReadout.determineTyreTemperatureOverheat(
+                            state,
+                            tyreCarcassTemperature,
+                            settings,
+                        )
+                    },
+                ) {
+                    eventProcessor.processTyreTemperature(
+                        tyreCarcassTemperature = tyreCarcassTemperature,
+                        events = it.events,
+                        autoReadoutOrder = it.autoReadoutOrder,
+                        queueEnabledStates = it.queueEnabledStates,
+                        observedAtMs = it.observedAtMs,
+                        logContext = it.logContext,
                     )
-                narratorState = decision.state
-                eventProcessor.processTyreTemperature(
-                    tyreCarcassTemperature = tyreCarcassTemperature,
-                    events = decision.events,
-                    autoReadoutOrder = autoReadoutOrder.value,
-                    queueEnabledStates = queueEnabledStates.value,
-                    observedAtMs = observedAtMs,
-                    logContext =
-                        AceWindowsTelemetryLogContext(
-                            state = state,
-                            settings = settings,
-                            finalState = decision.state,
-                        ),
-                )
+                }
             }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")
     private val brakeTemperatureJob =
         brakeTemperatureFlow
             .onEachCapturingErrors { brakeTemperature ->
-                val observedAtMs = currentTimeMs()
-                latestBrakeTemperature = AceWindowsReceivedValue(brakeTemperature, observedAtMs)
-                val state = narratorState
-                val settings = currentSettings
-                val decision =
-                    narratorUseCases.brakeReadout.determineBrakeTemperatureOverheat(
-                        state = state,
-                        data = brakeTemperature,
-                        settings = settings,
+                runReadout(
+                    decide = { state, settings, observedAtMs ->
+                        latestBrakeTemperature = AceWindowsReceivedValue(brakeTemperature, observedAtMs)
+                        narratorUseCases.brakeReadout.determineBrakeTemperatureOverheat(
+                            state,
+                            brakeTemperature,
+                            settings,
+                        )
+                    },
+                ) {
+                    eventProcessor.processBrakeTemperature(
+                        brakeTemperature = brakeTemperature,
+                        events = it.events,
+                        autoReadoutOrder = it.autoReadoutOrder,
+                        queueEnabledStates = it.queueEnabledStates,
+                        observedAtMs = it.observedAtMs,
+                        logContext = it.logContext,
                     )
-                narratorState = decision.state
-                eventProcessor.processBrakeTemperature(
-                    brakeTemperature = brakeTemperature,
-                    events = decision.events,
-                    autoReadoutOrder = autoReadoutOrder.value,
-                    queueEnabledStates = queueEnabledStates.value,
-                    observedAtMs = observedAtMs,
-                    logContext =
-                        AceWindowsTelemetryLogContext(
-                            state = state,
-                            settings = settings,
-                            finalState = decision.state,
-                        ),
-                )
+                }
             }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")
     private val vehicleApproachJob =
         vehicleApproachFlow
             .onEachCapturingErrors { vehicleApproach ->
+                runReadout(
+                    decide = { state, settings, observedAtMs ->
+                        narratorUseCases.vehicleReadout.determineVehicleApproach(state, vehicleApproach, settings)
+                    },
+                ) {
+                    eventProcessor.processVehicleApproach(
+                        vehicleApproach = vehicleApproach,
+                        events = it.events,
+                        autoReadoutOrder = it.autoReadoutOrder,
+                        queueEnabledStates = it.queueEnabledStates,
+                        observedAtMs = it.observedAtMs,
+                        logContext = it.logContext,
+                    )
+                }
+            }.launchIn(viewModelScope)
+
+    @Suppress("UnusedPrivateProperty")
+    private val ffbClippingJob =
+        ffbClippingFlow
+            .onEachCapturingErrors { ffbClipping ->
                 val observedAtMs = currentTimeMs()
                 val state = narratorState
                 val settings = currentSettings
                 val decision =
-                    narratorUseCases.vehicleReadout.determineVehicleApproach(
+                    narratorUseCases.ffbClippingReadout.determineFfbClipping(
                         state = state,
-                        data = vehicleApproach,
+                        data = ffbClipping,
                         settings = settings,
                     )
                 narratorState = decision.state
-                eventProcessor.processVehicleApproach(
-                    vehicleApproach = vehicleApproach,
+                eventProcessor.processFfbClipping(
+                    ffbClipping = ffbClipping,
                     events = decision.events,
                     autoReadoutOrder = autoReadoutOrder.value,
                     queueEnabledStates = queueEnabledStates.value,
@@ -583,4 +531,37 @@ internal class AceWindowsNarratorViewModel(
             .onEachCapturingErrors { gapData ->
                 latestGap = AceWindowsReceivedValue(gapData, currentTimeMs())
             }.launchIn(viewModelScope)
+
+    /**
+     * 読み上げジョブ共通の手順。時刻・状態・設定を取得して判定し、判定後の状態を保存してから
+     * 判定結果と読み上げ用の値を [process] に渡す。
+     */
+    private suspend inline fun <R> runReadout(
+        decide: (AceWindowsNarratorState, AceWindowsNarratorReadoutSettings, Long) -> AceWindowsNarratorReadoutDecision,
+        process: suspend (AceWindowsReadoutRun) -> R,
+    ): R {
+        val observedAtMs = currentTimeMs()
+        val state = narratorState
+        val settings = currentSettings
+        val decision = decide(state, settings, observedAtMs)
+        narratorState = decision.state
+        return process(
+            AceWindowsReadoutRun(
+                events = decision.events,
+                autoReadoutOrder = autoReadoutOrder.value,
+                queueEnabledStates = queueEnabledStates.value,
+                observedAtMs = observedAtMs,
+                logContext = AceWindowsTelemetryLogContext(state, settings, decision.state),
+            ),
+        )
+    }
 }
+
+/** [AceWindowsNarratorViewModel.runReadout] が処理側に渡す、1回分の判定結果と読み上げ用の値。 */
+internal class AceWindowsReadoutRun(
+    val events: List<ReadoutTextEvent>,
+    val autoReadoutOrder: List<ReadoutItemKey>,
+    val queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+    val observedAtMs: Long,
+    val logContext: AceWindowsTelemetryLogContext,
+)

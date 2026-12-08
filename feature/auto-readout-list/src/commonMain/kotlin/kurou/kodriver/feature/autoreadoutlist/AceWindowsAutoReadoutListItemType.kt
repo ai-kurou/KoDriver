@@ -25,6 +25,9 @@ public sealed class AceWindowsAutoReadoutListItemType(
 
     public data object MyBestLap : AceWindowsAutoReadoutListItemType(AceWindowsReadoutItemKey.MyBestLap.Root)
 
+    public data object FfbClipping :
+        AceWindowsAutoReadoutListItemType(AceWindowsReadoutItemKey.FfbClipping.Root)
+
     public companion object {
         public fun fromId(id: ReadoutItemKey): AceWindowsAutoReadoutListItemType? =
             if (id is AceWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
@@ -38,6 +41,7 @@ public sealed class AceWindowsAutoReadoutListItemType(
                 AceWindowsReadoutItemKey.RemainingFuel.Root -> RemainingFuel
                 AceWindowsReadoutItemKey.RemainingFuelLaps.Root -> RemainingFuelLaps
                 AceWindowsReadoutItemKey.MyBestLap.Root -> MyBestLap
+                AceWindowsReadoutItemKey.FfbClipping.Root -> FfbClipping
             }
     }
 }

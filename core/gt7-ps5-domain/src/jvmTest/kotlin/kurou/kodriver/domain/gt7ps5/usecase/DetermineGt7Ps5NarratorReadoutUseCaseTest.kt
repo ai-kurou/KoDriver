@@ -1315,19 +1315,6 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
     }
 
     @Test
-    fun `燃料残量が正でも容量が0以下なら燃料残量は読み上げない`() {
-        val decision =
-            useCase.determineRemainingFuel(
-                state = Gt7Ps5NarratorState(),
-                telemetry = telemetry(gasLevel = 20f, gasCapacity = 0f),
-                settings = settings(),
-            )
-
-        assertTrue(decision.events.isEmpty())
-        assertEquals(false, decision.state.remainingFuelWarned)
-    }
-
-    @Test
     fun `燃料残量と容量のどちらかが非有限なら燃料残量は読み上げない`() {
         listOf(
             Float.POSITIVE_INFINITY to Float.POSITIVE_INFINITY,

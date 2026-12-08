@@ -35,4 +35,7 @@ internal fun Route.aceWindowsRoutes(useCases: KoDriverServerUseCases) {
     telemetryWebSocket(KoDriverServerFeature.OVERALL_POSITION, Simulator.AceWindows, distinct = false) {
         useCases.aceWindows.observeAceWindowsOverallPosition()
     }
+    telemetryWebSocket(KoDriverServerFeature.FFB_CLIPPING, Simulator.AceWindows) {
+        useCases.aceWindows.observeAceWindowsFfbClipping()
+    }
 }

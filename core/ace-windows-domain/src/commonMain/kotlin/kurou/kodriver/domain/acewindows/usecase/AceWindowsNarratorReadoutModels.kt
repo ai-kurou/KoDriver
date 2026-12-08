@@ -12,7 +12,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 /**
  * ACE 向け読み上げ判定の継続状態。
  *
- * 同じ低燃料警告・同じフラッグ状態・同じタイヤ過熱状態・同じブレーキ過熱状態・同じ車両接近状態・同じ燃料残り周回数を連続で読み上げないため、
+ * 同じ低燃料警告・同じフラッグ状態・同じタイヤ過熱状態・同じブレーキ過熱状態・同じ車両接近状態・同じFFBクリッピング状態・同じ燃料残り周回数を連続で読み上げないため、
  * 前回の判定結果を保持する。
  */
 public data class AceWindowsNarratorState(
@@ -21,6 +21,7 @@ public data class AceWindowsNarratorState(
     val tyreOverheating: Boolean = false,
     val brakeOverheating: Boolean = false,
     val vehicleApproaching: Boolean = false,
+    val ffbClipping: Boolean = false,
     val personalBestMs: Int = Int.MAX_VALUE,
     val previousBestLapTimeMs: Int? = null,
     /** 直近に観測した現在ラップ番号。減少を新しいセッションの開始とみなし、自己ベストの状態をリセットする。 */

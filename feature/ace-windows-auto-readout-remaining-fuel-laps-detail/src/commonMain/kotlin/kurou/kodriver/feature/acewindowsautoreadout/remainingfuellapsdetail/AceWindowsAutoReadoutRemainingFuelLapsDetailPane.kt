@@ -2,11 +2,8 @@ package kurou.kodriver.feature.acewindowsautoreadout.remainingfuellapsdetail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -16,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneCard
 import kurou.kodriver.core.designsystem.DetailPaneDescription
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
@@ -93,12 +91,7 @@ internal fun AceWindowsAutoReadoutRemainingFuelLapsDetailPaneContent(
     modifier: Modifier = Modifier,
 ) {
     val thresholdState = rememberPendingThreshold(uiState.remainingFuelLaps)
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-    ) {
+    KoDriverScrollableColumn(modifier = modifier) {
         DetailPaneDescription(
             text = stringResource(Res.string.remaining_fuel_laps_description),
         )

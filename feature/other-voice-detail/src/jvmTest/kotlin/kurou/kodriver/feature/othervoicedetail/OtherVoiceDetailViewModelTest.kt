@@ -220,20 +220,30 @@ class OtherVoiceDetailViewModelTest {
         }
 
     @Test
-    fun `試聴の失敗は画面をクラッシュさせない`() =
+    fun `試聴の失敗は画面をクラッシュさせずエラーを記録する`() =
         runTest {
             every { voicePreferencesRepository.voiceId() } returns flowOf(VOICE_ID_UNSPECIFIED)
             every { observeSoundVolume() } returns flowOf(42)
-            coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } throws IllegalStateException("試聴失敗")
-            val viewModel = createViewModel()
+            val failure = IllegalStateException("試聴失敗")
+            coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } throws failure
+            val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+            mockkStatic(errorCapture)
+            every { captureError(failure) } returns Unit
+            try {
+                val viewModel = createViewModel()
 
-            viewModel.onPreviewClicked(voice.id, "試聴")
-            runCurrent()
+                viewModel.onPreviewClicked(voice.id, "試聴")
+                runCurrent()
 
-            verify(exactly = 1) { voicePreferencesRepository.voiceId() }
-            verify(exactly = 1) { observeSoundVolume() }
-            coVerify(exactly = 1) { speakText("試聴", volume = 42, voiceId = voice.id) }
-            confirmVerified(voicePreferencesRepository, observeSoundVolume, speakText)
+                verify(exactly = 1) { captureError(failure) }
+                confirmVerified(errorCapture)
+                verify(exactly = 1) { voicePreferencesRepository.voiceId() }
+                verify(exactly = 1) { observeSoundVolume() }
+                coVerify(exactly = 1) { speakText("試聴", volume = 42, voiceId = voice.id) }
+                confirmVerified(voicePreferencesRepository, observeSoundVolume, speakText)
+            } finally {
+                unmockkStatic(errorCapture)
+            }
         }
 
     @Test
@@ -285,28 +295,38 @@ class OtherVoiceDetailViewModelTest {
             coEvery { voiceListRepository.availableVoices() } returns listOf(voice)
             every { observeSoundVolume() } returns flowOf(42)
             val finish = CompletableDeferred<Unit>()
+            val failure = IllegalStateException("試聴失敗")
             coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } coAnswers { finish.await() }
-            val viewModel = createViewModel()
-            val subscription = viewModel.uiState.launchIn(backgroundScope)
-            runCurrent()
+            val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+            mockkStatic(errorCapture)
+            every { captureError(failure) } returns Unit
+            try {
+                val viewModel = createViewModel()
+                val subscription = viewModel.uiState.launchIn(backgroundScope)
+                runCurrent()
 
-            viewModel.onPreviewClicked(voice.id, "試聴")
-            runCurrent()
-            assertEquals(voice.id, viewModel.uiState.first().previewingVoiceId)
-            finish.complete(Unit)
-            runCurrent()
-            assertNull(viewModel.uiState.first().previewingVoiceId)
+                viewModel.onPreviewClicked(voice.id, "試聴")
+                runCurrent()
+                assertEquals(voice.id, viewModel.uiState.first().previewingVoiceId)
+                finish.complete(Unit)
+                runCurrent()
+                assertNull(viewModel.uiState.first().previewingVoiceId)
 
-            coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } throws IllegalStateException("試聴失敗")
-            viewModel.onPreviewClicked(voice.id, "試聴")
-            runCurrent()
-            assertNull(viewModel.uiState.first().previewingVoiceId)
-            subscription.cancel()
-            verify(exactly = 1) { voicePreferencesRepository.voiceId() }
-            coVerify(exactly = 1) { voiceListRepository.availableVoices() }
-            verify(exactly = 2) { observeSoundVolume() }
-            coVerify(exactly = 2) { speakText("試聴", volume = 42, voiceId = voice.id) }
-            confirmVerified(voicePreferencesRepository, voiceListRepository, observeSoundVolume, speakText)
+                coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } throws failure
+                viewModel.onPreviewClicked(voice.id, "試聴")
+                runCurrent()
+                assertNull(viewModel.uiState.first().previewingVoiceId)
+                subscription.cancel()
+                verify(exactly = 1) { captureError(failure) }
+                confirmVerified(errorCapture)
+                verify(exactly = 1) { voicePreferencesRepository.voiceId() }
+                coVerify(exactly = 1) { voiceListRepository.availableVoices() }
+                verify(exactly = 2) { observeSoundVolume() }
+                coVerify(exactly = 2) { speakText("試聴", volume = 42, voiceId = voice.id) }
+                confirmVerified(voicePreferencesRepository, voiceListRepository, observeSoundVolume, speakText)
+            } finally {
+                unmockkStatic(errorCapture)
+            }
         }
 
     @Test

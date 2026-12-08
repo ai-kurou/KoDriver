@@ -103,8 +103,7 @@ public fun desktopDataModule(directory: String): Module =
         includes(desktopDataModuleResetters())
         includes(desktopDataModuleInMemoryRepositories())
         includes(desktopDataModuleWindowBounds(directory))
-        includes(desktopDataModuleCommonSimulatorPreferences(directory))
-        includes(desktopDataModuleWindowsSimulatorPreferences(directory))
+        includes(desktopDataModuleSimulatorPreferences(directory))
         includes(desktopDataModuleAudioPreferences(directory))
         includes(desktopDataModuleAppPreferences(directory))
         includes(desktopDataModulePlatform(directory))
@@ -122,9 +121,8 @@ private fun desktopDataModuleResetters() =
         } bind AutoReadoutSettingsResetter::class
         single {
             CoreManualReadoutSettingsResetter(
-                lmuWindowsManualReadoutSetPreferencesRepository = get(named(Simulator.LmuWindows.id)),
-                aceWindowsManualReadoutSetPreferencesRepository = get(named(Simulator.AceWindows.id)),
-                gt7Ps5ManualReadoutSetPreferencesRepository = get(named(Simulator.Gt7Ps5.id)),
+                manualReadoutSetPreferencesRepositories =
+                    Simulator.entries.map { get<ManualReadoutSetPreferencesRepository>(named(it.id)) },
                 manualReadoutPlayButtonLayoutEnabledPreferencesRepository = get(),
             )
         } bind ManualReadoutSettingsResetter::class
@@ -253,42 +251,15 @@ private fun desktopDataModuleWindowBounds(directory: String) =
         }
     }
 
-/** GT7 向けの共通 DataStore Repository バインド。 */
-private fun desktopDataModuleCommonSimulatorPreferences(directory: String) =
+/** 全シミュレーター向けの DataStore Repository バインド（[Simulator.entries] から登録する）。 */
+private fun desktopDataModuleSimulatorPreferences(directory: String) =
     module {
-        single<DebugStateCardOrderPreferencesRepository>(named(Simulator.Gt7Ps5.id)) {
-            createDebugStateCardOrderPreferencesRepository(directory, Simulator.Gt7Ps5)
-        }
-        single<ManualReadoutSetPreferencesRepository>(named(Simulator.Gt7Ps5.id)) {
-            createManualReadoutSetPreferencesRepository(directory, Simulator.Gt7Ps5)
-        }
-    }
-
-/** LMU・ACE 向けの共通 DataStore Repository バインド。 */
-private fun desktopDataModuleWindowsSimulatorPreferences(directory: String) =
-    module {
-        single<DebugStateCardOrderPreferencesRepository>(named(Simulator.LmuWindows.id)) {
-            createDebugStateCardOrderPreferencesRepository(
-                directory = directory,
-                simulator = Simulator.LmuWindows,
-            )
-        }
-        single<ManualReadoutSetPreferencesRepository>(named(Simulator.LmuWindows.id)) {
-            createManualReadoutSetPreferencesRepository(
-                directory = directory,
-                simulator = Simulator.LmuWindows,
-            )
-        }
-        single<DebugStateCardOrderPreferencesRepository>(named(Simulator.AceWindows.id)) {
-            createDebugStateCardOrderPreferencesRepository(
-                directory = directory,
-                simulator = Simulator.AceWindows,
-            )
-        }
-        single<ManualReadoutSetPreferencesRepository>(named(Simulator.AceWindows.id)) {
-            createManualReadoutSetPreferencesRepository(
-                directory = directory,
-                simulator = Simulator.AceWindows,
-            )
+        Simulator.entries.forEach { simulator ->
+            single<DebugStateCardOrderPreferencesRepository>(named(simulator.id)) {
+                createDebugStateCardOrderPreferencesRepository(directory = directory, simulator = simulator)
+            }
+            single<ManualReadoutSetPreferencesRepository>(named(simulator.id)) {
+                createManualReadoutSetPreferencesRepository(directory = directory, simulator = simulator)
+            }
         }
     }

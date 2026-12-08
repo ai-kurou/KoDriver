@@ -22,6 +22,7 @@ public enum class KoDriverServerFeature(
     OVERALL_POSITION(pathSegment = "overall_position"),
     CLASS_CAR_GAP(pathSegment = "class_car_gap"),
     REMAINING_FUEL_LAPS(pathSegment = "remaining_fuel_laps"),
+    FFB_CLIPPING(pathSegment = "ffb_clipping"),
     ;
 
     public fun webSocketPath(simulator: Simulator): String = "/ws/${simulator.id}/$pathSegment"

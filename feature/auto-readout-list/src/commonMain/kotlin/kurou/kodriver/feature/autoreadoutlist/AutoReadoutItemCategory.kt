@@ -57,6 +57,7 @@ private fun aceWindowsItemCategory(itemId: AceWindowsReadoutItemKey): ManualRead
         is AceWindowsReadoutItemKey.VehicleApproach,
         is AceWindowsReadoutItemKey.Flag,
         is AceWindowsReadoutItemKey.CarGap,
+        is AceWindowsReadoutItemKey.FfbClipping,
         -> null
     }
 

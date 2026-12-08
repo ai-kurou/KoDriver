@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,8 +29,6 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,12 +53,15 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kurou.kodriver.core.designsystem.AcePreReleaseNotice
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
 import kurou.kodriver.core.designsystem.KoDriverListEntrance
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverVerticalScrollbar
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
+import kurou.kodriver.core.designsystem.PreReleaseNotice
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
 import kurou.kodriver.core.designsystem.handleListGridArrowKey
 import kurou.kodriver.core.designsystem.handleListRowArrowKey
@@ -132,7 +134,7 @@ internal fun ManualReadoutListPaneContent(
     KoDriverListEntrance(modifier = modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().padding(vertical = KoDriverSpacing.large)) {
-                ManualReadoutAcePreReleaseNotice(simulatorId)
+                ManualReadoutPreReleaseNotice(simulatorId)
                 ManualReadoutHintRow(
                     setCount = uiState.sets.size,
                     showSimHubGuideLink = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulatorId),
@@ -231,7 +233,7 @@ internal fun ManualReadoutListPaneContent(
                                         verticalArrangement =
                                             Arrangement.spacedBy(KoDriverSpacing.small, Alignment.CenterVertically),
                                     ) {
-                                        Icon(Icons.Filled.Add, contentDescription = null)
+                                        KoDriverSymbol(MaterialSymbols.ADD, contentDescription = null)
                                         Text(stringResource(Res.string.manual_readout_list_add_set))
                                     }
                                 }
@@ -251,60 +253,66 @@ internal fun ManualReadoutListPaneContent(
                         }
                     } else {
                         val sets = uiState.sets.ifEmpty { lastSets }
-                        LazyColumn(
-                            state = listState,
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .onKeyEvent { event ->
-                                        handleListRowArrowKey(
-                                            event = event,
-                                            focusState = rowFocusState,
-                                            itemKeys = itemKeys,
-                                            firstItemLazyIndex = 0,
-                                            listState = listState,
-                                            coroutineScope = coroutineScope,
-                                        )
-                                    },
-                            contentPadding =
-                                PaddingValues(bottom = 56.dp + KoDriverSpacing.large + bottomEndOverlayInset),
-                        ) {
-                            itemsIndexed(sets, key = { _, set -> set.id }) { index, set ->
-                                ManualReadoutSetEntry(
-                                    animate = additionBaseline?.let { set.id !in it } == true,
-                                    setId = set.id,
-                                    enteredSetIds = enteredSetIds,
-                                    modifier =
-                                        Modifier
-                                            .onFocusChanged { rowFocusState.onRowFocusChanged(set.id, it.hasFocus) }
-                                            .animateItem(
-                                                fadeInSpec = null,
-                                                placementSpec = tween(200),
-                                                fadeOutSpec = null,
-                                            ),
-                                ) {
-                                    ManualReadoutSetRow(
-                                        setNumber = set.number.takeIf { it > 0 } ?: (index + 1),
-                                        simulatorId = simulatorId,
-                                        set = set,
-                                        isSelected = set.id == uiState.selectedSetId,
-                                        showHotkeyChip = showHotkeyChip,
-                                        canReadSet = uiState.canReadSets,
-                                        onReadSet = { onReadSet(set.id) },
-                                        onSetClick = {
-                                            handleManualReadoutRowClick(
-                                                set.id,
-                                                uiState.selectedSetId,
-                                                onSetClick,
-                                                onSelectedSetClick,
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                state = listState,
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .onKeyEvent { event ->
+                                            handleListRowArrowKey(
+                                                event = event,
+                                                focusState = rowFocusState,
+                                                itemKeys = itemKeys,
+                                                firstItemLazyIndex = 0,
+                                                listState = listState,
+                                                coroutineScope = coroutineScope,
                                             )
                                         },
-                                        onEditSet = { onSetClick(set.id) },
-                                        onDeleteSet = { onDeleteSet(set.id) },
-                                        rowFocusRequester = rowFocusState.requesterFor(set.id),
-                                    )
+                                contentPadding =
+                                    PaddingValues(bottom = 56.dp + KoDriverSpacing.large + bottomEndOverlayInset),
+                            ) {
+                                itemsIndexed(sets, key = { _, set -> set.id }) { index, set ->
+                                    ManualReadoutSetEntry(
+                                        animate = additionBaseline?.let { set.id !in it } == true,
+                                        setId = set.id,
+                                        enteredSetIds = enteredSetIds,
+                                        modifier =
+                                            Modifier
+                                                .onFocusChanged { rowFocusState.onRowFocusChanged(set.id, it.hasFocus) }
+                                                .animateItem(
+                                                    fadeInSpec = null,
+                                                    placementSpec = tween(200),
+                                                    fadeOutSpec = null,
+                                                ),
+                                    ) {
+                                        ManualReadoutSetRow(
+                                            setNumber = set.number.takeIf { it > 0 } ?: (index + 1),
+                                            simulatorId = simulatorId,
+                                            set = set,
+                                            isSelected = set.id == uiState.selectedSetId,
+                                            showHotkeyChip = showHotkeyChip,
+                                            canReadSet = uiState.canReadSets,
+                                            onReadSet = { onReadSet(set.id) },
+                                            onSetClick = {
+                                                handleManualReadoutRowClick(
+                                                    set.id,
+                                                    uiState.selectedSetId,
+                                                    onSetClick,
+                                                    onSelectedSetClick,
+                                                )
+                                            },
+                                            onEditSet = { onSetClick(set.id) },
+                                            onDeleteSet = { onDeleteSet(set.id) },
+                                            rowFocusRequester = rowFocusState.requesterFor(set.id),
+                                        )
+                                    }
                                 }
                             }
+                            KoDriverVerticalScrollbar(
+                                listState = listState,
+                                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                            )
                         }
                     }
                 }
@@ -323,8 +331,8 @@ internal fun ManualReadoutListPaneContent(
                 ExtendedFloatingActionButton(
                     onClick = addSet,
                     icon = {
-                        Icon(
-                            imageVector = Icons.Filled.Add,
+                        KoDriverSymbol(
+                            icon = MaterialSymbols.ADD,
                             contentDescription = stringResource(Res.string.manual_readout_list_add_set),
                         )
                     },
@@ -378,11 +386,10 @@ internal fun manualReadoutSetTitle(
     simulatorId: String,
     setNumber: Int,
 ): String =
-    when (simulatorId) {
-        "lmu_windows" -> stringResource(Res.string.manual_readout_list_set_title_lmu, setNumber)
-        "gt7_ps5" -> stringResource(Res.string.manual_readout_list_set_title_gt7, setNumber)
-        "ace_windows" -> stringResource(Res.string.manual_readout_list_set_title_ace, setNumber)
-        else -> error("未対応のsimulatorId: $simulatorId")
+    when (Simulator.fromId(simulatorId) ?: error("未対応のsimulatorId: $simulatorId")) {
+        Simulator.LmuWindows -> stringResource(Res.string.manual_readout_list_set_title_lmu, setNumber)
+        Simulator.Gt7Ps5 -> stringResource(Res.string.manual_readout_list_set_title_gt7, setNumber)
+        Simulator.AceWindows -> stringResource(Res.string.manual_readout_list_set_title_ace, setNumber)
     }
 
 /** 詳細を開いている行の再タップは詳細を閉じ、それ以外の行のタップは詳細を開く。 */
@@ -401,10 +408,10 @@ private fun focusesFirstRowOnEntry(
     selectedSetId: String?,
 ): Boolean = restoreFocusSetId == null && selectedSetId == null
 
-/** ACE を選択しているときだけ、正式リリース前の案内を最上部に表示する。 */
+/** 正式リリース前のシミュレーターを選択しているときだけ、正式リリース前の案内を最上部に表示する。 */
 @Composable
-private fun ManualReadoutAcePreReleaseNotice(simulatorId: String) {
-    if (simulatorId == Simulator.AceWindows.id) {
-        AcePreReleaseNotice(modifier = Modifier.padding(horizontal = KoDriverSpacing.small))
+private fun ManualReadoutPreReleaseNotice(simulatorId: String) {
+    if (Simulator.fromId(simulatorId)?.isPreRelease == true) {
+        PreReleaseNotice(simulatorId = simulatorId, modifier = Modifier.padding(horizontal = KoDriverSpacing.small))
     }
 }

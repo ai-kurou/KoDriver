@@ -7,6 +7,7 @@
     <string name="speech_command_guide_wake_step_readout">読み上げ</string>
     <string name="speech_command_guide_wake_timeout_note">確認音のあと約%1$d秒以内に言ってください。時間切れになると下降音が鳴ります。</string>
     <string name="speech_command_guide_say_to_end_note">語句の一部だけでなく、できるだけ最後まではっきり言ってください。</string>
+    <string name="speech_command_guide_priority_note">手動読み上げと同じ扱いです。自動読み上げの再生中は止めて先に読み、手動・音声の再生中は順番待ちになります。</string>
     <string name="speech_command_guide_phrase_count">%1$d通り</string>
     <string name="speech_command_guide_category_virtual_energy">バーチャルエネルギー</string>
     <string name="speech_command_guide_category_fuel">燃料</string>

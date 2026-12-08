@@ -12,6 +12,8 @@ Le Mans Ultimate（LMU）・Assetto Corsa EVO（ACE）から Windows 共有メ�
 
 各モジュールの詳細は、対象モジュール配下の `README.md` と実装を参照すること。
 
+新しいシミュレーターを追加するときは [`docs/simulator-addition-checklist.md`](docs/simulator-addition-checklist.md) に従うこと。
+
 ---
 
 ## 重要な制約・注意事項

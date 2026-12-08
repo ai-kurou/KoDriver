@@ -23,6 +23,7 @@ class AutoReadoutListItemTypeAceWindowsTest {
             AceWindowsReadoutItemKey.TyreTemperature.Root to AceWindowsAutoReadoutListItemType.TyreTemperature,
             AceWindowsReadoutItemKey.BrakeTemperature.Root to AceWindowsAutoReadoutListItemType.BrakeTemperature,
             AceWindowsReadoutItemKey.VehicleApproach.Root to AceWindowsAutoReadoutListItemType.VehicleApproach,
+            AceWindowsReadoutItemKey.FfbClipping.Root to AceWindowsAutoReadoutListItemType.FfbClipping,
         ).forEach { (key, expected) ->
             assertEquals(expected, AutoReadoutListItemType.fromId(Simulator.AceWindows, key))
         }
@@ -40,7 +41,7 @@ class AutoReadoutListItemTypeAceWindowsTest {
     }
 
     @Test
-    fun `ace_windows のデフォルト並び順はフラッグ・車両接近・燃料残り周回数・燃料残量・タイヤ温度・ブレーキ温度・自己ベストラップの順`() {
+    fun `ace_windows のデフォルト並び順はフラッグ・車両接近・燃料残り周回数・燃料残量・タイヤ温度・ブレーキ温度・自己ベストラップ・FFBクリッピングの順`() {
         assertEquals(
             listOf(
                 AceWindowsReadoutItemKey.Flag.Root,
@@ -50,6 +51,7 @@ class AutoReadoutListItemTypeAceWindowsTest {
                 AceWindowsReadoutItemKey.TyreTemperature.Root,
                 AceWindowsReadoutItemKey.BrakeTemperature.Root,
                 AceWindowsReadoutItemKey.MyBestLap.Root,
+                AceWindowsReadoutItemKey.FfbClipping.Root,
             ),
             AutoReadoutListItemType.defaultOrder(Simulator.AceWindows),
         )

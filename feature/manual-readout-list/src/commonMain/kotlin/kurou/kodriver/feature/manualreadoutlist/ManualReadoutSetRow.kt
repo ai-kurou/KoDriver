@@ -13,10 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -51,10 +47,12 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kotlinx.coroutines.delay
 import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
 import kurou.kodriver.core.designsystem.KoDriverDestructiveConfirmDialog
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.core.designsystem.PlayingEqualizer
 import kurou.kodriver.core.designsystem.animateListRowSelectionStyle
 import kurou.kodriver.core.designsystem.listRowSelection
@@ -181,8 +179,8 @@ internal fun ManualReadoutSetRow(
                 if (requestCount != 0) {
                     PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
                 } else {
-                    Icon(
-                        imageVector = Icons.Filled.PlayArrow,
+                    KoDriverSymbol(
+                        icon = MaterialSymbols.PLAY_ARROW,
                         contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
                     )
                 }
@@ -225,7 +223,7 @@ internal fun ManualReadoutSetMenu(
             Column(modifier = Modifier.widthIn(max = 280.dp).verticalScroll(rememberScrollState())) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.manual_readout_list_edit)) },
-                    leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                    leadingIcon = { KoDriverSymbol(MaterialSymbols.EDIT, contentDescription = null) },
                     onClick = {
                         onDismissRequest()
                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -240,8 +238,8 @@ internal fun ManualReadoutSetMenu(
                         )
                     },
                     leadingIcon = {
-                        Icon(
-                            Icons.Default.Delete,
+                        KoDriverSymbol(
+                            MaterialSymbols.DELETE,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
                         )

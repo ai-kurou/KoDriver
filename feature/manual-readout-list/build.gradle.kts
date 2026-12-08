@@ -19,7 +19,7 @@ kotlin {
             implementation(projects.core.lmuWindowsDomain)
             implementation(projects.core.designsystem)
             implementation(libs.compose.animation)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material3.adaptive.navigation)
         }

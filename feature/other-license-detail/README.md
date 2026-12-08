@@ -17,6 +17,7 @@
   ライセンスは既存の Apache-2.0 定義を共用する。
 - JNA（`net.java.dev.jna:jna`）は Vosk が実行時に使うライブラリで、`jna.json` で定義し、コミット済みの `aboutlibraries.json` に反映済み。
   LGPL-2.1 と Apache-2.0 のデュアルライセンスのため、既存の Apache-2.0 定義を選んで共用する。
+- アイコンは `dev.vicart:compose-material-symbols` を使うため、コミット済みの `aboutlibraries.json` に登録している。使わなくなった `material-icons-extended` のエントリは削除済み。
 - Kaldi・OpenFst（Apache-2.0）と OpenBLAS・CLAPACK（BSD-3-Clause）は、Vosk のネイティブライブラリに静的にリンクされているため登録している。
   BSD-3-Clause の定義は `exportLibraryDefinitions` の出力から `licenses` に追加している。
 

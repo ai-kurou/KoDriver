@@ -21,13 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.NavigateNext
-import androidx.compose.material.icons.filled.PowerOff
-import androidx.compose.material.icons.filled.SportsScore
-import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.material.icons.filled.WifiOff
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -44,6 +36,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 
 private const val ICON_PULSE_DURATION_MILLIS = 700
 private const val ICON_PULSE_MIN_SCALE = 0.85f
@@ -85,14 +79,14 @@ private fun bannerColors(status: ConnectionBannerStatus): BannerColors =
 private fun bannerIcon(
     iconType: ConnectionBannerIconType,
     isConnected: Boolean,
-): ImageVector =
+): SymbolIcon =
     when (iconType) {
         ConnectionBannerIconType.NETWORK -> {
-            if (isConnected) Icons.Default.Wifi else Icons.Default.WifiOff
+            if (isConnected) MaterialSymbols.WIFI else MaterialSymbols.WIFI_OFF
         }
 
         ConnectionBannerIconType.SIMULATOR -> {
-            if (isConnected) Icons.Default.SportsScore else Icons.Default.PowerOff
+            if (isConnected) MaterialSymbols.SPORTS_SCORE else MaterialSymbols.POWER_OFF
         }
     }
 
@@ -158,13 +152,13 @@ internal fun ConnectionBannerContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Crossfade(targetState = icon, label = "connectionBannerIcon") { animatedIcon ->
-                Icon(
-                    imageVector = animatedIcon,
+                AppSymbol(
+                    icon = animatedIcon,
                     contentDescription = null,
                     tint = contentColor,
+                    size = 18.dp,
                     modifier =
                         Modifier
-                            .size(18.dp)
                             .pulseWhile(enabled = uiState.status == ConnectionBannerStatus.DISCONNECTED),
                 )
             }
@@ -181,11 +175,11 @@ internal fun ConnectionBannerContent(
             exit = fadeOut(tween(BANNER_EXIT_MILLIS)),
             modifier = Modifier.align(Alignment.CenterEnd),
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.NavigateNext,
+            AppSymbol(
+                icon = MaterialSymbols.NAVIGATE_NEXT,
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
             )
         }
     }

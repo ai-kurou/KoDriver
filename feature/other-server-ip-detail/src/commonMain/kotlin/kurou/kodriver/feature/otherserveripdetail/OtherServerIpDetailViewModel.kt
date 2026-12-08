@@ -84,7 +84,7 @@ internal class OtherServerIpDetailViewModel(
 
     fun onSave() {
         if (_mutable.value.isCheckingConnectivity) return
-        val ip = _mutable.value.userInput ?: savedIp.value ?: ""
+        val ip = (_mutable.value.userInput ?: savedIp.value).orEmpty()
         viewModelScope.launchCapturingErrors {
             _mutable.update { it.copy(isCheckingConnectivity = true, connectivityWarning = false) }
             try {
@@ -96,7 +96,7 @@ internal class OtherServerIpDetailViewModel(
     }
 
     fun onSaveAnyway() {
-        val ip = _mutable.value.userInput ?: savedIp.value ?: ""
+        val ip = (_mutable.value.userInput ?: savedIp.value).orEmpty()
         viewModelScope.launchCapturingErrors {
             applySaveResult(saveServerIpWithConnectivityCheck(ip, checkConnectivity = false))
         }

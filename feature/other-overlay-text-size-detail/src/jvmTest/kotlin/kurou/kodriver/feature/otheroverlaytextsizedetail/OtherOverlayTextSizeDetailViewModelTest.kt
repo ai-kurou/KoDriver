@@ -284,14 +284,14 @@ class OtherOverlayTextSizeDetailViewModelTest {
 
                 assertEquals(OverlayTextSize.MEDIUM, viewModel.uiState.first().pendingOverlayTextSize)
                 verify(exactly = 1) { captureError(error) }
+                verify(exactly = 1) { repository.observeOverlayTextSize() }
+                verify(exactly = 1) { repository.setPreviewOverlayTextSize(OverlayTextSize.LARGE) }
+                coVerify(exactly = 1) { repository.saveOverlayTextSize(OverlayTextSize.LARGE) }
+                verify(exactly = 1) { repository.setPreviewOverlayTextSize(null) }
+                confirmVerified(repository, errorCapture)
             } finally {
                 unmockkStatic(errorCapture)
             }
-            verify(exactly = 1) { repository.observeOverlayTextSize() }
-            verify(exactly = 1) { repository.setPreviewOverlayTextSize(OverlayTextSize.LARGE) }
-            coVerify(exactly = 1) { repository.saveOverlayTextSize(OverlayTextSize.LARGE) }
-            verify(exactly = 1) { repository.setPreviewOverlayTextSize(null) }
-            confirmVerified(repository, errorCapture)
         }
 
     @Test
@@ -312,14 +312,14 @@ class OtherOverlayTextSizeDetailViewModelTest {
 
                 assertEquals(OverlayTextSize.MEDIUM, viewModel.uiState.first().pendingOverlayTextSize)
                 verify(exactly = 0) { captureError(cancelled) }
+                verify(exactly = 1) { repository.observeOverlayTextSize() }
+                verify(exactly = 1) { repository.setPreviewOverlayTextSize(OverlayTextSize.LARGE) }
+                coVerify(exactly = 1) { repository.saveOverlayTextSize(OverlayTextSize.LARGE) }
+                verify(exactly = 1) { repository.setPreviewOverlayTextSize(null) }
+                confirmVerified(repository, errorCapture)
             } finally {
                 unmockkStatic(errorCapture)
             }
-            verify(exactly = 1) { repository.observeOverlayTextSize() }
-            verify(exactly = 1) { repository.setPreviewOverlayTextSize(OverlayTextSize.LARGE) }
-            coVerify(exactly = 1) { repository.saveOverlayTextSize(OverlayTextSize.LARGE) }
-            verify(exactly = 1) { repository.setPreviewOverlayTextSize(null) }
-            confirmVerified(repository, errorCapture)
         }
 
     @Test

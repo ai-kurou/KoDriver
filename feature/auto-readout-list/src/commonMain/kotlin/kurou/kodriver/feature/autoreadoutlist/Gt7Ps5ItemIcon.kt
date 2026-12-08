@@ -1,16 +1,13 @@
 package kurou.kodriver.feature.autoreadoutlist
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeviceThermostat
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.ui.graphics.vector.ImageVector
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 
-internal fun gt7Ps5ItemIcon(itemId: Gt7Ps5ReadoutItemKey): ImageVector =
+internal fun gt7Ps5ItemIcon(itemId: Gt7Ps5ReadoutItemKey): SymbolIcon =
     when (itemId) {
-        is Gt7Ps5ReadoutItemKey.MyBestLap -> Icons.Filled.Timer
-        is Gt7Ps5ReadoutItemKey.RemainingFuelLaps -> Icons.Filled.LocalGasStation
-        is Gt7Ps5ReadoutItemKey.RemainingFuel -> Icons.Filled.LocalGasStation
-        is Gt7Ps5ReadoutItemKey.TyreTemperature -> Icons.Filled.DeviceThermostat
+        is Gt7Ps5ReadoutItemKey.MyBestLap -> MaterialSymbols.TIMER
+        is Gt7Ps5ReadoutItemKey.RemainingFuelLaps -> MaterialSymbols.LOCAL_GAS_STATION
+        is Gt7Ps5ReadoutItemKey.RemainingFuel -> MaterialSymbols.LOCAL_GAS_STATION
+        is Gt7Ps5ReadoutItemKey.TyreTemperature -> MaterialSymbols.DEVICE_THERMOSTAT
     }

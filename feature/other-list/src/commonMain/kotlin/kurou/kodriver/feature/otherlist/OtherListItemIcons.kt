@@ -1,114 +1,87 @@
 package kurou.kodriver.feature.otherlist
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ListAlt
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.BedtimeOff
-import androidx.compose.material.icons.outlined.BrightnessHigh
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Feedback
-import androidx.compose.material.icons.outlined.FormatColorText
-import androidx.compose.material.icons.outlined.FormatSize
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.MicOff
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.Opacity
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.PowerSettingsNew
-import androidx.compose.material.icons.outlined.RecordVoiceOver
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.SportsEsports
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Vibration
-import androidx.compose.material.icons.outlined.Wifi
-import androidx.compose.ui.graphics.vector.ImageVector
-import kurou.kodriver.core.designsystem.ReadoutStartSoundIcons
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
+import kurou.kodriver.core.designsystem.ReadoutStartSoundSymbols
 
-internal fun otherListItemLeadingIconVector(itemType: OtherListItemType): ImageVector =
+internal fun otherListItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon =
     when (itemType) {
-        OtherListItemType.AccessLocalNetworkPermission -> Icons.Outlined.Wifi
+        OtherListItemType.AccessLocalNetworkPermission -> MaterialSymbols.WIFI
 
-        OtherListItemType.ServerIp -> Icons.Outlined.Computer
+        OtherListItemType.ServerIp -> MaterialSymbols.COMPUTER
 
-        OtherListItemType.ConsoleIp -> Icons.Outlined.SportsEsports
+        OtherListItemType.ConsoleIp -> MaterialSymbols.SPORTS_ESPORTS
 
-        is OtherListItemType.ReadoutSettings -> otherReadoutSettingsItemLeadingIconVector(itemType)
+        is OtherListItemType.ReadoutSettings -> otherReadoutSettingsItemLeadingSymbol(itemType)
 
-        is OtherListItemType.OverlaySettings -> otherOverlaySettingsItemLeadingIconVector(itemType)
+        is OtherListItemType.OverlaySettings -> otherOverlaySettingsItemLeadingSymbol(itemType)
 
-        is OtherListItemType.MicrophoneSettings -> otherMicrophoneSettingsItemLeadingIconVector(itemType)
+        is OtherListItemType.MicrophoneSettings -> otherMicrophoneSettingsItemLeadingSymbol(itemType)
 
-        is OtherListItemType.AppSettings -> otherAppSettingsItemLeadingIconVector(itemType)
+        is OtherListItemType.AppSettings -> otherAppSettingsItemLeadingSymbol(itemType)
 
         OtherListItemType.ShowLogs,
         OtherListItemType.DeleteAllLogs,
         OtherListItemType.ResetAutoReadoutSettings,
         OtherListItemType.ResetManualReadoutSettings,
-        -> otherDataLogItemLeadingIconVector(itemType)
+        -> otherDataLogItemLeadingSymbol(itemType)
 
-        OtherListItemType.GitHubRepository -> Icons.Outlined.Star
+        OtherListItemType.GitHubRepository -> MaterialSymbols.STAR
 
-        OtherListItemType.ReleasePage -> Icons.Outlined.NewReleases
+        OtherListItemType.ReleasePage -> MaterialSymbols.NEW_RELEASES
 
-        OtherListItemType.Feedback -> Icons.Outlined.Feedback
+        OtherListItemType.Feedback -> MaterialSymbols.FEEDBACK
 
-        OtherListItemType.License -> Icons.Outlined.Description
+        OtherListItemType.License -> MaterialSymbols.DESCRIPTION
 
-        OtherListItemType.DebugState -> Icons.Outlined.Code
+        OtherListItemType.DebugState -> MaterialSymbols.CODE
     }
 
-private fun otherReadoutSettingsItemLeadingIconVector(itemType: OtherListItemType.ReadoutSettings): ImageVector =
+private fun otherReadoutSettingsItemLeadingSymbol(itemType: OtherListItemType.ReadoutSettings): SymbolIcon =
     when (itemType) {
         OtherListItemType.Voice,
         OtherListItemType.TtsEngineMissing,
         OtherListItemType.TtsLanguageDataMissing,
         OtherListItemType.WindowsSpeechUnavailable,
-        -> Icons.Outlined.RecordVoiceOver
+        -> MaterialSymbols.RECORD_VOICE_OVER
 
-        OtherListItemType.Volume -> Icons.AutoMirrored.Outlined.VolumeUp
+        OtherListItemType.Volume -> MaterialSymbols.VOLUME_UP
 
-        OtherListItemType.VoiceSpeed -> Icons.Outlined.Speed
+        OtherListItemType.VoiceSpeed -> MaterialSymbols.SPEED
 
-        OtherListItemType.VoicePitch -> Icons.Outlined.GraphicEq
+        OtherListItemType.VoicePitch -> MaterialSymbols.GRAPHIC_EQ
 
-        OtherListItemType.AndroidAudioUsage -> Icons.Outlined.Tune
+        OtherListItemType.AndroidAudioUsage -> MaterialSymbols.TUNE
 
-        OtherListItemType.ReadoutStartSound -> ReadoutStartSoundIcons.OutlinedOn
+        OtherListItemType.ReadoutStartSound -> ReadoutStartSoundSymbols.On
     }
 
-private fun otherOverlaySettingsItemLeadingIconVector(itemType: OtherListItemType.OverlaySettings): ImageVector =
+private fun otherOverlaySettingsItemLeadingSymbol(itemType: OtherListItemType.OverlaySettings): SymbolIcon =
     when (itemType) {
-        OtherListItemType.OverlayVisible -> Icons.Outlined.Layers
-        OtherListItemType.OverlayTextSize -> Icons.Outlined.FormatSize
-        OtherListItemType.OverlayTextColor -> Icons.Outlined.FormatColorText
-        OtherListItemType.OverlayBackgroundOpacity -> Icons.Outlined.Opacity
+        OtherListItemType.OverlayVisible -> MaterialSymbols.LAYERS
+        OtherListItemType.OverlayTextSize -> MaterialSymbols.FORMAT_SIZE
+        OtherListItemType.OverlayTextColor -> MaterialSymbols.FORMAT_COLOR_TEXT
+        OtherListItemType.OverlayBackgroundOpacity -> MaterialSymbols.OPACITY
     }
 
-private fun otherMicrophoneSettingsItemLeadingIconVector(itemType: OtherListItemType.MicrophoneSettings): ImageVector =
+private fun otherMicrophoneSettingsItemLeadingSymbol(itemType: OtherListItemType.MicrophoneSettings): SymbolIcon =
     when (itemType) {
-        OtherListItemType.MicrophoneCutQuietSound -> Icons.Outlined.MicOff
-        OtherListItemType.WakeWordHotkey -> Icons.Outlined.Keyboard
+        OtherListItemType.MicrophoneCutQuietSound -> MaterialSymbols.MIC_OFF
+        OtherListItemType.WakeWordHotkey -> MaterialSymbols.KEYBOARD
     }
 
-private fun otherAppSettingsItemLeadingIconVector(itemType: OtherListItemType.AppSettings): ImageVector =
+private fun otherAppSettingsItemLeadingSymbol(itemType: OtherListItemType.AppSettings): SymbolIcon =
     when (itemType) {
-        OtherListItemType.KeepScreenOn -> Icons.Outlined.BedtimeOff
-        OtherListItemType.Theme -> Icons.Outlined.BrightnessHigh
-        OtherListItemType.DynamicColor -> Icons.Outlined.Palette
-        OtherListItemType.HapticFeedback -> Icons.Outlined.Vibration
-        OtherListItemType.Startup -> Icons.Outlined.PowerSettingsNew
+        OtherListItemType.KeepScreenOn -> MaterialSymbols.BEDTIME_OFF
+        OtherListItemType.Theme -> MaterialSymbols.BRIGHTNESS_HIGH
+        OtherListItemType.DynamicColor -> MaterialSymbols.PALETTE
+        OtherListItemType.HapticFeedback -> MaterialSymbols.VIBRATION
+        OtherListItemType.Startup -> MaterialSymbols.POWER_SETTINGS_NEW
     }
 
-private fun otherDataLogItemLeadingIconVector(itemType: OtherListItemType): ImageVector =
+private fun otherDataLogItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon =
     when (itemType) {
-        OtherListItemType.ShowLogs -> Icons.AutoMirrored.Outlined.ListAlt
-        OtherListItemType.DeleteAllLogs -> Icons.Outlined.DeleteSweep
-        else -> Icons.Outlined.RestartAlt
+        OtherListItemType.ShowLogs -> MaterialSymbols.LIST_ALT
+        OtherListItemType.DeleteAllLogs -> MaterialSymbols.DELETE_SWEEP
+        else -> MaterialSymbols.RESTART_ALT
     }

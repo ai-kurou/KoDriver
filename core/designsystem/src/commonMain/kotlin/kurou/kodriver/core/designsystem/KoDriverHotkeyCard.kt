@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -35,6 +33,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 
 /**
  * [KoDriverHotkeyCard] の固定文言。呼び出し側で文字列リソースを解決して渡す。
@@ -181,11 +180,12 @@ private fun HotkeyGuideLink(
             color = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.size(KoDriverSpacing.extraSmall))
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+        KoDriverSymbol(
+            icon = MaterialSymbols.OPEN_IN_NEW,
             contentDescription = null,
+            style = KoDriverSymbolStyle.Outlined,
+            size = 12.dp,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(12.dp),
         )
     }
 }

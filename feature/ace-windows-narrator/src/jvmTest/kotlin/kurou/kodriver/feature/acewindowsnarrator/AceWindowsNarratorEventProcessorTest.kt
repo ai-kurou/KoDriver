@@ -1926,7 +1926,11 @@ class AceWindowsNarratorEventProcessorTest {
             },
         )
 
-        assertEquals(listOf<SpeechEvent>(case.event), resolvedEvents, "event=${case.event}, resolved=$resolved")
+        assertEquals(
+            listOf<SpeechEvent>(case.event),
+            resolvedEvents,
+            "event=${case.event}, resolved=${resolved ?: "null"}",
+        )
         verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
         verify(exactly = 0) { ttsEngine.speak(case.event, false) }
         coVerify(exactly = 1) {
@@ -1969,5 +1973,7 @@ class AceWindowsNarratorEventProcessorTest {
 /** 他シミュレーターの読み上げキーを表す、このテスト専用のキー。 */
 private data object OtherSimulatorReadoutItemKey : ReadoutItemKey.TopLevel {
     override val value = "other_simulator_flag"
-    override val supportsQueue = false
+    override val autoReadoutEnabledDefault = true
+    override val startSoundEnabledDefault = true
+    override val queueEnabledDefault: Boolean? = null
 }

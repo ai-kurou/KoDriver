@@ -90,10 +90,11 @@ class ManualReadoutSetPreferencesRepositoryImplTest {
             val renamed = named.copy(name = "予選用")
             repository.updateSet(renamed)
             assertEquals(renamed, repository.observeSets().first().last())
-            repository.saveSets(listOf(named, renamed.copy(id = "duplicate", name = named.name)))
+            val duplicate = renamed.copy(id = "duplicate", name = named.name)
+            repository.addSet(duplicate)
             assertEquals(
-                listOf(named, renamed.copy(id = "duplicate", name = named.name)),
-                repository.observeSets().first(),
+                listOf(renamed, duplicate),
+                repository.observeSets().first().drop(1),
             )
         }
 
@@ -113,13 +114,13 @@ class ManualReadoutSetPreferencesRepositoryImplTest {
             val existing = ManualReadoutSet("existing", listOf("SESSION", "REMOVED_KEY", "SIMULATOR"))
             val first = ManualReadoutSet("first")
             val second = ManualReadoutSet("second", listOf("BEST_LAP"))
-            repository.saveSets(listOf(existing))
+            repository.addSet(existing)
 
             repository.addSet(first)
             repository.addSet(second)
 
             assertEquals(
-                listOf(existing, first.copy(number = 2), second.copy(number = 3)),
+                listOf(existing.copy(number = 1), first.copy(number = 2), second.copy(number = 3)),
                 repository.observeSets().first(),
             )
         }
@@ -129,14 +130,14 @@ class ManualReadoutSetPreferencesRepositoryImplTest {
         runTest {
             val existing = ManualReadoutSet("existing", listOf("SESSION"))
             val added = (1..10).map { ManualReadoutSet("set-$it", listOf("BEST_LAP")) }
-            repository.saveSets(listOf(existing))
+            repository.addSet(existing)
 
             coroutineScope {
                 added.forEach { set -> launch { repository.addSet(set) } }
             }
 
             val saved = repository.observeSets().first()
-            assertEquals(existing, saved.first())
+            assertEquals(existing.copy(number = 1), saved.first())
             assertEquals(added.size + 1, saved.size)
             assertEquals(added.toSet(), saved.drop(1).map { it.copy(number = 0) }.toSet())
             assertEquals((2..11).toSet(), saved.drop(1).map { it.number }.toSet())
@@ -151,36 +152,40 @@ class ManualReadoutSetPreferencesRepositoryImplTest {
                         "set-1",
                         listOf("BRAKE_WEAR", "BEST_LAP", "REMOVED_KEY", "SIMULATOR"),
                         mapOf("REMOVED_KEY" to "", "BEST_LAP" to "文言"),
+                        number = 1,
                     ),
-                    ManualReadoutSet("set-2"),
+                    ManualReadoutSet("set-2", number = 2),
                 )
-            repository.saveSets(sets)
+            sets.forEach { repository.addSet(it) }
 
             assertEquals(sets, repository.observeSets().first())
         }
 
     @Test
-    fun `初期値は空リスト・保存したセットを読み出せる・上書きで更新される`() =
+    fun `初期値は空リスト・追加したセットを読み出せる・更新で置き換わり初期化で空になる`() =
         runTest {
             assertEquals(emptyList(), repository.observeSets().first())
 
-            repository.saveSets(
-                listOf(ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR")), ManualReadoutSet("set-2")),
-            )
+            repository.addSet(ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR"), number = 1))
+            repository.addSet(ManualReadoutSet("set-2", number = 2))
             assertEquals(
-                listOf(ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR")), ManualReadoutSet("set-2")),
+                listOf(
+                    ManualReadoutSet("set-1", listOf("SESSION", "SIMULATOR"), number = 1),
+                    ManualReadoutSet("set-2", number = 2),
+                ),
                 repository.observeSets().first(),
             )
 
-            repository.saveSets(
-                listOf(ManualReadoutSet("set-1", listOf("SIMULATOR", "SESSION")), ManualReadoutSet("set-2")),
-            )
+            repository.updateSet(ManualReadoutSet("set-1", listOf("SIMULATOR", "SESSION"), number = 1))
             assertEquals(
-                listOf(ManualReadoutSet("set-1", listOf("SIMULATOR", "SESSION")), ManualReadoutSet("set-2")),
+                listOf(
+                    ManualReadoutSet("set-1", listOf("SIMULATOR", "SESSION"), number = 1),
+                    ManualReadoutSet("set-2", number = 2),
+                ),
                 repository.observeSets().first(),
             )
 
-            repository.saveSets(emptyList())
+            repository.resetToDefault()
             assertEquals(emptyList(), repository.observeSets().first())
         }
 
@@ -209,11 +214,12 @@ class ManualReadoutSetPreferencesRepositoryImplTest {
     @Test
     fun `更新と削除は対象IDだけに作用し存在しないIDなら一覧を保持する`() =
         runTest {
-            val first = ManualReadoutSet("first", listOf("UNKNOWN"), mapOf("UNKNOWN" to "保持"))
-            val second = ManualReadoutSet("second")
+            val first = ManualReadoutSet("first", listOf("UNKNOWN"), mapOf("UNKNOWN" to "保持"), number = 1)
+            val second = ManualReadoutSet("second", number = 2)
             val updated =
                 second.copy(itemKeys = listOf("ENERGY", "UNKNOWN"), itemTexts = mapOf("ENERGY" to "残量{percent}%"))
-            repository.saveSets(listOf(first, second))
+            repository.addSet(first)
+            repository.addSet(second)
 
             repository.updateSet(updated)
             repository.updateSet(ManualReadoutSet("missing"))
@@ -229,10 +235,11 @@ class ManualReadoutSetPreferencesRepositoryImplTest {
     @Test
     fun `並行する追加と別セットの更新と削除が互いの変更を失わない`() =
         runTest {
-            val updated = ManualReadoutSet("update", listOf("ENERGY", "UNKNOWN"))
-            val removed = ManualReadoutSet("remove")
+            val updated = ManualReadoutSet("update", listOf("ENERGY", "UNKNOWN"), number = 1)
+            val removed = ManualReadoutSet("remove", number = 2)
             val added = ManualReadoutSet("added")
-            repository.saveSets(listOf(updated.copy(itemKeys = emptyList()), removed))
+            repository.addSet(updated.copy(itemKeys = emptyList()))
+            repository.addSet(removed)
 
             coroutineScope {
                 launch { repository.updateSet(updated) }
@@ -268,14 +275,17 @@ class ManualReadoutSetPreferencesRepositoryImplTest {
             val cleared = updated.copy(hotkeyVirtualKeyCode = null)
             repository.updateSet(cleared)
             assertEquals(listOf(cleared), repository.observeSets().first())
-            repository.saveSets(listOf(updated, ManualReadoutSet("none")))
-            assertEquals(listOf(updated, ManualReadoutSet("none")), repository.observeSets().first())
+            repository.updateSet(updated)
+            repository.addSet(ManualReadoutSet("none"))
+            assertEquals(listOf(updated, ManualReadoutSet("none", number = 2)), repository.observeSets().first())
         }
 
     @Test
     fun `削除しても既存番号を保持し最大番号の次を採番する`() =
         runTest {
-            (1..3).forEach { repository.addSet(ManualReadoutSet("set-$it")) }
+            for (i in 1..3) {
+                repository.addSet(ManualReadoutSet("set-$i"))
+            }
             repository.deleteSet("set-2")
             repository.addSet(ManualReadoutSet("set-4"))
             assertEquals(
@@ -313,7 +323,8 @@ class ManualReadoutSetPreferencesRepositoryImplTest {
     @Test
     fun `resetToDefaultでセット一覧を空にする`() =
         runTest {
-            repository.saveSets(listOf(ManualReadoutSet("set-1"), ManualReadoutSet("set-2")))
+            repository.addSet(ManualReadoutSet("set-1"))
+            repository.addSet(ManualReadoutSet("set-2"))
 
             repository.resetToDefault()
 

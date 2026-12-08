@@ -5,6 +5,7 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_BLACK_WHITE_FLAG_READO
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_BLUE_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_CHECKERED_FLAG_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_GREEN_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT
@@ -173,6 +174,16 @@ public data class AceWindowsTyreOverheat(
         )
 
     override fun withResolvedText(text: String): AceWindowsTyreOverheat = copy(resolvedText = text)
+}
+
+/** ACE の FFB クリッピング発生を知らせるイベント。文言は利用者が編集でき、未解決時の既定は [ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT]。 */
+public data class AceWindowsFfbClipping(
+    override val resolvedText: String? = null,
+) : AceWindowsSpeechEvent {
+    override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.FfbClipping.Root
+    override val narratedText: String = ACE_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT
+
+    override fun withResolvedText(text: String): AceWindowsFfbClipping = copy(resolvedText = text)
 }
 
 /** 判定時点の過熱閾値と解決済み本文を保持するブレーキ過熱イベント。 */

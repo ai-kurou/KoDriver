@@ -2,12 +2,14 @@ package kurou.kodriver.feature.otherlist
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.Posture
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
@@ -36,10 +38,15 @@ import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.launch
 import kurou.kodriver.core.designsystem.AppBackHandler
 import kurou.kodriver.core.designsystem.KoDriverListPaneWidth
+import kurou.kodriver.core.designsystem.KoDriverPaneBoundsAnimationSpec
+import kurou.kodriver.core.designsystem.KoDriverPaneEnterTransition
+import kurou.kodriver.core.designsystem.KoDriverPaneExitTransition
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.predictiveBackDetailPane
 import kurou.kodriver.core.designsystem.shouldCollapseDetailPane
+import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
 import kurou.kodriver.feature.otherlist.generated.resources.Res
 import kurou.kodriver.feature.otherlist.generated.resources.auto_readout_settings_reset_failure
 import kurou.kodriver.feature.otherlist.generated.resources.auto_readout_settings_reset_success
@@ -187,6 +194,14 @@ public fun OtherListContent(
     val scope = rememberCoroutineScope()
     // 詳細を閉じて一覧へ戻ったとき、直前に開いた行へフォーカスを戻すために、開いた項目のキーを覚えておく
     var lastOpenedItemKey by remember { mutableStateOf<String?>(null) }
+    // 詳細を閉じるときの退出フェードの間も詳細を描画し続けるため、直前に開いた項目を覚えておく
+    var lastSelectedItem by remember { mutableStateOf<OtherListItemType?>(null) }
+    // 退出フェード中に添付ログIDが先にクリアされて表示が変わらないよう、選択中の値も覚えておく
+    var lastFeedbackTelemetryLogId by remember { mutableStateOf<Long?>(null) }
+    uiState.selectedItem?.let {
+        lastSelectedItem = it
+        lastFeedbackTelemetryLogId = uiState.selectedFeedbackTelemetryLogId
+    }
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
     val navigateBack = {
         predictiveBackProgress = 0f
@@ -241,58 +256,76 @@ public fun OtherListContent(
         onManualReadoutSettingsResetResultConsumed = onManualReadoutSettingsResetResultConsumed,
     )
 
+    // 一覧ペインの中で実行すると、詳細から戻ってペインが再び合成されるたびに過去のリクエスト値で再実行され、最上部へ戻ってしまう
+    val listState = rememberLazyListState()
+    ScrollToTopEffect(scrollToTopRequest = scrollToTopRequest) {
+        listState.animateScrollToItem(0)
+    }
+
     Box(modifier = modifier) {
         ListDetailPaneScaffold(
-            directive = navigator.scaffoldDirective,
+            directive = navigator.scaffoldDirective.withoutAutoFocusOnCurrentDestination(),
             scaffoldState = navigator.scaffoldState,
             paneExpansionState = paneExpansionState,
             paneExpansionDragHandle = { VerticalDivider() },
             modifier = Modifier.constrainToTabletopTopPane(windowPosture),
             listPane = {
-                OtherListPane(
-                    uiState = uiState,
-                    onOverlayVisibleChange = onOverlayVisibleChange,
-                    onKeepScreenOnChange = onKeepScreenOnChange,
-                    onDynamicColorEnabledChange = onDynamicColorEnabledChange,
-                    onHapticFeedbackEnabledChange = onHapticFeedbackEnabledChange,
-                    onStartupEnabledChange = onStartupEnabledChange,
-                    onAppVersionTapped = onAppVersionTapped,
-                    restoreFocusItemKey = lastOpenedItemKey.takeIf { uiState.selectedItem == null },
-                    onFocusRestored = { lastOpenedItemKey = null },
-                    onItemClick = { itemType ->
-                        handleOtherItemClick(
-                            itemType = itemType,
-                            onItemSelected = {
-                                lastOpenedItemKey = it.id
-                                onItemSelected(it)
-                            },
-                            onResetClick = onResetClick,
-                            onAutoReadoutSettingsResetClick = onAutoReadoutSettingsResetClick,
-                            onManualReadoutSettingsResetClick = onManualReadoutSettingsResetClick,
-                            onOpenGitHubRepository = onOpenGitHubRepository,
-                            onOpenReleasePage = onOpenReleasePage,
-                            onOpenReadoutStartSoundDialog = onOpenReadoutStartSoundDialog,
-                            onOpenThemeDialog = onOpenThemeDialog,
-                            onOpenOverlayTextColorDialog = onOpenOverlayTextColorDialog,
-                            onOpenOverlayTextSizeDialog = onOpenOverlayTextSizeDialog,
-                            onOpenWindowsSpeechSettings = onOpenWindowsSpeechSettings,
-                            onOpenTtsEngineInPlayStore = onOpenTtsEngineInPlayStore,
-                        )
-                    },
-                    scrollToTopRequest = scrollToTopRequest,
-                )
+                AnimatedPane(
+                    enterTransition = KoDriverPaneEnterTransition,
+                    exitTransition = KoDriverPaneExitTransition,
+                    boundsAnimationSpec = KoDriverPaneBoundsAnimationSpec,
+                ) {
+                    OtherListPane(
+                        uiState = uiState,
+                        onOverlayVisibleChange = onOverlayVisibleChange,
+                        onKeepScreenOnChange = onKeepScreenOnChange,
+                        onDynamicColorEnabledChange = onDynamicColorEnabledChange,
+                        onHapticFeedbackEnabledChange = onHapticFeedbackEnabledChange,
+                        onStartupEnabledChange = onStartupEnabledChange,
+                        onAppVersionTapped = onAppVersionTapped,
+                        restoreFocusItemKey = lastOpenedItemKey.takeIf { uiState.selectedItem == null },
+                        onFocusRestored = { lastOpenedItemKey = null },
+                        onItemClick = { itemType ->
+                            handleOtherItemClick(
+                                itemType = itemType,
+                                onItemSelected = {
+                                    lastOpenedItemKey = it.id
+                                    onItemSelected(it)
+                                },
+                                onResetClick = onResetClick,
+                                onAutoReadoutSettingsResetClick = onAutoReadoutSettingsResetClick,
+                                onManualReadoutSettingsResetClick = onManualReadoutSettingsResetClick,
+                                onOpenGitHubRepository = onOpenGitHubRepository,
+                                onOpenReleasePage = onOpenReleasePage,
+                                onOpenReadoutStartSoundDialog = onOpenReadoutStartSoundDialog,
+                                onOpenThemeDialog = onOpenThemeDialog,
+                                onOpenOverlayTextColorDialog = onOpenOverlayTextColorDialog,
+                                onOpenOverlayTextSizeDialog = onOpenOverlayTextSizeDialog,
+                                onOpenWindowsSpeechSettings = onOpenWindowsSpeechSettings,
+                                onOpenTtsEngineInPlayStore = onOpenTtsEngineInPlayStore,
+                            )
+                        },
+                        listState = listState,
+                    )
+                }
             },
             detailPane = {
-                uiState.selectedItem?.let { selectedItem ->
-                    Box(modifier = Modifier.predictiveBackDetailPane(predictiveBackProgress)) {
-                        detailContent(
-                            selectedItem,
-                            navigator.canNavigateBack(),
-                            navigateBack,
-                            uiState.selectedFeedbackTelemetryLogId,
-                            uiState.feedbackAttachRequestId,
-                            onFeedbackSelected,
-                        )
+                (uiState.selectedItem ?: lastSelectedItem)?.let { selectedItem ->
+                    AnimatedPane(
+                        enterTransition = KoDriverPaneEnterTransition,
+                        exitTransition = KoDriverPaneExitTransition,
+                        boundsAnimationSpec = KoDriverPaneBoundsAnimationSpec,
+                    ) {
+                        Box(modifier = Modifier.predictiveBackDetailPane(predictiveBackProgress)) {
+                            detailContent(
+                                selectedItem,
+                                navigator.canNavigateBack(),
+                                navigateBack,
+                                lastFeedbackTelemetryLogId,
+                                uiState.feedbackAttachRequestId,
+                                onFeedbackSelected,
+                            )
+                        }
                     }
                 }
             },

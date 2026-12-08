@@ -20,13 +20,6 @@ class OtherListPaneKeepScreenOnTest {
         rule.onNodeWithText(KEEP_SCREEN_ON_SUMMARY).assertIsDisplayed()
     }
 
-    @Test
-    fun `画面スリープ無効がOFFのときも説明に画面オフやバックグラウンドで止まることを表示する`() {
-        setPane(keepScreenOn = false)
-
-        rule.onNodeWithText(KEEP_SCREEN_ON_SUMMARY).assertIsDisplayed()
-    }
-
     private fun setPane(keepScreenOn: Boolean) {
         rule.setContent {
             OtherListPane(

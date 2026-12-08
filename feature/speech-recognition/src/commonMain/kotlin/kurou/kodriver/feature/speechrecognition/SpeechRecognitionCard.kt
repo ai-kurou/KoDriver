@@ -2,6 +2,7 @@ package kurou.kodriver.feature.speechrecognition
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
@@ -24,9 +25,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,9 +41,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.KoDriverCollapsibleVisibility
 import kurou.kodriver.core.designsystem.KoDriverPhraseChip
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.feature.speechrecognition.generated.resources.Res
 import kurou.kodriver.feature.speechrecognition.generated.resources.speech_recognition_level_description
 import kurou.kodriver.feature.speechrecognition.generated.resources.speech_recognition_start_hint
@@ -77,6 +77,7 @@ private val LEVEL_GAUGE_HEIGHT = 12.dp
 
 /** 入力音量ゲージの値変化を滑らかに見せるためのアニメーション時間(ミリ秒)。 */
 private const val MIC_TINT_ANIMATION_MILLIS = 200
+private const val STATUS_CROSSFADE_MILLIS = 200
 private const val LEVEL_ANIMATION_MILLIS = 100
 
 /** 閾値の線の太さと、バーの上下へはみ出す長さ。 */
@@ -188,18 +189,25 @@ private fun SpeechRecognitionCardHeader(uiState: SpeechRecognitionUiState) {
             label = "speechRecognitionMicTint",
             animationSpec = tween(durationMillis = MIC_TINT_ANIMATION_MILLIS),
         )
-        Icon(imageVector = Icons.Filled.Mic, contentDescription = null, tint = micTint)
+        KoDriverSymbol(icon = MaterialSymbols.MIC, contentDescription = null, tint = micTint)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(Res.string.speech_recognition_title),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Text(
-                text = stringResource(uiState.status.label()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // 待機中・聞き取り中・認識失敗などの切り替わりが唐突に見えないよう、状態の文言をクロスフェードする
+            Crossfade(
+                targetState = uiState.status,
+                animationSpec = tween(durationMillis = STATUS_CROSSFADE_MILLIS),
+                label = "speechRecognitionStatus",
+            ) { status ->
+                Text(
+                    text = stringResource(status.label()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (uiState.status == SpeechRecognitionStatus.Stopped) {
                 Text(
                     text = stringResource(Res.string.speech_recognition_start_hint),

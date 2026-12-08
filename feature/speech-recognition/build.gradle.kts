@@ -23,7 +23,7 @@ kotlin {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
             implementation(projects.core.designsystem)
-            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.material.symbols)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

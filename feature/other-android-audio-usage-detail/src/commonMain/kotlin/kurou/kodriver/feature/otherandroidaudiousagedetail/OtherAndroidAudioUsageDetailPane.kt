@@ -1,9 +1,11 @@
 package kurou.kodriver.feature.otherandroidaudiousagedetail
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -16,21 +18,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -49,12 +41,17 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
+import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlayingEqualizer
+import kurou.kodriver.core.designsystem.animateListRowSelectionColor
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.model.AndroidAudioUsage
 import kurou.kodriver.feature.otherandroidaudiousagedetail.generated.resources.Res
@@ -132,7 +129,7 @@ internal fun OtherAndroidAudioUsageDetailPaneContent(
         onBack = onBack,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        KoDriverScrollableColumn {
             DetailPaneDescription(text = stringResource(Res.string.audio_usage_description))
             Column(Modifier.selectableGroup().padding(horizontal = KoDriverSpacing.large)) {
                 AndroidAudioUsage.entries.forEach { usage ->
@@ -194,12 +191,20 @@ private fun AudioVolumeSection(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = null)
+                KoDriverSymbol(
+                    MaterialSymbols.VOLUME_UP,
+                    contentDescription = null,
+                    style = KoDriverSymbolStyle.Outlined,
+                )
                 Text(
                     stringResource(Res.string.audio_usage_volume_panel),
                     Modifier.weight(1f).padding(start = KoDriverSpacing.small),
                 )
-                Icon(Icons.Outlined.UnfoldMore, contentDescription = null)
+                KoDriverSymbol(
+                    MaterialSymbols.UNFOLD_MORE,
+                    contentDescription = null,
+                    style = KoDriverSymbolStyle.Outlined,
+                )
             }
             Text(
                 stringResource(Res.string.audio_usage_volume_panel_description),
@@ -215,12 +220,20 @@ private fun AudioVolumeSection(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.Outlined.Settings, contentDescription = null)
+                KoDriverSymbol(
+                    MaterialSymbols.SETTINGS,
+                    contentDescription = null,
+                    style = KoDriverSymbolStyle.Outlined,
+                )
                 Text(
                     stringResource(Res.string.audio_usage_sound_settings),
                     Modifier.weight(1f).padding(start = KoDriverSpacing.small),
                 )
-                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null)
+                KoDriverSymbol(
+                    MaterialSymbols.OPEN_IN_NEW,
+                    contentDescription = null,
+                    style = KoDriverSymbolStyle.Outlined,
+                )
             }
             Text(
                 stringResource(Res.string.audio_usage_sound_settings_description),
@@ -247,12 +260,12 @@ private fun AndroidAudioUsageCard(
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = animateSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
-        contentColor = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
+        color = animateListRowSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
+        contentColor = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
         border =
             BorderStroke(
                 CARD_BORDER_WIDTH,
-                animateSelectionColor(if (selected) colors.primary else colors.outlineVariant),
+                animateListRowSelectionColor(if (selected) colors.primary else colors.outlineVariant),
             ),
         modifier =
             Modifier.fillMaxWidth().padding(vertical = KoDriverSpacing.small).selectable(
@@ -298,23 +311,23 @@ private fun AndroidAudioUsageAvatar(
     Box(modifier = Modifier.size(AVATAR_SIZE).clearAndSetSemantics {}) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
-            color = animateSelectionColor(if (selected) colors.primary else colors.surfaceContainerHighest),
-            contentColor = animateSelectionColor(if (selected) colors.onPrimary else colors.onSurfaceVariant),
+            color = animateListRowSelectionColor(if (selected) colors.primary else colors.surfaceContainerHighest),
+            contentColor = animateListRowSelectionColor(if (selected) colors.onPrimary else colors.onSurfaceVariant),
             modifier = Modifier.fillMaxSize(),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(label.take(1), style = MaterialTheme.typography.titleMedium)
             }
         }
-        if (selected) {
+        SelectionCheckBadge(visible = selected, modifier = Modifier.align(Alignment.BottomEnd)) {
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = colors.onPrimaryContainer,
                 contentColor = colors.primaryContainer,
-                modifier = Modifier.size(CHECK_BADGE_SIZE).align(Alignment.BottomEnd),
+                modifier = Modifier.size(CHECK_BADGE_SIZE),
             ) {
-                Icon(
-                    Icons.Default.Check,
+                KoDriverSymbol(
+                    MaterialSymbols.CHECK,
                     contentDescription = null,
                     modifier = Modifier.padding(CHECK_BADGE_PADDING),
                 )
@@ -336,7 +349,7 @@ private fun AndroidAudioUsageTexts(
         Text(
             description,
             style = MaterialTheme.typography.bodyMedium,
-            color = animateSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant),
+            color = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant),
         )
     }
 }
@@ -355,10 +368,10 @@ private fun AndroidAudioUsagePreviewButton(
         colors =
             IconButtonDefaults.filledTonalIconButtonColors(
                 containerColor =
-                    animateSelectionColor(
+                    animateListRowSelectionColor(
                         if (selected) colors.primary else colors.surfaceContainerHighest,
                     ),
-                contentColor = animateSelectionColor(if (selected) colors.onPrimary else colors.primary),
+                contentColor = animateListRowSelectionColor(if (selected) colors.onPrimary else colors.primary),
             ),
     ) {
         AnimatedContent(
@@ -370,8 +383,8 @@ private fun AndroidAudioUsagePreviewButton(
             if (animatedPreviewing) {
                 PlayingEqualizer(stringResource(Res.string.audio_usage_preview_stop_description, label))
             } else {
-                Icon(
-                    Icons.Default.PlayArrow,
+                KoDriverSymbol(
+                    MaterialSymbols.PLAY_ARROW,
                     contentDescription = stringResource(Res.string.audio_usage_preview_description, label),
                 )
             }
@@ -405,15 +418,21 @@ private fun audioUsageStreamLabel(usage: AndroidAudioUsage) =
         else -> audioUsageLabel(usage)
     }
 
-/** 選択状態で変わる色を、一覧の行の選択と同じ速さで切り替える。 */
+/** 選択中を示すチェックバッジを、選択色の切り替えと同じ速さで拡大・フェードしながら出し入れする。 */
 @Composable
-private fun animateSelectionColor(target: Color): Color {
-    val color by animateColorAsState(
-        targetValue = target,
-        animationSpec = listRowSelectionAnimationSpec(),
-        label = "selectionColor",
-    )
-    return color
+private fun SelectionCheckBadge(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn(listRowSelectionAnimationSpec()) + fadeIn(listRowSelectionAnimationSpec()),
+        exit = scaleOut(listRowSelectionAnimationSpec()) + fadeOut(listRowSelectionAnimationSpec()),
+        modifier = modifier,
+    ) {
+        content()
+    }
 }
 
 @Preview(showBackground = true)

@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,7 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.koDriverTagTextStyle
 import kurou.kodriver.core.designsystem.simulatorShortName
 import kurou.kodriver.domain.model.Simulator
@@ -43,7 +44,11 @@ internal fun OtherListGameTagsWithChevron(
                 OtherListGameTag(simulator = simulator, isSelected = isSelected)
             }
         }
-        Icon(imageVector = Icons.Outlined.ChevronRight, contentDescription = null)
+        KoDriverSymbol(
+            icon = MaterialSymbols.CHEVRON_RIGHT,
+            contentDescription = null,
+            style = KoDriverSymbolStyle.Outlined,
+        )
     }
 }
 

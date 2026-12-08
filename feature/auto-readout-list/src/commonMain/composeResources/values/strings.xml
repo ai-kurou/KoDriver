@@ -3,7 +3,7 @@
     <string name="priority_hint_order">高 ▲　▼ 低</string>
     <string name="priority_hint_title">優先度</string>
     <string name="priority_hint_label">読み上げ優先度</string>
-    <string name="priority_hint_description">一覧の上にある項目ほど優先度が高くなります。キューがOFFの項目は、読み上げ中の項目より優先度が高ければ割り込み、同じか低ければ読み上げを省略します。読み上げ中の項目がなければ、そのまま読み上げます。</string>
+    <string name="priority_hint_description">一覧の上にある項目ほど優先度が高くなります。キューがOFFの項目は、読み上げ中の項目より優先度が高ければ割り込み、同じか低ければ読み上げを省略します。読み上げ中の項目がなければ、そのまま読み上げます。手動・音声の読み上げ中は、キューがOFFの項目は読み上げを省略します。</string>
     <string name="queue_hint_description">キューアイコンがONの項目は、優先順位に関係なく、割り込まずに順番待ちします。優先度が高い項目でも、キューがONなら順番待ちになります。</string>
     <string name="start_sound_hint_description">読み上げ開始音アイコンをONにすると、その項目の読み上げ前に開始音を鳴らします</string>
     <string name="gt7_ps5_desktop_readout_hint_description">読み上げ音声はWindows PCから再生されます。PS5からは再生されません。</string>

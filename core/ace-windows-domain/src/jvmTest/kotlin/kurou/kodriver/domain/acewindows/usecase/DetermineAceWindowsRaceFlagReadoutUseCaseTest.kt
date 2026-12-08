@@ -85,33 +85,20 @@ class DetermineAceWindowsRaceFlagReadoutUseCaseTest {
     }
 
     @Test
-    fun `NO_FLAGへの変化は読み上げない`() {
-        val state = AceWindowsNarratorState(previousFlag = AceWindowsFlagType.BLUE_FLAG)
+    fun `NO_FLAGやUNKNOWNへの変化は読み上げない`() {
+        listOf(AceWindowsFlagType.NO_FLAG, AceWindowsFlagType.UNKNOWN).forEach { next ->
+            val state = AceWindowsNarratorState(previousFlag = AceWindowsFlagType.BLUE_FLAG)
 
-        val decision =
-            useCase.determineFlag(
-                state = state,
-                data = flag(AceWindowsFlagType.NO_FLAG),
-                settings = flagSettings(),
-            )
+            val decision =
+                useCase.determineFlag(
+                    state = state,
+                    data = flag(next),
+                    settings = flagSettings(),
+                )
 
-        assertEquals(emptyList<SpeechEvent>(), decision.events)
-        assertEquals(AceWindowsFlagType.NO_FLAG, decision.state.previousFlag)
-    }
-
-    @Test
-    fun `UNKNOWNへの変化は読み上げない`() {
-        val state = AceWindowsNarratorState(previousFlag = AceWindowsFlagType.BLUE_FLAG)
-
-        val decision =
-            useCase.determineFlag(
-                state = state,
-                data = flag(AceWindowsFlagType.UNKNOWN),
-                settings = flagSettings(),
-            )
-
-        assertEquals(emptyList<SpeechEvent>(), decision.events)
-        assertEquals(AceWindowsFlagType.UNKNOWN, decision.state.previousFlag)
+            assertEquals(emptyList<SpeechEvent>(), decision.events, next.name)
+            assertEquals(next, decision.state.previousFlag, next.name)
+        }
     }
 
     @Test

@@ -22,7 +22,9 @@ class DebugReadoutUseCasesTest {
             Simulator.LmuWindows,
             object : kurou.kodriver.domain.model.ReadoutItemKey.TopLevel {
                 override val value = "test"
-                override val supportsQueue = true
+                override val autoReadoutEnabledDefault = true
+                override val startSoundEnabledDefault = true
+                override val queueEnabledDefault = false
             },
             " {laps} ",
         )

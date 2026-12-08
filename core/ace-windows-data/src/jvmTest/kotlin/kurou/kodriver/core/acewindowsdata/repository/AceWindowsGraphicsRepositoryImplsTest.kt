@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.core.acewindowsdata.datasource.AceWindowsGraphicsSharedMemorySource
 import kurou.kodriver.core.windowssharedmemory.datasource.FakeWindowsSharedMemoryReader
+import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.model.CelsiusReading
@@ -82,5 +83,13 @@ class AceWindowsGraphicsRepositoryImplsTest {
                 )
 
             assertEquals(AceWindowsOverallPositionData(3, 20), repo.overallPositionStream().first())
+        }
+
+    @Test
+    fun `FfbClippingはreaderがopen済みのときデータをemitする`() =
+        runTest {
+            val repo = AceWindowsFfbClippingRepositoryImpl(source = makeSource { it.putFloat(96, 1.0f) })
+
+            assertEquals(AceWindowsFfbClippingData(1.0f), repo.ffbClippingStream().first())
         }
 }
