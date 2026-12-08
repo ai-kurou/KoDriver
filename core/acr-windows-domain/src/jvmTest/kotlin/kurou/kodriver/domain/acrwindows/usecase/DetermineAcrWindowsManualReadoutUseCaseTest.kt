@@ -3,10 +3,11 @@ package kurou.kodriver.domain.acrwindows.usecase
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.CelsiusReading
+import kurou.kodriver.domain.model.MANUAL_READOUT_NO_ITEMS_TEXT
+import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.WheelIndex
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class DetermineAcrWindowsManualReadoutUseCaseTest {
     private val useCase = DetermineAcrWindowsManualReadoutUseCase()
@@ -14,15 +15,27 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
 
     @Test
     fun `4輪の最高ブレーキ温度を読み値がなければデータ無しにする`() {
-        assertEquals(
-            "ブレーキ温度は513℃",
-            useCase.determineManualReadout(key, vehicle(300f, 512.6f, Float.NaN))?.text,
-        )
+        val set = ManualReadoutSet(id = "set", itemKeys = listOf(key, "other"))
+
+        assertEquals("ブレーキ温度は513℃", text(set, vehicle(300f, 512.6f, Float.NaN)))
         listOf(null, vehicle(), vehicle(Float.NaN)).forEach {
-            assertEquals("ブレーキ温度はデータがありません", useCase.determineManualReadout(key, it)?.text)
+            assertEquals("ブレーキ温度はデータがありません", text(set, it))
         }
-        assertNull(useCase.determineManualReadout("other", vehicle(300f)))
     }
+
+    @Test
+    fun `保存文言を使い空欄は読まず対応項目がなければその旨を読む`() {
+        val set = ManualReadoutSet(id = "set", itemKeys = listOf(key))
+
+        assertEquals("今は300度", text(set.copy(itemTexts = mapOf(key to "今は{celsius}度")), vehicle(300f)))
+        assertEquals("", text(set.copy(itemTexts = mapOf(key to " ")), null))
+        assertEquals(MANUAL_READOUT_NO_ITEMS_TEXT, text(set.copy(itemKeys = listOf("other")), vehicle(300f)))
+    }
+
+    private fun text(
+        set: ManualReadoutSet,
+        vehicle: AcrWindowsVehicleData?,
+    ) = useCase.determineManualReadout(set, vehicle).text
 
     private fun vehicle(vararg celsius: Float) =
         AcrWindowsVehicleData(

@@ -6,7 +6,7 @@
 
 セット詳細で保存した `ManualReadoutSet.hotkeyVirtualKeyCode` は、Windows の
 `ManualReadoutHotkeyRepositoryImpl` が全シミュレーターの設定から観測して登録する。
-押下は `ManualReadoutRequest(simulatorId, setId)` で配信し、LMU・GT7・ACE Narrator はタブからの依頼と
+押下は `ManualReadoutRequest(simulatorId, setId)` で配信し、LMU・GT7・ACE・ACR Narrator はタブからの依頼と
 `merge` して同じ処理へ渡す。自分宛ての保存済みセットの項目と文言を参照し、手動読み上げの判定を使う。
 セット詳細は同じ Repository の登録状態を観測し、競合・失敗時の再試行もセット識別子付きで委譲する。
 Android は非対応実装を使い、キー未割り当て・非対応時は登録状態を表示しない。
@@ -20,7 +20,7 @@ Android は非対応実装を使い、キー未割り当て・非対応時は登
 - 文言はセットの `itemTexts` を使い、未保存なら手動専用の既定文言（下表の定数名）を使う。プレースホルダーは既存の `format…ReadoutText` で置換する。
 - 対応項目がない場合は「読み上げる項目がありません」（`MANUAL_READOUT_NO_ITEMS_TEXT`）を読む。
 - 自動読み上げのスイッチ・しきい値・重複抑止・周回内タイミング・警告済み状態（`remainingFuelWarned` 等）は変更しない。手動側は自動のスイッチや判定に従わない。
-- 開始音・ログ・優先度のキーは、LMU は先頭の対応項目から決まるキー、GT7 と ACE は `RemainingFuel.Root` 固定（LMU の詳細は下の補足）。
+- 開始音・ログ・優先度のキーは、LMU は先頭の対応項目から決まるキー、GT7 と ACE は `RemainingFuel.Root` 固定、ACR は `BrakeTemperature.Root` 固定（LMU の詳細は下の補足）。
 - 1イベントは手動優先で読み上げ、同じ本文をログに保存する。
 
 ### LMU Windows（12項目）
@@ -68,7 +68,7 @@ GT7 PS5 の補足は次のとおり。
 
 ### ACR Windows（1項目）
 
-「ブレーキ温度」（`AcrWindowsReadoutItemKey.BrakeTemperature.Root`、`acr_windows_auto_brake_temperature`）は項目の追加・編集・試聴まで対応済み。ACR の Narrator は保存済みセットの依頼に未対応のため、一覧の ▶・ホットキーで依頼しても読み上げない。音声認識の語句（「ブレーキ温度」「ブレーキの温度」「ブレーキ熱」）による項目単位の依頼には対応し、受信から5秒以内の4輪の最高温度を手動専用の既定文言で読む。値がなければ「ブレーキ温度はデータがありません」を読む。
+「ブレーキ温度」（`AcrWindowsReadoutItemKey.BrakeTemperature.Root`、`acr_windows_auto_brake_temperature`）は、受信から5秒以内の4輪の最高温度を四捨五入した整数℃で読む。一覧の ▶・ホットキーはセットの文言（未保存なら `ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`「ブレーキ温度は{celsius}℃」）を使う。音声認識の語句（「ブレーキ温度」「ブレーキの温度」「ブレーキ熱」）による依頼は既定文言を開始音なしで読む。値がなければ「ブレーキ温度はデータがありません」を読む。開始音・ログのキーは `BrakeTemperature.Root`。
 
 ### ACE Windows（6項目）
 

@@ -19,7 +19,10 @@ import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyPressesUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemRequestsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutRequestsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
@@ -71,6 +74,9 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
                     ),
                 manualReadoutUseCases =
                     ManualReadoutUseCases(
+                        ObserveManualReadoutRequestsUseCase(get()),
+                        ObserveManualReadoutHotkeyPressesUseCase(get()),
+                        ObserveManualReadoutSetsUseCase(get(acr)),
                         ObserveManualReadoutItemRequestsUseCase(get()),
                         NotifyManualReadoutItemSpokenUseCase(get()),
                         DetermineAcrWindowsManualReadoutUseCase(),
