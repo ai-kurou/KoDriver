@@ -348,8 +348,20 @@ tasks.register("generateModuleGraphImages") {
             ":core:gt7-ps5-domain",
         )
 
+        // data も同様に、シミュレーター別と :core:data をそのまま表示し、それ以外を1ノードにまとめる
+        val dataGroup = ":core:*-data"
+        val ungroupedData = setOf(
+            ":core:data",
+            ":core:lmu-windows-data",
+            ":core:lmu-windows-rest-api-data",
+            ":core:ace-windows-data",
+            ":core:acr-windows-data",
+            ":core:gt7-ps5-data",
+        )
+
         fun overviewNode(module: String): String = when {
             moduleCategory(module) == "domain" && module !in ungroupedDomains -> domainGroup
+            moduleCategory(module) == "core" && module !in ungroupedData -> dataGroup
             !module.startsWith(":feature:") -> module
             else -> simulatorFeatureGroups.firstOrNull { (prefix, _) -> module.startsWith(prefix) }?.second
                 ?: featureGroup
@@ -360,7 +372,7 @@ tasks.register("generateModuleGraphImages") {
 
         // まとめた feature のノード名は種別を判定できる形ではないため、:feature: 配下として扱う
         fun overviewCategory(node: String): String =
-            if (node in groupNodeCounts && node != domainGroup) ":feature:x" else node
+            if (node in groupNodeCounts && node != domainGroup && node != dataGroup) ":feature:x" else node
 
         val overviewEdges = parsedEdges
             .map { (from, to, _) -> overviewNode(from) to overviewNode(to) }
@@ -418,12 +430,7 @@ tasks.register("generateModuleGraphImages") {
                                 ":core:lmu-windows-data",
                                 ":core:gt7-ps5-data",
                                 ":core:lmu-windows-rest-api-data",
-                                ":core:text-to-speech-data",
-                                ":core:device-volume-data",
-                                ":core:server-discovery-data",
-                                ":core:speech-recognition-data",
-                                ":core:windows-hotkey-data",
-                                ":core:windows-startup-data",
+                                dataGroup,
                             ),
                         )
                     },
