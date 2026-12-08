@@ -371,23 +371,27 @@ class AppScreenContentTest {
     }
 
     @Test
-    fun `メニューでシミュレーターを選択するとonSimulatorSelectedにIDが渡される`() {
-        var selectedId: String? = null
+    fun `メニューでシミュレーターを選択するとIDが渡され閉じる途中のタップは無視する`() {
+        val selectedIds = mutableListOf<String>()
 
         rule.setContent {
             AppScreenContent(
                 layoutType = NavigationSuiteType.NavigationBar,
                 selectedSimulatorId = "lmu_windows",
-                onSimulatorSelected = { selectedId = it },
+                onSimulatorSelected = { selectedIds.add(it) },
             )
         }
 
         rule.onNode(hasText("LMU (Win)")).performClick()
         rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
-        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithTag("simulatorCard_lmu_windows").performClick()
+        rule.mainClock.advanceTimeBy(500)
 
-        assertEquals("gt7_ps5", selectedId)
+        rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()
+        assertEquals(listOf("gt7_ps5"), selectedIds)
     }
 
     @Test
