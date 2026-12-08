@@ -46,6 +46,9 @@ class DetermineAcrWindowsBrakeReadoutUseCaseTest {
             ),
             results,
         )
+        val event = AcrWindowsBrakeOverheat(600)
+        assertEquals("ブレーキ温度は600℃以上", event.narratedText)
+        assertEquals(AcrWindowsBrakeOverheat(600, "過熱"), event.withResolvedText("過熱"))
     }
 
     @Test
