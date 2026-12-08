@@ -34,13 +34,21 @@ import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutItemRequest
+import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutHotkeyRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemSpokenRepository
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
 import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyPressesUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemRequestsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutRequestsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.CelsiusReading
+import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerAcrWindowsReadoutItemKeys
@@ -72,6 +80,11 @@ class AcrWindowsNarratorViewModelTest {
     private val itemRequests = MutableSharedFlow<ManualReadoutItemRequest>()
     private val itemRequestRepository: ManualReadoutItemRequestRepository = mockk()
     private val spokenRepository: ManualReadoutItemSpokenRepository = mockk()
+    private val requests = MutableSharedFlow<ManualReadoutRequest>()
+    private val hotkeyPresses = MutableSharedFlow<ManualReadoutRequest>()
+    private val requestRepository: ManualReadoutRequestRepository = mockk()
+    private val hotkeyRepository: ManualReadoutHotkeyRepository = mockk()
+    private val setRepository: ManualReadoutSetPreferencesRepository = mockk()
 
     @BeforeTest
     fun setUp() {
@@ -129,9 +142,8 @@ class AcrWindowsNarratorViewModelTest {
             itemRequests.emit(stale)
             simulator.value = Simulator.AcrWindows
             vehicles.emit(vehicle(500f))
-            // 他シミュレーター宛て・対応外の項目は無視する。
+            // 他シミュレーター宛ては無視する。
             itemRequests.emit(stale.copy(simulatorId = Simulator.LmuWindows.id))
-            itemRequests.emit(stale.copy(itemKey = "other"))
             itemRequests.emit(stale)
             // 鮮度切れはデータ無しの文言になる。本文を解決できなければ読み上げ通知しない。
             nowMs = 7000L
@@ -168,6 +180,61 @@ class AcrWindowsNarratorViewModelTest {
                 )
             }
             confirmVerified(ttsEngine, spokenRepository, telemetryLogRepository)
+        }
+
+    @Test
+    fun `再生ボタンとホットキーの依頼には保存済みセットの文言を開始音つきで読み上げる`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
+            val set = ManualReadoutSet("set", listOf(root.value), mapOf(root.value to "今{celsius}度"))
+            val event = AcrWindowsManualReadoutText("今500度", resolvedText = "今500度")
+            val request = ManualReadoutRequest(Simulator.AcrWindows.id, "set")
+            val json = mutableListOf<String>()
+            stubPreferences()
+            every { setRepository.observeSets() } returns flowOf(listOf(set))
+            every { ttsEngine.currentReadoutItemKey } returns null
+            every { ttsEngine.speak(event, false, true, true) } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "今500度",
+                    narrationOutcome = NarrationOutcome.SPOKEN,
+                    narrationSource = NarrationSource.MANUAL,
+                    telemetryJson = capture(json),
+                )
+            } returns Unit
+            createViewModel { (it as AcrWindowsManualReadoutText).text }
+
+            // ACR 非選択中の依頼は読まない。
+            requests.emit(request)
+            simulator.value = Simulator.AcrWindows
+            vehicles.emit(vehicle(500f))
+            // 他シミュレーター宛て・存在しないセットは無視する。
+            requests.emit(request.copy(simulatorId = Simulator.LmuWindows.id))
+            requests.emit(request.copy(setId = "missing"))
+            requests.emit(request)
+            hotkeyPresses.emit(request)
+            runCurrent()
+
+            verify(exactly = 4) { setRepository.observeSets() }
+            verify(exactly = 2) { ttsEngine.currentReadoutItemKey }
+            verify(exactly = 2) { ttsEngine.speak(event, false, true, true) }
+            json.forEach { telemetryJson ->
+                coVerify(exactly = 2) {
+                    telemetryLogRepository.saveTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "今500度",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.MANUAL,
+                        telemetryJson = telemetryJson,
+                    )
+                }
+            }
+            confirmVerified(setRepository, ttsEngine, telemetryLogRepository)
         }
 
     @Test
@@ -279,6 +346,8 @@ class AcrWindowsNarratorViewModelTest {
         readoutText: suspend (AcrWindowsSpeechEvent) -> String? = failingAfterFirst(),
     ) {
         every { itemRequestRepository.observeRequests() } returns itemRequests
+        every { requestRepository.observeRequests() } returns requests
+        every { hotkeyRepository.pressStream() } returns hotkeyPresses
         AcrWindowsNarratorViewModel(
             observeSelectedSimulator = ObserveSelectedSimulatorUseCase(simulatorRepository),
             readoutListUseCases =
@@ -299,6 +368,9 @@ class AcrWindowsNarratorViewModelTest {
                 ),
             manualReadoutUseCases =
                 ManualReadoutUseCases(
+                    ObserveManualReadoutRequestsUseCase(requestRepository),
+                    ObserveManualReadoutHotkeyPressesUseCase(hotkeyRepository),
+                    ObserveManualReadoutSetsUseCase(setRepository),
                     ObserveManualReadoutItemRequestsUseCase(itemRequestRepository),
                     NotifyManualReadoutItemSpokenUseCase(spokenRepository),
                     DetermineAcrWindowsManualReadoutUseCase(),

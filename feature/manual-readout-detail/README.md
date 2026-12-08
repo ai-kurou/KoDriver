@@ -1,6 +1,6 @@
 # manual-readout-detail
 
-手動読み上げセットの詳細・編集を担う feature モジュール。シミュレーター ID とセット ID を受け取り、セット名（未設定時は作成時に採番された固定番号）によるタイトルと保存済みの選択項目を表示する。LMU は「バーチャルエネルギー残量」「燃料残量」「タイヤ摩耗」「ブレーキ残量」「ブレーキ温度」「タイヤ温度」「自己ベストラップ」「バーチャルエネルギーの残り周回数」「タイヤ摩耗の残り周回数」「燃料残り周回数」「クラス内前後車とのギャップ」の11項目、GT7 は「燃料残量」「燃料残り周回数」「タイヤ温度」「自己ベストラップ」の4項目、ACE は「燃料残量」「燃料残り周回数」「自己ベストラップ」「タイヤ温度」「ブレーキ温度」「前後車とのギャップ」の6項目、ACR は「ブレーキ温度」の1項目に対応する（ACR は項目の追加・編集・試聴のみで、セットの読み上げは未実装）。「その他」詳細と同じ `DetailPaneScaffold` を使い、`canNavigateBack` が true の場合に戻るボタンを表示し、`onBack` を通知する。「読み上げる項目」カードには `selectedItemKeys` の順で選択済み項目のみを表示し、各行にドラッグハンドル・項目名・削除ボタンと既存の文言入力欄を置く。カテゴリ色の細いバーは、ドラッグハンドルの行から文言入力欄の下まで1本で通す。
+手動読み上げセットの詳細・編集を担う feature モジュール。シミュレーター ID とセット ID を受け取り、セット名（未設定時は作成時に採番された固定番号）によるタイトルと保存済みの選択項目を表示する。LMU は「バーチャルエネルギー残量」「燃料残量」「タイヤ摩耗」「ブレーキ残量」「ブレーキ温度」「タイヤ温度」「自己ベストラップ」「バーチャルエネルギーの残り周回数」「タイヤ摩耗の残り周回数」「燃料残り周回数」「クラス内前後車とのギャップ」の11項目、GT7 は「燃料残量」「燃料残り周回数」「タイヤ温度」「自己ベストラップ」の4項目、ACE は「燃料残量」「燃料残り周回数」「自己ベストラップ」「タイヤ温度」「ブレーキ温度」「前後車とのギャップ」の6項目、ACR は「ブレーキ温度」の1項目に対応する。「その他」詳細と同じ `DetailPaneScaffold` を使い、`canNavigateBack` が true の場合に戻るボタンを表示し、`onBack` を通知する。「読み上げる項目」カードには `selectedItemKeys` の順で選択済み項目のみを表示し、各行にドラッグハンドル・項目名・削除ボタンと既存の文言入力欄を置く。カテゴリ色の細いバーは、ドラッグハンドルの行から文言入力欄の下まで1本で通す。
 
 ## 項目カタログ
 
@@ -16,7 +16,7 @@
 | ACE Windows | タイヤ温度 | `TyreTemperature.Root`（`ace_windows_auto_tyre_temperature`） | `ACE_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT`（「タイヤ温度は{celsius}℃」） | 「タイヤ温度はデータがありません」 | タイヤカテゴリ。プレビュー90℃ |
 | ACE Windows | ブレーキ温度 | `BrakeTemperature.Root`（`ace_windows_auto_brake_temperature`） | `ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`（「ブレーキ温度は{celsius}℃」） | 「ブレーキ温度はデータがありません」 | ブレーキカテゴリ。プレビュー500℃ |
 | ACE Windows | 前後車ギャップ | `CarGap.Root`（`ace_windows_auto_car_gap`） | `ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT`（「前方{ahead}秒、後方{behind}秒」） | 「前後車とのギャップはデータがありません」 | タイムカテゴリ。プレビュー前方1.5秒・後方2.3秒 |
-| ACR Windows | ブレーキ温度 | `BrakeTemperature.Root`（`acr_windows_auto_brake_temperature`） | `ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`（「ブレーキ温度は{celsius}℃」） | 未実装（Narrator が手動読み上げの依頼に未対応） | ブレーキカテゴリ。プレビュー500℃ |
+| ACR Windows | ブレーキ温度 | `BrakeTemperature.Root`（`acr_windows_auto_brake_temperature`） | `ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`（「ブレーキ温度は{celsius}℃」） | 「ブレーキ温度はデータがありません」 | ブレーキカテゴリ。プレビュー500℃ |
 | LMU Windows | 燃料残量 | `RemainingFuel.Root`（`lmu_windows_auto_remaining_fuel`） | `LMU_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT`（「燃料は残り{percent}%」） | 「燃料残量はデータがありません」 | 燃料カテゴリ |
 | LMU Windows | 燃料残り周回数 | `RemainingFuel.Laps.value`（`lmu_windows_auto_remaining_fuel_laps`） | `LMU_WINDOWS_MANUAL_READOUT_FUEL_LAPS_TEXT_DEFAULT`（「燃料は残り約{laps}周」）。0周は `LMU_WINDOWS_MANUAL_READOUT_FUEL_LAPS_EMPTY_TEXT_DEFAULT`（「燃料は残り1周未満」） | 「燃料残り周回数はデータがありません」 | 燃料カテゴリ |
 | LMU Windows | バーチャルエネルギー残量 | `RemainingVirtualEnergy.Root`（`lmu_windows_auto_remaining_virtual_energy`） | `LMU_WINDOWS_MANUAL_READOUT_REMAINING_VIRTUAL_ENERGY_TEXT_DEFAULT`（「バーチャルエネルギーは残り{percent}%」） | 「バーチャルエネルギー残量はデータがありません」（項目名付き連結） | バーチャルエネルギーカテゴリ |
