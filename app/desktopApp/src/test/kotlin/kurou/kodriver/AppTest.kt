@@ -281,6 +281,20 @@ class AppTest {
     }
 
     @Test
+    fun `ACR選択時に読み上げ項目を順にタップする`() {
+        setContent()
+        selectSimulator("Assetto Corsa Rally（Windows版）")
+        clickReadoutPriorityHelp()
+
+        waitUntilDisplayed("ブレーキ温度")
+        clickItemAndVerifyDescription(
+            "ブレーキ温度",
+            "いずれかのブレーキが過熱閾値以上になると読み上げます。一度過熱を判定すると、" +
+                "すべてのブレーキが閾値より100℃以上下がるまで再び読み上げません。",
+        )
+    }
+
+    @Test
     fun `LMU選択時に接続状況バナーが表示される`() {
         setContent()
 
@@ -295,6 +309,16 @@ class AppTest {
         setContent()
 
         selectSimulator("Assetto Corsa EVO（Windows版）")
+        waitUntilDisplayed("シミュレーター接続待機中")
+        rule.onNodeWithText("シミュレーター接続待機中").assertHasNoClickAction()
+        // Desktop ではサーバーIP設定への導線がないため、バナー表示のみ確認する。
+    }
+
+    @Test
+    fun `ACR選択時に接続状況バナーが表示される`() {
+        setContent()
+
+        selectSimulator("Assetto Corsa Rally（Windows版）")
         waitUntilDisplayed("シミュレーター接続待機中")
         rule.onNodeWithText("シミュレーター接続待機中").assertHasNoClickAction()
         // Desktop ではサーバーIP設定への導線がないため、バナー表示のみ確認する。
@@ -383,6 +407,11 @@ class AppTest {
     }
 
     @Test
+    fun `ACR選択時にアプリバージョンを5回連続タップするとACRのデバッグ状態画面へ遷移する`() {
+        assertDebugStateScreen("Assetto Corsa Rally（Windows版）", "タイヤ空気圧")
+    }
+
+    @Test
     fun `GT7選択時にアプリバージョンを5回連続タップするとGT7のデバッグ状態画面へ遷移する`() {
         assertDebugStateScreen("Gran Turismo 7（PS5）", "車両クラス")
     }
@@ -419,6 +448,11 @@ class AppTest {
     }
 
     @Test
+    fun `ACRの手動タブにセットがない場合は空状態を表示する`() {
+        assertManualReadoutEmptyState("Assetto Corsa Rally（Windows版）", "ACR (Win)")
+    }
+
+    @Test
     fun `LMU選択時に音声タブを開くと呼びかけの案内を表示する`() {
         assertSpeechRecognitionGuide("Le Mans Ultimate（Windows版）")
     }
@@ -431,6 +465,11 @@ class AppTest {
     @Test
     fun `ACE選択時に音声タブを開くと呼びかけの案内を表示する`() {
         assertSpeechRecognitionGuide("Assetto Corsa EVO（Windows版）")
+    }
+
+    @Test
+    fun `ACR選択時に音声タブを開くと呼びかけの案内を表示する`() {
+        assertSpeechRecognitionGuide("Assetto Corsa Rally（Windows版）")
     }
 
     private fun assertSpeechRecognitionGuide(simulatorDisplayName: String) {
@@ -488,8 +527,12 @@ class AppTest {
         rule.onNodeWithTag("debug_state_grid").performScrollToNode(hasText("選択中のシミュレーター"))
         waitUntilDisplayed(simulatorName)
         // カード見出しにはLMUと共通のものがあるため、各Paneが固定表示するシミュレーター名で区別する。
-        listOf("Le Mans Ultimate（Windows版）", "Assetto Corsa EVO（Windows版）", "Gran Turismo 7（PS5）")
-            .filter { it != simulatorName }
+        listOf(
+            "Le Mans Ultimate（Windows版）",
+            "Assetto Corsa EVO（Windows版）",
+            "Assetto Corsa Rally（Windows版）",
+            "Gran Turismo 7（PS5）",
+        ).filter { it != simulatorName }
             .forEach { waitUntilNotDisplayed(it) }
 
         rule.onNodeWithTag("debug_state_grid").performScrollToNode(hasText(simulatorSpecificText))

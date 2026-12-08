@@ -182,6 +182,20 @@ class MainActivityTest {
     }
 
     @Test
+    fun `ACR選択時に読み上げ項目を順にタップする`() {
+        launchActivity()
+        selectSimulator("Assetto Corsa Rally（Windows版）")
+        clickReadoutPriorityHelp()
+
+        waitUntilDisplayed("ブレーキ温度")
+        clickItemAndVerifyDescription(
+            "ブレーキ温度",
+            "いずれかのブレーキが過熱閾値以上になると読み上げます。一度過熱を判定すると、" +
+                "すべてのブレーキが閾値より100℃以上下がるまで再び読み上げません。",
+        )
+    }
+
+    @Test
     fun `シミュレーター選択時に接続状況バナーをタップして戻る`() {
         // 1件失敗しても残りのケースを確認できるよう、失敗を集めて最後にまとめて失敗させる。
         val failures = mutableListOf<String>()
@@ -293,6 +307,11 @@ class MainActivityTest {
     }
 
     @Test
+    fun `ACR選択時にアプリバージョンを5回連続タップするとデバッグ状態画面へ遷移する`() {
+        assertDebugStateScreen("Assetto Corsa Rally（Windows版）", "タイヤ空気圧")
+    }
+
+    @Test
     fun `LMUの手動タブにセットがない場合は空状態を表示する`() {
         launchActivity()
         selectSimulator("Le Mans Ultimate（Windows版）")
@@ -313,6 +332,11 @@ class MainActivityTest {
     }
 
     @Test
+    fun `ACRの手動タブにセットがない場合は空状態を表示する`() {
+        assertManualReadoutEmptyState("Assetto Corsa Rally（Windows版）", "ACR (Win)")
+    }
+
+    @Test
     fun `LMU選択時に音声タブを開くと呼びかけの案内を表示する`() {
         assertSpeechRecognitionGuide("Le Mans Ultimate（Windows版）")
     }
@@ -325,6 +349,11 @@ class MainActivityTest {
     @Test
     fun `ACE選択時に音声タブを開くと呼びかけの案内を表示する`() {
         assertSpeechRecognitionGuide("Assetto Corsa EVO（Windows版）")
+    }
+
+    @Test
+    fun `ACR選択時に音声タブを開くと呼びかけの案内を表示する`() {
+        assertSpeechRecognitionGuide("Assetto Corsa Rally（Windows版）")
     }
 
     private fun assertSpeechRecognitionGuide(simulatorDisplayName: String) {
@@ -368,6 +397,7 @@ class MainActivityTest {
             "Le Mans Ultimate（Windows版）",
             "Gran Turismo 7（PS5）",
             "Assetto Corsa EVO（Windows版）",
+            "Assetto Corsa Rally（Windows版）",
         ).filter { it != simulatorName }.forEach { waitUntilNotDisplayed(it) }
         composeTestRule
             .onNodeWithTag("debug_state_grid")
@@ -516,6 +546,12 @@ class MainActivityTest {
                 BannerTapCase(
                     name = "ACE",
                     simulatorName = "Assetto Corsa EVO（Windows版）",
+                    bannerText = "Windows版KoDriverへ接続するIPアドレスが未設定です",
+                    detailText = "が動作しているPCのIPアドレスを入力してください。",
+                ),
+                BannerTapCase(
+                    name = "ACR",
+                    simulatorName = "Assetto Corsa Rally（Windows版）",
                     bannerText = "Windows版KoDriverへ接続するIPアドレスが未設定です",
                     detailText = "が動作しているPCのIPアドレスを入力してください。",
                 ),
