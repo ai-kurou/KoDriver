@@ -24,7 +24,15 @@ class AcrWindowsTelemetryUseCasesTest {
     @Test
     fun `各 UseCase はリポジトリの値を返す`() =
         runTest {
-            val vehicle = AcrWindowsVehicleData(isActive = true, speedKmh = 100f, engineRpm = 6_000, gear = 3)
+            val vehicle =
+                AcrWindowsVehicleData(
+                    isActive = true,
+                    speedKmh = 100f,
+                    engineRpm = 6_000,
+                    gear = 3,
+                    brakeTemperatures = emptyMap(),
+                    tyrePressures = emptyMap(),
+                )
             val status = AcrWindowsStatusData(AcrWindowsStatusType.LIVE)
             every { vehicleRepository.vehicleStream() } returns flowOf(vehicle)
             every { statusRepository.statusStream() } returns flowOf(status)

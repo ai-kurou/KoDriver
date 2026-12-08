@@ -81,7 +81,17 @@ class WebSocketAcrWindowsVehicleRepositoryTest {
 
             val result = buildRepository().vehicleStream().first()
 
-            assertEquals(AcrWindowsVehicleData(isActive = true, speedKmh = 81.5f, engineRpm = 5000, gear = 3), result)
+            assertEquals(
+                AcrWindowsVehicleData(
+                    isActive = true,
+                    speedKmh = 81.5f,
+                    engineRpm = 5000,
+                    gear = 3,
+                    brakeTemperatures = emptyMap(),
+                    tyrePressures = emptyMap(),
+                ),
+                result,
+            )
             assertEquals("/ws/acr_windows/vehicle", server.takeRequest().path)
         }
 }
@@ -102,4 +112,5 @@ private class FakeAcrVehicleServerIpPreferencesRepository(
     }
 }
 
-private const val VEHICLE_JSON = """{"isActive": true, "speedKmh": 81.5, "engineRpm": 5000, "gear": 3}"""
+private const val VEHICLE_JSON =
+    """{"isActive": true, "speedKmh": 81.5, "engineRpm": 5000, "gear": 3, "brakeTemperatures": {}, "tyrePressures": {}}"""

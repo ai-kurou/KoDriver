@@ -12,7 +12,7 @@ class WebSocketJsonTest {
     fun `非有限値と未知のキーを含むJSONをデコードする`() {
         val result =
             webSocketJson.decodeFromString<AcrWindowsVehicleData>(
-                """{"isActive": true, "speedKmh": NaN, "engineRpm": 900, "gear": 1, "unknown": 1}""",
+                """{"isActive": true, "speedKmh": NaN, "engineRpm": 900, "gear": 1, "brakeTemperatures": {}, "tyrePressures": {}, "unknown": 1}""",
             )
 
         assertTrue(result.speedKmh.isNaN())

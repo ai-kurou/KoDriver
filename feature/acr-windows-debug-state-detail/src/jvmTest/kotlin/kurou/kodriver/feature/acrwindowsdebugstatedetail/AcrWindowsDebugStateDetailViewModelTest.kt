@@ -31,17 +31,25 @@ class AcrWindowsDebugStateDetailViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `車両の状態を受信したら車両のカードを有効にして値を反映する`() =
+    fun `車両の状態を受信したら車両関連のカードを有効にして値を反映する`() =
         runTest {
             val viewModel = createViewModel()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
             assertEquals(AcrWindowsDebugStateDetailUiState(), viewModel.uiState.value)
 
-            val vehicle = AcrWindowsVehicleData(isActive = true, speedKmh = 80f, engineRpm = 5000, gear = 3)
+            val vehicle =
+                AcrWindowsVehicleData(
+                    isActive = true,
+                    speedKmh = 80f,
+                    engineRpm = 5000,
+                    gear = 3,
+                    brakeTemperatures = emptyMap(),
+                    tyrePressures = emptyMap(),
+                )
             vehicleRepository.vehicle.emit(vehicle)
             assertEquals(vehicle, viewModel.uiState.value.vehicle)
             assertEquals(
-                setOf(AcrWindowsDebugStateCardKey.SIMULATOR, AcrWindowsDebugStateCardKey.VEHICLE),
+                AcrWindowsDebugStateCardKey.entries.toSet(),
                 viewModel.uiState.value.enabledCardKeys,
             )
         }
@@ -58,6 +66,8 @@ class AcrWindowsDebugStateDetailViewModelTest {
                 listOf(
                     AcrWindowsDebugStateCardKey.VEHICLE,
                     AcrWindowsDebugStateCardKey.SIMULATOR,
+                    AcrWindowsDebugStateCardKey.BRAKE_TEMPERATURE,
+                    AcrWindowsDebugStateCardKey.TYRE_PRESSURE,
                 )
             assertEquals(expected, viewModel.uiState.value.cardOrder)
             assertEquals(expected.map { it.name }, cardOrderRepository.order.value)
