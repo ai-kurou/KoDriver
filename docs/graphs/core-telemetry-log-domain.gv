@@ -5,6 +5,7 @@ digraph G {
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:telemetry-log-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=2.5]
   ":feature:ace-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:narrator-overlay" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -17,6 +18,8 @@ digraph G {
   ":core:telemetry-log-domain" -> ":core:domain"
   ":feature:ace-windows-narrator" -> ":core:domain"
   ":feature:ace-windows-narrator" -> ":core:telemetry-log-domain"
+  ":feature:acr-windows-narrator" -> ":core:domain"
+  ":feature:acr-windows-narrator" -> ":core:telemetry-log-domain"
   ":feature:gt7-ps5-narrator" -> ":core:domain"
   ":feature:gt7-ps5-narrator" -> ":core:telemetry-log-domain"
   ":feature:lmu-windows-narrator" -> ":core:domain"

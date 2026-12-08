@@ -86,7 +86,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:gt7-ps5-auto-readout-tyre-temperature-detail` | GT7 タイヤ温度アナウンスの詳細設定 UI | [図](graphs/feature-gt7-ps5-auto-readout-tyre-temperature-detail.svg) |
 | `:feature:gt7-ps5-narrator` | GT7 PS5 向け WAV開始音・OS標準TTS本文の音声再生とアナウンス制御を担当する | [図](graphs/feature-gt7-ps5-narrator.svg) |
 | `:feature:ace-windows-narrator` | ACE (Assetto Corsa EVO) 向け WAV開始音・OS標準TTS本文の音声再生とアナウンス制御を担当する | [図](graphs/feature-ace-windows-narrator.svg) |
-| `:feature:acr-windows-narrator` | ACR（Assetto Corsa Rally）向けの読み上げ判定とアナウンス制御（現時点では枠のみ） | [図](graphs/feature-acr-windows-narrator.svg) |
+| `:feature:acr-windows-narrator` | ACR（Assetto Corsa Rally）向けの読み上げ判定とアナウンス制御（現時点ではブレーキ過熱のみ） | [図](graphs/feature-acr-windows-narrator.svg) |
 | `:feature:ace-windows-auto-readout-remaining-fuel-detail` | ACE 燃料残量アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-remaining-fuel-detail.svg) |
 | `:feature:ace-windows-auto-readout-flag-detail` | ACE フラッグアナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-flag-detail.svg) |
 | `:feature:ace-windows-auto-readout-tyre-temperature-detail` | ACE タイヤ温度アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-tyre-temperature-detail.svg) |

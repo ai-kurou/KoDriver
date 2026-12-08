@@ -13,6 +13,7 @@ digraph G {
   ":feature:ace-windows-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-auto-readout-remaining-fuel-laps-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:auto-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -47,6 +48,8 @@ digraph G {
   ":feature:ace-windows-auto-readout-remaining-fuel-laps-detail" -> ":core:auto-readout-domain"
   ":feature:ace-windows-narrator" -> ":core:domain"
   ":feature:ace-windows-narrator" -> ":core:auto-readout-domain"
+  ":feature:acr-windows-narrator" -> ":core:domain"
+  ":feature:acr-windows-narrator" -> ":core:auto-readout-domain"
   ":feature:auto-readout-list" -> ":core:domain"
   ":feature:auto-readout-list" -> ":core:auto-readout-domain"
   ":feature:gt7-ps5-auto-readout-my-best-lap-detail" -> ":core:domain"
