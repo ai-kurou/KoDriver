@@ -16,6 +16,7 @@ kotlin {
             implementation(projects.core.autoReadoutDomain)
             implementation(projects.core.lmuWindowsDomain)
             implementation(projects.core.aceWindowsDomain)
+            implementation(projects.core.acrWindowsDomain)
             implementation(projects.core.gt7Ps5Domain)
             implementation(projects.core.designsystem)
             implementation(libs.compose.animation)

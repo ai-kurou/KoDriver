@@ -3,6 +3,7 @@ package kurou.kodriver.data.telemetrylog
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import kurou.kodriver.data.registerReadoutItemKeys
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import java.nio.file.Files
@@ -162,9 +163,9 @@ class TelemetryLogMigrationTest {
             )
             val unchangedKeys =
                 listOf("unknown_flag", "lmuXwindows_flag", "aceXwindows_flag", "gt7Xps5_flag")
-            val originalKeys =
-                ReadoutItemKey.entries.map { it.value.replaceFirst("auto_", "") } +
-                    ReadoutItemKey.entries.map { it.value } + unchangedKeys
+            // ACR のキーは移行より後に追加したため、変換前の旧キーが存在しない。
+            val migratedKeys = ReadoutItemKey.entries.filterNot { it is AcrWindowsReadoutItemKey }.map { it.value }
+            val originalKeys = migratedKeys.map { it.replaceFirst("auto_", "") } + migratedKeys + unchangedKeys
             originalKeys.forEach { key ->
                 connection.execSQL(
                     "INSERT INTO telemetry_logs " +
@@ -175,9 +176,7 @@ class TelemetryLogMigrationTest {
 
             TELEMETRY_LOG_MIGRATION_4_5.migrate(connection)
 
-            val expectedKeys =
-                ReadoutItemKey.entries.map { it.value } +
-                    ReadoutItemKey.entries.map { it.value } + unchangedKeys
+            val expectedKeys = migratedKeys + migratedKeys + unchangedKeys
             val statement =
                 connection.prepare(
                     "SELECT id, createdAt, simulatorId, readoutItemKey, narratedText, narrationOutcome, " +

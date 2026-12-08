@@ -45,6 +45,12 @@ ACE燃料残り周回数警告は保存した自由文言をOS標準TTSで読み
 
 ACE自己ベストラップ更新は保存した自由文言をOS標準TTSで読み上げる。保存先は共有 `MyBestLapPreferences` のACE専用 `@ProtoNumber(4) aceWindowsReadoutText`、既定文言は「自己ベストラップ更新 {laptime}」。`{laptime}` は更新後の `bestLapTimeMs`（Int）を「1分23秒456」形式に置換し、1分未満では分を省略、ミリ秒は3桁固定、60分以上も分で表す。更新判定と `MyBestLap.Root` / `DetailEnabled` の有効判定は従来どおりで、開始音・優先度・キューは `AceWindowsReadoutItemKey.MyBestLap.Root` を使う。Processorで確定した文言を `AceWindowsMyBestLap` の `resolvedText` に保持し、キュー待機中の設定変更後も発話とログを一致させる。空白文言・TTS利用不可・文言解決失敗では本文も開始音も要求せず、空文字と `SKIPPED` をログに保存する。詳細画面で文言編集・`{laptime}` 挿入・未知プレースホルダー警告・リセット・サンプルタイム83456msでの試聴を提供する。旧口調設定（`voiceType`）は読み取らず、既存ユーザーは既定文言になる。WAVへのフォールバックは行わない。
 
+## 項目表（ACR Windows）
+
+| 項目 | listPane キー | detailPane キー | Narrator の判定 | 保存先 |
+| --- | --- | --- | --- | --- |
+| ブレーキ温度 | `BrakeTemperature.Root` | 未実装 | 未実装（スイッチを切り替えても読み上げには影響しない） | 読み上げ・開始音・キューの共通設定に `Root` で保存 |
+
 ## 項目表（LMU Windows）
 
 | 項目 | listPane キー | detailPane キー | Narrator の判定 | 既定文言（定数名） | 補足 |
