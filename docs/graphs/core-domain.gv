@@ -184,6 +184,8 @@ digraph G {
   ":feature:acr-windows-debug-state-detail" -> ":core:acr-windows-domain"
   ":feature:acr-windows-narrator" -> ":core:domain"
   ":feature:acr-windows-narrator" -> ":core:acr-windows-domain"
+  ":feature:acr-windows-narrator" -> ":core:auto-readout-domain"
+  ":feature:acr-windows-narrator" -> ":core:telemetry-log-domain"
   ":feature:auto-readout-list" -> ":core:domain"
   ":feature:auto-readout-list" -> ":core:auto-readout-domain"
   ":feature:auto-readout-list" -> ":core:lmu-windows-domain"
