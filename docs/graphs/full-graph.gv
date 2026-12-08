@@ -67,6 +67,7 @@ digraph G {
   ":core:acr-windows-domain" -> ":core:domain" [color="#8E24AA80"]
   ":core:data" -> ":core:*-domain" [color="#1E88E580"]
   ":core:data" -> ":core:ace-windows-domain" [color="#1E88E580"]
+  ":core:data" -> ":core:acr-windows-domain" [color="#1E88E580"]
   ":core:data" -> ":core:domain" [color="#1E88E580"]
   ":core:data" -> ":core:gt7-ps5-domain" [color="#1E88E580"]
   ":core:data" -> ":core:lmu-windows-domain" [color="#1E88E580"]
