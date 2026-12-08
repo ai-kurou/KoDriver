@@ -20,6 +20,7 @@ import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
@@ -29,7 +30,14 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
+import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
+import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.manualreadout.model.ManualReadoutItemRequest
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemRequestRepository
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemSpokenRepository
+import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemRequestsUseCase
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.CelsiusReading
@@ -61,6 +69,9 @@ class AcrWindowsNarratorViewModelTest {
     private val brakeRepository: AcrWindowsBrakeTemperaturePreferencesRepository = mockk()
     private val ttsEngine: TextToSpeechEngine = mockk()
     private val telemetryLogRepository: TelemetryLogRepository = mockk()
+    private val itemRequests = MutableSharedFlow<ManualReadoutItemRequest>()
+    private val itemRequestRepository: ManualReadoutItemRequestRepository = mockk()
+    private val spokenRepository: ManualReadoutItemSpokenRepository = mockk()
 
     @BeforeTest
     fun setUp() {
@@ -72,6 +83,92 @@ class AcrWindowsNarratorViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    @Test
+    fun `項目依頼には鮮度内の現在値を手動で読み上げ読み上げたときだけ通知する`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
+            val current = AcrWindowsManualReadoutText("ブレーキ温度は500℃", resolvedText = "ブレーキ温度は500℃")
+            val stale = ManualReadoutItemRequest(Simulator.AcrWindows.id, root.value, playStartSound = false)
+            val jsons = mutableListOf<String>()
+            var nowMs = 1000L
+            var text: String? = "ブレーキ温度は500℃"
+            stubPreferences()
+            every { ttsEngine.currentReadoutItemKey } returns null
+            every { ttsEngine.speak(current, false, true, false) } returns Unit
+            coEvery { spokenRepository.notifySpoken(stale) } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "ブレーキ温度は500℃",
+                    narrationOutcome = NarrationOutcome.SPOKEN,
+                    narrationSource = NarrationSource.MANUAL,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 7000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    narrationSource = NarrationSource.MANUAL,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            val resolved = mutableListOf<String>()
+            createViewModel(currentTimeMs = { nowMs }) { event ->
+                resolved += (event as AcrWindowsManualReadoutText).text
+                text
+            }
+
+            // ACR 非選択中の依頼は無視する。
+            itemRequests.emit(stale)
+            simulator.value = Simulator.AcrWindows
+            vehicles.emit(vehicle(500f))
+            // 他シミュレーター宛て・対応外の項目は無視する。
+            itemRequests.emit(stale.copy(simulatorId = Simulator.LmuWindows.id))
+            itemRequests.emit(stale.copy(itemKey = "other"))
+            itemRequests.emit(stale)
+            // 鮮度切れはデータ無しの文言になる。本文を解決できなければ読み上げ通知しない。
+            nowMs = 7000L
+            text = null
+            itemRequests.emit(stale)
+            runCurrent()
+
+            assertEquals(listOf("ブレーキ温度は500℃", "ブレーキ温度はデータがありません"), resolved)
+            assertContains(jsons.first(), "\"vehicle\":{")
+            assertContains(jsons.last(), "\"vehicle\":null")
+            verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
+            verify(exactly = 1) { ttsEngine.speak(current, false, true, false) }
+            coVerify(exactly = 1) { spokenRepository.notifySpoken(stale) }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "ブレーキ温度は500℃",
+                    narrationOutcome = NarrationOutcome.SPOKEN,
+                    narrationSource = NarrationSource.MANUAL,
+                    telemetryJson = jsons.first(),
+                )
+            }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 7000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    narrationSource = NarrationSource.MANUAL,
+                    telemetryJson = jsons.last(),
+                )
+            }
+            confirmVerified(ttsEngine, spokenRepository, telemetryLogRepository)
+        }
 
     @Test
     fun `ACR選択中の過熱を読み上げてログに保存し本文を解決できなければスキップする`() =
@@ -177,8 +274,11 @@ class AcrWindowsNarratorViewModelTest {
     }
 
     /** 本文の解決は1回目だけ成功する。 */
-    private fun createViewModel() {
-        var resolveCount = 0
+    private fun createViewModel(
+        currentTimeMs: () -> Long = { 1000L },
+        readoutText: suspend (AcrWindowsSpeechEvent) -> String? = failingAfterFirst(),
+    ) {
+        every { itemRequestRepository.observeRequests() } returns itemRequests
         AcrWindowsNarratorViewModel(
             observeSelectedSimulator = ObserveSelectedSimulatorUseCase(simulatorRepository),
             readoutListUseCases =
@@ -197,12 +297,25 @@ class AcrWindowsNarratorViewModelTest {
                     ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(brakeRepository),
                     DetermineAcrWindowsBrakeReadoutUseCase(),
                 ),
+            manualReadoutUseCases =
+                ManualReadoutUseCases(
+                    ObserveManualReadoutItemRequestsUseCase(itemRequestRepository),
+                    NotifyManualReadoutItemSpokenUseCase(spokenRepository),
+                    DetermineAcrWindowsManualReadoutUseCase(),
+                ),
             eventProcessor =
-                AcrWindowsNarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) {
-                    if (resolveCount++ == 0) "過熱" else error("文言を取得できない")
-                },
-            currentTimeMs = { 1000L },
+                AcrWindowsNarratorEventProcessor(
+                    ttsEngine,
+                    SaveTelemetryLogUseCase(telemetryLogRepository),
+                    readoutText,
+                ),
+            currentTimeMs = currentTimeMs,
         )
+    }
+
+    private fun failingAfterFirst(): suspend (AcrWindowsSpeechEvent) -> String? {
+        var resolveCount = 0
+        return { if (resolveCount++ == 0) "過熱" else error("文言を取得できない") }
     }
 
     private fun vehicle(celsius: Float) =

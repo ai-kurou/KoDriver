@@ -7,6 +7,7 @@ import kurou.kodriver.core.narrator.WavResources
 import kurou.kodriver.core.narrator.platformSoundModule
 import kurou.kodriver.core.narrator.readStartSoundBytes
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
@@ -17,6 +18,8 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrder
 import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemRequestsUseCase
 import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
@@ -65,6 +68,12 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
                         ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase(get()),
                         ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(get()),
                         DetermineAcrWindowsBrakeReadoutUseCase(),
+                    ),
+                manualReadoutUseCases =
+                    ManualReadoutUseCases(
+                        ObserveManualReadoutItemRequestsUseCase(get()),
+                        NotifyManualReadoutItemSpokenUseCase(get()),
+                        DetermineAcrWindowsManualReadoutUseCase(),
                     ),
                 eventProcessor =
                     AcrWindowsNarratorEventProcessor(

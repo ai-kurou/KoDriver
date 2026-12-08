@@ -68,7 +68,7 @@ GT7 PS5 の補足は次のとおり。
 
 ### ACR Windows（1項目）
 
-「ブレーキ温度」（`AcrWindowsReadoutItemKey.BrakeTemperature.Root`、`acr_windows_auto_brake_temperature`）は項目の追加・編集・試聴まで対応済み。ACR の Narrator は手動読み上げの依頼に未対応のため、一覧の ▶・ホットキーで依頼しても読み上げない。音声認識の語句は未登録。
+「ブレーキ温度」（`AcrWindowsReadoutItemKey.BrakeTemperature.Root`、`acr_windows_auto_brake_temperature`）は項目の追加・編集・試聴まで対応済み。ACR の Narrator は保存済みセットの依頼に未対応のため、一覧の ▶・ホットキーで依頼しても読み上げない。音声認識の語句（「ブレーキ温度」「ブレーキの温度」「ブレーキ熱」）による項目単位の依頼には対応し、受信から5秒以内の4輪の最高温度を手動専用の既定文言で読む。値がなければ「ブレーキ温度はデータがありません」を読む。
 
 ### ACE Windows（6項目）
 

@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
+import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
@@ -38,11 +39,13 @@ class AcrWindowsReadoutTextSpeakerTest {
             coEvery { speakText("確定済み", volume = 50) } returns Unit
 
             assertEquals("ブレーキ600度", speaker.readoutText(AcrWindowsBrakeOverheat(600)))
+            // 手動読み上げは保存文言を参照せず、依頼時点で確定した本文を使う。
+            assertEquals("現在値", speaker.readoutText(AcrWindowsManualReadoutText("現在値")))
             speaker(AcrWindowsBrakeOverheat(600), 50)
             speaker(AcrWindowsBrakeOverheat(600, resolvedText = "確定済み"), 50)
 
             verify(exactly = 2) { repository.observeOverheatReadoutText() }
-            coVerify(exactly = 2) { checkAvailable() }
+            coVerify(exactly = 3) { checkAvailable() }
             coVerify(exactly = 1) { speakText("ブレーキ600度", volume = 50) }
             coVerify(exactly = 1) { speakText("確定済み", volume = 50) }
             confirmVerified(repository, checkAvailable, speakText)
