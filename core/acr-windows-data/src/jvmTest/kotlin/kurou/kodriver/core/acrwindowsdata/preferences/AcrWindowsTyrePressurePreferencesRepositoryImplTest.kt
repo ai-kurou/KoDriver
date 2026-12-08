@@ -1,6 +1,13 @@
 package kurou.kodriver.core.acrwindowsdata.preferences
 
+import androidx.datastore.core.DataStoreFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.PressureKpa
@@ -12,8 +19,17 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AcrWindowsTyrePressurePreferencesRepositoryImplTest {
     private val tempDir = Files.createTempDirectory("kodriver_acr_tyre_pressure_preferences_test").toFile()
+
+    private val dataStoreScope = CoroutineScope(UnconfinedTestDispatcher())
+    private val dataStore =
+        DataStoreFactory.create(
+            serializer = AcrWindowsTyrePressurePreferencesSerializer,
+            scope = dataStoreScope,
+            produceFile = { tempDir.resolve("tyre_pressure.pb") },
+        )
 
     @BeforeTest
     fun setUp() {
@@ -22,13 +38,14 @@ class AcrWindowsTyrePressurePreferencesRepositoryImplTest {
 
     @AfterTest
     fun tearDown() {
+        runBlocking { dataStoreScope.coroutineContext.job.cancelAndJoin() }
         tempDir.deleteRecursively()
     }
 
     @Test
     fun `設定は既定値から保存でき初期化で既定値に戻る`() =
         runTest {
-            val repository = createAcrWindowsTyrePressurePreferencesRepository(tempDir.absolutePath)
+            val repository = AcrWindowsTyrePressurePreferencesRepositoryImpl(dataStore)
             // 保存の仕組みはキーに依存しないため、登録済みのキーで確認する
             val key = AcrWindowsReadoutItemKey.BrakeTemperature.OverheatWarning
 
@@ -67,9 +84,16 @@ class AcrWindowsTyrePressurePreferencesRepositoryImplTest {
         }
 
     @Test
+    fun `Factoryで作成したRepositoryは既定の閾値を返す`() =
+        runTest {
+            val repository = createAcrWindowsTyrePressurePreferencesRepository(tempDir.resolve("factory").absolutePath)
+
+            assertEquals(PressureKpa(180.0), repository.observeLowThresholdKpa().first())
+        }
+
+    @Test
     fun `登録されていないキーの有効状態は読み飛ばす`() =
         runTest {
-            val dataStore = createAcrWindowsTyrePressurePreferencesDataStore(tempDir.absolutePath)
             dataStore.updateData { it.copy(enabledStates = mapOf("removed_key" to true)) }
 
             val repository = AcrWindowsTyrePressurePreferencesRepositoryImpl(dataStore)
