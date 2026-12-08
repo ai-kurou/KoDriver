@@ -37,6 +37,7 @@ digraph G {
   ":feature:ace-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:acr-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:auto-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -99,6 +100,7 @@ digraph G {
   ":core:acr-windows-data" -> ":core:server-connection-domain"
   ":core:acr-windows-data" -> ":core:domain"
   ":core:acr-windows-data" -> ":core:acr-windows-domain"
+  ":core:acr-windows-data" -> ":core:auto-readout-domain"
   ":core:acr-windows-domain" -> ":core:domain"
   ":core:auto-readout-domain" -> ":core:domain"
   ":core:data" -> ":core:gt7-ps5-domain"
@@ -175,6 +177,8 @@ digraph G {
   ":feature:ace-windows-narrator" -> ":core:ace-windows-domain"
   ":feature:ace-windows-narrator" -> ":core:debug-domain"
   ":feature:ace-windows-narrator" -> ":core:manual-readout-domain"
+  ":feature:acr-windows-auto-readout-brake-temperature-detail" -> ":core:domain"
+  ":feature:acr-windows-auto-readout-brake-temperature-detail" -> ":core:acr-windows-domain"
   ":feature:acr-windows-debug-state-detail" -> ":core:domain"
   ":feature:acr-windows-debug-state-detail" -> ":core:debug-domain"
   ":feature:acr-windows-debug-state-detail" -> ":core:acr-windows-domain"

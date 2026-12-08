@@ -14,6 +14,7 @@ digraph G {
   ":feature:ace-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:acr-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:auto-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -123,5 +124,6 @@ digraph G {
   ":app:shared" -> ":feature:ace-windows-auto-readout-my-best-lap-detail"
   ":app:shared" -> ":feature:ace-windows-auto-readout-remaining-fuel-laps-detail"
   ":app:shared" -> ":feature:ace-windows-auto-readout-brake-temperature-detail"
+  ":app:shared" -> ":feature:acr-windows-auto-readout-brake-temperature-detail"
   ":app:shared" -> ":feature:ace-windows-auto-readout-ffb-clipping-detail"
 }

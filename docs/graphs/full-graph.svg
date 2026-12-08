@@ -223,7 +223,7 @@
 <title>feature:acr&#45;windows*</title>
 <path fill="#c8e6c9" stroke="#43a047" d="M845.75,-741.84C845.75,-741.84 639.35,-741.84 639.35,-741.84 633.35,-741.84 627.35,-735.84 627.35,-729.84 627.35,-729.84 627.35,-706.84 627.35,-706.84 627.35,-700.84 633.35,-694.84 639.35,-694.84 639.35,-694.84 845.75,-694.84 845.75,-694.84 851.75,-694.84 857.75,-700.84 857.75,-706.84 857.75,-706.84 857.75,-729.84 857.75,-729.84 857.75,-735.84 851.75,-741.84 845.75,-741.84"/>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-722.64" font-family="Helvetica,sans-Serif" font-size="16.00">feature:acr&#45;windows*</text>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-703.14" font-family="Helvetica,sans-Serif" font-size="16.00">2 modules</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-703.14" font-family="Helvetica,sans-Serif" font-size="16.00">3 modules</text>
 </g>
 <!-- :app:shared&#45;&gt;feature:acr&#45;windows* -->
 <g id="edge21" class="edge">
