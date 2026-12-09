@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
 
 /** アプリ更新の確認と表示状態を管理する。実行のライフサイクルは呼び出し元に従う。 */
-public class OtherListAppUpdateFlow(
+internal class OtherListAppUpdateFlow(
     private val checkAppUpdateAvailable: CheckAppUpdateAvailableUseCase,
     private val currentVersion: String,
 ) {

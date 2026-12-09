@@ -20,7 +20,7 @@ import kurou.kodriver.domain.usecase.ObserveLaunchedSimulatorUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 import kurou.kodriver.domain.usecase.SaveSelectedSimulatorUseCase
 
-public data class AppScreenSettingsUseCases(
+internal data class AppScreenSettingsUseCases(
     val observeEffectiveKeepScreenOn: ObserveEffectiveKeepScreenOnUseCase,
     val observeDynamicColorEnabled: ObserveDynamicColorEnabledUseCase,
     val observeHapticFeedbackEnabled: ObserveHapticFeedbackEnabledUseCase,
@@ -32,7 +32,7 @@ public data class AppScreenSettingsUseCases(
 /**
  * AppScreen 画面の状態管理とユーザー操作を扱う ViewModel。
  */
-public class AppScreenViewModel(
+public class AppScreenViewModel internal constructor(
     private val checkAppUpdateAvailable: CheckAppUpdateAvailableUseCase,
     private val currentVersion: String,
     private val settingsUseCases: AppScreenSettingsUseCases,

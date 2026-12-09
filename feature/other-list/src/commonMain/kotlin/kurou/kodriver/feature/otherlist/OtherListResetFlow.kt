@@ -9,7 +9,7 @@ import kurou.kodriver.domain.runCapturingErrorsOrNull
  * 確認ダイアログ付きの初期化・削除操作の確認・実行・結果通知を管理する。
  * 実際の処理は [reset] として渡され、用途ごとに別インスタンスを生成して使う。実行のライフサイクルは呼び出し元に従う。
  */
-public class OtherListResetFlow(
+internal class OtherListResetFlow(
     private val reset: suspend () -> Unit,
 ) {
     public val uiState: StateFlow<OtherListResetUiState>

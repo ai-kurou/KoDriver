@@ -10,7 +10,7 @@ import kurou.kodriver.domain.usecase.CheckTextToSpeechUnavailableReasonUseCase
  * TTS利用可否の判定と一覧項目・警告表示への反映を管理する。
  * 実行のライフサイクルは呼び出し元に従う。
  */
-public class OtherListTtsAvailabilityFlow(
+internal class OtherListTtsAvailabilityFlow(
     private val checkUnavailableReason: CheckTextToSpeechUnavailableReasonUseCase,
 ) {
     public val uiState: StateFlow<OtherListTtsAvailabilityUiState>
