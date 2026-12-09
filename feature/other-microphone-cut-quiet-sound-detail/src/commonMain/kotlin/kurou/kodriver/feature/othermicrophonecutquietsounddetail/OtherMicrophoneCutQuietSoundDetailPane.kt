@@ -56,7 +56,7 @@ public fun OtherMicrophoneCutQuietSoundDetailPane(
  * OtherMicrophoneCutQuietSoundDetail の画面本体を表示する Composable。
  */
 @Composable
-public fun OtherMicrophoneCutQuietSoundDetailPaneContent(
+internal fun OtherMicrophoneCutQuietSoundDetailPaneContent(
     uiState: OtherMicrophoneCutQuietSoundDetailUiState,
     onLevelChanged: (Int) -> Unit = {},
     onCutInCommandChanged: (Boolean) -> Unit = {},

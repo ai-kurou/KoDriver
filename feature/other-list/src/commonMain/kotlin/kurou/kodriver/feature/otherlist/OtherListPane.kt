@@ -78,7 +78,7 @@ internal fun otherListRowLayout(
  * OtherList の画面を表示する Composable。
  */
 @Composable
-public fun OtherListPane(
+internal fun OtherListPane(
     uiState: OtherListUiState,
     onItemClick: (OtherListItemType) -> Unit,
     onOverlayVisibleChange: (Boolean) -> Unit,
