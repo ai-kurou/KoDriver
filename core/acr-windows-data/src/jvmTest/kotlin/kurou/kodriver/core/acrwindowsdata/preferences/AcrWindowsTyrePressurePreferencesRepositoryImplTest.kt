@@ -86,7 +86,11 @@ class AcrWindowsTyrePressurePreferencesRepositoryImplTest {
     @Test
     fun `Factoryで作成したRepositoryは既定の閾値を返す`() =
         runTest {
-            val repository = createAcrWindowsTyrePressurePreferencesRepository(tempDir.resolve("factory").absolutePath)
+            val repository =
+                createAcrWindowsTyrePressurePreferencesRepository(
+                    directory = tempDir.resolve("factory").absolutePath,
+                    scope = dataStoreScope,
+                )
 
             assertEquals(PressureKpa(180.0), repository.observeLowThresholdKpa().first())
         }
