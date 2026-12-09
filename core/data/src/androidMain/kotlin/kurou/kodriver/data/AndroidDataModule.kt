@@ -24,6 +24,7 @@ import kurou.kodriver.data.preferences.AndroidServerIpPreferencesRepository
 import kurou.kodriver.data.preferences.AndroidSimulatorPreferencesRepository
 import kurou.kodriver.data.preferences.androidPreferencesCorruptionHandler
 import kurou.kodriver.data.preferences.createAndroidAudioUsagePreferencesRepository
+import kurou.kodriver.data.preferences.createAutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.data.preferences.createConsoleAddressPreferencesRepository
 import kurou.kodriver.data.preferences.createDebugStateCardOrderPreferencesRepository
 import kurou.kodriver.data.preferences.createFeedbackCooldownPreferencesRepository
@@ -72,6 +73,7 @@ import kurou.kodriver.domain.overlay.repository.OverlayVisiblePreferencesReposit
 import kurou.kodriver.domain.overlay.repository.OverlayWindowBoundsPreferencesRepository
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
 import kurou.kodriver.domain.repository.AppUpdateRepository
+import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.HapticFeedbackAvailabilityRepository
 import kurou.kodriver.domain.repository.HapticFeedbackEnabledRepository
@@ -268,6 +270,10 @@ private fun androidDataModuleAppSettings(context: Context) =
         // オーバーレイの表示ON/OFF設定
         single<OverlayVisiblePreferencesRepository> {
             createOverlayVisiblePreferencesRepository(context.filesDir.absolutePath)
+        }
+        // シミュレーター起動時の自動切り替え設定（Android では検出できず表示しないが、Koin の定義は両プラットフォームで揃える）
+        single<AutoSwitchSimulatorEnabledPreferencesRepository> {
+            createAutoSwitchSimulatorEnabledPreferencesRepository(context.filesDir.absolutePath)
         }
         single<LowVolumeWarningEnabledPreferencesRepository> {
             createLowVolumeWarningEnabledPreferencesRepository(context.filesDir.absolutePath)

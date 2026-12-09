@@ -31,6 +31,7 @@ class OtherListPaneAccessLocalNetworkPermissionTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
         rule.onNodeWithText("許可されていません").assertExists()
@@ -64,6 +65,7 @@ class OtherListPaneAccessLocalNetworkPermissionTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 

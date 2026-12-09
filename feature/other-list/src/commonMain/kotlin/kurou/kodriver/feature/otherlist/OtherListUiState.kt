@@ -3,6 +3,7 @@ package kurou.kodriver.feature.otherlist
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_UDP_PORT_DEFAULT
 import kurou.kodriver.domain.microphone.model.MICROPHONE_CUT_QUIET_SOUND_LEVEL_DEFAULT
 import kurou.kodriver.domain.model.ANDROID_AUDIO_USAGE_DEFAULT
+import kurou.kodriver.domain.model.AUTO_SWITCH_SIMULATOR_ENABLED_DEFAULT
 import kurou.kodriver.domain.model.AndroidAudioUsage
 import kurou.kodriver.domain.model.DEVICE_VOLUME_MIN
 import kurou.kodriver.domain.model.DYNAMIC_COLOR_ENABLED_DEFAULT
@@ -58,6 +59,7 @@ public data class OtherListUiState(
     val ttsUnavailableGuidance: TtsUnavailableGuidance? = null,
     val startupEnabled: Boolean = false,
     val startupDisabledByOs: Boolean = false,
+    val autoSwitchSimulatorEnabled: Boolean = AUTO_SWITCH_SIMULATOR_ENABLED_DEFAULT,
     val appVersionLabel: String = "",
     val appVersion: String = "",
     val microphoneCutQuietSoundLevel: Int = MICROPHONE_CUT_QUIET_SOUND_LEVEL_DEFAULT,

@@ -209,6 +209,31 @@ class OtherListViewModelToggleTest : OtherListViewModelTestFixture() {
         }
 
     @Test
+    fun `シミュレーター自動切り替えの有効状態を監視・保存できる`() =
+        runTest {
+            every { soundVolumeRepository.volume() } returns soundVolumeFlow
+            coEvery { deviceVolumeRepository.getVolume() } returns 60
+            every { readoutStartSoundRepository.observeType() } returns readoutStartSoundFlow
+            every { voiceRepository.voiceId() } returns voiceFlow
+            every { serverIpRepository.serverIp() } returns serverIpFlow
+            every { consoleAddressRepository.consoleAddress() } returns consoleAddressFlow
+            every { consolePortRepository.port() } returns consolePortFlow
+            every { overlayVisibleRepository.observeOverlayVisible() } returns overlayVisibleFlow
+            coEvery { autoSwitchSimulatorEnabledRepository.saveAutoSwitchSimulatorEnabled(false) } answers {
+                autoSwitchSimulatorEnabledFlow.update { false }
+            }
+            val viewModel = createViewModel()
+            assertEquals(true, viewModel.uiState.first().autoSwitchSimulatorEnabled)
+
+            viewModel.onAutoSwitchSimulatorEnabledChange(false)
+
+            assertEquals(false, viewModel.uiState.first().autoSwitchSimulatorEnabled)
+            verify(exactly = 1) { autoSwitchSimulatorEnabledRepository.observeAutoSwitchSimulatorEnabled() }
+            coVerify(exactly = 1) { autoSwitchSimulatorEnabledRepository.saveAutoSwitchSimulatorEnabled(false) }
+            confirmVerified(autoSwitchSimulatorEnabledRepository)
+        }
+
+    @Test
     fun `振動機能が利用不可な場合ハプティックフィードバック項目が表示されない`() =
         runTest {
             every { keepScreenOnRepository.keepScreenOn() } returns keepScreenOnFlow

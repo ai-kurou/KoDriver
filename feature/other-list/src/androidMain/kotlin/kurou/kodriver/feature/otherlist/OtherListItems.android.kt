@@ -16,6 +16,7 @@ private val excludedItems =
         OtherListItemType.WakeWordHotkey,
         OtherListItemType.WindowsSpeechUnavailable,
         OtherListItemType.Startup,
+        OtherListItemType.AutoSwitchSimulator,
         OtherListItemType.OverlayVisible,
         OtherListItemType.OverlayTextSize,
         OtherListItemType.OverlayTextColor,

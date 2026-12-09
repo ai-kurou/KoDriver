@@ -70,6 +70,8 @@ Windows/Androidの「読み上げ速度」項目を読み上げ音声の次に�
 
 OS起動時自動起動の状態取得・変更と表示状態は `OtherListStartupRegistrationFlow` が管理し、`OtherListViewModel` は `viewModelScope` で操作を起動する。自動起動がONでもWindowsの設定（タスクマネージャーの「スタートアップ アプリ」など）で無効にされている場合は、スイッチをONのままにして項目の副テキストに理由と直し方を `error` 色で表示する。状態は画面の再開のたびに読み直す。Windows側の設定は書き換えない。
 
+シミュレーターの自動切り替え（`OtherListItemType.AutoSwitchSimulator`）は `OtherListDeviceSettingsFlow` が `AutoSwitchSimulatorEnabledPreferencesRepository` 経由で観測・保存する（既定はオン）。シミュレーターのプロセス起動を検出できるのは Windows デスクトップ版だけなので、Android 版の一覧には表示しない。実際の切り替えは `:feature:main` の `AppScreenViewModel` が行い、この設定が有効なときだけ起動したシミュレーターを選択する。
+
 TTS利用可否の判定と一覧案内項目・警告表示への反映は `OtherListTtsAvailabilityFlow` が管理し、判定処理のライフサイクルは呼び出し元の `viewModelScope` に従う。状態は `OtherListFlow` が `OtherListUiState` へ合成する。
 
 アプリ更新の一度限りの確認と更新有無の状態は `OtherListAppUpdateFlow` が管理する。現在バージョンが空白の場合は確認せず、確認中・更新なし・リリース情報なしの場合も再実行しない。`OtherListViewModel` は `viewModelScope` で確認を実行し、結果を `OtherListFlow` に渡す。

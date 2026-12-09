@@ -47,6 +47,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.model.AppUpdate
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.repository.AppUpdateRepository
+import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.HapticFeedbackEnabledRepository
 import kurou.kodriver.domain.repository.KeepScreenOnEnabledRepository
@@ -55,6 +56,7 @@ import kurou.kodriver.domain.repository.SimulatorProcessRepository
 import kurou.kodriver.domain.serverconnection.repository.AccessLocalNetworkPermissionRepository
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
+import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveEffectiveKeepScreenOnUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
@@ -88,6 +90,8 @@ class AppScreenViewModelTest {
 
     private val simulatorProcessRepository: SimulatorProcessRepository = mockk()
 
+    private val autoSwitchSimulatorEnabledRepository: AutoSwitchSimulatorEnabledPreferencesRepository = mockk()
+
     private val lmuWindowsRepository: LmuWindowsRepository = mockk()
 
     private val gt7Ps5Repository: Gt7Ps5Repository = mockk()
@@ -117,6 +121,7 @@ class AppScreenViewModelTest {
         hapticFeedbackEnabled: Boolean = true,
         selectedSimulator: Simulator = Simulator.LmuWindows,
         launchedSimulators: Flow<Simulator> = emptyFlow(),
+        autoSwitchSimulatorEnabled: Boolean = true,
         accessLocalNetworkPermissionGranted: Boolean = true,
     ): AppScreenViewModel {
         coEvery { appUpdateRepository.getLatestRelease() } returns tagName?.let { AppUpdate(it) }
@@ -125,6 +130,8 @@ class AppScreenViewModelTest {
         every { hapticFeedbackEnabledRepository.hapticFeedbackEnabled() } returns flowOf(hapticFeedbackEnabled)
         every { simulatorRepository.selectedSimulator() } returns MutableStateFlow(selectedSimulator)
         every { simulatorProcessRepository.observeLaunchedSimulators() } returns launchedSimulators
+        every { autoSwitchSimulatorEnabledRepository.observeAutoSwitchSimulatorEnabled() } returns
+            flowOf(autoSwitchSimulatorEnabled)
         every {
             accessLocalNetworkPermissionRepository.isGranted()
         } returns accessLocalNetworkPermissionGranted
@@ -157,6 +164,8 @@ class AppScreenViewModelTest {
                         ),
                     saveSelectedSimulator = SaveSelectedSimulatorUseCase(simulatorRepository),
                     observeLaunchedSimulator = ObserveLaunchedSimulatorUseCase(simulatorProcessRepository),
+                    observeAutoSwitchSimulatorEnabled =
+                        ObserveAutoSwitchSimulatorEnabledUseCase(autoSwitchSimulatorEnabledRepository),
                 ),
             checkAccessLocalNetworkPermissionGranted =
                 CheckAccessLocalNetworkPermissionGrantedUseCase(accessLocalNetworkPermissionRepository),
@@ -480,6 +489,21 @@ class AppScreenViewModelTest {
             } finally {
                 unmockkStatic(errorCapture)
             }
+        }
+
+    @Test
+    fun `自動切り替えが無効の場合、シミュレーターの起動を検出しても切り替えない`() =
+        runTest {
+            createViewModel(
+                launchedSimulators = flowOf(Simulator.AceWindows),
+                autoSwitchSimulatorEnabled = false,
+            )
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
+            verify(exactly = 2) { simulatorRepository.selectedSimulator() }
+            verify(exactly = 1) { autoSwitchSimulatorEnabledRepository.observeAutoSwitchSimulatorEnabled() }
+            confirmVerified(simulatorRepository, autoSwitchSimulatorEnabledRepository)
         }
 
     private companion object {

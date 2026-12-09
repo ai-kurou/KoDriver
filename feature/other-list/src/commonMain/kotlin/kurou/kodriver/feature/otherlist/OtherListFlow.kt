@@ -38,6 +38,7 @@ internal class OtherListFlow(
                 hapticFeedbackEnabled = deviceSettings.hapticFeedbackEnabled,
                 themeMode = deviceSettings.themeMode,
                 microphoneCutQuietSoundLevel = deviceSettings.microphoneCutQuietSoundLevel,
+                autoSwitchSimulatorEnabled = deviceSettings.autoSwitchSimulatorEnabled,
                 voiceId = speechSettings.voiceId,
                 voiceSpeed = speechSettings.voiceSpeed,
                 voicePitch = speechSettings.voicePitch,

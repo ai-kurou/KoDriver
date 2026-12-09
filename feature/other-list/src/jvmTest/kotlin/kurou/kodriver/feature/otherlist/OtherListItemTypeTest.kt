@@ -99,6 +99,7 @@ class OtherListItemTypeTest {
                 OtherListItemType.DynamicColor,
                 OtherListItemType.HapticFeedback,
                 OtherListItemType.Startup,
+                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,
@@ -216,7 +217,7 @@ class OtherListItemTypeTest {
     }
 
     @Test
-    fun `AppSettingsには対応する5項目だけが所属する`() {
+    fun `AppSettingsには対応する6項目だけが所属する`() {
         assertEquals(
             setOf(
                 OtherListItemType.KeepScreenOn,
@@ -224,6 +225,7 @@ class OtherListItemTypeTest {
                 OtherListItemType.DynamicColor,
                 OtherListItemType.HapticFeedback,
                 OtherListItemType.Startup,
+                OtherListItemType.AutoSwitchSimulator,
             ),
             OtherListItemType.entries.filterIsInstance<OtherListItemType.AppSettings>().toSet(),
         )

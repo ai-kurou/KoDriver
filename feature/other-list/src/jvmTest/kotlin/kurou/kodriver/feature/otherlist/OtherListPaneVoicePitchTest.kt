@@ -115,6 +115,7 @@ class OtherListPaneVoicePitchTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
     }
@@ -132,6 +133,7 @@ class OtherListPaneVoicePitchTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }

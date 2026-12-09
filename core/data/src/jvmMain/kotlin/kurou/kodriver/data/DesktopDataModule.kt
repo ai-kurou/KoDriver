@@ -15,6 +15,7 @@ import kurou.kodriver.data.preferences.JvmHapticFeedbackEnabledRepository
 import kurou.kodriver.data.preferences.JvmKeepScreenOnEnabledRepository
 import kurou.kodriver.data.preferences.createAndroidAudioUsagePreferencesRepository
 import kurou.kodriver.data.preferences.createAutoReadoutPreferencesRepository
+import kurou.kodriver.data.preferences.createAutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.data.preferences.createConsoleAddressPreferencesRepository
 import kurou.kodriver.data.preferences.createDebugStateCardOrderPreferencesRepository
 import kurou.kodriver.data.preferences.createFeedbackCooldownPreferencesRepository
@@ -64,6 +65,7 @@ import kurou.kodriver.domain.overlay.repository.OverlayVisiblePreferencesReposit
 import kurou.kodriver.domain.overlay.repository.OverlayWindowBoundsPreferencesRepository
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
 import kurou.kodriver.domain.repository.AppUpdateRepository
+import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.HapticFeedbackAvailabilityRepository
 import kurou.kodriver.domain.repository.HapticFeedbackEnabledRepository
@@ -206,6 +208,9 @@ private fun desktopDataModuleAppPreferences(directory: String) =
         }
         single<OverlayVisiblePreferencesRepository> {
             createOverlayVisiblePreferencesRepository(directory = directory)
+        }
+        single<AutoSwitchSimulatorEnabledPreferencesRepository> {
+            createAutoSwitchSimulatorEnabledPreferencesRepository(directory = directory)
         }
         single<LowVolumeWarningEnabledPreferencesRepository> {
             createLowVolumeWarningEnabledPreferencesRepository(directory = directory)

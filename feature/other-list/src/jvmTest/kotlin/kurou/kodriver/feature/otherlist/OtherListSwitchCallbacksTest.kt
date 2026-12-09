@@ -15,6 +15,7 @@ class OtherListSwitchCallbacksTest {
                 onDynamicColorEnabledChange = { changes += "dynamicColor:$it" },
                 onHapticFeedbackEnabledChange = { changes += "haptic:$it" },
                 onStartupEnabledChange = { changes += "startup:$it" },
+                onAutoSwitchSimulatorEnabledChange = { changes += "autoSwitch:$it" },
             )
         val uiState =
             OtherListUiState(
@@ -23,6 +24,7 @@ class OtherListSwitchCallbacksTest {
                 dynamicColorEnabled = true,
                 hapticFeedbackEnabled = false,
                 startupEnabled = true,
+                autoSwitchSimulatorEnabled = false,
             )
         val switchItems =
             listOf(
@@ -31,6 +33,7 @@ class OtherListSwitchCallbacksTest {
                 OtherListItemType.DynamicColor,
                 OtherListItemType.HapticFeedback,
                 OtherListItemType.Startup,
+                OtherListItemType.AutoSwitchSimulator,
             )
 
         val checked =
@@ -40,9 +43,16 @@ class OtherListSwitchCallbacksTest {
                 binding.checked
             }
 
-        assertEquals(listOf(true, false, true, false, true), checked)
+        assertEquals(listOf(true, false, true, false, true, false), checked)
         assertEquals(
-            listOf("overlay:false", "keepScreenOn:true", "dynamicColor:false", "haptic:true", "startup:false"),
+            listOf(
+                "overlay:false",
+                "keepScreenOn:true",
+                "dynamicColor:false",
+                "haptic:true",
+                "startup:false",
+                "autoSwitch:true",
+            ),
             changes,
         )
         (OtherListItemType.entries - switchItems.toSet()).forEach { item ->

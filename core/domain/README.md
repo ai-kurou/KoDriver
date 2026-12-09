@@ -200,6 +200,10 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 読み上げ時の開始音とログには他の ACE 手動項目と同じ `RemainingFuel.Root` を使い、試聴の開始音には `VehicleApproach.Root` を使う（`AceWindowsCarGapCurrentValue.readoutItemKey`・定義の `eventKey`）。ACE の共有メモリはクラス情報を持たず、マルチクラスレースもないため、
 クラス内かどうかは区別しない。
 
+シミュレーターの起動を検出して自動で切り替える設定は `AutoSwitchSimulatorEnabledPreferencesRepository` と
+`ObserveAutoSwitchSimulatorEnabledUseCase` / `SaveAutoSwitchSimulatorEnabledUseCase` で扱い、既定値は
+`AUTO_SWITCH_SIMULATOR_ENABLED_DEFAULT`（オン）とする。
+
 音量低下警告の表示設定は `LowVolumeWarningEnabledPreferencesRepository` と
 `ObserveLowVolumeWarningEnabledUseCase` / `SaveLowVolumeWarningEnabledUseCase` で扱い、既定値は
 `LOW_VOLUME_WARNING_ENABLED_DEFAULT`（オン）とする。

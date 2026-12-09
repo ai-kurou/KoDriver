@@ -48,6 +48,7 @@ class OtherListPaneKeyboardNavigationTest {
                         onDynamicColorEnabledChange = {},
                         onHapticFeedbackEnabledChange = {},
                         onStartupEnabledChange = {},
+                        onAutoSwitchSimulatorEnabledChange = {},
                     )
                 }
             }
@@ -107,6 +108,7 @@ class OtherListPaneKeyboardNavigationTest {
                             onDynamicColorEnabledChange = {},
                             onHapticFeedbackEnabledChange = {},
                             onStartupEnabledChange = {},
+                            onAutoSwitchSimulatorEnabledChange = {},
                         )
                     }
                 }

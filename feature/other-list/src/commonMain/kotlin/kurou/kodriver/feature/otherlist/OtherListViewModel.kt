@@ -202,6 +202,10 @@ public class OtherListViewModel internal constructor(
         viewModelScope.launchCapturingErrors { deviceSettingsFlow.onDynamicColorEnabledChange(enabled) }
     }
 
+    public fun onAutoSwitchSimulatorEnabledChange(enabled: Boolean) {
+        viewModelScope.launchCapturingErrors { deviceSettingsFlow.onAutoSwitchSimulatorEnabledChange(enabled) }
+    }
+
     public fun onHapticFeedbackEnabledChange(enabled: Boolean) {
         viewModelScope.launchCapturingErrors { deviceSettingsFlow.onHapticFeedbackEnabledChange(enabled) }
     }

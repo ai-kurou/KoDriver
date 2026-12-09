@@ -15,6 +15,7 @@ import kurou.kodriver.domain.telemetrylog.usecase.ResetTelemetryLogDatabaseUseCa
 import kurou.kodriver.domain.usecase.CheckTextToSpeechUnavailableReasonUseCase
 import kurou.kodriver.domain.usecase.GetDeviceVolumeUseCase
 import kurou.kodriver.domain.usecase.ObserveAndroidAudioUsageUseCase
+import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveKeepScreenOnEnabledUseCase
@@ -25,6 +26,7 @@ import kurou.kodriver.domain.usecase.ObserveVoicePitchUseCase
 import kurou.kodriver.domain.usecase.ObserveVoiceSpeedUseCase
 import kurou.kodriver.domain.usecase.ObserveVoiceUseCase
 import kurou.kodriver.domain.usecase.OpenWindowsSpeechSettingsUseCase
+import kurou.kodriver.domain.usecase.SaveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.SaveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.SaveHapticFeedbackEnabledUseCase
 import kurou.kodriver.domain.usecase.SaveKeepScreenOnEnabledUseCase
@@ -81,7 +83,7 @@ public val otherListModule: Module =
         factory { ResetAutoReadoutSettingsUseCase(getAll()) }
         factory { ResetManualReadoutSettingsUseCase(getAll()) }
         factory { OtherListStartupRegistrationFlow(get()) }
-        factory { OtherListDeviceSettingsFlow(get(), get(), get(), get(), get(), get(), get(), get()) }
+        factory { OtherListDeviceSettingsFlow(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         factory { OtherListSpeechSettingsFlow(get(), get(), get(), get(), get(), get()) }
         factory { OtherListTtsAvailabilityFlow(get()) }
         factory { OtherListDeviceVolumeFlow(get()) }
@@ -110,6 +112,8 @@ public val otherListModule: Module =
         factory { SaveDynamicColorEnabledUseCase(get()) }
         factory { ObserveHapticFeedbackEnabledUseCase(get()) }
         factory { SaveHapticFeedbackEnabledUseCase(get()) }
+        factory { ObserveAutoSwitchSimulatorEnabledUseCase(get()) }
+        factory { SaveAutoSwitchSimulatorEnabledUseCase(get()) }
 
         // other-theme-detail と同じfactory定義なので、どちらが後から登録されても同じ依存を解決する。
         factory { ObserveThemeModeUseCase(get()) }

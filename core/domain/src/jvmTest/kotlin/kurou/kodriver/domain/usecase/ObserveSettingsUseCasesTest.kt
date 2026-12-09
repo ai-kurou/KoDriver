@@ -14,6 +14,7 @@ import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.ThemeMode
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
+import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DeviceVolumeRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.KeepScreenOnEnabledRepository
@@ -72,6 +73,12 @@ class ObserveSettingsUseCasesTest {
 
     @Test
     fun `Observe系UseCaseはRepositoryの監視Flowの値をそのまま返す2`() {
+        assertObserves<AutoSwitchSimulatorEnabledPreferencesRepository, Boolean>(
+            "ObserveAutoSwitchSimulatorEnabledUseCase",
+            true,
+            observe = { observeAutoSwitchSimulatorEnabled() },
+            useCase = { ObserveAutoSwitchSimulatorEnabledUseCase(it)() },
+        )
         assertObserves<LowVolumeWarningEnabledPreferencesRepository, Boolean>(
             "ObserveLowVolumeWarningEnabledUseCase",
             true,

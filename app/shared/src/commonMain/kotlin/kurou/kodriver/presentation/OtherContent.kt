@@ -83,6 +83,7 @@ internal fun OtherContent(
         onDynamicColorEnabledChange = viewModel::onDynamicColorEnabledChange,
         onHapticFeedbackEnabledChange = viewModel::onHapticFeedbackEnabledChange,
         onStartupEnabledChange = viewModel::onStartupEnabledChange,
+        onAutoSwitchSimulatorEnabledChange = viewModel::onAutoSwitchSimulatorEnabledChange,
         onAppVersionTapped = { viewModel.selectItem(OtherListItemType.DebugState) },
         onClearSelectedItem = viewModel::clearSelectedItem,
         onFeedbackSelected = viewModel::selectFeedbackItem,

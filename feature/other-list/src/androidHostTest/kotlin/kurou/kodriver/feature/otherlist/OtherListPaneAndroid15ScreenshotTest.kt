@@ -39,6 +39,7 @@ class OtherListPaneAndroid15ScreenshotTest {
                             onDynamicColorEnabledChange = {},
                             onHapticFeedbackEnabledChange = {},
                             onStartupEnabledChange = {},
+                            onAutoSwitchSimulatorEnabledChange = {},
                         )
                     }
                 }
