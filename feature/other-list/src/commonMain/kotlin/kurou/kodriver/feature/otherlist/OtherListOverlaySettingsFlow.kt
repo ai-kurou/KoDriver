@@ -9,7 +9,7 @@ import kurou.kodriver.domain.overlay.usecase.ObserveOverlayVisibleUseCase
 import kurou.kodriver.domain.overlay.usecase.SaveOverlayVisibleUseCase
 
 /** オーバーレイ設定の観測・表示状態と表示ON/OFFの保存を管理する。実行のライフサイクルは呼び出し元に従う。 */
-public class OtherListOverlaySettingsFlow(
+internal class OtherListOverlaySettingsFlow(
     private val observeOverlayVisible: ObserveOverlayVisibleUseCase,
     private val saveOverlayVisible: SaveOverlayVisibleUseCase,
     private val observeOverlayTextSize: ObserveOverlayTextSizeUseCase,

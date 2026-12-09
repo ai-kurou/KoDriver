@@ -13,7 +13,7 @@ import kurou.kodriver.domain.usecase.SaveKeepScreenOnEnabledUseCase
 
 /** 端末設定の観測・保存と表示状態を管理する。実行のライフサイクルは呼び出し元に従う。 */
 @Suppress("LongParameterList")
-public class OtherListDeviceSettingsFlow(
+internal class OtherListDeviceSettingsFlow(
     private val observeKeepScreenOn: ObserveKeepScreenOnEnabledUseCase,
     private val saveKeepScreenOn: SaveKeepScreenOnEnabledUseCase,
     private val observeDynamicColorEnabled: ObserveDynamicColorEnabledUseCase,

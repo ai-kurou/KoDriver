@@ -8,7 +8,7 @@ import kurou.kodriver.domain.serverconnection.usecase.ObserveConsoleAddressUseCa
 import kurou.kodriver.domain.serverconnection.usecase.ObserveServerIpUseCase
 
 /** 接続情報の観測と表示状態を管理する。実行のライフサイクルは呼び出し元に従う。 */
-public class OtherListConnectionFlow(
+internal class OtherListConnectionFlow(
     observeServerIp: ObserveServerIpUseCase?,
     observeConsoleAddress: ObserveConsoleAddressUseCase,
     observeGt7Ps5UdpPort: ObserveGt7Ps5UdpPortUseCase,

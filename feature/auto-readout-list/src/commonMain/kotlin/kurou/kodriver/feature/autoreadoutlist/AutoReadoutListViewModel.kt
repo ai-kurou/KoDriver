@@ -32,23 +32,23 @@ public data class SimulatorUseCases(
     val observeSelectedSimulator: ObserveSelectedSimulatorUseCase,
 )
 
-public data class AutoReadoutOrderUseCases(
+internal data class AutoReadoutOrderUseCases(
     val observeAutoReadoutOrder: ObserveAutoReadoutOrderUseCase,
     val resolveAutoReadoutOrder: ResolveAutoReadoutOrderUseCase,
     val saveAutoReadoutOrder: SaveAutoReadoutOrderUseCase,
 )
 
-public data class AutoReadoutEnabledUseCases(
+internal data class AutoReadoutEnabledUseCases(
     val observeAutoReadoutEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
     val saveAutoReadoutEnabledState: SaveAutoReadoutEnabledStateUseCase,
 )
 
-public data class QueueUseCases(
+internal data class QueueUseCases(
     val observeQueueEnabledStates: ObserveQueueEnabledStatesUseCase,
     val saveQueueEnabledState: SaveQueueEnabledStateUseCase,
 )
 
-public data class StartSoundUseCases(
+internal data class StartSoundUseCases(
     val observeReadoutStartSoundEnabledStates: ObserveReadoutStartSoundEnabledStatesUseCase,
     val saveReadoutStartSoundEnabledState: SaveReadoutStartSoundEnabledStateUseCase,
 )
@@ -56,7 +56,7 @@ public data class StartSoundUseCases(
 /**
  * AutoReadoutList 画面の状態管理とユーザー操作を扱う ViewModel。
  */
-public class AutoReadoutListViewModel(
+public class AutoReadoutListViewModel internal constructor(
     private val simulatorUseCases: SimulatorUseCases,
     private val autoReadoutOrderUseCases: AutoReadoutOrderUseCases,
     private val autoReadoutEnabledUseCases: AutoReadoutEnabledUseCases,

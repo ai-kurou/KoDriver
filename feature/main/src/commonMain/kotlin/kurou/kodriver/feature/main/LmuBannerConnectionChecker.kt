@@ -5,6 +5,6 @@ import kotlinx.coroutines.flow.Flow
 /**
  * LmuBanner の接続状態を監視する実装。
  */
-public interface LmuBannerConnectionChecker {
+internal interface LmuBannerConnectionChecker {
     public fun statusFlow(): Flow<ConnectionBannerVmStatus>
 }
