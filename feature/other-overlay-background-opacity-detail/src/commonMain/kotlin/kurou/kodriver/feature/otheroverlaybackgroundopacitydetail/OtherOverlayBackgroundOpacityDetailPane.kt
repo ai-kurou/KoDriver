@@ -79,7 +79,7 @@ public fun OtherOverlayBackgroundOpacityDetailPaneContent(
                 onValueChange = { onOpacityPreview(it.roundToInt()) },
                 onValueChangeFinished = { onOpacityChanged(it.roundToInt()) },
                 modifier = Modifier.padding(horizontal = KoDriverSpacing.large),
-                steps = 99,
+                steps = OVERLAY_BACKGROUND_OPACITY_MAX - OVERLAY_BACKGROUND_OPACITY_MIN - 1,
             )
         }
     }
