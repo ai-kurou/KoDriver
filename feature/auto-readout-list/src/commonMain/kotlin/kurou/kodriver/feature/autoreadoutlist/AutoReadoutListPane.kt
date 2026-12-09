@@ -413,10 +413,13 @@ private fun AutoReadoutListItemCard(
             )
         }
     val partEnabled = autoReadoutRowPartEnabled(hasStartSound, hasQueue, readoutEnabled)
-    val openDetail = {
-        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-        onItemClick(item)
-    }
+    val openDetail: () -> Unit =
+        remember(item, onItemClick, haptic) {
+            {
+                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                onItemClick(item)
+            }
+        }
     val categoryColor =
         autoReadoutItemCategory(item)?.let { autoReadoutCategoryColor(it, KoDriverExtendedColors.current) }
     val visualStyle = autoReadoutListItemVisualStyle(readoutEnabled, MaterialTheme.colorScheme, categoryColor)
