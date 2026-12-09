@@ -152,10 +152,13 @@ class DetermineAceWindowsManualReadoutUseCaseTest {
             )
         cases.forEach { (items, text) ->
             val decision = useCase.determineManualReadout(AceWindowsNarratorState(), items)
-            assertEquals(
-                listOf(AceWindowsManualReadoutText(AceWindowsReadoutItemKey.RemainingFuel.Root, text)),
-                decision.events,
-            )
+            val expectedKey =
+                if (items.first().key == lapsKey) {
+                    AceWindowsReadoutItemKey.RemainingFuelLaps.Root
+                } else {
+                    AceWindowsReadoutItemKey.RemainingFuel.Root
+                }
+            assertEquals(listOf(AceWindowsManualReadoutText(expectedKey, text)), decision.events)
         }
     }
 
@@ -185,6 +188,30 @@ class DetermineAceWindowsManualReadoutUseCaseTest {
             listOf(AceWindowsManualReadoutText(AceWindowsReadoutItemKey.RemainingFuel.Root, "読み上げる項目がありません")),
             decision.events,
         )
+    }
+
+    @Test
+    fun `開始音とログのキーは先頭の対応項目から決める`() {
+        val brake = AceWindowsReadoutItemKey.BrakeTemperature.Root
+        val fuel = AceWindowsReadoutItemKey.RemainingFuel.Root
+        val approach = AceWindowsReadoutItemKey.VehicleApproach.Root
+        listOf(
+            brake to brake,
+            AceWindowsReadoutItemKey.TyreTemperature.Root to AceWindowsReadoutItemKey.TyreTemperature.Root,
+            AceWindowsReadoutItemKey.MyBestLap.Root to AceWindowsReadoutItemKey.MyBestLap.Root,
+            AceWindowsReadoutItemKey.CarGap.Root to approach,
+        ).forEach { (first, expected) ->
+            val decision =
+                useCase.determineManualReadout(
+                    AceWindowsNarratorState(),
+                    listOf(
+                        AceWindowsManualReadoutItem("unknown", "非対応", null),
+                        AceWindowsManualReadoutItem(first.value, "文言", null),
+                        AceWindowsManualReadoutItem(fuel.value, "文言", null),
+                    ),
+                )
+            assertEquals(expected, (decision.events.single() as AceWindowsManualReadoutText).readoutItemKey)
+        }
     }
 
     @Test

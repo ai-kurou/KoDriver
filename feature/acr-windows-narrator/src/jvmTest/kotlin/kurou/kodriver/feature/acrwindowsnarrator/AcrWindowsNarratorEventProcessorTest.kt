@@ -118,7 +118,7 @@ class AcrWindowsNarratorEventProcessorTest {
 
             assertFalse(
                 processor.processManualReadout(
-                    event = AcrWindowsManualReadoutText(" "),
+                    event = AcrWindowsManualReadoutText(" ", AcrWindowsReadoutItemKey.BrakeTemperature.Root),
                     vehicle = null,
                     observedAtMs = 1000L,
                     playStartSound = true,

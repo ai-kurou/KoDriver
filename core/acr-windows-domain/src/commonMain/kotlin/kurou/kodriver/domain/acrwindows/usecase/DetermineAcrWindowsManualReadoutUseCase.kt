@@ -3,6 +3,7 @@ package kurou.kodriver.domain.acrwindows.usecase
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
+import kurou.kodriver.domain.acrwindows.model.acrWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureReadoutText
 import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
@@ -24,17 +25,20 @@ public class DetermineAcrWindowsManualReadoutUseCase {
         set: ManualReadoutSet,
         vehicle: AcrWindowsVehicleData?,
     ): AcrWindowsManualReadoutText {
+        val supportedKeys = set.itemKeys.filter { it in SUPPORTED_ITEM_KEYS }.take(MANUAL_READOUT_SET_ITEM_MAX)
+        // 開始音・ログ・優先度のキーは先頭の対応項目から決める。対応項目がなければブレーキ温度のキーを使う。
+        val key =
+            acrWindowsManualReadoutItemDefinitions[supportedKeys.firstOrNull()]?.eventKey as? AcrWindowsReadoutItemKey
+                ?: AcrWindowsReadoutItemKey.BrakeTemperature.Root
         val texts =
-            set.itemKeys
-                .filter { it in SUPPORTED_ITEM_KEYS }
-                .take(MANUAL_READOUT_SET_ITEM_MAX)
+            supportedKeys
                 .map {
                     when (it) {
                         AcrWindowsReadoutItemKey.TyrePressure.Root.value -> tyrePressureText(set.itemTexts[it], vehicle)
                         else -> brakeTemperatureText(set.itemTexts[it], vehicle)
                     }
                 }
-        return AcrWindowsManualReadoutText(joinManualReadoutTexts(texts))
+        return AcrWindowsManualReadoutText(joinManualReadoutTexts(texts), key)
     }
 
     private fun tyrePressureText(

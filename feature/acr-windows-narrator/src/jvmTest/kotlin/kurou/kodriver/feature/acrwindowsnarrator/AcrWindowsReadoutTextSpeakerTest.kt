@@ -18,6 +18,7 @@ import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.engine.AcrWindowsTyrePressureHigh
 import kurou.kodriver.domain.engine.AcrWindowsTyrePressureLow
 import kurou.kodriver.domain.engine.SpeechEvent
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 import kotlin.test.Test
@@ -48,7 +49,8 @@ class AcrWindowsReadoutTextSpeakerTest {
 
             assertEquals("ブレーキ600度", speaker.readoutText(AcrWindowsBrakeOverheat(600)))
             // 手動読み上げは保存文言を参照せず、依頼時点で確定した本文を使う。
-            assertEquals("現在値", speaker.readoutText(AcrWindowsManualReadoutText("現在値")))
+            val manual = AcrWindowsManualReadoutText("現在値", AcrWindowsReadoutItemKey.BrakeTemperature.Root)
+            assertEquals("現在値", speaker.readoutText(manual))
             speaker(AcrWindowsBrakeOverheat(600), 50)
             speaker(AcrWindowsBrakeOverheat(600, resolvedText = "確定済み"), 50)
 

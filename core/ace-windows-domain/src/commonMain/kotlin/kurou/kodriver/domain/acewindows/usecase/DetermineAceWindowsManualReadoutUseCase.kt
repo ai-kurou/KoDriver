@@ -2,6 +2,7 @@ package kurou.kodriver.domain.acewindows.usecase
 
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemName
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeTemperatureReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsCarGapReadoutText
@@ -33,10 +34,15 @@ public class DetermineAceWindowsManualReadoutUseCase {
         items: List<AceWindowsManualReadoutItem>,
     ): AceWindowsNarratorReadoutDecision {
         val supportedEvents = items.mapNotNull { manualCurrentValue(it) }.take(MANUAL_READOUT_SET_ITEM_MAX)
+        // 開始音・ログ・優先度のキーは先頭の対応項目から決める。対応項目がなければ燃料残量のキーを使う。
+        val firstKey = items.firstOrNull { it.key in aceWindowsManualReadoutItemDefinitions }?.key
+        val key =
+            aceWindowsManualReadoutItemDefinitions[firstKey]?.eventKey as? AceWindowsReadoutItemKey
+                ?: AceWindowsReadoutItemKey.RemainingFuel.Root
         val text = joinManualReadoutTexts(supportedEvents.map { event -> event.resolvedText ?: event.narratedText })
         return AceWindowsNarratorReadoutDecision(
             state = state,
-            events = listOf(AceWindowsManualReadoutText(AceWindowsReadoutItemKey.RemainingFuel.Root, text)),
+            events = listOf(AceWindowsManualReadoutText(key, text)),
         )
     }
 
