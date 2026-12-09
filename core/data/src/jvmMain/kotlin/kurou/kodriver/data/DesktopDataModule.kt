@@ -39,6 +39,7 @@ import kurou.kodriver.data.preferences.createVoicePitchPreferencesRepository
 import kurou.kodriver.data.preferences.createVoicePreferencesRepository
 import kurou.kodriver.data.preferences.createVoiceSpeedPreferencesRepository
 import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
+import kurou.kodriver.data.process.JvmSimulatorProcessRepository
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
 import kurou.kodriver.data.telemetrylog.createTelemetryLogRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
@@ -73,6 +74,7 @@ import kurou.kodriver.domain.repository.QueuePreferencesRepository
 import kurou.kodriver.domain.repository.ReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.ReadoutStartSoundPreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
+import kurou.kodriver.domain.repository.SimulatorProcessRepository
 import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
 import kurou.kodriver.domain.repository.SpeechPlaybackStateRepository
 import kurou.kodriver.domain.repository.ThemePreferencesRepository
@@ -238,6 +240,8 @@ private fun desktopDataModulePlatform(directory: String) =
             createTelemetryLogRepository(directory = directory)
         }
         single<FeedbackSenderRepository> { SentryFeedbackSenderRepository() }
+        // シミュレーターのプロセス起動検出（実行中プロセスの実行ファイル名をポーリング）
+        single<SimulatorProcessRepository> { JvmSimulatorProcessRepository() }
     }
 
 /** オーバーレイ・メインウィンドウの位置・サイズの DataStore Repository バインド。 */
