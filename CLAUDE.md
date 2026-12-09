@@ -29,7 +29,7 @@ Le Mans Ultimate（LMU）・Assetto Corsa EVO（ACE）・Assetto Corsa Rally（A
 - ユーザー設定のデフォルト値・読み上げキーはシミュレーター固有値なら各シミュレーターのドメインモジュールに置き、feature には仕様値を置かない。命名規則（`XXX_DEFAULT` など）も同ファイルに従う。新しい読み上げキーは、そのシミュレーターの `*ReadoutItemKeys.kt` のキー一覧にも追加する。
 
 ### ReadoutItemKey の配線（listPane / detailPane とNarratorの読み上げ判定の一致）
-`ReadoutItemKey` を新設・変更する際は、listPane/detailPaneのスイッチの保存先 `DataStore` と、Narrator側の実際の読み上げ判定ロジックへの配線が一致しているかを必ず確認すること。片方だけ実装すると、スイッチが存在するのに効果がない死んだ実装になる（過去に #464, #472 のバグが発生）。詳細・確認手順は [`docs/readout-item-key-wiring.md`](docs/readout-item-key-wiring.md) を参照。
+`ReadoutItemKey` を新設・変更する際は、listPane/detailPaneのスイッチの保存先 `DataStore` と、Narrator側の実際の読み上げ判定ロジックへの配線が一致しているかを必ず確認すること。片方だけ実装すると、スイッチが存在するのに効果がない死んだ実装になる。詳細・確認手順は [`docs/readout-item-key-wiring.md`](docs/readout-item-key-wiring.md) を参照。
 
 ### 実装前の類似コード確認
 
@@ -37,7 +37,7 @@ Le Mans Ultimate（LMU）・Assetto Corsa EVO（ACE）・Assetto Corsa Rally（A
 
 ### NarratorViewModel は共通化しない
 
-`Gt7Ps5NarratorViewModel`・`LmuWindowsNarratorViewModel`・`AceWindowsNarratorViewModel` は、共通ViewModel基底やシミュレーター横断の共通購読ロジックへ切り出さない（シミュレーターごとに `ReadoutItemKey`・判定対象・購読するUseCase群が異なるため）。新しいシミュレーター向けには既存の類似ViewModelの構成をそのままコピーして書いてよい。理由・詳細は [`docs/narrator-viewmodel-design.md`](docs/narrator-viewmodel-design.md) を参照。
+`Gt7Ps5NarratorViewModel`・`LmuWindowsNarratorViewModel`・`AceWindowsNarratorViewModel`・`AcrWindowsNarratorViewModel` は、共通ViewModel基底やシミュレーター横断の共通購読ロジックへ切り出さない（シミュレーターごとに `ReadoutItemKey`・判定対象・購読するUseCase群が異なるため）。新しいシミュレーター向けには既存の類似ViewModelの構成をそのままコピーして書いてよい。理由・詳細は [`docs/narrator-viewmodel-design.md`](docs/narrator-viewmodel-design.md) を参照。
 
 ---
 

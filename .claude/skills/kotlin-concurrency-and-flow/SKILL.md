@@ -25,9 +25,3 @@ description: Kotlinのコルーチンスコープの所有権、init内でのlau
 | 保持された `CoroutineScope`、`init { launch }`、fire-and-forget API、`runBlocking`、広範なcatch、キャンセル境界 | [Structured concurrency](references/structured-concurrency.md) |
 | `StateFlow`、`SharedFlow`、`Channel`、`stateIn`、`SharingStarted`、`.value`、state更新、sentinel値、一度限りのイベント | [Flow state and events](references/flow-state-events.md) |
 | Composeでの収集やUIエフェクト処理 | [Compose state and effects](../compose-state-and-effects/SKILL.md) |
-
-## RED/GREENエージェントシナリオ
-
-1. RED: サービスに長生きする `CoroutineScope` を保持し、任意の呼び出し元からlaunchしている。GREEN: 所有権とキャンセルが明確に定義されたライフサイクル境界に従うようにする。
-2. 新規ケース: 画面がリプレイ可能なローディングstateと、リプレイ不要なナビゲーションを必要とする。GREEN: stateとイベントで別々の契約を使い、配信セマンティクスを明文化する。
-3. 反例: すでに呼び出し元がスコープを所有しているsuspend関数。GREEN: APIを非同期に見せかけるためだけに内部スコープを追加しない。
