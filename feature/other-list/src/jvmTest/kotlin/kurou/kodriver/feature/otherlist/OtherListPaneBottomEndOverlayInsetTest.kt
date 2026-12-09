@@ -47,6 +47,7 @@ class OtherListPaneBottomEndOverlayInsetTest {
                             onDynamicColorEnabledChange = {},
                             onHapticFeedbackEnabledChange = {},
                             onStartupEnabledChange = {},
+                            onAutoSwitchSimulatorEnabledChange = {},
                         )
                     }
                 }

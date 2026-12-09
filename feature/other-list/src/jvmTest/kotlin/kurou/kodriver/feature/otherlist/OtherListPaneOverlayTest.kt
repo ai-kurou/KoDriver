@@ -170,6 +170,7 @@ class OtherListPaneOverlayTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
     }
@@ -187,6 +188,7 @@ class OtherListPaneOverlayTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }

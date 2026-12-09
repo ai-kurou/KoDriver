@@ -58,6 +58,7 @@ class OtherListPaneReadoutStartSoundTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
     }

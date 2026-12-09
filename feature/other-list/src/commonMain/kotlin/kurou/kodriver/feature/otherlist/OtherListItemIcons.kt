@@ -77,6 +77,7 @@ private fun otherAppSettingsItemLeadingSymbol(itemType: OtherListItemType.AppSet
         OtherListItemType.DynamicColor -> MaterialSymbols.PALETTE
         OtherListItemType.HapticFeedback -> MaterialSymbols.VIBRATION
         OtherListItemType.Startup -> MaterialSymbols.POWER_SETTINGS_NEW
+        OtherListItemType.AutoSwitchSimulator -> MaterialSymbols.SWAP_HORIZ
     }
 
 private fun otherDataLogItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon =

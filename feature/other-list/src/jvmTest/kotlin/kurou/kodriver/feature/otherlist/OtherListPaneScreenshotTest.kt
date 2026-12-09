@@ -30,6 +30,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }
@@ -64,6 +65,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }
@@ -92,6 +94,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }
@@ -121,6 +124,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }
@@ -145,6 +149,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }
@@ -182,6 +187,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }
@@ -207,6 +213,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }
@@ -232,6 +239,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }
@@ -267,6 +275,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }
@@ -301,6 +310,7 @@ class OtherListPaneScreenshotTest {
                                 onDynamicColorEnabledChange = {},
                                 onHapticFeedbackEnabledChange = {},
                                 onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
                             )
                         }
                     }

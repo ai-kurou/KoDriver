@@ -38,6 +38,7 @@ class OtherListItemIconsTest {
                 OtherListItemType.DynamicColor to MaterialSymbols.PALETTE,
                 OtherListItemType.HapticFeedback to MaterialSymbols.VIBRATION,
                 OtherListItemType.Startup to MaterialSymbols.POWER_SETTINGS_NEW,
+                OtherListItemType.AutoSwitchSimulator to MaterialSymbols.SWAP_HORIZ,
                 OtherListItemType.Voice to MaterialSymbols.RECORD_VOICE_OVER,
                 OtherListItemType.TtsEngineMissing to MaterialSymbols.RECORD_VOICE_OVER,
                 OtherListItemType.TtsLanguageDataMissing to MaterialSymbols.RECORD_VOICE_OVER,

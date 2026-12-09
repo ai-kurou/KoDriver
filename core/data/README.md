@@ -91,6 +91,10 @@ Android の `ManualReadoutHotkeyRepository` は `UnsupportedManualReadoutHotkeyR
 
 `WakeWordHotkeyPreferencesRepository` はウェイクワードホットキーの割り当てを `wake_word_hotkey_preferences.pb` に保存し、Android・Desktop の DataModule に登録する。仮想キーコード（protobuf フィールド1、null は割り当てなし）と修飾キー（フィールド2、null・不明値は Ctrl + Alt）を保持する。
 
+シミュレーター起動時の自動切り替えの有効状態は `AutoSwitchSimulatorEnabledPreferencesRepository` が
+`auto_switch_simulator_enabled_preferences.pb` に保存し、既定値は domain の
+`AUTO_SWITCH_SIMULATOR_ENABLED_DEFAULT` を参照する。Android・Desktop の DataModule に登録する（Android では起動を検出しないため設定画面に表示しない）。
+
 音量低下警告の有効状態は `LowVolumeWarningEnabledPreferencesRepository` が
 `low_volume_warning_enabled_preferences.pb` に保存し、既定値は domain の
 `LOW_VOLUME_WARNING_ENABLED_DEFAULT` を参照する。Android・Desktop の DataModule に登録する。

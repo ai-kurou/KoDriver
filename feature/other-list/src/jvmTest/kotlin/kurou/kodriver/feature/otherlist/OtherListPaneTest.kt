@@ -57,6 +57,7 @@ class OtherListPaneTest {
                         onDynamicColorEnabledChange = { callbacks += "color" },
                         onHapticFeedbackEnabledChange = { callbacks += "haptic" },
                         onStartupEnabledChange = { callbacks += "startup" },
+                        onAutoSwitchSimulatorEnabledChange = { callbacks += "autoSwitch" },
                     )
                 }
             }
@@ -91,6 +92,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -110,6 +112,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -133,6 +136,7 @@ class OtherListPaneTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }
@@ -156,6 +160,7 @@ class OtherListPaneTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }
@@ -181,6 +186,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -206,6 +212,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -232,6 +239,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -257,6 +265,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = { dynamicColorEnabled = it },
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -282,6 +291,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = { hapticFeedbackEnabled = it },
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -307,12 +317,40 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = { startupEnabled = it },
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
         rule.onNode(hasText("PC起動時に自動起動")).performClick()
 
         assertEquals(true, startupEnabled)
+    }
+
+    @Test
+    fun `シミュレーターの自動切り替えをクリックすると切り替えコールバックを呼ぶ`() {
+        var autoSwitchEnabled: Boolean? = null
+
+        rule.setContent {
+            OtherListPane(
+                uiState =
+                    OtherListUiState(
+                        items = listOf(OtherListItemType.AutoSwitchSimulator),
+                        autoSwitchSimulatorEnabled = true,
+                    ),
+                onItemClick = {},
+                onOverlayVisibleChange = {},
+                onKeepScreenOnChange = {},
+                onDynamicColorEnabledChange = {},
+                onHapticFeedbackEnabledChange = {},
+                onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = { autoSwitchEnabled = it },
+            )
+        }
+
+        rule.onNode(hasText("シミュレーターの自動切り替え")).performClick()
+        rule.onNodeWithText("シミュレーターの起動を検出して、そのシミュレーターへ切り替えます").assertIsDisplayed()
+
+        assertEquals(false, autoSwitchEnabled)
     }
 
     @Test
@@ -331,6 +369,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -352,6 +391,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -380,6 +420,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -409,6 +450,7 @@ class OtherListPaneTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }
@@ -436,6 +478,7 @@ class OtherListPaneTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }
@@ -463,6 +506,7 @@ class OtherListPaneTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }
@@ -488,6 +532,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -511,6 +556,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -535,6 +581,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -568,6 +615,7 @@ class OtherListPaneTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                     onAppVersionTapped = { tappedCount++ },
                 )
             }
@@ -613,6 +661,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -637,6 +686,7 @@ class OtherListPaneTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 
@@ -667,6 +717,7 @@ class OtherListPaneTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }

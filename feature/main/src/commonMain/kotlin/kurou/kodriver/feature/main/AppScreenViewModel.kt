@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -13,6 +14,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.onEachCapturingErrors
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
+import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveEffectiveKeepScreenOnUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
@@ -27,6 +29,7 @@ public data class AppScreenSettingsUseCases(
     val observeSelectedSimulator: ObserveSelectedSimulatorUseCase,
     val saveSelectedSimulator: SaveSelectedSimulatorUseCase,
     val observeLaunchedSimulator: ObserveLaunchedSimulatorUseCase,
+    val observeAutoSwitchSimulatorEnabled: ObserveAutoSwitchSimulatorEnabledUseCase,
 )
 
 /**
@@ -52,11 +55,14 @@ public class AppScreenViewModel(
         ).uiState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppScreenUiState())
 
     init {
-        // シミュレーターのプロセスが起動したら、そのシミュレーターへ自動で切り替える（Windows デスクトップ版のみ起動を検出する）。
+        // シミュレーターのプロセスが起動したら、設定が有効な場合にそのシミュレーターへ自動で切り替える（Windows デスクトップ版のみ起動を検出する）。
         settingsUseCases
             .observeLaunchedSimulator()
-            .onEachCapturingErrors { settingsUseCases.saveSelectedSimulator(it) }
-            .launchIn(viewModelScope)
+            .onEachCapturingErrors { simulator ->
+                if (settingsUseCases.observeAutoSwitchSimulatorEnabled().first()) {
+                    settingsUseCases.saveSelectedSimulator(simulator)
+                }
+            }.launchIn(viewModelScope)
     }
 
     public fun checkUpdate() {

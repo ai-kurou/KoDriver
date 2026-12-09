@@ -9,6 +9,7 @@ internal class OtherListSwitchCallbacks(
     val onDynamicColorEnabledChange: (Boolean) -> Unit,
     val onHapticFeedbackEnabledChange: (Boolean) -> Unit,
     val onStartupEnabledChange: (Boolean) -> Unit,
+    val onAutoSwitchSimulatorEnabledChange: (Boolean) -> Unit,
 )
 
 /**
@@ -51,6 +52,10 @@ internal fun OtherListSwitchCallbacks.bindingFor(
 
         OtherListItemType.Startup -> {
             OtherListSwitchBinding(uiState.startupEnabled, onStartupEnabledChange)
+        }
+
+        OtherListItemType.AutoSwitchSimulator -> {
+            OtherListSwitchBinding(uiState.autoSwitchSimulatorEnabled, onAutoSwitchSimulatorEnabledChange)
         }
 
         OtherListItemType.AccessLocalNetworkPermission,

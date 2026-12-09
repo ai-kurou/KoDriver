@@ -206,6 +206,7 @@ internal fun DefaultOtherDetailContent(
         OtherListItemType.DynamicColor,
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
+        OtherListItemType.AutoSwitchSimulator,
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.AccessLocalNetworkPermission,
