@@ -22,6 +22,9 @@ import kurou.kodriver.feature.othervoicespeeddetail.generated.resources.voice_sp
 import kurou.kodriver.feature.othervoicespeeddetail.generated.resources.voice_speed_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.math.roundToInt
+
+private const val VOICE_SPEED_STEP = 0.1f
 
 /**
  * OtherVoiceSpeedDetail の画面を表示する Composable。
@@ -72,7 +75,7 @@ public fun OtherVoiceSpeedDetailPaneContent(
             ),
         value = uiState.speed,
         valueRange = VOICE_SPEED_MIN..VOICE_SPEED_MAX,
-        steps = 14,
+        steps = ((VOICE_SPEED_MAX - VOICE_SPEED_MIN) / VOICE_SPEED_STEP).roundToInt() - 1,
         defaultValue = VOICE_SPEED_DEFAULT,
         isPreviewing = uiState.isPreviewing,
         onValueChangeFinished = onSpeedChanged,
