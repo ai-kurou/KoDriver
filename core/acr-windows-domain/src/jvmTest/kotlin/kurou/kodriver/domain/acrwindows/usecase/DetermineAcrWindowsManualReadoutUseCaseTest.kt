@@ -46,6 +46,7 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
             ),
         )
         assertEquals("", text(set.copy(itemKeys = listOf(pressureKey), itemTexts = mapOf(pressureKey to " ")), null))
+        assertEquals("タイヤ空気圧はデータがありません", text(set.copy(itemKeys = listOf(pressureKey)), null))
     }
 
     @Test
