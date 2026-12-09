@@ -17,4 +17,21 @@ public sealed interface AcrWindowsReadoutItemKey : ReadoutItemKey {
             override val value: String = "acr_windows_auto_brake_temperature_overheat_warning"
         }
     }
+
+    public sealed interface TyrePressure : AcrWindowsReadoutItemKey {
+        public data object Root : TyrePressure, TopLevel {
+            override val value: String = "acr_windows_auto_tyre_pressure"
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
+        }
+
+        public data object LowWarning : TyrePressure {
+            override val value: String = "acr_windows_auto_tyre_pressure_low_warning"
+        }
+
+        public data object HighWarning : TyrePressure {
+            override val value: String = "acr_windows_auto_tyre_pressure_high_warning"
+        }
+    }
 }

@@ -53,7 +53,7 @@ class AutoReadoutListViewModelAcrWindowsTest {
     }
 
     @Test
-    fun `acr_windowsはブレーキ温度を表示して3つのスイッチを保存する`() =
+    fun `acr_windowsはブレーキ温度とタイヤ空気圧を表示して3つのスイッチを保存する`() =
         runTest {
             val key = AcrWindowsReadoutItemKey.BrakeTemperature.Root
             every { simulatorRepository.selectedSimulator() } returns MutableStateFlow<Simulator>(Simulator.AcrWindows)
@@ -73,13 +73,16 @@ class AutoReadoutListViewModelAcrWindowsTest {
                     startSoundRepository = startSoundRepository,
                 )
 
-            assertEquals(listOf<ReadoutItemKey>(key), viewModel.uiState.first().items)
+            val tyrePressure = AcrWindowsReadoutItemKey.TyrePressure.Root
+            assertEquals(listOf<ReadoutItemKey>(key, tyrePressure), viewModel.uiState.first().items)
             viewModel.onReadoutEnabledChanged(key, true)
             viewModel.onStartSoundEnabledChanged(key, false)
             viewModel.onQueueEnabledChanged(key, false)
 
             viewModel.onItemSelected(key)
             assertEquals(AcrWindowsAutoReadoutListItemType.BrakeTemperature, viewModel.uiState.first().selectedItem)
+            viewModel.onItemSelected(tyrePressure)
+            assertEquals(AcrWindowsAutoReadoutListItemType.TyrePressure, viewModel.uiState.first().selectedItem)
 
             coVerify(exactly = 1) { readoutRepository.saveAutoReadoutEnabledState("acr_windows", key, true) }
             coVerify(exactly = 1) { startSoundRepository.saveStartSoundEnabledState(key, false) }

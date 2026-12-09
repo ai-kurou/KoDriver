@@ -7,4 +7,5 @@ import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 internal fun acrWindowsItemIcon(itemId: AcrWindowsReadoutItemKey): SymbolIcon =
     when (itemId) {
         is AcrWindowsReadoutItemKey.BrakeTemperature -> MaterialSymbols.DEVICE_THERMOSTAT
+        is AcrWindowsReadoutItemKey.TyrePressure -> MaterialSymbols.TIRE_REPAIR
     }

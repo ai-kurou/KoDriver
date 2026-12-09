@@ -11,13 +11,19 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorState
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
@@ -45,6 +51,13 @@ internal data class BrakeTemperatureUseCases(
     val determineReadout: DetermineAcrWindowsBrakeReadoutUseCase,
 )
 
+internal data class TyrePressureUseCases(
+    val observeLowThreshold: ObserveAcrWindowsTyrePressureLowThresholdUseCase,
+    val observeHighThreshold: ObserveAcrWindowsTyrePressureHighThresholdUseCase,
+    val observeEnabledStates: ObserveAcrWindowsTyrePressureEnabledStatesUseCase,
+    val determineReadout: DetermineAcrWindowsTyrePressureReadoutUseCase,
+)
+
 internal data class ReadoutListUseCases(
     val observeAutoReadoutEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
     val observeAutoReadoutOrder: ObserveResolvedAutoReadoutOrderUseCase,
@@ -65,6 +78,7 @@ internal class AcrWindowsNarratorViewModel(
     observeSelectedSimulator: ObserveSelectedSimulatorUseCase,
     readoutListUseCases: ReadoutListUseCases,
     brakeTemperatureUseCases: BrakeTemperatureUseCases,
+    tyrePressureUseCases: TyrePressureUseCases,
     private val manualReadoutUseCases: ManualReadoutUseCases,
     private val eventProcessor: AcrWindowsNarratorEventProcessor,
     private val currentTimeMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -77,8 +91,10 @@ internal class AcrWindowsNarratorViewModel(
         combine(
             selectedSimulator.flatMapLatest { readoutListUseCases.observeAutoReadoutEnabledStates(it.id) },
             brakeTemperatureUseCases.observeEnabledStates(),
-        ) { listStates, brakeTemperatureStates -> listStates + brakeTemperatureStates }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap<ReadoutItemKey, Boolean>())
+            tyrePressureUseCases.observeEnabledStates(),
+        ) { listStates, brakeTemperatureStates, tyrePressureStates ->
+            listStates + brakeTemperatureStates + tyrePressureStates
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap<ReadoutItemKey, Boolean>())
 
     private val autoReadoutOrder =
         selectedSimulator
@@ -99,6 +115,16 @@ internal class AcrWindowsNarratorViewModel(
                 ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT,
             )
 
+    private val tyrePressureLowThreshold =
+        tyrePressureUseCases
+            .observeLowThreshold()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT)
+
+    private val tyrePressureHighThreshold =
+        tyrePressureUseCases
+            .observeHighThreshold()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT)
+
     private var narratorState = AcrWindowsNarratorState()
 
     // 手動読み上げに使う最新の車両データと受信時刻。ACR を離れたら破棄する。
@@ -114,13 +140,21 @@ internal class AcrWindowsNarratorViewModel(
             }.onEachCapturingErrors { vehicle ->
                 val state = narratorState
                 val settings =
-                    AcrWindowsNarratorReadoutSettings(enabledStates.value, brakeTemperatureHighThreshold.value)
-                val decision =
+                    AcrWindowsNarratorReadoutSettings(
+                        enabledStates = enabledStates.value,
+                        brakeTemperatureHighThresholdCelsius = brakeTemperatureHighThreshold.value,
+                        tyrePressureLowThreshold = tyrePressureLowThreshold.value,
+                        tyrePressureHighThreshold = tyrePressureHighThreshold.value,
+                    )
+                val brakeDecision =
                     brakeTemperatureUseCases.determineReadout.determineBrakeTemperatureOverheat(
                         state,
                         vehicle,
                         settings,
                     )
+                val tyreDecision =
+                    tyrePressureUseCases.determineReadout.determineTyrePressure(brakeDecision.state, vehicle, settings)
+                val decision = tyreDecision.copy(events = brakeDecision.events + tyreDecision.events)
                 narratorState = decision.state
                 val observedAtMs = currentTimeMs()
                 latestVehicle = vehicle to observedAtMs

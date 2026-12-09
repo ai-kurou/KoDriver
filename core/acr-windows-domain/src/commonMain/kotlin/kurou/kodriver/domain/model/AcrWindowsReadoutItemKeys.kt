@@ -8,6 +8,9 @@ public val ACR_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
     listOf(
         AcrWindowsReadoutItemKey.BrakeTemperature.Root,
         AcrWindowsReadoutItemKey.BrakeTemperature.OverheatWarning,
+        AcrWindowsReadoutItemKey.TyrePressure.Root,
+        AcrWindowsReadoutItemKey.TyrePressure.LowWarning,
+        AcrWindowsReadoutItemKey.TyrePressure.HighWarning,
     )
 
 internal val acrWindowsReadoutSpec: SimulatorReadoutSpec

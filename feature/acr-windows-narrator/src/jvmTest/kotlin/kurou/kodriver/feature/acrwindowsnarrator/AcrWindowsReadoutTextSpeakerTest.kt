@@ -9,9 +9,14 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressureReadoutTextPreferencesRepository
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowReadoutTextUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
+import kurou.kodriver.domain.engine.AcrWindowsTyrePressureHigh
+import kurou.kodriver.domain.engine.AcrWindowsTyrePressureLow
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
@@ -21,11 +26,14 @@ import kotlin.test.assertNull
 
 class AcrWindowsReadoutTextSpeakerTest {
     private val repository: AcrWindowsBrakeTemperaturePreferencesRepository = mockk()
+    private val tyreTextRepository: AcrWindowsTyrePressureReadoutTextPreferencesRepository = mockk()
     private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
     private val speakText: SpeakTextUseCase = mockk()
     private val speaker =
         AcrWindowsReadoutTextSpeaker(
             ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase(repository),
+            ObserveAcrWindowsTyrePressureLowReadoutTextUseCase(tyreTextRepository),
+            ObserveAcrWindowsTyrePressureHighReadoutTextUseCase(tyreTextRepository),
             checkAvailable,
             speakText,
         )
@@ -49,6 +57,22 @@ class AcrWindowsReadoutTextSpeakerTest {
             coVerify(exactly = 1) { speakText("ブレーキ600度", volume = 50) }
             coVerify(exactly = 1) { speakText("確定済み", volume = 50) }
             confirmVerified(repository, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `空気圧の低下と上昇は保存文言のkPaを置換する`() =
+        runTest {
+            every { tyreTextRepository.observeLowReadoutText() } returns flowOf("低下{kpa}")
+            every { tyreTextRepository.observeHighReadoutText() } returns flowOf("上昇{kpa}")
+            coEvery { checkAvailable() } returns true
+
+            assertEquals("低下180", speaker.readoutText(AcrWindowsTyrePressureLow(180)))
+            assertEquals("上昇240", speaker.readoutText(AcrWindowsTyrePressureHigh(240)))
+
+            verify(exactly = 1) { tyreTextRepository.observeLowReadoutText() }
+            verify(exactly = 1) { tyreTextRepository.observeHighReadoutText() }
+            coVerify(exactly = 2) { checkAvailable() }
+            confirmVerified(tyreTextRepository, checkAvailable, speakText)
         }
 
     @Test

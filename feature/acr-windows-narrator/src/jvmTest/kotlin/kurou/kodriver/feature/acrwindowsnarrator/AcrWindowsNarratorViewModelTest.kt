@@ -18,11 +18,16 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressurePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
@@ -32,6 +37,7 @@ import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
+import kurou.kodriver.domain.engine.AcrWindowsTyrePressureLow
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutItemRequest
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
@@ -49,6 +55,7 @@ import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.CelsiusReading
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerAcrWindowsReadoutItemKeys
@@ -75,6 +82,7 @@ class AcrWindowsNarratorViewModelTest {
     private val queueRepository: QueuePreferencesRepository = mockk()
     private val vehicleRepository: AcrWindowsVehicleRepository = mockk()
     private val brakeRepository: AcrWindowsBrakeTemperaturePreferencesRepository = mockk()
+    private val tyreRepository: AcrWindowsTyrePressurePreferencesRepository = mockk()
     private val ttsEngine: TextToSpeechEngine = mockk()
     private val telemetryLogRepository: TelemetryLogRepository = mockk()
     private val itemRequests = MutableSharedFlow<ManualReadoutItemRequest>()
@@ -292,6 +300,9 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 1) { vehicleRepository.vehicleStream() }
             verify(exactly = 1) { brakeRepository.observeHighThresholdCelsius() }
             verify(exactly = 1) { brakeRepository.observeEnabledStates() }
+            verify(exactly = 1) { tyreRepository.observeLowThresholdKpa() }
+            verify(exactly = 1) { tyreRepository.observeHighThresholdKpa() }
+            verify(exactly = 1) { tyreRepository.observeEnabledStates() }
             verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
@@ -321,9 +332,53 @@ class AcrWindowsNarratorViewModelTest {
                 queueRepository,
                 vehicleRepository,
                 brakeRepository,
+                tyreRepository,
                 ttsEngine,
                 telemetryLogRepository,
             )
+        }
+
+    @Test
+    fun `一覧でタイヤ空気圧を有効にすると低下を読み上げてログに保存する`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.TyrePressure.Root
+            val event = AcrWindowsTyrePressureLow(180, resolvedText = "過熱")
+            val jsons = mutableListOf<String>()
+            stubPreferences()
+            every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
+                flowOf(mapOf(root to true))
+            every { ttsEngine.speak(event, true, false, true) } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            simulator.value = Simulator.AcrWindows
+            createViewModel()
+
+            vehicles.emit(vehicle(500f).copy(tyrePressures = mapOf(WheelIndex.entries.first() to PressureKpa(170.0))))
+            runCurrent()
+
+            assertContains(jsons.single(), "tyrePressureLow=true")
+            verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = jsons.single(),
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
         }
 
     private fun stubPreferences() {
@@ -339,6 +394,9 @@ class AcrWindowsNarratorViewModelTest {
         every { vehicleRepository.vehicleStream() } returns vehicles
         every { brakeRepository.observeHighThresholdCelsius() } returns flowOf(Celsius(600))
         every { brakeRepository.observeEnabledStates() } returns flowOf(emptyMap())
+        every { tyreRepository.observeLowThresholdKpa() } returns flowOf(PressureKpa(180.0))
+        every { tyreRepository.observeHighThresholdKpa() } returns flowOf(PressureKpa(240.0))
+        every { tyreRepository.observeEnabledStates() } returns flowOf(emptyMap())
     }
 
     /** 本文の解決は1回目だけ成功する。 */
@@ -366,6 +424,13 @@ class AcrWindowsNarratorViewModelTest {
                     ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase(brakeRepository),
                     ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(brakeRepository),
                     DetermineAcrWindowsBrakeReadoutUseCase(),
+                ),
+            tyrePressureUseCases =
+                TyrePressureUseCases(
+                    ObserveAcrWindowsTyrePressureLowThresholdUseCase(tyreRepository),
+                    ObserveAcrWindowsTyrePressureHighThresholdUseCase(tyreRepository),
+                    ObserveAcrWindowsTyrePressureEnabledStatesUseCase(tyreRepository),
+                    DetermineAcrWindowsTyrePressureReadoutUseCase(),
                 ),
             manualReadoutUseCases =
                 ManualReadoutUseCases(

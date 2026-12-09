@@ -8,9 +8,15 @@ import kurou.kodriver.core.narrator.platformSoundModule
 import kurou.kodriver.core.narrator.readStartSoundBytes
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutOrderUseCase
@@ -72,6 +78,13 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
                         ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(get()),
                         DetermineAcrWindowsBrakeReadoutUseCase(),
                     ),
+                tyrePressureUseCases =
+                    TyrePressureUseCases(
+                        ObserveAcrWindowsTyrePressureLowThresholdUseCase(get()),
+                        ObserveAcrWindowsTyrePressureHighThresholdUseCase(get()),
+                        ObserveAcrWindowsTyrePressureEnabledStatesUseCase(get()),
+                        DetermineAcrWindowsTyrePressureReadoutUseCase(),
+                    ),
                 manualReadoutUseCases =
                     ManualReadoutUseCases(
                         ObserveManualReadoutRequestsUseCase(get()),
@@ -92,6 +105,8 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
         factory {
             AcrWindowsReadoutTextSpeaker(
                 ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase(get()),
+                ObserveAcrWindowsTyrePressureLowReadoutTextUseCase(get()),
+                ObserveAcrWindowsTyrePressureHighReadoutTextUseCase(get()),
                 CheckTextToSpeechAvailableUseCase(get()),
                 get(acr),
             )

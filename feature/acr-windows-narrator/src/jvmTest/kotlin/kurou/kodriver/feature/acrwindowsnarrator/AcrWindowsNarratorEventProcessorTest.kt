@@ -17,6 +17,7 @@ import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
+import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
@@ -63,7 +64,13 @@ class AcrWindowsNarratorEventProcessorTest {
                 run =
                     AcrWindowsReadoutRun(
                         state = AcrWindowsNarratorState(),
-                        settings = AcrWindowsNarratorReadoutSettings(emptyMap(), Celsius(600)),
+                        settings =
+                            AcrWindowsNarratorReadoutSettings(
+                                emptyMap(),
+                                Celsius(600),
+                                PressureKpa(180.0),
+                                PressureKpa(240.0),
+                            ),
                         decision =
                             AcrWindowsNarratorReadoutDecision(
                                 AcrWindowsNarratorState(brakeOverheating = true),

@@ -5,6 +5,7 @@ import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.CelsiusReading
+import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerAcrWindowsReadoutItemKeys
@@ -80,6 +81,12 @@ class DetermineAcrWindowsBrakeReadoutUseCaseTest {
                     brakeTemperatures = WheelIndex.entries.zip(temperatures.map(::CelsiusReading)).toMap(),
                     tyrePressures = emptyMap(),
                 ),
-            settings = AcrWindowsNarratorReadoutSettings(enabledStates, Celsius(600)),
+            settings =
+                AcrWindowsNarratorReadoutSettings(
+                    enabledStates,
+                    Celsius(600),
+                    PressureKpa(180.0),
+                    PressureKpa(240.0),
+                ),
         )
 }
