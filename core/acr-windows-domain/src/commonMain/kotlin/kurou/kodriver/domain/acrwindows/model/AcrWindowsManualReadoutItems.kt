@@ -7,6 +7,7 @@ import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
 
 private const val PREVIEW_BRAKE_TEMPERATURE_CELSIUS = 500
+private const val PREVIEW_TYRE_PRESSURE_KPA = 190
 
 internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefinition> =
     manualReadoutItemDefinitionMapOf(
@@ -18,5 +19,14 @@ internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutIt
             ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACRHOLDER,
             ::findUnknownAcrWindowsBrakeTemperatureReadoutPlaceholders,
             { formatAcrWindowsBrakeTemperatureReadoutText(it, PREVIEW_BRAKE_TEMPERATURE_CELSIUS) },
+        ),
+        manualReadoutItemDefinitionOf(
+            AcrWindowsReadoutItemKey.TyrePressure.Root,
+            ManualReadoutItemCategory.TYRE,
+            "タイヤ空気圧",
+            ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT,
+            ACR_WINDOWS_TYRE_PRESSURE_KPA_PLACEHOLDER,
+            ::findUnknownAcrWindowsTyrePressureReadoutPlaceholders,
+            { formatAcrWindowsTyrePressureReadoutText(it, PREVIEW_TYRE_PRESSURE_KPA) },
         ),
     )

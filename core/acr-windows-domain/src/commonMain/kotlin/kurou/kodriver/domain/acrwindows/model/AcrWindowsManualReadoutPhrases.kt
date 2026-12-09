@@ -10,4 +10,6 @@ internal val acrWindowsManualReadoutItemPhrases: Map<String, List<String>> =
     mapOf(
         AcrWindowsReadoutItemKey.BrakeTemperature.Root.value to
             listOf("ブレーキ温度", "ブレーキの温度", "ブレーキ熱"),
+        AcrWindowsReadoutItemKey.TyrePressure.Root.value to
+            listOf("タイヤ空気圧", "タイヤの空気圧", "空気圧"),
     )
