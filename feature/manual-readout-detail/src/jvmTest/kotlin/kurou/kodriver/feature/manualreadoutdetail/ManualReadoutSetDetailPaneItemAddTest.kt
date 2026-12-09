@@ -152,6 +152,32 @@ class ManualReadoutSetDetailPaneItemAddTest {
     }
 
     @Test
+    fun `ACRのタイヤ空気圧を追加するとキロパスカルの挿入を表示する`() {
+        val state =
+            mutableStateOf(
+                ManualReadoutSetDetailUiState(
+                    simulatorId = Simulator.AcrWindows.id,
+                    setNumber = 1,
+                    availableItemKeys = listOf(AcrWindowsReadoutItemKey.TyrePressure.Root.value),
+                ),
+            )
+        rule.setContent {
+            KoDriverTheme {
+                ManualReadoutSetDetailPane(
+                    uiState = state.value,
+                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
+                    onDelete = {},
+                )
+            }
+        }
+        rule.onNodeWithText("＋ 項目を追加").performClick()
+        rule.onNodeWithText("タイヤ空気圧").performScrollTo().performClick()
+        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("タイヤ空気圧は最低190キロパスカル")
+        rule.onNodeWithText("{kpa}を挿入").assertExists()
+        rule.onNodeWithText("{kpa} は4輪のうち最も低い空気圧（kPa）に置き換わります").assertExists()
+    }
+
+    @Test
     fun `クラス内ギャップを追加すると既定文言とプレビューを表示する`() {
         val state =
             mutableStateOf(

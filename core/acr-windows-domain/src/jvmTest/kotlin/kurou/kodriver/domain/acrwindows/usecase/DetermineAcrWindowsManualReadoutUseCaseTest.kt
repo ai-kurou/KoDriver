@@ -6,6 +6,7 @@ import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.CelsiusReading
 import kurou.kodriver.domain.model.MANUAL_READOUT_NO_ITEMS_TEXT
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.WheelIndex
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +23,30 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
         listOf(null, vehicle(), vehicle(Float.NaN)).forEach {
             assertEquals("ブレーキ温度はデータがありません", text(set, it))
         }
+    }
+
+    @Test
+    fun `4輪の最低タイヤ空気圧を読み値がなければデータ無しにし保存文言と連結に対応する`() {
+        val pressureKey = AcrWindowsReadoutItemKey.TyrePressure.Root.value
+        val set = ManualReadoutSet(id = "set", itemKeys = listOf(key, pressureKey))
+
+        assertEquals(
+            "ブレーキ温度は300℃、タイヤ空気圧は最低200キロパスカル",
+            text(set, vehicle(300f, pressures = listOf(230.0, 199.6, Double.NaN))),
+        )
+        assertEquals(
+            "タイヤ空気圧はデータがありません",
+            text(set.copy(itemKeys = listOf(pressureKey)), vehicle(300f, pressures = listOf(Double.NaN))),
+        )
+        assertEquals(
+            "今は210kPa",
+            text(
+                set.copy(itemKeys = listOf(pressureKey), itemTexts = mapOf(pressureKey to "今は{kpa}kPa")),
+                vehicle(pressures = listOf(210.0)),
+            ),
+        )
+        assertEquals("", text(set.copy(itemKeys = listOf(pressureKey), itemTexts = mapOf(pressureKey to " ")), null))
+        assertEquals("タイヤ空気圧はデータがありません", text(set.copy(itemKeys = listOf(pressureKey)), null))
     }
 
     @Test
@@ -46,13 +71,15 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
         vehicle: AcrWindowsVehicleData?,
     ) = useCase.determineManualReadout(set, vehicle).text
 
-    private fun vehicle(vararg celsius: Float) =
-        AcrWindowsVehicleData(
-            isActive = true,
-            speedKmh = 0f,
-            engineRpm = 0,
-            gear = 0,
-            brakeTemperatures = celsius.indices.associate { WheelIndex.entries[it] to CelsiusReading(celsius[it]) },
-            tyrePressures = emptyMap(),
-        )
+    private fun vehicle(
+        vararg celsius: Float,
+        pressures: List<Double> = emptyList(),
+    ) = AcrWindowsVehicleData(
+        isActive = true,
+        speedKmh = 0f,
+        engineRpm = 0,
+        gear = 0,
+        brakeTemperatures = celsius.indices.associate { WheelIndex.entries[it] to CelsiusReading(celsius[it]) },
+        tyrePressures = pressures.indices.associate { WheelIndex.entries[it] to PressureKpa(pressures[it]) },
+    )
 }

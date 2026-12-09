@@ -28,3 +28,6 @@ public const val ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT: String = "�
 
 /** ACR (Assetto Corsa Rally) のタイヤ空気圧上昇警告の読み上げ文言のデフォルト値。 */
 public const val ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT: String = "タイヤ空気圧は{kpa}キロパスカル以上"
+
+/** ACR (Assetto Corsa Rally) の手動読み上げ「タイヤ空気圧」の読み上げ文言のデフォルト値。{kpa} は4輪のうち最も低い空気圧に置き換わる。 */
+internal const val ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT: String = "タイヤ空気圧は最低{kpa}キロパスカル"

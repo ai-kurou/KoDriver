@@ -87,6 +87,13 @@ class ManualReadoutPreviewTest {
                 listOf("温度{celsius} {other}" to "温度500 {other}"),
             ),
             PreviewCase(
+                "ACRタイヤ空気圧",
+                Simulator.AcrWindows.id,
+                AcrWindowsReadoutItemKey.TyrePressure.Root.value,
+                "タイヤ空気圧は最低190キロパスカル",
+                listOf("空気圧{kpa} {other}" to "空気圧190 {other}"),
+            ),
+            PreviewCase(
                 "ACE前後車ギャップ",
                 Simulator.AceWindows.id,
                 AceWindowsReadoutItemKey.CarGap.Root.value,
