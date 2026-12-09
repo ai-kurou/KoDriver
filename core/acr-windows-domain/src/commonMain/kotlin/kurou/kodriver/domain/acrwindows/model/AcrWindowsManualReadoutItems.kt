@@ -16,7 +16,7 @@ internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutIt
             ManualReadoutItemCategory.BRAKE,
             "ブレーキ温度",
             ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT,
-            ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACRHOLDER,
+            ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER,
             ::findUnknownAcrWindowsBrakeTemperatureReadoutPlaceholders,
             { formatAcrWindowsBrakeTemperatureReadoutText(it, PREVIEW_BRAKE_TEMPERATURE_CELSIUS) },
         ),

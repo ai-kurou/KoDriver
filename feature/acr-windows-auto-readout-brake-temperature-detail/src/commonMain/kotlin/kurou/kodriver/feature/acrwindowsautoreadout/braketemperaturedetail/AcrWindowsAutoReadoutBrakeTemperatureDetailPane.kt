@@ -20,7 +20,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
-import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACRHOLDER
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MAX
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MIN
@@ -101,7 +101,7 @@ internal fun AcrWindowsAutoReadoutBrakeTemperatureDetailPaneContent(
                         isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
                         onTextChanged = onOverheatReadoutTextChanged,
                         onPreviewClick = { onOverheatReadoutTextPreviewClicked(it, uiState.highThresholdCelsius) },
-                        placeholder = ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACRHOLDER,
+                        placeholder = ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER,
                         insertLabel = stringResource(Res.string.brake_temperature_overheat_celsius_insert),
                         placeholderHint =
                             stringResource(
