@@ -12,7 +12,7 @@ public val ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MIN: Celsius = C
 public val ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MAX: Celsius = Celsius(1000)
 
 /** ACR (Assetto Corsa Rally) のブレーキ温度警告文言の摂氏温度プレースホルダー。 */
-public const val ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACRHOLDER: String = "{celsius}"
+public const val ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER: String = "{celsius}"
 
 /** ACR (Assetto Corsa Rally) のブレーキ過熱警告の読み上げ文言のデフォルト値。 */
 public const val ACR_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT: String = "ブレーキ温度は{celsius}℃以上"

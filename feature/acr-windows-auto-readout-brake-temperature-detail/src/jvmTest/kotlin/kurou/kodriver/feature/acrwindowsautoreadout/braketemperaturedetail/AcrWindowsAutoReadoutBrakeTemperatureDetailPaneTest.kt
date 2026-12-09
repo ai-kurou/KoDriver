@@ -24,7 +24,7 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextRange
 import kurou.kodriver.core.designsystem.KoDriverTheme
-import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACRHOLDER
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import org.junit.Rule
@@ -249,7 +249,7 @@ class AcrWindowsAutoReadoutBrakeTemperatureDetailPaneTest {
 
     @Test
     fun `温度チップは入力末尾へ上限ちょうどまで追加でき上限を超えると無効になる`() {
-        val text = "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACRHOLDER.length)
+        val text = "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH - ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER.length)
         val changes = mutableListOf<String>()
         rule.setContent {
             KoDriverTheme {
@@ -266,7 +266,7 @@ class AcrWindowsAutoReadoutBrakeTemperatureDetailPaneTest {
         rule.onNodeWithText("{celsius}を挿入").assertIsEnabled().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("{celsius}を挿入").assertIsNotEnabled()
-        assertEquals(listOf(text + ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACRHOLDER), changes)
+        assertEquals(listOf(text + ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER), changes)
         rule.onNode(hasSetTextAction() and hasText(changes.single())).assertExists()
     }
 
