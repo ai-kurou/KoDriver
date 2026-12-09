@@ -66,9 +66,13 @@ GT7 PS5 の補足は次のとおり。
 - 空欄テンプレートなら、0周以下やデータ無しでも読まない。
 - GT7 と LMU のキーはそれぞれ `gt7_ps5_`・`lmu_windows_` 接頭辞を持ち衝突しない。
 
-### ACR Windows（1項目）
+### ACR Windows（2項目）
+
+手動項目の順は「ブレーキ温度」「タイヤ空気圧」。
 
 「ブレーキ温度」（`AcrWindowsReadoutItemKey.BrakeTemperature.Root`、`acr_windows_auto_brake_temperature`）は、受信から5秒以内の4輪の最高温度を四捨五入した整数℃で読む。一覧の ▶・ホットキーはセットの文言（未保存なら `ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`「ブレーキ温度は{celsius}℃」）を使う。音声認識の語句（「ブレーキ温度」「ブレーキの温度」「ブレーキ熱」）による依頼は既定文言を開始音なしで読む。値がなければ「ブレーキ温度はデータがありません」を読む。開始音・ログのキーは `BrakeTemperature.Root`。
+
+「タイヤ空気圧」（`AcrWindowsReadoutItemKey.TyrePressure.Root`、`acr_windows_auto_tyre_pressure`）は、受信から5秒以内の4輪の有限値のうち最低の空気圧を四捨五入した整数 kPa で読む。一覧の ▶・ホットキーはセットの文言（未保存なら `ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT`「タイヤ空気圧は最低{kpa}キロパスカル」）を使う。音声認識の語句（「タイヤ空気圧」「タイヤの空気圧」「空気圧」）による依頼は既定文言を開始音なしで読み、音声認識タブの語句一覧にもこの語句が出る（語句は手動タブと同じ `acrWindowsManualReadoutItemPhrases` が正）。値がなければ「タイヤ空気圧はデータがありません」を読む。開始音・ログのキーは `TyrePressure.Root`。
 
 ### ACE Windows（6項目）
 
