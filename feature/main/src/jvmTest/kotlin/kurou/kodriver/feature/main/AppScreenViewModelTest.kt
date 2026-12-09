@@ -447,14 +447,16 @@ class AppScreenViewModelTest {
     @Test
     fun `シミュレーターの起動を検出すると、そのシミュレーターへ自動で切り替わる`() =
         runTest {
-            coEvery { simulatorRepository.saveSelectedSimulator(any()) } returns Unit
+            coEvery { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) } returns Unit
+            coEvery { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) } returns Unit
             createViewModel(launchedSimulators = flowOf(Simulator.AceWindows, Simulator.LmuWindows))
             advanceUntilIdle()
 
             coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
             coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) }
+            verify(exactly = 2) { simulatorRepository.selectedSimulator() }
             verify(exactly = 1) { simulatorProcessRepository.observeLaunchedSimulators() }
-            confirmVerified(simulatorProcessRepository)
+            confirmVerified(simulatorProcessRepository, simulatorRepository)
         }
 
     @Test
@@ -472,8 +474,9 @@ class AppScreenViewModelTest {
 
                 coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
                 coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) }
+                verify(exactly = 2) { simulatorRepository.selectedSimulator() }
                 verify(exactly = 1) { captureError(error) }
-                confirmVerified(errorCapture)
+                confirmVerified(errorCapture, simulatorRepository)
             } finally {
                 unmockkStatic(errorCapture)
             }
