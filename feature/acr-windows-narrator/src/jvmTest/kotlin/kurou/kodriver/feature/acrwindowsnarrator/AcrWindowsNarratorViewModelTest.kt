@@ -109,7 +109,12 @@ class AcrWindowsNarratorViewModelTest {
     fun `項目依頼には鮮度内の現在値を手動で読み上げ読み上げたときだけ通知する`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
-            val current = AcrWindowsManualReadoutText("ブレーキ温度は500℃", resolvedText = "ブレーキ温度は500℃")
+            val current =
+                AcrWindowsManualReadoutText(
+                    "ブレーキ温度は500℃",
+                    AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+                    resolvedText = "ブレーキ温度は500℃",
+                )
             val stale = ManualReadoutItemRequest(Simulator.AcrWindows.id, root.value, playStartSound = false)
             val jsons = mutableListOf<String>()
             var nowMs = 1000L
@@ -195,7 +200,12 @@ class AcrWindowsNarratorViewModelTest {
         runTest {
             val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
             val set = ManualReadoutSet("set", listOf(root.value), mapOf(root.value to "今{celsius}度"))
-            val event = AcrWindowsManualReadoutText("今500度", resolvedText = "今500度")
+            val event =
+                AcrWindowsManualReadoutText(
+                    "今500度",
+                    AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+                    resolvedText = "今500度",
+                )
             val request = ManualReadoutRequest(Simulator.AcrWindows.id, "set")
             val json = mutableListOf<String>()
             stubPreferences()

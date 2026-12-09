@@ -60,10 +60,24 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
 
     @Test
     fun `手動読み上げイベントは解決した本文を読み上げ内容にする`() {
-        val event = AcrWindowsManualReadoutText("本文")
+        val event = AcrWindowsManualReadoutText("本文", AcrWindowsReadoutItemKey.BrakeTemperature.Root)
 
         assertEquals("本文", event.narratedText)
         assertEquals("解決後", event.withResolvedText("解決後").narratedText)
+    }
+
+    @Test
+    fun `開始音とログのキーは先頭の対応項目から決め対応項目がなければブレーキ温度にする`() {
+        val pressureKey = AcrWindowsReadoutItemKey.TyrePressure.Root.value
+        listOf(
+            listOf(pressureKey, key) to AcrWindowsReadoutItemKey.TyrePressure.Root,
+            listOf("other", pressureKey) to AcrWindowsReadoutItemKey.TyrePressure.Root,
+            listOf(key, pressureKey) to AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+            listOf("other") to AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+        ).forEach { (itemKeys, expected) ->
+            val event = useCase.determineManualReadout(ManualReadoutSet(id = "set", itemKeys = itemKeys), null)
+            assertEquals(expected, event.readoutItemKey)
+        }
     }
 
     private fun text(

@@ -45,6 +45,7 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsNearbyVehicleData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
+import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemTextDefault
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperaturePreferencesRepository
@@ -399,8 +400,7 @@ class AceWindowsNarratorViewModelTest {
     fun `音声の項目依頼は保存済みセットに関係なく指定項目を既定文言で読む`() =
         runTest(testDispatcher) {
             val itemKey = AceWindowsReadoutItemKey.MyBestLap.Root
-            // 手動読み上げのイベントとログのキーは、選んだ項目に関係なく燃料残量のキーになる。
-            val key = AceWindowsReadoutItemKey.RemainingFuel.Root
+            val key = itemKey
             val text = aceWindowsManualReadoutItemTextDefault(itemKey.value).replace("{laptime}", "1分23秒456")
             val event = AceWindowsManualReadoutText(key, text, text)
             val json = slot<String>()
@@ -456,8 +456,7 @@ class AceWindowsNarratorViewModelTest {
     fun `音声の項目依頼が開始音なしの指定なら開始音を鳴らさず読み上げる`() =
         runTest(testDispatcher) {
             val itemKey = AceWindowsReadoutItemKey.MyBestLap.Root
-            // 手動読み上げのイベントとログのキーは、選んだ項目に関係なく燃料残量のキーになる。
-            val key = AceWindowsReadoutItemKey.RemainingFuel.Root
+            val key = itemKey
             val text = aceWindowsManualReadoutItemTextDefault(itemKey.value).replace("{laptime}", "1分23秒456")
             val event = AceWindowsManualReadoutText(key, text, text)
             val json = slot<String>()
@@ -543,7 +542,7 @@ class AceWindowsNarratorViewModelTest {
     fun `音声の項目依頼の読み上げが例外で失敗しても記録して次の依頼を処理する`() =
         runTest(testDispatcher) {
             val itemKey = AceWindowsReadoutItemKey.MyBestLap.Root
-            val key = AceWindowsReadoutItemKey.RemainingFuel.Root
+            val key = itemKey
             val text = aceWindowsManualReadoutItemTextDefault(itemKey.value).replace("{laptime}", "1分23秒456")
             val event = AceWindowsManualReadoutText(key, text, text)
             val json = slot<String>()
@@ -850,15 +849,18 @@ class AceWindowsNarratorViewModelTest {
         valueAgeMs: Long? = null,
         itemKeys: List<String>? = null,
     ) {
-        val key = AceWindowsReadoutItemKey.RemainingFuel.Root
+        val fuelKey = AceWindowsReadoutItemKey.RemainingFuel.Root
+        val items = itemKeys ?: if (concatenate) listOf(fuelKey.value, fuelKey.value) else listOf(fuelKey.value)
+        // 開始音・ログ・優先度のキーは先頭の対応項目の event キーで、対応項目がなければ燃料残量になる。
+        val key =
+            aceWindowsManualReadoutItemDefinitions[items.first()]?.eventKey as? AceWindowsReadoutItemKey ?: fuelKey
         val event = AceWindowsManualReadoutText(key, expectedText, expectedText)
-        val items = itemKeys ?: if (concatenate) listOf(key.value, key.value) else listOf(key.value)
         if (expectedText != "読み上げる項目がありません") {
             manualSets.update { listOf(ManualReadoutSet("set-1", items)) }
         }
         if (concatenate) {
             manualSets.update {
-                listOf(ManualReadoutSet("set-1", items, mapOf(key.value to "後{percent}")))
+                listOf(ManualReadoutSet("set-1", items, mapOf(fuelKey.value to "後{percent}")))
             }
         }
         val json = slot<String>()
