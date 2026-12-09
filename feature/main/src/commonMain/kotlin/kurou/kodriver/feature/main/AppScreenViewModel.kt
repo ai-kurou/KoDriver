@@ -5,15 +5,18 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.onEachCapturingErrors
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveEffectiveKeepScreenOnUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
+import kurou.kodriver.domain.usecase.ObserveLaunchedSimulatorUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 import kurou.kodriver.domain.usecase.SaveSelectedSimulatorUseCase
 
@@ -23,6 +26,7 @@ public data class AppScreenSettingsUseCases(
     val observeHapticFeedbackEnabled: ObserveHapticFeedbackEnabledUseCase,
     val observeSelectedSimulator: ObserveSelectedSimulatorUseCase,
     val saveSelectedSimulator: SaveSelectedSimulatorUseCase,
+    val observeLaunchedSimulator: ObserveLaunchedSimulatorUseCase,
 )
 
 /**
@@ -46,6 +50,14 @@ public class AppScreenViewModel(
             hapticFeedbackEnabled = settingsUseCases.observeHapticFeedbackEnabled(),
             selectedSimulator = settingsUseCases.observeSelectedSimulator(),
         ).uiState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppScreenUiState())
+
+    init {
+        // シミュレーターのプロセスが起動したら、そのシミュレーターへ自動で切り替える（Windows デスクトップ版のみ起動を検出する）。
+        settingsUseCases
+            .observeLaunchedSimulator()
+            .onEachCapturingErrors { settingsUseCases.saveSelectedSimulator(it) }
+            .launchIn(viewModelScope)
+    }
 
     public fun checkUpdate() {
         if (currentVersion.isBlank() || updateCheckStarted) return

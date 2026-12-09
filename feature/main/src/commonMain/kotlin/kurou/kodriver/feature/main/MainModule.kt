@@ -16,6 +16,7 @@ import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveEffectiveKeepScreenOnUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveKeepScreenOnEnabledUseCase
+import kurou.kodriver.domain.usecase.ObserveLaunchedSimulatorUseCase
 import kurou.kodriver.domain.usecase.ObserveLowVolumeWarningUseCase
 import kurou.kodriver.domain.usecase.ObserveMainWindowBoundsUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
@@ -58,6 +59,7 @@ public val mainModule: Module =
         factory { CheckAccessLocalNetworkPermissionGrantedUseCase(get()) }
         factory { ObserveSelectedSimulatorUseCase(get()) }
         factory { SaveSelectedSimulatorUseCase(get()) }
+        factory { ObserveLaunchedSimulatorUseCase(get()) }
         // 接続状況バナー（ConnectionBannerViewModel・各 BannerConnectionChecker）が使う接続確認 UseCase
         factory { CheckLmuWindowsConnectionUseCase(get()) }
         factory { CheckAceWindowsConnectionUseCase(get()) }
@@ -87,7 +89,7 @@ public val mainModule: Module =
             }
         }
         factory { ObserveEffectiveKeepScreenOnUseCase(get(), get()) }
-        factory { AppScreenSettingsUseCases(get(), get(), get(), get(), get()) }
+        factory { AppScreenSettingsUseCases(get(), get(), get(), get(), get(), get()) }
         // デスクトップのメインウィンドウの位置・サイズ復元（rememberMainWindowBounds / rememberMainWindowBoundsSaver が使う）
         factory { ObserveMainWindowBoundsUseCase(get()) }
         factory { SaveMainWindowBoundsUseCase(get()) }

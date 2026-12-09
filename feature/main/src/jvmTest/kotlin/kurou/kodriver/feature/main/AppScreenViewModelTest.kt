@@ -11,6 +11,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
@@ -50,6 +51,7 @@ import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.HapticFeedbackEnabledRepository
 import kurou.kodriver.domain.repository.KeepScreenOnEnabledRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
+import kurou.kodriver.domain.repository.SimulatorProcessRepository
 import kurou.kodriver.domain.serverconnection.repository.AccessLocalNetworkPermissionRepository
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
@@ -57,6 +59,7 @@ import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveEffectiveKeepScreenOnUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveKeepScreenOnEnabledUseCase
+import kurou.kodriver.domain.usecase.ObserveLaunchedSimulatorUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 import kurou.kodriver.domain.usecase.ObserveTelemetryReceivingUseCase
 import kurou.kodriver.domain.usecase.SaveSelectedSimulatorUseCase
@@ -82,6 +85,8 @@ class AppScreenViewModelTest {
     private val hapticFeedbackEnabledRepository: HapticFeedbackEnabledRepository = mockk()
 
     private val simulatorRepository: SimulatorPreferencesRepository = mockk()
+
+    private val simulatorProcessRepository: SimulatorProcessRepository = mockk()
 
     private val lmuWindowsRepository: LmuWindowsRepository = mockk()
 
@@ -111,6 +116,7 @@ class AppScreenViewModelTest {
         dynamicColorEnabled: Boolean = false,
         hapticFeedbackEnabled: Boolean = true,
         selectedSimulator: Simulator = Simulator.LmuWindows,
+        launchedSimulators: Flow<Simulator> = emptyFlow(),
         accessLocalNetworkPermissionGranted: Boolean = true,
     ): AppScreenViewModel {
         coEvery { appUpdateRepository.getLatestRelease() } returns tagName?.let { AppUpdate(it) }
@@ -118,6 +124,7 @@ class AppScreenViewModelTest {
         every { dynamicColorEnabledRepository.dynamicColorEnabled() } returns flowOf(dynamicColorEnabled)
         every { hapticFeedbackEnabledRepository.hapticFeedbackEnabled() } returns flowOf(hapticFeedbackEnabled)
         every { simulatorRepository.selectedSimulator() } returns MutableStateFlow(selectedSimulator)
+        every { simulatorProcessRepository.observeLaunchedSimulators() } returns launchedSimulators
         every {
             accessLocalNetworkPermissionRepository.isGranted()
         } returns accessLocalNetworkPermissionGranted
@@ -149,6 +156,7 @@ class AppScreenViewModelTest {
                                 ),
                         ),
                     saveSelectedSimulator = SaveSelectedSimulatorUseCase(simulatorRepository),
+                    observeLaunchedSimulator = ObserveLaunchedSimulatorUseCase(simulatorProcessRepository),
                 ),
             checkAccessLocalNetworkPermissionGranted =
                 CheckAccessLocalNetworkPermissionGrantedUseCase(accessLocalNetworkPermissionRepository),
@@ -431,6 +439,41 @@ class AppScreenViewModelTest {
                 verify(exactly = 2) { simulatorRepository.selectedSimulator() }
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture, simulatorRepository)
+            } finally {
+                unmockkStatic(errorCapture)
+            }
+        }
+
+    @Test
+    fun `シミュレーターの起動を検出すると、そのシミュレーターへ自動で切り替わる`() =
+        runTest {
+            coEvery { simulatorRepository.saveSelectedSimulator(any()) } returns Unit
+            createViewModel(launchedSimulators = flowOf(Simulator.AceWindows, Simulator.LmuWindows))
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
+            coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) }
+            verify(exactly = 1) { simulatorProcessRepository.observeLaunchedSimulators() }
+            confirmVerified(simulatorProcessRepository)
+        }
+
+    @Test
+    fun `自動切り替えの保存が失敗しても記録し、以降の起動検出を処理し続ける`() =
+        runTest {
+            val error = IOException("fail")
+            val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+            mockkStatic(errorCapture)
+            every { captureError(error) } returns Unit
+            try {
+                coEvery { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) } throws error
+                coEvery { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) } returns Unit
+                createViewModel(launchedSimulators = flowOf(Simulator.AceWindows, Simulator.LmuWindows))
+                advanceUntilIdle()
+
+                coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
+                coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) }
+                verify(exactly = 1) { captureError(error) }
+                confirmVerified(errorCapture)
             } finally {
                 unmockkStatic(errorCapture)
             }
