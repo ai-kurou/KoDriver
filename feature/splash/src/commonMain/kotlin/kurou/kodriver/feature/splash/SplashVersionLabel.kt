@@ -16,7 +16,7 @@ import org.jetbrains.compose.resources.stringResource
  * デスクトップと Android のスプラッシュで共通に使う。
  */
 @Composable
-public fun SplashVersionLabel(
+internal fun SplashVersionLabel(
     appVersion: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,

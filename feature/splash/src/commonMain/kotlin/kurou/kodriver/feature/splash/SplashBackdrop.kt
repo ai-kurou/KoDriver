@@ -35,7 +35,7 @@ internal const val SHINE_PEAK_ALPHA = 0.35f
 private const val SHINE_BAND_SLANT_FRACTION = 0.5f
 
 /** スプラッシュに表示するアプリアイコンの標準の大きさ。 */
-public val SplashAppIconSize: Dp = 144.dp
+internal val SplashAppIconSize: Dp = 144.dp
 
 /**
  * 光の帯の中心の x 座標（px）を返す。[progress] が 0 のとき帯は画面の左外、1 のとき右外にあり、
@@ -104,7 +104,7 @@ private fun Modifier.photoBackground(
  * デスクトップと Android のスプラッシュで共通に使う。
  */
 @Composable
-public fun SplashBackdrop(
+internal fun SplashBackdrop(
     shineProgress: Float,
     modifier: Modifier = Modifier,
     portrait: Boolean = false,
@@ -136,7 +136,7 @@ public fun SplashBackdrop(
 
 /** スプラッシュに表示するアプリアイコン。大きさは [size] で変えられる。 */
 @Composable
-public fun SplashAppIcon(
+internal fun SplashAppIcon(
     modifier: Modifier = Modifier,
     size: Dp = SplashAppIconSize,
 ) {

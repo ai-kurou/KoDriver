@@ -7,7 +7,7 @@ public const val MANUAL_READOUT_PLAY_BUTTON_LAYOUT_ENABLED_DEFAULT: Boolean = fa
 public const val MANUAL_READOUT_NO_ITEMS_TEXT: String = "読み上げる項目がありません"
 
 /** 手動読み上げ項目の現在値が取得できない場合の固定文言。 */
-public const val MANUAL_READOUT_NO_DATA_TEXT: String = "データがありません"
+internal const val MANUAL_READOUT_NO_DATA_TEXT: String = "データがありません"
 
 /** 1セットに追加できる手動読み上げ項目数の上限。 */
 public const val MANUAL_READOUT_SET_ITEM_MAX: Int = 3

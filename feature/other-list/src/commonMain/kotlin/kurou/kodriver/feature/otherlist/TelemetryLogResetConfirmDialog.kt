@@ -13,7 +13,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.telemetry_log_reset_
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-public fun TelemetryLogResetConfirmDialog(
+internal fun TelemetryLogResetConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,

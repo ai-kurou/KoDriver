@@ -22,7 +22,7 @@ public fun decomposeDurationMs(milliseconds: Long): DurationComponents {
 
 public fun Long.padStartZero(length: Int): String = toString().padStart(length, '0')
 
-public fun formatLapTimeMs(milliseconds: Long): String {
+internal fun formatLapTimeMs(milliseconds: Long): String {
     val totalMinutes = milliseconds / MILLISECONDS_PER_MINUTE
     val components = decomposeDurationMs(milliseconds)
     return "$totalMinutes:${components.seconds.padStartZero(2)}.${components.millis.padStartZero(3)}"
