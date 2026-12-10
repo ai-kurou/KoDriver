@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kurou.kodriver.domain.launchCapturingErrors
+import kurou.kodriver.domain.microphone.usecase.CheckRecordAudioPermissionGrantedUseCase
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.usecase.CheckHapticFeedbackAvailableUseCase
 import kurou.kodriver.domain.usecase.OpenWindowsSpeechSettingsUseCase
@@ -32,6 +33,7 @@ public class OtherListViewModel internal constructor(
     private val connectionFlow: OtherListConnectionFlow,
     checkHapticFeedbackAvailable: CheckHapticFeedbackAvailableUseCase,
     private val checkAccessLocalNetworkPermissionGranted: CheckAccessLocalNetworkPermissionGrantedUseCase,
+    private val checkRecordAudioPermissionGranted: CheckRecordAudioPermissionGrantedUseCase,
     private val openWindowsSpeechSettings: OpenWindowsSpeechSettingsUseCase,
     private val startupRegistrationFlow: OtherListStartupRegistrationFlow,
     private val ttsAvailabilityFlow: OtherListTtsAvailabilityFlow,
@@ -53,6 +55,7 @@ public class OtherListViewModel internal constructor(
                         it == OtherListItemType.HapticFeedback && !hapticFeedbackAvailable
                     },
                 accessLocalNetworkPermissionGranted = checkAccessLocalNetworkPermissionGranted(),
+                recordAudioPermissionGranted = checkRecordAudioPermissionGranted(),
             ),
         )
 
@@ -130,6 +133,11 @@ public class OtherListViewModel internal constructor(
         _uiState.update { it.copy(accessLocalNetworkPermissionGranted = granted) }
     }
 
+    public fun checkRecordAudioPermission() {
+        val granted = checkRecordAudioPermissionGranted()
+        _uiState.update { it.copy(recordAudioPermissionGranted = granted) }
+    }
+
     public fun openWindowsSpeechSettings() {
         openWindowsSpeechSettings.invoke()
     }
@@ -153,7 +161,8 @@ public class OtherListViewModel internal constructor(
             itemType == OtherListItemType.ResetManualReadoutSettings ||
             itemType == OtherListItemType.GitHubRepository ||
             itemType == OtherListItemType.ReleasePage ||
-            itemType == OtherListItemType.AccessLocalNetworkPermission
+            itemType == OtherListItemType.AccessLocalNetworkPermission ||
+            itemType == OtherListItemType.RecordAudioPermission
         ) {
             return
         }

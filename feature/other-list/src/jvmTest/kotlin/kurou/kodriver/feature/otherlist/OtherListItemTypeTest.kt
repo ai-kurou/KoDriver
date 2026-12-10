@@ -94,6 +94,7 @@ class OtherListItemTypeTest {
                 OtherListItemType.OverlayTextSize,
                 OtherListItemType.OverlayTextColor,
                 OtherListItemType.OverlayBackgroundOpacity,
+                OtherListItemType.RecordAudioPermission,
                 OtherListItemType.MicrophoneCutQuietSound,
                 OtherListItemType.WakeWordHotkey,
                 OtherListItemType.DynamicColor,
@@ -197,10 +198,20 @@ class OtherListItemTypeTest {
     }
 
     @Test
-    fun `MicrophoneSettingsには小さい音をカットとウェイクワードホットキーが所属しマイク設定セクションに表示する`() {
+    fun `MicrophoneSettingsにはマイクの権限と小さい音をカットとウェイクワードホットキーが所属しマイク設定セクションに表示する`() {
         assertEquals(
-            setOf(OtherListItemType.MicrophoneCutQuietSound, OtherListItemType.WakeWordHotkey),
+            setOf(
+                OtherListItemType.RecordAudioPermission,
+                OtherListItemType.MicrophoneCutQuietSound,
+                OtherListItemType.WakeWordHotkey,
+            ),
             OtherListItemType.entries.filterIsInstance<OtherListItemType.MicrophoneSettings>().toSet(),
+        )
+        assertEquals(OtherListSection.MicrophoneSettings, OtherListItemType.RecordAudioPermission.section())
+        assertEquals("record_audio_permission", OtherListItemType.RecordAudioPermission.id)
+        assertEquals(
+            OtherListItemType.RecordAudioPermission,
+            OtherListItemType.fromId("record_audio_permission"),
         )
         assertEquals(OtherListSection.MicrophoneSettings, OtherListItemType.MicrophoneCutQuietSound.section())
         assertEquals("microphone_cut_quiet_sound", OtherListItemType.MicrophoneCutQuietSound.id)

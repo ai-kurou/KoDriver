@@ -210,6 +210,7 @@ internal fun DefaultOtherDetailContent(
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.AccessLocalNetworkPermission,
+        OtherListItemType.RecordAudioPermission,
         OtherListItemType.TtsEngineMissing,
         OtherListItemType.TtsLanguageDataMissing,
         OtherListItemType.WindowsSpeechUnavailable,

@@ -74,6 +74,7 @@ class OtherContentAccessLocalNetworkPermissionAndroidTest {
         every { viewModel.checkUpdate() } returns Unit
         every { viewModel.checkStartupEnabled() } returns Unit
         every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
+        every { viewModel.checkRecordAudioPermission() } returns Unit
         every { viewModel.consumeResetResult() } returns Unit
         every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
@@ -95,6 +96,7 @@ class OtherContentAccessLocalNetworkPermissionAndroidTest {
             verify(exactly = 1) { viewModel.checkUpdate() }
             verify(exactly = 1) { viewModel.checkStartupEnabled() }
             verify(exactly = 1) { viewModel.checkAccessLocalNetworkPermission() }
+            verify(exactly = 1) { viewModel.checkRecordAudioPermission() }
             confirmVerified(viewModel)
         } finally {
             stopKoin()

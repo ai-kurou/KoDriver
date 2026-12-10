@@ -21,6 +21,10 @@ public sealed interface OtherListItemType {
         override val id: String = "access_local_network_permission"
     }
 
+    public data object RecordAudioPermission : MicrophoneSettings {
+        override val id: String = "record_audio_permission"
+    }
+
     public data object ServerIp : OtherListItemType {
         override val id: String = "server_ip"
     }
@@ -171,6 +175,7 @@ public sealed interface OtherListItemType {
                 OverlayTextSize,
                 OverlayTextColor,
                 OverlayBackgroundOpacity,
+                RecordAudioPermission,
                 MicrophoneCutQuietSound,
                 WakeWordHotkey,
                 DynamicColor,
