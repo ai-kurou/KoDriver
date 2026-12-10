@@ -2,6 +2,7 @@ package kurou.kodriver.feature.autoreadoutlist
 
 import kurou.kodriver.core.designsystem.ReadoutBackground
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -16,6 +17,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
  * ピットタイミング（LMU）はピットの画像を使う。
  * 車両故障（LMU）は故障した車両の画像を使う。
  * FFBクリッピング（ACE）はホイールベースの画像を使う。
+ * ステージ残り距離（ACR）はサーキットの画像を使う。
  */
 internal fun autoReadoutBackground(item: ReadoutItemKey): ReadoutBackground? =
     when (item) {
@@ -27,6 +29,7 @@ internal fun autoReadoutBackground(item: ReadoutItemKey): ReadoutBackground? =
         is LmuWindowsReadoutItemKey.PitTiming -> ReadoutBackground.PIT_TIMING
         is LmuWindowsReadoutItemKey.VehicleDamage -> ReadoutBackground.VEHICLE_FAILURE
         is AceWindowsReadoutItemKey.FfbClipping -> ReadoutBackground.FFB
+        is AcrWindowsReadoutItemKey.RemainingDistance -> ReadoutBackground.REMAINING_DISTANCE
         else -> categoryBackground(item)
     }
 
