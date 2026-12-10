@@ -29,4 +29,5 @@ internal fun manualReadoutCategoryBackground(category: ManualReadoutItemCategory
         ManualReadoutItemCategory.TYRE -> ReadoutBackground.TYRE
         ManualReadoutItemCategory.BRAKE -> ReadoutBackground.BRAKE
         ManualReadoutItemCategory.TIME -> ReadoutBackground.BEST_LAP
+        ManualReadoutItemCategory.DISTANCE -> ReadoutBackground.REMAINING_DISTANCE
     }

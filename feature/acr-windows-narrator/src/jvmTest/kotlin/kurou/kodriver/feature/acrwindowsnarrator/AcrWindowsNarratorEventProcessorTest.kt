@@ -115,7 +115,7 @@ class AcrWindowsNarratorEventProcessorTest {
                     narratedText = "",
                     narrationOutcome = NarrationOutcome.SKIPPED,
                     narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = "{\"vehicle\":null,\"observedAtMs\":1000}",
+                    telemetryJson = "{\"vehicle\":null,\"stageProgress\":null,\"observedAtMs\":1000}",
                 )
             } returns Unit
             val processor =
@@ -125,6 +125,7 @@ class AcrWindowsNarratorEventProcessorTest {
                 processor.processManualReadout(
                     event = AcrWindowsManualReadoutText(" ", AcrWindowsReadoutItemKey.BrakeTemperature.Root),
                     vehicle = null,
+                    stageProgress = null,
                     observedAtMs = 1000L,
                     playStartSound = true,
                 ),
@@ -138,7 +139,7 @@ class AcrWindowsNarratorEventProcessorTest {
                     narratedText = "",
                     narrationOutcome = NarrationOutcome.SKIPPED,
                     narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = "{\"vehicle\":null,\"observedAtMs\":1000}",
+                    telemetryJson = "{\"vehicle\":null,\"stageProgress\":null,\"observedAtMs\":1000}",
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)

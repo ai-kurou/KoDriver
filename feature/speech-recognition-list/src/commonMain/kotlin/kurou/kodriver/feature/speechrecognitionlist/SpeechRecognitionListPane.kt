@@ -58,6 +58,7 @@ import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideGroup
 import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideItem
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.Res
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_brake
+import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_distance
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_fuel
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_time
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_tyre
@@ -431,6 +432,7 @@ private fun speechCommandGuideCategoryColor(category: ManualReadoutItemCategory)
         ManualReadoutItemCategory.TYRE -> colors.categoryTyre
         ManualReadoutItemCategory.BRAKE -> colors.categoryBrake
         ManualReadoutItemCategory.TIME -> colors.categoryTime
+        ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
     }
 }
 
@@ -442,6 +444,7 @@ private fun speechCommandGuideCategoryIcon(category: ManualReadoutItemCategory):
         ManualReadoutItemCategory.TYRE -> MaterialSymbols.DONUT_LARGE
         ManualReadoutItemCategory.BRAKE -> MaterialSymbols.ALBUM
         ManualReadoutItemCategory.TIME -> MaterialSymbols.TIMER
+        ManualReadoutItemCategory.DISTANCE -> MaterialSymbols.STRAIGHTEN
     }
 
 @Composable
@@ -453,6 +456,7 @@ private fun speechCommandGuideCategoryLabel(category: ManualReadoutItemCategory)
             ManualReadoutItemCategory.TYRE -> Res.string.speech_command_guide_category_tyre
             ManualReadoutItemCategory.BRAKE -> Res.string.speech_command_guide_category_brake
             ManualReadoutItemCategory.TIME -> Res.string.speech_command_guide_category_time
+            ManualReadoutItemCategory.DISTANCE -> Res.string.speech_command_guide_category_distance
         },
     )
 

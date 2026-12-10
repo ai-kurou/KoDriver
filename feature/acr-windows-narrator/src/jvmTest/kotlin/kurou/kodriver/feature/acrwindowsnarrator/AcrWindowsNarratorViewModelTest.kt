@@ -210,6 +210,58 @@ class AcrWindowsNarratorViewModelTest {
         }
 
     @Test
+    fun `残り距離の項目依頼には鮮度内のステージ進捗から残り距離を手動で読み上げる`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val request = ManualReadoutItemRequest(Simulator.AcrWindows.id, root.value, playStartSound = false)
+            val event = AcrWindowsManualReadoutText("残り距離は4キロです", root, resolvedText = "残り距離は4キロです")
+            val jsons = mutableListOf<String>()
+            stubPreferences()
+            every { ttsEngine.currentReadoutItemKey } returns null
+            every { ttsEngine.speak(event, false, true, false) } returns Unit
+            coEvery { spokenRepository.notifySpoken(request) } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "残り距離は4キロです",
+                    narrationOutcome = NarrationOutcome.SPOKEN,
+                    narrationSource = NarrationSource.MANUAL,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            val resolved = mutableListOf<String>()
+            createViewModel { event ->
+                resolved += (event as AcrWindowsManualReadoutText).text
+                "残り距離は4キロです"
+            }
+
+            simulator.value = Simulator.AcrWindows
+            stageProgresses.emit(AcrWindowsStageProgressData(1000f, 5000f))
+            itemRequests.emit(request)
+            runCurrent()
+
+            assertEquals(listOf("残り距離は4キロです"), resolved)
+            assertContains(jsons.single(), "\"stageProgress\":{")
+            verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
+            verify(exactly = 1) { ttsEngine.speak(event, false, true, false) }
+            coVerify(exactly = 1) { spokenRepository.notifySpoken(request) }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "残り距離は4キロです",
+                    narrationOutcome = NarrationOutcome.SPOKEN,
+                    narrationSource = NarrationSource.MANUAL,
+                    telemetryJson = jsons.single(),
+                )
+            }
+            confirmVerified(ttsEngine, spokenRepository, telemetryLogRepository)
+        }
+
+    @Test
     fun `再生ボタンとホットキーの依頼には保存済みセットの文言を開始音つきで読み上げる`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root

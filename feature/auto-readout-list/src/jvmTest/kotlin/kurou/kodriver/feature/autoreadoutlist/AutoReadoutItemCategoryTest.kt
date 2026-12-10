@@ -115,6 +115,7 @@ class AutoReadoutItemCategoryTest {
                 categoryTyre = Color(0xFF000003),
                 categoryBrake = Color(0xFF000004),
                 categoryTime = Color(0xFF000005),
+                categoryDistance = Color(0xFF000006),
             )
 
         val expected =
@@ -124,6 +125,7 @@ class AutoReadoutItemCategoryTest {
                 ManualReadoutItemCategory.TYRE to colors.categoryTyre,
                 ManualReadoutItemCategory.BRAKE to colors.categoryBrake,
                 ManualReadoutItemCategory.TIME to colors.categoryTime,
+                ManualReadoutItemCategory.DISTANCE to colors.categoryDistance,
             )
         for ((category, color) in expected) {
             assertEquals(color, autoReadoutCategoryColor(category, colors), category.name)

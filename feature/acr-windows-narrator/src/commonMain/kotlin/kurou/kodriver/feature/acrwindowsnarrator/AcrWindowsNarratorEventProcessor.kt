@@ -112,6 +112,7 @@ internal class AcrWindowsNarratorEventProcessor(
     suspend fun processManualReadout(
         event: AcrWindowsManualReadoutText,
         vehicle: AcrWindowsVehicleData?,
+        stageProgress: AcrWindowsStageProgressData?,
         observedAtMs: Long,
         playStartSound: Boolean,
     ): Boolean {
@@ -136,7 +137,7 @@ internal class AcrWindowsNarratorEventProcessor(
                 simulator = Simulator.AcrWindows,
                 readoutItemKey = event.readoutItemKey,
                 narratedText = text.orEmpty(),
-                telemetryJson = manualTelemetryJson(vehicle, observedAtMs),
+                telemetryJson = manualTelemetryJson(vehicle, stageProgress, observedAtMs),
             )
         }
         return outcome != NarrationOutcome.SKIPPED
@@ -144,10 +145,12 @@ internal class AcrWindowsNarratorEventProcessor(
 
     private fun manualTelemetryJson(
         vehicle: AcrWindowsVehicleData?,
+        stageProgress: AcrWindowsStageProgressData?,
         observedAtMs: Long,
     ): String {
         val vehicleJson = vehicle?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) }
-        return """{"vehicle":$vehicleJson,"observedAtMs":$observedAtMs}"""
+        val stageProgressJson = stageProgress?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) }
+        return """{"vehicle":$vehicleJson,"stageProgress":$stageProgressJson,"observedAtMs":$observedAtMs}"""
     }
 
     private fun speak(
