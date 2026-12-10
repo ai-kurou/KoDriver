@@ -1,5 +1,7 @@
 package kurou.kodriver.domain.acrwindows.model
 
+import kotlin.math.roundToInt
+
 private const val METERS_PER_KILOMETER = 1000
 
 /** ステージの残り距離がこの値以下になったときに1回読み上げる既定の距離（メートル）。 */
@@ -37,15 +39,17 @@ private const val TENTHS_PER_KILOMETER = 10
  * 1キロ未満は10メートル単位、1キロ以上は0.1キロ単位に四捨五入し、切り上がって1キロになるときはキロ単位で読む。
  * 例: 850 は「850メートル」、2300 は「2.3キロ」、2000 は「2キロ」、995 は「1キロ」。
  */
-public fun spokenAcrWindowsRemainingDistance(meters: Int): String {
-    val rounded =
-        if (meters >= METERS_PER_KILOMETER) {
-            (meters + ROUNDING_STEP_METERS_FROM_KILOMETER / 2) / ROUNDING_STEP_METERS_FROM_KILOMETER *
-                ROUNDING_STEP_METERS_FROM_KILOMETER
+public fun spokenAcrWindowsRemainingDistance(meters: Float): String {
+    // 小数部を保ったまま、必要な刻みで1回だけ四捨五入する（整数メートルに丸めてから再度丸めない）。
+    val step =
+        if (meters >=
+            METERS_PER_KILOMETER
+        ) {
+            ROUNDING_STEP_METERS_FROM_KILOMETER
         } else {
-            (meters + ROUNDING_STEP_METERS_BELOW_KILOMETER / 2) / ROUNDING_STEP_METERS_BELOW_KILOMETER *
-                ROUNDING_STEP_METERS_BELOW_KILOMETER
+            ROUNDING_STEP_METERS_BELOW_KILOMETER
         }
+    val rounded = (meters / step).roundToInt() * step
     if (rounded < METERS_PER_KILOMETER) return "${rounded}メートル"
     val tenths = rounded / ROUNDING_STEP_METERS_FROM_KILOMETER
     val kilometers = tenths / TENTHS_PER_KILOMETER

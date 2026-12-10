@@ -5,7 +5,7 @@ import kurou.kodriver.domain.model.SinglePlaceholderTemplate
 /** ACR の手動読み上げ「残り距離」の文言の距離プレースホルダーを、読み上げ用の距離表現に置換する。 */
 public fun formatAcrWindowsManualRemainingDistanceText(
     template: String,
-    meters: Int,
+    meters: Float,
 ): String =
     SinglePlaceholderTemplate(ACR_WINDOWS_REMAINING_DISTANCE_PLACEHOLDER)
         .format(template, spokenAcrWindowsRemainingDistance(meters))

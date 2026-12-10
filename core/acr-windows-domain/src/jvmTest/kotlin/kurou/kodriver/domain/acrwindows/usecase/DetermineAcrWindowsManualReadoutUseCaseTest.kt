@@ -69,6 +69,11 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
                 ).text,
         )
         val distanceOnly = set.copy(itemKeys = listOf(distanceKey))
+        // 小数部のある残り距離は、整数に丸めずに一度だけ丸めて読む。
+        assertEquals(
+            "残り距離は990メートルです",
+            useCase.determineManualReadout(distanceOnly, null, AcrWindowsStageProgressData(5005.4f, 6000f)).text,
+        )
         listOf(
             null,
             AcrWindowsStageProgressData(100f, 0f),

@@ -8,7 +8,7 @@ import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
 
 private const val PREVIEW_BRAKE_TEMPERATURE_CELSIUS = 500
 private const val PREVIEW_TYRE_PRESSURE_KPA = 190
-private const val PREVIEW_REMAINING_DISTANCE_METERS = 2300
+private const val PREVIEW_REMAINING_DISTANCE_METERS = 2300f
 
 internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefinition> =
     manualReadoutItemDefinitionMapOf(

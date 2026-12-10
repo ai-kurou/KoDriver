@@ -69,12 +69,12 @@ public class DetermineAcrWindowsManualReadoutUseCase {
     }
 
     // ステージ長が取得できない（0以下）・走行距離が不正・走行距離がステージ長を超える（ステージ長の誤り）ときは残り距離を出さない。
-    private fun AcrWindowsStageProgressData.remainingMeters(): Int? {
+    private fun AcrWindowsStageProgressData.remainingMeters(): Float? {
         val remaining = stageLengthMeters - distanceTraveledMeters
         val valid =
             distanceTraveledMeters.isFinite() && distanceTraveledMeters >= 0f && stageLengthMeters > 0f &&
                 remaining >= 0f
-        return if (valid) remaining.roundToInt() else null
+        return if (valid) remaining else null
     }
 
     private fun tyrePressureText(
