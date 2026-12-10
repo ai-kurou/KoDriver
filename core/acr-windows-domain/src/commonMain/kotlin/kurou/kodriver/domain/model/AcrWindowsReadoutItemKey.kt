@@ -25,6 +25,10 @@ public sealed interface AcrWindowsReadoutItemKey : ReadoutItemKey {
             override val startSoundEnabledDefault: Boolean = true
             override val queueEnabledDefault: Boolean? = true
         }
+
+        public data object DetailEnabled : RemainingDistance {
+            override val value: String = "acr_windows_auto_remaining_distance_detail_enabled"
+        }
     }
 
     public sealed interface TyrePressure : AcrWindowsReadoutItemKey {

@@ -1,0 +1,92 @@
+package kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail
+
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsRemainingDistancePreferencesRepository
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.SaveAcrWindowsRemainingDistanceThresholdUseCase
+import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
+import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
+import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
+import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.Simulator
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AcrWindowsAutoReadoutRemainingDistanceDetailViewModelTest {
+    private val repository: AcrWindowsRemainingDistancePreferencesRepository = mockk()
+    private val autoReadoutRepository: AutoReadoutPreferencesRepository = mockk()
+    private val threshold = MutableStateFlow(1500)
+    private val enabledStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
+    private val detailEnabled = AcrWindowsReadoutItemKey.RemainingDistance.DetailEnabled
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        every { repository.observeThresholdMeters() } returns threshold
+        every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns enabledStates
+        coEvery { repository.saveThresholdMeters(2500) } returns Unit
+        coEvery { repository.saveThresholdMeters(1000) } returns Unit
+        coEvery {
+            autoReadoutRepository.saveAutoReadoutEnabledState(Simulator.AcrWindows.id, detailEnabled, false)
+        } returns Unit
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun createViewModel() =
+        AcrWindowsAutoReadoutRemainingDistanceDetailViewModel(
+            RemainingDistanceUseCases(
+                ObserveAcrWindowsRemainingDistanceThresholdUseCase(repository),
+                SaveAcrWindowsRemainingDistanceThresholdUseCase(repository),
+                ObserveAutoReadoutEnabledStatesUseCase(autoReadoutRepository),
+                SaveAutoReadoutEnabledStateUseCase(autoReadoutRepository),
+            ),
+        )
+
+    @Test
+    fun `保存済みの有効状態と読み上げ距離を表示し、変更とリセットを保存する`() =
+        runTest {
+            val viewModel = createViewModel()
+
+            // 保存されていない有効状態は有効として表示する。
+            assertEquals(
+                AcrWindowsAutoReadoutRemainingDistanceDetailUiState(enabled = true, thresholdMeters = 1500),
+                viewModel.uiState.first { it.thresholdMeters == 1500 },
+            )
+            enabledStates.value = mapOf(detailEnabled to false)
+            assertEquals(false, viewModel.uiState.first { !it.enabled }.enabled)
+
+            viewModel.onEnabledChanged(false)
+            viewModel.onThresholdChanged(2500)
+            viewModel.onThresholdReset()
+
+            verify(exactly = 1) { repository.observeThresholdMeters() }
+            verify(exactly = 1) { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) }
+            coVerify(exactly = 1) {
+                autoReadoutRepository.saveAutoReadoutEnabledState(Simulator.AcrWindows.id, detailEnabled, false)
+            }
+            coVerify(exactly = 1) { repository.saveThresholdMeters(2500) }
+            coVerify(exactly = 1) { repository.saveThresholdMeters(1000) }
+            confirmVerified(repository, autoReadoutRepository)
+        }
+}

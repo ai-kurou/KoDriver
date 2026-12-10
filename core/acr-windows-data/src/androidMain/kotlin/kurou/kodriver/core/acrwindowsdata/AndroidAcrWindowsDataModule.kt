@@ -2,10 +2,12 @@ package kurou.kodriver.core.acrwindowsdata
 
 import android.content.Context
 import kurou.kodriver.core.acrwindowsdata.preferences.createAcrWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.core.acrwindowsdata.preferences.createAcrWindowsRemainingDistancePreferencesRepository
 import kurou.kodriver.core.acrwindowsdata.preferences.createAcrWindowsTyrePressurePreferencesRepository
 import kurou.kodriver.core.acrwindowsdata.websocket.WebSocketAcrWindowsStatusRepository
 import kurou.kodriver.core.acrwindowsdata.websocket.WebSocketAcrWindowsVehicleRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsRemainingDistancePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStageProgressRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressurePreferencesRepository
@@ -22,12 +24,15 @@ import org.koin.dsl.module
  */
 public fun androidAcrWindowsDataModule(context: Context): Module =
     module {
-        single { AcrWindowsAutoReadoutSettingsResetter(get(), get()) } bind AutoReadoutSettingsResetter::class
+        single { AcrWindowsAutoReadoutSettingsResetter(get(), get(), get()) } bind AutoReadoutSettingsResetter::class
         single { createAcrWindowsTyrePressurePreferencesRepository(context.filesDir.absolutePath) } binds
             arrayOf(
                 AcrWindowsTyrePressurePreferencesRepository::class,
                 AcrWindowsTyrePressureReadoutTextPreferencesRepository::class,
             )
+        single<AcrWindowsRemainingDistancePreferencesRepository> {
+            createAcrWindowsRemainingDistancePreferencesRepository(context.filesDir.absolutePath)
+        }
         single<AcrWindowsBrakeTemperaturePreferencesRepository> {
             createAcrWindowsBrakeTemperaturePreferencesRepository(context.filesDir.absolutePath)
         }

@@ -13,6 +13,7 @@ import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureR
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighReadoutTextUseCase
@@ -92,6 +93,7 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
                         remainingDistance =
                             RemainingDistanceUseCases(
                                 ObserveAcrWindowsStageProgressUseCase(get()),
+                                ObserveAcrWindowsRemainingDistanceThresholdUseCase(get()),
                                 DetermineAcrWindowsRemainingDistanceReadoutUseCase(),
                             ),
                     ),

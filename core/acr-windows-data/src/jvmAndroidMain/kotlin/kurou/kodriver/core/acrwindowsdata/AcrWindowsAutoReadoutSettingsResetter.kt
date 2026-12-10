@@ -1,6 +1,7 @@
 package kurou.kodriver.core.acrwindowsdata
 
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsRemainingDistancePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressurePreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 
@@ -8,9 +9,11 @@ import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 internal class AcrWindowsAutoReadoutSettingsResetter(
     private val brakeTemperaturePreferencesRepository: AcrWindowsBrakeTemperaturePreferencesRepository,
     private val tyrePressurePreferencesRepository: AcrWindowsTyrePressurePreferencesRepository,
+    private val remainingDistancePreferencesRepository: AcrWindowsRemainingDistancePreferencesRepository,
 ) : AutoReadoutSettingsResetter {
     override suspend fun resetToDefault() {
         brakeTemperaturePreferencesRepository.resetToDefault()
         tyrePressurePreferencesRepository.resetToDefault()
+        remainingDistancePreferencesRepository.resetToDefault()
     }
 }

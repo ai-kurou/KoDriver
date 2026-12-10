@@ -22,6 +22,7 @@ class AcrWindowsReadoutItemKeysTest {
                 AcrWindowsReadoutItemKey.TyrePressure.LowWarning,
                 AcrWindowsReadoutItemKey.TyrePressure.HighWarning,
                 remaining,
+                AcrWindowsReadoutItemKey.RemainingDistance.DetailEnabled,
             ),
             spec.keys,
         )

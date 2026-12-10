@@ -11,6 +11,7 @@ import kurou.kodriver.feature.acewindowsautoreadout.vehicleapproachdetail.aceWin
 import kurou.kodriver.feature.acewindowsdebugstatedetail.aceWindowsDebugStateDetailModule
 import kurou.kodriver.feature.acewindowsnarrator.aceWindowsNarratorModule
 import kurou.kodriver.feature.acrwindowsautoreadout.braketemperaturedetail.acrWindowsAutoReadoutBrakeTemperatureDetailModule
+import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.acrWindowsAutoReadoutRemainingDistanceDetailModule
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.acrWindowsAutoReadoutTyrePressureDetailModule
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.acrWindowsDebugStateDetailModule
 import kurou.kodriver.feature.acrwindowsnarrator.acrWindowsNarratorModule
@@ -127,6 +128,7 @@ public val featureModules: List<Module> =
         aceWindowsAutoReadoutBrakeTemperatureDetailModule,
         acrWindowsAutoReadoutBrakeTemperatureDetailModule,
         acrWindowsAutoReadoutTyrePressureDetailModule,
+        acrWindowsAutoReadoutRemainingDistanceDetailModule,
         aceWindowsAutoReadoutVehicleApproachDetailModule,
         aceWindowsAutoReadoutMyBestLapDetailModule,
         aceWindowsAutoReadoutFfbClippingDetailModule,

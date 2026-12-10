@@ -12,6 +12,7 @@ public val ACR_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         AcrWindowsReadoutItemKey.TyrePressure.LowWarning,
         AcrWindowsReadoutItemKey.TyrePressure.HighWarning,
         AcrWindowsReadoutItemKey.RemainingDistance.Root,
+        AcrWindowsReadoutItemKey.RemainingDistance.DetailEnabled,
     )
 
 internal val acrWindowsReadoutSpec: SimulatorReadoutSpec
