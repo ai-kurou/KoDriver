@@ -69,9 +69,10 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 | ACE Windows | 前後車ギャップ | `CarGap.Root` | `VehicleApproach.Root` |
 | ACR Windows | ブレーキ温度 | `BrakeTemperature.Root` | `BrakeTemperature.Root` |
 | ACR Windows | タイヤ空気圧 | `TyrePressure.Root` | `TyrePressure.Root` |
+| ACR Windows | 残り距離 | `RemainingDistance.Root` | `RemainingDistance.Root` |
 
 - LMU の開始音・優先度・ログのキーは、先頭の対応項目から決まる。`PitTiming.VirtualEnergy`・`PitTiming.TyreWear` は `PitTiming.Root`、`RemainingFuel.Laps` は `RemainingFuel.Root`、`ClassCarGap.Root` は `VehicleApproach.Root` を使う。それ以外は先頭項目自身の `Root` を使い、対応項目がない場合は `RemainingVirtualEnergy.Root` を使う。
-- ACE と ACR も LMU と同様に、先頭の対応項目から決まる（表の「開始音・優先度・ログのキー」列。ACE の `CarGap.Root` は `VehicleApproach.Root`、それ以外は項目自身の `Root`）。対応項目がない場合は、ACE は `RemainingFuel.Root`、ACR は `BrakeTemperature.Root` を使う。
+- ACE と ACR も LMU と同様に、先頭の対応項目から決まる（表の「開始音・優先度・ログのキー」列。ACE の `CarGap.Root` は `VehicleApproach.Root`、それ以外は項目自身の `Root`）。対応項目がない場合は、ACE は `RemainingFuel.Root`、ACR は `BrakeTemperature.Root` を使う。ACR の「残り距離」の仕様は `docs/readout-item-key-wiring/manual-readout.md` を参照。
 - GT7 は、表の「開始音・優先度・ログのキー」列を固定のキーとして使う（`RemainingFuel.Root` 固定）。
 - 項目の既定文言（定数名）・データなし文言・プレースホルダーは `feature/manual-readout-detail/README.md` の項目カタログを参照する。
 

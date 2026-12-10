@@ -53,6 +53,7 @@ import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLa
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreCarcassTemperatureUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsVehicleApproachUseCase
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStageProgressRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
@@ -2522,6 +2523,7 @@ class ApplicationTest {
                         single<LmuWindowsClassCarGapRepository> { EmptyLmuWindowsClassCarGapRepository }
                         single<AcrWindowsVehicleRepository> { mockk() }
                         single<AcrWindowsStatusRepository> { mockk() }
+                        single<AcrWindowsStageProgressRepository> { mockk() }
                     },
                 )
             }.koin

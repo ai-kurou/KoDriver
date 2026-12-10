@@ -11,6 +11,9 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 private val ACR_VEHICLE_MIN_SEND_INTERVAL = 100.milliseconds
 
+/** ステージ進捗も共有メモリの更新ごとに送るため、車両の状態と同じ下限を設ける。 */
+private val ACR_STAGE_PROGRESS_MIN_SEND_INTERVAL = 100.milliseconds
+
 internal fun Route.acrWindowsRoutes(useCases: KoDriverServerUseCases) {
     telemetryWebSocket(
         KoDriverServerFeature.VEHICLE,
@@ -19,6 +22,15 @@ internal fun Route.acrWindowsRoutes(useCases: KoDriverServerUseCases) {
         minSendInterval = ACR_VEHICLE_MIN_SEND_INTERVAL,
     ) {
         useCases.acrWindows.observeAcrWindowsVehicle()
+    }
+    // 受信側は受信から5秒以内を有効とみなすため、停車中も途切れないよう同一値も送る。
+    telemetryWebSocket(
+        KoDriverServerFeature.STAGE_PROGRESS,
+        Simulator.AcrWindows,
+        distinct = false,
+        minSendInterval = ACR_STAGE_PROGRESS_MIN_SEND_INTERVAL,
+    ) {
+        useCases.acrWindows.observeAcrWindowsStageProgress()
     }
     telemetryWebSocket(KoDriverServerFeature.STATUS, Simulator.AcrWindows, distinct = false) {
         useCases.acrWindows.observeAcrWindowsStatus()
