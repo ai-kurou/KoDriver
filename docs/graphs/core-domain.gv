@@ -183,6 +183,7 @@ digraph G {
   ":feature:acr-windows-auto-readout-brake-temperature-detail" -> ":core:acr-windows-domain"
   ":feature:acr-windows-auto-readout-remaining-distance-detail" -> ":core:domain"
   ":feature:acr-windows-auto-readout-remaining-distance-detail" -> ":core:acr-windows-domain"
+  ":feature:acr-windows-auto-readout-remaining-distance-detail" -> ":core:auto-readout-domain"
   ":feature:acr-windows-auto-readout-tyre-pressure-detail" -> ":core:domain"
   ":feature:acr-windows-auto-readout-tyre-pressure-detail" -> ":core:acr-windows-domain"
   ":feature:acr-windows-debug-state-detail" -> ":core:domain"
