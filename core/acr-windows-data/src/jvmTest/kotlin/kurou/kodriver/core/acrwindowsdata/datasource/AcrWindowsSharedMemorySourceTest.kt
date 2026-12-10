@@ -34,7 +34,10 @@ class AcrWindowsSharedMemorySourceTest {
             )
         }
 
-        assertEquals(listOf("Local\\acpmf_physics" to 800, "Local\\acpmf_graphics" to 976), created)
+        assertEquals(
+            listOf("Local\\acpmf_physics" to 800, "Local\\acpmf_graphics" to 976, "Local\\acpmf_static" to 528),
+            created,
+        )
     }
 
     @Test

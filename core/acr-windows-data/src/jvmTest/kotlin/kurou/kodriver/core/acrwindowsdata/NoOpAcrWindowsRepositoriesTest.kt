@@ -15,5 +15,6 @@ class NoOpAcrWindowsRepositoriesTest {
             assertEquals(emptyList(), vehicleRepository.vehicleStream().toList())
             assertFalse(vehicleRepository.isConnected())
             assertEquals(emptyList(), NoOpAcrWindowsStatusRepository().statusStream().toList())
+            assertEquals(emptyList(), NoOpAcrWindowsStageProgressRepository().stageProgressStream().toList())
         }
 }

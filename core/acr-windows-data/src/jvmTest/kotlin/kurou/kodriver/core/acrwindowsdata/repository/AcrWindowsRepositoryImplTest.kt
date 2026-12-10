@@ -8,6 +8,7 @@ import kurou.kodriver.core.acrwindowsdata.FakeSharedMemoryReader
 import kurou.kodriver.core.acrwindowsdata.acrBuffer
 import kurou.kodriver.core.acrwindowsdata.datasource.AcrWindowsSharedMemoryBlock
 import kurou.kodriver.core.acrwindowsdata.datasource.AcrWindowsSharedMemorySource
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusType
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,5 +44,20 @@ class AcrWindowsRepositoryImplTest {
             val repository = AcrWindowsStatusRepositoryImpl(makeSource(AcrWindowsSharedMemoryBlock.GRAPHICS))
 
             assertEquals(AcrWindowsStatusType.LIVE, repository.statusStream().first().status)
+        }
+
+    @Test
+    fun `ステージ進捗の Repository は Graphics の走行距離と Static のステージ長を合わせて配信する`() =
+        runBlocking {
+            val repository =
+                AcrWindowsStageProgressRepositoryImpl(
+                    graphicsSource = makeSource(AcrWindowsSharedMemoryBlock.GRAPHICS),
+                    staticSource = makeSource(AcrWindowsSharedMemoryBlock.STATIC),
+                )
+
+            assertEquals(
+                AcrWindowsStageProgressData(distanceTraveledMeters = 0f, stageLengthMeters = 0f),
+                repository.stageProgressStream().first(),
+            )
         }
 }

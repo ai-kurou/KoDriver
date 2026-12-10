@@ -2,7 +2,7 @@
 
 ACR（Assetto Corsa Rally）向けのデータ実装を提供する Kotlin Multiplatform モジュール（JVM + Android）。
 
-`jvmMain` は Windows 共有メモリ（`Local\acpmf_physics` / `Local\acpmf_graphics`）の読み取りと変換を担当する。現時点で読み取るのは、車両の状態（走行中かどうか・速度・回転数・ギア・ブレーキ温度・タイヤ空気圧）と `AC_STATUS`。
+`jvmMain` は Windows 共有メモリ（`Local\acpmf_physics` / `Local\acpmf_graphics` / `Local\acpmf_static`）の読み取りと変換を担当する。現時点で読み取るのは、車両の状態（走行中かどうか・速度・回転数・ギア・ブレーキ温度・タイヤ空気圧）、`AC_STATUS`、ステージの走行距離（Graphics）とステージ長（Static。一部のステージで誤った値が入るため、利用側で補正する）。ステージ進捗は Desktop のみで、Android への配信は未対応。
 
 - 走行中かどうかは空気圧（`wheelsPressure[0]`）が 0 でないかで判定する。Physics の `packetId` はメニューやポーズ中も進むため使えない。
 - ブレーキ温度はケルビンから摂氏に、タイヤ空気圧は psi から kPa に変換する。
