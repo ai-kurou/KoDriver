@@ -236,7 +236,11 @@ public fun AppScreen(
         onPauseOrDispose {}
     }
 
-    CompositionLocalProvider(LocalSpeechRecognition provides rememberSpeechRecognition()) {
+    CompositionLocalProvider(
+        LocalSpeechRecognition provides rememberSpeechRecognition(),
+        LocalRequestAccessLocalNetworkPermission provides
+            accessLocalNetworkPermissionActions.requestAndOpenSettingsIfDenied,
+    ) {
         AppScreenContent(
             darkTheme = darkTheme,
             backHandler = backHandler,
