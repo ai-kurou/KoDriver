@@ -83,6 +83,7 @@ class OtherListPaneVoiceSpeedTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
     }
@@ -100,6 +101,7 @@ class OtherListPaneVoiceSpeedTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }

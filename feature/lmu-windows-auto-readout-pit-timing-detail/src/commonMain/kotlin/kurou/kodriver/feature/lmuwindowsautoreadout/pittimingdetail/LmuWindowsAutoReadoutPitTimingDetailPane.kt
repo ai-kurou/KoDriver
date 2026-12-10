@@ -224,7 +224,7 @@ internal fun LmuWindowsAutoReadoutPitTimingDetailPaneContent(
                             virtualEnergyLaps = it.roundToInt()
                             onVirtualEnergyLapsChanged(virtualEnergyLaps)
                         },
-                        steps = 3,
+                        steps = (MAXIMUM_PIT_TIMING_LAPS - MINIMUM_PIT_TIMING_LAPS).toInt() - 1,
                         defaultValue = LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_LAPS_DEFAULT.toFloat(),
                         onResetToDefault = {
                             virtualEnergyLaps = LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_LAPS_DEFAULT
@@ -279,7 +279,7 @@ internal fun LmuWindowsAutoReadoutPitTimingDetailPaneContent(
                             tyreWearLaps = it.roundToInt()
                             onTyreWearLapsChanged(tyreWearLaps)
                         },
-                        steps = 3,
+                        steps = (MAXIMUM_PIT_TIMING_LAPS - MINIMUM_PIT_TIMING_LAPS).toInt() - 1,
                         defaultValue = LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_LAPS_DEFAULT.toFloat(),
                         onResetToDefault = {
                             tyreWearLaps = LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_LAPS_DEFAULT
@@ -345,7 +345,7 @@ internal fun LmuWindowsAutoReadoutPitTimingDetailPaneContent(
                             fuelLaps = it.roundToInt()
                             onFuelLapsChanged(fuelLaps)
                         },
-                        steps = 3,
+                        steps = (MAXIMUM_PIT_TIMING_LAPS - MINIMUM_PIT_TIMING_LAPS).toInt() - 1,
                         defaultValue = LMU_WINDOWS_PIT_TIMING_FUEL_LAPS_DEFAULT.toFloat(),
                         onResetToDefault = {
                             fuelLaps = LMU_WINDOWS_PIT_TIMING_FUEL_LAPS_DEFAULT

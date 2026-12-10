@@ -62,14 +62,17 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 | GT7 PS5 | タイヤ温度 | `TyreTemperature.Root` | `RemainingFuel.Root` |
 | GT7 PS5 | 自己ベストラップ | `MyBestLap.Root` | `RemainingFuel.Root` |
 | ACE Windows | 燃料残量 | `RemainingFuel.Root` | `RemainingFuel.Root` |
-| ACE Windows | 燃料残り周回数 | `RemainingFuelLaps.Root` | `RemainingFuel.Root` |
-| ACE Windows | 自己ベストラップ | `MyBestLap.Root` | `RemainingFuel.Root` |
-| ACE Windows | タイヤ温度 | `TyreTemperature.Root` | `RemainingFuel.Root` |
-| ACE Windows | ブレーキ温度 | `BrakeTemperature.Root` | `RemainingFuel.Root` |
-| ACE Windows | 前後車ギャップ | `CarGap.Root` | `RemainingFuel.Root` |
+| ACE Windows | 燃料残り周回数 | `RemainingFuelLaps.Root` | `RemainingFuelLaps.Root` |
+| ACE Windows | 自己ベストラップ | `MyBestLap.Root` | `MyBestLap.Root` |
+| ACE Windows | タイヤ温度 | `TyreTemperature.Root` | `TyreTemperature.Root` |
+| ACE Windows | ブレーキ温度 | `BrakeTemperature.Root` | `BrakeTemperature.Root` |
+| ACE Windows | 前後車ギャップ | `CarGap.Root` | `VehicleApproach.Root` |
+| ACR Windows | ブレーキ温度 | `BrakeTemperature.Root` | `BrakeTemperature.Root` |
+| ACR Windows | タイヤ空気圧 | `TyrePressure.Root` | `TyrePressure.Root` |
 
 - LMU の開始音・優先度・ログのキーは、先頭の対応項目から決まる。`PitTiming.VirtualEnergy`・`PitTiming.TyreWear` は `PitTiming.Root`、`RemainingFuel.Laps` は `RemainingFuel.Root`、`ClassCarGap.Root` は `VehicleApproach.Root` を使う。それ以外は先頭項目自身の `Root` を使い、対応項目がない場合は `RemainingVirtualEnergy.Root` を使う。
-- GT7 と ACE は、表の「開始音・優先度・ログのキー」列を固定のキーとして使う（GT7・ACE の表の列は `RemainingFuel.Root` 固定）。
+- ACE と ACR も LMU と同様に、先頭の対応項目から決まる（表の「開始音・優先度・ログのキー」列。ACE の `CarGap.Root` は `VehicleApproach.Root`、それ以外は項目自身の `Root`）。対応項目がない場合は、ACE は `RemainingFuel.Root`、ACR は `BrakeTemperature.Root` を使う。
+- GT7 は、表の「開始音・優先度・ログのキー」列を固定のキーとして使う（`RemainingFuel.Root` 固定）。
 - 項目の既定文言（定数名）・データなし文言・プレースホルダーは `feature/manual-readout-detail/README.md` の項目カタログを参照する。
 
 ## 仕様（合意済み）
@@ -142,6 +145,11 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 （「ブレーキ温度は{celsius}℃」）。詳細画面ではブレーキカテゴリ、プレビューは500℃。
 自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。
 開始音とログには他の ACE 手動項目と同じ `RemainingFuel.Root` を使う。
+
+ACR の手動「タイヤ空気圧」は `AcrWindowsReadoutItemKey.TyrePressure.Root` を使い、`AcrWindowsVehicleData.tyrePressures` の有限値のうち
+4輪の最低値を四捨五入した整数 kPa で読む（ブレーキ温度は最高値）。未受信・鮮度切れ・有限値なしは「タイヤ空気圧はデータがありません」を読む。
+既定文言は `ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT`（「タイヤ空気圧は最低{kpa}キロパスカル」）。
+詳細画面ではタイヤカテゴリ、プレビューは190 kPa。自動の低下・上昇警告の閾値・状態は適用も変更もしない。
 
 手動「前後車ギャップ」は新設の `AceWindowsReadoutItemKey.CarGap.Root`（`ace_windows_auto_car_gap`）を使う手動専用の1項目で、
 自動読み上げのスイッチ・保存設定は持たない（LMU の `ClassCarGap.Ahead` / `Behind` とは違い前後を1項目にまとめる）。

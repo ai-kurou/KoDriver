@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -87,6 +88,16 @@ class AutoReadoutContentBackTransitionTest {
             key = AceWindowsReadoutItemKey.Flag.Root,
             expectedDetailCountDuringExit = 1,
             simulator = Simulator.AceWindows,
+        )
+    }
+
+    @Test
+    fun `ACRの項目も詳細を閉じた直後は退場アニメーション中は詳細を描画する`() {
+        assertDetailAfterClear(
+            item = AcrWindowsAutoReadoutListItemType.BrakeTemperature,
+            key = AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+            expectedDetailCountDuringExit = 1,
+            simulator = Simulator.AcrWindows,
         )
     }
 

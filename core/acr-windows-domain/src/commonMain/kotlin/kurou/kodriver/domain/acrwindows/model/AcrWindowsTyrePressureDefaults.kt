@@ -1,0 +1,33 @@
+package kurou.kodriver.domain.acrwindows.model
+
+import kurou.kodriver.domain.model.PressureKpa
+
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧低下警告の閾値（kPa）のデフォルト値。 */
+public val ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT: PressureKpa = PressureKpa(180.0)
+
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧低下警告の閾値スライダーの下限（kPa）。 */
+public val ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MIN: PressureKpa = PressureKpa(100.0)
+
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧低下警告の閾値スライダーの上限（kPa）。 */
+public val ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MAX: PressureKpa = PressureKpa(200.0)
+
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧上昇警告の閾値（kPa）のデフォルト値。 */
+public val ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT: PressureKpa = PressureKpa(240.0)
+
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧上昇警告の閾値スライダーの下限（kPa）。低下警告の上限より大きくする。 */
+public val ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_MIN: PressureKpa = PressureKpa(210.0)
+
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧上昇警告の閾値スライダーの上限（kPa）。 */
+public val ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_MAX: PressureKpa = PressureKpa(300.0)
+
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧警告文言の kPa 値プレースホルダー。 */
+public const val ACR_WINDOWS_TYRE_PRESSURE_KPA_PLACEHOLDER: String = "{kpa}"
+
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧低下警告の読み上げ文言のデフォルト値。 */
+public const val ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT: String = "タイヤ空気圧は{kpa}キロパスカル以下"
+
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧上昇警告の読み上げ文言のデフォルト値。 */
+public const val ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT: String = "タイヤ空気圧は{kpa}キロパスカル以上"
+
+/** ACR (Assetto Corsa Rally) の手動読み上げ「タイヤ空気圧」の読み上げ文言のデフォルト値。{kpa} は4輪のうち最も低い空気圧に置き換わる。 */
+internal const val ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT: String = "タイヤ空気圧は最低{kpa}キロパスカル"

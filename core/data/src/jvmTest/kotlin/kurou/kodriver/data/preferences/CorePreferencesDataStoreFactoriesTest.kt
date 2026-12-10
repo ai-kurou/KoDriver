@@ -33,6 +33,10 @@ class CorePreferencesDataStoreFactoriesTest {
                     prefs.copy(simulatorStates = prefs.simulatorStates + ("lmu_windows" to SimulatorAutoReadoutState()))
                 }
             }
+            assertWritesTo("auto_switch_simulator_enabled_preferences.pb") { dir ->
+                val dataStore = createAutoSwitchSimulatorEnabledPreferencesDataStore(dir)
+                dataStore.updateData { it.copy(enabled = false) }
+            }
             assertWritesTo("low_volume_warning_enabled_preferences.pb") { dir ->
                 val dataStore = createLowVolumeWarningEnabledPreferencesDataStore(dir)
                 dataStore.updateData { it.copy(enabled = false) }

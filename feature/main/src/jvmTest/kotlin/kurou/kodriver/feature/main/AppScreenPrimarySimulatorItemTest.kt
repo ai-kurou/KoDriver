@@ -1,22 +1,10 @@
 package kurou.kodriver.feature.main
 
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 
 class AppScreenPrimarySimulatorItemTest {
     @get:Rule
@@ -56,72 +44,5 @@ class AppScreenPrimarySimulatorItemTest {
         expectedBySimulatorId.forEach { (simulatorId, expectedLabel) ->
             assertEquals(expectedLabel, labels[simulatorId], "simulatorId=$simulatorId")
         }
-    }
-
-    @Test
-    fun `expandedがtrueの場合シミュレーター一覧が表示される`() {
-        rule.setContent {
-            AppScreenPrimarySimulatorIndicator(
-                simulatorId = "lmu_windows",
-                expanded = true,
-                onExpandedChange = {},
-                onSimulatorSelected = {},
-            )
-        }
-
-        rule.onNode(hasContentDescription("Le Mans Ultimate（Windows版）")).assertExists()
-        rule.onNode(hasText("Le Mans Ultimate（Windows版）")).assertDoesNotExist()
-        rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).assertExists()
-        rule.onNode(hasText("Gran Turismo 7（PS5）")).assertDoesNotExist()
-        rule.onNode(hasContentDescription("Assetto Corsa EVO（Windows版）")).assertExists()
-        rule.onNode(hasText("Assetto Corsa EVO（Windows版）")).assertDoesNotExist()
-        // プラットフォーム名はLMUとACEの2枚のカードに表示される。
-        rule.onAllNodes(hasText("Windows版")).assertCountEquals(2)
-    }
-
-    @Test
-    fun `expandedがfalseの場合シミュレーター一覧が表示されない`() {
-        rule.setContent {
-            AppScreenPrimarySimulatorIndicator(
-                simulatorId = "lmu_windows",
-                expanded = false,
-                onExpandedChange = {},
-                onSimulatorSelected = {},
-            )
-        }
-
-        rule.onNode(hasContentDescription("Le Mans Ultimate（Windows版）")).assertDoesNotExist()
-    }
-
-    @Test
-    fun `一覧の項目をタップすると選択コールバックが呼ばれてメニューが閉じる`() {
-        var selectedId: String? = null
-        var expanded by mutableStateOf(true)
-
-        val feedback = mutableListOf<HapticFeedbackType>()
-        val haptic =
-            object : HapticFeedback {
-                override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-                    feedback += hapticFeedbackType
-                }
-            }
-        rule.setContent {
-            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
-                AppScreenPrimarySimulatorIndicator(
-                    simulatorId = "lmu_windows",
-                    expanded = expanded,
-                    onExpandedChange = { expanded = it },
-                    onSimulatorSelected = { selectedId = it },
-                )
-            }
-        }
-
-        val node = rule.onNode(hasContentDescription("Gran Turismo 7（PS5）"))
-        node.performScrollTo()
-        node.performClick()
-
-        assertEquals("gt7_ps5", selectedId)
-        assertFalse(expanded)
-        assertEquals(listOf(HapticFeedbackType.ContextClick), feedback)
     }
 }

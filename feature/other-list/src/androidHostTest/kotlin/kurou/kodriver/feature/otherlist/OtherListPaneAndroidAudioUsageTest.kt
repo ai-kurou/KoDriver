@@ -34,6 +34,7 @@ class OtherListPaneAndroidAudioUsageTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }

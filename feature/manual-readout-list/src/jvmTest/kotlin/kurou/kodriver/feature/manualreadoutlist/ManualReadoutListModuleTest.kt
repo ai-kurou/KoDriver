@@ -32,7 +32,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ManualReadoutListModuleTest {
@@ -46,6 +45,7 @@ class ManualReadoutListModuleTest {
     private val lmuRepository: ManualReadoutSetPreferencesRepository = mockk()
     private val gt7Repository: ManualReadoutSetPreferencesRepository = mockk()
     private val aceRepository: ManualReadoutSetPreferencesRepository = mockk()
+    private val acrRepository: ManualReadoutSetPreferencesRepository = mockk()
 
     @BeforeTest
     fun setUp() {
@@ -65,6 +65,7 @@ class ManualReadoutListModuleTest {
                     Simulator.LmuWindows.id to lmuRepository,
                     Simulator.Gt7Ps5.id to gt7Repository,
                     Simulator.AceWindows.id to aceRepository,
+                    Simulator.AcrWindows.id to acrRepository,
                 )
             repositories.forEach { (id, repository) ->
                 every { repository.observeSets() } returns flowOf(listOf(ManualReadoutSet(id = id)))
@@ -92,7 +93,7 @@ class ManualReadoutListModuleTest {
                     try {
                         val state = viewModel.uiState.first { it.sets.isNotEmpty() }
                         assertEquals(listOf(ManualReadoutSet(id = simulator.id)), state.sets)
-                        assertTrue(state.canReadSets)
+                        assertEquals(true, state.canReadSets)
                         val request = ManualReadoutRequest(simulator.id, simulator.id)
                         coEvery { requestRepository.request(request) } returns Unit
                         viewModel.readSet(simulator.id)
@@ -118,7 +119,7 @@ class ManualReadoutListModuleTest {
                 repositories.values.forEach { repository ->
                     verify(exactly = 1) { repository.observeSets() }
                 }
-                confirmVerified(lmuRepository, gt7Repository, aceRepository, requestRepository)
+                confirmVerified(lmuRepository, gt7Repository, aceRepository, acrRepository, requestRepository)
             } finally {
                 application.close()
             }

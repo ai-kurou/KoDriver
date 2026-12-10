@@ -125,7 +125,7 @@ public fun OtherVolumeDetailPaneContent(
                 labelFormatter = { volumeLabel.formatSliderLabel(it.roundToInt()) },
                 onValueChangeFinished = { onVolumeChanged(it.roundToInt()) },
                 modifier = Modifier.padding(horizontal = KoDriverSpacing.large),
-                steps = 99,
+                steps = SOUND_VOLUME_MAX - SOUND_VOLUME_MIN - 1,
             )
             FilledTonalButton(
                 onClick = onPreviewClickedWithHaptic,
@@ -161,7 +161,7 @@ public fun OtherVolumeDetailPaneContent(
                 labelFormatter = { volumeLabel.formatSliderLabel(it.roundToInt()) },
                 onValueChangeFinished = { onDeviceVolumeChanged(it.roundToInt()) },
                 modifier = Modifier.padding(horizontal = KoDriverSpacing.large),
-                steps = 99,
+                steps = DEVICE_VOLUME_MAX - DEVICE_VOLUME_MIN - 1,
             )
             DetailPaneCard(
                 title = stringResource(Res.string.low_volume_warning_subtitle),

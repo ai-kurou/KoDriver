@@ -49,6 +49,7 @@ class OtherListItemsTest {
                 OtherListItemType.MicrophoneCutQuietSound,
                 OtherListItemType.WakeWordHotkey,
                 OtherListItemType.Startup,
+                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,

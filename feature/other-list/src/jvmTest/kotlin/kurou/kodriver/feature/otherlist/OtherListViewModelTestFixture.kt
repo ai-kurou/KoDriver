@@ -36,6 +36,7 @@ import kurou.kodriver.domain.overlay.usecase.ObserveOverlayVisibleUseCase
 import kurou.kodriver.domain.overlay.usecase.SaveOverlayVisibleUseCase
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
 import kurou.kodriver.domain.repository.AppUpdateRepository
+import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DeviceVolumeRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.HapticFeedbackAvailabilityRepository
@@ -63,6 +64,7 @@ import kurou.kodriver.domain.usecase.CheckHapticFeedbackAvailableUseCase
 import kurou.kodriver.domain.usecase.CheckTextToSpeechUnavailableReasonUseCase
 import kurou.kodriver.domain.usecase.GetDeviceVolumeUseCase
 import kurou.kodriver.domain.usecase.ObserveAndroidAudioUsageUseCase
+import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveKeepScreenOnEnabledUseCase
@@ -73,6 +75,7 @@ import kurou.kodriver.domain.usecase.ObserveVoicePitchUseCase
 import kurou.kodriver.domain.usecase.ObserveVoiceSpeedUseCase
 import kurou.kodriver.domain.usecase.ObserveVoiceUseCase
 import kurou.kodriver.domain.usecase.OpenWindowsSpeechSettingsUseCase
+import kurou.kodriver.domain.usecase.SaveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.SaveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.SaveHapticFeedbackEnabledUseCase
 import kurou.kodriver.domain.usecase.SaveKeepScreenOnEnabledUseCase
@@ -109,6 +112,7 @@ abstract class OtherListViewModelTestFixture {
     protected val dynamicColorRepository: DynamicColorEnabledRepository = mockk()
 
     protected val hapticFeedbackEnabledRepository: HapticFeedbackEnabledRepository = mockk()
+    protected val autoSwitchSimulatorEnabledRepository: AutoSwitchSimulatorEnabledPreferencesRepository = mockk()
 
     protected val hapticFeedbackAvailabilityRepository: HapticFeedbackAvailabilityRepository = mockk()
 
@@ -155,6 +159,7 @@ abstract class OtherListViewModelTestFixture {
     protected val keepScreenOnFlow = MutableStateFlow(true)
     protected val dynamicColorFlow = MutableStateFlow(false)
     protected val hapticFeedbackFlow = MutableStateFlow(true)
+    protected val autoSwitchSimulatorEnabledFlow = MutableStateFlow(true)
 
     @BeforeTest
     open fun setUp() {
@@ -162,6 +167,8 @@ abstract class OtherListViewModelTestFixture {
         every { keepScreenOnRepository.keepScreenOn() } returns keepScreenOnFlow
         every { dynamicColorRepository.dynamicColorEnabled() } returns dynamicColorFlow
         every { hapticFeedbackEnabledRepository.hapticFeedbackEnabled() } returns hapticFeedbackFlow
+        every { autoSwitchSimulatorEnabledRepository.observeAutoSwitchSimulatorEnabled() } returns
+            autoSwitchSimulatorEnabledFlow
         every { themeRepository.observeThemeMode() } returns themeModeFlow
         every {
             microphoneCutQuietSoundRepository.observeMicrophoneCutQuietSoundLevel()
@@ -221,6 +228,10 @@ abstract class OtherListViewModelTestFixture {
                     observeThemeMode = ObserveThemeModeUseCase(themeRepository),
                     observeMicrophoneCutQuietSoundLevel =
                         ObserveMicrophoneCutQuietSoundLevelUseCase(microphoneCutQuietSoundRepository),
+                    observeAutoSwitchSimulatorEnabled =
+                        ObserveAutoSwitchSimulatorEnabledUseCase(autoSwitchSimulatorEnabledRepository),
+                    saveAutoSwitchSimulatorEnabled =
+                        SaveAutoSwitchSimulatorEnabledUseCase(autoSwitchSimulatorEnabledRepository),
                 ),
             connectionFlow =
                 OtherListConnectionFlow(

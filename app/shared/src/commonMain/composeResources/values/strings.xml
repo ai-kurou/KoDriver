@@ -9,6 +9,12 @@
     <string name="gt7_disconnected">GT7との接続を待機しています</string>
     <string name="ace_connected">ACE (Win)に接続しました</string>
     <string name="ace_disconnected">ACE (Win)との接続を待機しています</string>
+    <string name="acr_connected">ACR (Win)に接続しました</string>
+    <string name="acr_disconnected">ACR (Win)との接続を待機しています</string>
+    <string name="auto_switched_lmu">LMU (Win)に切り替えました</string>
+    <string name="auto_switched_gt7">GT7に切り替えました</string>
+    <string name="auto_switched_ace">ACE (Win)に切り替えました</string>
+    <string name="auto_switched_acr">ACR (Win)に切り替えました</string>
     <string name="banner_simulator_connected">シミュレーターに接続中</string>
     <string name="banner_simulator_disconnected">シミュレーター接続待機中</string>
     <string name="banner_server_connected">Windows版KoDriverに接続中</string>

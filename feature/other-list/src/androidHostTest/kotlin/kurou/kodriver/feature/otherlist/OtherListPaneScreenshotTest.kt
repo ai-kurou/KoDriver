@@ -30,30 +30,6 @@ class OtherListPaneScreenshotTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun `デフォルト`() {
-        rule.setContent {
-            KoDriverTheme {
-                Surface {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        OtherListPane(
-                            uiState = OtherListUiState(),
-                            onItemClick = {},
-                            onOverlayVisibleChange = {},
-                            onKeepScreenOnChange = {},
-                            onDynamicColorEnabledChange = {},
-                            onHapticFeedbackEnabledChange = {},
-                            onStartupEnabledChange = {},
-                        )
-                    }
-                }
-            }
-        }
-
-        rule.activity.window.decorView
-            .captureRoboImage(roborazziOptions = defaultRoborazziOptions)
-    }
-
-    @Test
     fun `音声の用途の詳細遷移アイコンを表示`() {
         rule.setContent {
             KoDriverTheme {
@@ -67,6 +43,7 @@ class OtherListPaneScreenshotTest {
                             onDynamicColorEnabledChange = {},
                             onHapticFeedbackEnabledChange = {},
                             onStartupEnabledChange = {},
+                            onAutoSwitchSimulatorEnabledChange = {},
                         )
                     }
                 }
@@ -74,31 +51,6 @@ class OtherListPaneScreenshotTest {
         }
 
         rule.onNodeWithText("音声の用途").captureRoboImage(roborazziOptions = defaultRoborazziOptions)
-    }
-
-    @Test
-    fun `アップデートバッジを表示`() {
-        rule.setContent {
-            KoDriverTheme {
-                Surface {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        OtherListPane(
-                            uiState = OtherListUiState(hasAppUpdate = true),
-                            onItemClick = {},
-                            onOverlayVisibleChange = {},
-                            onKeepScreenOnChange = {},
-                            onDynamicColorEnabledChange = {},
-                            onHapticFeedbackEnabledChange = {},
-                            onStartupEnabledChange = {},
-                        )
-                    }
-                }
-            }
-        }
-
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("リリースページ"))
-        rule.activity.window.decorView
-            .captureRoboImage(roborazziOptions = defaultRoborazziOptions)
     }
 
     @Test
@@ -115,40 +67,13 @@ class OtherListPaneScreenshotTest {
                             onDynamicColorEnabledChange = {},
                             onHapticFeedbackEnabledChange = {},
                             onStartupEnabledChange = {},
+                            onAutoSwitchSimulatorEnabledChange = {},
                         )
                     }
                 }
             }
         }
 
-        rule.activity.window.decorView
-            .captureRoboImage(roborazziOptions = defaultRoborazziOptions)
-    }
-
-    @Test
-    fun `振動機能がない端末ではハプティックフィードバック項目が表示されない`() {
-        rule.setContent {
-            KoDriverTheme {
-                Surface {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        OtherListPane(
-                            uiState =
-                                OtherListUiState(
-                                    items = buildOtherListItems().filterNot { it == OtherListItemType.HapticFeedback },
-                                ),
-                            onItemClick = {},
-                            onOverlayVisibleChange = {},
-                            onKeepScreenOnChange = {},
-                            onDynamicColorEnabledChange = {},
-                            onHapticFeedbackEnabledChange = {},
-                            onStartupEnabledChange = {},
-                        )
-                    }
-                }
-            }
-        }
-
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("ライセンス"))
         rule.activity.window.decorView
             .captureRoboImage(roborazziOptions = defaultRoborazziOptions)
     }

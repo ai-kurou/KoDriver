@@ -1,3 +1,4 @@
 <resources>
     <string name="select_simulator_hint">シミュレーターを選択</string>
+    <string name="close_simulator_selection">閉じる</string>
 </resources>

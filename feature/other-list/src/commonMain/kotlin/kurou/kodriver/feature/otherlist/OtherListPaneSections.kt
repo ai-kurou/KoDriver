@@ -24,6 +24,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.audio_usage_ringtone
 import kurou.kodriver.feature.otherlist.generated.resources.auto_readout_settings_reset_item
 import kurou.kodriver.feature.otherlist.generated.resources.item_access_local_network_permission
 import kurou.kodriver.feature.otherlist.generated.resources.item_android_audio_usage
+import kurou.kodriver.feature.otherlist.generated.resources.item_auto_switch_simulator
 import kurou.kodriver.feature.otherlist.generated.resources.item_console_ip
 import kurou.kodriver.feature.otherlist.generated.resources.item_debug_state
 import kurou.kodriver.feature.otherlist.generated.resources.item_delete_all_logs
@@ -121,6 +122,7 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.DynamicColor,
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
+        OtherListItemType.AutoSwitchSimulator,
         -> OtherListSection.AppSettings
 
         OtherListItemType.ShowLogs,
@@ -236,6 +238,7 @@ private fun otherAppSettingsItemDisplayName(itemType: OtherListItemType.AppSetti
         OtherListItemType.DynamicColor -> stringResource(Res.string.item_dynamic_color)
         OtherListItemType.HapticFeedback -> stringResource(Res.string.item_haptic_feedback)
         OtherListItemType.Startup -> stringResource(Res.string.item_startup)
+        OtherListItemType.AutoSwitchSimulator -> stringResource(Res.string.item_auto_switch_simulator)
     }
 
 @Composable
@@ -355,6 +358,7 @@ internal fun OtherListItemTrailingIcon(
         OtherListItemType.DynamicColor,
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
+        OtherListItemType.AutoSwitchSimulator,
         -> {}
 
         OtherListItemType.GitHubRepository,

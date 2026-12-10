@@ -371,22 +371,50 @@ class AppScreenContentTest {
     }
 
     @Test
-    fun `メニューでシミュレーターを選択するとonSimulatorSelectedにIDが渡される`() {
-        var selectedId: String? = null
+    fun `メニューでシミュレーターを選択するとIDが渡され閉じる途中のタップは無視する`() {
+        val selectedIds = mutableListOf<String>()
 
         rule.setContent {
             AppScreenContent(
                 layoutType = NavigationSuiteType.NavigationBar,
                 selectedSimulatorId = "lmu_windows",
-                onSimulatorSelected = { selectedId = it },
+                onSimulatorSelected = { selectedIds.add(it) },
             )
         }
 
         rule.onNode(hasText("LMU (Win)")).performClick()
         rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
+        rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithTag("simulatorCard_lmu_windows").performClick()
+        rule.mainClock.advanceTimeBy(500)
+
+        rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()
+        assertEquals(listOf("gt7_ps5"), selectedIds)
+    }
+
+    @Test
+    fun `シミュレーター選択画面は戻る操作で閉じて背面の操作に戻る`() {
+        var onBack: (() -> Unit)? = null
+        var selectedId: String? = null
+        rule.setContent {
+            AppScreenContent(
+                layoutType = NavigationSuiteType.NavigationBar,
+                selectedSimulatorId = "lmu_windows",
+                onSimulatorSelected = { selectedId = it },
+                backHandler = { _, _, back -> onBack = back },
+            )
+        }
+
+        rule.onNode(hasText("LMU (Win)")).performClick()
+        rule.waitForIdle()
+        rule.onNode(hasText("LMU (Win)")).assertDoesNotExist()
+        rule.runOnIdle { checkNotNull(onBack)() }
         rule.waitForIdle()
 
-        assertEquals("gt7_ps5", selectedId)
+        rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).assertDoesNotExist()
+        rule.onNode(hasText("LMU (Win)")).assertExists()
+        assertEquals(null, selectedId)
     }
 }

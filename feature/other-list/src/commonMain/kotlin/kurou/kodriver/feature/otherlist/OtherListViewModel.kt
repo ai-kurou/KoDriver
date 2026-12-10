@@ -16,7 +16,7 @@ import kurou.kodriver.domain.usecase.OpenWindowsSpeechSettingsUseCase
 /**
  * アプリバージョン表示に必要な情報（現在バージョン・プラットフォーム別ラベル）。
  */
-public data class OtherListAppVersionInfo(
+internal data class OtherListAppVersionInfo(
     val currentVersion: String,
     val appVersionLabel: String,
 )
@@ -25,7 +25,7 @@ public data class OtherListAppVersionInfo(
  * OtherList 画面の状態管理とユーザー操作を扱う ViewModel。
  */
 @Suppress("LongParameterList", "TooManyFunctions")
-public class OtherListViewModel(
+public class OtherListViewModel internal constructor(
     private val overlaySettingsFlow: OtherListOverlaySettingsFlow,
     private val speechSettingsFlow: OtherListSpeechSettingsFlow,
     private val deviceSettingsFlow: OtherListDeviceSettingsFlow,
@@ -200,6 +200,10 @@ public class OtherListViewModel(
 
     public fun onDynamicColorEnabledChange(enabled: Boolean) {
         viewModelScope.launchCapturingErrors { deviceSettingsFlow.onDynamicColorEnabledChange(enabled) }
+    }
+
+    public fun onAutoSwitchSimulatorEnabledChange(enabled: Boolean) {
+        viewModelScope.launchCapturingErrors { deviceSettingsFlow.onAutoSwitchSimulatorEnabledChange(enabled) }
     }
 
     public fun onHapticFeedbackEnabledChange(enabled: Boolean) {

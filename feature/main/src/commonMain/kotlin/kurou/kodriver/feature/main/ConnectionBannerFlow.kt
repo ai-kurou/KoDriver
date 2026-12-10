@@ -17,6 +17,7 @@ internal class ConnectionBannerFlow(
     private val observeConsoleAddress: () -> Flow<String?>,
     private val checkLmuConnection: LmuBannerConnectionChecker,
     private val checkAceConnection: AceBannerConnectionChecker,
+    private val checkAcrConnection: AcrBannerConnectionChecker,
     private val checkGt7Ps5Connection: suspend () -> Boolean,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -36,6 +37,12 @@ internal class ConnectionBannerFlow(
 
                     is Simulator.AceWindows -> {
                         checkAceConnection
+                            .statusFlow()
+                            .map { ConnectionBannerVmUiState(it, simulator) }
+                    }
+
+                    is Simulator.AcrWindows -> {
+                        checkAcrConnection
                             .statusFlow()
                             .map { ConnectionBannerVmUiState(it, simulator) }
                     }

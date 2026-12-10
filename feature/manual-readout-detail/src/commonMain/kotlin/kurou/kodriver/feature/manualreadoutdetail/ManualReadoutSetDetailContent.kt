@@ -37,6 +37,7 @@ import kurou.kodriver.core.designsystem.rememberPendingText
 import kurou.kodriver.core.designsystem.rememberTextInsertState
 import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
@@ -57,6 +58,8 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_confirm
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_title
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_fuel_laps_hint
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_kpa_hint
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_kpa_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laps_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laps_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laptime_hint
@@ -288,11 +291,16 @@ private fun isManualReadoutLapsItem(itemKey: String): Boolean =
 private fun isManualReadoutTemperatureItem(itemKey: String): Boolean =
     itemKey == AceWindowsReadoutItemKey.TyreTemperature.Root.value ||
         itemKey == AceWindowsReadoutItemKey.BrakeTemperature.Root.value ||
+        itemKey == AcrWindowsReadoutItemKey.BrakeTemperature.Root.value ||
         itemKey == Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value ||
         isLmuWindowsManualReadoutTemperatureItem(itemKey)
 
+private fun isManualReadoutPressureItem(itemKey: String): Boolean =
+    itemKey == AcrWindowsReadoutItemKey.TyrePressure.Root.value
+
 private fun insertLabelResource(itemKey: String): StringResource =
     when {
+        isManualReadoutPressureItem(itemKey) -> Res.string.manual_readout_kpa_insert
         itemKey == AceWindowsReadoutItemKey.CarGap.Root.value -> Res.string.manual_readout_car_gap_insert
         isLmuWindowsManualReadoutClassCarGapItem(itemKey) -> Res.string.manual_readout_class_car_gap_insert
         isManualReadoutLapTimeItem(itemKey) -> Res.string.manual_readout_laptime_insert
@@ -303,6 +311,7 @@ private fun insertLabelResource(itemKey: String): StringResource =
 
 private fun hintResource(itemKey: String): StringResource =
     when {
+        isManualReadoutPressureItem(itemKey) -> Res.string.manual_readout_kpa_hint
         itemKey == AceWindowsReadoutItemKey.CarGap.Root.value -> Res.string.manual_readout_car_gap_hint
         isLmuWindowsManualReadoutClassCarGapItem(itemKey) -> Res.string.manual_readout_class_car_gap_hint
         isManualReadoutLapTimeItem(itemKey) -> Res.string.manual_readout_laptime_hint

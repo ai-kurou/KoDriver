@@ -23,6 +23,7 @@ import kurou.kodriver.data.preferences.AndroidServerIpPreferencesRepository
 import kurou.kodriver.data.preferences.AndroidSimulatorPreferencesRepository
 import kurou.kodriver.data.preferences.androidPreferencesCorruptionHandler
 import kurou.kodriver.data.preferences.createAndroidAudioUsagePreferencesRepository
+import kurou.kodriver.data.preferences.createAutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.data.preferences.createConsoleAddressPreferencesRepository
 import kurou.kodriver.data.preferences.createDebugStateCardOrderPreferencesRepository
 import kurou.kodriver.data.preferences.createFeedbackCooldownPreferencesRepository
@@ -48,6 +49,7 @@ import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
 import kurou.kodriver.data.release.HttpServerVersionRepository
 import kurou.kodriver.data.telemetrylog.createTelemetryLogRepository
+import kurou.kodriver.data.websocket.WebSocketSimulatorProcessRepository
 import kurou.kodriver.data.websocket.createWebSocketHttpClient
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
@@ -71,6 +73,7 @@ import kurou.kodriver.domain.overlay.repository.OverlayVisiblePreferencesReposit
 import kurou.kodriver.domain.overlay.repository.OverlayWindowBoundsPreferencesRepository
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
 import kurou.kodriver.domain.repository.AppUpdateRepository
+import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.HapticFeedbackAvailabilityRepository
 import kurou.kodriver.domain.repository.HapticFeedbackEnabledRepository
@@ -81,6 +84,7 @@ import kurou.kodriver.domain.repository.QueuePreferencesRepository
 import kurou.kodriver.domain.repository.ReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.ReadoutStartSoundPreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
+import kurou.kodriver.domain.repository.SimulatorProcessRepository
 import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
 import kurou.kodriver.domain.repository.SpeechPlaybackStateRepository
 import kurou.kodriver.domain.repository.ThemePreferencesRepository
@@ -239,6 +243,10 @@ private fun androidDataModuleAppSettings(context: Context) =
         single<HapticFeedbackAvailabilityRepository> {
             AndroidHapticFeedbackAvailabilityRepository(context)
         }
+        // シミュレーターのプロセス起動検出（Android では検出できないため、サーバーが検出した起動を WebSocket で受け取る）
+        single<SimulatorProcessRepository> {
+            WebSocketSimulatorProcessRepository(serverIpRepository = get(), client = get())
+        }
         // ACCESS_LOCAL_NETWORK 権限（Android 17+で必要。未満は常に許可済み扱い）が許可されているか（設定画面でのバッジ表示に使用）
         single<AccessLocalNetworkPermissionRepository> {
             AndroidAccessLocalNetworkPermissionRepository(context)
@@ -264,6 +272,10 @@ private fun androidDataModuleAppSettings(context: Context) =
         // オーバーレイの表示ON/OFF設定
         single<OverlayVisiblePreferencesRepository> {
             createOverlayVisiblePreferencesRepository(context.filesDir.absolutePath)
+        }
+        // シミュレーター起動時の自動切り替え設定（Android では検出できず表示しないが、Koin の定義は両プラットフォームで揃える）
+        single<AutoSwitchSimulatorEnabledPreferencesRepository> {
+            createAutoSwitchSimulatorEnabledPreferencesRepository(context.filesDir.absolutePath)
         }
         single<LowVolumeWarningEnabledPreferencesRepository> {
             createLowVolumeWarningEnabledPreferencesRepository(context.filesDir.absolutePath)

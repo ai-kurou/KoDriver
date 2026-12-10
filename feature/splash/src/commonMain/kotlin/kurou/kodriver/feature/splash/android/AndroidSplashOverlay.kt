@@ -43,13 +43,13 @@ internal const val ANDROID_SPLASH_FADE_MILLIS = 300
  * OS のスプラッシュの背景色（`:app:androidApp` の `splash_background`）。オーバーレイの出だしをこの色にして、
  * OS のスプラッシュからの切り替わりで色が跳ねないようにする。
  */
-public val AndroidSplashStartColor: Color = Color(0xFFBFFF00)
+internal val AndroidSplashStartColor: Color = Color(0xFFBFFF00)
 
 /**
  * OS のスプラッシュ（Android 12 以降）が中央に描くアイコン画像の一辺（dp）。288dp の枠の 60%。
  * オーバーレイのアイコンを同じ大きさにして、同じアイコンが出続けているように見せる。
  */
-public const val ANDROID_SPLASH_ICON_SIZE_DP: Float = 172.8f
+internal const val ANDROID_SPLASH_ICON_SIZE_DP: Float = 172.8f
 
 /** 写真の上でバージョンを読みやすくするための影。 */
 private val ANDROID_SPLASH_VERSION_SHADOW =

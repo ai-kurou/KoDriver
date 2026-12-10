@@ -28,9 +28,3 @@ description: Jetpack Composeの状態所有権、remember state、state hoisting
 | `LaunchedEffect`、`DisposableEffect`、`SideEffect`、`snapshotFlow`、`rememberCoroutineScope`、`rememberUpdatedState`、`produceState`、命令的な `requestFocus`、コールバック、イベントFlowの収集、スナックバー、ナビゲーション、アナリティクス | [Side effects](references/side-effects.md) |
 | フォーカスの所有権とキーボード/TV/D-padの挙動 | 「Compose focus navigation」（未取り込み: chrisbanes/skills の `compose-focus-navigation`）|
 | 結果として得られるUI契約のテストやプレビュー | 「Compose UI testing patterns」（未取り込み: chrisbanes/skills の `compose-ui-testing-patterns`）|
-
-## RED/GREENエージェントシナリオ
-
-1. RED: コンポーネント、収集した `StateFlow`、ナビゲーションイベント、画面レイアウトを1つのcomposableにまとめてしまっている。GREEN: 配線とエフェクトを画面境界に残し、純粋なレンダリングにはimmutableなstateとコールバックのみを渡す。
-2. 新規ケース: クエリがリポジトリのサジェストを駆動しつつ、list stateとfocus requesterがUIの挙動を協調させる。GREEN: クエリとサジェストは画面のstate holderに置くが、Compose runtimeオブジェクトは純粋なUI state側に保つ。
-3. 反例: 一度限りの展開バッジは1つのprivate Booleanで十分。GREEN: state holderやエフェクトを導入せず、ローカルに留める。

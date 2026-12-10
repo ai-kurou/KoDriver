@@ -54,6 +54,7 @@ class AccessLocalNetworkPermissionSettingsActionTest {
                 onDynamicColorEnabledChange = {},
                 onHapticFeedbackEnabledChange = {},
                 onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
             )
         }
 

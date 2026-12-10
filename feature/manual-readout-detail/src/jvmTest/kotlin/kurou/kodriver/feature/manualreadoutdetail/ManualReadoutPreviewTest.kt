@@ -3,6 +3,7 @@ package kurou.kodriver.feature.manualreadoutdetail
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_MY_BEST_LAP_LAPTIME_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemKeys
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -77,6 +78,20 @@ class ManualReadoutPreviewTest {
                 AceWindowsReadoutItemKey.BrakeTemperature.Root.value,
                 "ブレーキ温度は500℃",
                 listOf("温度{celsius} {other}" to "温度500 {other}"),
+            ),
+            PreviewCase(
+                "ACRブレーキ温度",
+                Simulator.AcrWindows.id,
+                AcrWindowsReadoutItemKey.BrakeTemperature.Root.value,
+                "ブレーキ温度は500℃",
+                listOf("温度{celsius} {other}" to "温度500 {other}"),
+            ),
+            PreviewCase(
+                "ACRタイヤ空気圧",
+                Simulator.AcrWindows.id,
+                AcrWindowsReadoutItemKey.TyrePressure.Root.value,
+                "タイヤ空気圧は最低190キロパスカル",
+                listOf("空気圧{kpa} {other}" to "空気圧190 {other}"),
             ),
             PreviewCase(
                 "ACE前後車ギャップ",

@@ -3,6 +3,8 @@ package kurou.kodriver
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
+import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
+import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
@@ -117,17 +119,19 @@ class DesktopKoinModuleGraphTest {
                     desktopDataModule(directory),
                     desktopLmuWindowsPreferencesDataModule(directory),
                     desktopAceWindowsPreferencesDataModule(directory),
+                    desktopAcrWindowsPreferencesDataModule(directory),
                     gt7Ps5DataModule,
                 )
             }
         try {
             val resetters = application.koin.getAll<AutoReadoutSettingsResetter>()
-            assertEquals(4, resetters.size)
+            assertEquals(5, resetters.size)
             assertEquals(
                 setOf(
                     "CoreAutoReadoutSettingsResetter",
                     "LmuWindowsAutoReadoutSettingsResetter",
                     "AceWindowsAutoReadoutSettingsResetter",
+                    "AcrWindowsAutoReadoutSettingsResetter",
                     "Gt7Ps5AutoReadoutSettingsResetter",
                 ),
                 resetters.map { it::class.simpleName }.toSet(),
@@ -163,6 +167,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     desktopDataModule(directory),
                     desktopAceWindowsPreferencesDataModule(directory),
+                    desktopAcrWindowsPreferencesDataModule(directory),
                     windowsHotkeyDataModule,
                 )
             }
@@ -206,6 +211,7 @@ class DesktopKoinModuleGraphTest {
                     listOf(
                         desktopDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
+                        desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
                     ) + featureModules,
                 )
@@ -234,6 +240,7 @@ class DesktopKoinModuleGraphTest {
                     listOf(
                         desktopDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
+                        desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
                     ) + featureModules,
                 )
@@ -259,6 +266,7 @@ class DesktopKoinModuleGraphTest {
                     listOf(
                         desktopDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
+                        desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
                     ) + featureModules,
                 )
@@ -284,6 +292,7 @@ class DesktopKoinModuleGraphTest {
                     listOf(
                         desktopDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
+                        desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
                     ) + featureModules,
                 )
@@ -309,6 +318,7 @@ class DesktopKoinModuleGraphTest {
                     listOf(
                         desktopDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
+                        desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
                     ) + featureModules,
                 )
@@ -328,6 +338,7 @@ class DesktopKoinModuleGraphTest {
             listOf(
                 desktopDataModule(directory),
                 desktopAceWindowsPreferencesDataModule(directory),
+                desktopAcrWindowsPreferencesDataModule(directory),
                 desktopLmuWindowsPreferencesDataModule(directory),
                 gt7Ps5DataModule,
                 deviceVolumeDataModule,
@@ -336,6 +347,7 @@ class DesktopKoinModuleGraphTest {
                 textToSpeechDataModule,
                 windowsStartupDataModule,
                 lmuWindowsRestApiDataModule,
+                acrWindowsDataModule,
             ) +
                 featureModules +
                 listOf(

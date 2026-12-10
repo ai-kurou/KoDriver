@@ -10,6 +10,7 @@ import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.ThemeMode
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
+import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.KeepScreenOnEnabledRepository
 import kurou.kodriver.domain.repository.LowVolumeWarningEnabledPreferencesRepository
@@ -58,6 +59,11 @@ class SaveSettingsUseCasesTest {
     @Test
     fun `設定保存UseCaseはRepositoryの対応するメソッドへ委譲する その2`() =
         runTest {
+            assertSaves<AutoSwitchSimulatorEnabledPreferencesRepository>(
+                useCaseName = "SaveAutoSwitchSimulatorEnabledUseCase",
+                save = { saveAutoSwitchSimulatorEnabled(false) },
+                useCase = { SaveAutoSwitchSimulatorEnabledUseCase(it)(false) },
+            )
             assertSaves<LowVolumeWarningEnabledPreferencesRepository>(
                 useCaseName = "SaveLowVolumeWarningEnabledUseCase",
                 save = { saveLowVolumeWarningEnabled(false) },

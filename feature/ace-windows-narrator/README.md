@@ -62,7 +62,7 @@ ACE の手動読み上げは、一覧の ▶ と Windows のセットホット�
 対応項目なしは
 「読み上げる項目がありません」、全項目が空白なら空文字とする。
 自動読み上げのスイッチ・閾値・`remainingFuelWarned` 等の判定状態は変更せず、
-開始音・ログ・手動優先の読み上げには既存の `RemainingFuel.Root` を使う。
+開始音・ログ・手動優先の読み上げのキーは先頭の対応項目から決まる（手動項目定義の `eventKey`。対応項目がなければ `RemainingFuel.Root`）。
 `manualReadoutItemKeys(Simulator.AceWindows.id)` は続けて既存の `AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value`（`ace_windows_auto_remaining_fuel_laps`）を返し、手動の「燃料残り周回数」を選択できる。
 `currentRemainingFuelLaps(data)` は `AceWindowsRemainingFuelLapsData.remainingLaps` の整数部を返し、未受信・受信から5秒超・非有限・負値・上限超過は null（データなし）とする。ちょうど0は0周として扱い、固定文言「燃料は残り1周未満」を読む。
 手動専用の `ACE_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT`（「燃料は残り約{laps}周」）を `formatAceWindowsRemainingFuelLapsReadoutText` で置換し、値が null の項目は「燃料残り周回数はデータがありません」を読む。
@@ -80,7 +80,7 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 `findUnknownAceWindowsTyreTemperatureReadoutPlaceholders` を使い、詳細画面ではタイヤカテゴリ、プレビューは90℃。
 `AceWindowsTyreTemperatureCurrentValue` の本文をセットの保存順に連結し、空欄は読み上げない。
 自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。
-開始音とログには既存の `RemainingFuel.Root` を使い、手動優先で読み上げる。
+開始音とログには先頭の対応項目のキー（先頭がタイヤ温度なら `TyreTemperature.Root`）を使い、手動優先で読み上げる。
 
 手動「ブレーキ温度」は既存の `AceWindowsReadoutItemKey.BrakeTemperature.Root` を使い、
 `currentMaxBrakeTemperatureCelsius` で `AceWindowsBrakeTemperatureData.wheels` の有限かつ0より大きい
@@ -88,7 +88,7 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 「ブレーキ温度はデータがありません」を読む。既定文言は `ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`
 （「ブレーキ温度は{celsius}℃」）。詳細画面ではブレーキカテゴリ、プレビューは500℃。
 自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。
-開始音とログには他の ACE 手動項目と同じ `RemainingFuel.Root` を使う。
+開始音とログには先頭の対応項目のキー（先頭がブレーキ温度なら `BrakeTemperature.Root`）を使う。
 
 手動「前後車ギャップ」は新設の `AceWindowsReadoutItemKey.CarGap.Root`（`ace_windows_auto_car_gap`）を使う手動専用の1項目で、
 自動読み上げのスイッチ・保存設定は持たない（LMU の `ClassCarGap.Ahead` / `Behind` とは違い前後を1項目にまとめる）。
@@ -100,7 +100,7 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 `findUnknownAceWindowsCarGapReadoutPlaceholders` で `{ahead}` `{behind}` 以外を未知として検出し、詳細画面の挿入チップは
 「前方{ahead}秒、後方{behind}秒」をまとめて挿入する。詳細画面のカテゴリはタイム、プレビューは前方1.5秒・後方2.3秒（既定文言）。
 `AceWindowsCarGapCurrentValue` の本文をセットの保存順に連結し、空欄は読み上げない。
-読み上げ時の開始音とログには他の ACE 手動項目と同じ `RemainingFuel.Root` を使い、試聴の開始音には `VehicleApproach.Root` を使う（`AceWindowsCarGapCurrentValue.readoutItemKey`・定義の `eventKey`）。ACE の共有メモリはクラス情報を持たず、マルチクラスレースもないため、
+読み上げ時の開始音とログ・試聴の開始音には `VehicleApproach.Root` を使う（`AceWindowsCarGapCurrentValue.readoutItemKey`・定義の `eventKey`）。ACE の共有メモリはクラス情報を持たず、マルチクラスレースもないため、
 クラス内かどうかは区別しない。
 
 音声認識の発話から届く `ObserveManualReadoutItemRequestsUseCase`（`ManualReadoutItemRequest(simulatorId, itemKey)`）も別の Job で購読し、ACE 宛ての依頼だけを、指定項目1つの一時セットとして `readManualReadout` に渡す。保存済みセットの編集文言は使わず既定文言で読む。1件の失敗で購読が止まらないよう依頼ごとに例外を `captureError` で記録する。

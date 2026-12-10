@@ -196,6 +196,30 @@ class OtherListViewModelCaptureErrorsTest : OtherListViewModelTestFixture() {
         }
 
     @Test
+    fun `シミュレーター自動切り替えの保存が失敗しても記録して例外を伝播させない`() =
+        runTest {
+            val error = IOException("fail")
+            val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+            mockkStatic(errorCapture)
+            every { captureError(error) } returns Unit
+            try {
+                stubObservedSettings()
+                coEvery { autoSwitchSimulatorEnabledRepository.saveAutoSwitchSimulatorEnabled(false) } throws error
+                val viewModel = createViewModel()
+
+                viewModel.onAutoSwitchSimulatorEnabledChange(false)
+                advanceUntilIdle()
+
+                coVerify(exactly = 1) { autoSwitchSimulatorEnabledRepository.saveAutoSwitchSimulatorEnabled(false) }
+                verify(exactly = 1) { autoSwitchSimulatorEnabledRepository.observeAutoSwitchSimulatorEnabled() }
+                verify(exactly = 1) { captureError(error) }
+                confirmVerified(errorCapture, autoSwitchSimulatorEnabledRepository)
+            } finally {
+                unmockkStatic(errorCapture)
+            }
+        }
+
+    @Test
     fun `ハプティックフィードバックの保存が失敗しても記録して例外を伝播させない`() =
         runTest {
             val error = IOException("fail")

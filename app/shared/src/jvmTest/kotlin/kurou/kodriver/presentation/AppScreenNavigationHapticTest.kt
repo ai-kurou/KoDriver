@@ -105,7 +105,7 @@ class AppScreenNavigationHapticTest {
         rule.waitForIdle()
 
         assertEquals("gt7_ps5", selectedId)
-        rule.onNodeWithTag("simulatorSelectionPopup").assertDoesNotExist()
+        rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()
         assertEquals(listOf(HapticFeedbackType.ContextClick, HapticFeedbackType.ContextClick), haptic.performedTypes)
     }
 
@@ -153,7 +153,7 @@ class AppScreenNavigationHapticTest {
         rule.waitForIdle()
 
         assertEquals("gt7_ps5", selectedId)
-        rule.onNodeWithTag("simulatorSelectionPopup").assertDoesNotExist()
+        rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()
         assertEquals(emptyList(), haptic.performedTypes)
     }
 
@@ -211,7 +211,7 @@ class AppScreenNavigationHapticTest {
         rule.waitForIdle()
 
         assertEquals("gt7_ps5", selectedId)
-        rule.onNodeWithTag("simulatorSelectionPopup").assertDoesNotExist()
+        rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()
         assertEquals(listOf(HapticFeedbackType.ContextClick, HapticFeedbackType.ContextClick), haptic.performedTypes)
     }
 
@@ -259,7 +259,7 @@ class AppScreenNavigationHapticTest {
         rule.waitForIdle()
 
         assertEquals("gt7_ps5", selectedId)
-        rule.onNodeWithTag("simulatorSelectionPopup").assertDoesNotExist()
+        rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()
         assertEquals(emptyList(), haptic.performedTypes)
     }
 }

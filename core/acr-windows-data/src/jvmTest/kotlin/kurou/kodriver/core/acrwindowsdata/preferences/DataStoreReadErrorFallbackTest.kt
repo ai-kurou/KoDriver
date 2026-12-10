@@ -1,0 +1,87 @@
+package kurou.kodriver.core.acrwindowsdata.preferences
+
+import androidx.datastore.core.DataStore
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
+import java.io.IOException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class DataStoreReadErrorFallbackTest {
+    private data class FakePreferences(
+        val value: Int = 0,
+    )
+
+    private class FakeDataStore<T>(
+        override val data: Flow<T>,
+    ) : DataStore<T> {
+        var updatedValue: T? = null
+
+        override suspend fun updateData(transform: suspend (t: T) -> T): T =
+            transform(data.toList().last()).also { updatedValue = it }
+    }
+
+    @Test
+    fun `IOExceptionのときデフォルト値を1回だけemitし間隔を延ばしながら読み直して回復後の値を流す`() =
+        runTest {
+            val readTimes = mutableListOf<Long>()
+            val flow =
+                flow {
+                    readTimes += currentTime
+                    if (readTimes.size <= 7) throw IOException("read failed")
+                    emit(FakePreferences(value = 1))
+                }
+
+            val emitted = flow.fallbackOnReadError(FakePreferences()).toList()
+
+            assertEquals(listOf(FakePreferences(), FakePreferences(value = 1)), emitted)
+            assertEquals(listOf(0L, 1_000L, 3_000L, 7_000L, 15_000L, 31_000L, 61_000L, 91_000L), readTimes)
+        }
+
+    @Test
+    fun `IOException以外の例外はそのまま伝播する`() =
+        runTest {
+            val flow = flow<FakePreferences> { throw IllegalStateException("boom") }
+
+            assertFailsWith<IllegalStateException> {
+                flow.fallbackOnReadError(FakePreferences()).toList()
+            }
+        }
+
+    @Test
+    fun `正常時は元の値がそのまま流れる`() =
+        runTest {
+            val flow = flow { emit(FakePreferences(value = 2)) }
+
+            assertEquals(listOf(FakePreferences(value = 2)), flow.fallbackOnReadError(FakePreferences()).toList())
+        }
+
+    @Test
+    fun `デコレータのdataは読み取り失敗時にデフォルト値を返す`() =
+        runTest {
+            val delegate = FakeDataStore<FakePreferences>(flow { throw IOException("read failed") })
+
+            val dataStore = FallbackOnReadErrorDataStore(delegate, FakePreferences(value = 3))
+
+            assertEquals(FakePreferences(value = 3), dataStore.data.first())
+        }
+
+    @Test
+    fun `デコレータのupdateDataは委譲先をそのまま呼ぶ`() =
+        runTest {
+            val delegate = FakeDataStore(flow { emit(FakePreferences(value = 1)) })
+
+            val dataStore = FallbackOnReadErrorDataStore(delegate, FakePreferences())
+            val updated = dataStore.updateData { it.copy(value = it.value + 1) }
+
+            assertEquals(FakePreferences(value = 2), updated)
+            assertEquals(FakePreferences(value = 2), delegate.updatedValue)
+        }
+}

@@ -1,15 +1,25 @@
 package kurou.kodriver.data.preferences
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.Serializer
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DataStoreReadErrorFallbackTest {
     private data class FakePreferences(
         val value: Int = 0,
@@ -25,17 +35,20 @@ class DataStoreReadErrorFallbackTest {
     }
 
     @Test
-    fun `IOExceptionのときデフォルト値を1回emitして正常終了する`() =
+    fun `IOExceptionのときデフォルト値を1回だけemitし間隔を延ばしながら読み直して回復後の値を流す`() =
         runTest {
+            val readTimes = mutableListOf<Long>()
             val flow =
                 flow {
+                    readTimes += currentTime
+                    if (readTimes.size <= 7) throw IOException("read failed")
                     emit(FakePreferences(value = 1))
-                    throw IOException("read failed")
                 }
 
             val emitted = flow.fallbackOnReadError(FakePreferences()).toList()
 
-            assertEquals(listOf(FakePreferences(value = 1), FakePreferences()), emitted)
+            assertEquals(listOf(FakePreferences(), FakePreferences(value = 1)), emitted)
+            assertEquals(listOf(0L, 1_000L, 3_000L, 7_000L, 15_000L, 31_000L, 61_000L, 91_000L), readTimes)
         }
 
     @Test
@@ -63,7 +76,38 @@ class DataStoreReadErrorFallbackTest {
 
             val dataStore = FallbackOnReadErrorDataStore(delegate, FakePreferences(value = 3))
 
-            assertEquals(listOf(FakePreferences(value = 3)), dataStore.data.toList())
+            assertEquals(FakePreferences(value = 3), dataStore.data.first())
+        }
+
+    @Test
+    fun `実際のDataStoreでも再購読で読み直して保存値を返す`() =
+        runTest {
+            val file = Files.createTempFile("kodriver_read_retry_test", null).toFile().apply { writeText("7") }
+            var failures = 1
+            val serializer =
+                object : Serializer<Int> {
+                    override val defaultValue = 0
+
+                    override suspend fun readFrom(input: InputStream): Int {
+                        if (failures-- > 0) throw IOException("read failed")
+                        return input.readBytes().decodeToString().toInt()
+                    }
+
+                    override suspend fun writeTo(
+                        t: Int,
+                        output: OutputStream,
+                    ) = output.write(t.toString().encodeToByteArray())
+                }
+            val dataStore = DataStoreFactory.create(serializer = serializer, scope = backgroundScope) { file }
+
+            val emitted =
+                dataStore.data
+                    .fallbackOnReadError(-1)
+                    .take(2)
+                    .toList()
+
+            assertEquals(listOf(-1, 7), emitted)
+            file.delete()
         }
 
     @Test

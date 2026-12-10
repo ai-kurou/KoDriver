@@ -91,6 +91,11 @@ Android の `ManualReadoutHotkeyRepository` は `UnsupportedManualReadoutHotkeyR
 
 `WakeWordHotkeyPreferencesRepository` はウェイクワードホットキーの割り当てを `wake_word_hotkey_preferences.pb` に保存し、Android・Desktop の DataModule に登録する。仮想キーコード（protobuf フィールド1、null は割り当てなし）と修飾キー（フィールド2、null・不明値は Ctrl + Alt）を保持する。
 
+シミュレーター起動時の自動切り替えの有効状態は `AutoSwitchSimulatorEnabledPreferencesRepository` が
+`auto_switch_simulator_enabled_preferences.pb` に保存し、既定値は domain の
+`AUTO_SWITCH_SIMULATOR_ENABLED_DEFAULT` を参照する。Android・Desktop の DataModule に登録する。
+Android は他アプリのプロセスを検出できないため、`SimulatorProcessRepository` の Android 実装 `WebSocketSimulatorProcessRepository` が、サーバーの `/ws/launched_simulator` から起動したシミュレーターの ID（JSON の文字列）を受け取り `Simulator` に変換して流す（未知の ID は無視、サーバーの IP が未設定の間は何も流さない）。再接続付きの `webSocketFlow` は `:core:lmu-windows-data` などと同じ実装を `websocket` パッケージに持つ。
+
 音量低下警告の有効状態は `LowVolumeWarningEnabledPreferencesRepository` が
 `low_volume_warning_enabled_preferences.pb` に保存し、既定値は domain の
 `LOW_VOLUME_WARNING_ENABLED_DEFAULT` を参照する。Android・Desktop の DataModule に登録する。

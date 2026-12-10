@@ -3,6 +3,7 @@ package kurou.kodriver.feature.autoreadoutlist
 import androidx.compose.ui.graphics.Color
 import kurou.kodriver.core.designsystem.ExtendedColorScheme
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
@@ -17,6 +18,7 @@ internal fun autoReadoutItemCategory(itemId: ReadoutItemKey): ManualReadoutItemC
         is LmuWindowsReadoutItemKey -> lmuWindowsItemCategory(itemId)
         is Gt7Ps5ReadoutItemKey -> gt7Ps5ItemCategory(itemId)
         is AceWindowsReadoutItemKey -> aceWindowsItemCategory(itemId)
+        is AcrWindowsReadoutItemKey -> acrWindowsItemCategory(itemId)
         else -> null
     }
 
@@ -59,6 +61,12 @@ private fun aceWindowsItemCategory(itemId: AceWindowsReadoutItemKey): ManualRead
         is AceWindowsReadoutItemKey.CarGap,
         is AceWindowsReadoutItemKey.FfbClipping,
         -> null
+    }
+
+private fun acrWindowsItemCategory(itemId: AcrWindowsReadoutItemKey): ManualReadoutItemCategory =
+    when (itemId) {
+        is AcrWindowsReadoutItemKey.BrakeTemperature -> ManualReadoutItemCategory.BRAKE
+        is AcrWindowsReadoutItemKey.TyrePressure -> ManualReadoutItemCategory.TYRE
     }
 
 /** 手動タブ・音声タブと同じ、読み上げカテゴリ専用の拡張カラー。 */

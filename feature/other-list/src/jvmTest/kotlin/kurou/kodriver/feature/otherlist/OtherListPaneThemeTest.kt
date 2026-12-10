@@ -56,6 +56,7 @@ class OtherListPaneThemeTest {
                     onDynamicColorEnabledChange = {},
                     onHapticFeedbackEnabledChange = {},
                     onStartupEnabledChange = {},
+                    onAutoSwitchSimulatorEnabledChange = {},
                 )
             }
         }

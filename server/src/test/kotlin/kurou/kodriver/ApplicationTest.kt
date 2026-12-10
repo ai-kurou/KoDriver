@@ -11,6 +11,7 @@ import io.ktor.server.testing.testApplication
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
+import io.mockk.mockk
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -52,6 +53,8 @@ import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLa
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreCarcassTemperatureUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsVehicleApproachUseCase
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsCarGapData
@@ -114,7 +117,9 @@ import kurou.kodriver.domain.model.BrakeThicknessMeters
 import kurou.kodriver.domain.model.CelsiusReading
 import kurou.kodriver.domain.model.FuelPercent
 import kurou.kodriver.domain.model.PressureKpa
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
+import kurou.kodriver.domain.repository.SimulatorProcessRepository
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -185,6 +190,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -251,6 +257,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -315,6 +322,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -391,6 +399,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -463,6 +472,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -539,6 +549,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -618,6 +629,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsBrakeTemperature =
@@ -700,6 +712,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsTyreCarcassTemperature =
@@ -786,6 +799,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -869,6 +883,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -952,6 +967,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1028,6 +1044,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1108,6 +1125,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1189,6 +1207,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1272,6 +1291,7 @@ class ApplicationTest {
                                         EmptyLmuWindowsCarGapRepository,
                                     ),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1355,6 +1375,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsFuel = ObserveAceWindowsFuelUseCase(repository),
@@ -1438,6 +1459,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsFlag = ObserveAceWindowsFlagUseCase(repository),
@@ -1519,6 +1541,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsStatus = ObserveAceWindowsStatusUseCase(repository),
@@ -1602,6 +1625,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsVehicleApproach = ObserveAceWindowsVehicleApproachUseCase(repository),
@@ -1679,6 +1703,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsBestLapTime = ObserveAceWindowsBestLapTimeUseCase(repository),
@@ -1756,6 +1781,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsRemainingFuelLaps =
@@ -1839,6 +1865,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsGap = ObserveAceWindowsGapUseCase(repository),
@@ -1919,6 +1946,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsOverallPosition = ObserveAceWindowsOverallPositionUseCase(repository),
@@ -1999,6 +2027,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsFfbClipping = ObserveAceWindowsFfbClippingUseCase(repository),
@@ -2077,6 +2106,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2153,6 +2183,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2230,6 +2261,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2309,6 +2341,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2390,6 +2423,7 @@ class ApplicationTest {
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2417,6 +2451,7 @@ class ApplicationTest {
                             emptyLmuWindowsServerUseCases().copy(
                                 observeLmuWindows = ObserveLmuWindowsUseCase(repository),
                             ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows = emptyAceWindowsServerUseCases(),
                     ),
                 )
@@ -2447,6 +2482,11 @@ class ApplicationTest {
             startKoin {
                 modules(
                     module {
+                        single<SimulatorProcessRepository> {
+                            object : SimulatorProcessRepository {
+                                override fun observeLaunchedSimulators(): Flow<Simulator> = emptyFlow()
+                            }
+                        }
                         single<LmuWindowsFlagRepository> { FakeLmuWindowsFlagRepository() }
                         single<LmuWindowsVehicleApproachRepository> { EmptyLmuWindowsVehicleApproachRepository }
                         single<LmuWindowsVehicleDamageRepository> { EmptyLmuWindowsVehicleDamageRepository }
@@ -2480,6 +2520,8 @@ class ApplicationTest {
                         single<LmuWindowsTyreDetachedRepository> { EmptyLmuWindowsTyreDetachedRepository }
                         single<LmuWindowsCarGapRepository> { EmptyLmuWindowsCarGapRepository }
                         single<LmuWindowsClassCarGapRepository> { EmptyLmuWindowsClassCarGapRepository }
+                        single<AcrWindowsVehicleRepository> { mockk() }
+                        single<AcrWindowsStatusRepository> { mockk() }
                     },
                 )
             }.koin

@@ -2,7 +2,7 @@
 
 ## プロジェクト概要
 
-Le Mans Ultimate（LMU）・Assetto Corsa EVO（ACE）から Windows 共有メモリ経由で、Gran Turismo 7（GT7 PS5）から UDP 経由でテレメトリデータを取得し、Compose Multiplatform アプリで表示・OS標準TTSによる自由文言の読み上げと開始音のWAV再生によるアナウンスを行う。マイクからの音声認識はオフラインの Vosk（Android・Desktop 共通、日本語モデルはビルド時に取得して同梱）で行う（詳細は `core/speech-recognition-data/README.md`）。デスクトップアプリ内で Ktor サーバーも起動し、LMU / ACE 由来の走行情報を WebSocket で配信する。
+Le Mans Ultimate（LMU）・Assetto Corsa EVO（ACE）・Assetto Corsa Rally（ACR）から Windows 共有メモリ経由で、Gran Turismo 7（GT7 PS5）から UDP 経由でテレメトリデータを取得し、Compose Multiplatform アプリで表示・OS標準TTSによる自由文言の読み上げと開始音のWAV再生によるアナウンスを行う。マイクからの音声認識はオフラインの Vosk（Android・Desktop 共通、日本語モデルはビルド時に取得して同梱）で行う（詳細は `core/speech-recognition-data/README.md`）。デスクトップアプリ内で Ktor サーバーも起動し、LMU / ACE / ACR 由来の走行情報を WebSocket で配信する。
 
 ---
 
@@ -29,7 +29,7 @@ Le Mans Ultimate（LMU）・Assetto Corsa EVO（ACE）から Windows 共有メ�
 - ユーザー設定のデフォルト値・読み上げキーはシミュレーター固有値なら各シミュレーターのドメインモジュールに置き、feature には仕様値を置かない。命名規則（`XXX_DEFAULT` など）も同ファイルに従う。新しい読み上げキーは、そのシミュレーターの `*ReadoutItemKeys.kt` のキー一覧にも追加する。
 
 ### ReadoutItemKey の配線（listPane / detailPane とNarratorの読み上げ判定の一致）
-`ReadoutItemKey` を新設・変更する際は、listPane/detailPaneのスイッチの保存先 `DataStore` と、Narrator側の実際の読み上げ判定ロジックへの配線が一致しているかを必ず確認すること。片方だけ実装すると、スイッチが存在するのに効果がない死んだ実装になる（過去に #464, #472 のバグが発生）。詳細・確認手順は [`docs/readout-item-key-wiring.md`](docs/readout-item-key-wiring.md) を参照。
+`ReadoutItemKey` を新設・変更する際は、listPane/detailPaneのスイッチの保存先 `DataStore` と、Narrator側の実際の読み上げ判定ロジックへの配線が一致しているかを必ず確認すること。片方だけ実装すると、スイッチが存在するのに効果がない死んだ実装になる。詳細・確認手順は [`docs/readout-item-key-wiring.md`](docs/readout-item-key-wiring.md) を参照。
 
 ### 実装前の類似コード確認
 
@@ -37,7 +37,7 @@ Le Mans Ultimate（LMU）・Assetto Corsa EVO（ACE）から Windows 共有メ�
 
 ### NarratorViewModel は共通化しない
 
-`Gt7Ps5NarratorViewModel`・`LmuWindowsNarratorViewModel`・`AceWindowsNarratorViewModel` は、共通ViewModel基底やシミュレーター横断の共通購読ロジックへ切り出さない（シミュレーターごとに `ReadoutItemKey`・判定対象・購読するUseCase群が異なるため）。新しいシミュレーター向けには既存の類似ViewModelの構成をそのままコピーして書いてよい。理由・詳細は [`docs/narrator-viewmodel-design.md`](docs/narrator-viewmodel-design.md) を参照。
+`Gt7Ps5NarratorViewModel`・`LmuWindowsNarratorViewModel`・`AceWindowsNarratorViewModel`・`AcrWindowsNarratorViewModel` は、共通ViewModel基底やシミュレーター横断の共通購読ロジックへ切り出さない（シミュレーターごとに `ReadoutItemKey`・判定対象・購読するUseCase群が異なるため）。新しいシミュレーター向けには既存の類似ViewModelの構成をそのままコピーして書いてよい。理由・詳細は [`docs/narrator-viewmodel-design.md`](docs/narrator-viewmodel-design.md) を参照。
 
 ---
 

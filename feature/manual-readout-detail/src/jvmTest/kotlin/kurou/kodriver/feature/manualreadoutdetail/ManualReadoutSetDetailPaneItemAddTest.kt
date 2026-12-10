@@ -13,6 +13,8 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.gt7ps5.model.gt7Ps5ManualReadoutItemDefinitions
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemKeys
+import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
@@ -118,13 +120,45 @@ class ManualReadoutSetDetailPaneItemAddTest {
     }
 
     @Test
-    fun `ACEのブレーキ温度を追加すると既定文言とプレビューと摂氏の挿入を表示する`() {
+    fun `ACEとACRのブレーキ温度を追加すると既定文言とプレビューと摂氏の挿入を表示する`() {
+        fun uiState(
+            simulator: Simulator,
+            key: String,
+        ) = ManualReadoutSetDetailUiState(simulatorId = simulator.id, setNumber = 1, availableItemKeys = listOf(key))
+
+        val cases =
+            listOf(
+                uiState(Simulator.AceWindows, AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                uiState(Simulator.AcrWindows, AcrWindowsReadoutItemKey.BrakeTemperature.Root.value),
+            )
+        val state = mutableStateOf(cases.first())
+        rule.setContent {
+            KoDriverTheme {
+                ManualReadoutSetDetailPane(
+                    uiState = state.value,
+                    onAddItem = { state.value = state.value.copy(selectedItemKeys = listOf(it)) },
+                    onDelete = {},
+                )
+            }
+        }
+        cases.forEach { case ->
+            state.value = case
+            rule.onNodeWithText("＋ 項目を追加").performClick()
+            rule.onNodeWithText("ブレーキ温度").performScrollTo().performClick()
+            rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("ブレーキ温度は500℃")
+            rule.onNodeWithText("{celsius}を挿入").assertExists()
+            rule.onNodeWithText("{celsius} は現在の項目の最高温度（℃）に置き換わります").assertExists()
+        }
+    }
+
+    @Test
+    fun `ACRのタイヤ空気圧を追加するとキロパスカルの挿入を表示する`() {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.AceWindows.id,
+                    simulatorId = Simulator.AcrWindows.id,
                     setNumber = 1,
-                    availableItemKeys = aceWindowsManualReadoutItemDefinitions.keys.toList(),
+                    availableItemKeys = listOf(AcrWindowsReadoutItemKey.TyrePressure.Root.value),
                 ),
             )
         rule.setContent {
@@ -137,10 +171,10 @@ class ManualReadoutSetDetailPaneItemAddTest {
             }
         }
         rule.onNodeWithText("＋ 項目を追加").performClick()
-        rule.onNodeWithText("ブレーキ温度").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("ブレーキ温度は500℃")
-        rule.onNodeWithText("{celsius}を挿入").assertExists()
-        rule.onNodeWithText("{celsius} は現在の項目の最高温度（℃）に置き換わります").assertExists()
+        rule.onNodeWithText("タイヤ空気圧").performScrollTo().performClick()
+        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("タイヤ空気圧は最低190キロパスカル")
+        rule.onNodeWithText("{kpa}を挿入").assertExists()
+        rule.onNodeWithText("{kpa} は4輪のうち最も低い空気圧（kPa）に置き換わります").assertExists()
     }
 
     @Test

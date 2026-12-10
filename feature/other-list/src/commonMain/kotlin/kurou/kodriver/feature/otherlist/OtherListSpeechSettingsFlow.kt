@@ -10,7 +10,7 @@ import kurou.kodriver.domain.usecase.ObserveVoiceSpeedUseCase
 import kurou.kodriver.domain.usecase.ObserveVoiceUseCase
 
 /** 読み上げ設定の観測値を表示状態へ集約する。実行のライフサイクルは呼び出し元に従う。 */
-public class OtherListSpeechSettingsFlow(
+internal class OtherListSpeechSettingsFlow(
     private val observeVoice: ObserveVoiceUseCase,
     private val observeVoiceSpeed: ObserveVoiceSpeedUseCase,
     private val observeVoicePitch: ObserveVoicePitchUseCase,

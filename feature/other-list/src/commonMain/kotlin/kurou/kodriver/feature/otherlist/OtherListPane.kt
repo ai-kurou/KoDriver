@@ -78,7 +78,7 @@ internal fun otherListRowLayout(
  * OtherList の画面を表示する Composable。
  */
 @Composable
-public fun OtherListPane(
+internal fun OtherListPane(
     uiState: OtherListUiState,
     onItemClick: (OtherListItemType) -> Unit,
     onOverlayVisibleChange: (Boolean) -> Unit,
@@ -86,6 +86,7 @@ public fun OtherListPane(
     onDynamicColorEnabledChange: (Boolean) -> Unit,
     onHapticFeedbackEnabledChange: (Boolean) -> Unit,
     onStartupEnabledChange: (Boolean) -> Unit,
+    onAutoSwitchSimulatorEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onAppVersionTapped: () -> Unit = {},
     restoreFocusItemKey: String? = null,
@@ -104,6 +105,7 @@ public fun OtherListPane(
             onDynamicColorEnabledChange,
             onHapticFeedbackEnabledChange,
             onStartupEnabledChange,
+            onAutoSwitchSimulatorEnabledChange,
         ) {
             OtherListSwitchCallbacks(
                 onOverlayVisibleChange = onOverlayVisibleChange,
@@ -111,6 +113,7 @@ public fun OtherListPane(
                 onDynamicColorEnabledChange = onDynamicColorEnabledChange,
                 onHapticFeedbackEnabledChange = onHapticFeedbackEnabledChange,
                 onStartupEnabledChange = onStartupEnabledChange,
+                onAutoSwitchSimulatorEnabledChange = onAutoSwitchSimulatorEnabledChange,
             )
         }
     FocusFirstRowOnEntry(
@@ -222,6 +225,7 @@ private fun OtherListPanePreview() {
             onDynamicColorEnabledChange = {},
             onHapticFeedbackEnabledChange = {},
             onStartupEnabledChange = {},
+            onAutoSwitchSimulatorEnabledChange = {},
         )
     }
 }

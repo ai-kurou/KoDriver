@@ -15,6 +15,7 @@ import kurou.kodriver.data.preferences.JvmHapticFeedbackEnabledRepository
 import kurou.kodriver.data.preferences.JvmKeepScreenOnEnabledRepository
 import kurou.kodriver.data.preferences.createAndroidAudioUsagePreferencesRepository
 import kurou.kodriver.data.preferences.createAutoReadoutPreferencesRepository
+import kurou.kodriver.data.preferences.createAutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.data.preferences.createConsoleAddressPreferencesRepository
 import kurou.kodriver.data.preferences.createDebugStateCardOrderPreferencesRepository
 import kurou.kodriver.data.preferences.createFeedbackCooldownPreferencesRepository
@@ -39,6 +40,7 @@ import kurou.kodriver.data.preferences.createVoicePitchPreferencesRepository
 import kurou.kodriver.data.preferences.createVoicePreferencesRepository
 import kurou.kodriver.data.preferences.createVoiceSpeedPreferencesRepository
 import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
+import kurou.kodriver.data.process.JvmSimulatorProcessRepository
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
 import kurou.kodriver.data.telemetrylog.createTelemetryLogRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
@@ -63,6 +65,7 @@ import kurou.kodriver.domain.overlay.repository.OverlayVisiblePreferencesReposit
 import kurou.kodriver.domain.overlay.repository.OverlayWindowBoundsPreferencesRepository
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
 import kurou.kodriver.domain.repository.AppUpdateRepository
+import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.HapticFeedbackAvailabilityRepository
 import kurou.kodriver.domain.repository.HapticFeedbackEnabledRepository
@@ -73,6 +76,7 @@ import kurou.kodriver.domain.repository.QueuePreferencesRepository
 import kurou.kodriver.domain.repository.ReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.ReadoutStartSoundPreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
+import kurou.kodriver.domain.repository.SimulatorProcessRepository
 import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
 import kurou.kodriver.domain.repository.SpeechPlaybackStateRepository
 import kurou.kodriver.domain.repository.ThemePreferencesRepository
@@ -205,6 +209,9 @@ private fun desktopDataModuleAppPreferences(directory: String) =
         single<OverlayVisiblePreferencesRepository> {
             createOverlayVisiblePreferencesRepository(directory = directory)
         }
+        single<AutoSwitchSimulatorEnabledPreferencesRepository> {
+            createAutoSwitchSimulatorEnabledPreferencesRepository(directory = directory)
+        }
         single<LowVolumeWarningEnabledPreferencesRepository> {
             createLowVolumeWarningEnabledPreferencesRepository(directory = directory)
         }
@@ -238,6 +245,8 @@ private fun desktopDataModulePlatform(directory: String) =
             createTelemetryLogRepository(directory = directory)
         }
         single<FeedbackSenderRepository> { SentryFeedbackSenderRepository() }
+        // シミュレーターのプロセス起動検出（実行中プロセスの実行ファイル名をポーリング）
+        single<SimulatorProcessRepository> { JvmSimulatorProcessRepository() }
     }
 
 /** オーバーレイ・メインウィンドウの位置・サイズの DataStore Repository バインド。 */

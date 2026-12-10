@@ -2,6 +2,8 @@ package kurou.kodriver.feature.main
 
 import kurou.kodriver.domain.acewindows.usecase.CheckAceWindowsConnectionUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
+import kurou.kodriver.domain.acrwindows.usecase.CheckAcrWindowsConnectionUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.CheckGt7Ps5ConnectionUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
 import kurou.kodriver.domain.lmuwindows.usecase.CheckLmuWindowsConnectionUseCase
@@ -9,11 +11,13 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
 import kurou.kodriver.domain.usecase.CheckHapticFeedbackAvailableUseCase
+import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveDeviceVolumeUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveEffectiveKeepScreenOnUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveKeepScreenOnEnabledUseCase
+import kurou.kodriver.domain.usecase.ObserveLaunchedSimulatorUseCase
 import kurou.kodriver.domain.usecase.ObserveLowVolumeWarningUseCase
 import kurou.kodriver.domain.usecase.ObserveMainWindowBoundsUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
@@ -56,13 +60,17 @@ public val mainModule: Module =
         factory { CheckAccessLocalNetworkPermissionGrantedUseCase(get()) }
         factory { ObserveSelectedSimulatorUseCase(get()) }
         factory { SaveSelectedSimulatorUseCase(get()) }
+        factory { ObserveLaunchedSimulatorUseCase(get()) }
+        factory { ObserveAutoSwitchSimulatorEnabledUseCase(get()) }
         // 接続状況バナー（ConnectionBannerViewModel・各 BannerConnectionChecker）が使う接続確認 UseCase
         factory { CheckLmuWindowsConnectionUseCase(get()) }
         factory { CheckAceWindowsConnectionUseCase(get()) }
+        factory { CheckAcrWindowsConnectionUseCase(get()) }
         factory { CheckGt7Ps5ConnectionUseCase(get()) }
         factory { ObserveLmuWindowsUseCase(get()) }
         factory { ObserveGt7Ps5UseCase(get()) }
         factory { ObserveAceWindowsStatusUseCase(get()) }
+        factory { ObserveAcrWindowsStatusUseCase(get()) }
         factory { ObserveDeviceVolumeUseCase(get()) }
         factory { ObserveSoundVolumeUseCase(get()) }
         factory { ObserveSilentOutputCauseUseCase(get()) }
@@ -71,12 +79,19 @@ public val mainModule: Module =
             val observeLmuWindows: ObserveLmuWindowsUseCase = get()
             val observeGt7Ps5: ObserveGt7Ps5UseCase = get()
             val observeAceWindowsStatus: ObserveAceWindowsStatusUseCase = get()
+            val observeAcrWindowsStatus: ObserveAcrWindowsStatusUseCase = get()
             ObserveTelemetryReceivingUseCase(get()) { simulator ->
-                selectTelemetryStream(simulator, observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus)
+                selectTelemetryStream(
+                    simulator,
+                    observeLmuWindows,
+                    observeGt7Ps5,
+                    observeAceWindowsStatus,
+                    observeAcrWindowsStatus,
+                )
             }
         }
         factory { ObserveEffectiveKeepScreenOnUseCase(get(), get()) }
-        factory { AppScreenSettingsUseCases(get(), get(), get(), get(), get()) }
+        factory { AppScreenSettingsUseCases(get(), get(), get(), get(), get(), get(), get()) }
         // デスクトップのメインウィンドウの位置・サイズ復元（rememberMainWindowBounds / rememberMainWindowBoundsSaver が使う）
         factory { ObserveMainWindowBoundsUseCase(get()) }
         factory { SaveMainWindowBoundsUseCase(get()) }

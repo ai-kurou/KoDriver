@@ -9,7 +9,7 @@ import kurou.kodriver.domain.model.OTHER_LIST_DEVICE_VOLUME_POLLING_INTERVAL_MS
 import kurou.kodriver.domain.usecase.GetDeviceVolumeUseCase
 
 /** OtherList が購読中に取得する端末マスター音量を提供する。 */
-public class OtherListDeviceVolumeFlow(
+internal class OtherListDeviceVolumeFlow(
     private val getDeviceVolume: GetDeviceVolumeUseCase,
 ) {
     public val volume: Flow<Int> =

@@ -299,7 +299,7 @@ internal fun LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
                     ThresholdSlider(
                         value = uiState.sustainedApproachDurationSeconds.toFloat(),
                         valueRange = SUSTAINED_DURATION_MIN..SUSTAINED_DURATION_MAX,
-                        steps = 5,
+                        steps = (SUSTAINED_DURATION_MAX - SUSTAINED_DURATION_MIN).toInt() - 1,
                         labelFormatter = { sustainedDurationLabel.formatSliderLabel(it.roundToInt().toFloat()) },
                         onValueChangeFinished = { onSustainedApproachDurationSecondsChanged(it.roundToInt()) },
                         defaultValue = defaultSustainedDuration,

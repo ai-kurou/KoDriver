@@ -101,6 +101,7 @@ import kurou.kodriver.core.designsystem.koDriverNumericTextStyle
 import kurou.kodriver.core.designsystem.listRowSelection
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -128,6 +129,7 @@ private fun itemIcon(itemId: ReadoutItemKey): SymbolIcon =
         is LmuWindowsReadoutItemKey -> lmuWindowsItemIcon(itemId)
         is Gt7Ps5ReadoutItemKey -> gt7Ps5ItemIcon(itemId)
         is AceWindowsReadoutItemKey -> aceWindowsItemIcon(itemId)
+        is AcrWindowsReadoutItemKey -> acrWindowsItemIcon(itemId)
         else -> error("Unsupported ReadoutItemKey: ${itemId.value}")
     }
 
@@ -355,8 +357,8 @@ private fun ReorderableCollectionItemScope.AutoReadoutReorderableRow(
                 },
             ),
         readoutEnabled = uiState.autoReadoutEnabledStates.readoutEnabled(item),
-        queueEnabled = uiState.queueEnabledStates[item] ?: false,
-        startSoundEnabled = uiState.startSoundEnabledStates[item] ?: true,
+        queueEnabled = queueEnabledOf(uiState.queueEnabledStates, item),
+        startSoundEnabled = startSoundEnabledOf(uiState.startSoundEnabledStates, item),
         isSelected = isSelected,
         onItemClick = onItemClick,
         onQueueEnabledChanged = onQueueEnabledChanged,
@@ -411,10 +413,13 @@ private fun AutoReadoutListItemCard(
             )
         }
     val partEnabled = autoReadoutRowPartEnabled(hasStartSound, hasQueue, readoutEnabled)
-    val openDetail = {
-        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-        onItemClick(item)
-    }
+    val openDetail: () -> Unit =
+        remember(item, onItemClick, haptic) {
+            {
+                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                onItemClick(item)
+            }
+        }
     val categoryColor =
         autoReadoutItemCategory(item)?.let { autoReadoutCategoryColor(it, KoDriverExtendedColors.current) }
     val visualStyle = autoReadoutListItemVisualStyle(readoutEnabled, MaterialTheme.colorScheme, categoryColor)

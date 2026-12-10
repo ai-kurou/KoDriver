@@ -14,6 +14,10 @@ digraph G {
   ":feature:ace-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:ace-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-auto-readout-tyre-pressure-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:auto-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -70,10 +74,12 @@ digraph G {
   ":app:shared" -> ":feature:lmu-windows-narrator"
   ":app:shared" -> ":feature:gt7-ps5-narrator"
   ":app:shared" -> ":feature:ace-windows-narrator"
+  ":app:shared" -> ":feature:acr-windows-narrator"
   ":app:shared" -> ":feature:narrator-overlay"
   ":app:shared" -> ":feature:lmu-windows-debug-state-detail"
   ":app:shared" -> ":feature:gt7-ps5-debug-state-detail"
   ":app:shared" -> ":feature:ace-windows-debug-state-detail"
+  ":app:shared" -> ":feature:acr-windows-debug-state-detail"
   ":app:shared" -> ":feature:other-license-detail"
   ":app:shared" -> ":feature:other-android-audio-usage-detail"
   ":app:shared" -> ":feature:other-list"
@@ -119,5 +125,7 @@ digraph G {
   ":app:shared" -> ":feature:ace-windows-auto-readout-my-best-lap-detail"
   ":app:shared" -> ":feature:ace-windows-auto-readout-remaining-fuel-laps-detail"
   ":app:shared" -> ":feature:ace-windows-auto-readout-brake-temperature-detail"
+  ":app:shared" -> ":feature:acr-windows-auto-readout-brake-temperature-detail"
+  ":app:shared" -> ":feature:acr-windows-auto-readout-tyre-pressure-detail"
   ":app:shared" -> ":feature:ace-windows-auto-readout-ffb-clipping-detail"
 }

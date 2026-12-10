@@ -30,26 +30,23 @@ class SimulatorLogoDisplayTest {
     }
 
     @Test
-    fun `ace_windowsはロゴ画像がないためnullを返す`() {
-        var painter by mutableStateOf<Painter?>(null)
+    fun `ace_windowsとacr_windowsはロゴ画像がないためnullを返す`() {
+        var logos: List<Painter?> = emptyList()
         composeRule.setContent {
-            painter = simulatorLogoImage("ace_windows")
+            logos = listOf(simulatorLogoImage("ace_windows"), simulatorLogoImage("acr_windows"))
         }
 
-        assertNull(painter)
+        assertEquals(listOf<Painter?>(null, null), logos)
     }
 
     @Test
-    fun `lmu_windowsとace_windowsのプラットフォーム名はWindows版を返す`() {
-        var lmu by mutableStateOf<String?>(null)
-        var ace by mutableStateOf<String?>(null)
+    fun `Windows版のシミュレーターのプラットフォーム名はWindows版を返す`() {
+        var labels: List<String?> = emptyList()
         composeRule.setContent {
-            lmu = simulatorPlatformLabel("lmu_windows")
-            ace = simulatorPlatformLabel("ace_windows")
+            labels = listOf("lmu_windows", "ace_windows", "acr_windows").map { simulatorPlatformLabel(it) }
         }
 
-        assertEquals("Windows版", lmu)
-        assertEquals("Windows版", ace)
+        assertEquals(listOf<String?>("Windows版", "Windows版", "Windows版"), labels)
     }
 
     @Test

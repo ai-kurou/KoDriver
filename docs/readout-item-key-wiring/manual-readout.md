@@ -6,7 +6,7 @@
 
 セット詳細で保存した `ManualReadoutSet.hotkeyVirtualKeyCode` は、Windows の
 `ManualReadoutHotkeyRepositoryImpl` が全シミュレーターの設定から観測して登録する。
-押下は `ManualReadoutRequest(simulatorId, setId)` で配信し、LMU・GT7・ACE Narrator はタブからの依頼と
+押下は `ManualReadoutRequest(simulatorId, setId)` で配信し、LMU・GT7・ACE・ACR Narrator はタブからの依頼と
 `merge` して同じ処理へ渡す。自分宛ての保存済みセットの項目と文言を参照し、手動読み上げの判定を使う。
 セット詳細は同じ Repository の登録状態を観測し、競合・失敗時の再試行もセット識別子付きで委譲する。
 Android は非対応実装を使い、キー未割り当て・非対応時は登録状態を表示しない。
@@ -20,7 +20,7 @@ Android は非対応実装を使い、キー未割り当て・非対応時は登
 - 文言はセットの `itemTexts` を使い、未保存なら手動専用の既定文言（下表の定数名）を使う。プレースホルダーは既存の `format…ReadoutText` で置換する。
 - 対応項目がない場合は「読み上げる項目がありません」（`MANUAL_READOUT_NO_ITEMS_TEXT`）を読む。
 - 自動読み上げのスイッチ・しきい値・重複抑止・周回内タイミング・警告済み状態（`remainingFuelWarned` 等）は変更しない。手動側は自動のスイッチや判定に従わない。
-- 開始音・ログ・優先度のキーは、LMU は先頭の対応項目から決まるキー、GT7 と ACE は `RemainingFuel.Root` 固定（LMU の詳細は下の補足）。
+- 開始音・ログ・優先度のキーは、LMU・ACE・ACR は先頭の対応項目から決まるキー（手動項目定義の `eventKey`。対応項目がなければ LMU は `RemainingVirtualEnergy.Root`、ACE は `RemainingFuel.Root`、ACR は `BrakeTemperature.Root`）、GT7 は `RemainingFuel.Root` 固定（LMU の詳細は下の補足）。
 - 1イベントは手動優先で読み上げ、同じ本文をログに保存する。
 
 ### LMU Windows（12項目）
@@ -66,6 +66,14 @@ GT7 PS5 の補足は次のとおり。
 - 空欄テンプレートなら、0周以下やデータ無しでも読まない。
 - GT7 と LMU のキーはそれぞれ `gt7_ps5_`・`lmu_windows_` 接頭辞を持ち衝突しない。
 
+### ACR Windows（2項目）
+
+手動項目の順は「ブレーキ温度」「タイヤ空気圧」。
+
+「ブレーキ温度」（`AcrWindowsReadoutItemKey.BrakeTemperature.Root`、`acr_windows_auto_brake_temperature`）は、受信から5秒以内の4輪の最高温度を四捨五入した整数℃で読む。一覧の ▶・ホットキーはセットの文言（未保存なら `ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`「ブレーキ温度は{celsius}℃」）を使う。音声認識の語句（「ブレーキ温度」「ブレーキの温度」「ブレーキ熱」）による依頼は既定文言を開始音なしで読む。値がなければ「ブレーキ温度はデータがありません」を読む。開始音・ログのキーは、先頭の対応項目が「ブレーキ温度」なら `BrakeTemperature.Root`。
+
+「タイヤ空気圧」（`AcrWindowsReadoutItemKey.TyrePressure.Root`、`acr_windows_auto_tyre_pressure`）は、受信から5秒以内の4輪の有限値のうち最低の空気圧を四捨五入した整数 kPa で読む。一覧の ▶・ホットキーはセットの文言（未保存なら `ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT`「タイヤ空気圧は最低{kpa}キロパスカル」）を使う。音声認識の語句（「タイヤ空気圧」「タイヤの空気圧」「空気圧」）による依頼は既定文言を開始音なしで読み、音声認識タブの語句一覧にもこの語句が出る（語句は手動タブと同じ `acrWindowsManualReadoutItemPhrases` が正）。値がなければ「タイヤ空気圧はデータがありません」を読む。開始音・ログのキーは、先頭の対応項目が「タイヤ空気圧」なら `TyrePressure.Root`（対応項目がなければ `BrakeTemperature.Root`）。
+
 ### ACE Windows（6項目）
 
 キーは `AceWindowsReadoutItemKey.` の接頭辞を省略し、`value` の値（`ace_windows_` 接頭辞）を括弧内に示す。手動項目の順は「燃料残量」「燃料残り周回数」「自己ベストラップ」「タイヤ温度」「ブレーキ温度」「前後車ギャップ」。
@@ -76,8 +84,8 @@ GT7 PS5 の補足は次のとおり。
 | 燃料残り周回数 | `RemainingFuelLaps.Root.value`（`ace_windows_auto_remaining_fuel_laps`） | `AceWindowsRemainingFuelLapsData.remainingLaps` の整数部（周）（`currentRemainingFuelLaps`） | `ACE_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT`（「燃料は残り約{laps}周」） | 未受信・鮮度切れ・非有限・負値・1,000周（`ACE_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_MAX`）超は「燃料残り周回数はデータがありません」 | ちょうど0と1周未満の正数は整数部へ切り捨てて0周を返す。 |
 | 自己ベストラップ | `MyBestLap.Root.value`（`ace_windows_auto_my_best_lap`） | 最新ベストラップ（ms）。受信からの経過時間によらず、正値のときだけ渡す | `ACE_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`（「自己ベストラップ {laptime}」） | 未受信・0以下はデータ無し | 既定文言を `formatAceWindowsMyBestLapReadoutText` で整形する。 |
 | タイヤ温度 | `TyreTemperature.Root.value`（`ace_windows_auto_tyre_temperature`） | `AceWindowsTyreCarcassTemperatureData.wheels` の有限かつ0より大きい最高値を四捨五入した整数℃（`currentMaxTyreTemperatureCelsius`） | `ACE_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT`（「タイヤ温度は{celsius}℃」） | 未受信・鮮度切れ・有効な温度なし・ACE以外への切り替え後は「タイヤ温度はデータがありません」 | 既存の `formatAceWindowsTyreTemperatureReadoutText` と `findUnknownAceWindowsTyreTemperatureReadoutPlaceholders` を使う。詳細画面のカテゴリはタイヤ、プレビューは90℃。自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。 |
-| ブレーキ温度 | `BrakeTemperature.Root.value`（`ace_windows_auto_brake_temperature`） | `AceWindowsBrakeTemperatureData.wheels` の有限かつ0より大きい最高値を四捨五入した整数℃（`currentMaxBrakeTemperatureCelsius`） | `ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`（「ブレーキ温度は{celsius}℃」） | 未受信・鮮度切れ・有効な温度なし・ACE以外への切り替え後は「ブレーキ温度はデータがありません」 | 既存の `formatAceWindowsBrakeTemperatureReadoutText` と `findUnknownAceWindowsBrakeTemperatureReadoutPlaceholders` を使う。詳細画面のカテゴリはブレーキ、プレビューは500℃。自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。開始音・ログは `RemainingFuel.Root`。 |
-| 前後車ギャップ | `CarGap.Root.value`（`ace_windows_auto_car_gap`） | `AceWindowsGapData`（前車・後車との符号付き秒数）。5秒以内のものを `AceWindowsManualReadoutItem.gap` に渡す | `ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT`（「前方{ahead}秒、後方{behind}秒」） | 未受信・鮮度切れ・ACE以外への切り替え後は「前後車とのギャップはデータがありません」 | 手動専用で自動スイッチなし。`{ahead}`は単位なしの数値「1.5」、`{behind}`は「2.3」（絶対値・小数1桁）。0・非有限値は節ごと「前方車なし」「後方車なし」に置換し、節を含まない文言では「なし」に置換する。読み上げ時の開始音・ログは他のACE手動項目と同じ `RemainingFuel.Root`、試聴の開始音は `VehicleApproach.Root`。プレビューは1.5秒・2.3秒。 |
+| ブレーキ温度 | `BrakeTemperature.Root.value`（`ace_windows_auto_brake_temperature`） | `AceWindowsBrakeTemperatureData.wheels` の有限かつ0より大きい最高値を四捨五入した整数℃（`currentMaxBrakeTemperatureCelsius`） | `ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`（「ブレーキ温度は{celsius}℃」） | 未受信・鮮度切れ・有効な温度なし・ACE以外への切り替え後は「ブレーキ温度はデータがありません」 | 既存の `formatAceWindowsBrakeTemperatureReadoutText` と `findUnknownAceWindowsBrakeTemperatureReadoutPlaceholders` を使う。詳細画面のカテゴリはブレーキ、プレビューは500℃。自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。開始音・ログは先頭の対応項目から決まるため、先頭が「ブレーキ温度」なら `BrakeTemperature.Root`。 |
+| 前後車ギャップ | `CarGap.Root.value`（`ace_windows_auto_car_gap`） | `AceWindowsGapData`（前車・後車との符号付き秒数）。5秒以内のものを `AceWindowsManualReadoutItem.gap` に渡す | `ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT`（「前方{ahead}秒、後方{behind}秒」） | 未受信・鮮度切れ・ACE以外への切り替え後は「前後車とのギャップはデータがありません」 | 手動専用で自動スイッチなし。`{ahead}`は単位なしの数値「1.5」、`{behind}`は「2.3」（絶対値・小数1桁）。0・非有限値は節ごと「前方車なし」「後方車なし」に置換し、節を含まない文言では「なし」に置換する。読み上げ時の開始音・ログ・試聴の開始音はどちらも `VehicleApproach.Root`（定義の `eventKey`）。プレビューは1.5秒・2.3秒。 |
 
 ACE Windows の補足は次のとおり。
 
@@ -85,7 +93,7 @@ ACE Windows の補足は次のとおり。
 - 手動値は `AceWindowsManualReadoutItem(key, textTemplate, value)` で受け取る。自己ベストラップ以外は鮮度判定済みの値を渡す。
 - 自己ベストラップは鮮度を判定しない。サーバーは `MY_BEST_LAP` を `distinctUntilChanged` で配信し、データ全体（`bestLapTimeMs` と `currentLap`）が変わらない間は Android に再送しない。周回中は5秒を超えて再送されないことがあり、5秒で失効させると読めなくなる。シミュレーター切り替え時は最新値と受信時刻をクリアする。
 - 全項目の文言が空白なら空文字とする。
-- 一覧は既存の `AceWindowsReadoutItemKey.RemainingFuel.Root` を含むため、手動の「燃料残量」を選択できる。開始音・ログ・手動優先の読み上げには既存の `RemainingFuel.Root` を使う。
+- 一覧は既存の `AceWindowsReadoutItemKey.RemainingFuel.Root` を含むため、手動の「燃料残量」を選択できる。開始音・ログ・手動優先の読み上げのキーは先頭の対応項目の `eventKey` から決まる（`CarGap.Root` は `VehicleApproach.Root`、それ以外は項目自身の `Root`。対応項目がなければ `RemainingFuel.Root`）。
 
 ## 手動専用項目のキー配置
 

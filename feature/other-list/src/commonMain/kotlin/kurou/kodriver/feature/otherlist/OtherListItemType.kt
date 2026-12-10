@@ -109,6 +109,10 @@ public sealed interface OtherListItemType {
         override val id: String = "startup"
     }
 
+    public data object AutoSwitchSimulator : AppSettings {
+        override val id: String = "auto_switch_simulator"
+    }
+
     public data object ShowLogs : OtherListItemType {
         override val id: String = "show_logs"
     }
@@ -172,6 +176,7 @@ public sealed interface OtherListItemType {
                 DynamicColor,
                 HapticFeedback,
                 Startup,
+                AutoSwitchSimulator,
                 GitHubRepository,
                 ReleasePage,
                 Feedback,

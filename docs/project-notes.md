@@ -17,7 +17,7 @@ CLAUDE.md から分離した、該当領域を触るときだけ必要な詳細�
 
 ### ユーザー設定のデフォルト値
 
-共通のデフォルト値は従来どおり `:core:domain` の `domain/model/*Defaults.kt` に定義する。シミュレーター固有のデフォルト値は、そのシミュレーターのドメインモジュール（`:core:lmu-windows-domain` / `:core:ace-windows-domain` / `:core:gt7-ps5-domain`）の `domain/<sim>/model/*Defaults.kt` に定義する（`:core:*-data` と feature はそのシミュレーターのドメインモジュールに依存して参照するため重複定義にならない）。
+共通のデフォルト値は従来どおり `:core:domain` の `domain/model/*Defaults.kt` に定義する。シミュレーター固有のデフォルト値は、そのシミュレーターのドメインモジュール（`:core:lmu-windows-domain` / `:core:ace-windows-domain` / `:core:acr-windows-domain` / `:core:gt7-ps5-domain`）の `domain/<sim>/model/*Defaults.kt` に定義する（`:core:*-data` と feature はそのシミュレーターのドメインモジュールに依存して参照するため重複定義にならない）。
 
 すべてのシミュレーター固有の読み上げキーと既定値（`*ReadoutItemKey.kt` / `*ReadoutDefaults.kt`）は各シミュレーターのドメインモジュールに置き（TopLevel の自動読み上げ・開始音・キューの初期値はキー定義の `*ReadoutItemKey.kt` に持たせる）、共通の `ReadoutItemKeyRegistry` が登録済み spec を通じて集約する。新しいキーを追加する際は、その simulator モジュールの `*ReadoutItemKeys.kt` のキー一覧にも追加すること。
 

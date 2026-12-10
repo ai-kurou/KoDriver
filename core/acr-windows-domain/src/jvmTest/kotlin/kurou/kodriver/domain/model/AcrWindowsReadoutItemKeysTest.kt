@@ -1,0 +1,61 @@
+package kurou.kodriver.domain.model
+
+import kurou.kodriver.domain.acrwindows.model.matchAcrWindowsManualReadoutPhrase
+import kurou.kodriver.domain.util.ManualReadoutPhraseMatch
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class AcrWindowsReadoutItemKeysTest {
+    @Test
+    fun `登録するとACRの読み上げ項目が既定値つきで引ける`() {
+        registerAcrWindowsReadoutItemKeys()
+
+        val key = AcrWindowsReadoutItemKey.BrakeTemperature.Root
+        val spec = ReadoutItemKeyRegistry.specOf(Simulator.AcrWindows)
+        val tyre = AcrWindowsReadoutItemKey.TyrePressure.Root
+        assertEquals(
+            listOf<ReadoutItemKey>(
+                key,
+                AcrWindowsReadoutItemKey.BrakeTemperature.OverheatWarning,
+                tyre,
+                AcrWindowsReadoutItemKey.TyrePressure.LowWarning,
+                AcrWindowsReadoutItemKey.TyrePressure.HighWarning,
+            ),
+            spec.keys,
+        )
+        assertEquals(listOf<ReadoutItemKey>(key, tyre), spec.defaultAutoReadoutOrder)
+        assertEquals(mapOf<ReadoutItemKey, Boolean>(key to false, tyre to false), spec.autoReadoutEnabledStateDefault)
+        assertEquals(mapOf<ReadoutItemKey, Boolean>(key to true, tyre to true), spec.startSoundEnabledStateDefault)
+        assertEquals(mapOf<ReadoutItemKey, Boolean>(key to true, tyre to true), spec.queueEnabledStateDefault)
+        assertEquals(key, ReadoutItemKeyRegistry.fromValue("acr_windows_auto_brake_temperature"))
+        val manualReadout = requireNotNull(spec.manualReadout)
+        assertEquals(
+            mapOf(
+                key.value to listOf("ブレーキ温度", "ブレーキの温度", "ブレーキ熱"),
+                tyre.value to listOf("タイヤ空気圧", "タイヤの空気圧", "空気圧"),
+            ),
+            manualReadout.itemPhrases,
+        )
+        assertEquals(
+            ManualReadoutPhraseMatch(key.value, "ブレーキの温度"),
+            matchAcrWindowsManualReadoutPhrase(listOf("ブレーキの温度を教えて")),
+        )
+        assertEquals(
+            ManualReadoutPhraseMatch(tyre.value, "タイヤの空気圧"),
+            matchAcrWindowsManualReadoutPhrase(listOf("タイヤの空気圧を教えて")),
+        )
+        val definition = manualReadout.itemDefinitions.getValue(key.value)
+        assertEquals(key.value, definition.key)
+        assertEquals(ManualReadoutItemCategory.BRAKE, definition.category)
+        assertEquals("ブレーキ温度", definition.name)
+        assertEquals("ブレーキ温度は{celsius}℃", definition.textDefault)
+        assertEquals("ブレーキ温度は500℃", definition.previewFormatter(definition.textDefault))
+        assertEquals(listOf("{other}"), definition.findUnknownPlaceholders("{celsius}{other}"))
+        val tyreDefinition = manualReadout.itemDefinitions.getValue(tyre.value)
+        assertEquals(ManualReadoutItemCategory.TYRE, tyreDefinition.category)
+        assertEquals("タイヤ空気圧", tyreDefinition.name)
+        assertEquals("タイヤ空気圧は最低{kpa}キロパスカル", tyreDefinition.textDefault)
+        assertEquals("タイヤ空気圧は最低190キロパスカル", tyreDefinition.previewFormatter(tyreDefinition.textDefault))
+        assertEquals(listOf("{other}"), tyreDefinition.findUnknownPlaceholders("{kpa}{other}"))
+    }
+}

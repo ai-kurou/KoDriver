@@ -22,6 +22,9 @@ import kurou.kodriver.feature.othervoicepitchdetail.generated.resources.voice_pi
 import kurou.kodriver.feature.othervoicepitchdetail.generated.resources.voice_pitch_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.math.roundToInt
+
+private const val VOICE_PITCH_STEP = 0.1f
 
 /**
  * OtherVoicePitchDetail の画面を表示する Composable。
@@ -72,7 +75,7 @@ public fun OtherVoicePitchDetailPaneContent(
             ),
         value = uiState.pitch,
         valueRange = VOICE_PITCH_MIN..VOICE_PITCH_MAX,
-        steps = 14,
+        steps = ((VOICE_PITCH_MAX - VOICE_PITCH_MIN) / VOICE_PITCH_STEP).roundToInt() - 1,
         defaultValue = VOICE_PITCH_DEFAULT,
         isPreviewing = uiState.isPreviewing,
         onValueChangeFinished = onPitchChanged,

@@ -5,6 +5,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,14 +32,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -46,6 +51,7 @@ import androidx.window.core.layout.WindowSizeClass
 import kurou.kodriver.app.shared.generated.resources.Res
 import kurou.kodriver.app.shared.generated.resources.banner_access_local_network_permission_required
 import kurou.kodriver.feature.autoreadoutlist.AceWindowsAutoReadoutListItemType
+import kurou.kodriver.feature.autoreadoutlist.AcrWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.autoreadoutlist.AutoReadoutContent
 import kurou.kodriver.feature.autoreadoutlist.AutoReadoutListItemType
 import kurou.kodriver.feature.autoreadoutlist.AutoReadoutListViewModel
@@ -54,6 +60,7 @@ import kurou.kodriver.feature.autoreadoutlist.LmuWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.main.AppScreenViewModel
 import kurou.kodriver.feature.main.LowVolumeWarningUiState
 import kurou.kodriver.feature.main.LowVolumeWarningViewModel
+import kurou.kodriver.feature.main.SimulatorSelectionScreen
 import kurou.kodriver.feature.main.appScreenPrimarySimulatorLabel
 import kurou.kodriver.feature.manualreadoutdetail.ManualReadoutSetDetailContent
 import kurou.kodriver.feature.manualreadoutlist.ManualReadoutContent
@@ -70,6 +77,11 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private const val TAB_FADE_IN_MILLIS = 300
 private const val TAB_FADE_OUT_MILLIS = 200
+private const val SIMULATOR_SELECTION_ENTER_MILLIS = 300
+private const val SIMULATOR_SELECTION_EXIT_MILLIS = 200
+
+/** シミュレーター選択画面がスライドする距離を、画面の高さの何分の一にするか。 */
+private const val SIMULATOR_SELECTION_SLIDE_DIVISOR = 8
 
 /** 下部ナビバー表示時に、ナビバーの直上へ重ねる要素（Snackbar・音声認識チップ）の下余白。 */
 private val NAVIGATION_BAR_OVERLAY_BOTTOM_OFFSET = 96.dp
@@ -189,11 +201,17 @@ public fun AppScreen(
     )
 
     ConnectionSnackbarEffect(
+        selectedSimulatorId = uiState.selectedSimulatorId,
         isConnectionChecked = bannerUiState.isConnectionChecked,
         isConnected = bannerUiState.isConnected,
         snackbarHostState = snackbarHostState,
         connectedMessage = bannerUiState.snackbarConnectedMessage,
         disconnectedMessage = bannerUiState.snackbarDisconnectedMessage,
+    )
+
+    AutoSwitchedSnackbarEffect(
+        autoSwitchedSimulatorId = viewModel.autoSwitchedSimulatorId,
+        snackbarHostState = snackbarHostState,
     )
 
     SimulatorChangeScrollToTopEffect(
@@ -221,6 +239,7 @@ public fun AppScreen(
     CompositionLocalProvider(LocalSpeechRecognition provides rememberSpeechRecognition()) {
         AppScreenContent(
             darkTheme = darkTheme,
+            backHandler = backHandler,
             dynamicColorEnabled = uiState.dynamicColorEnabled,
             overlayContent = overlayContent,
             bannerUiState = bannerUiState,
@@ -283,6 +302,7 @@ internal fun AppScreenContent(
     darkTheme: Boolean = false,
     dynamicColorEnabled: Boolean = false,
     overlayContent: @Composable () -> Unit = {},
+    backHandler: AppBackHandler = { _, _, _ -> },
     layoutType: NavigationSuiteType? = null,
     bannerUiState: ConnectionBannerUiState = ConnectionBannerUiState(),
     ttsUnavailableGuidance: TtsUnavailableGuidance? = null,
@@ -341,6 +361,7 @@ internal fun AppScreenContent(
             Box {
                 AppScreenScaffold(
                     resolvedLayoutType = resolvedLayoutType,
+                    backHandler = backHandler,
                     hasAppUpdate = hasAppUpdate,
                     accessLocalNetworkPermissionGranted = accessLocalNetworkPermissionGranted,
                     selectedSimulatorId = selectedSimulatorId,
@@ -414,6 +435,7 @@ private fun contentDividerModifier(resolvedLayoutType: NavigationSuiteType): Mod
 @Composable
 private fun AppScreenScaffold(
     resolvedLayoutType: NavigationSuiteType,
+    backHandler: AppBackHandler,
     hasAppUpdate: Boolean,
     accessLocalNetworkPermissionGranted: Boolean,
     selectedSimulatorId: String,
@@ -440,7 +462,7 @@ private fun AppScreenScaffold(
     otherListScrollToTopRequest: Int,
     speechRecognitionScrollToTopRequest: Int,
 ) {
-    var simulatorMenuExpanded by remember { mutableStateOf(false) }
+    var simulatorSelectionVisible by rememberSaveable { mutableStateOf(false) }
     Box(
         modifier =
             Modifier
@@ -449,15 +471,14 @@ private fun AppScreenScaffold(
                 .safeDrawingPadding(),
     ) {
         NavigationSuiteScaffold(
+            modifier = Modifier.hiddenBehindModal(simulatorSelectionVisible),
             navigationSuiteType = resolvedLayoutType,
             navigationItemVerticalArrangement = Arrangement.Center,
             navigationItems = {
                 AppScreenPrimarySimulatorNavItem(
                     resolvedLayoutType = resolvedLayoutType,
                     selectedSimulatorId = selectedSimulatorId,
-                    expanded = simulatorMenuExpanded,
-                    onExpandedChange = { simulatorMenuExpanded = it },
-                    onSimulatorSelected = onSimulatorSelected,
+                    onClick = { simulatorSelectionVisible = true },
                 )
                 AppDestination.entries.forEach { dest ->
                     AppDestinationNavItem(
@@ -548,8 +569,51 @@ private fun AppScreenScaffold(
                         },
                 ),
         )
+        SimulatorSelectionOverlay(
+            visible = simulatorSelectionVisible,
+            backHandler = backHandler,
+            selectedSimulatorId = selectedSimulatorId,
+            onSimulatorSelected = onSimulatorSelected,
+            onDismiss = { simulatorSelectionVisible = false },
+        )
     }
 }
+
+@Composable
+private fun SimulatorSelectionOverlay(
+    visible: Boolean,
+    backHandler: AppBackHandler,
+    selectedSimulatorId: String,
+    onSimulatorSelected: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    // タブ内の画面より後に登録して、戻る操作を選択画面で先に受け取る
+    if (visible) backHandler(true, {}, onDismiss)
+    AnimatedVisibility(
+        visible = visible,
+        enter =
+            fadeIn(tween(SIMULATOR_SELECTION_ENTER_MILLIS)) +
+                slideInVertically(tween(SIMULATOR_SELECTION_ENTER_MILLIS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
+        exit =
+            fadeOut(tween(SIMULATOR_SELECTION_EXIT_MILLIS)) +
+                slideOutVertically(tween(SIMULATOR_SELECTION_EXIT_MILLIS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
+    ) {
+        SimulatorSelectionScreen(
+            selectedSimulatorId = selectedSimulatorId,
+            // 閉じるアニメーション中のタップでは選択を変えない
+            onSimulatorSelected = { if (visible) onSimulatorSelected(it) },
+            onDismiss = onDismiss,
+        )
+    }
+}
+
+/** 全画面の表示を重ねている間、背面の要素をフォーカス移動と読み上げの対象から外す。 */
+private fun Modifier.hiddenBehindModal(hidden: Boolean): Modifier =
+    if (hidden) {
+        focusProperties { canFocus = false }.clearAndSetSemantics {}
+    } else {
+        this
+    }
 
 internal fun WindowSizeClass.resolveNavigationSuiteType(): NavigationSuiteType =
     when {
@@ -568,6 +632,7 @@ internal fun ReadoutItemDetailContent(itemType: AutoReadoutListItemType) {
         is LmuWindowsAutoReadoutListItemType -> LmuWindowsAutoReadoutItemDetailContent(itemType)
         is Gt7Ps5AutoReadoutListItemType -> Gt7Ps5AutoReadoutItemDetailContent(itemType)
         is AceWindowsAutoReadoutListItemType -> AceWindowsAutoReadoutItemDetailContent(itemType)
+        is AcrWindowsAutoReadoutListItemType -> AcrWindowsAutoReadoutItemDetailContent(itemType)
     }
 }
 
