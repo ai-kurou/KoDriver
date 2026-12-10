@@ -239,8 +239,9 @@ internal class AcrWindowsNarratorViewModel(
                                 progress,
                                 settings,
                             )
+                        // 同じサンプルで両方が成立したときは、残り距離を先に読む（キューが無効だと後のイベントは捨てられるため）。
                         val decision =
-                            AcrWindowsNarratorReadoutDecision(remaining.state, milestone.events + remaining.events)
+                            AcrWindowsNarratorReadoutDecision(remaining.state, remaining.events + milestone.events)
                         narratorState = decision.state
                         eventProcessor.processStageProgress(
                             progress = progress,

@@ -6,6 +6,7 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifySequence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -499,6 +500,57 @@ class AcrWindowsNarratorViewModelTest {
                     narrationOutcome = NarrationOutcome.QUEUED,
                     narrationSource = NarrationSource.AUTO,
                     telemetryJson = jsons.single(),
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
+    @Test
+    fun `同じサンプルで残り距離と区切りの両方が成立したときは残り距離を先に読み上げる`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val remainingEvent = AcrWindowsRemainingDistance(1000, resolvedText = "過熱")
+            val milestoneEvent = AcrWindowsStageProgressMilestone(1, 2, resolvedText = "過熱")
+            val jsons = mutableListOf<String>()
+            stubPreferences()
+            every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
+                flowOf(mapOf(root to true))
+            every { ttsEngine.speak(remainingEvent, true, false, true) } returns Unit
+            every { ttsEngine.speak(milestoneEvent, true, false, true) } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            simulator.value = Simulator.AcrWindows
+            createViewModel(readoutText = { "過熱" })
+
+            stageProgresses.emit(AcrWindowsStageProgressData(0f, 2000f))
+            // 2000mのコースの半分（残り1000m）で、区切りと残り距離が同時に成立する。
+            stageProgresses.emit(AcrWindowsStageProgressData(1000f, 2000f))
+            runCurrent()
+
+            verifySequence {
+                ttsEngine.speak(remainingEvent, true, false, true)
+                ttsEngine.speak(milestoneEvent, true, false, true)
+            }
+            // 2つのイベントは同じサンプルから生まれるため、テレメトリ JSON は同一になる。
+            assertEquals(listOf(jsons[0], jsons[0]), jsons)
+            coVerify(exactly = 2) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = jsons[0],
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
