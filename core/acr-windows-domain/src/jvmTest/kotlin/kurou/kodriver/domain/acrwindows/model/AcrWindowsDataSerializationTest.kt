@@ -21,6 +21,9 @@ class AcrWindowsDataSerializationTest {
             )
         assertEquals(vehicle, Json.decodeFromString(Json.encodeToString(vehicle)))
 
+        val stageProgress = AcrWindowsStageProgressData(distanceTraveledMeters = 1234.5f, stageLengthMeters = 5400f)
+        assertEquals(stageProgress, Json.decodeFromString(Json.encodeToString(stageProgress)))
+
         AcrWindowsStatusType.entries.forEach { type ->
             val status = AcrWindowsStatusData(type)
             assertEquals(status, Json.decodeFromString(Json.encodeToString(status)))
