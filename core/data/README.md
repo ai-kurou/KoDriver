@@ -95,7 +95,7 @@ Android の `ManualReadoutHotkeyRepository` は `UnsupportedManualReadoutHotkeyR
 `auto_switch_simulator_enabled_preferences.pb` に保存し、既定値は domain の
 `AUTO_SWITCH_SIMULATOR_ENABLED_DEFAULT` を参照する。Android・Desktop の DataModule に登録する。
 
-手動読み上げの開始音の有効状態は `ManualReadoutStartSoundEnabledPreferencesRepository` が `manual_readout_start_sound_preferences.pb` に手動タブ全体で1つ保存し、既定値は domain の `MANUAL_READOUT_START_SOUND_ENABLED_DEFAULT`（false）を参照する。Android・Desktop の DataModule に登録し、`CoreManualReadoutSettingsResetter` の設定リセット対象に含める。この PR では保存・読み出しのみで、読み上げ側の開始音判定への反映と画面のトグルは別 PR で行う。
+手動読み上げの開始音の有効状態は `ManualReadoutStartSoundEnabledPreferencesRepository` が `manual_readout_start_sound_preferences.pb` に手動タブ全体で1つ保存し、既定値は domain の `MANUAL_READOUT_START_SOUND_ENABLED_DEFAULT`（false）を参照する。Android・Desktop の DataModule に登録し、`CoreManualReadoutSettingsResetter` の設定リセット対象に含める。読み上げ側の開始音判定には各 narrator の Koin モジュールが `NarratorEngine` の `manualStartSoundEnabledFlow` として渡す。画面のトグルは別 PR で行う。
 Android は他アプリのプロセスを検出できないため、`SimulatorProcessRepository` の Android 実装 `WebSocketSimulatorProcessRepository` が、サーバーの `/ws/launched_simulator` から起動したシミュレーターの ID（JSON の文字列）を受け取り `Simulator` に変換して流す（未知の ID は無視、サーバーの IP が未設定の間は何も流さない）。再接続付きの `webSocketFlow` は `:core:lmu-windows-data` などと同じ実装を `websocket` パッケージに持つ。
 
 音量低下警告の有効状態は `LowVolumeWarningEnabledPreferencesRepository` が
