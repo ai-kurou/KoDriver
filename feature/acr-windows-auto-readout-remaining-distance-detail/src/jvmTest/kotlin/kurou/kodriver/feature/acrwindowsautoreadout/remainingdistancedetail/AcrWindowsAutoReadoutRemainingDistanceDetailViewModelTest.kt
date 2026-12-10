@@ -31,7 +31,8 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailViewModelTest {
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { repository.observeThresholdMeters() } returns threshold
-        coEvery { repository.saveThresholdMeters(any()) } returns Unit
+        coEvery { repository.saveThresholdMeters(2500) } returns Unit
+        coEvery { repository.saveThresholdMeters(1000) } returns Unit
     }
 
     @AfterTest
