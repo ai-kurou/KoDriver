@@ -7,6 +7,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
@@ -16,10 +17,12 @@ class CoreManualReadoutSettingsResetterTest {
     private val aceRepository: ManualReadoutSetPreferencesRepository = mockk()
     private val gt7Repository: ManualReadoutSetPreferencesRepository = mockk()
     private val playButtonRepository: ManualReadoutPlayButtonLayoutEnabledPreferencesRepository = mockk()
+    private val startSoundRepository: ManualReadoutStartSoundEnabledPreferencesRepository = mockk()
     private val resetter =
         CoreManualReadoutSettingsResetter(
             manualReadoutSetPreferencesRepositories = listOf(lmuRepository, aceRepository, gt7Repository),
             manualReadoutPlayButtonLayoutEnabledPreferencesRepository = playButtonRepository,
+            manualReadoutStartSoundEnabledPreferencesRepository = startSoundRepository,
         )
 
     @Test
@@ -29,6 +32,7 @@ class CoreManualReadoutSettingsResetterTest {
             coEvery { aceRepository.resetToDefault() } returns Unit
             coEvery { gt7Repository.resetToDefault() } returns Unit
             coEvery { playButtonRepository.resetToDefault() } returns Unit
+            coEvery { startSoundRepository.resetToDefault() } returns Unit
 
             resetter.resetToDefault()
 
@@ -36,7 +40,8 @@ class CoreManualReadoutSettingsResetterTest {
             coVerify(exactly = 1) { aceRepository.resetToDefault() }
             coVerify(exactly = 1) { gt7Repository.resetToDefault() }
             coVerify(exactly = 1) { playButtonRepository.resetToDefault() }
-            confirmVerified(lmuRepository, aceRepository, gt7Repository, playButtonRepository)
+            coVerify(exactly = 1) { startSoundRepository.resetToDefault() }
+            confirmVerified(lmuRepository, aceRepository, gt7Repository, playButtonRepository, startSoundRepository)
         }
 
     @Test
@@ -52,6 +57,7 @@ class CoreManualReadoutSettingsResetterTest {
             coVerify(exactly = 1) { aceRepository.resetToDefault() }
             coVerify(exactly = 0) { gt7Repository.resetToDefault() }
             coVerify(exactly = 0) { playButtonRepository.resetToDefault() }
-            confirmVerified(lmuRepository, aceRepository, gt7Repository, playButtonRepository)
+            coVerify(exactly = 0) { startSoundRepository.resetToDefault() }
+            confirmVerified(lmuRepository, aceRepository, gt7Repository, playButtonRepository, startSoundRepository)
         }
 }
