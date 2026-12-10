@@ -11,6 +11,7 @@ import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -145,7 +146,22 @@ class AccessLocalNetworkPermissionRequesterAndroidTest {
         assertEquals(2, registry.launchedInputs.size)
     }
 
-    private fun setRequesterContent(wrapContext: (Context) -> Context = { it }) {
+    @Test
+    fun `マイクの権限は録音権限を要求し、結果を受け取るとonResultを呼ぶ`() {
+        setRequesterContent(requester = { onResult -> rememberRecordAudioPermissionRequester(onResult) })
+
+        requestAndRespond(granted = true)
+
+        assertEquals(listOf<Any?>(Manifest.permission.RECORD_AUDIO), registry.launchedInputs)
+        assertEquals(1, resultCount)
+    }
+
+    private fun setRequesterContent(
+        requester: @Composable (onResult: () -> Unit) -> ((Boolean) -> Unit) = { onResult ->
+            rememberAccessLocalNetworkPermissionRequester(onResult)
+        },
+        wrapContext: (Context) -> Context = { it },
+    ) {
         val owner =
             object : ActivityResultRegistryOwner {
                 override val activityResultRegistry: ActivityResultRegistry = registry
@@ -157,7 +173,7 @@ class AccessLocalNetworkPermissionRequesterAndroidTest {
                 LocalContext provides wrapContext(context),
                 LocalActivityResultRegistryOwner provides owner,
             ) {
-                request = rememberAccessLocalNetworkPermissionRequester(onResult = { resultCount++ })
+                request = requester { resultCount++ }
             }
         }
         composeRule.waitForIdle()
