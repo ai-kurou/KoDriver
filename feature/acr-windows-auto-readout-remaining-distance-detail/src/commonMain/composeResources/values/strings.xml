@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="remaining_distance_description">ステージの残り距離が設定した距離以下になると読み上げます。一度読み上げると、ステージをやり直すまで再び読み上げません。ステージ長が取得できないときは読み上げません。</string>
+    <string name="remaining_distance_description">ステージの残り距離が1キロ以下になると読み上げます。一度読み上げると、ステージをやり直すまで再び読み上げません。ステージ長が取得できないときは読み上げません。</string>
 </resources>
