@@ -10,6 +10,7 @@ import kurou.kodriver.core.narrator.SoundPlayer
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressureReadoutTextPreferencesRepository
 import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.repository.ReadoutStartSoundEnabledPreferencesRepository
@@ -36,6 +37,8 @@ class AcrWindowsNarratorModuleTest {
         val volume: SoundVolumePreferencesRepository = mockk()
         val startSound: ReadoutStartSoundPreferencesRepository = mockk()
         val startSoundEnabled: ReadoutStartSoundEnabledPreferencesRepository = mockk()
+        val manualStartSound: ManualReadoutStartSoundEnabledPreferencesRepository = mockk()
+        every { manualStartSound.observeManualReadoutStartSoundEnabled() } returns flowOf(false)
         every { volume.volume() } returns flowOf(100)
         every { startSound.observeType() } returns flowOf(ReadoutStartSoundType.FORMULA_RADIO)
         every { startSoundEnabled.observeStartSoundEnabledStates() } returns flowOf(emptyMap())
@@ -57,6 +60,7 @@ class AcrWindowsNarratorModuleTest {
                         single<SoundPlayer>(named(Simulator.AcrWindows.id)) { soundPlayer }
                         single { startSound }
                         single { startSoundEnabled }
+                        single { manualStartSound }
                         single<TextToSpeechRepository> { mockk() }
                         single<AcrWindowsBrakeTemperaturePreferencesRepository> { mockk() }
                         single<AcrWindowsTyrePressureReadoutTextPreferencesRepository> { mockk() }
@@ -84,7 +88,8 @@ class AcrWindowsNarratorModuleTest {
             verify(exactly = 1) { volume.volume() }
             verify(exactly = 1) { startSound.observeType() }
             verify(exactly = 1) { startSoundEnabled.observeStartSoundEnabledStates() }
-            confirmVerified(volume, startSound, startSoundEnabled)
+            verify(exactly = 1) { manualStartSound.observeManualReadoutStartSoundEnabled() }
+            confirmVerified(volume, startSound, startSoundEnabled, manualStartSound)
         } finally {
             application.close()
         }

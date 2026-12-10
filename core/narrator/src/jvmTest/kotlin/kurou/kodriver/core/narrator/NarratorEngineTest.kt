@@ -314,6 +314,48 @@ class NarratorEngineTest {
         }
 
     @Test
+    fun `手動読み上げの開始音は項目別の設定を無視し手動用の設定だけで決まる`() =
+        runTest {
+            val player = FakeSoundPlayer()
+            val manualEnabled = MutableStateFlow(false)
+            val engine =
+                createEngine(
+                    player = player,
+                    startSoundEnabledStatesFlow = flowOf(mapOf(CAR_LEFT_KEY to true)),
+                    manualStartSoundEnabledFlow = manualEnabled,
+                )
+            runCurrent()
+
+            // 手動OFF: 項目別がONでも開始音を鳴らさない
+            engine.speak(CAR_LEFT, isManual = true)
+            runCurrent()
+            // 自動は項目別の設定に従う
+            engine.speak(CAR_LEFT)
+            runCurrent()
+
+            manualEnabled.value = true
+            runCurrent()
+            // 手動ON: 項目別がOFFでも鳴らす
+            val offEngine =
+                createEngine(
+                    player = player,
+                    startSoundEnabledStatesFlow = flowOf(mapOf(CAR_LEFT_KEY to false)),
+                    manualStartSoundEnabledFlow = manualEnabled,
+                )
+            runCurrent()
+            offEngine.speak(CAR_LEFT, isManual = true)
+            runCurrent()
+
+            // 手動OFF=本文のみ / 自動=開始音+本文 / 手動ON(項目別OFF)=開始音+本文
+            assertEquals(5, player.playedSounds.size)
+            assertContentEquals(CAR_LEFT_SOUND, player.playedSounds[0])
+            assertContentEquals(FORMULA_RADIO_SOUND, player.playedSounds[1])
+            assertContentEquals(CAR_LEFT_SOUND, player.playedSounds[2])
+            assertContentEquals(FORMULA_RADIO_SOUND, player.playedSounds[3])
+            assertContentEquals(CAR_LEFT_SOUND, player.playedSounds[4])
+        }
+
+    @Test
     fun `開始音の有効無効状態変化後のspeakは新しい状態を反映する`() =
         runTest {
             val player = FakeSoundPlayer()
@@ -1479,6 +1521,7 @@ class NarratorEngineTest {
         volumeFlow: Flow<Int> = flowOf(100),
         startSoundTypeFlow: Flow<String> = flowOf(FORMULA_RADIO),
         startSoundEnabledStatesFlow: Flow<Map<String, Boolean>> = flowOf(emptyMap()),
+        manualStartSoundEnabledFlow: Flow<Boolean> = flowOf(true),
         isCustomSpeakEvent: (String) -> Boolean = { true },
         isManualEvent: (String) -> Boolean = { false },
         onPlaybackActiveChanged: (Boolean) -> Unit = {},
@@ -1508,6 +1551,7 @@ class NarratorEngineTest {
             volumeFlow = volumeFlow,
             startSoundTypeFlow = startSoundTypeFlow,
             startSoundEnabledStatesFlow = startSoundEnabledStatesFlow,
+            manualStartSoundEnabledFlow = manualStartSoundEnabledFlow,
             customSpeak = customSpeak,
             isCustomSpeakEvent = isCustomSpeakEvent,
             isManualEvent = isManualEvent,

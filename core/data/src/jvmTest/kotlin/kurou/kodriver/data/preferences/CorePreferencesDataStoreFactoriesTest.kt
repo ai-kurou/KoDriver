@@ -49,6 +49,10 @@ class CorePreferencesDataStoreFactoriesTest {
                 val dataStore = createManualReadoutPlayButtonLayoutPreferencesDataStore(dir)
                 dataStore.updateData { it.copy(enabled = true) }
             }
+            assertWritesTo("manual_readout_start_sound_preferences.pb") { dir ->
+                val dataStore = createManualReadoutStartSoundPreferencesDataStore(dir)
+                dataStore.updateData { it.copy(enabled = true) }
+            }
             assertWritesTo("microphone_cut_quiet_sound_preferences.pb") { dir ->
                 val dataStore = createMicrophoneCutQuietSoundPreferencesDataStore(dir)
                 dataStore.updateData { it.copy(level = 6) }

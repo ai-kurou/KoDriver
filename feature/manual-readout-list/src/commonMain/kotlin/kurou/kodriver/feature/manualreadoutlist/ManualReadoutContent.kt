@@ -82,6 +82,7 @@ public fun ManualReadoutContent(
         onReadSet = viewModel::readSet,
         onDeleteSet = viewModel::deleteSet,
         onTogglePlayButtonLayout = viewModel::onPlayButtonLayoutToggle,
+        onToggleStartSound = viewModel::onStartSoundToggle,
         onSetClick = viewModel::selectSet,
         onClearSelectedSet = viewModel::clearSelectedSet,
         modifier = modifier,
@@ -103,6 +104,7 @@ internal fun ManualReadoutContentScaffold(
     modifier: Modifier = Modifier,
     onDeleteSet: (String) -> Unit = {},
     onTogglePlayButtonLayout: () -> Unit = {},
+    onToggleStartSound: () -> Unit = {},
     scrollToTopRequest: Int = 0,
     listState: LazyListState = rememberLazyListState(),
     gridState: LazyGridState = rememberLazyGridState(),
@@ -201,6 +203,7 @@ internal fun ManualReadoutContentScaffold(
                         onReadSet = onReadSet,
                         onDeleteSet = onDeleteSet,
                         onTogglePlayButtonLayout = onTogglePlayButtonLayout,
+                        onToggleStartSound = onToggleStartSound,
                         onSetClick = {
                             lastOpenedSetId = it
                             onSetClick(it)
