@@ -81,4 +81,5 @@ internal fun autoReadoutCategoryColor(
         ManualReadoutItemCategory.TYRE -> colors.categoryTyre
         ManualReadoutItemCategory.BRAKE -> colors.categoryBrake
         ManualReadoutItemCategory.TIME -> colors.categoryTime
+        ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
     }

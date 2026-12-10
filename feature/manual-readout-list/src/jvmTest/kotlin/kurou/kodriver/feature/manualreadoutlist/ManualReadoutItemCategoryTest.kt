@@ -97,6 +97,7 @@ class ManualReadoutItemCategoryTest {
                 ManualReadoutItemCategory.TYRE to ReadoutBackground.TYRE,
                 ManualReadoutItemCategory.BRAKE to ReadoutBackground.BRAKE,
                 ManualReadoutItemCategory.TIME to ReadoutBackground.BEST_LAP,
+                ManualReadoutItemCategory.DISTANCE to ReadoutBackground.REMAINING_DISTANCE,
             )
         assertEquals(ManualReadoutItemCategory.entries.toSet(), expected.keys)
         expected.forEach { (category, background) ->

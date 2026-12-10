@@ -7,6 +7,7 @@ public enum class ManualReadoutItemCategory {
     TYRE,
     BRAKE,
     TIME,
+    DISTANCE,
 }
 
 /**

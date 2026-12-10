@@ -46,6 +46,7 @@ class AcrWindowsReadoutItemKeysTest {
             mapOf(
                 key.value to listOf("ブレーキ温度", "ブレーキの温度", "ブレーキ熱"),
                 tyre.value to listOf("タイヤ空気圧", "タイヤの空気圧", "空気圧"),
+                remaining.value to listOf("残り距離", "ステージの残り距離", "ステージの残り"),
             ),
             manualReadout.itemPhrases,
         )
@@ -70,5 +71,15 @@ class AcrWindowsReadoutItemKeysTest {
         assertEquals("タイヤ空気圧は最低{kpa}キロパスカル", tyreDefinition.textDefault)
         assertEquals("タイヤ空気圧は最低190キロパスカル", tyreDefinition.previewFormatter(tyreDefinition.textDefault))
         assertEquals(listOf("{other}"), tyreDefinition.findUnknownPlaceholders("{kpa}{other}"))
+        val remainingDefinition = manualReadout.itemDefinitions.getValue(remaining.value)
+        assertEquals(ManualReadoutItemCategory.DISTANCE, remainingDefinition.category)
+        assertEquals("残り距離", remainingDefinition.name)
+        assertEquals("残り距離は{distance}です", remainingDefinition.textDefault)
+        assertEquals("残り距離は2.3キロです", remainingDefinition.previewFormatter(remainingDefinition.textDefault))
+        assertEquals(listOf("{other}"), remainingDefinition.findUnknownPlaceholders("{distance}{other}"))
+        assertEquals(
+            ManualReadoutPhraseMatch(remaining.value, "残り距離"),
+            matchAcrWindowsManualReadoutPhrase(listOf("残り距離を教えて")),
+        )
     }
 }

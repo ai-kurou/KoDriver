@@ -8,6 +8,7 @@ import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
 
 private const val PREVIEW_BRAKE_TEMPERATURE_CELSIUS = 500
 private const val PREVIEW_TYRE_PRESSURE_KPA = 190
+private const val PREVIEW_REMAINING_DISTANCE_METERS = 2300f
 
 internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefinition> =
     manualReadoutItemDefinitionMapOf(
@@ -28,5 +29,14 @@ internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutIt
             ACR_WINDOWS_TYRE_PRESSURE_KPA_PLACEHOLDER,
             ::findUnknownAcrWindowsTyrePressureReadoutPlaceholders,
             { formatAcrWindowsTyrePressureReadoutText(it, PREVIEW_TYRE_PRESSURE_KPA) },
+        ),
+        manualReadoutItemDefinitionOf(
+            AcrWindowsReadoutItemKey.RemainingDistance.Root,
+            ManualReadoutItemCategory.DISTANCE,
+            "残り距離",
+            ACR_WINDOWS_MANUAL_READOUT_REMAINING_DISTANCE_TEXT_DEFAULT,
+            ACR_WINDOWS_REMAINING_DISTANCE_PLACEHOLDER,
+            ::findUnknownAcrWindowsRemainingDistanceReadoutPlaceholders,
+            { formatAcrWindowsManualRemainingDistanceText(it, PREVIEW_REMAINING_DISTANCE_METERS) },
         ),
     )

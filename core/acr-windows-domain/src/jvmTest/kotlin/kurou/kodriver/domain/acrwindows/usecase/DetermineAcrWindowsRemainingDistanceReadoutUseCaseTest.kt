@@ -1,7 +1,10 @@
 package kurou.kodriver.domain.acrwindows.usecase
 
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
+import kurou.kodriver.domain.acrwindows.model.findUnknownAcrWindowsRemainingDistanceReadoutPlaceholders
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsManualRemainingDistanceText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceReadoutText
+import kurou.kodriver.domain.acrwindows.model.spokenAcrWindowsRemainingDistance
 import kurou.kodriver.domain.engine.AcrWindowsRemainingDistance
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
@@ -143,6 +146,26 @@ class DetermineAcrWindowsRemainingDistanceReadoutUseCaseTest {
     fun `読み上げ文言はキロで割り切れる距離ならキロ単位それ以外はメートル単位`() {
         assertEquals("残り2キロです", formatAcrWindowsRemainingDistanceReadoutText(2000))
         assertEquals("残り500メートルです", formatAcrWindowsRemainingDistanceReadoutText(500))
+    }
+
+    @Test
+    fun `手動読み上げの残り距離は1キロ未満は10メートル単位、1キロ以上は0点1キロ単位に丸めて読む`() {
+        listOf(
+            0f to "0メートル",
+            854f to "850メートル",
+            994f to "990メートル",
+            995f to "1キロ",
+            1049f to "1キロ",
+            2000f to "2キロ",
+            2349f to "2.3キロ",
+            2350f to "2.4キロ",
+            12345f to "12.3キロ",
+            // 整数メートルに丸めてから再度丸めない。
+            994.6f to "990メートル",
+            1049.6f to "1キロ",
+        ).forEach { (meters, expected) -> assertEquals(expected, spokenAcrWindowsRemainingDistance(meters)) }
+        assertEquals("残りは2.3キロ", formatAcrWindowsManualRemainingDistanceText("残りは{distance}", 2300f))
+        assertEquals(listOf("{x}"), findUnknownAcrWindowsRemainingDistanceReadoutPlaceholders("{distance}{x}"))
     }
 
     private fun determine(

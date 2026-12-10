@@ -24,6 +24,7 @@ import kurou.kodriver.core.designsystem.KoDriverSymbol
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_brake
+import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_distance
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_fuel
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_time
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_tyre
@@ -43,6 +44,7 @@ internal fun manualReadoutCategoryColor(category: ManualReadoutItemCategory): Co
         ManualReadoutItemCategory.TYRE -> colors.categoryTyre
         ManualReadoutItemCategory.BRAKE -> colors.categoryBrake
         ManualReadoutItemCategory.TIME -> colors.categoryTime
+        ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
     }
 }
 
@@ -53,6 +55,7 @@ internal fun manualReadoutCategoryIcon(category: ManualReadoutItemCategory): Sym
         ManualReadoutItemCategory.TYRE -> MaterialSymbols.DONUT_LARGE
         ManualReadoutItemCategory.BRAKE -> MaterialSymbols.ALBUM
         ManualReadoutItemCategory.TIME -> MaterialSymbols.TIMER
+        ManualReadoutItemCategory.DISTANCE -> MaterialSymbols.STRAIGHTEN
     }
 
 @Composable
@@ -64,6 +67,7 @@ internal fun manualReadoutCategoryLabel(category: ManualReadoutItemCategory): St
             ManualReadoutItemCategory.TYRE -> Res.string.manual_readout_category_tyre
             ManualReadoutItemCategory.BRAKE -> Res.string.manual_readout_category_brake
             ManualReadoutItemCategory.TIME -> Res.string.manual_readout_category_time
+            ManualReadoutItemCategory.DISTANCE -> Res.string.manual_readout_category_distance
         },
     )
 

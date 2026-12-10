@@ -15,6 +15,7 @@ import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_REMAINING_DISTANCE_MET
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutSettings
@@ -176,6 +177,9 @@ internal class AcrWindowsNarratorViewModel(
     // 手動読み上げに使う最新の車両データと受信時刻。ACR を離れたら破棄する。
     private var latestVehicle: Pair<AcrWindowsVehicleData, Long>? = null
 
+    // 手動読み上げの残り距離に使う最新のステージ進捗と受信時刻。ACR を離れたら破棄する。
+    private var latestStageProgress: Pair<AcrWindowsStageProgressData, Long>? = null
+
     // 参照しないが、初期化時に購読を開始するために保持している。ACR 非選択時はテレメトリを購読しない。
     @Suppress("UnusedPrivateProperty")
     private val vehicleJob =
@@ -220,6 +224,7 @@ internal class AcrWindowsNarratorViewModel(
                         announcedStageProgressFraction = 0f,
                     )
                 eventProcessor.resetStageProgress()
+                latestStageProgress = null
                 if (simulator !is Simulator.AcrWindows) {
                     emptyFlow()
                 } else {
@@ -243,6 +248,7 @@ internal class AcrWindowsNarratorViewModel(
                         val decision =
                             AcrWindowsNarratorReadoutDecision(remaining.state, remaining.events + milestone.events)
                         narratorState = decision.state
+                        latestStageProgress = progress to currentTimeMs()
                         eventProcessor.processStageProgress(
                             progress = progress,
                             run = AcrWindowsReadoutRun(state, settings, decision, currentTimeMs()),
@@ -293,9 +299,14 @@ internal class AcrWindowsNarratorViewModel(
             latestVehicle
                 ?.takeIf { (_, receivedAtMs) -> observedAtMs - receivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS }
                 ?.first
+        val stageProgress =
+            latestStageProgress
+                ?.takeIf { (_, receivedAtMs) -> observedAtMs - receivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS }
+                ?.first
         return eventProcessor.processManualReadout(
-            event = manualReadoutUseCases.determineReadout.determineManualReadout(set, vehicle),
+            event = manualReadoutUseCases.determineReadout.determineManualReadout(set, vehicle, stageProgress),
             vehicle = vehicle,
+            stageProgress = stageProgress,
             observedAtMs = observedAtMs,
             playStartSound = playStartSound,
         )
