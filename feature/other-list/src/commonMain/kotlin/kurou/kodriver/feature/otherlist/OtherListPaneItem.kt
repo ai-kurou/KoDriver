@@ -21,6 +21,7 @@ import kurou.kodriver.core.designsystem.KoDriverSwitch
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.microphone.model.MICROPHONE_CUT_QUIET_SOUND_LEVEL_MIN
 import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.ThemeMode
 import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
 import kurou.kodriver.feature.otherlist.generated.resources.Res
@@ -184,6 +185,32 @@ private fun OtherStartupDisabledByOsSummary() {
     )
 }
 
+private fun otherListItemGameTagSimulators(item: OtherListItemType): List<Simulator>? =
+    when (item) {
+        OtherListItemType.ServerIp,
+        OtherListItemType.AutoSwitchSimulator,
+        -> Simulator.entries.filter { it.requiresKoDriverServer }
+
+        OtherListItemType.ConsoleIp -> Simulator.entries.filterNot { it.requiresKoDriverServer }
+
+        else -> null
+    }
+
+private fun otherListItemSupportingContentWithGameTags(
+    item: OtherListItemType,
+    uiState: OtherListUiState,
+    isSelected: Boolean,
+): (@Composable () -> Unit)? {
+    val summary = otherListItemSupportingContent(item, uiState)
+    val simulators = otherListItemGameTagSimulators(item) ?: return summary
+    return {
+        Column {
+            summary?.invoke()
+            OtherListGameTags(simulators = simulators, isSelected = isSelected)
+        }
+    }
+}
+
 private fun otherListItemSupportingContent(
     item: OtherListItemType,
     uiState: OtherListUiState,
@@ -311,7 +338,7 @@ internal fun OtherListItem(
 
     CenteredListItem(
         headlineContent = { Text(otherItemDisplayName(item)) },
-        supportingContent = otherListItemSupportingContent(item, uiState),
+        supportingContent = otherListItemSupportingContentWithGameTags(item, uiState, isSelected),
         leadingContent = {
             OtherListItemLeadingIcon(item, uiState.hasAppUpdate, uiState.accessLocalNetworkPermissionGranted)
         },
@@ -322,7 +349,7 @@ internal fun OtherListItem(
                     onCheckedChange = switchBinding.onCheckedChange,
                 )
             } else {
-                OtherListItemTrailingIcon(item, isSelected)
+                OtherListItemTrailingIcon(item)
             }
         },
         containerColor = containerColor,
