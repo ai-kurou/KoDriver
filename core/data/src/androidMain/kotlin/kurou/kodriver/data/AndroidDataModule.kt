@@ -6,7 +6,6 @@ import io.ktor.client.HttpClient
 import kurou.kodriver.data.debugreadout.InMemoryDebugReadoutRequestRepository
 import kurou.kodriver.data.device.AndroidAccessLocalNetworkPermissionRepository
 import kurou.kodriver.data.device.AndroidHapticFeedbackAvailabilityRepository
-import kurou.kodriver.data.device.AndroidSimulatorProcessRepository
 import kurou.kodriver.data.feedback.SentryFeedbackSenderRepository
 import kurou.kodriver.data.hotkey.UnsupportedManualReadoutHotkeyRepository
 import kurou.kodriver.data.hotkey.UnsupportedWakeWordHotkeyRepository
@@ -50,6 +49,7 @@ import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
 import kurou.kodriver.data.release.HttpServerVersionRepository
 import kurou.kodriver.data.telemetrylog.createTelemetryLogRepository
+import kurou.kodriver.data.websocket.WebSocketSimulatorProcessRepository
 import kurou.kodriver.data.websocket.createWebSocketHttpClient
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
@@ -243,8 +243,10 @@ private fun androidDataModuleAppSettings(context: Context) =
         single<HapticFeedbackAvailabilityRepository> {
             AndroidHapticFeedbackAvailabilityRepository(context)
         }
-        // シミュレーターのプロセス起動検出（Android では検出できないため何も流さない）
-        single<SimulatorProcessRepository> { AndroidSimulatorProcessRepository() }
+        // シミュレーターのプロセス起動検出（Android では検出できないため、サーバーが検出した起動を WebSocket で受け取る）
+        single<SimulatorProcessRepository> {
+            WebSocketSimulatorProcessRepository(serverIpRepository = get(), client = get())
+        }
         // ACCESS_LOCAL_NETWORK 権限（Android 17+で必要。未満は常に許可済み扱い）が許可されているか（設定画面でのバッジ表示に使用）
         single<AccessLocalNetworkPermissionRepository> {
             AndroidAccessLocalNetworkPermissionRepository(context)
