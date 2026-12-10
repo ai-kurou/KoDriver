@@ -38,20 +38,30 @@ internal fun OtherListGameTagsWithChevron(
         horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
-            simulators.chunked(GAME_TAG_COLUMNS).forEach { rowSimulators ->
-                Row(horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
-                    rowSimulators.forEach { simulator ->
-                        OtherListGameTag(simulator = simulator, isSelected = isSelected)
-                    }
-                }
-            }
-        }
+        OtherListGameTags(simulators = simulators, isSelected = isSelected)
         KoDriverSymbol(
             icon = MaterialSymbols.CHEVRON_RIGHT,
             contentDescription = null,
             style = KoDriverSymbolStyle.Outlined,
         )
+    }
+}
+
+/** [simulators] のゲーム名タグを指定された順に左から右へ2列で並べる。 */
+@Suppress("UnstableCollections")
+@Composable
+internal fun OtherListGameTags(
+    simulators: List<Simulator>,
+    isSelected: Boolean,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
+        simulators.chunked(GAME_TAG_COLUMNS).forEach { rowSimulators ->
+            Row(horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
+                rowSimulators.forEach { simulator ->
+                    OtherListGameTag(simulator = simulator, isSelected = isSelected)
+                }
+            }
+        }
     }
 }
 

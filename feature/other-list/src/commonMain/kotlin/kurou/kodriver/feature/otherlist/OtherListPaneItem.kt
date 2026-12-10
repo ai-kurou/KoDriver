@@ -2,13 +2,16 @@ package kurou.kodriver.feature.otherlist
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -21,6 +24,7 @@ import kurou.kodriver.core.designsystem.KoDriverSwitch
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.microphone.model.MICROPHONE_CUT_QUIET_SOUND_LEVEL_MIN
 import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.ThemeMode
 import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
 import kurou.kodriver.feature.otherlist.generated.resources.Res
@@ -317,10 +321,21 @@ internal fun OtherListItem(
         },
         trailingContent = {
             if (switchBinding != null) {
-                KoDriverSwitch(
-                    checked = switchBinding.checked,
-                    onCheckedChange = switchBinding.onCheckedChange,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (item == OtherListItemType.AutoSwitchSimulator) {
+                        OtherListGameTags(
+                            simulators = Simulator.entries.filter { it.requiresKoDriverServer },
+                            isSelected = isSelected,
+                        )
+                    }
+                    KoDriverSwitch(
+                        checked = switchBinding.checked,
+                        onCheckedChange = switchBinding.onCheckedChange,
+                    )
+                }
             } else {
                 OtherListItemTrailingIcon(item, isSelected)
             }

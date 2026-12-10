@@ -71,6 +71,28 @@ class OtherListPaneServerIpTest {
         assertTrue(lmu.bottom < acr.top)
     }
 
+    @Test
+    fun `AutoSwitchSimulator項目にゲーム名タグをスイッチの左に表示する`() {
+        rule.setContent {
+            OtherListPane(
+                uiState = OtherListUiState(items = listOf(OtherListItemType.AutoSwitchSimulator)),
+                onItemClick = {},
+                onOverlayVisibleChange = {},
+                onKeepScreenOnChange = {},
+                onDynamicColorEnabledChange = {},
+                onHapticFeedbackEnabledChange = {},
+                onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
+            )
+        }
+
+        rule.onAllNodesWithText("LMU (Win)").assertCountEquals(1)
+        rule.onAllNodesWithText("ACE (Win)").assertCountEquals(1)
+        rule.onAllNodesWithText("ACR (Win)").assertCountEquals(1)
+        rule.onAllNodesWithText("GT7").assertCountEquals(0)
+        assertTrue(tagBounds("LMU (Win)").right < tagBounds("ACE (Win)").left)
+    }
+
     private fun tagBounds(text: String) = rule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot()
 
     private fun assertServerIpLabel(
