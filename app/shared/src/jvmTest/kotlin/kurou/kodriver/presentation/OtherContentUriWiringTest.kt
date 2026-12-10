@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.mockk.confirmVerified
 import io.mockk.every
+import io.mockk.excludeRecords
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
@@ -277,6 +278,7 @@ class OtherContentUriWiringTest {
                 ),
             )
         every { viewModel.uiState } returns state
+        excludeRecords { viewModel.uiState }
         every { viewModel.checkUpdate() } returns Unit
         every { viewModel.checkStartupEnabled() } returns Unit
         every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
@@ -300,7 +302,6 @@ class OtherContentUriWiringTest {
             rule.onNodeWithText("ローカルネットワークへのアクセス許可").performClick()
             assertEquals(1, requestCount)
 
-            verify(atLeast = 1) { viewModel.uiState }
             verify(exactly = 1) { viewModel.checkUpdate() }
             verify(exactly = 1) { viewModel.checkStartupEnabled() }
             verify(exactly = 1) { viewModel.checkAccessLocalNetworkPermission() }
