@@ -201,11 +201,17 @@ public fun AppScreen(
     )
 
     ConnectionSnackbarEffect(
+        selectedSimulatorId = uiState.selectedSimulatorId,
         isConnectionChecked = bannerUiState.isConnectionChecked,
         isConnected = bannerUiState.isConnected,
         snackbarHostState = snackbarHostState,
         connectedMessage = bannerUiState.snackbarConnectedMessage,
         disconnectedMessage = bannerUiState.snackbarDisconnectedMessage,
+    )
+
+    AutoSwitchedSnackbarEffect(
+        autoSwitchedSimulatorId = viewModel.autoSwitchedSimulatorId,
+        snackbarHostState = snackbarHostState,
     )
 
     SimulatorChangeScrollToTopEffect(

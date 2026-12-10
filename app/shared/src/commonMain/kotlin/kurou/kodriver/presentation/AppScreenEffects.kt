@@ -10,12 +10,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.flow.Flow
 import kurou.kodriver.feature.acewindowsnarrator.AceWindowsNarratorEffect
 import kurou.kodriver.feature.acrwindowsnarrator.AcrWindowsNarratorEffect
 import kurou.kodriver.feature.gt7ps5narrator.Gt7Ps5NarratorEffect
 import kurou.kodriver.feature.lmuwindowsnarrator.LmuWindowsNarratorEffect
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
+import org.jetbrains.compose.resources.getString
 
 internal fun <T> handleTabReselected(
     selectedItem: T?,
@@ -153,14 +155,16 @@ internal fun SimulatorChangeScrollToTopEffect(
 
 @Composable
 internal fun ConnectionSnackbarEffect(
+    selectedSimulatorId: String,
     isConnectionChecked: Boolean,
     isConnected: Boolean,
     snackbarHostState: SnackbarHostState,
     connectedMessage: String,
     disconnectedMessage: String,
 ) {
-    val previousIsConnected = remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(isConnectionChecked, isConnected) {
+    // シミュレーターが切り替わったときの接続状態の差は「接続の変化」ではないため、切り替えごとに前回値を破棄する
+    val previousIsConnected = remember(selectedSimulatorId) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(selectedSimulatorId, isConnectionChecked, isConnected) {
         if (isConnectionChecked) {
             val prev = previousIsConnected.value
             previousIsConnected.value = isConnected
@@ -170,6 +174,21 @@ internal fun ConnectionSnackbarEffect(
                     duration = SnackbarDuration.Short,
                 )
             }
+        }
+    }
+}
+
+/** 自動切り替えが起きたとき、切り替え先のシミュレーターをスナックバーで知らせる。 */
+@Composable
+internal fun AutoSwitchedSnackbarEffect(
+    autoSwitchedSimulatorId: Flow<String>,
+    snackbarHostState: SnackbarHostState,
+) {
+    val currentFlow by rememberUpdatedState(autoSwitchedSimulatorId)
+    LaunchedEffect(Unit) {
+        currentFlow.collect { simulatorId ->
+            val message = getString(autoSwitchedSnackbarMessageRes(simulatorId))
+            snackbarHostState.showSnackbar(message = message, duration = SnackbarDuration.Short)
         }
     }
 }

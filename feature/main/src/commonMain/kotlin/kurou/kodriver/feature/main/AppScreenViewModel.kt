@@ -2,11 +2,14 @@ package kurou.kodriver.feature.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.launchCapturingErrors
@@ -54,13 +57,23 @@ public class AppScreenViewModel internal constructor(
             selectedSimulator = settingsUseCases.observeSelectedSimulator(),
         ).uiState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppScreenUiState())
 
+    private val _autoSwitchedSimulatorId = Channel<String>(Channel.BUFFERED)
+
+    /**
+     * プロセス起動の検出により、選択中のシミュレーターが自動で切り替わったときに、切り替え先の [Simulator.id] を一度だけ流す。
+     * 手動の切り替えや、すでに選択中のシミュレーターの起動では流さない。
+     */
+    public val autoSwitchedSimulatorId: Flow<String> = _autoSwitchedSimulatorId.receiveAsFlow()
+
     init {
         // シミュレーターのプロセスが起動したら、設定が有効な場合にそのシミュレーターへ自動で切り替える（Windows デスクトップ版のみ起動を検出する）。
         settingsUseCases
             .observeLaunchedSimulator()
             .onEachCapturingErrors { simulator ->
                 if (settingsUseCases.observeAutoSwitchSimulatorEnabled().first()) {
+                    val changed = settingsUseCases.observeSelectedSimulator().first() != simulator
                     settingsUseCases.saveSelectedSimulator(simulator)
+                    if (changed) _autoSwitchedSimulatorId.send(simulator.id)
                 }
             }.launchIn(viewModelScope)
     }
