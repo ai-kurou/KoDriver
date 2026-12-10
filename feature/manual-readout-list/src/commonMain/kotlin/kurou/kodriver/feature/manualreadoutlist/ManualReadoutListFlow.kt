@@ -10,18 +10,25 @@ internal class ManualReadoutListFlow(
     sets: Flow<List<ManualReadoutSet>>,
     selectedSetId: Flow<String?>,
     playButtonLayoutEnabled: Flow<Boolean>,
+    startSoundEnabled: Flow<Boolean>,
     simulatorId: String,
 ) {
     private val canReadSets = simulatorId.canReadManualReadoutSets()
     val initialUiState = ManualReadoutListUiState(canReadSets = canReadSets)
 
     val uiState: Flow<ManualReadoutListUiState> =
-        combine(sets, selectedSetId, playButtonLayoutEnabled) { sets, selectedId, enabled ->
+        combine(
+            sets,
+            selectedSetId,
+            playButtonLayoutEnabled,
+            startSoundEnabled,
+        ) { sets, selectedId, enabled, soundEnabled ->
             ManualReadoutListUiState(
                 sets = sets,
                 canReadSets = canReadSets,
                 selectedSetId = selectedId?.takeIf { id -> sets.any { it.id == id } },
                 playButtonLayoutEnabled = enabled,
+                startSoundEnabled = soundEnabled,
             )
         }
 }

@@ -23,7 +23,15 @@ class ManualReadoutListFlowTest {
             val sets = MutableStateFlow(listOf(ManualReadoutSet(id = "set-1")))
             val selectedSetId = MutableStateFlow<String?>("set-1")
             val playButtonLayoutEnabled = MutableStateFlow(false)
-            val flow = ManualReadoutListFlow(sets, selectedSetId, playButtonLayoutEnabled, Simulator.LmuWindows.id)
+            val startSoundEnabled = MutableStateFlow(false)
+            val flow =
+                ManualReadoutListFlow(
+                    sets,
+                    selectedSetId,
+                    playButtonLayoutEnabled,
+                    startSoundEnabled,
+                    Simulator.LmuWindows.id,
+                )
 
             assertEquals(
                 ManualReadoutListUiState(
@@ -46,6 +54,9 @@ class ManualReadoutListFlowTest {
             playButtonLayoutEnabled.update { true }
             assertEquals("set-2", flow.uiState.first().selectedSetId)
             assertEquals(true, flow.uiState.first().playButtonLayoutEnabled)
+            assertEquals(false, flow.uiState.first().startSoundEnabled)
+            startSoundEnabled.update { true }
+            assertEquals(true, flow.uiState.first().startSoundEnabled)
         }
 
     @Test
@@ -57,6 +68,7 @@ class ManualReadoutListFlowTest {
                         sets = MutableStateFlow(emptyList()),
                         selectedSetId = MutableStateFlow(null),
                         playButtonLayoutEnabled = MutableStateFlow(false),
+                        startSoundEnabled = MutableStateFlow(false),
                         simulatorId = simulator.id,
                     )
 
@@ -68,6 +80,7 @@ class ManualReadoutListFlowTest {
                     sets = MutableStateFlow(emptyList()),
                     selectedSetId = MutableStateFlow(null),
                     playButtonLayoutEnabled = MutableStateFlow(false),
+                    startSoundEnabled = MutableStateFlow(false),
                     simulatorId = "unknown",
                 )
             assertEquals(false, unknownSimulatorFlow.uiState.first().canReadSets)

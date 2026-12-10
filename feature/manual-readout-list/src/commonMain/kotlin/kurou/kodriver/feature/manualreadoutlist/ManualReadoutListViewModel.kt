@@ -11,8 +11,10 @@ import kurou.kodriver.domain.manualreadout.usecase.AddManualReadoutSetUseCase
 import kurou.kodriver.domain.manualreadout.usecase.DeleteManualReadoutSetUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.RequestManualReadoutUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutPlayButtonLayoutEnabledUseCase
+import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -22,7 +24,13 @@ internal data class PlayButtonLayoutUseCases(
     val save: SaveManualReadoutPlayButtonLayoutEnabledUseCase,
 )
 
+internal data class StartSoundUseCases(
+    val observe: ObserveManualReadoutStartSoundEnabledUseCase,
+    val save: SaveManualReadoutStartSoundEnabledUseCase,
+)
+
 /** 選択中シミュレーターの保存済みセット一覧を観測し、セットの追加と読み上げ依頼を行う。 */
+@Suppress("LongParameterList")
 @OptIn(ExperimentalUuidApi::class)
 internal class ManualReadoutListViewModel(
     private val simulatorId: String,
@@ -31,6 +39,7 @@ internal class ManualReadoutListViewModel(
     private val addManualReadoutSet: AddManualReadoutSetUseCase,
     private val deleteManualReadoutSet: DeleteManualReadoutSetUseCase,
     private val playButtonLayoutUseCases: PlayButtonLayoutUseCases,
+    private val startSoundUseCases: StartSoundUseCases,
     private val generateSetId: () -> String = { Uuid.random().toString() },
 ) : ViewModel() {
     private val selectedSetId = MutableStateFlow<String?>(null)
@@ -40,6 +49,7 @@ internal class ManualReadoutListViewModel(
             sets = observeManualReadoutSets(),
             selectedSetId = selectedSetId,
             playButtonLayoutEnabled = playButtonLayoutUseCases.observe(),
+            startSoundEnabled = startSoundUseCases.observe(),
             simulatorId = simulatorId,
         )
 
@@ -56,6 +66,10 @@ internal class ManualReadoutListViewModel(
 
     fun onPlayButtonLayoutToggle() {
         viewModelScope.launchCapturingErrors { playButtonLayoutUseCases.save(!uiState.value.playButtonLayoutEnabled) }
+    }
+
+    fun onStartSoundToggle() {
+        viewModelScope.launchCapturingErrors { startSoundUseCases.save(!uiState.value.startSoundEnabled) }
     }
 
     fun clearSelectedSet() {
