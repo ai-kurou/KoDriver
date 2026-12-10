@@ -77,4 +77,51 @@ class OtherListPaneScreenshotTest {
         rule.activity.window.decorView
             .captureRoboImage(roborazziOptions = defaultRoborazziOptions)
     }
+
+    @Test
+    fun `スマホ幅で一覧の先頭を表示`() {
+        setDefaultListContent()
+
+        rule.activity.window.decorView
+            .captureRoboImage(roborazziOptions = defaultRoborazziOptions)
+    }
+
+    @Test
+    fun `スマホ幅でゲーム名タグが並ぶ項目までスクロールして表示`() {
+        setDefaultListContent()
+
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("シミュレーターの自動切り替え"))
+        rule.activity.window.decorView
+            .captureRoboImage(roborazziOptions = defaultRoborazziOptions)
+    }
+
+    @Test
+    fun `スマホ幅で一覧の最下部までスクロールして表示`() {
+        setDefaultListContent()
+
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("ログをすべて削除"))
+        rule.activity.window.decorView
+            .captureRoboImage(roborazziOptions = defaultRoborazziOptions)
+    }
+
+    private fun setDefaultListContent() {
+        rule.setContent {
+            KoDriverTheme {
+                Surface {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        OtherListPane(
+                            uiState = OtherListUiState(),
+                            onItemClick = {},
+                            onOverlayVisibleChange = {},
+                            onKeepScreenOnChange = {},
+                            onDynamicColorEnabledChange = {},
+                            onHapticFeedbackEnabledChange = {},
+                            onStartupEnabledChange = {},
+                            onAutoSwitchSimulatorEnabledChange = {},
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

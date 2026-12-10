@@ -26,7 +26,6 @@ import kurou.kodriver.domain.model.ThemeMode
 import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
 import kurou.kodriver.feature.otherlist.generated.resources.Res
 import kurou.kodriver.feature.otherlist.generated.resources.console_ip_not_configured
-import kurou.kodriver.feature.otherlist.generated.resources.item_auto_switch_simulator_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_github_repository_star_request
 import kurou.kodriver.feature.otherlist.generated.resources.item_keep_screen_on_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_microphone_cut_quiet_sound_summary
@@ -158,8 +157,6 @@ private fun otherAppSettingsSupportingContent(
         { OtherThemeSummary(uiState.themeMode) }
     } else if (item == OtherListItemType.KeepScreenOn) {
         { Text(stringResource(Res.string.item_keep_screen_on_summary)) }
-    } else if (item == OtherListItemType.AutoSwitchSimulator) {
-        { Text(stringResource(Res.string.item_auto_switch_simulator_summary)) }
     } else if (uiState.startupDisabledByOs) {
         { OtherStartupDisabledByOsSummary() }
     } else {
