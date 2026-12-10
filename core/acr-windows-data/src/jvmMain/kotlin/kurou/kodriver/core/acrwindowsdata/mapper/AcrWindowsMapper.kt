@@ -1,5 +1,6 @@
 package kurou.kodriver.core.acrwindowsdata.mapper
 
+import kurou.kodriver.core.acrwindowsdata.datasource.STATIC_TRACK_SPLINE_LENGTH_OFFSET
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusType
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
@@ -19,6 +20,7 @@ internal object AcrWindowsMapper {
     private const val OFF_PHYSICS_WHEELS_PRESSURE_FL = 88
     private const val OFF_PHYSICS_BRAKE_TEMP_FL = 348
     private const val OFF_GRAPHICS_STATUS = 4
+    private const val OFF_GRAPHICS_DISTANCE_TRAVELED = 156
 
     // ホイールごとの値は FL, FR, RL, RR の順に float が並ぶ（WheelIndex の宣言順と同じ）。
     private const val WHEEL_VALUE_STRIDE = 4
@@ -63,4 +65,8 @@ internal object AcrWindowsMapper {
 
     fun mapStatus(graphics: ByteBuffer): AcrWindowsStatusData =
         AcrWindowsStatusData(AcrWindowsStatusType.fromRaw(graphics.getInt(OFF_GRAPHICS_STATUS)))
+
+    fun mapDistanceTraveled(graphics: ByteBuffer): Float = graphics.getFloat(OFF_GRAPHICS_DISTANCE_TRAVELED)
+
+    fun mapStageLength(static: ByteBuffer): Float = static.getFloat(STATIC_TRACK_SPLINE_LENGTH_OFFSET)
 }
