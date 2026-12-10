@@ -67,7 +67,7 @@ private fun acrWindowsItemCategory(itemId: AcrWindowsReadoutItemKey): ManualRead
     when (itemId) {
         is AcrWindowsReadoutItemKey.BrakeTemperature -> ManualReadoutItemCategory.BRAKE
         is AcrWindowsReadoutItemKey.TyrePressure -> ManualReadoutItemCategory.TYRE
-        is AcrWindowsReadoutItemKey.RemainingDistance -> null
+        is AcrWindowsReadoutItemKey.RemainingDistance -> ManualReadoutItemCategory.DISTANCE
     }
 
 /** 手動タブ・音声タブと同じ、読み上げカテゴリ専用の拡張カラー。 */
