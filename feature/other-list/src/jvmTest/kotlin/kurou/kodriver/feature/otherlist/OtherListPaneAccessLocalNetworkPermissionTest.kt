@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Rule
 import org.junit.Test
-import kotlin.test.assertNull
+import kotlin.test.assertEquals
 
 class OtherListPaneAccessLocalNetworkPermissionTest {
     @get:Rule
@@ -35,22 +35,22 @@ class OtherListPaneAccessLocalNetworkPermissionTest {
             )
         }
         rule.onNodeWithText("許可されていません").assertExists()
-        rule.onNodeWithText("タップして設定を開く").assertExists()
+        rule.onNodeWithText("タップして許可").assertExists()
         rule.onNodeWithText("許可済み").assertDoesNotExist()
 
         rule.runOnIdle { granted = true }
         rule.onNodeWithText("許可済み").assertExists()
         rule.onNodeWithText("許可されていません").assertDoesNotExist()
-        rule.onNodeWithText("タップして設定を開く").assertDoesNotExist()
+        rule.onNodeWithText("タップして許可").assertDoesNotExist()
 
         rule.runOnIdle { granted = false }
         rule.onNodeWithText("許可されていません").assertExists()
-        rule.onNodeWithText("タップして設定を開く").assertExists()
+        rule.onNodeWithText("タップして許可").assertExists()
         rule.onNodeWithText("許可済み").assertDoesNotExist()
     }
 
     @Test
-    fun `ローカルネットワークへのアクセス許可項目をクリックしても項目クリックコールバックは呼ばない`() {
+    fun `ローカルネットワークへのアクセス許可項目をクリックすると項目クリックコールバックを呼ぶ`() {
         var clickedItem: OtherListItemType? = null
 
         rule.setContent {
@@ -71,6 +71,6 @@ class OtherListPaneAccessLocalNetworkPermissionTest {
 
         rule.onNode(hasText("ローカルネットワークへのアクセス許可")).performClick()
 
-        assertNull(clickedItem)
+        assertEquals(OtherListItemType.AccessLocalNetworkPermission, clickedItem)
     }
 }

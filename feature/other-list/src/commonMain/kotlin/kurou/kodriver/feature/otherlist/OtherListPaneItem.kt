@@ -38,7 +38,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_voice_speed_sum
 import kurou.kodriver.feature.otherlist.generated.resources.item_volume_summary
 import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_granted
 import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_not_granted
-import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_open_settings
+import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_tap_to_allow
 import kurou.kodriver.feature.otherlist.generated.resources.readout_start_sound_electronic_noise
 import kurou.kodriver.feature.otherlist.generated.resources.readout_start_sound_formula_radio
 import kurou.kodriver.feature.otherlist.generated.resources.server_ip_not_configured
@@ -236,7 +236,7 @@ private fun otherListItemSupportingContent(
                 } else {
                     Column {
                         Text(stringResource(Res.string.local_network_permission_not_granted))
-                        Text(stringResource(Res.string.local_network_permission_open_settings))
+                        Text(stringResource(Res.string.local_network_permission_tap_to_allow))
                     }
                 }
             }
@@ -297,7 +297,6 @@ internal fun OtherListItem(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    val openAccessLocalNetworkPermissionSettings = rememberOpenAccessLocalNetworkPermissionSettings()
     val openTtsSettings = rememberOpenTtsSettings()
     val isSelected = item == uiState.selectedItem
     val switchBinding = switchCallbacks.bindingFor(item, uiState)
@@ -362,7 +361,6 @@ internal fun OtherListItem(
                     handleOtherListItemClick(
                         item = item,
                         switchBinding = switchBinding,
-                        openAccessLocalNetworkPermissionSettings = openAccessLocalNetworkPermissionSettings,
                         openTtsSettings = openTtsSettings,
                         onItemClick = onItemClick,
                     )
@@ -373,15 +371,12 @@ internal fun OtherListItem(
 private fun handleOtherListItemClick(
     item: OtherListItemType,
     switchBinding: OtherListSwitchBinding?,
-    openAccessLocalNetworkPermissionSettings: () -> Unit,
     openTtsSettings: () -> Unit,
     onItemClick: (OtherListItemType) -> Unit,
 ) {
     when {
         // スイッチ付きの項目は、行のタップでもスイッチを切り替える
         switchBinding != null -> switchBinding.onCheckedChange(!switchBinding.checked)
-
-        item == OtherListItemType.AccessLocalNetworkPermission -> openAccessLocalNetworkPermissionSettings()
 
         item == OtherListItemType.TtsLanguageDataMissing -> openTtsSettings()
 

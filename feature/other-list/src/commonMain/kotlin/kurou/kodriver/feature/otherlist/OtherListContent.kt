@@ -65,6 +65,7 @@ private fun handleOtherItemClick(
     onManualReadoutSettingsResetClick: () -> Unit,
     onOpenGitHubRepository: () -> Unit,
     onOpenReleasePage: () -> Unit,
+    onRequestAccessLocalNetworkPermission: () -> Unit,
     onOpenReadoutStartSoundDialog: () -> Unit,
     onOpenThemeDialog: () -> Unit,
     onOpenOverlayTextColorDialog: () -> Unit,
@@ -91,12 +92,13 @@ private fun handleOtherItemClick(
 
         OtherListItemType.ReleasePage -> onOpenReleasePage()
 
+        OtherListItemType.AccessLocalNetworkPermission -> onRequestAccessLocalNetworkPermission()
+
         OtherListItemType.TtsEngineMissing -> onOpenTtsEngineInPlayStore()
 
         OtherListItemType.WindowsSpeechUnavailable -> onOpenWindowsSpeechSettings()
 
         OtherListItemType.ShowLogs,
-        OtherListItemType.AccessLocalNetworkPermission,
         OtherListItemType.ServerIp,
         OtherListItemType.ConsoleIp,
         OtherListItemType.Volume,
@@ -141,6 +143,7 @@ public fun OtherListContent(
     onManualReadoutSettingsResetResultConsumed: () -> Unit = {},
     onOpenGitHubRepository: () -> Unit = {},
     onOpenReleasePage: () -> Unit = {},
+    onRequestAccessLocalNetworkPermission: () -> Unit = {},
     onOpenReadoutStartSoundDialog: () -> Unit = {},
     onOpenThemeDialog: () -> Unit = {},
     onOpenOverlayTextColorDialog: () -> Unit = {},
@@ -300,6 +303,7 @@ public fun OtherListContent(
                                 onManualReadoutSettingsResetClick = onManualReadoutSettingsResetClick,
                                 onOpenGitHubRepository = onOpenGitHubRepository,
                                 onOpenReleasePage = onOpenReleasePage,
+                                onRequestAccessLocalNetworkPermission = onRequestAccessLocalNetworkPermission,
                                 onOpenReadoutStartSoundDialog = onOpenReadoutStartSoundDialog,
                                 onOpenThemeDialog = onOpenThemeDialog,
                                 onOpenOverlayTextColorDialog = onOpenOverlayTextColorDialog,

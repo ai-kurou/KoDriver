@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListViewModel
+import kurou.kodriver.feature.otherlist.rememberOpenAccessLocalNetworkPermissionSettings
 import kurou.kodriver.feature.speechrecognition.SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -43,6 +44,8 @@ internal fun OtherContent(
     val viewModel: OtherListViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
+    val requestAccessLocalNetworkPermission = LocalRequestAccessLocalNetworkPermission.current
+    val openAccessLocalNetworkPermissionSettings = rememberOpenAccessLocalNetworkPermissionSettings()
 
     SideEffect(Unit) {
         viewModel.checkUpdate()
@@ -72,6 +75,14 @@ internal fun OtherContent(
         onManualReadoutSettingsResetResultConsumed = viewModel::consumeManualReadoutSettingsResetResult,
         onOpenGitHubRepository = { uriHandler.openUri(GITHUB_REPOSITORY_URL) },
         onOpenReleasePage = { uriHandler.openUri(RELEASE_PAGE_URL) },
+        onRequestAccessLocalNetworkPermission = {
+            // 許可済みなら権限の設定画面を開き、未許可なら要求する（恒久拒否なら要求関数が設定画面を開く）
+            if (uiState.accessLocalNetworkPermissionGranted) {
+                openAccessLocalNetworkPermissionSettings()
+            } else {
+                requestAccessLocalNetworkPermission()
+            }
+        },
         onOpenWindowsSpeechSettings = viewModel::openWindowsSpeechSettings,
         onOpenTtsEngineInPlayStore = { uriHandler.openUri(TTS_ENGINE_PLAY_STORE_URL) },
         onOpenReadoutStartSoundDialog = onOpenReadoutStartSoundDialog,
