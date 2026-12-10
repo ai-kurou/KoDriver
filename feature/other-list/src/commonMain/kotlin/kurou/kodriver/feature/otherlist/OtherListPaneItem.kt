@@ -2,16 +2,13 @@ package kurou.kodriver.feature.otherlist
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -188,6 +185,32 @@ private fun OtherStartupDisabledByOsSummary() {
     )
 }
 
+private fun otherListItemGameTagSimulators(item: OtherListItemType): List<Simulator>? =
+    when (item) {
+        OtherListItemType.ServerIp,
+        OtherListItemType.AutoSwitchSimulator,
+        -> Simulator.entries.filter { it.requiresKoDriverServer }
+
+        OtherListItemType.ConsoleIp -> Simulator.entries.filterNot { it.requiresKoDriverServer }
+
+        else -> null
+    }
+
+private fun otherListItemSupportingContentWithGameTags(
+    item: OtherListItemType,
+    uiState: OtherListUiState,
+    isSelected: Boolean,
+): (@Composable () -> Unit)? {
+    val summary = otherListItemSupportingContent(item, uiState)
+    val simulators = otherListItemGameTagSimulators(item) ?: return summary
+    return {
+        Column {
+            summary?.invoke()
+            OtherListGameTags(simulators = simulators, isSelected = isSelected)
+        }
+    }
+}
+
 private fun otherListItemSupportingContent(
     item: OtherListItemType,
     uiState: OtherListUiState,
@@ -315,29 +338,18 @@ internal fun OtherListItem(
 
     CenteredListItem(
         headlineContent = { Text(otherItemDisplayName(item)) },
-        supportingContent = otherListItemSupportingContent(item, uiState),
+        supportingContent = otherListItemSupportingContentWithGameTags(item, uiState, isSelected),
         leadingContent = {
             OtherListItemLeadingIcon(item, uiState.hasAppUpdate, uiState.accessLocalNetworkPermissionGranted)
         },
         trailingContent = {
             if (switchBinding != null) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (item == OtherListItemType.AutoSwitchSimulator) {
-                        OtherListGameTags(
-                            simulators = Simulator.entries.filter { it.requiresKoDriverServer },
-                            isSelected = isSelected,
-                        )
-                    }
-                    KoDriverSwitch(
-                        checked = switchBinding.checked,
-                        onCheckedChange = switchBinding.onCheckedChange,
-                    )
-                }
+                KoDriverSwitch(
+                    checked = switchBinding.checked,
+                    onCheckedChange = switchBinding.onCheckedChange,
+                )
             } else {
-                OtherListItemTrailingIcon(item, isSelected)
+                OtherListItemTrailingIcon(item)
             }
         },
         containerColor = containerColor,

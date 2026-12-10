@@ -96,6 +96,8 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.ConsoleIp,
         -> OtherListSection.ConnectionSettings
 
+        OtherListItemType.ServerIp,
+        OtherListItemType.ConsoleIp,
         OtherListItemType.Volume,
         OtherListItemType.Voice,
         OtherListItemType.VoiceSpeed,
@@ -299,25 +301,10 @@ internal fun OtherListItemLeadingIcon(
 }
 
 @Composable
-internal fun OtherListItemTrailingIcon(
-    itemType: OtherListItemType,
-    isSelected: Boolean,
-) {
+internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
     when (itemType) {
-        OtherListItemType.ServerIp -> {
-            OtherListGameTagsWithChevron(
-                simulators = Simulator.entries.filter { it.requiresKoDriverServer },
-                isSelected = isSelected,
-            )
-        }
-
-        OtherListItemType.ConsoleIp -> {
-            OtherListGameTagsWithChevron(
-                simulators = Simulator.entries.filterNot { it.requiresKoDriverServer },
-                isSelected = isSelected,
-            )
-        }
-
+        OtherListItemType.ServerIp,
+        OtherListItemType.ConsoleIp,
         OtherListItemType.Volume,
         OtherListItemType.Voice,
         OtherListItemType.VoiceSpeed,

@@ -294,6 +294,7 @@ class OtherContentTest {
         itemText: String,
         expectedDetailText: String,
     ) {
+        onNode(hasScrollAction()).performScrollToNode(hasText(itemText))
         onNode(hasText(itemText)).performClick()
         waitForIdle()
 

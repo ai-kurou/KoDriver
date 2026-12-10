@@ -66,13 +66,13 @@ class OtherListPaneServerIpTest {
         val ace = tagBounds("ACE (Win)")
         val acr = tagBounds("ACR (Win)")
         assertEquals(lmu.top, ace.top)
+        assertEquals(lmu.top, acr.top)
         assertTrue(lmu.right < ace.left)
-        assertEquals(lmu.left, acr.left)
-        assertTrue(lmu.bottom < acr.top)
+        assertTrue(ace.right < acr.left)
     }
 
     @Test
-    fun `AutoSwitchSimulator項目にゲーム名タグをスイッチの左に表示する`() {
+    fun `AutoSwitchSimulator項目にゲーム名タグを説明文の下に横並びで表示する`() {
         rule.setContent {
             OtherListPane(
                 uiState = OtherListUiState(items = listOf(OtherListItemType.AutoSwitchSimulator)),
