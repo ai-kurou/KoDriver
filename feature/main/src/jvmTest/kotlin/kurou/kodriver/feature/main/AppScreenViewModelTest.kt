@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -458,12 +460,19 @@ class AppScreenViewModelTest {
         runTest {
             coEvery { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) } returns Unit
             coEvery { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) } returns Unit
-            createViewModel(launchedSimulators = flowOf(Simulator.AceWindows, Simulator.LmuWindows))
+            val viewModel = createViewModel(launchedSimulators = flowOf(Simulator.AceWindows, Simulator.LmuWindows))
+            val switched = mutableListOf<String>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.autoSwitchedSimulatorId.toList(switched)
+            }
             advanceUntilIdle()
+
+            // 選択中（LMU）と異なるACEへの切り替えだけを通知し、すでに選択中のLMUの起動は通知しない
+            assertEquals(listOf("ace_windows"), switched)
 
             coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
             coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) }
-            verify(exactly = 2) { simulatorRepository.selectedSimulator() }
+            verify(exactly = 4) { simulatorRepository.selectedSimulator() }
             verify(exactly = 1) { simulatorProcessRepository.observeLaunchedSimulators() }
             confirmVerified(simulatorProcessRepository, simulatorRepository)
         }
@@ -478,12 +487,19 @@ class AppScreenViewModelTest {
             try {
                 coEvery { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) } throws error
                 coEvery { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) } returns Unit
-                createViewModel(launchedSimulators = flowOf(Simulator.AceWindows, Simulator.LmuWindows))
+                val viewModel = createViewModel(launchedSimulators = flowOf(Simulator.AceWindows, Simulator.LmuWindows))
+                val switched = mutableListOf<String>()
+                backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                    viewModel.autoSwitchedSimulatorId.toList(switched)
+                }
                 advanceUntilIdle()
+
+                // 保存に失敗したACEは通知しない
+                assertEquals(emptyList(), switched)
 
                 coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
                 coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.LmuWindows) }
-                verify(exactly = 2) { simulatorRepository.selectedSimulator() }
+                verify(exactly = 4) { simulatorRepository.selectedSimulator() }
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture, simulatorRepository)
             } finally {

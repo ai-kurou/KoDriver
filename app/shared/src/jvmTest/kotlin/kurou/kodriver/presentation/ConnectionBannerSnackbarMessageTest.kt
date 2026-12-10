@@ -5,6 +5,10 @@ import kurou.kodriver.app.shared.generated.resources.ace_connected
 import kurou.kodriver.app.shared.generated.resources.ace_disconnected
 import kurou.kodriver.app.shared.generated.resources.acr_connected
 import kurou.kodriver.app.shared.generated.resources.acr_disconnected
+import kurou.kodriver.app.shared.generated.resources.auto_switched_ace
+import kurou.kodriver.app.shared.generated.resources.auto_switched_acr
+import kurou.kodriver.app.shared.generated.resources.auto_switched_gt7
+import kurou.kodriver.app.shared.generated.resources.auto_switched_lmu
 import kurou.kodriver.app.shared.generated.resources.gt7_connected
 import kurou.kodriver.app.shared.generated.resources.gt7_disconnected
 import kurou.kodriver.app.shared.generated.resources.lmu_connected
@@ -32,6 +36,18 @@ class ConnectionBannerSnackbarMessageTest {
                 connectionBannerSnackbarDisconnectedMessageRes(isGt7, isAceWindows, isAcrWindows),
                 "$name の切断文言",
             )
+        }
+    }
+
+    @Test
+    fun `自動切り替え先のシミュレーターIDに応じた文言を返す`() {
+        mapOf(
+            "gt7_ps5" to Res.string.auto_switched_gt7,
+            "ace_windows" to Res.string.auto_switched_ace,
+            "acr_windows" to Res.string.auto_switched_acr,
+            "lmu_windows" to Res.string.auto_switched_lmu,
+        ).forEach { (id, expected) ->
+            assertEquals(expected, autoSwitchedSnackbarMessageRes(id), id)
         }
     }
 }

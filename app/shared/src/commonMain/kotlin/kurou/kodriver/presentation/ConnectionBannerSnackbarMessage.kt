@@ -5,6 +5,10 @@ import kurou.kodriver.app.shared.generated.resources.ace_connected
 import kurou.kodriver.app.shared.generated.resources.ace_disconnected
 import kurou.kodriver.app.shared.generated.resources.acr_connected
 import kurou.kodriver.app.shared.generated.resources.acr_disconnected
+import kurou.kodriver.app.shared.generated.resources.auto_switched_ace
+import kurou.kodriver.app.shared.generated.resources.auto_switched_acr
+import kurou.kodriver.app.shared.generated.resources.auto_switched_gt7
+import kurou.kodriver.app.shared.generated.resources.auto_switched_lmu
 import kurou.kodriver.app.shared.generated.resources.gt7_connected
 import kurou.kodriver.app.shared.generated.resources.gt7_disconnected
 import kurou.kodriver.app.shared.generated.resources.lmu_connected
@@ -33,4 +37,13 @@ internal fun connectionBannerSnackbarDisconnectedMessageRes(
         isAceWindows -> Res.string.ace_disconnected
         isAcrWindows -> Res.string.acr_disconnected
         else -> Res.string.lmu_disconnected
+    }
+
+/** 自動切り替え先のシミュレーター ID に対応する、スナックバーの文言。 */
+internal fun autoSwitchedSnackbarMessageRes(simulatorId: String): StringResource =
+    when (simulatorId) {
+        "gt7_ps5" -> Res.string.auto_switched_gt7
+        "ace_windows" -> Res.string.auto_switched_ace
+        "acr_windows" -> Res.string.auto_switched_acr
+        else -> Res.string.auto_switched_lmu
     }
