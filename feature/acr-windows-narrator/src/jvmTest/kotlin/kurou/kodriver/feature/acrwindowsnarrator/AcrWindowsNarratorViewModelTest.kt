@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsRemainingDistancePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStageProgressRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressurePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
@@ -28,6 +29,7 @@ import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsRemainingDist
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
@@ -90,6 +92,7 @@ class AcrWindowsNarratorViewModelTest {
     private val stageProgressRepository: AcrWindowsStageProgressRepository = mockk()
     private val brakeRepository: AcrWindowsBrakeTemperaturePreferencesRepository = mockk()
     private val tyreRepository: AcrWindowsTyrePressurePreferencesRepository = mockk()
+    private val remainingDistanceRepository: AcrWindowsRemainingDistancePreferencesRepository = mockk()
     private val ttsEngine: TextToSpeechEngine = mockk()
     private val telemetryLogRepository: TelemetryLogRepository = mockk()
     private val itemRequests = MutableSharedFlow<ManualReadoutItemRequest>()
@@ -322,6 +325,7 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 1) { tyreRepository.observeLowThresholdKpa() }
             verify(exactly = 1) { tyreRepository.observeHighThresholdKpa() }
             verify(exactly = 1) { tyreRepository.observeEnabledStates() }
+            verify(exactly = 1) { remainingDistanceRepository.observeThresholdMeters() }
             verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
@@ -353,6 +357,7 @@ class AcrWindowsNarratorViewModelTest {
                 stageProgressRepository,
                 brakeRepository,
                 tyreRepository,
+                remainingDistanceRepository,
                 ttsEngine,
                 telemetryLogRepository,
             )
@@ -402,12 +407,13 @@ class AcrWindowsNarratorViewModelTest {
         }
 
     @Test
-    fun `一覧で残り距離を有効にするとステージ進捗が設定値以下に入った時に読み上げてログに保存する`() =
+    fun `一覧で残り距離を有効にするとステージ進捗が設定した距離以下に入った時に読み上げてログに保存する`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
-            val event = AcrWindowsRemainingDistance(1000, resolvedText = "過熱")
+            val event = AcrWindowsRemainingDistance(2000, resolvedText = "過熱")
             val jsons = mutableListOf<String>()
             stubPreferences()
+            every { remainingDistanceRepository.observeThresholdMeters() } returns flowOf(2000)
             every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
                 flowOf(mapOf(root to true))
             every { ttsEngine.speak(event, true, false, true) } returns Unit
@@ -426,7 +432,8 @@ class AcrWindowsNarratorViewModelTest {
             createViewModel()
 
             stageProgresses.emit(AcrWindowsStageProgressData(0f, 5000f))
-            stageProgresses.emit(AcrWindowsStageProgressData(4000f, 5000f))
+            // 残り1500mは既定の1000mでは読み上げないが、設定した2000m以下なので読み上げる。
+            stageProgresses.emit(AcrWindowsStageProgressData(3500f, 5000f))
             runCurrent()
 
             assertContains(jsons.single(), "\"previousStageProgress\":{")
@@ -505,6 +512,7 @@ class AcrWindowsNarratorViewModelTest {
         every { queueRepository.observeQueueEnabledStates() } returns flowOf(emptyMap())
         every { vehicleRepository.vehicleStream() } returns vehicles
         every { stageProgressRepository.stageProgressStream() } returns stageProgresses
+        every { remainingDistanceRepository.observeThresholdMeters() } returns flowOf(1000)
         every { brakeRepository.observeHighThresholdCelsius() } returns flowOf(Celsius(600))
         every { brakeRepository.observeEnabledStates() } returns flowOf(emptyMap())
         every { tyreRepository.observeLowThresholdKpa() } returns flowOf(PressureKpa(180.0))
@@ -550,6 +558,7 @@ class AcrWindowsNarratorViewModelTest {
                     remainingDistance =
                         RemainingDistanceUseCases(
                             ObserveAcrWindowsStageProgressUseCase(stageProgressRepository),
+                            ObserveAcrWindowsRemainingDistanceThresholdUseCase(remainingDistanceRepository),
                             DetermineAcrWindowsRemainingDistanceReadoutUseCase(),
                         ),
                 ),

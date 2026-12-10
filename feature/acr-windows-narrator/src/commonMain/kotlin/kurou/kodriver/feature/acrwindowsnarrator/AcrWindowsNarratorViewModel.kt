@@ -23,6 +23,7 @@ import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsRemainingDist
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
@@ -63,6 +64,7 @@ internal data class TyrePressureUseCases(
 
 internal data class RemainingDistanceUseCases(
     val observeStageProgress: ObserveAcrWindowsStageProgressUseCase,
+    val observeThreshold: ObserveAcrWindowsRemainingDistanceThresholdUseCase,
     val determineReadout: DetermineAcrWindowsRemainingDistanceReadoutUseCase,
 )
 
@@ -143,6 +145,11 @@ internal class AcrWindowsNarratorViewModel(
             .observeHighThreshold()
             .stateIn(viewModelScope, SharingStarted.Eagerly, ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT)
 
+    private val remainingDistanceThreshold =
+        remainingDistanceUseCases
+            .observeThreshold()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT)
+
     private var narratorState = AcrWindowsNarratorState()
 
     private fun currentSettings() =
@@ -151,7 +158,7 @@ internal class AcrWindowsNarratorViewModel(
             brakeTemperatureHighThresholdCelsius = brakeTemperatureHighThreshold.value,
             tyrePressureLowThreshold = tyrePressureLowThreshold.value,
             tyrePressureHighThreshold = tyrePressureHighThreshold.value,
-            remainingDistanceMeters = ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT,
+            remainingDistanceMeters = remainingDistanceThreshold.value,
         )
 
     // 手動読み上げに使う最新の車両データと受信時刻。ACR を離れたら破棄する。
