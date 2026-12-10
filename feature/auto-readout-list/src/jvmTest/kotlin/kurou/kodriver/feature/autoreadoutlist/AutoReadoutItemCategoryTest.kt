@@ -86,8 +86,11 @@ class AutoReadoutItemCategoryTest {
     }
 
     @Test
-    fun `ACRの残り距離はカテゴリを持たない`() {
-        assertNull(autoReadoutItemCategory(AcrWindowsReadoutItemKey.RemainingDistance.Root))
+    fun `ACRの残り距離は距離に分類する`() {
+        assertEquals(
+            ManualReadoutItemCategory.DISTANCE,
+            autoReadoutItemCategory(AcrWindowsReadoutItemKey.RemainingDistance.Root),
+        )
     }
 
     @Test
