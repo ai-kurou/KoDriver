@@ -2,6 +2,7 @@ package kurou.kodriver.presentation
 
 import androidx.compose.runtime.Composable
 import kurou.kodriver.feature.acrwindowsautoreadout.braketemperaturedetail.AcrWindowsAutoReadoutBrakeTemperatureDetailPane
+import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.AcrWindowsAutoReadoutRemainingDistanceDetailPane
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.AcrWindowsAutoReadoutTyrePressureDetailPane
 import kurou.kodriver.feature.autoreadoutlist.AcrWindowsAutoReadoutListItemType
 
@@ -17,7 +18,7 @@ internal fun AcrWindowsAutoReadoutItemDetailContent(itemType: AcrWindowsAutoRead
         }
 
         AcrWindowsAutoReadoutListItemType.RemainingDistance -> {
-            // 残り距離の詳細画面は別PRで追加する。
+            AcrWindowsAutoReadoutRemainingDistanceDetailPane()
         }
     }
 }

@@ -81,6 +81,7 @@ kotlin {
             implementation(projects.feature.aceWindowsAutoReadoutBrakeTemperatureDetail)
             implementation(projects.feature.acrWindowsAutoReadoutBrakeTemperatureDetail)
             implementation(projects.feature.acrWindowsAutoReadoutTyrePressureDetail)
+            implementation(projects.feature.acrWindowsAutoReadoutRemainingDistanceDetail)
             implementation(projects.feature.aceWindowsAutoReadoutFfbClippingDetail)
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
