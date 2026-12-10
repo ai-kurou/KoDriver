@@ -117,7 +117,9 @@ import kurou.kodriver.domain.model.BrakeThicknessMeters
 import kurou.kodriver.domain.model.CelsiusReading
 import kurou.kodriver.domain.model.FuelPercent
 import kurou.kodriver.domain.model.PressureKpa
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
+import kurou.kodriver.domain.repository.SimulatorProcessRepository
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -2480,6 +2482,11 @@ class ApplicationTest {
             startKoin {
                 modules(
                     module {
+                        single<SimulatorProcessRepository> {
+                            object : SimulatorProcessRepository {
+                                override fun observeLaunchedSimulators(): Flow<Simulator> = emptyFlow()
+                            }
+                        }
                         single<LmuWindowsFlagRepository> { FakeLmuWindowsFlagRepository() }
                         single<LmuWindowsVehicleApproachRepository> { EmptyLmuWindowsVehicleApproachRepository }
                         single<LmuWindowsVehicleDamageRepository> { EmptyLmuWindowsVehicleDamageRepository }

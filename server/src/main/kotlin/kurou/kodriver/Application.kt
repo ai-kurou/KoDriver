@@ -11,6 +11,8 @@ import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
 import kurou.kodriver.domain.model.KODRIVER_SERVER_HOST_DEFAULT
 import kurou.kodriver.domain.model.KODRIVER_SERVER_PORT_DEFAULT
+import kurou.kodriver.domain.repository.SimulatorProcessRepository
+import kurou.kodriver.domain.usecase.ObserveLaunchedSimulatorUseCase
 import org.koin.core.Koin
 
 /**
@@ -23,6 +25,7 @@ internal data class KoDriverServerUseCases(
     val lmuWindows: LmuWindowsServerUseCases,
     val aceWindows: AceWindowsServerUseCases,
     val acrWindows: AcrWindowsServerUseCases,
+    val observeLaunchedSimulator: ObserveLaunchedSimulatorUseCase = emptyObserveLaunchedSimulatorUseCase(),
 )
 
 public fun main() {
@@ -90,6 +93,7 @@ public fun createKoDriverServer(koin: Koin): KoDriverServer =
                 lmuWindows = lmuWindowsServerUseCasesFrom(koin),
                 aceWindows = aceWindowsServerUseCasesFrom(koin),
                 acrWindows = acrWindowsServerUseCasesFrom(koin),
+                observeLaunchedSimulator = ObserveLaunchedSimulatorUseCase(koin.get<SimulatorProcessRepository>()),
             ),
     )
 
@@ -128,5 +132,6 @@ internal fun Application.module(useCases: KoDriverServerUseCases) {
         lmuWindowsRoutes(useCases)
         aceWindowsRoutes(useCases)
         acrWindowsRoutes(useCases)
+        launchedSimulatorRoute(useCases)
     }
 }

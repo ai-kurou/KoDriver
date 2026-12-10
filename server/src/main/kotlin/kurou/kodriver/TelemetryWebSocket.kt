@@ -45,7 +45,7 @@ internal inline fun <reified T> Route.telemetryWebSocket(
     minSendInterval: Duration = Duration.ZERO,
     noinline flow: () -> Flow<T>,
 ) {
-    telemetryWebSocketRoute(feature, simulator, distinct, minSendInterval, serializer<T>(), flow)
+    telemetryWebSocketRoute(feature.webSocketPath(simulator), distinct, minSendInterval, serializer<T>(), flow)
 }
 
 /**
@@ -53,14 +53,13 @@ internal inline fun <reified T> Route.telemetryWebSocket(
  * コピーごとに集計されてしまうため、分岐ロジックはこの非 inline 関数に集約する。
  */
 internal fun <T> Route.telemetryWebSocketRoute(
-    feature: KoDriverServerFeature,
-    simulator: Simulator,
+    path: String,
     distinct: Boolean,
     minSendInterval: Duration,
     serializer: KSerializer<T>,
     flow: () -> Flow<T>,
 ) {
-    webSocket(feature.webSocketPath(simulator)) {
+    webSocket(path) {
         if (call.request.header(HttpHeaders.Origin) != null) {
             close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "Origin header is not allowed"))
             return@webSocket
