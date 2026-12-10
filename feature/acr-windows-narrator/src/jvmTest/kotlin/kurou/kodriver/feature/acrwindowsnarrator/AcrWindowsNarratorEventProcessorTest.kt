@@ -27,6 +27,7 @@ import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 class AcrWindowsNarratorEventProcessorTest {
@@ -159,8 +160,12 @@ class AcrWindowsNarratorEventProcessorTest {
                     telemetryJson = capture(jsons),
                 )
             } returns Unit
+            var resolveCount = 0
             val processor =
-                AcrWindowsNarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) { " " }
+                AcrWindowsNarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) {
+                    // 本文の解決に失敗（例外）した場合も、空白と同じくスキップしてログを残す。
+                    if (resolveCount++ == 0) " " else error("文言を取得できない")
+                }
             val state = AcrWindowsNarratorState()
             val run =
                 AcrWindowsReadoutRun(
@@ -177,12 +182,16 @@ class AcrWindowsNarratorEventProcessorTest {
                     observedAtMs = 1000L,
                 )
 
-            // 1回目は前回の進捗がなく、2回目は直前の進捗が残る。
+            // 1回目は前回の進捗がなく、2回目は直前の進捗が残る。破棄すると前回の進捗はなくなる。
             processor.processStageProgress(AcrWindowsStageProgressData(0f, 5000f), run, listOf(root), emptyMap())
             processor.processStageProgress(AcrWindowsStageProgressData(4000f, 5000f), run, listOf(root), emptyMap())
+            processor.resetStageProgress()
+            processor.processStageProgress(AcrWindowsStageProgressData(4500f, 5000f), run, listOf(root), emptyMap())
 
             assertContains(jsons[0], "\"previousStageProgress\":null")
             assertContains(jsons[1], "\"previousStageProgress\":{")
+            assertContains(jsons[2], "\"previousStageProgress\":null")
+            assertEquals(3, jsons.size)
             jsons.forEach { json ->
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(

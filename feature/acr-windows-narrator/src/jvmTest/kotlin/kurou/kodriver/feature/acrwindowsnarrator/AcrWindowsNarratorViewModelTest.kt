@@ -446,6 +446,53 @@ class AcrWindowsNarratorViewModelTest {
             confirmVerified(ttsEngine, telemetryLogRepository)
         }
 
+    @Test
+    fun `ACRから離れて戻ったときは離れる前のステージ進捗を基準にせず途中からの受信は読み上げない`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val event = AcrWindowsRemainingDistance(1000, resolvedText = "過熱")
+            stubPreferences()
+            every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
+                flowOf(mapOf(root to true))
+            every { ttsEngine.speak(event, true, false, true) } returns Unit
+            val jsons = mutableListOf<String>()
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            simulator.value = Simulator.AcrWindows
+            createViewModel()
+            stageProgresses.emit(AcrWindowsStageProgressData(0f, 5000f))
+            stageProgresses.emit(AcrWindowsStageProgressData(4000f, 5000f))
+
+            simulator.value = Simulator.LmuWindows
+            simulator.value = Simulator.AcrWindows
+            // 戻った直後に既に設定値以下の位置から受信を再開しても読み上げない。
+            stageProgresses.emit(AcrWindowsStageProgressData(4500f, 5000f))
+            runCurrent()
+
+            verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = jsons.single(),
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
     private fun stubPreferences() {
         val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
         val acrId = Simulator.AcrWindows.id

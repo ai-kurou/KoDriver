@@ -188,27 +188,36 @@ internal class AcrWindowsNarratorViewModel(
             }.launchIn(viewModelScope)
 
     // ステージ進捗は車両データとは別のストリームで届くため、残り距離はここで判定する。ACR 非選択時は購読しない。
+    // シミュレーターの切り替えで進行中の処理も取り消せるよう、判定と読み上げは flatMapLatest の内側で行う。
     @Suppress("UnusedPrivateProperty")
     private val stageProgressJob =
         selectedSimulator
             .flatMapLatest { simulator ->
+                // 再び ACR を選んだとき、離れる前の進捗を基準にしない。
+                narratorState =
+                    narratorState.copy(remainingDistanceAnnounced = false, previousDistanceTraveledMeters = null)
+                eventProcessor.resetStageProgress()
                 if (simulator !is Simulator.AcrWindows) {
                     emptyFlow()
                 } else {
-                    remainingDistanceUseCases.observeStageProgress()
+                    remainingDistanceUseCases.observeStageProgress().onEachCapturingErrors { progress ->
+                        val state = narratorState
+                        val settings = currentSettings()
+                        val decision =
+                            remainingDistanceUseCases.determineReadout.determineRemainingDistance(
+                                state,
+                                progress,
+                                settings,
+                            )
+                        narratorState = decision.state
+                        eventProcessor.processStageProgress(
+                            progress = progress,
+                            run = AcrWindowsReadoutRun(state, settings, decision, currentTimeMs()),
+                            autoReadoutOrder = autoReadoutOrder.value,
+                            queueEnabledStates = queueEnabledStates.value,
+                        )
+                    }
                 }
-            }.onEachCapturingErrors { progress ->
-                val state = narratorState
-                val settings = currentSettings()
-                val decision =
-                    remainingDistanceUseCases.determineReadout.determineRemainingDistance(state, progress, settings)
-                narratorState = decision.state
-                eventProcessor.processStageProgress(
-                    progress = progress,
-                    run = AcrWindowsReadoutRun(state, settings, decision, currentTimeMs()),
-                    autoReadoutOrder = autoReadoutOrder.value,
-                    queueEnabledStates = queueEnabledStates.value,
-                )
             }.launchIn(viewModelScope)
 
     // 一覧の再生ボタンとホットキーから届くセット単位の依頼。

@@ -72,6 +72,11 @@ internal class AcrWindowsNarratorEventProcessor(
         previousVehicle = vehicle
     }
 
+    /** ACR から離れたとき、前回のステージ進捗を破棄する。 */
+    fun resetStageProgress() {
+        previousStageProgress = null
+    }
+
     /** ステージ進捗から決まったイベントを再生してログに保存する。 */
     suspend fun processStageProgress(
         progress: AcrWindowsStageProgressData,

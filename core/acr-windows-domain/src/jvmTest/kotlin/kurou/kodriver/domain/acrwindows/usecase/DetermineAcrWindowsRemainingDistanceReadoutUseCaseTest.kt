@@ -62,6 +62,29 @@ class DetermineAcrWindowsRemainingDistanceReadoutUseCaseTest {
     }
 
     @Test
+    fun `後退や距離の揺らぎ、ステージ長だけの更新では読み上げ済みを解除しない`() {
+        var state = AcrWindowsNarratorState()
+        val events =
+            listOf(
+                // 範囲外から範囲内へ入って1回読み上げる。
+                0f to 5000f,
+                4000f to 5000f,
+                // 範囲内での後退と、境界付近の揺らぎ（設定距離 + 100m 以内）。
+                3950f to 5000f,
+                4000f to 5000f,
+                // ステージ長だけが更新されて残り距離が範囲外になっても、距離が減っていなければ解除しない。
+                4100f to 5500f,
+                4500f to 5500f,
+            ).flatMap { (distance, length) ->
+                val decision = determine(state, distance, length, enabled)
+                state = decision.state
+                decision.events
+            }
+
+        assertEquals(listOf(AcrWindowsRemainingDistance(1000)), events)
+    }
+
+    @Test
     fun `最初に受信した時点で既に設定値以下なら読み上げ済みとして扱い読み上げない`() {
         val decision = determine(AcrWindowsNarratorState(), 4500f, 5000f, enabled)
 
@@ -80,6 +103,8 @@ class DetermineAcrWindowsRemainingDistanceReadoutUseCaseTest {
             100f to 0f,
             // 走行距離がステージ長を超えている（ステージ長の誤り）
             6000f to 5000f,
+            // 走行距離が負
+            -1f to 5000f,
             Float.NaN to 5000f,
         ).forEach { (distance, length) ->
             val decision = determine(initial, distance, length, enabled)
