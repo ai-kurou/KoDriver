@@ -27,6 +27,7 @@ import kurou.kodriver.feature.otherlist.rememberOpenAppPermissionSettings
 @SuppressLint("InlinedApi")
 @Composable
 internal actual fun rememberAccessLocalNetworkPermissionRequester(
+    granted: Boolean,
     onResult: () -> Unit,
 ): (openSettingsWhenPermanentlyDenied: Boolean) -> Unit =
-    rememberAndroidPermissionRequester(Manifest.permission.ACCESS_LOCAL_NETWORK, onResult)
+    rememberAndroidPermissionRequester(Manifest.permission.ACCESS_LOCAL_NETWORK, granted, onResult)

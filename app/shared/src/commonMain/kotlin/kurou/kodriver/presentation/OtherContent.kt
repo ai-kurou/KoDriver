@@ -47,7 +47,10 @@ internal fun OtherContent(
     val requestAccessLocalNetworkPermission = LocalRequestAccessLocalNetworkPermission.current
     val openAppPermissionSettings = rememberOpenAppPermissionSettings()
     val requestRecordAudioPermission =
-        rememberRecordAudioPermissionRequester(onResult = viewModel::checkRecordAudioPermission)
+        rememberRecordAudioPermissionRequester(
+            granted = uiState.recordAudioPermissionGranted,
+            onResult = viewModel::checkRecordAudioPermission,
+        )
 
     SideEffect(Unit) {
         viewModel.checkUpdate()

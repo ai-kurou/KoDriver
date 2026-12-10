@@ -188,7 +188,10 @@ public fun AppScreen(
         )
     // 恒久拒否の判定状態を共有するため、画面を開いたときの要求とバナーのタップで同じ要求関数を使う
     val accessLocalNetworkPermissionActions =
-        rememberAccessLocalNetworkPermissionActions(onResult = viewModel::checkAccessLocalNetworkPermission)
+        rememberAccessLocalNetworkPermissionActions(
+            granted = uiState.accessLocalNetworkPermissionGranted,
+            onResult = viewModel::checkAccessLocalNetworkPermission,
+        )
     val autoReadoutListUiState by autoReadoutListViewModel.uiState.collectAsStateWithLifecycle()
     val otherListUiState by otherListViewModel.uiState.collectAsStateWithLifecycle()
     val lowVolumeWarning by lowVolumeWarningViewModel.uiState.collectAsStateWithLifecycle()

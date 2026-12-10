@@ -157,6 +157,29 @@ class SpeechRecognitionChipHostTest {
     }
 
     @Test
+    fun `画面が再開したとき拒否の表示のまま権限が許可されていれば拒否の表示を解く`() {
+        createViewModel(granted = false)
+        viewModel.onEnabledChange(true) {}
+        viewModel.onPermissionResult(false)
+        val owner = TestLifecycleOwner()
+        owner.moveTo(Lifecycle.State.RESUMED)
+        rule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                KoDriverTheme { Chip() }
+            }
+        }
+        rule.runOnIdle { assertEquals(SpeechRecognitionStatus.PermissionDenied, viewModel.uiState.value.status) }
+        every { permissionRepository.isGranted() } returns true
+
+        rule.runOnUiThread {
+            owner.handle(Lifecycle.Event.ON_PAUSE)
+            owner.handle(Lifecycle.Event.ON_RESUME)
+        }
+
+        rule.runOnIdle { assertEquals(SpeechRecognitionStatus.Stopped, viewModel.uiState.value.status) }
+    }
+
+    @Test
     fun `デスクトップではウィンドウが見えなくなっても聞き取りを続ける`() {
         createViewModel(granted = true)
         val owner = TestLifecycleOwner()

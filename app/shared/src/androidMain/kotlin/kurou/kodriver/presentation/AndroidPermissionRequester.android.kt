@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,10 +21,12 @@ import kurou.kodriver.feature.otherlist.rememberOpenAppPermissionSettings
 /**
  * 実行時権限を要求する関数を返す。通常は権限のダイアログを出す。恒久的に拒否されたと判断できる場合は、次回から設定画面を開く。
  * 返す関数の引数 `openSettingsWhenPermanentlyDenied` が false の場合、恒久拒否のときは何もしない。
+ * [granted] が true になったとき（設定画面で許可し直した場合など）は、拒否の判定を最初の状態に戻す。
  */
 @Composable
 internal fun rememberAndroidPermissionRequester(
     permission: String,
+    granted: Boolean,
     onResult: () -> Unit,
 ): (openSettingsWhenPermanentlyDenied: Boolean) -> Unit {
     val activity = LocalContext.current.findActivity()
@@ -32,6 +35,12 @@ internal fun rememberAndroidPermissionRequester(
     var permanentlyDenied by rememberSaveable { mutableStateOf(false) }
     var ambiguousDenials by rememberSaveable { mutableIntStateOf(0) }
     var rationaleBeforeLaunch by remember { mutableStateOf(false) }
+    LaunchedEffect(granted) {
+        if (granted) {
+            permanentlyDenied = false
+            ambiguousDenials = 0
+        }
+    }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             val rationaleAfter = activity.shouldShowRationale(permission)
