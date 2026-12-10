@@ -23,6 +23,7 @@ class AcrWindowsReadoutItemKeysTest {
                 AcrWindowsReadoutItemKey.TyrePressure.HighWarning,
                 remaining,
                 AcrWindowsReadoutItemKey.RemainingDistance.DetailEnabled,
+                AcrWindowsReadoutItemKey.RemainingDistance.ProgressDetailEnabled,
             ),
             spec.keys,
         )

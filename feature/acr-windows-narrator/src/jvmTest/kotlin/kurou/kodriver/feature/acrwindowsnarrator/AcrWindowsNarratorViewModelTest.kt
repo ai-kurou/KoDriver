@@ -6,6 +6,7 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifySequence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,10 +27,12 @@ import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsRemainingDistanceReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsStageProgressMilestoneUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressDivisionsUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
@@ -44,6 +47,7 @@ import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.engine.AcrWindowsRemainingDistance
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
+import kurou.kodriver.domain.engine.AcrWindowsStageProgressMilestone
 import kurou.kodriver.domain.engine.AcrWindowsTyrePressureLow
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutItemRequest
@@ -326,6 +330,7 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 1) { tyreRepository.observeHighThresholdKpa() }
             verify(exactly = 1) { tyreRepository.observeEnabledStates() }
             verify(exactly = 1) { remainingDistanceRepository.observeThresholdMeters() }
+            verify(exactly = 1) { remainingDistanceRepository.observeProgressDivisions() }
             verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
@@ -410,12 +415,13 @@ class AcrWindowsNarratorViewModelTest {
     fun `一覧で残り距離を有効にするとステージ進捗が設定した距離以下に入った時に読み上げてログに保存する`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val progressDetail = AcrWindowsReadoutItemKey.RemainingDistance.ProgressDetailEnabled
             val event = AcrWindowsRemainingDistance(2000, resolvedText = "過熱")
             val jsons = mutableListOf<String>()
             stubPreferences()
             every { remainingDistanceRepository.observeThresholdMeters() } returns flowOf(2000)
             every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
-                flowOf(mapOf(root to true))
+                flowOf(mapOf(root to true, progressDetail to false))
             every { ttsEngine.speak(event, true, false, true) } returns Unit
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
@@ -454,13 +460,111 @@ class AcrWindowsNarratorViewModelTest {
         }
 
     @Test
-    fun `ACRから離れて戻ったときは離れる前のステージ進捗を基準にせず途中からの受信は読み上げない`() =
+    fun `コースを設定した等分数で区切った位置を通過した時に読み上げてログに保存する`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
-            val event = AcrWindowsRemainingDistance(1000, resolvedText = "過熱")
+            val event = AcrWindowsStageProgressMilestone(2, 3, resolvedText = "過熱")
+            val jsons = mutableListOf<String>()
+            stubPreferences()
+            every { remainingDistanceRepository.observeProgressDivisions() } returns flowOf(3)
+            every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
+                flowOf(mapOf(root to true))
+            every { ttsEngine.speak(event, true, false, true) } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            simulator.value = Simulator.AcrWindows
+            createViewModel()
+
+            stageProgresses.emit(AcrWindowsStageProgressData(0f, 6000f))
+            // 3等分の2つ目の位置（4000m）を通過した。残り距離は既定の1000mより大きいので、区切りだけを読み上げる。
+            stageProgresses.emit(AcrWindowsStageProgressData(4100f, 6000f))
+            runCurrent()
+
+            assertContains(jsons.single(), "announcedStageProgressFraction")
+            verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = jsons.single(),
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
+    @Test
+    fun `同じサンプルで残り距離と区切りの両方が成立したときは残り距離を先に読み上げる`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val remainingEvent = AcrWindowsRemainingDistance(1000, resolvedText = "過熱")
+            val milestoneEvent = AcrWindowsStageProgressMilestone(1, 2, resolvedText = "過熱")
+            val jsons = mutableListOf<String>()
             stubPreferences()
             every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
                 flowOf(mapOf(root to true))
+            every { ttsEngine.speak(remainingEvent, true, false, true) } returns Unit
+            every { ttsEngine.speak(milestoneEvent, true, false, true) } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            simulator.value = Simulator.AcrWindows
+            createViewModel(readoutText = { "過熱" })
+
+            stageProgresses.emit(AcrWindowsStageProgressData(0f, 2000f))
+            // 2000mのコースの半分（残り1000m）で、区切りと残り距離が同時に成立する。
+            stageProgresses.emit(AcrWindowsStageProgressData(1000f, 2000f))
+            runCurrent()
+
+            verifySequence {
+                ttsEngine.speak(remainingEvent, true, false, true)
+                ttsEngine.speak(milestoneEvent, true, false, true)
+            }
+            // 2つのイベントは同じサンプルから生まれるため、テレメトリ JSON は同一になる。
+            assertEquals(listOf(jsons[0], jsons[0]), jsons)
+            coVerify(exactly = 2) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = jsons[0],
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
+    @Test
+    fun `ACRから離れて戻ったときは離れる前のステージ進捗を基準にせず途中からの受信は読み上げない`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val progressDetail = AcrWindowsReadoutItemKey.RemainingDistance.ProgressDetailEnabled
+            val event = AcrWindowsRemainingDistance(1000, resolvedText = "過熱")
+            stubPreferences()
+            every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
+                flowOf(mapOf(root to true, progressDetail to false))
             every { ttsEngine.speak(event, true, false, true) } returns Unit
             val jsons = mutableListOf<String>()
             coEvery {
@@ -513,6 +617,7 @@ class AcrWindowsNarratorViewModelTest {
         every { vehicleRepository.vehicleStream() } returns vehicles
         every { stageProgressRepository.stageProgressStream() } returns stageProgresses
         every { remainingDistanceRepository.observeThresholdMeters() } returns flowOf(1000)
+        every { remainingDistanceRepository.observeProgressDivisions() } returns flowOf(2)
         every { brakeRepository.observeHighThresholdCelsius() } returns flowOf(Celsius(600))
         every { brakeRepository.observeEnabledStates() } returns flowOf(emptyMap())
         every { tyreRepository.observeLowThresholdKpa() } returns flowOf(PressureKpa(180.0))
@@ -559,7 +664,9 @@ class AcrWindowsNarratorViewModelTest {
                         RemainingDistanceUseCases(
                             ObserveAcrWindowsStageProgressUseCase(stageProgressRepository),
                             ObserveAcrWindowsRemainingDistanceThresholdUseCase(remainingDistanceRepository),
+                            ObserveAcrWindowsStageProgressDivisionsUseCase(remainingDistanceRepository),
                             DetermineAcrWindowsRemainingDistanceReadoutUseCase(),
+                            DetermineAcrWindowsStageProgressMilestoneUseCase(),
                         ),
                 ),
             manualReadoutUseCases =

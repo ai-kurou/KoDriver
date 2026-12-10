@@ -16,4 +16,10 @@ internal class AcrWindowsRemainingDistancePreferencesRepositoryImpl(
     override suspend fun saveThresholdMeters(meters: Int) {
         dataStore.saveProperty(meters) { prefs, value -> prefs.copy(thresholdMeters = value) }
     }
+
+    override fun observeProgressDivisions(): Flow<Int> = dataStore.observeProperty { it.progressDivisions }
+
+    override suspend fun saveProgressDivisions(divisions: Int) {
+        dataStore.saveProperty(divisions) { prefs, value -> prefs.copy(progressDivisions = value) }
+    }
 }

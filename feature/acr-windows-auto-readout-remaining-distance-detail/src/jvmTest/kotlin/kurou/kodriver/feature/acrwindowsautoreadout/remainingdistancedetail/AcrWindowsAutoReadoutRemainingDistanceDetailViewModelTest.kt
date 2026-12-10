@@ -16,7 +16,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsRemainingDistancePreferencesRepository
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressDivisionsUseCase
 import kurou.kodriver.domain.acrwindows.usecase.SaveAcrWindowsRemainingDistanceThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.SaveAcrWindowsStageProgressDivisionsUseCase
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
@@ -34,15 +36,23 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailViewModelTest {
     private val autoReadoutRepository: AutoReadoutPreferencesRepository = mockk()
     private val threshold = MutableStateFlow(1500)
     private val enabledStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
+    private val divisions = MutableStateFlow(3)
     private val detailEnabled = AcrWindowsReadoutItemKey.RemainingDistance.DetailEnabled
+    private val progressEnabled = AcrWindowsReadoutItemKey.RemainingDistance.ProgressDetailEnabled
 
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { repository.observeThresholdMeters() } returns threshold
+        every { repository.observeProgressDivisions() } returns divisions
         every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns enabledStates
         coEvery { repository.saveThresholdMeters(2500) } returns Unit
         coEvery { repository.saveThresholdMeters(1000) } returns Unit
+        coEvery { repository.saveProgressDivisions(5) } returns Unit
+        coEvery { repository.saveProgressDivisions(2) } returns Unit
+        coEvery {
+            autoReadoutRepository.saveAutoReadoutEnabledState(Simulator.AcrWindows.id, progressEnabled, false)
+        } returns Unit
         coEvery {
             autoReadoutRepository.saveAutoReadoutEnabledState(Simulator.AcrWindows.id, detailEnabled, false)
         } returns Unit
@@ -58,6 +68,8 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailViewModelTest {
             RemainingDistanceUseCases(
                 ObserveAcrWindowsRemainingDistanceThresholdUseCase(repository),
                 SaveAcrWindowsRemainingDistanceThresholdUseCase(repository),
+                ObserveAcrWindowsStageProgressDivisionsUseCase(repository),
+                SaveAcrWindowsStageProgressDivisionsUseCase(repository),
                 ObserveAutoReadoutEnabledStatesUseCase(autoReadoutRepository),
                 SaveAutoReadoutEnabledStateUseCase(autoReadoutRepository),
             ),
@@ -70,23 +82,40 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailViewModelTest {
 
             // 保存されていない有効状態は有効として表示する。
             assertEquals(
-                AcrWindowsAutoReadoutRemainingDistanceDetailUiState(enabled = true, thresholdMeters = 1500),
+                AcrWindowsAutoReadoutRemainingDistanceDetailUiState(
+                    enabled = true,
+                    thresholdMeters = 1500,
+                    progressEnabled = true,
+                    progressDivisions = 3,
+                ),
                 viewModel.uiState.first { it.thresholdMeters == 1500 },
             )
-            enabledStates.value = mapOf(detailEnabled to false)
-            assertEquals(false, viewModel.uiState.first { !it.enabled }.enabled)
+            enabledStates.value = mapOf(detailEnabled to false, progressEnabled to false)
+            assertEquals(
+                listOf(false, false),
+                viewModel.uiState.first { !it.enabled }.let { listOf(it.enabled, it.progressEnabled) },
+            )
 
             viewModel.onEnabledChanged(false)
             viewModel.onThresholdChanged(2500)
             viewModel.onThresholdReset()
+            viewModel.onProgressEnabledChanged(false)
+            viewModel.onProgressDivisionsChanged(5)
+            viewModel.onProgressDivisionsReset()
 
             verify(exactly = 1) { repository.observeThresholdMeters() }
+            verify(exactly = 1) { repository.observeProgressDivisions() }
             verify(exactly = 1) { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) }
             coVerify(exactly = 1) {
                 autoReadoutRepository.saveAutoReadoutEnabledState(Simulator.AcrWindows.id, detailEnabled, false)
             }
             coVerify(exactly = 1) { repository.saveThresholdMeters(2500) }
             coVerify(exactly = 1) { repository.saveThresholdMeters(1000) }
+            coVerify(exactly = 1) {
+                autoReadoutRepository.saveAutoReadoutEnabledState(Simulator.AcrWindows.id, progressEnabled, false)
+            }
+            coVerify(exactly = 1) { repository.saveProgressDivisions(5) }
+            coVerify(exactly = 1) { repository.saveProgressDivisions(2) }
             confirmVerified(repository, autoReadoutRepository)
         }
 }

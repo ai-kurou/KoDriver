@@ -5,6 +5,7 @@ import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_REA
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsStageProgressReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureReadoutText
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -60,6 +61,18 @@ public data class AcrWindowsRemainingDistance(
     override val narratedText: String = formatAcrWindowsRemainingDistanceReadoutText(meters)
 
     override fun withResolvedText(text: String): AcrWindowsRemainingDistance = copy(resolvedText = text)
+}
+
+/** コースを [denominator] 等分した [numerator] 番目の位置を通過したときのイベント。 */
+public data class AcrWindowsStageProgressMilestone(
+    val numerator: Int,
+    val denominator: Int,
+    override val resolvedText: String? = null,
+) : AcrWindowsSpeechEvent {
+    override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.RemainingDistance.Root
+    override val narratedText: String = formatAcrWindowsStageProgressReadoutText(numerator, denominator)
+
+    override fun withResolvedText(text: String): AcrWindowsStageProgressMilestone = copy(resolvedText = text)
 }
 
 /** 手動で依頼された現在値の読み上げ。本文は依頼時点の値で確定している。 */
