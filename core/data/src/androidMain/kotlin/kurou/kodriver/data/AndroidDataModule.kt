@@ -31,6 +31,7 @@ import kurou.kodriver.data.preferences.createLowVolumeWarningEnabledPreferencesR
 import kurou.kodriver.data.preferences.createMainWindowBoundsPreferencesRepository
 import kurou.kodriver.data.preferences.createManualReadoutPlayButtonLayoutPreferencesRepository
 import kurou.kodriver.data.preferences.createManualReadoutSetPreferencesRepository
+import kurou.kodriver.data.preferences.createManualReadoutStartSoundPreferencesRepository
 import kurou.kodriver.data.preferences.createMicrophoneCutQuietSoundPreferencesRepository
 import kurou.kodriver.data.preferences.createOverlayBackgroundOpacityPreferencesRepository
 import kurou.kodriver.data.preferences.createOverlayTextColorPreferencesRepository
@@ -64,6 +65,7 @@ import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLay
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSettingsResetter
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.microphone.repository.MicrophoneCutQuietSoundPreferencesRepository
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.overlay.repository.OverlayBackgroundOpacityPreferencesRepository
@@ -152,6 +154,7 @@ public fun androidDataModule(context: Context): Module =
                 manualReadoutSetPreferencesRepositories =
                     Simulator.entries.map { get<ManualReadoutSetPreferencesRepository>(named(it.id)) },
                 manualReadoutPlayButtonLayoutEnabledPreferencesRepository = get(),
+                manualReadoutStartSoundEnabledPreferencesRepository = get(),
             )
         } bind ManualReadoutSettingsResetter::class
         single<DebugReadoutRequestRepository> { InMemoryDebugReadoutRequestRepository() }
@@ -282,6 +285,9 @@ private fun androidDataModuleAppSettings(context: Context) =
         }
         single<ManualReadoutPlayButtonLayoutEnabledPreferencesRepository> {
             createManualReadoutPlayButtonLayoutPreferencesRepository(context.filesDir.absolutePath)
+        }
+        single<ManualReadoutStartSoundEnabledPreferencesRepository> {
+            createManualReadoutStartSoundPreferencesRepository(context.filesDir.absolutePath)
         }
         // オーバーレイウィンドウの位置・サイズ（デスクトップ版のみ使用するが、Koin の定義は両プラットフォームで揃える）
         single<OverlayWindowBoundsPreferencesRepository> {

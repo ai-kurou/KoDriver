@@ -23,6 +23,7 @@ import kurou.kodriver.data.preferences.createLowVolumeWarningEnabledPreferencesR
 import kurou.kodriver.data.preferences.createMainWindowBoundsPreferencesRepository
 import kurou.kodriver.data.preferences.createManualReadoutPlayButtonLayoutPreferencesRepository
 import kurou.kodriver.data.preferences.createManualReadoutSetPreferencesRepository
+import kurou.kodriver.data.preferences.createManualReadoutStartSoundPreferencesRepository
 import kurou.kodriver.data.preferences.createMicrophoneCutQuietSoundPreferencesRepository
 import kurou.kodriver.data.preferences.createOverlayBackgroundOpacityPreferencesRepository
 import kurou.kodriver.data.preferences.createOverlayTextColorPreferencesRepository
@@ -55,6 +56,7 @@ import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLay
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSettingsResetter
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.microphone.repository.MicrophoneCutQuietSoundPreferencesRepository
 import kurou.kodriver.domain.microphone.repository.SelectedAudioInputDevicePreferencesRepository
 import kurou.kodriver.domain.model.Simulator
@@ -128,6 +130,7 @@ private fun desktopDataModuleResetters() =
                 manualReadoutSetPreferencesRepositories =
                     Simulator.entries.map { get<ManualReadoutSetPreferencesRepository>(named(it.id)) },
                 manualReadoutPlayButtonLayoutEnabledPreferencesRepository = get(),
+                manualReadoutStartSoundEnabledPreferencesRepository = get(),
             )
         } bind ManualReadoutSettingsResetter::class
     }
@@ -217,6 +220,9 @@ private fun desktopDataModuleAppPreferences(directory: String) =
         }
         single<ManualReadoutPlayButtonLayoutEnabledPreferencesRepository> {
             createManualReadoutPlayButtonLayoutPreferencesRepository(directory = directory)
+        }
+        single<ManualReadoutStartSoundEnabledPreferencesRepository> {
+            createManualReadoutStartSoundPreferencesRepository(directory = directory)
         }
         single<ConsoleAddressPreferencesRepository> {
             createConsoleAddressPreferencesRepository(directory = directory)

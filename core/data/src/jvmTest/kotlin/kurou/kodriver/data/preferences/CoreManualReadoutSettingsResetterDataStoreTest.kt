@@ -29,12 +29,20 @@ class CoreManualReadoutSettingsResetterDataStoreTest {
             scope = dataStoreScope,
             produceFile = { tempDir.resolve("playButton.pb") },
         )
+    private val startSoundDataStore =
+        DataStoreFactory.create(
+            serializer = ManualReadoutStartSoundPreferencesSerializer,
+            scope = dataStoreScope,
+            produceFile = { tempDir.resolve("startSound.pb") },
+        )
     private val resetter =
         CoreManualReadoutSettingsResetter(
             manualReadoutSetPreferencesRepositories =
                 listOf(lmuDataStore, aceDataStore, gt7DataStore).map { ManualReadoutSetPreferencesRepositoryImpl(it) },
             manualReadoutPlayButtonLayoutEnabledPreferencesRepository =
                 ManualReadoutPlayButtonLayoutPreferencesRepositoryImpl(playButtonDataStore),
+            manualReadoutStartSoundEnabledPreferencesRepository =
+                ManualReadoutStartSoundPreferencesRepositoryImpl(startSoundDataStore),
         )
 
     @AfterTest
@@ -51,12 +59,15 @@ class CoreManualReadoutSettingsResetterDataStoreTest {
                 store.updateData { it.copy(sets = sets) }
             }
             playButtonDataStore.updateData { it.copy(enabled = !it.enabled) }
+            startSoundDataStore.updateData { it.copy(enabled = !it.enabled) }
 
             listOf(lmuDataStore, aceDataStore, gt7DataStore).forEach {
                 assertNotEquals(ManualReadoutSetPreferencesSerializer.defaultValue, it.data.first())
             }
             val playButtonDefault = ManualReadoutPlayButtonLayoutPreferencesSerializer.defaultValue
             assertNotEquals(playButtonDefault, playButtonDataStore.data.first())
+            val startSoundDefault = ManualReadoutStartSoundPreferencesSerializer.defaultValue
+            assertNotEquals(startSoundDefault, startSoundDataStore.data.first())
 
             resetter.resetToDefault()
 
@@ -64,6 +75,7 @@ class CoreManualReadoutSettingsResetterDataStoreTest {
                 assertEquals(ManualReadoutSetPreferencesSerializer.defaultValue, it.data.first())
             }
             assertEquals(playButtonDefault, playButtonDataStore.data.first())
+            assertEquals(startSoundDefault, startSoundDataStore.data.first())
         }
 
     private fun createSetDataStore(fileName: String) =

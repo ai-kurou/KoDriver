@@ -5,6 +5,7 @@ import io.mockk.confirmVerified
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kotlin.test.Test
 
 class ManualReadoutSaveSettingsUseCasesTest {
@@ -15,6 +16,11 @@ class ManualReadoutSaveSettingsUseCasesTest {
                 useCaseName = "SaveManualReadoutPlayButtonLayoutEnabledUseCase",
                 save = { saveManualReadoutPlayButtonLayoutEnabled(true) },
                 useCase = { SaveManualReadoutPlayButtonLayoutEnabledUseCase(it)(true) },
+            )
+            assertSaves<ManualReadoutStartSoundEnabledPreferencesRepository>(
+                useCaseName = "SaveManualReadoutStartSoundEnabledUseCase",
+                save = { saveManualReadoutStartSoundEnabled(true) },
+                useCase = { SaveManualReadoutStartSoundEnabledUseCase(it)(true) },
             )
         }
 
