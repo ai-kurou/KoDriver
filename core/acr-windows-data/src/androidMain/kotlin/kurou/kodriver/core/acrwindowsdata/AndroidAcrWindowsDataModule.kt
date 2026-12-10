@@ -4,6 +4,7 @@ import android.content.Context
 import kurou.kodriver.core.acrwindowsdata.preferences.createAcrWindowsBrakeTemperaturePreferencesRepository
 import kurou.kodriver.core.acrwindowsdata.preferences.createAcrWindowsRemainingDistancePreferencesRepository
 import kurou.kodriver.core.acrwindowsdata.preferences.createAcrWindowsTyrePressurePreferencesRepository
+import kurou.kodriver.core.acrwindowsdata.websocket.WebSocketAcrWindowsStageProgressRepository
 import kurou.kodriver.core.acrwindowsdata.websocket.WebSocketAcrWindowsStatusRepository
 import kurou.kodriver.core.acrwindowsdata.websocket.WebSocketAcrWindowsVehicleRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
@@ -39,8 +40,9 @@ public fun androidAcrWindowsDataModule(context: Context): Module =
         single<AcrWindowsVehicleRepository> {
             WebSocketAcrWindowsVehicleRepository(serverIpRepository = get(), client = get())
         }
-        // ステージ進捗は Android へ配信されないため、何も流さない Repository を使う。
-        single<AcrWindowsStageProgressRepository> { NoOpAcrWindowsStageProgressRepository() }
+        single<AcrWindowsStageProgressRepository> {
+            WebSocketAcrWindowsStageProgressRepository(serverIpRepository = get(), client = get())
+        }
         single<AcrWindowsStatusRepository> {
             WebSocketAcrWindowsStatusRepository(serverIpRepository = get(), client = get())
         }
