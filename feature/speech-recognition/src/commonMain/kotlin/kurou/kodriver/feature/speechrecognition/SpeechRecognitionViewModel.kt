@@ -226,6 +226,16 @@ internal class SpeechRecognitionViewModel(
         resumeOnForeground = wasEnabled
     }
 
+    /**
+     * 画面が再開したとき、マイクの権限が拒否された表示のままで、すでに許可されていれば拒否の表示を解く。
+     * 設定画面や「その他」の権限の項目で許可した場合に、チップのエラー表示が残らないようにする。聞き取りは始めない。
+     */
+    fun onAppResumed() {
+        if (uiState.value.status != SpeechRecognitionStatus.PermissionDenied) return
+        if (!checkRecordAudioPermissionGranted()) return
+        uiState.update { it.copy(status = SpeechRecognitionStatus.Stopped) }
+    }
+
     /** アプリが前面に戻ったとき、見えなくなる前に聞き取り中だったなら再開する。権限が外されていれば再開しない。 */
     fun onAppForegrounded() {
         if (!resumeOnForeground) return

@@ -20,14 +20,14 @@ import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
-class AccessLocalNetworkPermissionSettingsActionTest {
+class AppPermissionSettingsActionTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     fun `呼び出すとアプリ詳細設定画面を開くIntentを起動する`() {
         rule.setContent {
-            val openSettings = rememberOpenAccessLocalNetworkPermissionSettings()
+            val openSettings = rememberOpenAppPermissionSettings()
             Text(
                 text = "open",
                 modifier = Modifier.clickable(onClick = openSettings),

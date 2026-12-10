@@ -74,6 +74,7 @@ internal fun OtherListSwitchCallbacks.bindingFor(
         OtherListItemType.OverlayTextSize,
         OtherListItemType.OverlayTextColor,
         OtherListItemType.OverlayBackgroundOpacity,
+        OtherListItemType.RecordAudioPermission,
         OtherListItemType.MicrophoneCutQuietSound,
         OtherListItemType.WakeWordHotkey,
         OtherListItemType.ShowLogs,

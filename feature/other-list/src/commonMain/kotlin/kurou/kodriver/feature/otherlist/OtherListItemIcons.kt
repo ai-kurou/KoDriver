@@ -66,6 +66,7 @@ private fun otherOverlaySettingsItemLeadingSymbol(itemType: OtherListItemType.Ov
 
 private fun otherMicrophoneSettingsItemLeadingSymbol(itemType: OtherListItemType.MicrophoneSettings): SymbolIcon =
     when (itemType) {
+        OtherListItemType.RecordAudioPermission -> MaterialSymbols.MIC
         OtherListItemType.MicrophoneCutQuietSound -> MaterialSymbols.MIC_OFF
         OtherListItemType.WakeWordHotkey -> MaterialSymbols.KEYBOARD
     }

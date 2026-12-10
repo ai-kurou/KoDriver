@@ -11,7 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 
-class OtherListPaneAccessLocalNetworkPermissionTest {
+class OtherListPanePermissionTest {
     @get:Rule
     val rule = createComposeRule()
 
@@ -72,5 +72,33 @@ class OtherListPaneAccessLocalNetworkPermissionTest {
         rule.onNode(hasText("ローカルネットワークへのアクセス許可")).performClick()
 
         assertEquals(OtherListItemType.AccessLocalNetworkPermission, clickedItem)
+    }
+
+    @Test
+    fun `マイク権限の項目は許可状態に追従して副テキストを更新する`() {
+        var granted by mutableStateOf(false)
+        rule.setContent {
+            OtherListPane(
+                uiState =
+                    OtherListUiState(
+                        items = listOf(OtherListItemType.RecordAudioPermission),
+                        recordAudioPermissionGranted = granted,
+                    ),
+                onItemClick = {},
+                onOverlayVisibleChange = {},
+                onKeepScreenOnChange = {},
+                onDynamicColorEnabledChange = {},
+                onHapticFeedbackEnabledChange = {},
+                onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
+            )
+        }
+        rule.onNodeWithText("マイクの権限").assertExists()
+        rule.onNodeWithText("許可されていません").assertExists()
+        rule.onNodeWithText("タップして許可").assertExists()
+
+        rule.runOnIdle { granted = true }
+        rule.onNodeWithText("許可済み").assertExists()
+        rule.onNodeWithText("タップして許可").assertDoesNotExist()
     }
 }

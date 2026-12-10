@@ -3,6 +3,7 @@ package kurou.kodriver.feature.otherlist
 import kurou.kodriver.domain.autoreadout.usecase.ResetAutoReadoutSettingsUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UdpPortUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ResetManualReadoutSettingsUseCase
+import kurou.kodriver.domain.microphone.usecase.CheckRecordAudioPermissionGrantedUseCase
 import kurou.kodriver.domain.microphone.usecase.ObserveMicrophoneCutQuietSoundLevelUseCase
 import kurou.kodriver.domain.overlay.usecase.ObserveOverlayBackgroundOpacityUseCase
 import kurou.kodriver.domain.overlay.usecase.ObserveOverlayTextColorUseCase
@@ -47,6 +48,7 @@ public val otherListModule: Module =
         // ViewModel
         viewModel {
             OtherListViewModel(
+                get(),
                 get(),
                 get(),
                 get(),
@@ -119,6 +121,8 @@ public val otherListModule: Module =
         factory { ObserveThemeModeUseCase(get()) }
         factory { ObserveServerIpUseCase(get()) }
         factory { ObserveMicrophoneCutQuietSoundLevelUseCase(get()) }
+        // マイク権限の状態（Repository は :core:speech-recognition-data が登録する）
+        factory { CheckRecordAudioPermissionGrantedUseCase(get()) }
         factory { ObserveConsoleAddressUseCase(get()) }
         factory { ObserveGt7Ps5UdpPortUseCase(get()) }
 

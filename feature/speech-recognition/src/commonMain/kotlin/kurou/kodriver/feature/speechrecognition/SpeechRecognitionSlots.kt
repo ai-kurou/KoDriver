@@ -48,6 +48,8 @@ internal fun rememberSpeechRecognition(
 ): SpeechRecognitionSlots {
     // ON_START は前面に戻ったときにも届くため、起動時の自動開始は別に一度だけ呼ぶ
     LaunchedEffect(viewModel) { viewModel.onAppLaunched() }
+    // 設定画面や「その他」の権限の項目で許可された場合に、拒否の表示を解く
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onAppResumed() }
     if (stopInBackground) {
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onAppBackgrounded() }
         LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onAppForegrounded() }

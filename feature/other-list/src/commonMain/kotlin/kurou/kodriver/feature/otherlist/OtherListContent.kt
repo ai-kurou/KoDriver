@@ -56,7 +56,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.telemetry_log_reset_
 import kurou.kodriver.feature.otherlist.generated.resources.telemetry_log_reset_success
 import org.jetbrains.compose.resources.stringResource
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "CyclomaticComplexMethod")
 private fun handleOtherItemClick(
     itemType: OtherListItemType,
     onItemSelected: (OtherListItemType) -> Unit,
@@ -66,6 +66,7 @@ private fun handleOtherItemClick(
     onOpenGitHubRepository: () -> Unit,
     onOpenReleasePage: () -> Unit,
     onRequestAccessLocalNetworkPermission: () -> Unit,
+    onRequestRecordAudioPermission: () -> Unit,
     onOpenReadoutStartSoundDialog: () -> Unit,
     onOpenThemeDialog: () -> Unit,
     onOpenOverlayTextColorDialog: () -> Unit,
@@ -93,6 +94,8 @@ private fun handleOtherItemClick(
         OtherListItemType.ReleasePage -> onOpenReleasePage()
 
         OtherListItemType.AccessLocalNetworkPermission -> onRequestAccessLocalNetworkPermission()
+
+        OtherListItemType.RecordAudioPermission -> onRequestRecordAudioPermission()
 
         OtherListItemType.TtsEngineMissing -> onOpenTtsEngineInPlayStore()
 
@@ -144,6 +147,7 @@ public fun OtherListContent(
     onOpenGitHubRepository: () -> Unit = {},
     onOpenReleasePage: () -> Unit = {},
     onRequestAccessLocalNetworkPermission: () -> Unit = {},
+    onRequestRecordAudioPermission: () -> Unit = {},
     onOpenReadoutStartSoundDialog: () -> Unit = {},
     onOpenThemeDialog: () -> Unit = {},
     onOpenOverlayTextColorDialog: () -> Unit = {},
@@ -304,6 +308,7 @@ public fun OtherListContent(
                                 onOpenGitHubRepository = onOpenGitHubRepository,
                                 onOpenReleasePage = onOpenReleasePage,
                                 onRequestAccessLocalNetworkPermission = onRequestAccessLocalNetworkPermission,
+                                onRequestRecordAudioPermission = onRequestRecordAudioPermission,
                                 onOpenReadoutStartSoundDialog = onOpenReadoutStartSoundDialog,
                                 onOpenThemeDialog = onOpenThemeDialog,
                                 onOpenOverlayTextColorDialog = onOpenOverlayTextColorDialog,

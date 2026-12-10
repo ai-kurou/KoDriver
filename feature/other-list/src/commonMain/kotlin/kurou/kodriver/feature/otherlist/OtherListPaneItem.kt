@@ -36,9 +36,9 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_startup_disable
 import kurou.kodriver.feature.otherlist.generated.resources.item_voice_pitch_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_voice_speed_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_volume_summary
-import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_granted
-import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_not_granted
-import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_tap_to_allow
+import kurou.kodriver.feature.otherlist.generated.resources.permission_granted
+import kurou.kodriver.feature.otherlist.generated.resources.permission_not_granted
+import kurou.kodriver.feature.otherlist.generated.resources.permission_tap_to_allow
 import kurou.kodriver.feature.otherlist.generated.resources.readout_start_sound_electronic_noise
 import kurou.kodriver.feature.otherlist.generated.resources.readout_start_sound_formula_radio
 import kurou.kodriver.feature.otherlist.generated.resources.server_ip_not_configured
@@ -163,6 +163,19 @@ private fun otherAppSettingsSupportingContent(
         null
     }
 
+/** 権限の副テキスト。許可済みか、未許可でタップして許可できることを示す。 */
+@Composable
+private fun OtherPermissionSummary(granted: Boolean) {
+    if (granted) {
+        Text(stringResource(Res.string.permission_granted))
+    } else {
+        Column {
+            Text(stringResource(Res.string.permission_not_granted))
+            Text(stringResource(Res.string.permission_tap_to_allow))
+        }
+    }
+}
+
 @Composable
 private fun OtherMicrophoneCutQuietSoundSummary(level: Int) {
     Text(
@@ -230,16 +243,11 @@ private fun otherListItemSupportingContent(
         }
 
         OtherListItemType.AccessLocalNetworkPermission -> {
-            {
-                if (uiState.accessLocalNetworkPermissionGranted) {
-                    Text(stringResource(Res.string.local_network_permission_granted))
-                } else {
-                    Column {
-                        Text(stringResource(Res.string.local_network_permission_not_granted))
-                        Text(stringResource(Res.string.local_network_permission_tap_to_allow))
-                    }
-                }
-            }
+            { OtherPermissionSummary(uiState.accessLocalNetworkPermissionGranted) }
+        }
+
+        OtherListItemType.RecordAudioPermission -> {
+            { OtherPermissionSummary(uiState.recordAudioPermissionGranted) }
         }
 
         OtherListItemType.GitHubRepository -> {

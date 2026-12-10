@@ -7,6 +7,7 @@ internal actual fun buildOtherListItems(): List<OtherListItemType> =
     OtherListItemType.entries.filter {
         it != OtherListItemType.AccessLocalNetworkPermission &&
             it != OtherListItemType.AndroidAudioUsage &&
+            it != OtherListItemType.RecordAudioPermission &&
             it != OtherListItemType.ServerIp &&
             it != OtherListItemType.KeepScreenOn &&
             it != OtherListItemType.DynamicColor &&

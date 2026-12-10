@@ -40,6 +40,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_overlay_text_co
 import kurou.kodriver.feature.otherlist.generated.resources.item_overlay_text_size
 import kurou.kodriver.feature.otherlist.generated.resources.item_overlay_visible
 import kurou.kodriver.feature.otherlist.generated.resources.item_readout_start_sound
+import kurou.kodriver.feature.otherlist.generated.resources.item_record_audio_permission
 import kurou.kodriver.feature.otherlist.generated.resources.item_release_page
 import kurou.kodriver.feature.otherlist.generated.resources.item_server_ip
 import kurou.kodriver.feature.otherlist.generated.resources.item_show_logs
@@ -115,6 +116,7 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.OverlayBackgroundOpacity,
         -> OtherListSection.OverlaySettings
 
+        OtherListItemType.RecordAudioPermission,
         OtherListItemType.MicrophoneCutQuietSound,
         OtherListItemType.WakeWordHotkey,
         -> OtherListSection.MicrophoneSettings
@@ -228,6 +230,7 @@ private fun otherReadoutSettingsItemDisplayName(itemType: OtherListItemType.Read
 @Composable
 private fun otherMicrophoneSettingsItemDisplayName(itemType: OtherListItemType.MicrophoneSettings): String =
     when (itemType) {
+        OtherListItemType.RecordAudioPermission -> stringResource(Res.string.item_record_audio_permission)
         OtherListItemType.MicrophoneCutQuietSound -> stringResource(Res.string.item_microphone_cut_quiet_sound)
         OtherListItemType.WakeWordHotkey -> stringResource(Res.string.item_wake_word_hotkey)
     }
@@ -351,6 +354,7 @@ internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.AccessLocalNetworkPermission,
+        OtherListItemType.RecordAudioPermission,
         OtherListItemType.TtsEngineMissing,
         OtherListItemType.TtsLanguageDataMissing,
         OtherListItemType.WindowsSpeechUnavailable,

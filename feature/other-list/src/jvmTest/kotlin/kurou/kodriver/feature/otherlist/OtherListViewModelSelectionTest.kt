@@ -138,6 +138,7 @@ class OtherListViewModelSelectionTest : OtherListViewModelTestFixture() {
             viewModel.onItemSelected(OtherListItemType.GitHubRepository)
             viewModel.onItemSelected(OtherListItemType.ReleasePage)
             viewModel.onItemSelected(OtherListItemType.AccessLocalNetworkPermission)
+            viewModel.onItemSelected(OtherListItemType.RecordAudioPermission)
             viewModel.onItemSelected(OtherListItemType.DeleteAllLogs)
             viewModel.selectItem(OtherListItemType.DeleteAllLogs)
             viewModel.onItemSelected(OtherListItemType.ResetAutoReadoutSettings)

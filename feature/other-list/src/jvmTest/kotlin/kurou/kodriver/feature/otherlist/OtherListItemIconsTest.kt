@@ -11,6 +11,7 @@ class OtherListItemIconsTest {
         val expectedIcons =
             mapOf(
                 OtherListItemType.AccessLocalNetworkPermission to MaterialSymbols.WIFI,
+                OtherListItemType.RecordAudioPermission to MaterialSymbols.MIC,
                 OtherListItemType.ServerIp to MaterialSymbols.COMPUTER,
                 OtherListItemType.ConsoleIp to MaterialSymbols.SPORTS_ESPORTS,
                 OtherListItemType.ShowLogs to MaterialSymbols.LIST_ALT,

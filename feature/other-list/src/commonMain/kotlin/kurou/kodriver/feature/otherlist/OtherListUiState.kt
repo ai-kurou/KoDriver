@@ -38,6 +38,7 @@ public data class OtherListUiState(
     val feedbackAttachRequestId: Long = 0,
     val hasAppUpdate: Boolean = false,
     val accessLocalNetworkPermissionGranted: Boolean = true,
+    val recordAudioPermissionGranted: Boolean = true,
     val overlayVisible: Boolean = OVERLAY_VISIBLE_DEFAULT,
     val overlayTextSize: OverlayTextSize = OVERLAY_TEXT_SIZE_DEFAULT,
     val overlayTextColor: Long = OVERLAY_TEXT_COLOR_DEFAULT,
