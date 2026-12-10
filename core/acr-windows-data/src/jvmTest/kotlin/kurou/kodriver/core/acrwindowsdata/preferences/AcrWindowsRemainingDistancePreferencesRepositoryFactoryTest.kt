@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -26,7 +27,7 @@ class AcrWindowsRemainingDistancePreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `初期値は1000メートルで、保存した値を読み出せ、リセットで初期値に戻る`() =
+    fun `初期値は1000メートルと2等分で、保存した値を読み出せ、リセットで初期値に戻る`() =
         runTest {
             val repository =
                 createAcrWindowsRemainingDistancePreferencesRepository(
@@ -35,10 +36,15 @@ class AcrWindowsRemainingDistancePreferencesRepositoryFactoryTest {
                 )
             assertEquals(ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT, repository.observeThresholdMeters().first())
 
+            assertEquals(ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT, repository.observeProgressDivisions().first())
+
             repository.saveThresholdMeters(2500)
+            repository.saveProgressDivisions(4)
             assertEquals(2500, repository.observeThresholdMeters().first())
+            assertEquals(4, repository.observeProgressDivisions().first())
 
             repository.resetToDefault()
             assertEquals(ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT, repository.observeThresholdMeters().first())
+            assertEquals(ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT, repository.observeProgressDivisions().first())
         }
 }

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import io.mockk.confirmVerified
 import io.mockk.every
@@ -52,10 +53,15 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailPaneWiringTest {
     @Test
     fun `ペインの操作をViewModelへ渡す`() {
         every { viewModel.uiState } returns
-            MutableStateFlow(AcrWindowsAutoReadoutRemainingDistanceDetailUiState(thresholdMeters = 2000))
+            MutableStateFlow(
+                AcrWindowsAutoReadoutRemainingDistanceDetailUiState(thresholdMeters = 2000, progressDivisions = 3),
+            )
         every { viewModel.onEnabledChanged(false) } returns Unit
         every { viewModel.onThresholdChanged(500) } returns Unit
         every { viewModel.onThresholdReset() } returns Unit
+        every { viewModel.onProgressEnabledChanged(false) } returns Unit
+        every { viewModel.onProgressDivisionsChanged(5) } returns Unit
+        every { viewModel.onProgressDivisionsReset() } returns Unit
         startKoin { modules(module { single { viewModel } }) }
         try {
             rule.setContent { KoDriverTheme { AcrWindowsAutoReadoutRemainingDistanceDetailPane() } }
@@ -64,11 +70,20 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailPaneWiringTest {
                 .onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(2000f, 500f..5000f, 44)))
                 .performSemanticsAction(SemanticsActions.SetProgress) { it(500f) }
             rule.onNodeWithContentDescription("読み上げる距離をデフォルトに戻す").performClick()
+            rule.onNodeWithText("コースの区切り").performScrollTo().performClick()
+            rule
+                .onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(3f, 2f..5f, 2)))
+                .performScrollTo()
+                .performSemanticsAction(SemanticsActions.SetProgress) { it(5f) }
+            rule.onNodeWithContentDescription("区切りの等分数をデフォルトに戻す").performScrollTo().performClick()
 
             verify(exactly = 1) { viewModel.uiState }
             verify(exactly = 1) { viewModel.onEnabledChanged(false) }
             verify(exactly = 1) { viewModel.onThresholdChanged(500) }
             verify(exactly = 1) { viewModel.onThresholdReset() }
+            verify(exactly = 1) { viewModel.onProgressEnabledChanged(false) }
+            verify(exactly = 1) { viewModel.onProgressDivisionsChanged(5) }
+            verify(exactly = 1) { viewModel.onProgressDivisionsReset() }
             confirmVerified(viewModel)
         } finally {
             stopKoin()

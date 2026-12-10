@@ -18,7 +18,7 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailPaneScreenshotTest {
             setContent {
                 KoDriverTheme {
                     Surface {
-                        Box(modifier = Modifier.requiredSize(360.dp, 640.dp)) {
+                        Box(modifier = Modifier.requiredSize(360.dp, 920.dp)) {
                             AcrWindowsAutoReadoutRemainingDistanceDetailPaneContent()
                         }
                     }
@@ -33,7 +33,7 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailPaneScreenshotTest {
             setContent {
                 KoDriverTheme {
                     Surface {
-                        Box(modifier = Modifier.requiredSize(1560.dp, 480.dp)) {
+                        Box(modifier = Modifier.requiredSize(1560.dp, 640.dp)) {
                             AcrWindowsAutoReadoutRemainingDistanceDetailPaneContent()
                         }
                     }

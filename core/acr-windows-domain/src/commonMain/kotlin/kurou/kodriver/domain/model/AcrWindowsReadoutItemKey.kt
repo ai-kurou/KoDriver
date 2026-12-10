@@ -29,6 +29,11 @@ public sealed interface AcrWindowsReadoutItemKey : ReadoutItemKey {
         public data object DetailEnabled : RemainingDistance {
             override val value: String = "acr_windows_auto_remaining_distance_detail_enabled"
         }
+
+        /** コースを等分した位置を通過したときの読み上げ（詳細ペインの別カード）の有効状態。 */
+        public data object ProgressDetailEnabled : RemainingDistance {
+            override val value: String = "acr_windows_auto_remaining_distance_progress_detail_enabled"
+        }
     }
 
     public sealed interface TyrePressure : AcrWindowsReadoutItemKey {

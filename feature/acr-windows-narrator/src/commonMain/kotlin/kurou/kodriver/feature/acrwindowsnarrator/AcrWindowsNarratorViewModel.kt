@@ -12,18 +12,22 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
+import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorState
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsRemainingDistanceReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsStageProgressMilestoneUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressDivisionsUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
@@ -65,7 +69,9 @@ internal data class TyrePressureUseCases(
 internal data class RemainingDistanceUseCases(
     val observeStageProgress: ObserveAcrWindowsStageProgressUseCase,
     val observeThreshold: ObserveAcrWindowsRemainingDistanceThresholdUseCase,
+    val observeProgressDivisions: ObserveAcrWindowsStageProgressDivisionsUseCase,
     val determineReadout: DetermineAcrWindowsRemainingDistanceReadoutUseCase,
+    val determineMilestone: DetermineAcrWindowsStageProgressMilestoneUseCase,
 )
 
 /** 自動読み上げ項目ごとの UseCase をまとめたもの。 */
@@ -150,6 +156,11 @@ internal class AcrWindowsNarratorViewModel(
             .observeThreshold()
             .stateIn(viewModelScope, SharingStarted.Eagerly, ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT)
 
+    private val stageProgressDivisions =
+        remainingDistanceUseCases
+            .observeProgressDivisions()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT)
+
     private var narratorState = AcrWindowsNarratorState()
 
     private fun currentSettings() =
@@ -159,6 +170,7 @@ internal class AcrWindowsNarratorViewModel(
             tyrePressureLowThreshold = tyrePressureLowThreshold.value,
             tyrePressureHighThreshold = tyrePressureHighThreshold.value,
             remainingDistanceMeters = remainingDistanceThreshold.value,
+            stageProgressDivisions = stageProgressDivisions.value,
         )
 
     // 手動読み上げに使う最新の車両データと受信時刻。ACR を離れたら破棄する。
@@ -202,7 +214,11 @@ internal class AcrWindowsNarratorViewModel(
             .flatMapLatest { simulator ->
                 // 再び ACR を選んだとき、離れる前の進捗を基準にしない。
                 narratorState =
-                    narratorState.copy(remainingDistanceAnnounced = false, previousDistanceTraveledMeters = null)
+                    narratorState.copy(
+                        remainingDistanceAnnounced = false,
+                        previousDistanceTraveledMeters = null,
+                        announcedStageProgressFraction = 0f,
+                    )
                 eventProcessor.resetStageProgress()
                 if (simulator !is Simulator.AcrWindows) {
                     emptyFlow()
@@ -210,12 +226,21 @@ internal class AcrWindowsNarratorViewModel(
                     remainingDistanceUseCases.observeStageProgress().onEachCapturingErrors { progress ->
                         val state = narratorState
                         val settings = currentSettings()
-                        val decision =
-                            remainingDistanceUseCases.determineReadout.determineRemainingDistance(
+                        // 区切りの判定は前回の走行距離を使うため、それを更新する残り距離の判定より先に行う。
+                        val milestone =
+                            remainingDistanceUseCases.determineMilestone.determineStageProgress(
                                 state,
                                 progress,
                                 settings,
                             )
+                        val remaining =
+                            remainingDistanceUseCases.determineReadout.determineRemainingDistance(
+                                milestone.state,
+                                progress,
+                                settings,
+                            )
+                        val decision =
+                            AcrWindowsNarratorReadoutDecision(remaining.state, milestone.events + remaining.events)
                         narratorState = decision.state
                         eventProcessor.processStageProgress(
                             progress = progress,
