@@ -25,12 +25,15 @@ import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.usecase.AddManualReadoutSetUseCase
 import kurou.kodriver.domain.manualreadout.usecase.DeleteManualReadoutSetUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.RequestManualReadoutUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutPlayButtonLayoutEnabledUseCase
+import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import java.io.IOException
@@ -49,10 +52,12 @@ class ManualReadoutListViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val repository: ManualReadoutSetPreferencesRepository = mockk()
     private val layoutRepository: ManualReadoutPlayButtonLayoutEnabledPreferencesRepository = mockk()
+    private val startSoundRepository: ManualReadoutStartSoundEnabledPreferencesRepository = mockk()
 
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        every { startSoundRepository.observeManualReadoutStartSoundEnabled() } returns MutableStateFlow(false)
     }
 
     @AfterTest
@@ -79,6 +84,11 @@ class ManualReadoutListViewModelTest {
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                         ),
+                    startSoundUseCases =
+                        StartSoundUseCases(
+                            observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                            save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                        ),
                 )
             try {
                 assertEquals(false, viewModel.uiState.value.playButtonLayoutEnabled)
@@ -89,6 +99,45 @@ class ManualReadoutListViewModelTest {
                 verify(exactly = 1) { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() }
                 coVerify(exactly = 1) { layoutRepository.saveManualReadoutPlayButtonLayoutEnabled(true) }
                 confirmVerified(repository, layoutRepository)
+            } finally {
+                viewModel.viewModelScope.cancel()
+            }
+        }
+
+    @Test
+    fun `開始音の既定値と保存済み値をUiStateに反映して反転値を保存する`() =
+        runTest(dispatcher) {
+            val enabled = MutableStateFlow(false)
+            every { repository.observeSets() } returns MutableStateFlow(emptyList())
+            every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
+            every { startSoundRepository.observeManualReadoutStartSoundEnabled() } returns enabled
+            coEvery { startSoundRepository.saveManualReadoutStartSoundEnabled(true) } answers { enabled.value = true }
+            val viewModel =
+                ManualReadoutListViewModel(
+                    simulatorId = Simulator.LmuWindows.id,
+                    requestManualReadout = RequestManualReadoutUseCase(requestRepository),
+                    observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
+                    addManualReadoutSet = AddManualReadoutSetUseCase(repository),
+                    deleteManualReadoutSet = DeleteManualReadoutSetUseCase(repository),
+                    playButtonLayoutUseCases =
+                        PlayButtonLayoutUseCases(
+                            observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                            save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                        ),
+                    startSoundUseCases =
+                        StartSoundUseCases(
+                            observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                            save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                        ),
+                )
+            try {
+                assertEquals(false, viewModel.uiState.value.startSoundEnabled)
+                assertEquals(false, viewModel.uiState.first().startSoundEnabled)
+                viewModel.onStartSoundToggle()
+                assertEquals(true, viewModel.uiState.first { it.startSoundEnabled }.startSoundEnabled)
+                verify(exactly = 1) { startSoundRepository.observeManualReadoutStartSoundEnabled() }
+                coVerify(exactly = 1) { startSoundRepository.saveManualReadoutStartSoundEnabled(true) }
+                confirmVerified(startSoundRepository)
             } finally {
                 viewModel.viewModelScope.cancel()
             }
@@ -110,6 +159,11 @@ class ManualReadoutListViewModelTest {
                         PlayButtonLayoutUseCases(
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                        ),
+                    startSoundUseCases =
+                        StartSoundUseCases(
+                            observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                            save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
                         ),
                 )
             try {
@@ -138,6 +192,11 @@ class ManualReadoutListViewModelTest {
                         PlayButtonLayoutUseCases(
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                        ),
+                    startSoundUseCases =
+                        StartSoundUseCases(
+                            observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                            save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
                         ),
                 )
             val collection = backgroundScope.launch(dispatcher) { viewModel.uiState.collect {} }
@@ -173,6 +232,11 @@ class ManualReadoutListViewModelTest {
                         PlayButtonLayoutUseCases(
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                        ),
+                    startSoundUseCases =
+                        StartSoundUseCases(
+                            observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                            save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
                         ),
                     generateSetId = { ids.next() },
                 )
@@ -213,6 +277,11 @@ class ManualReadoutListViewModelTest {
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                         ),
+                    startSoundUseCases =
+                        StartSoundUseCases(
+                            observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                            save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                        ),
                     generateSetId = { ids.next() },
                 )
             val collection = backgroundScope.launch(dispatcher) { viewModel.uiState.collect {} }
@@ -251,6 +320,11 @@ class ManualReadoutListViewModelTest {
                                 observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                                 save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             ),
+                        startSoundUseCases =
+                            StartSoundUseCases(
+                                observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                                save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                            ),
                     )
                 val collection = backgroundScope.launch(dispatcher) { viewModel.uiState.collect {} }
                 try {
@@ -288,6 +362,10 @@ class ManualReadoutListViewModelTest {
                     PlayButtonLayoutUseCases(
                         ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                         SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                    ),
+                    StartSoundUseCases(
+                        ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                        SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
                     ),
                 )
             val collection = backgroundScope.launch(dispatcher) { viewModel.uiState.collect {} }
@@ -332,6 +410,11 @@ class ManualReadoutListViewModelTest {
                 PlayButtonLayoutUseCases(
                     observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                     save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                ),
+            startSoundUseCases =
+                StartSoundUseCases(
+                    observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                    save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
                 ),
             generateSetId = generateSetId,
         )

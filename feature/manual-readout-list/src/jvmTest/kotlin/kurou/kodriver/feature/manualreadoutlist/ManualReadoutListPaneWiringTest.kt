@@ -39,6 +39,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
@@ -78,12 +79,14 @@ class ManualReadoutListPaneWiringTest {
     private val lmuRepository: ManualReadoutSetPreferencesRepository = mockk()
     private val gt7Repository: ManualReadoutSetPreferencesRepository = mockk()
     private val layoutRepository: ManualReadoutPlayButtonLayoutEnabledPreferencesRepository = mockk()
+    private val startSoundRepository: ManualReadoutStartSoundEnabledPreferencesRepository = mockk()
 
     @Test
     fun `Contentはシミュレーターごとの選択を保持して離脱後の再表示でも詳細を表示する`() {
         val sets = MutableStateFlow(listOf(ManualReadoutSet("lmu-set")) + List(39) { ManualReadoutSet("set-$it") })
         every { lmuRepository.observeSets() } returns sets
         every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
+        every { startSoundRepository.observeManualReadoutStartSoundEnabled() } returns MutableStateFlow(false)
         coEvery { lmuRepository.deleteSet("lmu-set") } answers { sets.update { emptyList() } }
         every { gt7Repository.observeSets() } returns flowOf(listOf(ManualReadoutSet("gt7-set")))
         val owner =
@@ -99,6 +102,7 @@ class ManualReadoutListPaneWiringTest {
                 module {
                     single<ManualReadoutRequestRepository> { requestRepository }
                     single<ManualReadoutPlayButtonLayoutEnabledPreferencesRepository> { layoutRepository }
+                    single<ManualReadoutStartSoundEnabledPreferencesRepository> { startSoundRepository }
                     single<ManualReadoutSetPreferencesRepository>(named(Simulator.LmuWindows.id)) { lmuRepository }
                     single<ManualReadoutSetPreferencesRepository>(named(Simulator.Gt7Ps5.id)) { gt7Repository }
                 },
@@ -158,7 +162,8 @@ class ManualReadoutListPaneWiringTest {
             verify(exactly = 1) { lmuRepository.observeSets() }
             coVerify(exactly = 1) { lmuRepository.deleteSet("lmu-set") }
             verify(exactly = 2) { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() }
-            confirmVerified(lmuRepository, layoutRepository)
+            verify(exactly = 2) { startSoundRepository.observeManualReadoutStartSoundEnabled() }
+            confirmVerified(lmuRepository, layoutRepository, startSoundRepository)
         } finally {
             rule.runOnIdle { showContent = false }
             rule.waitForIdle()

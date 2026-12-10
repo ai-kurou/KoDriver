@@ -94,6 +94,7 @@ internal fun ManualReadoutListPaneContent(
     onSelectedSetClick: () -> Unit = {},
     onDeleteSet: (String) -> Unit = {},
     onTogglePlayButtonLayout: () -> Unit = {},
+    onToggleStartSound: () -> Unit = {},
     showHotkeyChip: Boolean = isManualReadoutHotkeySupported(),
     listState: LazyListState = rememberLazyListState(),
     gridState: LazyGridState = rememberLazyGridState(),
@@ -141,6 +142,8 @@ internal fun ManualReadoutListPaneContent(
                     showSimHubGuideLink = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulatorId),
                     playButtonLayoutEnabled = uiState.playButtonLayoutEnabled,
                     onTogglePlayButtonLayout = onTogglePlayButtonLayout,
+                    startSoundEnabled = uiState.startSoundEnabled,
+                    onToggleStartSound = onToggleStartSound,
                     modifier = Modifier.padding(horizontal = KoDriverSpacing.small),
                 )
                 Crossfade(

@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -57,6 +58,8 @@ internal fun ManualReadoutHintRow(
     showSimHubGuideLink: Boolean,
     playButtonLayoutEnabled: Boolean,
     onTogglePlayButtonLayout: () -> Unit,
+    startSoundEnabled: Boolean,
+    onToggleStartSound: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -93,12 +96,18 @@ internal fun ManualReadoutHintRow(
             )
         }
         if (setCount > 0) {
-            Text(
-                text = stringResource(Res.string.manual_readout_list_set_count, setCount),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = KoDriverSpacing.small),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = KoDriverSpacing.small),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.manual_readout_list_set_count, setCount),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ManualReadoutStartSoundToggle(enabled = startSoundEnabled, onToggle = onToggleStartSound)
+            }
         }
     }
 }

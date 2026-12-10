@@ -4,8 +4,10 @@ import kurou.kodriver.domain.manualreadout.usecase.AddManualReadoutSetUseCase
 import kurou.kodriver.domain.manualreadout.usecase.DeleteManualReadoutSetUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.RequestManualReadoutUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutPlayButtonLayoutEnabledUseCase
+import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutStartSoundEnabledUseCase
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
@@ -25,6 +27,11 @@ public val manualReadoutListModule: Module =
                     PlayButtonLayoutUseCases(
                         observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(get()),
                         save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(get()),
+                    ),
+                startSoundUseCases =
+                    StartSoundUseCases(
+                        observe = ObserveManualReadoutStartSoundEnabledUseCase(get()),
+                        save = SaveManualReadoutStartSoundEnabledUseCase(get()),
                     ),
             )
         }

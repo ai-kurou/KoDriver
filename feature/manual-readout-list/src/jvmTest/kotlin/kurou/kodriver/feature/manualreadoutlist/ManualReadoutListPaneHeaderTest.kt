@@ -7,6 +7,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -113,5 +115,30 @@ class ManualReadoutListPaneHeaderTest {
         rule.onNodeWithText("0セット").assertDoesNotExist()
         rule.runOnIdle { state.value = state.value.copy(playButtonLayoutEnabled = false) }
         rule.onNodeWithText("0セット").assertDoesNotExist()
+    }
+
+    @Test
+    fun `開始音トグルはセットがあるときだけ表示し状態を文言で示してタップで切り替えを通知する`() {
+        val state = mutableStateOf(ManualReadoutListUiState(sets = listOf(ManualReadoutSet("first"))))
+        var toggleCount = 0
+        rule.setContent {
+            KoDriverTheme {
+                ManualReadoutListPaneContent(
+                    uiState = state.value,
+                    simulatorId = "lmu_windows",
+                    simulatorName = "LMU",
+                    onAddSet = {},
+                    onReadSet = {},
+                    onToggleStartSound = { toggleCount++ },
+                )
+            }
+        }
+        rule.onNodeWithText("開始音 OFF").assertIsDisplayed().assertIsOff()
+        rule.onNodeWithText("開始音 OFF").performClick()
+        rule.runOnIdle { assertEquals(1, toggleCount) }
+        rule.runOnIdle { state.value = state.value.copy(startSoundEnabled = true) }
+        rule.onNodeWithText("開始音 ON").assertIsDisplayed().assertIsOn()
+        rule.runOnIdle { state.value = state.value.copy(sets = emptyList()) }
+        rule.onNodeWithText("開始音 ON").assertDoesNotExist()
     }
 }
