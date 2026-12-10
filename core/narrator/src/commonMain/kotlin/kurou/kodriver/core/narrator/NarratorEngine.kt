@@ -43,6 +43,11 @@ public class NarratorEngine<EVENT, START_TYPE, KEY>(
     startSoundTypeFlow: Flow<START_TYPE> = flowOf(defaultStartSoundType),
     startSoundEnabledStatesFlow: Flow<Map<KEY, Boolean>> = flowOf(emptyMap()),
     /**
+     * 手動読み上げ（[speak] の `isManual` や [isManualEvent] が真のイベント）で開始音を鳴らすか。
+     * 手動は項目ごとの [startSoundEnabledStatesFlow]（自動タブの設定）を参照せず、この値だけで決める。
+     */
+    manualStartSoundEnabledFlow: Flow<Boolean> = flowOf(true),
+    /**
      * [isCustomSpeakEvent] で指定したイベントについて、本文を読み上げるフック。
      * [event] とアプリの読み上げ音量（0〜100）を渡す。開始音は通常通り再生した上でこの関数を呼ぶ。
      * 再生中・優先度判定・割り込み（[currentKey] / [stop]）は呼び出し元の [play] と同じコルーチン上で
@@ -68,6 +73,9 @@ public class NarratorEngine<EVENT, START_TYPE, KEY>(
 
     @Volatile
     private var currentStartSoundEnabledStates: Map<KEY, Boolean> = emptyMap()
+
+    @Volatile
+    private var currentManualStartSoundEnabled: Boolean = true
 
     @Volatile
     private var startSounds: Map<START_TYPE, ByteArray> = emptyMap()
@@ -172,6 +180,11 @@ public class NarratorEngine<EVENT, START_TYPE, KEY>(
             }
         }
         scope.launch {
+            runCatchingNarratorError {
+                manualStartSoundEnabledFlow.collect { currentManualStartSoundEnabled = it }
+            }
+        }
+        scope.launch {
             val loadedStartSounds = mutableMapOf<START_TYPE, ByteArray>()
             resources.startSoundTypeToFile.forEach { (type, path) ->
                 try {
@@ -265,7 +278,8 @@ public class NarratorEngine<EVENT, START_TYPE, KEY>(
         _currentIsManual = playback.manual
         try {
             val vol = currentVolume
-            val startSoundEnabled = currentStartSoundEnabledStates[key] ?: true
+            val startSoundEnabled =
+                if (playback.manual) currentManualStartSoundEnabled else currentStartSoundEnabledStates[key] ?: true
             if (playback.playStartSound && startSoundEnabled) {
                 startSounds[currentStartSoundType]?.let { soundPlayer.play(it, vol) }
             }

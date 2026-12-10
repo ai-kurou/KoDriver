@@ -69,6 +69,8 @@
 | `isManual`・再生中なし | `speak(queue = false)` | `SPOKEN` |
 | 自動・キュー無効・再生中が手動（`currentIsManual`） | `speak` を呼ばない | `SKIPPED` |
 
+手動読み上げ（`isManual = true`）の開始音は、項目ごとの有効状態（自動タブの設定）を参照せず、コンストラクタの `manualStartSoundEnabledFlow`（手動タブ全体の設定。既定は常にON、実アプリでは `ObserveManualReadoutStartSoundEnabledUseCase` の値で既定OFF）だけで決まる。ウェイクワードは `playStartSound = false` のため設定にかかわらず鳴らさない。
+
 読み上げ元ごとの扱いは次のとおり。手動タブ（ホットキーを含む）とウェイクワード（音声認識）は、どちらも同じ手動読み上げ依頼として届き `isManual = true` で渡される（ウェイクワードは既定で開始音を鳴らさないだけの違い）。優先度とキュー設定の対象になるのは自動ルートだけで、自動タブの項目に加え、デバッグ状態詳細ペインからの読み上げ要求も同じ自動ルート（自動読み上げ順とキュー設定）で処理する。
 
 | 読み上げ元 | 扱い | 優先度 | キュー |
