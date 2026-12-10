@@ -11,7 +11,8 @@ private const val RESTART_MARGIN_METERS = 100f
 /** ACR のステージ進捗から、今回読み上げるべき残り距離の音声イベントを決定する UseCase。 */
 public class DetermineAcrWindowsRemainingDistanceReadoutUseCase {
     /**
-     * 残り距離が設定値以下に入ったときに1回だけ読み上げる。
+     * 残り距離が設定値以下に入ったときに1回だけ読み上げる（一覧の [AcrWindowsReadoutItemKey.RemainingDistance.Root] と詳細ペインの
+     * [AcrWindowsReadoutItemKey.RemainingDistance.DetailEnabled] がともに有効なときだけ）。
      * 次のときは読み上げず、状態も変えない。
      * - ステージ長が 0（取得できない）、または走行距離がステージ長を超えている（ステージ長の誤り）
      * - 走行距離が負、または有限でない
@@ -38,7 +39,8 @@ public class DetermineAcrWindowsRemainingDistanceReadoutUseCase {
         val nextAnnounced = wasAnnounced || inRange
         val shouldAnnounce =
             previousDistance != null && !wasAnnounced && inRange &&
-                settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.RemainingDistance.Root)
+                settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.RemainingDistance.Root) &&
+                settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.RemainingDistance.DetailEnabled)
         return AcrWindowsNarratorReadoutDecision(
             state =
                 state.copy(

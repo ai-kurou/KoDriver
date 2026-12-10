@@ -41,6 +41,7 @@ public fun AcrWindowsAutoReadoutRemainingDistanceDetailPane(modifier: Modifier =
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     AcrWindowsAutoReadoutRemainingDistanceDetailPaneContent(
         uiState = uiState,
+        onEnabledChanged = viewModel::onEnabledChanged,
         onThresholdChanged = viewModel::onThresholdChanged,
         onThresholdReset = viewModel::onThresholdReset,
         modifier = modifier,
@@ -51,6 +52,7 @@ public fun AcrWindowsAutoReadoutRemainingDistanceDetailPane(modifier: Modifier =
 internal fun AcrWindowsAutoReadoutRemainingDistanceDetailPaneContent(
     uiState: AcrWindowsAutoReadoutRemainingDistanceDetailUiState =
         AcrWindowsAutoReadoutRemainingDistanceDetailUiState(),
+    onEnabledChanged: (Boolean) -> Unit = {},
     onThresholdChanged: (Int) -> Unit = {},
     onThresholdReset: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -63,6 +65,8 @@ internal fun AcrWindowsAutoReadoutRemainingDistanceDetailPaneContent(
         DetailPaneDescription(text = stringResource(Res.string.remaining_distance_description))
         DetailPaneCard(
             title = stringResource(Res.string.remaining_distance_card_title),
+            checked = uiState.enabled,
+            onCheckedChange = onEnabledChanged,
             modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
             bottomContent = {
                 Column(modifier = Modifier.fillMaxWidth()) {

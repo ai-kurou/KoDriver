@@ -115,20 +115,28 @@ class DetermineAcrWindowsRemainingDistanceReadoutUseCaseTest {
     }
 
     @Test
-    fun `一覧のスイッチが無効なら読み上げない`() {
-        var state = AcrWindowsNarratorState()
-        val events =
-            listOf(0f, 4000f).flatMap { distance ->
-                val decision = determine(state, distance, 5000f, emptyMap())
-                state = decision.state
-                decision.events
-            }
+    fun `一覧のスイッチか詳細ペインのスイッチが無効なら読み上げない`() {
+        listOf<Map<ReadoutItemKey, Boolean>>(
+            emptyMap(),
+            mapOf(
+                AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
+                AcrWindowsReadoutItemKey.RemainingDistance.DetailEnabled to false,
+            ),
+        ).forEach { disabledStates ->
+            var state = AcrWindowsNarratorState()
+            val events =
+                listOf(0f, 4000f).flatMap { distance ->
+                    val decision = determine(state, distance, 5000f, disabledStates)
+                    state = decision.state
+                    decision.events
+                }
 
-        assertEquals(
-            AcrWindowsNarratorState(remainingDistanceAnnounced = true, previousDistanceTraveledMeters = 4000f),
-            state,
-        )
-        assertEquals(emptyList(), events)
+            assertEquals(
+                AcrWindowsNarratorState(remainingDistanceAnnounced = true, previousDistanceTraveledMeters = 4000f),
+                state,
+            )
+            assertEquals(emptyList(), events)
+        }
     }
 
     @Test

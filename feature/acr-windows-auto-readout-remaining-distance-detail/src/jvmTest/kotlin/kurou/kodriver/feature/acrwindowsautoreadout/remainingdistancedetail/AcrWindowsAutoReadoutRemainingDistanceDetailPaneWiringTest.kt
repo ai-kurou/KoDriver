@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import io.mockk.confirmVerified
@@ -52,17 +53,20 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailPaneWiringTest {
     fun `ペインの操作をViewModelへ渡す`() {
         every { viewModel.uiState } returns
             MutableStateFlow(AcrWindowsAutoReadoutRemainingDistanceDetailUiState(thresholdMeters = 2000))
+        every { viewModel.onEnabledChanged(false) } returns Unit
         every { viewModel.onThresholdChanged(500) } returns Unit
         every { viewModel.onThresholdReset() } returns Unit
         startKoin { modules(module { single { viewModel } }) }
         try {
             rule.setContent { KoDriverTheme { AcrWindowsAutoReadoutRemainingDistanceDetailPane() } }
+            rule.onNodeWithText("読み上げる距離").performClick()
             rule
                 .onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(2000f, 500f..5000f, 44)))
                 .performSemanticsAction(SemanticsActions.SetProgress) { it(500f) }
             rule.onNodeWithContentDescription("読み上げる距離をデフォルトに戻す").performClick()
 
             verify(exactly = 1) { viewModel.uiState }
+            verify(exactly = 1) { viewModel.onEnabledChanged(false) }
             verify(exactly = 1) { viewModel.onThresholdChanged(500) }
             verify(exactly = 1) { viewModel.onThresholdReset() }
             confirmVerified(viewModel)

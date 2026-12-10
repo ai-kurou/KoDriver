@@ -29,6 +29,7 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailPaneTest {
             KoDriverTheme {
                 AcrWindowsAutoReadoutRemainingDistanceDetailPaneContent(
                     uiState = AcrWindowsAutoReadoutRemainingDistanceDetailUiState(thresholdMeters = 2000),
+                    onEnabledChanged = { calls += "enabled $it" },
                     onThresholdChanged = { calls += "changed $it" },
                     onThresholdReset = { calls += "reset" },
                 )
@@ -36,13 +37,13 @@ class AcrWindowsAutoReadoutRemainingDistanceDetailPaneTest {
         }
 
         rule.onNodeWithText(DESCRIPTION).assertIsDisplayed()
-        rule.onNodeWithText("読み上げる距離").assertIsDisplayed()
+        rule.onNodeWithText("読み上げる距離").assertIsDisplayed().performClick()
         rule.onNodeWithText("残り距離が2.0 km以下になると読み上げます。").assertIsDisplayed()
         rule
             .onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(2000f, 500f..5000f, 44)))
             .performSemanticsAction(SemanticsActions.SetProgress) { it(500f) }
         rule.onNodeWithContentDescription("読み上げる距離をデフォルトに戻す").performClick()
 
-        assertEquals(listOf("changed 500", "reset"), calls)
+        assertEquals(listOf("enabled false", "changed 500", "reset"), calls)
     }
 }
