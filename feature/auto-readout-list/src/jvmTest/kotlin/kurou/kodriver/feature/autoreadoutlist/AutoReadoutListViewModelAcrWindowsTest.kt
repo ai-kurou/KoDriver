@@ -74,7 +74,8 @@ class AutoReadoutListViewModelAcrWindowsTest {
                 )
 
             val tyrePressure = AcrWindowsReadoutItemKey.TyrePressure.Root
-            assertEquals(listOf<ReadoutItemKey>(key, tyrePressure), viewModel.uiState.first().items)
+            val remainingDistance = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            assertEquals(listOf<ReadoutItemKey>(key, tyrePressure, remainingDistance), viewModel.uiState.first().items)
             viewModel.onReadoutEnabledChanged(key, true)
             viewModel.onStartSoundEnabledChanged(key, false)
             viewModel.onQueueEnabledChanged(key, false)
@@ -83,6 +84,8 @@ class AutoReadoutListViewModelAcrWindowsTest {
             assertEquals(AcrWindowsAutoReadoutListItemType.BrakeTemperature, viewModel.uiState.first().selectedItem)
             viewModel.onItemSelected(tyrePressure)
             assertEquals(AcrWindowsAutoReadoutListItemType.TyrePressure, viewModel.uiState.first().selectedItem)
+            viewModel.onItemSelected(remainingDistance)
+            assertEquals(AcrWindowsAutoReadoutListItemType.RemainingDistance, viewModel.uiState.first().selectedItem)
 
             coVerify(exactly = 1) { readoutRepository.saveAutoReadoutEnabledState("acr_windows", key, true) }
             coVerify(exactly = 1) { startSoundRepository.saveStartSoundEnabledState(key, false) }

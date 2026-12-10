@@ -87,6 +87,7 @@ class DetermineAcrWindowsBrakeReadoutUseCaseTest {
                     Celsius(600),
                     PressureKpa(180.0),
                     PressureKpa(240.0),
+                    1000,
                 ),
         )
 }

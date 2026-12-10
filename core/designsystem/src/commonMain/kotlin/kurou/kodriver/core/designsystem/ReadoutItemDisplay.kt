@@ -22,6 +22,7 @@ import kurou.kodriver.core.designsystem.generated.resources.readout_item_overhea
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_part_detached
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_pit_timing
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_red_flag
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_remaining_distance
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_remaining_fuel
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_remaining_fuel_laps
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_remaining_virtual_energy
@@ -196,6 +197,19 @@ private fun aceWindowsStandaloneDisplayName(readoutItemKeyValue: String): String
         }
     }
 
+/** ACR 固有の項目。 */
+@Composable
+private fun acrWindowsStandaloneDisplayName(readoutItemKeyValue: String): String? =
+    when (readoutItemKeyValue) {
+        "acr_windows_auto_remaining_distance" -> {
+            stringResource(Res.string.readout_item_remaining_distance)
+        }
+
+        else -> {
+            null
+        }
+    }
+
 /** LMU・GT7・ACE をまたいで存在する自己ベストラップ・燃料関連の項目。 */
 @Composable
 private fun bestLapAndFuelDisplayName(readoutItemKeyValue: String): String? =
@@ -230,5 +244,6 @@ public fun readoutItemDisplayName(readoutItemKeyValue: String): String =
         ?: tyreDisplayName(readoutItemKeyValue)
         ?: lmuStandaloneDisplayName(readoutItemKeyValue)
         ?: aceWindowsStandaloneDisplayName(readoutItemKeyValue)
+        ?: acrWindowsStandaloneDisplayName(readoutItemKeyValue)
         ?: bestLapAndFuelDisplayName(readoutItemKeyValue)
         ?: readoutItemKeyValue

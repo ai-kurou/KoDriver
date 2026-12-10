@@ -16,15 +16,19 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStageProgressRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressurePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsRemainingDistanceReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowThresholdUseCase
@@ -36,6 +40,7 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrder
 import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
+import kurou.kodriver.domain.engine.AcrWindowsRemainingDistance
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.engine.AcrWindowsTyrePressureLow
 import kurou.kodriver.domain.engine.TextToSpeechEngine
@@ -77,10 +82,12 @@ import kotlin.test.assertEquals
 class AcrWindowsNarratorViewModelTest {
     private val simulator = MutableStateFlow<Simulator>(Simulator.LmuWindows)
     private val vehicles = MutableSharedFlow<AcrWindowsVehicleData>()
+    private val stageProgresses = MutableSharedFlow<AcrWindowsStageProgressData>()
     private val simulatorRepository: SimulatorPreferencesRepository = mockk()
     private val autoReadoutRepository: AutoReadoutPreferencesRepository = mockk()
     private val queueRepository: QueuePreferencesRepository = mockk()
     private val vehicleRepository: AcrWindowsVehicleRepository = mockk()
+    private val stageProgressRepository: AcrWindowsStageProgressRepository = mockk()
     private val brakeRepository: AcrWindowsBrakeTemperaturePreferencesRepository = mockk()
     private val tyreRepository: AcrWindowsTyrePressurePreferencesRepository = mockk()
     private val ttsEngine: TextToSpeechEngine = mockk()
@@ -291,8 +298,9 @@ class AcrWindowsNarratorViewModelTest {
             } returns Unit
             createViewModel()
 
-            // ACR 以外を選択中は車両データを購読しない。
+            // ACR 以外を選択中は車両データもステージ進捗も購読しない。
             assertEquals(0, vehicles.subscriptionCount.value)
+            assertEquals(0, stageProgresses.subscriptionCount.value)
             simulator.value = Simulator.AcrWindows
             vehicles.emit(vehicle(600f))
             vehicles.emit(vehicle(500f))
@@ -308,6 +316,7 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 1) { autoReadoutRepository.observeAutoReadoutOrder(acrId) }
             verify(exactly = 1) { queueRepository.observeQueueEnabledStates() }
             verify(exactly = 1) { vehicleRepository.vehicleStream() }
+            verify(exactly = 1) { stageProgressRepository.stageProgressStream() }
             verify(exactly = 1) { brakeRepository.observeHighThresholdCelsius() }
             verify(exactly = 1) { brakeRepository.observeEnabledStates() }
             verify(exactly = 1) { tyreRepository.observeLowThresholdKpa() }
@@ -341,6 +350,7 @@ class AcrWindowsNarratorViewModelTest {
                 autoReadoutRepository,
                 queueRepository,
                 vehicleRepository,
+                stageProgressRepository,
                 brakeRepository,
                 tyreRepository,
                 ttsEngine,
@@ -391,6 +401,98 @@ class AcrWindowsNarratorViewModelTest {
             confirmVerified(ttsEngine, telemetryLogRepository)
         }
 
+    @Test
+    fun `一覧で残り距離を有効にするとステージ進捗が設定値以下に入った時に読み上げてログに保存する`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val event = AcrWindowsRemainingDistance(1000, resolvedText = "過熱")
+            val jsons = mutableListOf<String>()
+            stubPreferences()
+            every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
+                flowOf(mapOf(root to true))
+            every { ttsEngine.speak(event, true, false, true) } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            simulator.value = Simulator.AcrWindows
+            createViewModel()
+
+            stageProgresses.emit(AcrWindowsStageProgressData(0f, 5000f))
+            stageProgresses.emit(AcrWindowsStageProgressData(4000f, 5000f))
+            runCurrent()
+
+            assertContains(jsons.single(), "\"previousStageProgress\":{")
+            assertContains(jsons.single(), "remainingDistanceAnnounced=false")
+            verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = jsons.single(),
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
+    @Test
+    fun `ACRから離れて戻ったときは離れる前のステージ進捗を基準にせず途中からの受信は読み上げない`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val event = AcrWindowsRemainingDistance(1000, resolvedText = "過熱")
+            stubPreferences()
+            every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
+                flowOf(mapOf(root to true))
+            every { ttsEngine.speak(event, true, false, true) } returns Unit
+            val jsons = mutableListOf<String>()
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            simulator.value = Simulator.AcrWindows
+            createViewModel()
+            stageProgresses.emit(AcrWindowsStageProgressData(0f, 5000f))
+            stageProgresses.emit(AcrWindowsStageProgressData(4000f, 5000f))
+
+            simulator.value = Simulator.LmuWindows
+            simulator.value = Simulator.AcrWindows
+            // 戻った直後に既に設定値以下の位置から受信を再開しても読み上げない。
+            stageProgresses.emit(AcrWindowsStageProgressData(4500f, 5000f))
+            runCurrent()
+
+            verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "過熱",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = jsons.single(),
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
     private fun stubPreferences() {
         val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
         val acrId = Simulator.AcrWindows.id
@@ -402,6 +504,7 @@ class AcrWindowsNarratorViewModelTest {
         every { autoReadoutRepository.observeAutoReadoutOrder(acrId) } returns flowOf(emptyList())
         every { queueRepository.observeQueueEnabledStates() } returns flowOf(emptyMap())
         every { vehicleRepository.vehicleStream() } returns vehicles
+        every { stageProgressRepository.stageProgressStream() } returns stageProgresses
         every { brakeRepository.observeHighThresholdCelsius() } returns flowOf(Celsius(600))
         every { brakeRepository.observeEnabledStates() } returns flowOf(emptyMap())
         every { tyreRepository.observeLowThresholdKpa() } returns flowOf(PressureKpa(180.0))
@@ -428,19 +531,27 @@ class AcrWindowsNarratorViewModelTest {
                     ),
                     ObserveQueueEnabledStatesUseCase(queueRepository),
                 ),
-            brakeTemperatureUseCases =
-                BrakeTemperatureUseCases(
-                    ObserveAcrWindowsVehicleUseCase(vehicleRepository),
-                    ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase(brakeRepository),
-                    ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(brakeRepository),
-                    DetermineAcrWindowsBrakeReadoutUseCase(),
-                ),
-            tyrePressureUseCases =
-                TyrePressureUseCases(
-                    ObserveAcrWindowsTyrePressureLowThresholdUseCase(tyreRepository),
-                    ObserveAcrWindowsTyrePressureHighThresholdUseCase(tyreRepository),
-                    ObserveAcrWindowsTyrePressureEnabledStatesUseCase(tyreRepository),
-                    DetermineAcrWindowsTyrePressureReadoutUseCase(),
+            itemUseCases =
+                ReadoutItemUseCases(
+                    brakeTemperature =
+                        BrakeTemperatureUseCases(
+                            ObserveAcrWindowsVehicleUseCase(vehicleRepository),
+                            ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase(brakeRepository),
+                            ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(brakeRepository),
+                            DetermineAcrWindowsBrakeReadoutUseCase(),
+                        ),
+                    tyrePressure =
+                        TyrePressureUseCases(
+                            ObserveAcrWindowsTyrePressureLowThresholdUseCase(tyreRepository),
+                            ObserveAcrWindowsTyrePressureHighThresholdUseCase(tyreRepository),
+                            ObserveAcrWindowsTyrePressureEnabledStatesUseCase(tyreRepository),
+                            DetermineAcrWindowsTyrePressureReadoutUseCase(),
+                        ),
+                    remainingDistance =
+                        RemainingDistanceUseCases(
+                            ObserveAcrWindowsStageProgressUseCase(stageProgressRepository),
+                            DetermineAcrWindowsRemainingDistanceReadoutUseCase(),
+                        ),
                 ),
             manualReadoutUseCases =
                 ManualReadoutUseCases(

@@ -8,10 +8,12 @@ import kurou.kodriver.core.narrator.platformSoundModule
 import kurou.kodriver.core.narrator.readStartSoundBytes
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsRemainingDistanceReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
@@ -71,19 +73,27 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
                         ),
                         ObserveQueueEnabledStatesUseCase(get()),
                     ),
-                brakeTemperatureUseCases =
-                    BrakeTemperatureUseCases(
-                        ObserveAcrWindowsVehicleUseCase(get()),
-                        ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase(get()),
-                        ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(get()),
-                        DetermineAcrWindowsBrakeReadoutUseCase(),
-                    ),
-                tyrePressureUseCases =
-                    TyrePressureUseCases(
-                        ObserveAcrWindowsTyrePressureLowThresholdUseCase(get()),
-                        ObserveAcrWindowsTyrePressureHighThresholdUseCase(get()),
-                        ObserveAcrWindowsTyrePressureEnabledStatesUseCase(get()),
-                        DetermineAcrWindowsTyrePressureReadoutUseCase(),
+                itemUseCases =
+                    ReadoutItemUseCases(
+                        brakeTemperature =
+                            BrakeTemperatureUseCases(
+                                ObserveAcrWindowsVehicleUseCase(get()),
+                                ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase(get()),
+                                ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(get()),
+                                DetermineAcrWindowsBrakeReadoutUseCase(),
+                            ),
+                        tyrePressure =
+                            TyrePressureUseCases(
+                                ObserveAcrWindowsTyrePressureLowThresholdUseCase(get()),
+                                ObserveAcrWindowsTyrePressureHighThresholdUseCase(get()),
+                                ObserveAcrWindowsTyrePressureEnabledStatesUseCase(get()),
+                                DetermineAcrWindowsTyrePressureReadoutUseCase(),
+                            ),
+                        remainingDistance =
+                            RemainingDistanceUseCases(
+                                ObserveAcrWindowsStageProgressUseCase(get()),
+                                DetermineAcrWindowsRemainingDistanceReadoutUseCase(),
+                            ),
                     ),
                 manualReadoutUseCases =
                     ManualReadoutUseCases(

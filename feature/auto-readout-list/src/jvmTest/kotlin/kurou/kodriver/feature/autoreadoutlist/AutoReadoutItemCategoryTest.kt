@@ -86,6 +86,11 @@ class AutoReadoutItemCategoryTest {
     }
 
     @Test
+    fun `ACRの残り距離はカテゴリを持たない`() {
+        assertNull(autoReadoutItemCategory(AcrWindowsReadoutItemKey.RemainingDistance.Root))
+    }
+
+    @Test
     fun `どのシミュレーターにも属さないキーはnullを返す`() {
         val key =
             object : ReadoutItemKey {

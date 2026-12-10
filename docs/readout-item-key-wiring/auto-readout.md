@@ -51,6 +51,7 @@ ACE自己ベストラップ更新は保存した自由文言をOS標準TTSで読
 | --- | --- | --- | --- | --- |
 | ブレーキ温度 | `BrakeTemperature.Root` | `BrakeTemperature.OverheatWarning` | `Root` と `OverheatWarning` の有効判定（`DetermineAcrWindowsBrakeReadoutUseCase`）。いずれかの輪が閾値以上で1回（全輪が閾値より100℃以上下がると再武装、値がないメニュー・ポーズ中は状態を維持）。`{celsius}` は判定時の過熱閾値に置換 | 読み上げ・開始音・キューの共通設定に `Root` で保存。過熱警告の有効/無効・文言・閾値（300〜1000℃、既定600℃）は `AcrWindowsBrakeTemperaturePreferencesRepository` |
 | タイヤ空気圧 | `TyrePressure.Root` | `TyrePressure.LowWarning` / `TyrePressure.HighWarning` | `Root` と各警告の有効判定（`DetermineAcrWindowsTyrePressureReadoutUseCase`）。いずれかの輪が閾値以下（低下）・以上（上昇）で1回（全輪が閾値から5 kPa以上戻ると再武装、値がないメニュー・ポーズ中は状態を維持）。`{kpa}` は判定時の閾値に置換 | 読み上げ・開始音・キューの共通設定に `Root` で保存。有効/無効・閾値（低下100〜200・既定180、上昇210〜300・既定240 kPa）は `AcrWindowsTyrePressurePreferencesRepository`、文言は `AcrWindowsTyrePressureReadoutTextPreferencesRepository` |
+| 残り距離 | `RemainingDistance.Root` | なし（詳細画面は別PRで追加） | `Root` の有効判定（`DetermineAcrWindowsRemainingDistanceReadoutUseCase`）。ステージの残り距離（ステージ長 − 走行距離）が設定値以下に入ったとき1回（走行距離が前回より減ると再武装、最初の受信時点で既に以下なら読み上げ済み扱い、ステージ長が0・走行距離がステージ長超過のときは状態を維持）。文言は「残り{n}キロです」（キロで割り切れないときは「残り{n}メートルです」） | 読み上げ・開始音・キューの共通設定に `Root` で保存。距離は現在 `ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT`（1000m）固定で、設定・文言の保存先は詳細画面のPRで追加 |
 
 ## 項目表（LMU Windows）
 
