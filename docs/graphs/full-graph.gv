@@ -26,7 +26,7 @@ digraph G {
   ":server" [label=":server", fillcolor="#F8BBD0", color="#D81B60"]
   "feature" [label="feature\n28 modules", fillcolor="#C8E6C9", color="#43A047"]
   "feature:ace-windows*" [label="feature:ace-windows*\n10 modules", fillcolor="#C8E6C9", color="#43A047"]
-  "feature:acr-windows*" [label="feature:acr-windows*\n4 modules", fillcolor="#C8E6C9", color="#43A047"]
+  "feature:acr-windows*" [label="feature:acr-windows*\n5 modules", fillcolor="#C8E6C9", color="#43A047"]
   "feature:gt7-ps5*" [label="feature:gt7-ps5*\n6 modules", fillcolor="#C8E6C9", color="#43A047"]
   "feature:lmu-windows*" [label="feature:lmu-windows*\n13 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":app:androidApp" -> ":app:androidBenchmark" [color="#FB8C0080"]
