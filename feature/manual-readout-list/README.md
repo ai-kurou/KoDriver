@@ -77,7 +77,7 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 
 ## 仕様（合意済み）
 
-- 位置: 「自動読み上げ」と「ログ」の間。LMU (Win)・ACE・GT7 の全シミュレーター、Windows版と Android版の両方に出す。
+- 位置: 「自動読み上げ」と「ログ」の間。LMU (Win)・ACE・ACR・GT7 の全シミュレーター、Windows版と Android版の両方に出す。
 - 一覧の1行が1セット（1つのキーに複数の項目）。行の▶をタップすると読み上げ、行のそれ以外は詳細（編集）を開く。セットの初期状態は空。
 - 標準の行一覧では ↑↓ キーで行単位にフォーカスを移動する（`:core:designsystem` の `ListRowKeyboardNavigation` を使用）。
 - 2列の再生ボタン一覧では ↑↓←→ キーでタイル間を移動する（`ListGridKeyboardNavigation` を使用）。末尾の「セットを追加」タイルも移動先に含む。
@@ -122,7 +122,7 @@ GT7 の手動「自己ベストラップ」は `MyBestLap.Root` を使い、`cur
 `determineMyBestLap` の状態（personalBestMs 等）は変更しない。開始音・ログのキーは `RemainingFuel.Root` を維持する。
 
 セット名は詳細画面でインライン編集できる（最大20文字、重複可）。未設定時は作成時に採番された固定番号による「セット N」を表示する。未採番（0）のセットは一覧上の位置を使う。削除しても他の採番済みセットの番号は変わらない。
-名前は表示専用で、読み上げ文には含めない。ACE・LMU・GT7 共通仕様。
+名前は表示専用で、読み上げ文には含めない。ACE・ACR・LMU・GT7 共通仕様。
 
 項目選択肢は詳細側の `manualReadoutItemKeys(simulatorId)` から取得するため、一覧側にシミュレーター別の候補は持たない。
 ACE の空セット追加・詳細遷移・一覧の ▶ の配線は既存経路を使う。
