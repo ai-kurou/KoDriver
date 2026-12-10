@@ -15,5 +15,9 @@ internal fun AcrWindowsAutoReadoutItemDetailContent(itemType: AcrWindowsAutoRead
         AcrWindowsAutoReadoutListItemType.TyrePressure -> {
             AcrWindowsAutoReadoutTyrePressureDetailPane()
         }
+
+        AcrWindowsAutoReadoutListItemType.RemainingDistance -> {
+            // 残り距離の詳細画面は別PRで追加する。
+        }
     }
 }

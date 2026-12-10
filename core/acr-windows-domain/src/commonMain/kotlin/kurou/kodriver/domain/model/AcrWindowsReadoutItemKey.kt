@@ -18,6 +18,15 @@ public sealed interface AcrWindowsReadoutItemKey : ReadoutItemKey {
         }
     }
 
+    public sealed interface RemainingDistance : AcrWindowsReadoutItemKey {
+        public data object Root : RemainingDistance, TopLevel {
+            override val value: String = "acr_windows_auto_remaining_distance"
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
+        }
+    }
+
     public sealed interface TyrePressure : AcrWindowsReadoutItemKey {
         public data object Root : TyrePressure, TopLevel {
             override val value: String = "acr_windows_auto_tyre_pressure"

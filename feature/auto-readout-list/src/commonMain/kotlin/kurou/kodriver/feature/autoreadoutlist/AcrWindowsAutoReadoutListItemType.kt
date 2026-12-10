@@ -13,6 +13,9 @@ public sealed class AcrWindowsAutoReadoutListItemType(
     public data object TyrePressure :
         AcrWindowsAutoReadoutListItemType(AcrWindowsReadoutItemKey.TyrePressure.Root)
 
+    public data object RemainingDistance :
+        AcrWindowsAutoReadoutListItemType(AcrWindowsReadoutItemKey.RemainingDistance.Root)
+
     public companion object {
         public fun fromId(id: ReadoutItemKey): AcrWindowsAutoReadoutListItemType? =
             if (id is AcrWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
@@ -21,6 +24,7 @@ public sealed class AcrWindowsAutoReadoutListItemType(
             when (id) {
                 AcrWindowsReadoutItemKey.BrakeTemperature.Root -> BrakeTemperature
                 AcrWindowsReadoutItemKey.TyrePressure.Root -> TyrePressure
+                AcrWindowsReadoutItemKey.RemainingDistance.Root -> RemainingDistance
             }
     }
 }

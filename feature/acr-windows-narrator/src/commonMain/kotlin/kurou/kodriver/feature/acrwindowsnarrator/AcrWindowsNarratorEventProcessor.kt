@@ -10,6 +10,7 @@ import kurou.kodriver.core.narrator.runCatchingNarratorError
 import kurou.kodriver.core.narrator.runCatchingTelemetryLogSave
 import kurou.kodriver.core.narrator.speakWithOutcome
 import kurou.kodriver.core.narrator.toRawTelemetryLogJson
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutSettings
@@ -38,6 +39,7 @@ internal class AcrWindowsNarratorEventProcessor(
     private val readoutText: suspend (AcrWindowsSpeechEvent) -> String?,
 ) {
     private var previousVehicle: AcrWindowsVehicleData? = null
+    private var previousStageProgress: AcrWindowsStageProgressData? = null
 
     suspend fun processVehicle(
         vehicle: AcrWindowsVehicleData,
@@ -68,6 +70,37 @@ internal class AcrWindowsNarratorEventProcessor(
             }
         }
         previousVehicle = vehicle
+    }
+
+    /** ステージ進捗から決まったイベントを再生してログに保存する。 */
+    suspend fun processStageProgress(
+        progress: AcrWindowsStageProgressData,
+        run: AcrWindowsReadoutRun,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+    ) {
+        val previous = previousStageProgress
+        run.decision.events.forEach { event ->
+            val text = runCatchingNarratorError { readoutText(event) }?.takeIf { it.isNotBlank() }
+            val outcome =
+                if (text == null) {
+                    NarrationOutcome.SKIPPED
+                } else {
+                    speak(event.withResolvedText(text) as AcrWindowsSpeechEvent, autoReadoutOrder, queueEnabledStates)
+                }
+            runCatchingTelemetryLogSave {
+                saveTelemetryLog(
+                    createdAt = run.observedAtMs,
+                    narrationOutcome = outcome,
+                    narrationSource = NarrationSource.AUTO,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = event.readoutItemKey,
+                    narratedText = text.orEmpty(),
+                    telemetryJson = stageProgressTelemetryJson(previous, progress, run),
+                )
+            }
+        }
+        previousStageProgress = progress
     }
 
     /** 手動読み上げを手動優先で再生してログに保存する。読み上げに至れば true。 */
@@ -152,6 +185,28 @@ internal class AcrWindowsNarratorEventProcessor(
             current =
                 TelemetryLogJsonCurrentField(
                     name = "vehicle",
+                    json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
+                ),
+            settingsJson = run.settings.toRawTelemetryLogJson(),
+            observedAtMs = run.observedAtMs,
+            finalStateJson = run.decision.state.toRawTelemetryLogJson(),
+        )
+
+    private fun stageProgressTelemetryJson(
+        previous: AcrWindowsStageProgressData?,
+        current: AcrWindowsStageProgressData,
+        run: AcrWindowsReadoutRun,
+    ): String =
+        buildTelemetryLogJson(
+            stateJson = run.state.toRawTelemetryLogJson(),
+            previous =
+                TelemetryLogJsonPreviousField(
+                    name = "previousStageProgress",
+                    json = previous?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) },
+                ),
+            current =
+                TelemetryLogJsonCurrentField(
+                    name = "stageProgress",
                     json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
                 ),
             settingsJson = run.settings.toRawTelemetryLogJson(),

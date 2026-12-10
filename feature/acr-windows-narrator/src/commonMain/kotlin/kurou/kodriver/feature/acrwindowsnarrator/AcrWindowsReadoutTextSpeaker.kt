@@ -8,6 +8,7 @@ import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHig
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowReadoutTextUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
+import kurou.kodriver.domain.engine.AcrWindowsRemainingDistance
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.engine.AcrWindowsTyrePressureHigh
 import kurou.kodriver.domain.engine.AcrWindowsTyrePressureLow
@@ -47,6 +48,11 @@ internal class AcrWindowsReadoutTextSpeaker(
 
                 is AcrWindowsTyrePressureLow -> {
                     formatAcrWindowsTyrePressureReadoutText(observeTyrePressureLowText().first(), event.kpa)
+                }
+
+                // 文言はまだ設定できないため、イベントの既定文言をそのまま読む。
+                is AcrWindowsRemainingDistance -> {
+                    event.narratedText
                 }
 
                 is AcrWindowsTyrePressureHigh -> {

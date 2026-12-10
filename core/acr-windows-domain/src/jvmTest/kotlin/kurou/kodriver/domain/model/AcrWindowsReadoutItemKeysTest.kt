@@ -13,6 +13,7 @@ class AcrWindowsReadoutItemKeysTest {
         val key = AcrWindowsReadoutItemKey.BrakeTemperature.Root
         val spec = ReadoutItemKeyRegistry.specOf(Simulator.AcrWindows)
         val tyre = AcrWindowsReadoutItemKey.TyrePressure.Root
+        val remaining = AcrWindowsReadoutItemKey.RemainingDistance.Root
         assertEquals(
             listOf<ReadoutItemKey>(
                 key,
@@ -20,13 +21,23 @@ class AcrWindowsReadoutItemKeysTest {
                 tyre,
                 AcrWindowsReadoutItemKey.TyrePressure.LowWarning,
                 AcrWindowsReadoutItemKey.TyrePressure.HighWarning,
+                remaining,
             ),
             spec.keys,
         )
-        assertEquals(listOf<ReadoutItemKey>(key, tyre), spec.defaultAutoReadoutOrder)
-        assertEquals(mapOf<ReadoutItemKey, Boolean>(key to false, tyre to false), spec.autoReadoutEnabledStateDefault)
-        assertEquals(mapOf<ReadoutItemKey, Boolean>(key to true, tyre to true), spec.startSoundEnabledStateDefault)
-        assertEquals(mapOf<ReadoutItemKey, Boolean>(key to true, tyre to true), spec.queueEnabledStateDefault)
+        assertEquals(listOf<ReadoutItemKey>(key, tyre, remaining), spec.defaultAutoReadoutOrder)
+        assertEquals(
+            mapOf<ReadoutItemKey, Boolean>(key to false, tyre to false, remaining to false),
+            spec.autoReadoutEnabledStateDefault,
+        )
+        assertEquals(
+            mapOf<ReadoutItemKey, Boolean>(key to true, tyre to true, remaining to true),
+            spec.startSoundEnabledStateDefault,
+        )
+        assertEquals(
+            mapOf<ReadoutItemKey, Boolean>(key to true, tyre to true, remaining to true),
+            spec.queueEnabledStateDefault,
+        )
         assertEquals(key, ReadoutItemKeyRegistry.fromValue("acr_windows_auto_brake_temperature"))
         val manualReadout = requireNotNull(spec.manualReadout)
         assertEquals(

@@ -12,6 +12,7 @@ public data class AcrWindowsNarratorReadoutSettings(
     val brakeTemperatureHighThresholdCelsius: Celsius,
     val tyrePressureLowThreshold: PressureKpa,
     val tyrePressureHighThreshold: PressureKpa,
+    val remainingDistanceMeters: Int,
 )
 
 /** ACR の読み上げ判定が引き継ぐ状態。 */
@@ -20,6 +21,8 @@ public data class AcrWindowsNarratorState(
     val brakeOverheating: Boolean = false,
     val tyrePressureLow: Boolean = false,
     val tyrePressureHigh: Boolean = false,
+    val remainingDistanceAnnounced: Boolean = false,
+    val previousDistanceTraveledMeters: Float? = null,
 )
 
 /** ACR の読み上げ判定の結果。 */

@@ -1,0 +1,133 @@
+package kurou.kodriver.domain.acrwindows.usecase
+
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceReadoutText
+import kurou.kodriver.domain.engine.AcrWindowsRemainingDistance
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
+import kurou.kodriver.domain.model.Celsius
+import kurou.kodriver.domain.model.PressureKpa
+import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.registerAcrWindowsReadoutItemKeys
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class DetermineAcrWindowsRemainingDistanceReadoutUseCaseTest {
+    private val useCase = DetermineAcrWindowsRemainingDistanceReadoutUseCase()
+    private val enabled: Map<ReadoutItemKey, Boolean> = mapOf(AcrWindowsReadoutItemKey.RemainingDistance.Root to true)
+
+    @BeforeTest
+    fun setUp() {
+        registerAcrWindowsReadoutItemKeys()
+    }
+
+    @Test
+    fun `残り距離が設定値以下に入った時だけ1回読み上げステージのやり直しで解除する`() {
+        var state = AcrWindowsNarratorState()
+        val results =
+            listOf(
+                0f,
+                4000f,
+                4001f,
+                4500f,
+                4600f,
+                // やり直し: 前回より距離が減ったら読み上げ済みを解除する。
+                100f,
+                4000f,
+            ).map { distance ->
+                val decision = determine(state, distance, 5000f, enabled)
+                state = decision.state
+                Triple(
+                    decision.state.remainingDistanceAnnounced,
+                    decision.state.previousDistanceTraveledMeters,
+                    decision.events,
+                )
+            }
+
+        val event = AcrWindowsRemainingDistance(1000)
+        assertEquals(
+            listOf(
+                Triple(false, 0f, emptyList()),
+                Triple(true, 4000f, listOf(event)),
+                Triple(true, 4001f, emptyList()),
+                Triple(true, 4500f, emptyList()),
+                Triple(true, 4600f, emptyList()),
+                Triple(false, 100f, emptyList()),
+                Triple(true, 4000f, listOf(event)),
+            ),
+            results,
+        )
+        assertEquals("残り1キロです", event.narratedText)
+        assertEquals(AcrWindowsRemainingDistance(1000, "残りわずか"), event.withResolvedText("残りわずか"))
+    }
+
+    @Test
+    fun `最初に受信した時点で既に設定値以下なら読み上げ済みとして扱い読み上げない`() {
+        val decision = determine(AcrWindowsNarratorState(), 4500f, 5000f, enabled)
+
+        assertEquals(
+            AcrWindowsNarratorState(remainingDistanceAnnounced = true, previousDistanceTraveledMeters = 4500f),
+            decision.state,
+        )
+        assertEquals(emptyList(), decision.events)
+    }
+
+    @Test
+    fun `ステージ長が不明か走行距離が不正なら状態を変えず読み上げない`() {
+        val initial = AcrWindowsNarratorState(previousDistanceTraveledMeters = 100f)
+        listOf(
+            // ステージ長が取得できない
+            100f to 0f,
+            // 走行距離がステージ長を超えている（ステージ長の誤り）
+            6000f to 5000f,
+            Float.NaN to 5000f,
+        ).forEach { (distance, length) ->
+            val decision = determine(initial, distance, length, enabled)
+
+            assertEquals(initial, decision.state)
+            assertEquals(emptyList(), decision.events)
+        }
+    }
+
+    @Test
+    fun `一覧のスイッチが無効なら読み上げない`() {
+        var state = AcrWindowsNarratorState()
+        val events =
+            listOf(0f, 4000f).flatMap { distance ->
+                val decision = determine(state, distance, 5000f, emptyMap())
+                state = decision.state
+                decision.events
+            }
+
+        assertEquals(
+            AcrWindowsNarratorState(remainingDistanceAnnounced = true, previousDistanceTraveledMeters = 4000f),
+            state,
+        )
+        assertEquals(emptyList(), events)
+    }
+
+    @Test
+    fun `読み上げ文言はキロで割り切れる距離ならキロ単位それ以外はメートル単位`() {
+        assertEquals("残り2キロです", formatAcrWindowsRemainingDistanceReadoutText(2000))
+        assertEquals("残り500メートルです", formatAcrWindowsRemainingDistanceReadoutText(500))
+    }
+
+    private fun determine(
+        state: AcrWindowsNarratorState,
+        distance: Float,
+        length: Float,
+        enabledStates: Map<ReadoutItemKey, Boolean>,
+    ): AcrWindowsNarratorReadoutDecision =
+        useCase.determineRemainingDistance(
+            state = state,
+            data = AcrWindowsStageProgressData(distanceTraveledMeters = distance, stageLengthMeters = length),
+            settings =
+                AcrWindowsNarratorReadoutSettings(
+                    enabledStates,
+                    Celsius(600),
+                    PressureKpa(180.0),
+                    PressureKpa(240.0),
+                    1000,
+                ),
+        )
+}

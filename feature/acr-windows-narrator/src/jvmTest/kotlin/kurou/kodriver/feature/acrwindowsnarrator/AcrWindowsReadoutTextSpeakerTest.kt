@@ -15,6 +15,7 @@ import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHig
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowReadoutTextUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
+import kurou.kodriver.domain.engine.AcrWindowsRemainingDistance
 import kurou.kodriver.domain.engine.AcrWindowsTyrePressureHigh
 import kurou.kodriver.domain.engine.AcrWindowsTyrePressureLow
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -59,6 +60,17 @@ class AcrWindowsReadoutTextSpeakerTest {
             coVerify(exactly = 1) { speakText("ブレーキ600度", volume = 50) }
             coVerify(exactly = 1) { speakText("確定済み", volume = 50) }
             confirmVerified(repository, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `残り距離は既定文言をそのまま読む`() =
+        runTest {
+            coEvery { checkAvailable() } returns true
+
+            assertEquals("残り1キロです", speaker.readoutText(AcrWindowsRemainingDistance(1000)))
+
+            coVerify(exactly = 1) { checkAvailable() }
+            confirmVerified(checkAvailable)
         }
 
     @Test

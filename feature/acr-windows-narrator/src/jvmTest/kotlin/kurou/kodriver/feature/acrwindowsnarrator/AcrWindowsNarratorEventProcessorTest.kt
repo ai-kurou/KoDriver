@@ -8,12 +8,14 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorState
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
+import kurou.kodriver.domain.engine.AcrWindowsRemainingDistance
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
@@ -24,6 +26,7 @@ import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertFalse
 
 class AcrWindowsNarratorEventProcessorTest {
@@ -70,6 +73,7 @@ class AcrWindowsNarratorEventProcessorTest {
                                 Celsius(600),
                                 PressureKpa(180.0),
                                 PressureKpa(240.0),
+                                1000,
                             ),
                         decision =
                             AcrWindowsNarratorReadoutDecision(
@@ -135,6 +139,62 @@ class AcrWindowsNarratorEventProcessorTest {
                     narrationSource = NarrationSource.MANUAL,
                     telemetryJson = "{\"vehicle\":null,\"observedAtMs\":1000}",
                 )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
+    @Test
+    fun `ステージ進捗の本文が空白なら再生せずスキップを記録し前回の進捗をログに残す`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val jsons = mutableListOf<String>()
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    createdAt = 1000L,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = root,
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = capture(jsons),
+                )
+            } returns Unit
+            val processor =
+                AcrWindowsNarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) { " " }
+            val state = AcrWindowsNarratorState()
+            val run =
+                AcrWindowsReadoutRun(
+                    state = state,
+                    settings =
+                        AcrWindowsNarratorReadoutSettings(
+                            emptyMap(),
+                            Celsius(600),
+                            PressureKpa(180.0),
+                            PressureKpa(240.0),
+                            1000,
+                        ),
+                    decision = AcrWindowsNarratorReadoutDecision(state, listOf(AcrWindowsRemainingDistance(1000))),
+                    observedAtMs = 1000L,
+                )
+
+            // 1回目は前回の進捗がなく、2回目は直前の進捗が残る。
+            processor.processStageProgress(AcrWindowsStageProgressData(0f, 5000f), run, listOf(root), emptyMap())
+            processor.processStageProgress(AcrWindowsStageProgressData(4000f, 5000f), run, listOf(root), emptyMap())
+
+            assertContains(jsons[0], "\"previousStageProgress\":null")
+            assertContains(jsons[1], "\"previousStageProgress\":{")
+            jsons.forEach { json ->
+                coVerify(exactly = 1) {
+                    telemetryLogRepository.saveTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json,
+                    )
+                }
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
         }
