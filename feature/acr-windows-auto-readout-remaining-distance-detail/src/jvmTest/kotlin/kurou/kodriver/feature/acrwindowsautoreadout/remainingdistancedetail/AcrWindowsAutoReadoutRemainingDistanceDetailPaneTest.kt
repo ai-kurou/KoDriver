@@ -8,7 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 
 private const val DESCRIPTION =
-    "ステージの残り距離が設定した距離以下になると読み上げます。一度読み上げると、ステージをやり直すまで再び読み上げません。ステージ長が取得できないときは読み上げません。"
+    "ステージの残り距離が1キロ以下になると読み上げます。一度読み上げると、ステージをやり直すまで再び読み上げません。ステージ長が取得できないときは読み上げません。"
 
 class AcrWindowsAutoReadoutRemainingDistanceDetailPaneTest {
     @get:Rule
