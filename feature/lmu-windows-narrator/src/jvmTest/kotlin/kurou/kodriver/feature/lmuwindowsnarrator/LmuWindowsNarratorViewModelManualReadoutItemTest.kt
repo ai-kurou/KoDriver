@@ -434,6 +434,19 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.currentIsManual } returns false
             every { ttsEngine.speak(capture(spoken), false, true, false) } just Runs
+            val logJson = slot<String>()
+            val expectedText = lmuWindowsManualReadoutItemTextDefault(key.value).replace("{laptime}", "1分23秒456")
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    0L,
+                    Simulator.LmuWindows,
+                    key,
+                    expectedText,
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.VOICE,
+                    capture(logJson),
+                )
+            } just Runs
             createViewModel(
                 telemetryChannel = telemetry,
                 manualItemRequestChannel = itemRequests,
@@ -458,7 +471,18 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             )
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) { ttsEngine.speak(spoken.single(), false, true, false) }
-            confirmVerified(ttsEngine)
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    0L,
+                    Simulator.LmuWindows,
+                    key,
+                    expectedText,
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.VOICE,
+                    logJson.captured,
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
         }
 
     @Test

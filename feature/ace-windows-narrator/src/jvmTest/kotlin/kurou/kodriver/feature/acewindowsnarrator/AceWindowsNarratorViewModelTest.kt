@@ -415,7 +415,7 @@ class AceWindowsNarratorViewModelTest {
                     key,
                     text,
                     NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
+                    NarrationSource.VOICE,
                     capture(json),
                 )
             } just Runs
@@ -442,7 +442,7 @@ class AceWindowsNarratorViewModelTest {
                         key,
                         text,
                         NarrationOutcome.SPOKEN,
-                        NarrationSource.MANUAL,
+                        NarrationSource.VOICE,
                         json.captured,
                     )
                 }
@@ -471,7 +471,7 @@ class AceWindowsNarratorViewModelTest {
                     key,
                     text,
                     NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
+                    NarrationSource.VOICE,
                     capture(json),
                 )
             } just Runs
@@ -506,7 +506,7 @@ class AceWindowsNarratorViewModelTest {
                         key,
                         text,
                         NarrationOutcome.SPOKEN,
-                        NarrationSource.MANUAL,
+                        NarrationSource.VOICE,
                         json.captured,
                     )
                 }
@@ -559,7 +559,7 @@ class AceWindowsNarratorViewModelTest {
                     key,
                     text,
                     NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
+                    NarrationSource.VOICE,
                     capture(json),
                 )
             } just Runs
@@ -595,7 +595,7 @@ class AceWindowsNarratorViewModelTest {
                         key,
                         text,
                         NarrationOutcome.SPOKEN,
-                        NarrationSource.MANUAL,
+                        NarrationSource.VOICE,
                         json.captured,
                     )
                 }

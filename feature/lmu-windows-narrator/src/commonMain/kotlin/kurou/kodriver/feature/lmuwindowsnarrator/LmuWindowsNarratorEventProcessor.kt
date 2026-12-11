@@ -332,6 +332,7 @@ internal class LmuWindowsNarratorEventProcessor(
         observedAtMs: Long,
         logContext: LmuWindowsTelemetryLogContext,
         playStartSound: Boolean = true,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
         var spoken = false
         processEvents(
@@ -339,7 +340,7 @@ internal class LmuWindowsNarratorEventProcessor(
             emptyList(),
             emptyMap(),
             observedAtMs,
-            NarrationSource.MANUAL,
+            narrationSource,
             playStartSound,
             onOutcome = { if (it != NarrationOutcome.SKIPPED) spoken = true },
         ) {
@@ -421,7 +422,7 @@ internal class LmuWindowsNarratorEventProcessor(
                         resolvedEvent,
                         autoReadoutOrder,
                         queueEnabledStates,
-                        isManual = narrationSource == NarrationSource.MANUAL,
+                        isManual = narrationSource != NarrationSource.AUTO,
                         playStartSound = playStartSound,
                     )
                 }

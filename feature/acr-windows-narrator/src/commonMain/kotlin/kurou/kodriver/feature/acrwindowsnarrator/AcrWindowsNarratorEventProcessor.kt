@@ -115,6 +115,7 @@ internal class AcrWindowsNarratorEventProcessor(
         stageProgress: AcrWindowsStageProgressData?,
         observedAtMs: Long,
         playStartSound: Boolean,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
         val text = runCatchingNarratorError { readoutText(event) }?.takeIf { it.isNotBlank() }
         val outcome =
@@ -133,7 +134,7 @@ internal class AcrWindowsNarratorEventProcessor(
             saveTelemetryLog(
                 createdAt = observedAtMs,
                 narrationOutcome = outcome,
-                narrationSource = NarrationSource.MANUAL,
+                narrationSource = narrationSource,
                 simulator = Simulator.AcrWindows,
                 readoutItemKey = event.readoutItemKey,
                 narratedText = text.orEmpty(),

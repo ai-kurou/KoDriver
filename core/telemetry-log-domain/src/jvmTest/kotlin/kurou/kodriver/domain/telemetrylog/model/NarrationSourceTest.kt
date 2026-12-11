@@ -9,6 +9,7 @@ class NarrationSourceTest {
     fun `fromIdは対応するenumを返す`() {
         assertEquals(NarrationSource.AUTO, NarrationSource.fromId("auto"))
         assertEquals(NarrationSource.MANUAL, NarrationSource.fromId("manual"))
+        assertEquals(NarrationSource.VOICE, NarrationSource.fromId("voice"))
     }
 
     @Test
