@@ -26,4 +26,6 @@
     <string name="readout_text_selected_icon">この文言を読み上げます</string>
     <string name="readout_text_supporting">空欄のままなら読み上げません</string>
     <string name="readout_text_unknown_placeholders">未対応のプレースホルダー %1$s はそのまま読み上げられます</string>
+    <string name="remaining_distance_threshold_subtitle">距離の閾値</string>
+    <string name="stage_progress_divisions_subtitle">区切りの等分数</string>
 </resources>

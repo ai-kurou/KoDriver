@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneBodyText
 import kurou.kodriver.core.designsystem.DetailPaneCard
 import kurou.kodriver.core.designsystem.DetailPaneDescription
+import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
@@ -48,10 +49,12 @@ import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.gene
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.remaining_distance_threshold_description
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.remaining_distance_threshold_label
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.remaining_distance_threshold_reset
+import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.remaining_distance_threshold_subtitle
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.stage_progress_card_title
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.stage_progress_description
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.stage_progress_divisions_label
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.stage_progress_divisions_reset
+import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.stage_progress_divisions_subtitle
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.stage_progress_progress_insert
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.stage_progress_progress_placeholder_hint
 import kurou.kodriver.feature.acrwindowsautoreadout.remainingdistancedetail.generated.resources.stage_progress_text_label
@@ -157,24 +160,6 @@ private fun RemainingDistanceCard(
         modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
         bottomContent = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                DetailPaneBodyText(
-                    text = descriptionTemplate.formatSliderLabel(uiState.thresholdMeters / METERS_PER_KILOMETER),
-                )
-                RemainingDistanceBar(
-                    thresholdMeters = uiState.thresholdMeters,
-                    modifier = Modifier.padding(vertical = KoDriverSpacing.small),
-                )
-                ThresholdSlider(
-                    value = uiState.thresholdMeters.toFloat(),
-                    valueRange = min..max,
-                    steps = ((max - min) / ACR_WINDOWS_REMAINING_DISTANCE_METERS_STEP).roundToInt() - 1,
-                    labelFormatter = { labelTemplate.formatSliderLabel(it / METERS_PER_KILOMETER) },
-                    onValueChangeFinished = { actions.onThresholdChanged(it.roundToInt()) },
-                    defaultValue = ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT.toFloat(),
-                    onResetToDefault = actions.onThresholdReset,
-                    resetContentDescription = stringResource(Res.string.remaining_distance_threshold_reset),
-                )
-                HorizontalDivider(modifier = Modifier.padding(KoDriverSpacing.small))
                 ReadoutTextField(
                     spec =
                         ReadoutTextSpec(
@@ -191,6 +176,25 @@ private fun RemainingDistanceCard(
                     isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
                     onTextChanged = actions.onTextChanged,
                     onPreviewClick = { actions.onPreviewClicked(it, uiState.thresholdMeters) },
+                )
+                HorizontalDivider(modifier = Modifier.padding(KoDriverSpacing.small))
+                DetailPaneSubtitle(text = stringResource(Res.string.remaining_distance_threshold_subtitle))
+                DetailPaneBodyText(
+                    text = descriptionTemplate.formatSliderLabel(uiState.thresholdMeters / METERS_PER_KILOMETER),
+                )
+                RemainingDistanceBar(
+                    thresholdMeters = uiState.thresholdMeters,
+                    modifier = Modifier.padding(vertical = KoDriverSpacing.small),
+                )
+                ThresholdSlider(
+                    value = uiState.thresholdMeters.toFloat(),
+                    valueRange = min..max,
+                    steps = ((max - min) / ACR_WINDOWS_REMAINING_DISTANCE_METERS_STEP).roundToInt() - 1,
+                    labelFormatter = { labelTemplate.formatSliderLabel(it / METERS_PER_KILOMETER) },
+                    onValueChangeFinished = { actions.onThresholdChanged(it.roundToInt()) },
+                    defaultValue = ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT.toFloat(),
+                    onResetToDefault = actions.onThresholdReset,
+                    resetContentDescription = stringResource(Res.string.remaining_distance_threshold_reset),
                 )
             }
         },
@@ -213,22 +217,6 @@ private fun StageProgressCard(
         modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
         bottomContent = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                DetailPaneBodyText(text = descriptionTemplate.formatSliderLabel(uiState.progressDivisions))
-                StageDivisionBar(
-                    divisions = uiState.progressDivisions,
-                    modifier = Modifier.padding(vertical = KoDriverSpacing.small),
-                )
-                ThresholdSlider(
-                    value = uiState.progressDivisions.toFloat(),
-                    valueRange = min..max,
-                    steps = (max - min).roundToInt() - 1,
-                    labelFormatter = { labelTemplate.formatSliderLabel(it.roundToInt()) },
-                    onValueChangeFinished = { actions.onDivisionsChanged(it.roundToInt()) },
-                    defaultValue = ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT.toFloat(),
-                    onResetToDefault = actions.onDivisionsReset,
-                    resetContentDescription = stringResource(Res.string.stage_progress_divisions_reset),
-                )
-                HorizontalDivider(modifier = Modifier.padding(KoDriverSpacing.small))
                 ReadoutTextField(
                     spec =
                         ReadoutTextSpec(
@@ -245,6 +233,23 @@ private fun StageProgressCard(
                     isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
                     onTextChanged = actions.onTextChanged,
                     onPreviewClick = { actions.onPreviewClicked(it, uiState.progressDivisions) },
+                )
+                HorizontalDivider(modifier = Modifier.padding(KoDriverSpacing.small))
+                DetailPaneSubtitle(text = stringResource(Res.string.stage_progress_divisions_subtitle))
+                DetailPaneBodyText(text = descriptionTemplate.formatSliderLabel(uiState.progressDivisions))
+                StageDivisionBar(
+                    divisions = uiState.progressDivisions,
+                    modifier = Modifier.padding(vertical = KoDriverSpacing.small),
+                )
+                ThresholdSlider(
+                    value = uiState.progressDivisions.toFloat(),
+                    valueRange = min..max,
+                    steps = (max - min).roundToInt() - 1,
+                    labelFormatter = { labelTemplate.formatSliderLabel(it.roundToInt()) },
+                    onValueChangeFinished = { actions.onDivisionsChanged(it.roundToInt()) },
+                    defaultValue = ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT.toFloat(),
+                    onResetToDefault = actions.onDivisionsReset,
+                    resetContentDescription = stringResource(Res.string.stage_progress_divisions_reset),
                 )
             }
         },
