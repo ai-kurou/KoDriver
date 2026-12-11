@@ -45,7 +45,7 @@
 <title>:core:*&#45;data</title>
 <path fill="#bbdefb" stroke="#1e88e5" d="M845.75,-81.84C845.75,-81.84 639.35,-81.84 639.35,-81.84 633.35,-81.84 627.35,-75.84 627.35,-69.84 627.35,-69.84 627.35,-46.84 627.35,-46.84 627.35,-40.84 633.35,-34.84 639.35,-34.84 639.35,-34.84 845.75,-34.84 845.75,-34.84 851.75,-34.84 857.75,-40.84 857.75,-46.84 857.75,-46.84 857.75,-69.84 857.75,-69.84 857.75,-75.84 851.75,-81.84 845.75,-81.84"/>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-62.64" font-family="Helvetica,sans-Serif" font-size="16.00">:core:*&#45;data</text>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-43.14" font-family="Helvetica,sans-Serif" font-size="16.00">6 modules</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-43.14" font-family="Helvetica,sans-Serif" font-size="16.00">7 modules</text>
 </g>
 <!-- :app:androidApp&#45;&gt;:core:*&#45;data -->
 <g id="edge3" class="edge">

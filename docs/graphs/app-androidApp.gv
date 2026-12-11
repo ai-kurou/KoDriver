@@ -8,6 +8,7 @@ digraph G {
   ":core:acr-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:device-volume-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
+  ":core:feedback-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:gt7-ps5-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:lmu-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:server-discovery-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
@@ -17,6 +18,7 @@ digraph G {
   ":app:androidApp" -> ":app:shared"
   ":app:androidApp" -> ":app:androidBenchmark"
   ":app:androidApp" -> ":core:data"
+  ":app:androidApp" -> ":core:feedback-data"
   ":app:androidApp" -> ":core:ace-windows-data"
   ":app:androidApp" -> ":core:acr-windows-data"
   ":app:androidApp" -> ":core:gt7-ps5-data"
