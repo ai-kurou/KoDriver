@@ -13,6 +13,8 @@ internal actual fun buildOtherListItems(): List<OtherListItemType> {
 private val excludedItems =
     setOf(
         OtherListItemType.DebugState,
+        // Google Play の決済ポリシーとの関係が不明なため、寄付への導線は出さない。
+        OtherListItemType.Support,
         OtherListItemType.WakeWordHotkey,
         OtherListItemType.WindowsSpeechUnavailable,
         OtherListItemType.Startup,

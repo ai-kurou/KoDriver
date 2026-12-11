@@ -53,6 +53,7 @@ class OtherListItemsTest {
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,
+                OtherListItemType.Support,
                 OtherListItemType.License,
                 OtherListItemType.ShowLogs,
                 OtherListItemType.ResetAutoReadoutSettings,

@@ -28,6 +28,8 @@ internal fun otherListItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon
 
         OtherListItemType.Feedback -> MaterialSymbols.FEEDBACK
 
+        OtherListItemType.Support -> MaterialSymbols.FAVORITE
+
         OtherListItemType.License -> MaterialSymbols.DESCRIPTION
 
         OtherListItemType.DebugState -> MaterialSymbols.CODE
