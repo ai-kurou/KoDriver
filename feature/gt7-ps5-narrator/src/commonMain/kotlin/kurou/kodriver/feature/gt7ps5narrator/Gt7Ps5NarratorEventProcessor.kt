@@ -72,6 +72,7 @@ internal class Gt7Ps5NarratorEventProcessor(
         observedAtMs: Long,
         logContext: Gt7Ps5TelemetryLogContext,
         playStartSound: Boolean = true,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
         var spoken = false
         events.forEach { event ->
@@ -94,7 +95,7 @@ internal class Gt7Ps5NarratorEventProcessor(
                 readoutItemKey = event.readoutItemKey,
                 narratedText = text.orEmpty(),
                 narrationOutcome = outcome,
-                narrationSource = NarrationSource.MANUAL,
+                narrationSource = narrationSource,
                 telemetryJson =
                     """{"state":${logContext.state.toRawTelemetryLogJson()},""" +
                         """"settings":${logContext.settings.toRawTelemetryLogJson()},""" +

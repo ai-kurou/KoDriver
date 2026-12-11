@@ -7,11 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * rememberOpenAccessLocalNetworkPermissionSettings のこのプラットフォーム向け実装。
+ * rememberOpenAppPermissionSettings のこのプラットフォーム向け実装。
  * アプリ詳細設定画面（権限一覧）を開く。
  */
 @Composable
-public actual fun rememberOpenAccessLocalNetworkPermissionSettings(): () -> Unit {
+public actual fun rememberOpenAppPermissionSettings(): () -> Unit {
     val context = LocalContext.current
     return {
         val intent =

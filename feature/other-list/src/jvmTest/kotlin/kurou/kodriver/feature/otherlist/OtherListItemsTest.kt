@@ -30,7 +30,7 @@ class OtherListItemsTest {
     }
 
     @Test
-    fun `nonAndroidではAccessLocalNetworkPermissionとServerIpとKeepScreenOnとDynamicColorとHapticFeedbackを除いた全項目を定義順で返す`() {
+    fun `nonAndroidでは権限2項目とServerIpとKeepScreenOnとDynamicColorとHapticFeedbackを除いた全項目を定義順で返す`() {
         val items = buildOtherListItems()
 
         assertEquals(

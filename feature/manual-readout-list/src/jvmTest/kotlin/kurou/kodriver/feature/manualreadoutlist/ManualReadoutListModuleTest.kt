@@ -21,6 +21,7 @@ import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import org.koin.core.parameter.parametersOf
@@ -41,6 +42,7 @@ class ManualReadoutListModuleTest {
 
     private val requestRepository: ManualReadoutRequestRepository = mockk()
     private val layoutRepository: ManualReadoutPlayButtonLayoutEnabledPreferencesRepository = mockk()
+    private val startSoundRepository: ManualReadoutStartSoundEnabledPreferencesRepository = mockk()
     private val dispatcher = UnconfinedTestDispatcher()
     private val lmuRepository: ManualReadoutSetPreferencesRepository = mockk()
     private val gt7Repository: ManualReadoutSetPreferencesRepository = mockk()
@@ -70,6 +72,7 @@ class ManualReadoutListModuleTest {
             repositories.forEach { (id, repository) ->
                 every { repository.observeSets() } returns flowOf(listOf(ManualReadoutSet(id = id)))
                 every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns flowOf(false)
+                every { startSoundRepository.observeManualReadoutStartSoundEnabled() } returns flowOf(false)
             }
             val application =
                 koinApplication {
@@ -78,6 +81,7 @@ class ManualReadoutListModuleTest {
                         module {
                             single<ManualReadoutRequestRepository> { requestRepository }
                             single<ManualReadoutPlayButtonLayoutEnabledPreferencesRepository> { layoutRepository }
+                            single<ManualReadoutStartSoundEnabledPreferencesRepository> { startSoundRepository }
                             repositories.forEach { (id, repository) ->
                                 single<ManualReadoutSetPreferencesRepository>(named(id)) { repository }
                             }

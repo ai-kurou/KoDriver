@@ -86,6 +86,14 @@ class AutoReadoutItemCategoryTest {
     }
 
     @Test
+    fun `ACRの残り距離は距離に分類する`() {
+        assertEquals(
+            ManualReadoutItemCategory.DISTANCE,
+            autoReadoutItemCategory(AcrWindowsReadoutItemKey.RemainingDistance.Root),
+        )
+    }
+
+    @Test
     fun `どのシミュレーターにも属さないキーはnullを返す`() {
         val key =
             object : ReadoutItemKey {
@@ -110,6 +118,7 @@ class AutoReadoutItemCategoryTest {
                 categoryTyre = Color(0xFF000003),
                 categoryBrake = Color(0xFF000004),
                 categoryTime = Color(0xFF000005),
+                categoryDistance = Color(0xFF000006),
             )
 
         val expected =
@@ -119,6 +128,7 @@ class AutoReadoutItemCategoryTest {
                 ManualReadoutItemCategory.TYRE to colors.categoryTyre,
                 ManualReadoutItemCategory.BRAKE to colors.categoryBrake,
                 ManualReadoutItemCategory.TIME to colors.categoryTime,
+                ManualReadoutItemCategory.DISTANCE to colors.categoryDistance,
             )
         for ((category, color) in expected) {
             assertEquals(color, autoReadoutCategoryColor(category, colors), category.name)

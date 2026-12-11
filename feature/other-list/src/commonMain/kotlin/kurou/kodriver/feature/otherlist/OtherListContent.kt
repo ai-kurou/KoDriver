@@ -56,7 +56,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.telemetry_log_reset_
 import kurou.kodriver.feature.otherlist.generated.resources.telemetry_log_reset_success
 import org.jetbrains.compose.resources.stringResource
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "CyclomaticComplexMethod")
 private fun handleOtherItemClick(
     itemType: OtherListItemType,
     onItemSelected: (OtherListItemType) -> Unit,
@@ -65,6 +65,8 @@ private fun handleOtherItemClick(
     onManualReadoutSettingsResetClick: () -> Unit,
     onOpenGitHubRepository: () -> Unit,
     onOpenReleasePage: () -> Unit,
+    onRequestAccessLocalNetworkPermission: () -> Unit,
+    onRequestRecordAudioPermission: () -> Unit,
     onOpenReadoutStartSoundDialog: () -> Unit,
     onOpenThemeDialog: () -> Unit,
     onOpenOverlayTextColorDialog: () -> Unit,
@@ -91,12 +93,15 @@ private fun handleOtherItemClick(
 
         OtherListItemType.ReleasePage -> onOpenReleasePage()
 
+        OtherListItemType.AccessLocalNetworkPermission -> onRequestAccessLocalNetworkPermission()
+
+        OtherListItemType.RecordAudioPermission -> onRequestRecordAudioPermission()
+
         OtherListItemType.TtsEngineMissing -> onOpenTtsEngineInPlayStore()
 
         OtherListItemType.WindowsSpeechUnavailable -> onOpenWindowsSpeechSettings()
 
         OtherListItemType.ShowLogs,
-        OtherListItemType.AccessLocalNetworkPermission,
         OtherListItemType.ServerIp,
         OtherListItemType.ConsoleIp,
         OtherListItemType.Volume,
@@ -141,6 +146,8 @@ public fun OtherListContent(
     onManualReadoutSettingsResetResultConsumed: () -> Unit = {},
     onOpenGitHubRepository: () -> Unit = {},
     onOpenReleasePage: () -> Unit = {},
+    onRequestAccessLocalNetworkPermission: () -> Unit = {},
+    onRequestRecordAudioPermission: () -> Unit = {},
     onOpenReadoutStartSoundDialog: () -> Unit = {},
     onOpenThemeDialog: () -> Unit = {},
     onOpenOverlayTextColorDialog: () -> Unit = {},
@@ -300,6 +307,8 @@ public fun OtherListContent(
                                 onManualReadoutSettingsResetClick = onManualReadoutSettingsResetClick,
                                 onOpenGitHubRepository = onOpenGitHubRepository,
                                 onOpenReleasePage = onOpenReleasePage,
+                                onRequestAccessLocalNetworkPermission = onRequestAccessLocalNetworkPermission,
+                                onRequestRecordAudioPermission = onRequestRecordAudioPermission,
                                 onOpenReadoutStartSoundDialog = onOpenReadoutStartSoundDialog,
                                 onOpenThemeDialog = onOpenThemeDialog,
                                 onOpenOverlayTextColorDialog = onOpenOverlayTextColorDialog,

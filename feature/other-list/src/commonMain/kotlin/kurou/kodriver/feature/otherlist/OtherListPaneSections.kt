@@ -40,6 +40,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_overlay_text_co
 import kurou.kodriver.feature.otherlist.generated.resources.item_overlay_text_size
 import kurou.kodriver.feature.otherlist.generated.resources.item_overlay_visible
 import kurou.kodriver.feature.otherlist.generated.resources.item_readout_start_sound
+import kurou.kodriver.feature.otherlist.generated.resources.item_record_audio_permission
 import kurou.kodriver.feature.otherlist.generated.resources.item_release_page
 import kurou.kodriver.feature.otherlist.generated.resources.item_server_ip
 import kurou.kodriver.feature.otherlist.generated.resources.item_show_logs
@@ -96,6 +97,8 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.ConsoleIp,
         -> OtherListSection.ConnectionSettings
 
+        OtherListItemType.ServerIp,
+        OtherListItemType.ConsoleIp,
         OtherListItemType.Volume,
         OtherListItemType.Voice,
         OtherListItemType.VoiceSpeed,
@@ -113,6 +116,7 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.OverlayBackgroundOpacity,
         -> OtherListSection.OverlaySettings
 
+        OtherListItemType.RecordAudioPermission,
         OtherListItemType.MicrophoneCutQuietSound,
         OtherListItemType.WakeWordHotkey,
         -> OtherListSection.MicrophoneSettings
@@ -226,6 +230,7 @@ private fun otherReadoutSettingsItemDisplayName(itemType: OtherListItemType.Read
 @Composable
 private fun otherMicrophoneSettingsItemDisplayName(itemType: OtherListItemType.MicrophoneSettings): String =
     when (itemType) {
+        OtherListItemType.RecordAudioPermission -> stringResource(Res.string.item_record_audio_permission)
         OtherListItemType.MicrophoneCutQuietSound -> stringResource(Res.string.item_microphone_cut_quiet_sound)
         OtherListItemType.WakeWordHotkey -> stringResource(Res.string.item_wake_word_hotkey)
     }
@@ -299,25 +304,10 @@ internal fun OtherListItemLeadingIcon(
 }
 
 @Composable
-internal fun OtherListItemTrailingIcon(
-    itemType: OtherListItemType,
-    isSelected: Boolean,
-) {
+internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
     when (itemType) {
-        OtherListItemType.ServerIp -> {
-            OtherListGameTagsWithChevron(
-                simulators = Simulator.entries.filter { it.requiresKoDriverServer },
-                isSelected = isSelected,
-            )
-        }
-
-        OtherListItemType.ConsoleIp -> {
-            OtherListGameTagsWithChevron(
-                simulators = Simulator.entries.filterNot { it.requiresKoDriverServer },
-                isSelected = isSelected,
-            )
-        }
-
+        OtherListItemType.ServerIp,
+        OtherListItemType.ConsoleIp,
         OtherListItemType.Volume,
         OtherListItemType.Voice,
         OtherListItemType.VoiceSpeed,
@@ -364,6 +354,7 @@ internal fun OtherListItemTrailingIcon(
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.AccessLocalNetworkPermission,
+        OtherListItemType.RecordAudioPermission,
         OtherListItemType.TtsEngineMissing,
         OtherListItemType.TtsLanguageDataMissing,
         OtherListItemType.WindowsSpeechUnavailable,

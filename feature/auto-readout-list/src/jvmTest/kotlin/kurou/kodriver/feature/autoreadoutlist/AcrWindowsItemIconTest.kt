@@ -13,4 +13,12 @@ class AcrWindowsItemIconTest {
             acrWindowsItemIcon(AcrWindowsReadoutItemKey.BrakeTemperature.Root),
         )
     }
+
+    @Test
+    fun `残り距離は定規のアイコンを返す`() {
+        assertEquals(
+            MaterialSymbols.STRAIGHTEN,
+            acrWindowsItemIcon(AcrWindowsReadoutItemKey.RemainingDistance.Root),
+        )
+    }
 }

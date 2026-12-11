@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.acrwindows.usecase
 
 import kotlinx.serialization.Serializable
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT
 import kurou.kodriver.domain.engine.AcrWindowsSpeechEvent
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.PressureKpa
@@ -12,6 +13,8 @@ public data class AcrWindowsNarratorReadoutSettings(
     val brakeTemperatureHighThresholdCelsius: Celsius,
     val tyrePressureLowThreshold: PressureKpa,
     val tyrePressureHighThreshold: PressureKpa,
+    val remainingDistanceMeters: Int,
+    val stageProgressDivisions: Int = ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT,
 )
 
 /** ACR の読み上げ判定が引き継ぐ状態。 */
@@ -20,6 +23,9 @@ public data class AcrWindowsNarratorState(
     val brakeOverheating: Boolean = false,
     val tyrePressureLow: Boolean = false,
     val tyrePressureHigh: Boolean = false,
+    val remainingDistanceAnnounced: Boolean = false,
+    val previousDistanceTraveledMeters: Float? = null,
+    val announcedStageProgressFraction: Float = 0f,
 )
 
 /** ACR の読み上げ判定の結果。 */

@@ -39,6 +39,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.SELECTED_SIMULATOR_DEFAULT
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.onEachCapturingErrors
+import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 import kotlin.time.Clock
@@ -334,6 +335,7 @@ internal class Gt7Ps5NarratorViewModel(
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),
                             playStartSound = request.playStartSound,
+                            narrationSource = NarrationSource.VOICE,
                         )
                     // 読み上げに至った場合だけ、音声タブが一致した語句を強調できるよう知らせる
                     if (spoken) manualReadoutUseCases.notifyItemSpoken(request)
@@ -374,6 +376,7 @@ internal class Gt7Ps5NarratorViewModel(
     private suspend fun readManualReadout(
         set: ManualReadoutSet?,
         playStartSound: Boolean = true,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
         if (set == null || selectedSimulator.value !is Simulator.Gt7Ps5) return false
         val observedAtMs = currentTimeMs()
@@ -396,6 +399,7 @@ internal class Gt7Ps5NarratorViewModel(
             observedAtMs = observedAtMs,
             logContext = Gt7Ps5TelemetryLogContext(state, settings, decision.state),
             playStartSound = playStartSound,
+            narrationSource = narrationSource,
         )
     }
 

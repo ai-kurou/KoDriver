@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -64,6 +65,24 @@ class TelemetryLogListPaneScreenshotTest {
             onNodeWithText("フィードバック送信").assertIsDisplayed()
             onNodeWithText("削除").assertIsDisplayed()
             onNode(isPopup()).captureRoboImage()
+        }
+
+    @Test
+    fun `読み上げ元ごとのバッジ`() =
+        composeScreenshotTest {
+            setContent {
+                KoDriverTheme {
+                    Surface {
+                        Box(modifier = Modifier.requiredSize(360.dp, 480.dp)) {
+                            TelemetryLogListPane(
+                                uiState = TelemetryLogListUiState(logs = narrationSourceTelemetryLogs),
+                            )
+                        }
+                    }
+                }
+            }
+            onNodeWithContentDescription("音声認識読み上げ").assertIsDisplayed()
+            onRoot().captureRoboImage()
         }
 
     @Test
@@ -169,4 +188,18 @@ private val manyTelemetryLogs =
                 telemetryJson = """{"flag":"green","sector1":"clear","sector2":"clear","sector3":"clear"}""",
             )
         }
+    }
+
+private val narrationSourceTelemetryLogs =
+    listOf(NarrationSource.VOICE, NarrationSource.MANUAL, NarrationSource.AUTO).mapIndexed { index, source ->
+        TelemetryLog(
+            id = (index + 1).toLong(),
+            createdAt = 1_800_000L - index * 1_000L,
+            simulator = Simulator.LmuWindows,
+            readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+            narratedText = "イエローフラッグ",
+            narrationOutcome = NarrationOutcome.SPOKEN,
+            narrationSource = source,
+            telemetryJson = """{"flag":"yellow"}""",
+        )
     }

@@ -21,11 +21,11 @@ import kurou.kodriver.core.designsystem.KoDriverSwitch
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.microphone.model.MICROPHONE_CUT_QUIET_SOUND_LEVEL_MIN
 import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.ThemeMode
 import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
 import kurou.kodriver.feature.otherlist.generated.resources.Res
 import kurou.kodriver.feature.otherlist.generated.resources.console_ip_not_configured
-import kurou.kodriver.feature.otherlist.generated.resources.item_auto_switch_simulator_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_github_repository_star_request
 import kurou.kodriver.feature.otherlist.generated.resources.item_keep_screen_on_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_microphone_cut_quiet_sound_summary
@@ -36,9 +36,9 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_startup_disable
 import kurou.kodriver.feature.otherlist.generated.resources.item_voice_pitch_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_voice_speed_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_volume_summary
-import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_granted
-import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_not_granted
-import kurou.kodriver.feature.otherlist.generated.resources.local_network_permission_open_settings
+import kurou.kodriver.feature.otherlist.generated.resources.permission_granted
+import kurou.kodriver.feature.otherlist.generated.resources.permission_not_granted
+import kurou.kodriver.feature.otherlist.generated.resources.permission_tap_to_allow
 import kurou.kodriver.feature.otherlist.generated.resources.readout_start_sound_electronic_noise
 import kurou.kodriver.feature.otherlist.generated.resources.readout_start_sound_formula_radio
 import kurou.kodriver.feature.otherlist.generated.resources.server_ip_not_configured
@@ -157,13 +157,24 @@ private fun otherAppSettingsSupportingContent(
         { OtherThemeSummary(uiState.themeMode) }
     } else if (item == OtherListItemType.KeepScreenOn) {
         { Text(stringResource(Res.string.item_keep_screen_on_summary)) }
-    } else if (item == OtherListItemType.AutoSwitchSimulator) {
-        { Text(stringResource(Res.string.item_auto_switch_simulator_summary)) }
     } else if (uiState.startupDisabledByOs) {
         { OtherStartupDisabledByOsSummary() }
     } else {
         null
     }
+
+/** 権限の副テキスト。許可済みか、未許可でタップして許可できることを示す。 */
+@Composable
+private fun OtherPermissionSummary(granted: Boolean) {
+    if (granted) {
+        Text(stringResource(Res.string.permission_granted))
+    } else {
+        Column {
+            Text(stringResource(Res.string.permission_not_granted))
+            Text(stringResource(Res.string.permission_tap_to_allow))
+        }
+    }
+}
 
 @Composable
 private fun OtherMicrophoneCutQuietSoundSummary(level: Int) {
@@ -182,6 +193,32 @@ private fun OtherStartupDisabledByOsSummary() {
         text = stringResource(Res.string.item_startup_disabled_by_os),
         color = MaterialTheme.colorScheme.error,
     )
+}
+
+private fun otherListItemGameTagSimulators(item: OtherListItemType): List<Simulator>? =
+    when (item) {
+        OtherListItemType.ServerIp,
+        OtherListItemType.AutoSwitchSimulator,
+        -> Simulator.entries.filter { it.requiresKoDriverServer }
+
+        OtherListItemType.ConsoleIp -> Simulator.entries.filterNot { it.requiresKoDriverServer }
+
+        else -> null
+    }
+
+private fun otherListItemSupportingContentWithGameTags(
+    item: OtherListItemType,
+    uiState: OtherListUiState,
+    isSelected: Boolean,
+): (@Composable () -> Unit)? {
+    val summary = otherListItemSupportingContent(item, uiState)
+    val simulators = otherListItemGameTagSimulators(item) ?: return summary
+    return {
+        Column {
+            summary?.invoke()
+            OtherListGameTags(simulators = simulators, isSelected = isSelected)
+        }
+    }
 }
 
 private fun otherListItemSupportingContent(
@@ -206,16 +243,11 @@ private fun otherListItemSupportingContent(
         }
 
         OtherListItemType.AccessLocalNetworkPermission -> {
-            {
-                if (uiState.accessLocalNetworkPermissionGranted) {
-                    Text(stringResource(Res.string.local_network_permission_granted))
-                } else {
-                    Column {
-                        Text(stringResource(Res.string.local_network_permission_not_granted))
-                        Text(stringResource(Res.string.local_network_permission_open_settings))
-                    }
-                }
-            }
+            { OtherPermissionSummary(uiState.accessLocalNetworkPermissionGranted) }
+        }
+
+        OtherListItemType.RecordAudioPermission -> {
+            { OtherPermissionSummary(uiState.recordAudioPermissionGranted) }
         }
 
         OtherListItemType.GitHubRepository -> {
@@ -273,7 +305,6 @@ internal fun OtherListItem(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    val openAccessLocalNetworkPermissionSettings = rememberOpenAccessLocalNetworkPermissionSettings()
     val openTtsSettings = rememberOpenTtsSettings()
     val isSelected = item == uiState.selectedItem
     val switchBinding = switchCallbacks.bindingFor(item, uiState)
@@ -311,7 +342,7 @@ internal fun OtherListItem(
 
     CenteredListItem(
         headlineContent = { Text(otherItemDisplayName(item)) },
-        supportingContent = otherListItemSupportingContent(item, uiState),
+        supportingContent = otherListItemSupportingContentWithGameTags(item, uiState, isSelected),
         leadingContent = {
             OtherListItemLeadingIcon(item, uiState.hasAppUpdate, uiState.accessLocalNetworkPermissionGranted)
         },
@@ -322,7 +353,7 @@ internal fun OtherListItem(
                     onCheckedChange = switchBinding.onCheckedChange,
                 )
             } else {
-                OtherListItemTrailingIcon(item, isSelected)
+                OtherListItemTrailingIcon(item)
             }
         },
         containerColor = containerColor,
@@ -338,7 +369,6 @@ internal fun OtherListItem(
                     handleOtherListItemClick(
                         item = item,
                         switchBinding = switchBinding,
-                        openAccessLocalNetworkPermissionSettings = openAccessLocalNetworkPermissionSettings,
                         openTtsSettings = openTtsSettings,
                         onItemClick = onItemClick,
                     )
@@ -349,15 +379,12 @@ internal fun OtherListItem(
 private fun handleOtherListItemClick(
     item: OtherListItemType,
     switchBinding: OtherListSwitchBinding?,
-    openAccessLocalNetworkPermissionSettings: () -> Unit,
     openTtsSettings: () -> Unit,
     onItemClick: (OtherListItemType) -> Unit,
 ) {
     when {
         // スイッチ付きの項目は、行のタップでもスイッチを切り替える
         switchBinding != null -> switchBinding.onCheckedChange(!switchBinding.checked)
-
-        item == OtherListItemType.AccessLocalNetworkPermission -> openAccessLocalNetworkPermissionSettings()
 
         item == OtherListItemType.TtsLanguageDataMissing -> openTtsSettings()
 

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.mockk.confirmVerified
 import io.mockk.every
+import io.mockk.excludeRecords
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,7 @@ import org.junit.rules.TestRule
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalMaterial3AdaptiveApi::class)
 class OtherContentUriWiringTest {
@@ -59,6 +61,7 @@ class OtherContentUriWiringTest {
         every { viewModel.checkUpdate() } returns Unit
         every { viewModel.checkStartupEnabled() } returns Unit
         every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
+        every { viewModel.checkRecordAudioPermission() } returns Unit
         every { viewModel.consumeResetResult() } returns Unit
         every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
@@ -87,6 +90,7 @@ class OtherContentUriWiringTest {
             verify(exactly = 1) { viewModel.checkUpdate() }
             verify(exactly = 1) { viewModel.checkStartupEnabled() }
             verify(exactly = 1) { viewModel.checkAccessLocalNetworkPermission() }
+            verify(exactly = 1) { viewModel.checkRecordAudioPermission() }
             confirmVerified(viewModel)
         } finally {
             stopKoin()
@@ -100,6 +104,7 @@ class OtherContentUriWiringTest {
         every { viewModel.checkUpdate() } returns Unit
         every { viewModel.checkStartupEnabled() } returns Unit
         every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
+        every { viewModel.checkRecordAudioPermission() } returns Unit
         every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeResetResult() } returns Unit
@@ -134,6 +139,7 @@ class OtherContentUriWiringTest {
             verify(exactly = 1) { viewModel.checkUpdate() }
             verify(exactly = 1) { viewModel.checkStartupEnabled() }
             verify(exactly = 1) { viewModel.checkAccessLocalNetworkPermission() }
+            verify(exactly = 1) { viewModel.checkRecordAudioPermission() }
             confirmVerified(viewModel)
         } finally {
             stopKoin()
@@ -147,6 +153,7 @@ class OtherContentUriWiringTest {
         every { viewModel.checkUpdate() } returns Unit
         every { viewModel.checkStartupEnabled() } returns Unit
         every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
+        every { viewModel.checkRecordAudioPermission() } returns Unit
         every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeResetResult() } returns Unit
@@ -181,6 +188,7 @@ class OtherContentUriWiringTest {
             verify(exactly = 1) { viewModel.checkUpdate() }
             verify(exactly = 1) { viewModel.checkStartupEnabled() }
             verify(exactly = 1) { viewModel.checkAccessLocalNetworkPermission() }
+            verify(exactly = 1) { viewModel.checkRecordAudioPermission() }
             confirmVerified(viewModel)
         } finally {
             stopKoin()
@@ -196,6 +204,7 @@ class OtherContentUriWiringTest {
         every { viewModel.checkUpdate() } returns Unit
         every { viewModel.checkStartupEnabled() } returns Unit
         every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
+        every { viewModel.checkRecordAudioPermission() } returns Unit
         every { viewModel.consumeResetResult() } returns Unit
         every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
@@ -219,6 +228,7 @@ class OtherContentUriWiringTest {
             verify(exactly = 1) { viewModel.checkUpdate() }
             verify(exactly = 1) { viewModel.checkStartupEnabled() }
             verify(exactly = 1) { viewModel.checkAccessLocalNetworkPermission() }
+            verify(exactly = 1) { viewModel.checkRecordAudioPermission() }
             confirmVerified(viewModel, uriHandler)
         } finally {
             stopKoin()
@@ -232,6 +242,7 @@ class OtherContentUriWiringTest {
         every { viewModel.checkUpdate() } returns Unit
         every { viewModel.checkStartupEnabled() } returns Unit
         every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
+        every { viewModel.checkRecordAudioPermission() } returns Unit
         every { viewModel.consumeResetResult() } returns Unit
         every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
@@ -260,7 +271,53 @@ class OtherContentUriWiringTest {
             verify(exactly = 1) { viewModel.checkUpdate() }
             verify(exactly = 1) { viewModel.checkStartupEnabled() }
             verify(exactly = 1) { viewModel.checkAccessLocalNetworkPermission() }
+            verify(exactly = 1) { viewModel.checkRecordAudioPermission() }
             confirmVerified(viewModel, uriHandler)
+        } finally {
+            stopKoin()
+        }
+    }
+
+    @Test
+    fun `ローカルネットワーク権限の項目は未許可のときだけ権限を要求する`() {
+        val state =
+            MutableStateFlow(
+                OtherListUiState(
+                    items = listOf(OtherListItemType.AccessLocalNetworkPermission),
+                    accessLocalNetworkPermissionGranted = false,
+                ),
+            )
+        every { viewModel.uiState } returns state
+        excludeRecords { viewModel.uiState }
+        every { viewModel.checkUpdate() } returns Unit
+        every { viewModel.checkStartupEnabled() } returns Unit
+        every { viewModel.checkAccessLocalNetworkPermission() } returns Unit
+        every { viewModel.checkRecordAudioPermission() } returns Unit
+        every { viewModel.consumeResetResult() } returns Unit
+        every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
+        every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
+        var requestCount = 0
+        startKoin { modules(module { single { viewModel } }) }
+        try {
+            rule.setContent {
+                CompositionLocalProvider(LocalRequestAccessLocalNetworkPermission provides { requestCount++ }) {
+                    AppTheme {
+                        OtherContent()
+                    }
+                }
+            }
+            rule.onNodeWithText("ローカルネットワークへのアクセス許可").performClick()
+            assertEquals(1, requestCount)
+
+            state.update { it.copy(accessLocalNetworkPermissionGranted = true) }
+            rule.onNodeWithText("ローカルネットワークへのアクセス許可").performClick()
+            assertEquals(1, requestCount)
+
+            verify(exactly = 1) { viewModel.checkUpdate() }
+            verify(exactly = 1) { viewModel.checkStartupEnabled() }
+            verify(exactly = 1) { viewModel.checkAccessLocalNetworkPermission() }
+            verify(exactly = 1) { viewModel.checkRecordAudioPermission() }
+            confirmVerified(viewModel)
         } finally {
             stopKoin()
         }

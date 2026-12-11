@@ -70,4 +70,14 @@ class AcrWindowsMapperTest {
 
         assertEquals(AcrWindowsStatusData(AcrWindowsStatusType.LIVE), AcrWindowsMapper.mapStatus(buffer))
     }
+
+    @Test
+    fun `Graphics の走行距離と Static のステージ長を読み取る`() {
+        val buffer = acrBuffer()
+        buffer.putFloat(156, 1_234.5f)
+        buffer.putFloat(520, 5_400f)
+
+        assertEquals(1_234.5f, AcrWindowsMapper.mapDistanceTraveled(buffer))
+        assertEquals(5_400f, AcrWindowsMapper.mapStageLength(buffer))
+    }
 }

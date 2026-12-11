@@ -34,12 +34,15 @@
     <string name="manual_readout_hint_delete_description">セットを長押しすると、メニューから編集と、確認してからの削除ができます。標準表示では行を、再生ボタン表示ではボタンを長押しします。</string>
     <string name="manual_readout_list_hotkey_unassigned">未設定</string>
     <string name="manual_readout_list_readout_set_named">%1$s を読み上げ</string>
+    <string name="manual_readout_start_sound_on">開始音 ON</string>
+    <string name="manual_readout_start_sound_off">開始音 OFF</string>
     <string name="manual_readout_list_set_count">%1$dセット</string>
     <string name="manual_readout_category_virtual_energy">バーチャルエネルギー</string>
     <string name="manual_readout_category_fuel">燃料</string>
     <string name="manual_readout_category_tyre">タイヤ</string>
     <string name="manual_readout_category_brake">ブレーキ</string>
     <string name="manual_readout_category_time">タイム</string>
+    <string name="manual_readout_category_distance">距離</string>
     <string name="manual_readout_list_category_count">%1$s %2$d</string>
     <string name="manual_readout_list_requesting">読み上げを依頼しました</string>
 </resources>

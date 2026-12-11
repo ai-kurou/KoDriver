@@ -96,6 +96,12 @@ class DetermineAcrWindowsTyrePressureReadoutUseCaseTest {
                     tyrePressures = WheelIndex.entries.zip(pressures.map(::PressureKpa)).toMap(),
                 ),
             settings =
-                AcrWindowsNarratorReadoutSettings(enabledStates, Celsius(600), PressureKpa(180.0), PressureKpa(240.0)),
+                AcrWindowsNarratorReadoutSettings(
+                    enabledStates,
+                    Celsius(600),
+                    PressureKpa(180.0),
+                    PressureKpa(240.0),
+                    1000,
+                ),
         )
 }

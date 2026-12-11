@@ -12,6 +12,7 @@ import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import kotlin.test.Test
@@ -31,6 +32,12 @@ class ManualReadoutObserveSettingsUseCasesTest {
             true,
             observe = { observeManualReadoutPlayButtonLayoutEnabled() },
             useCase = { ObserveManualReadoutPlayButtonLayoutEnabledUseCase(it)() },
+        )
+        assertObserves<ManualReadoutStartSoundEnabledPreferencesRepository, Boolean>(
+            "ObserveManualReadoutStartSoundEnabledUseCase",
+            true,
+            observe = { observeManualReadoutStartSoundEnabled() },
+            useCase = { ObserveManualReadoutStartSoundEnabledUseCase(it)() },
         )
         assertObserves<ManualReadoutRequestRepository, ManualReadoutRequest>(
             "ObserveManualReadoutRequestsUseCase",

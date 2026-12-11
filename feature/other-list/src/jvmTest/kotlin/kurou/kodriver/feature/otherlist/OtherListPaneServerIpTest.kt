@@ -66,9 +66,31 @@ class OtherListPaneServerIpTest {
         val ace = tagBounds("ACE (Win)")
         val acr = tagBounds("ACR (Win)")
         assertEquals(lmu.top, ace.top)
+        assertEquals(lmu.top, acr.top)
         assertTrue(lmu.right < ace.left)
-        assertEquals(lmu.left, acr.left)
-        assertTrue(lmu.bottom < acr.top)
+        assertTrue(ace.right < acr.left)
+    }
+
+    @Test
+    fun `AutoSwitchSimulator項目にゲーム名タグを説明文の下に横並びで表示する`() {
+        rule.setContent {
+            OtherListPane(
+                uiState = OtherListUiState(items = listOf(OtherListItemType.AutoSwitchSimulator)),
+                onItemClick = {},
+                onOverlayVisibleChange = {},
+                onKeepScreenOnChange = {},
+                onDynamicColorEnabledChange = {},
+                onHapticFeedbackEnabledChange = {},
+                onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
+            )
+        }
+
+        rule.onAllNodesWithText("LMU (Win)").assertCountEquals(1)
+        rule.onAllNodesWithText("ACE (Win)").assertCountEquals(1)
+        rule.onAllNodesWithText("ACR (Win)").assertCountEquals(1)
+        rule.onAllNodesWithText("GT7").assertCountEquals(0)
+        assertTrue(tagBounds("LMU (Win)").right < tagBounds("ACE (Win)").left)
     }
 
     private fun tagBounds(text: String) = rule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot()

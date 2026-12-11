@@ -307,6 +307,48 @@ class OtherListContentTest {
     }
 
     @Test
+    fun `ローカルネットワーク権限の項目をクリックすると権限要求のコールバックを呼び選択はしない`() {
+        var requested = 0
+        var selected = false
+        rule.setContent {
+            OtherListContent(
+                uiState = OtherListUiState(items = listOf(OtherListItemType.AccessLocalNetworkPermission)),
+                onItemSelected = { selected = true },
+                onClearSelectedItem = {},
+                onRequestAccessLocalNetworkPermission = { requested++ },
+                scaffoldDirective = singlePaneDirective,
+                windowSizeClass = compactWindowSizeClass,
+            )
+        }
+
+        rule.onNodeWithText("ローカルネットワークへのアクセス許可").performClick()
+
+        assertEquals(1, requested)
+        assertFalse(selected)
+    }
+
+    @Test
+    fun `マイク権限の項目をクリックすると権限要求のコールバックを呼び選択はしない`() {
+        var requested = 0
+        var selected = false
+        rule.setContent {
+            OtherListContent(
+                uiState = OtherListUiState(items = listOf(OtherListItemType.RecordAudioPermission)),
+                onItemSelected = { selected = true },
+                onClearSelectedItem = {},
+                onRequestRecordAudioPermission = { requested++ },
+                scaffoldDirective = singlePaneDirective,
+                windowSizeClass = compactWindowSizeClass,
+            )
+        }
+
+        rule.onNodeWithText("マイクの権限").performClick()
+
+        assertEquals(1, requested)
+        assertFalse(selected)
+    }
+
+    @Test
     fun `読み上げ音声をクリックすると選択し詳細へ遷移する`() {
         var selectedItem by mutableStateOf<OtherListItemType?>(null)
         var backEnabled = false

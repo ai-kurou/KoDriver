@@ -135,6 +135,37 @@ class SpeechRecognitionViewModelLifecycleTest {
     }
 
     @Test
+    fun `再開時に拒否の表示のまま権限が許可されていれば拒否の表示を解くが聞き取りは始めない`() {
+        val viewModel = createViewModel(granted = false)
+        viewModel.onEnabledChange(true) {}
+        viewModel.onPermissionResult(false)
+        assertEquals(SpeechRecognitionStatus.PermissionDenied, viewModel.uiState.value.status)
+
+        viewModel.onAppResumed()
+        assertEquals(SpeechRecognitionStatus.PermissionDenied, viewModel.uiState.value.status)
+
+        every { permissionRepository.isGranted() } returns true
+        viewModel.onAppResumed()
+
+        assertEquals(
+            SpeechRecognitionUiState(enabled = false, status = SpeechRecognitionStatus.Stopped),
+            viewModel.uiState.value,
+        )
+        verify(exactly = 3) { permissionRepository.isGranted() }
+        confirmVerified(permissionRepository, speechRepository)
+    }
+
+    @Test
+    fun `再開時に拒否の表示でなければ権限を確認しない`() {
+        val viewModel = createViewModel(granted = true)
+
+        viewModel.onAppResumed()
+
+        assertEquals(SpeechRecognitionUiState(), viewModel.uiState.value)
+        confirmVerified(permissionRepository, speechRepository)
+    }
+
+    @Test
     fun `起動時に権限があれば聞き取りを始め二度目の呼び出しは無視する`() {
         val viewModel = createViewModel(granted = true)
 

@@ -66,13 +66,15 @@ GT7 PS5 の補足は次のとおり。
 - 空欄テンプレートなら、0周以下やデータ無しでも読まない。
 - GT7 と LMU のキーはそれぞれ `gt7_ps5_`・`lmu_windows_` 接頭辞を持ち衝突しない。
 
-### ACR Windows（2項目）
+### ACR Windows（3項目）
 
-手動項目の順は「ブレーキ温度」「タイヤ空気圧」。
+手動項目の順は「ブレーキ温度」「タイヤ空気圧」「残り距離」。
 
 「ブレーキ温度」（`AcrWindowsReadoutItemKey.BrakeTemperature.Root`、`acr_windows_auto_brake_temperature`）は、受信から5秒以内の4輪の最高温度を四捨五入した整数℃で読む。一覧の ▶・ホットキーはセットの文言（未保存なら `ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`「ブレーキ温度は{celsius}℃」）を使う。音声認識の語句（「ブレーキ温度」「ブレーキの温度」「ブレーキ熱」）による依頼は既定文言を開始音なしで読む。値がなければ「ブレーキ温度はデータがありません」を読む。開始音・ログのキーは、先頭の対応項目が「ブレーキ温度」なら `BrakeTemperature.Root`。
 
 「タイヤ空気圧」（`AcrWindowsReadoutItemKey.TyrePressure.Root`、`acr_windows_auto_tyre_pressure`）は、受信から5秒以内の4輪の有限値のうち最低の空気圧を四捨五入した整数 kPa で読む。一覧の ▶・ホットキーはセットの文言（未保存なら `ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT`「タイヤ空気圧は最低{kpa}キロパスカル」）を使う。音声認識の語句（「タイヤ空気圧」「タイヤの空気圧」「空気圧」）による依頼は既定文言を開始音なしで読み、音声認識タブの語句一覧にもこの語句が出る（語句は手動タブと同じ `acrWindowsManualReadoutItemPhrases` が正）。値がなければ「タイヤ空気圧はデータがありません」を読む。開始音・ログのキーは、先頭の対応項目が「タイヤ空気圧」なら `TyrePressure.Root`（対応項目がなければ `BrakeTemperature.Root`）。
+
+「残り距離」（`AcrWindowsReadoutItemKey.RemainingDistance.Root`、`acr_windows_auto_remaining_distance`、カテゴリは `ManualReadoutItemCategory.DISTANCE`）は、受信から5秒以内のステージ進捗から「ステージ長 − 走行距離」を読む。ステージ進捗は車両データとは別のストリームなので、Narrator が最新のステージ進捗と受信時刻を別に保持する（ACR を離れたら破棄）。一覧の ▶・ホットキーはセットの文言（未保存なら `ACR_WINDOWS_MANUAL_READOUT_REMAINING_DISTANCE_TEXT_DEFAULT`「残り距離は{distance}です」）を使い、`{distance}` は1キロ未満を10メートル単位、1キロ以上を0.1キロ単位に四捨五入した表現（「850メートル」「2.3キロ」「2キロ」。切り上がって1キロになるときは「1キロ」）に置き換わる。音声認識の語句（「残り距離」「ステージの残り距離」「ステージの残り」）による依頼は既定文言を開始音なしで読む。ステージ進捗が未受信・鮮度切れのとき、ステージ長が0以下・走行距離が不正・走行距離がステージ長を超えるとき（ステージ長の誤り）は「残り距離はデータがありません」を読む。Android は KoDriver サーバーの `/ws/acr_windows/stage_progress` から受信するため、サーバーに接続していれば Desktop と同様に読む（未接続のときはデータなしになる）。開始音・ログのキーは、先頭の対応項目が「残り距離」なら `RemainingDistance.Root`。自動読み上げの状態（残り距離の読み上げ済み・区切り）は変更しない。
 
 ### ACE Windows（6項目）
 

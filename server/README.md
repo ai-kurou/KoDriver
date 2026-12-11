@@ -49,6 +49,7 @@ Android の `WebSocketLmuWindowsRepository` は `/ws/lmu_windows/telemetry` か�
 | --- | --- | --- |
 | `/ws/acr_windows/vehicle` | `ObserveAcrWindowsVehicleUseCase`（`AcrWindowsVehicleRepository`） | `AcrWindowsVehicleData`（同一値も継続配信。接続ごとに送信間隔を100ms以上空ける） |
 | `/ws/acr_windows/status` | `ObserveAcrWindowsStatusUseCase`（`AcrWindowsStatusRepository`） | `AcrWindowsStatusData`（同一値も継続配信） |
+| `/ws/acr_windows/stage_progress` | `ObserveAcrWindowsStageProgressUseCase`（`AcrWindowsStageProgressRepository`） | `AcrWindowsStageProgressData`（同一値も継続配信。接続ごとに送信間隔を100ms以上空ける） |
 
 ### シミュレーターの起動検出（`/ws/launched_simulator`）
 

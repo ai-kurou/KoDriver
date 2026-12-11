@@ -18,6 +18,8 @@ import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSettingsReset
 import kurou.kodriver.domain.manualreadout.usecase.ResetManualReadoutSettingsUseCase
 import kurou.kodriver.domain.microphone.model.MICROPHONE_CUT_QUIET_SOUND_LEVEL_DEFAULT
 import kurou.kodriver.domain.microphone.repository.MicrophoneCutQuietSoundPreferencesRepository
+import kurou.kodriver.domain.microphone.repository.RecordAudioPermissionRepository
+import kurou.kodriver.domain.microphone.usecase.CheckRecordAudioPermissionGrantedUseCase
 import kurou.kodriver.domain.microphone.usecase.ObserveMicrophoneCutQuietSoundLevelUseCase
 import kurou.kodriver.domain.model.ANDROID_AUDIO_USAGE_DEFAULT
 import kurou.kodriver.domain.model.READOUT_START_SOUND_TYPE_DEFAULT
@@ -122,6 +124,8 @@ abstract class OtherListViewModelTestFixture {
 
     protected val accessLocalNetworkPermissionRepository: AccessLocalNetworkPermissionRepository = mockk()
 
+    protected val recordAudioPermissionRepository: RecordAudioPermissionRepository = mockk()
+
     protected val textToSpeechRepository: TextToSpeechRepository = mockk()
 
     protected val speechSettingsRepository: SpeechSettingsSenderRepository = mockk()
@@ -192,6 +196,7 @@ abstract class OtherListViewModelTestFixture {
     protected fun createViewModel(hapticFeedbackAvailable: Boolean): OtherListViewModel {
         every { hapticFeedbackAvailabilityRepository.isHapticFeedbackAvailable() } returns hapticFeedbackAvailable
         every { accessLocalNetworkPermissionRepository.isGranted() } returns true
+        every { recordAudioPermissionRepository.isGranted() } returns true
         return OtherListViewModel(
             overlaySettingsFlow =
                 OtherListOverlaySettingsFlow(
@@ -236,6 +241,8 @@ abstract class OtherListViewModelTestFixture {
             checkHapticFeedbackAvailable = CheckHapticFeedbackAvailableUseCase(hapticFeedbackAvailabilityRepository),
             checkAccessLocalNetworkPermissionGranted =
                 CheckAccessLocalNetworkPermissionGrantedUseCase(accessLocalNetworkPermissionRepository),
+            checkRecordAudioPermissionGranted =
+                CheckRecordAudioPermissionGrantedUseCase(recordAudioPermissionRepository),
             openWindowsSpeechSettings = OpenWindowsSpeechSettingsUseCase(speechSettingsRepository),
             startupRegistrationFlow =
                 OtherListStartupRegistrationFlow(StartupRegistrationUseCases(startupRegistrationRepository)),

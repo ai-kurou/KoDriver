@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListViewModel
+import kurou.kodriver.feature.otherlist.rememberOpenAppPermissionSettings
 import kurou.kodriver.feature.speechrecognition.SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -43,6 +44,13 @@ internal fun OtherContent(
     val viewModel: OtherListViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
+    val requestAccessLocalNetworkPermission = LocalRequestAccessLocalNetworkPermission.current
+    val openAppPermissionSettings = rememberOpenAppPermissionSettings()
+    val requestRecordAudioPermission =
+        rememberRecordAudioPermissionRequester(
+            granted = uiState.recordAudioPermissionGranted,
+            onResult = viewModel::checkRecordAudioPermission,
+        )
 
     SideEffect(Unit) {
         viewModel.checkUpdate()
@@ -50,6 +58,7 @@ internal fun OtherContent(
 
     LifecycleResumeEffect(Unit) {
         viewModel.checkAccessLocalNetworkPermission()
+        viewModel.checkRecordAudioPermission()
         // タスクマネージャー等で自動起動の有効・無効を変えて戻ってきた場合にも表示を更新する。
         viewModel.checkStartupEnabled()
         onPauseOrDispose {}
@@ -72,6 +81,22 @@ internal fun OtherContent(
         onManualReadoutSettingsResetResultConsumed = viewModel::consumeManualReadoutSettingsResetResult,
         onOpenGitHubRepository = { uriHandler.openUri(GITHUB_REPOSITORY_URL) },
         onOpenReleasePage = { uriHandler.openUri(RELEASE_PAGE_URL) },
+        onRequestAccessLocalNetworkPermission = {
+            // 許可済みなら権限の設定画面を開き、未許可なら要求する（恒久拒否なら要求関数が設定画面を開く）
+            if (uiState.accessLocalNetworkPermissionGranted) {
+                openAppPermissionSettings()
+            } else {
+                requestAccessLocalNetworkPermission()
+            }
+        },
+        onRequestRecordAudioPermission = {
+            // 許可済みなら権限の設定画面を開き、未許可なら要求する（恒久拒否なら設定画面を開く）
+            if (uiState.recordAudioPermissionGranted) {
+                openAppPermissionSettings()
+            } else {
+                requestRecordAudioPermission(true)
+            }
+        },
         onOpenWindowsSpeechSettings = viewModel::openWindowsSpeechSettings,
         onOpenTtsEngineInPlayStore = { uriHandler.openUri(TTS_ENGINE_PLAY_STORE_URL) },
         onOpenReadoutStartSoundDialog = onOpenReadoutStartSoundDialog,

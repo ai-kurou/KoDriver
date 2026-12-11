@@ -7,6 +7,7 @@ import kurou.kodriver.core.designsystem.generated.resources.ffb_row_background
 import kurou.kodriver.core.designsystem.generated.resources.flag_row_background
 import kurou.kodriver.core.designsystem.generated.resources.fuel_row_background
 import kurou.kodriver.core.designsystem.generated.resources.pit_timing_row_background
+import kurou.kodriver.core.designsystem.generated.resources.remaining_distance_row_background
 import kurou.kodriver.core.designsystem.generated.resources.tyre_row_background
 import kurou.kodriver.core.designsystem.generated.resources.vehicle_approach_row_background
 import kurou.kodriver.core.designsystem.generated.resources.vehicle_failure_row_background
@@ -49,4 +50,7 @@ public enum class ReadoutBackground(
 
     /** FFB（フォースフィードバック）クリッピング。 */
     FFB(Res.drawable.ffb_row_background),
+
+    /** ステージ残り距離（ACR）。サーキットの画像。 */
+    REMAINING_DISTANCE(Res.drawable.remaining_distance_row_background),
 }

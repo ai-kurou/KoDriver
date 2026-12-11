@@ -60,6 +60,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AceWindowsReadoutItemKey.FfbClipping.Root to false,
                     AcrWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     AcrWindowsReadoutItemKey.TyrePressure.Root to true,
+                    AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
                 ),
                 useCase().first(),
             )
@@ -104,6 +105,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AceWindowsReadoutItemKey.FfbClipping.Root to false,
                     AcrWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     AcrWindowsReadoutItemKey.TyrePressure.Root to true,
+                    AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
                 ),
                 useCase().first(),
             )

@@ -42,6 +42,10 @@ class KoDriverServerFeatureTest {
             KoDriverServerFeature.FFB_CLIPPING.webSocketPath(Simulator.AceWindows),
         )
         assertEquals("/ws/acr_windows/vehicle", KoDriverServerFeature.VEHICLE.webSocketPath(Simulator.AcrWindows))
+        assertEquals(
+            "/ws/acr_windows/stage_progress",
+            KoDriverServerFeature.STAGE_PROGRESS.webSocketPath(Simulator.AcrWindows),
+        )
         assertEquals("/ws/ace_windows/fuel", KoDriverServerFeature.FUEL.webSocketPath(Simulator.AceWindows))
         assertEquals("/ws/ace_windows/status", KoDriverServerFeature.STATUS.webSocketPath(Simulator.AceWindows))
         assertEquals(

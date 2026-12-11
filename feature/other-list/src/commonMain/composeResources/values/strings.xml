@@ -34,13 +34,13 @@
     <string name="item_startup">PC起動時に自動起動</string>
     <string name="item_startup_disabled_by_os">Windowsの設定で無効になっています。タスクマネージャーの「スタートアップ アプリ」で有効にしてください</string>
     <string name="item_auto_switch_simulator">シミュレーターの自動切り替え</string>
-    <string name="item_auto_switch_simulator_summary">シミュレーターの起動を検出して、そのシミュレーターへ切り替えます</string>
     <string name="item_github_repository">GitHubリポジトリ</string>
     <string name="item_github_repository_star_request">⭐ スターを付けていただけると嬉しいです</string>
     <string name="item_release_page">リリースページ</string>
     <string name="item_feedback">フィードバックを送信</string>
     <string name="item_license">ライセンス</string>
     <string name="item_debug_state">デバッグ状態</string>
+    <string name="item_record_audio_permission">マイクの権限</string>
     <string name="item_access_local_network_permission">ローカルネットワークへのアクセス許可</string>
     <string name="item_server_ip">Windows版KoDriverへ接続するIPアドレス</string>
     <string name="item_console_ip">ゲーム機・SimHubへ接続するIPアドレス</string>
@@ -55,9 +55,9 @@
     <string name="readout_start_sound_electronic_noise">電子ノイズ</string>
     <string name="item_voice_speed">読み上げ速度</string>
     <string name="item_voice_speed_summary">%1$s倍</string>
-    <string name="local_network_permission_granted">許可済み</string>
-    <string name="local_network_permission_not_granted">許可されていません</string>
-    <string name="local_network_permission_open_settings">タップして設定を開く</string>
+    <string name="permission_granted">許可済み</string>
+    <string name="permission_not_granted">許可されていません</string>
+    <string name="permission_tap_to_allow">タップして許可</string>
     <string name="server_ip_not_configured">未設定</string>
     <string name="console_ip_not_configured">未設定</string>
     <string name="item_voice_pitch">声の高さ</string>

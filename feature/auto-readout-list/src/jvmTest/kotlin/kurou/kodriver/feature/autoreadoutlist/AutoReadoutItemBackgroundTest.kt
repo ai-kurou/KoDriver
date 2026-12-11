@@ -2,6 +2,7 @@ package kurou.kodriver.feature.autoreadoutlist
 
 import kurou.kodriver.core.designsystem.ReadoutBackground
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -51,6 +52,7 @@ class AutoReadoutItemBackgroundTest {
                 ReadoutBackground.PIT_TIMING to listOf(LmuWindowsReadoutItemKey.PitTiming.Root),
                 ReadoutBackground.VEHICLE_FAILURE to listOf(LmuWindowsReadoutItemKey.VehicleDamage.Root),
                 ReadoutBackground.FFB to listOf(AceWindowsReadoutItemKey.FfbClipping.Root),
+                ReadoutBackground.REMAINING_DISTANCE to listOf(AcrWindowsReadoutItemKey.RemainingDistance.Root),
                 null to listOf(LmuWindowsReadoutItemKey.ClassCarGap.Root),
             )
         expected.forEach { (background, keys) ->

@@ -18,10 +18,27 @@ import kotlin.time.TimeSource
 internal enum class AcrWindowsSharedMemoryBlock(
     val segmentName: String,
     val sizeBytes: Int,
+    val changeKey: (ByteBuffer) -> Any = { it.getInt(PACKET_ID_OFFSET) },
 ) {
     PHYSICS("Local\\acpmf_physics", 800),
     GRAPHICS("Local\\acpmf_graphics", 976),
+
+    // Static には packetId がないため、ステージ ID（先頭 8 文字分）とステージ長が変わったときに更新とみなす。
+    STATIC(
+        "Local\\acpmf_static",
+        STATIC_BLOCK_SIZE_BYTES,
+        changeKey = { buffer ->
+            List(STATIC_TRACK_KEY_INT_COUNT) { buffer.getInt(STATIC_TRACK_OFFSET + it * Int.SIZE_BYTES) } +
+                buffer.getInt(STATIC_TRACK_SPLINE_LENGTH_OFFSET)
+        },
+    ),
 }
+
+private const val PACKET_ID_OFFSET = 0
+private const val STATIC_TRACK_OFFSET = 134
+private const val STATIC_TRACK_KEY_INT_COUNT = 4
+internal const val STATIC_TRACK_SPLINE_LENGTH_OFFSET = 520
+private const val STATIC_BLOCK_SIZE_BYTES = 528
 
 private fun monotonicTimeMs(): () -> Long {
     val start = TimeSource.Monotonic.markNow()
@@ -52,7 +69,7 @@ internal class AcrWindowsSharedMemorySource(
             reader = readerFactory(block.segmentName, block.sizeBytes),
             pollingIntervalMs = pollingIntervalMs,
             reconnectIntervalMs = reconnectIntervalMs,
-            changeKey = { it.getInt(PACKET_ID_OFFSET) },
+            changeKey = block.changeKey,
             scope = scope,
         )
     private var lastKnownPacketId: Int? = null
@@ -79,10 +96,6 @@ internal class AcrWindowsSharedMemorySource(
             }
             nowMs - lastPacketIdChangeTimeMs < ACR_WINDOWS_PACKET_ID_STALE_THRESHOLD_MILLIS
         }
-
-    private companion object {
-        const val PACKET_ID_OFFSET = 0
-    }
 }
 
 /**

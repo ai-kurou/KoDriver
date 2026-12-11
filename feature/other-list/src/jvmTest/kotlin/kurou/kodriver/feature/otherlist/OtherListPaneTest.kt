@@ -348,7 +348,6 @@ class OtherListPaneTest {
         }
 
         rule.onNode(hasText("シミュレーターの自動切り替え")).performClick()
-        rule.onNodeWithText("シミュレーターの起動を検出して、そのシミュレーターへ切り替えます").assertIsDisplayed()
 
         assertEquals(false, autoSwitchEnabled)
     }

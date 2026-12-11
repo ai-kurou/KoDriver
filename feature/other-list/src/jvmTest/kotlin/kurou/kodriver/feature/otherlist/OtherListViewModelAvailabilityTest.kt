@@ -201,4 +201,44 @@ class OtherListViewModelAvailabilityTest : OtherListViewModelTestFixture() {
                 accessLocalNetworkPermissionRepository,
             )
         }
+
+    @Test
+    fun `checkRecordAudioPermissionで権限状態を再取得できる`() =
+        runTest {
+            every { keepScreenOnRepository.keepScreenOn() } returns keepScreenOnFlow
+            every { dynamicColorRepository.dynamicColorEnabled() } returns dynamicColorFlow
+            every { hapticFeedbackEnabledRepository.hapticFeedbackEnabled() } returns hapticFeedbackFlow
+            every { soundVolumeRepository.volume() } returns soundVolumeFlow
+            coEvery { deviceVolumeRepository.getVolume() } returns 60
+            every { readoutStartSoundRepository.observeType() } returns readoutStartSoundFlow
+            every { voiceRepository.voiceId() } returns voiceFlow
+            every { themeRepository.observeThemeMode() } returns themeModeFlow
+            every { serverIpRepository.serverIp() } returns serverIpFlow
+            every { consoleAddressRepository.consoleAddress() } returns consoleAddressFlow
+            every { consolePortRepository.port() } returns consolePortFlow
+            every { overlayVisibleRepository.observeOverlayVisible() } returns overlayVisibleFlow
+            val viewModel = createViewModel(recordAudioPermissionGranted = false)
+            every { recordAudioPermissionRepository.isGranted() } returns true
+
+            viewModel.checkRecordAudioPermission()
+
+            assertTrue(viewModel.uiState.first().recordAudioPermissionGranted)
+            verify(exactly = 1) { accessLocalNetworkPermissionRepository.isGranted() }
+            verify(exactly = 2) { recordAudioPermissionRepository.isGranted() }
+            verify(exactly = 1) { keepScreenOnRepository.keepScreenOn() }
+            verify(exactly = 1) { dynamicColorRepository.dynamicColorEnabled() }
+            verify(exactly = 1) { hapticFeedbackEnabledRepository.hapticFeedbackEnabled() }
+            verify(exactly = 1) { overlayVisibleRepository.observeOverlayVisible() }
+            verify(exactly = 1) { hapticFeedbackAvailabilityRepository.isHapticFeedbackAvailable() }
+            confirmVerified(
+                appUpdateRepository,
+                overlayVisibleRepository,
+                keepScreenOnRepository,
+                dynamicColorRepository,
+                hapticFeedbackEnabledRepository,
+                hapticFeedbackAvailabilityRepository,
+                accessLocalNetworkPermissionRepository,
+                recordAudioPermissionRepository,
+            )
+        }
 }
