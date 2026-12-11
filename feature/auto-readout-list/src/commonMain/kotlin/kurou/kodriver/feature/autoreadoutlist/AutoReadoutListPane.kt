@@ -77,6 +77,7 @@ import dev.vicart.compose.material.symbols.MaterialSymbols
 import dev.vicart.compose.material.symbols.SymbolIcon
 import kotlinx.coroutines.launch
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
+import kurou.kodriver.core.designsystem.Gt7Ps5PcAudioHint
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.KoDriverHintRow
 import kurou.kodriver.core.designsystem.KoDriverHintSheetRow
@@ -100,6 +101,7 @@ import kurou.kodriver.core.designsystem.handleListRowReorderKey
 import kurou.kodriver.core.designsystem.koDriverNumericTextStyle
 import kurou.kodriver.core.designsystem.listRowSelection
 import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
+import kurou.kodriver.core.designsystem.shouldShowGt7Ps5PcAudioHint
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
@@ -195,7 +197,7 @@ internal fun AutoReadoutListPane(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val preReleaseSimulatorId = uiState.selectedSimulator.takeIf { it.isPreRelease }?.id
-    val isGt7Ps5DesktopHintShown = shouldShowGt7Ps5DesktopAutoReadoutHint(uiState.selectedSimulator)
+    val isGt7Ps5DesktopHintShown = shouldShowGt7Ps5PcAudioHint(uiState.selectedSimulator.id)
     val autoReadoutItemStartIndex = autoReadoutItemStartIndex(preReleaseSimulatorId != null, isGt7Ps5DesktopHintShown)
     val isAtTop by remember {
         derivedStateOf {
@@ -311,7 +313,7 @@ private fun LazyListScope.autoReadoutHeaderItems(
     }
     if (isGt7Ps5DesktopHintShown) {
         item(key = "gt7Ps5DesktopReadoutHint") {
-            Gt7Ps5DesktopAutoReadoutHintRow(
+            Gt7Ps5PcAudioHint(
                 modifier = Modifier.animateItem().padding(start = KoDriverSpacing.small, end = KoDriverSpacing.small),
             )
         }

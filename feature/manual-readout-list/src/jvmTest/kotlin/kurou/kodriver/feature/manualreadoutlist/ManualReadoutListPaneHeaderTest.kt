@@ -141,4 +141,27 @@ class ManualReadoutListPaneHeaderTest {
         rule.runOnIdle { state.value = state.value.copy(sets = emptyList()) }
         rule.onNodeWithText("開始音 ON").assertDoesNotExist()
     }
+
+    @Test
+    fun `GT7選択時（デスクトップ）だけ再生元の案内を表示する`() {
+        val simulatorId = mutableStateOf("gt7_ps5")
+        rule.setContent {
+            KoDriverTheme {
+                ManualReadoutListPaneContent(
+                    uiState = ManualReadoutListUiState(),
+                    simulatorId = simulatorId.value,
+                    simulatorName = "GT7",
+                    onAddSet = {},
+                    onReadSet = {},
+                    onTogglePlayButtonLayout = {},
+                )
+            }
+        }
+        val hint = "読み上げ音声はWindows PCから再生されます。PS5からは再生されません。"
+        rule.onNodeWithText(hint).assertIsDisplayed()
+
+        rule.runOnIdle { simulatorId.value = "lmu_windows" }
+
+        rule.onNodeWithText(hint).assertDoesNotExist()
+    }
 }

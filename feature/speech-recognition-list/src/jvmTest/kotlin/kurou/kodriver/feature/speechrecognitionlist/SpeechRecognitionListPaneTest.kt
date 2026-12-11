@@ -78,6 +78,18 @@ class SpeechRecognitionListPaneTest {
     }
 
     @Test
+    fun `GT7の案内を出す指示の間はPCから再生しPCのマイクで認識することを表示する`() {
+        rule.setContent {
+            KoDriverTheme {
+                SpeechRecognitionListPaneContent(SpeechRecognitionListUiState(showsGt7Ps5PcAudioHint = true))
+            }
+        }
+
+        rule.onNodeWithText("読み上げ音声はWindows PCから再生されます。PS5からは再生されません。").assertIsDisplayed()
+        rule.onNodeWithText("呼びかけはPCのマイクで認識します。PS5側のマイクは使われません。").assertIsDisplayed()
+    }
+
+    @Test
     fun `渡された音声認識のカードを呼びかけの案内の下に表示する`() {
         rule.setContent {
             KoDriverTheme {
@@ -275,11 +287,15 @@ class SpeechRecognitionListPaneTest {
     }
 
     @Test
-    fun `ACE選択中も、強調の指示では対象の項目が先頭に来るまでスクロールし、1つ手前の項目は画面の外に出る`() {
+    fun `最上部に案内があるときも、強調の指示では対象の項目が先頭に来るまでスクロールし、1つ手前の項目は画面の外に出る`() {
         val items = (1..30).map { SpeechCommandGuideItem("item-$it", "項目$it", listOf("語句$it")) }
         val groups = listOf(SpeechCommandGuideGroup(ManualReadoutItemCategory.FUEL, items))
         var uiState by mutableStateOf(
-            SpeechRecognitionListUiState(groups = groups, preReleaseSimulatorId = "ace_windows"),
+            SpeechRecognitionListUiState(
+                groups = groups,
+                preReleaseSimulatorId = "ace_windows",
+                showsGt7Ps5PcAudioHint = true,
+            ),
         )
         rule.setContent {
             KoDriverTheme { SpeechRecognitionListPaneContent(uiState, recognitionCard = { Text("認識カード") }) }

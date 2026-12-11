@@ -32,6 +32,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SpeechRecognitionListViewModelTest {
@@ -89,6 +90,26 @@ class SpeechRecognitionListViewModelTest {
             val collector = launch(dispatcher) { viewModel.uiState.collect {} }
             try {
                 assertEquals("ace_windows", viewModel.uiState.value.preReleaseSimulatorId)
+            } finally {
+                collector.cancel()
+                viewModel.viewModelScope.cancel()
+            }
+        }
+
+    @Test
+    fun `デスクトップ版でGT7を選択中はPC再生の案内を出す指示にする`() =
+        runTest(dispatcher) {
+            every { simulatorRepository.selectedSimulator() } returns flowOf(Simulator.Gt7Ps5)
+            every { guideRepository.guideGroups(Simulator.Gt7Ps5) } returns emptyList()
+            every { spokenRepository.observeSpoken() } returns spoken
+            val viewModel = createViewModel()
+            val collector = launch(dispatcher) { viewModel.uiState.collect {} }
+            try {
+                assertTrue(viewModel.uiState.value.showsGt7Ps5PcAudioHint)
+                verify(exactly = 2) { simulatorRepository.selectedSimulator() }
+                verify(exactly = 1) { guideRepository.guideGroups(Simulator.Gt7Ps5) }
+                verify(exactly = 1) { spokenRepository.observeSpoken() }
+                confirmVerified(simulatorRepository, guideRepository, spokenRepository)
             } finally {
                 collector.cancel()
                 viewModel.viewModelScope.cancel()

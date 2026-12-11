@@ -1,3 +1,3 @@
-package kurou.kodriver.feature.autoreadoutlist
+package kurou.kodriver.core.designsystem
 
 internal actual fun isDesktopPlatform(): Boolean = false

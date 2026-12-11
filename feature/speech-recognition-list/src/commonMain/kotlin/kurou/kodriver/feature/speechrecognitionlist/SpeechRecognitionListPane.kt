@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.vicart.compose.material.symbols.MaterialSymbols
 import dev.vicart.compose.material.symbols.SymbolIcon
+import kurou.kodriver.core.designsystem.Gt7Ps5PcAudioHint
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.KoDriverPhraseChip
 import kurou.kodriver.core.designsystem.KoDriverSpacing
@@ -122,7 +123,8 @@ internal fun SpeechRecognitionListPaneContent(
             listState.scrollToSpeechCommandItem(
                 uiState.groups,
                 highlight.itemKey,
-                uiState.preReleaseSimulatorId != null,
+                headerNoticeCount =
+                    listOf(uiState.preReleaseSimulatorId != null, uiState.showsGt7Ps5PcAudioHint).count { it },
             )
         }
     }
@@ -145,6 +147,11 @@ internal fun SpeechRecognitionListPaneContent(
             if (uiState.preReleaseSimulatorId != null) {
                 item(key = "preReleaseNotice") {
                     PreReleaseNotice(simulatorId = uiState.preReleaseSimulatorId, modifier = Modifier.animateItem())
+                }
+            }
+            if (uiState.showsGt7Ps5PcAudioHint) {
+                item(key = "gt7Ps5PcAudioHint") {
+                    Gt7Ps5PcAudioHint(modifier = Modifier.animateItem(), showsMicrophoneNote = true)
                 }
             }
             // 上の通知が出入りしたときに位置をアニメーションできるよう、固定のキーを付ける。
@@ -180,11 +187,11 @@ private fun speechCommandItemListKey(itemKey: String) = "item-$itemKey"
 private suspend fun LazyListState.scrollToSpeechCommandItem(
     groups: List<SpeechCommandGuideGroup>,
     itemKey: String,
-    isPreReleaseNoticeShown: Boolean,
+    headerNoticeCount: Int,
 ) {
-    // 先頭は（正式リリース前のシミュレーター選択中のみ）正式リリース前の案内、呼びかけの案内、音声認識の状態カード（スロットが空でも item は残る）。
+    // 先頭は（表示中のみ）正式リリース前の案内と GT7 の再生元の案内、呼びかけの案内、音声認識の状態カード（スロットが空でも item は残る）。
     // その後に種類ごとに「見出し + 項目」が並ぶ
-    var index = if (isPreReleaseNoticeShown) 3 else 2
+    var index = headerNoticeCount + 2
     for (group in groups) {
         index += 1
         val offset = group.items.indexOfFirst { it.key == itemKey }
