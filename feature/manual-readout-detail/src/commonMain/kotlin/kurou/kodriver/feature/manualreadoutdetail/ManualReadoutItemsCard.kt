@@ -1,5 +1,11 @@
 package kurou.kodriver.feature.manualreadoutdetail
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
@@ -128,6 +134,8 @@ internal fun ManualReadoutItemsCard(
                 ReorderableColumn(
                     list = uiState.selectedItemKeys,
                     onSettle = onMoveItem,
+                    // 項目の追加・削除で下の要素が一気にずれないよう、高さを滑らかに変える
+                    modifier = Modifier.animateContentSize(),
                     verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
                 ) { index, itemKey, _ ->
                     key(itemKey) {
@@ -311,12 +319,15 @@ private fun ManualReadoutAddItemButton(
     onClick: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val dashColor =
-        if (enabled) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_DASH_ALPHA)
-        }
+    val dashColor by animateColorAsState(
+        targetValue =
+            if (enabled) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_DASH_ALPHA)
+            },
+        label = "manualReadoutAddItemDashColor",
+    )
     val dashShape = MaterialTheme.shapes.medium
     OutlinedButton(
         onClick = {
@@ -372,21 +383,36 @@ private fun ManualReadoutPreviewSection(
                         uiState.selectedItemKeys.isNotEmpty() &&
                         previewText.isNotBlank(),
             ) {
-                KoDriverSymbol(
-                    icon = if (uiState.isPreviewing) MaterialSymbols.STOP else MaterialSymbols.PLAY_ARROW,
-                    contentDescription = null,
-                )
-                Spacer(Modifier.width(KoDriverSpacing.small))
-                Text(
-                    stringResource(
-                        if (uiState.isPreviewing) {
-                            Res.string.manual_readout_preview_stop
-                        } else {
-                            Res.string.manual_readout_preview_play
-                        },
-                    ),
-                )
+                ManualReadoutPreviewButtonContent(isPreviewing = uiState.isPreviewing)
             }
+        }
+    }
+}
+
+/** 再生と停止で文言の長さが違うため、ボタンの幅が飛ばないようフェードしながら切り替える。 */
+@Composable
+private fun ManualReadoutPreviewButtonContent(isPreviewing: Boolean) {
+    AnimatedContent(
+        targetState = isPreviewing,
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        contentAlignment = Alignment.Center,
+        label = "manualReadoutPreviewButton",
+    ) { previewing ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            KoDriverSymbol(
+                icon = if (previewing) MaterialSymbols.STOP else MaterialSymbols.PLAY_ARROW,
+                contentDescription = null,
+            )
+            Spacer(Modifier.width(KoDriverSpacing.small))
+            Text(
+                stringResource(
+                    if (previewing) {
+                        Res.string.manual_readout_preview_stop
+                    } else {
+                        Res.string.manual_readout_preview_play
+                    },
+                ),
+            )
         }
     }
 }
