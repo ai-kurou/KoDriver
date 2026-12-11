@@ -22,4 +22,16 @@ internal class AcrWindowsRemainingDistancePreferencesRepositoryImpl(
     override suspend fun saveProgressDivisions(divisions: Int) {
         dataStore.saveProperty(divisions) { prefs, value -> prefs.copy(progressDivisions = value) }
     }
+
+    override fun observeDistanceReadoutText(): Flow<String> = dataStore.observeProperty { it.distanceReadoutText }
+
+    override suspend fun saveDistanceReadoutText(text: String) {
+        dataStore.saveProperty(text) { prefs, value -> prefs.copy(distanceReadoutText = value) }
+    }
+
+    override fun observeProgressReadoutText(): Flow<String> = dataStore.observeProperty { it.progressReadoutText }
+
+    override suspend fun saveProgressReadoutText(text: String) {
+        dataStore.saveProperty(text) { prefs, value -> prefs.copy(progressReadoutText = value) }
+    }
 }

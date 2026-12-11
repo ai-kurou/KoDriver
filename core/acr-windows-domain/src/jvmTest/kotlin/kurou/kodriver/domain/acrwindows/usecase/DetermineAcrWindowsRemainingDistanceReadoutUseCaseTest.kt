@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.acrwindows.usecase
 
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_REMAINING_DISTANCE_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.findUnknownAcrWindowsRemainingDistanceReadoutPlaceholders
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsManualRemainingDistanceText
@@ -143,9 +144,12 @@ class DetermineAcrWindowsRemainingDistanceReadoutUseCaseTest {
     }
 
     @Test
-    fun `読み上げ文言はキロで割り切れる距離ならキロ単位それ以外はメートル単位`() {
-        assertEquals("残り2キロです", formatAcrWindowsRemainingDistanceReadoutText(2000))
-        assertEquals("残り500メートルです", formatAcrWindowsRemainingDistanceReadoutText(500))
+    fun `読み上げ文言の距離プレースホルダーは読み上げ用の距離表現に置換される`() {
+        val default = ACR_WINDOWS_REMAINING_DISTANCE_READOUT_TEXT_DEFAULT
+        assertEquals("残り2キロです", formatAcrWindowsRemainingDistanceReadoutText(default, 2000))
+        assertEquals("残り500メートルです", formatAcrWindowsRemainingDistanceReadoutText(default, 500))
+        assertEquals("残り1.5キロです", formatAcrWindowsRemainingDistanceReadoutText(default, 1500))
+        assertEquals("あと2キロ", formatAcrWindowsRemainingDistanceReadoutText("あと{distance}", 2000))
     }
 
     @Test

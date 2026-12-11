@@ -9,8 +9,11 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsBrakeTemperaturePreferencesRepository
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsRemainingDistancePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressureReadoutTextPreferencesRepository
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowReadoutTextUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
@@ -30,6 +33,7 @@ import kotlin.test.assertNull
 class AcrWindowsReadoutTextSpeakerTest {
     private val repository: AcrWindowsBrakeTemperaturePreferencesRepository = mockk()
     private val tyreTextRepository: AcrWindowsTyrePressureReadoutTextPreferencesRepository = mockk()
+    private val distanceRepository: AcrWindowsRemainingDistancePreferencesRepository = mockk()
     private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
     private val speakText: SpeakTextUseCase = mockk()
     private val speaker =
@@ -37,6 +41,8 @@ class AcrWindowsReadoutTextSpeakerTest {
             ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase(repository),
             ObserveAcrWindowsTyrePressureLowReadoutTextUseCase(tyreTextRepository),
             ObserveAcrWindowsTyrePressureHighReadoutTextUseCase(tyreTextRepository),
+            ObserveAcrWindowsRemainingDistanceReadoutTextUseCase(distanceRepository),
+            ObserveAcrWindowsStageProgressReadoutTextUseCase(distanceRepository),
             checkAvailable,
             speakText,
         )
@@ -64,15 +70,20 @@ class AcrWindowsReadoutTextSpeakerTest {
         }
 
     @Test
-    fun `残り距離とコースの区切りは既定文言をそのまま読む`() =
+    fun `残り距離とコースの区切りは保存文言のプレースホルダーを置換する`() =
         runTest {
+            every { distanceRepository.observeDistanceReadoutText() } returns flowOf("あと{distance}")
+            every { distanceRepository.observeProgressReadoutText() } returns flowOf("{progress}まで来ました")
             coEvery { checkAvailable() } returns true
 
-            assertEquals("残り1キロです", speaker.readoutText(AcrWindowsRemainingDistance(1000)))
-            assertEquals("コースの半分です", speaker.readoutText(AcrWindowsStageProgressMilestone(1, 2)))
+            assertEquals("あと1キロ", speaker.readoutText(AcrWindowsRemainingDistance(1000)))
+            assertEquals("半分まで来ました", speaker.readoutText(AcrWindowsStageProgressMilestone(1, 2)))
+            assertEquals("3分の2まで来ました", speaker.readoutText(AcrWindowsStageProgressMilestone(2, 3)))
 
-            coVerify(exactly = 2) { checkAvailable() }
-            confirmVerified(checkAvailable)
+            verify(exactly = 1) { distanceRepository.observeDistanceReadoutText() }
+            verify(exactly = 2) { distanceRepository.observeProgressReadoutText() }
+            coVerify(exactly = 3) { checkAvailable() }
+            confirmVerified(distanceRepository, checkAvailable)
         }
 
     @Test
