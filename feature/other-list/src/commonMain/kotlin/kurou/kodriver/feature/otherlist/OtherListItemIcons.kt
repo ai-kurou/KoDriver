@@ -7,29 +7,15 @@ import kurou.kodriver.core.designsystem.ReadoutStartSoundSymbols
 internal fun otherListItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon =
     when (itemType) {
         is OtherListItemType.ConnectionSettings -> otherConnectionSettingsItemLeadingSymbol(itemType)
-
         is OtherListItemType.ReadoutSettings -> otherReadoutSettingsItemLeadingSymbol(itemType)
-
         is OtherListItemType.OverlaySettings -> otherOverlaySettingsItemLeadingSymbol(itemType)
-
         is OtherListItemType.MicrophoneSettings -> otherMicrophoneSettingsItemLeadingSymbol(itemType)
-
         is OtherListItemType.AppSettings -> otherAppSettingsItemLeadingSymbol(itemType)
-
-        OtherListItemType.ShowLogs,
-        OtherListItemType.DeleteAllLogs,
-        OtherListItemType.ResetAutoReadoutSettings,
-        OtherListItemType.ResetManualReadoutSettings,
-        -> otherDataLogItemLeadingSymbol(itemType)
-
+        is OtherListItemType.DataLogSettings -> otherDataLogItemLeadingSymbol(itemType)
         OtherListItemType.GitHubRepository -> MaterialSymbols.STAR
-
         OtherListItemType.ReleasePage -> MaterialSymbols.NEW_RELEASES
-
         OtherListItemType.Feedback -> MaterialSymbols.FEEDBACK
-
         OtherListItemType.License -> MaterialSymbols.DESCRIPTION
-
         OtherListItemType.DebugState -> MaterialSymbols.CODE
     }
 
@@ -84,9 +70,10 @@ private fun otherAppSettingsItemLeadingSymbol(itemType: OtherListItemType.AppSet
         OtherListItemType.Startup -> MaterialSymbols.POWER_SETTINGS_NEW
     }
 
-private fun otherDataLogItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon =
+private fun otherDataLogItemLeadingSymbol(itemType: OtherListItemType.DataLogSettings): SymbolIcon =
     when (itemType) {
         OtherListItemType.ShowLogs -> MaterialSymbols.LIST_ALT
         OtherListItemType.DeleteAllLogs -> MaterialSymbols.DELETE_SWEEP
-        else -> MaterialSymbols.RESTART_ALT
+        OtherListItemType.ResetAutoReadoutSettings -> MaterialSymbols.RESTART_ALT
+        OtherListItemType.ResetManualReadoutSettings -> MaterialSymbols.RESTART_ALT
     }

@@ -19,6 +19,8 @@ public sealed interface OtherListItemType {
 
     public sealed interface AppSettings : OtherListItemType
 
+    public sealed interface DataLogSettings : OtherListItemType
+
     public data object AccessLocalNetworkPermission : ConnectionSettings {
         override val id: String = "access_local_network_permission"
     }
@@ -119,19 +121,19 @@ public sealed interface OtherListItemType {
         override val id: String = "auto_switch_simulator"
     }
 
-    public data object ShowLogs : OtherListItemType {
+    public data object ShowLogs : DataLogSettings {
         override val id: String = "show_logs"
     }
 
-    public data object ResetAutoReadoutSettings : OtherListItemType {
+    public data object ResetAutoReadoutSettings : DataLogSettings {
         override val id: String = "reset_auto_readout_settings"
     }
 
-    public data object ResetManualReadoutSettings : OtherListItemType {
+    public data object ResetManualReadoutSettings : DataLogSettings {
         override val id: String = "reset_manual_readout_settings"
     }
 
-    public data object DeleteAllLogs : OtherListItemType {
+    public data object DeleteAllLogs : DataLogSettings {
         override val id: String = "delete_all_logs"
     }
 

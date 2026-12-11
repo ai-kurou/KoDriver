@@ -86,7 +86,14 @@ internal fun AceFlagInfoContent(aceWindowsFlag: AceWindowsFlagData?) {
                 AceWindowsFlagType.RED_YELLOW_STRIPES_FLAG,
                 -> KoDriverExtendedColors.current.onWarningContainer
 
-                else -> MaterialTheme.colorScheme.tertiary
+                AceWindowsFlagType.NO_FLAG,
+                AceWindowsFlagType.WHITE_FLAG,
+                AceWindowsFlagType.BLUE_FLAG,
+                AceWindowsFlagType.BLACK_FLAG,
+                AceWindowsFlagType.BLACK_WHITE_FLAG,
+                AceWindowsFlagType.CHECKERED_FLAG,
+                AceWindowsFlagType.UNKNOWN,
+                -> MaterialTheme.colorScheme.tertiary
             }
         DebugStateStatusChip(text = displayText, accent = accent)
     }
