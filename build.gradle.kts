@@ -41,7 +41,8 @@ detekt {
 fun kotlinx.kover.gradle.plugin.dsl.KoverReportFilter.excludeCommonCoverageTargets() {
     annotatedBy("androidx.compose.ui.tooling.preview.Preview")
     classes("*ComposableSingletons\$*")
-    classes("*Empty*")
+    // server の空実装（private object Empty*Repository）のみ。ドメインの *EmptyReadoutTextUseCase は本番コードのため対象外
+    classes("kurou.kodriver.Empty*")
     classes("*PreviewKt")
     classes("*PreviewKt\$*")
     classes("*PreviewParameterProvider")
