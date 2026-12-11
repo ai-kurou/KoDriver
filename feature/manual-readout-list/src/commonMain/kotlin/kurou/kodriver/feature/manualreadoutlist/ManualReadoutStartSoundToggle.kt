@@ -1,5 +1,11 @@
 package kurou.kodriver.feature.manualreadoutlist
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -8,6 +14,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -49,21 +56,34 @@ internal fun ManualReadoutStartSoundToggle(
         horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KoDriverSymbol(
-            icon = if (enabled) MaterialSymbols.VOLUME_UP else MaterialSymbols.VOLUME_OFF,
-            contentDescription = null,
-            size = 20.dp,
-            tint =
+        val iconTint by animateColorAsState(
+            targetValue =
                 if (enabled) {
                     MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
+            label = "manualReadoutStartSoundTint",
         )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Crossfade(targetState = enabled, label = "manualReadoutStartSoundIcon") { animatedEnabled ->
+            KoDriverSymbol(
+                icon = if (animatedEnabled) MaterialSymbols.VOLUME_UP else MaterialSymbols.VOLUME_OFF,
+                contentDescription = null,
+                size = 20.dp,
+                tint = iconTint,
+            )
+        }
+        // ON と OFF で文言の幅が違うため、幅が飛ばないようフェードしながら切り替える
+        AnimatedContent(
+            targetState = label,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "manualReadoutStartSoundLabel",
+        ) { animatedLabel ->
+            Text(
+                text = animatedLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
