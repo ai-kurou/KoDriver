@@ -1,4 +1,4 @@
-package kurou.kodriver.core.acewindowsdata.websocket
+package kurou.kodriver.core.websocketclient
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
  * OkHttp エンジンでは Ktor プラグイン側の pingIntervalMillis は ping 送信に使われないため、
  * OkHttpClient 自体の pingInterval を設定する必要がある。
  */
-internal fun createWebSocketHttpClient(pingIntervalMs: Long = WEB_SOCKET_PING_INTERVAL_MS): HttpClient =
+public fun createWebSocketHttpClient(pingIntervalMs: Long = WEB_SOCKET_PING_INTERVAL_MS): HttpClient =
     HttpClient(OkHttp) {
         engine {
             config {

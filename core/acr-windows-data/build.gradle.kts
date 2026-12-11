@@ -39,13 +39,12 @@ kotlin {
         }
         androidMain {
             dependencies {
+                implementation(projects.core.websocketClient)
                 implementation(projects.core.serverConnectionDomain)
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
                 implementation(libs.kotlinx.serialization.json)
                 implementation(project.dependencies.platform(libs.ktor.bom))
                 implementation(libs.ktor.clientCore)
-                implementation(libs.ktor.clientOkhttp)
-                implementation(libs.ktor.clientWebsocketsMultiplatform)
             }
         }
         jvmMain {

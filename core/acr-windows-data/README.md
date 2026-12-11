@@ -11,7 +11,7 @@ ACR（Assetto Corsa Rally）向けのデータ実装を提供する Kotlin Multi
 - Koin モジュール（`acrWindowsDataModule`）はデスクトップアプリに登録している。Windows 以外では何も読み取らない。Android 版は `androidAcrWindowsDataModule` で、KoDriver サーバーの WebSocket（`androidMain`）から車両の状態・ステータス・ステージ進捗を受信する。
 - ACR の 2026 年 9 月パッチ以降が前提。それより前の版では空気圧が提供されないため、走行中と判定できない。
 
-WebSocket helper は、data 系モジュール間の依存が `moduleGraphAssert` で禁止されているため、ACE と同じものを `internal` のまま `kurou.kodriver.core.acrwindowsdata.websocket` に複製している。
+再接続付きの WebSocket クライアントは `:core:websocket-client` を使う。
 
 自動読み上げの設定（ブレーキ温度の過熱警告、タイヤ空気圧の低下・上昇警告。それぞれ閾値・文言）は `jvmAndroidMain` で DataStore に保存する。Desktop は `desktopAcrWindowsPreferencesDataModule`、Android は `androidAcrWindowsDataModule` で登録し、「設定を初期化」の対象にする。
 

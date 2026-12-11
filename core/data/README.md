@@ -18,7 +18,7 @@ GT7 PS5 の DataStore 設定は `:core:gt7-ps5-data` の `gt7Ps5DataModule` で�
 ## サブパッケージの責務
 
 - `preferences`: Jetpack DataStore（Proto DataStore）によるユーザー設定の永続化。共通設定項目ごとに `XxxPreferences`（proto定義）・`XxxPreferencesSerializer`・`XxxPreferencesDataStoreFactory`・`XxxPreferencesRepositoryImpl`・`XxxPreferencesRepositoryFactory` の5点セットを増やしていくパターンを取る。新しい設定項目を追加する際は、既存の類似設定（同じシミュレーター向けのもの）をコピーして書くのが最も安全。
-- `websocket`: `:server` が配信する WebSocket エンドポイント（`/ws/<Simulator.id>/<feature>`）に接続し、`Flow` として購読するクライアント側実装。`WebSocketHttpClientFactory` が LMU・ACE の Android WebSocket が共有する `HttpClient` を生成し、各シミュレーターの `WebSocketXxxRepository` がエンドポイントごとのデシリアライズを担当する。LMU Windows の WebSocket 実装は `:core:lmu-windows-data` に配置し、`/ws/lmu_windows/brake_wear` から REST API 由来のブレーキ残り厚さを受信する。JSON `null` もそのまま流す。
+- `websocket`: `:server` が配信する WebSocket エンドポイント（`/ws/<Simulator.id>/<feature>`）に接続し、`Flow` として購読するクライアント側実装。`:core:websocket-client` の `createWebSocketHttpClient` で LMU・ACE の Android WebSocket が共有する `HttpClient` を生成し、各シミュレーターの `WebSocketXxxRepository` がエンドポイントごとのデシリアライズを担当する。LMU Windows の WebSocket 実装は `:core:lmu-windows-data` に配置し、`/ws/lmu_windows/brake_wear` から REST API 由来のブレーキ残り厚さを受信する。JSON `null` もそのまま流す。
 - `device`: 端末固有機能（ローカルネットワークアクセス許可の確認、触覚フィードバック対応可否）へのアクセス。マイク権限の確認は `:core:speech-recognition-data` に置く。
 - `release`: サーバー・アプリのバージョン情報の取得。`ServerVersionRepository`（`:server` のバージョン確認、Android 版アプリのみ登録。`:server` は Windows デスクトップアプリと同一プロセスで動作するため）は Android では `HttpServerVersionRepository` で `:server` へ HTTP アクセスして取得し、`AppUpdateRepository`（アプリ自体の最新リリース確認）は両プラットフォームで `GitHubAppReleaseRepository` により GitHub Releases API から取得する。
 
@@ -94,7 +94,7 @@ Android の `ManualReadoutHotkeyRepository` は `UnsupportedManualReadoutHotkeyR
 `AUTO_SWITCH_SIMULATOR_ENABLED_DEFAULT` を参照する。Android・Desktop の DataModule に登録する。
 
 手動読み上げの開始音の有効状態は `ManualReadoutStartSoundEnabledPreferencesRepository` が `manual_readout_start_sound_preferences.pb` に手動タブ全体で1つ保存し、既定値は domain の `MANUAL_READOUT_START_SOUND_ENABLED_DEFAULT`（false）を参照する。Android・Desktop の DataModule に登録し、`CoreManualReadoutSettingsResetter` の設定リセット対象に含める。読み上げ側の開始音判定には各 narrator の Koin モジュールが `NarratorEngine` の `manualStartSoundEnabledFlow` として渡す。画面のトグルは別 PR で行う。
-Android は他アプリのプロセスを検出できないため、`SimulatorProcessRepository` の Android 実装 `WebSocketSimulatorProcessRepository` が、サーバーの `/ws/launched_simulator` から起動したシミュレーターの ID（JSON の文字列）を受け取り `Simulator` に変換して流す（未知の ID は無視、サーバーの IP が未設定の間は何も流さない）。再接続付きの `webSocketFlow` は `:core:lmu-windows-data` などと同じ実装を `websocket` パッケージに持つ。
+Android は他アプリのプロセスを検出できないため、`SimulatorProcessRepository` の Android 実装 `WebSocketSimulatorProcessRepository` が、サーバーの `/ws/launched_simulator` から起動したシミュレーターの ID（JSON の文字列）を受け取り `Simulator` に変換して流す（未知の ID は無視、サーバーの IP が未設定の間は何も流さない）。再接続付きの `webSocketFlow` は `:core:websocket-client` を使う。
 
 音量低下警告の有効状態は `LowVolumeWarningEnabledPreferencesRepository` が
 `low_volume_warning_enabled_preferences.pb` に保存し、既定値は domain の

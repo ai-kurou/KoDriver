@@ -8,7 +8,7 @@ Assetto Corsa EVO 向けのデータ実装を提供する Kotlin Multiplatform �
 
 ## DataStore helper の複製
 
-`:core:data` との依存は moduleGraphAssert により data 系モジュール間で禁止されているため、ACE が使う共通 DataStore helper・WebSocket helper を `internal` のままこのモジュールに複製しています。`MyBestLapPreferences` も ACE 用に複製し、ProtoNumber 1 と 4 のフィールド・既定値を維持しています。番号2（GT7）・3（LMU）は定義せず、他シミュレーターのドメインに依存しません。ACE 固有コードは `kurou.kodriver.core.acewindowsdata.preferences` / `.websocket` パッケージに置き、同一クラス名の jar 間衝突を避けます。
+`:core:data` との依存は moduleGraphAssert により data 系モジュール間で禁止されているため、ACE が使う共通 DataStore helper を `internal` のままこのモジュールに複製しています。再接続付きの WebSocket クライアントは `:core:websocket-client` を使います。`MyBestLapPreferences` も ACE 用に複製し、ProtoNumber 1 と 4 のフィールド・既定値を維持しています。番号2（GT7）・3（LMU）は定義せず、他シミュレーターのドメインに依存しません。ACE 固有コードは `kurou.kodriver.core.acewindowsdata.preferences` / `.websocket` パッケージに置き、同一クラス名の jar 間衝突を避けます。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

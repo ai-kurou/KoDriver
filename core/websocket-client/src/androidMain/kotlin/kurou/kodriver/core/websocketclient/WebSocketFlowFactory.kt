@@ -1,4 +1,4 @@
-package kurou.kodriver.data.websocket
+package kurou.kodriver.core.websocketclient
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocket
@@ -30,7 +30,7 @@ import java.net.UnknownHostException
  * 想定内のネットワーク利用不可は Sentry へ送信せず、それ以外の接続の失敗は発生のたびに送信する。
  * 下流（collector）が投げた例外は通信失敗として扱わず、そのまま再送出する（Flow の例外透過性）。
  */
-internal fun <T> HttpClient.webSocketFlow(
+public fun <T> HttpClient.webSocketFlow(
     host: String,
     port: Int,
     path: String,

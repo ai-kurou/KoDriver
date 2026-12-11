@@ -59,12 +59,12 @@ kotlin {
         }
         androidMain {
             dependencies {
+                implementation(projects.core.websocketClient)
                 implementation(libs.androidx.datastore.preferences.android)
                 implementation(libs.androidx.core.ktx)
                 implementation(project.dependencies.platform(libs.ktor.bom))
                 implementation(libs.ktor.clientCore)
                 implementation(libs.ktor.clientOkhttp)
-                implementation(libs.ktor.clientWebsocketsMultiplatform)
             }
         }
         jvmTest.dependencies {
