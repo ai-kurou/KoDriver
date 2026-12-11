@@ -8,7 +8,7 @@ import kurou.kodriver.domain.microphone.model.MICROPHONE_SAMPLE_RATE_HZ
 
 /**
  * Android の [AudioRecord] で [PcmRecorder] を実現する。呼び出し元でマイクの権限を確認してから使う。
- * プラットフォームのAPIを直接呼ぶ薄いアダプターのため、ユニットテストの対象にしない。
+ * 実機のマイクは使えないため、ユニットテストは androidHostTest（Robolectric）で [AudioRecord] を差し替えて振る舞いを検証する。
  */
 internal class AudioRecordPcmRecorder : PcmRecorder {
     @Volatile
