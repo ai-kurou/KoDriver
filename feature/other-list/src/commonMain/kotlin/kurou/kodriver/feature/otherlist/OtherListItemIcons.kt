@@ -6,11 +6,7 @@ import kurou.kodriver.core.designsystem.ReadoutStartSoundSymbols
 
 internal fun otherListItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon =
     when (itemType) {
-        OtherListItemType.AccessLocalNetworkPermission -> MaterialSymbols.WIFI
-
-        OtherListItemType.ServerIp -> MaterialSymbols.COMPUTER
-
-        OtherListItemType.ConsoleIp -> MaterialSymbols.SPORTS_ESPORTS
+        is OtherListItemType.ConnectionSettings -> otherConnectionSettingsItemLeadingSymbol(itemType)
 
         is OtherListItemType.ReadoutSettings -> otherReadoutSettingsItemLeadingSymbol(itemType)
 
@@ -35,6 +31,14 @@ internal fun otherListItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon
         OtherListItemType.License -> MaterialSymbols.DESCRIPTION
 
         OtherListItemType.DebugState -> MaterialSymbols.CODE
+    }
+
+private fun otherConnectionSettingsItemLeadingSymbol(itemType: OtherListItemType.ConnectionSettings): SymbolIcon =
+    when (itemType) {
+        OtherListItemType.AccessLocalNetworkPermission -> MaterialSymbols.WIFI
+        OtherListItemType.ServerIp -> MaterialSymbols.COMPUTER
+        OtherListItemType.ConsoleIp -> MaterialSymbols.SPORTS_ESPORTS
+        OtherListItemType.AutoSwitchSimulator -> MaterialSymbols.SWAP_HORIZ
     }
 
 private fun otherReadoutSettingsItemLeadingSymbol(itemType: OtherListItemType.ReadoutSettings): SymbolIcon =
@@ -78,7 +82,6 @@ private fun otherAppSettingsItemLeadingSymbol(itemType: OtherListItemType.AppSet
         OtherListItemType.DynamicColor -> MaterialSymbols.PALETTE
         OtherListItemType.HapticFeedback -> MaterialSymbols.VIBRATION
         OtherListItemType.Startup -> MaterialSymbols.POWER_SETTINGS_NEW
-        OtherListItemType.AutoSwitchSimulator -> MaterialSymbols.SWAP_HORIZ
     }
 
 private fun otherDataLogItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon =
