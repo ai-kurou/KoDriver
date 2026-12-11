@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.manualreadoutlist
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -176,13 +177,15 @@ internal fun ManualReadoutSetRow(
                         disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
             ) {
-                if (requestCount != 0) {
-                    PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
-                } else {
-                    KoDriverSymbol(
-                        icon = MaterialSymbols.PLAY_ARROW,
-                        contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
-                    )
+                Crossfade(targetState = requestCount != 0, label = "manualReadoutRowPlayIcon") { requesting ->
+                    if (requesting) {
+                        PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
+                    } else {
+                        KoDriverSymbol(
+                            icon = MaterialSymbols.PLAY_ARROW,
+                            contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
+                        )
+                    }
                 }
             }
         }
