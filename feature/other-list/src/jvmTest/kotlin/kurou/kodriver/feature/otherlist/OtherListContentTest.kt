@@ -527,6 +527,9 @@ class OtherListContentTest {
         assertTrue(releasePageOpened)
         assertFalse(backEnabled)
 
+        // Support（詳細あり）
+        navigateToDetailAndBack("開発を支援", "Detail: support")
+
         // License（詳細あり）
         clickListItem("ライセンス")
 
