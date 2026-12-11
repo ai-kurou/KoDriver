@@ -1,6 +1,9 @@
 package kurou.kodriver.feature.manualreadoutlist
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -10,10 +13,14 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutSet
 import org.junit.Rule
@@ -163,5 +170,54 @@ class ManualReadoutListPaneHeaderTest {
         rule.runOnIdle { simulatorId.value = "lmu_windows" }
 
         rule.onNodeWithText(hint).assertDoesNotExist()
+    }
+
+    @Test
+    fun `見出し行は標準表示でも再生ボタン表示でも一覧と一緒にスクロールする`() {
+        val playLayout = mutableStateOf(false)
+        rule.setContent {
+            KoDriverTheme {
+                Box(modifier = Modifier.requiredSize(360.dp, 400.dp)) {
+                    ManualReadoutListPaneContent(
+                        uiState =
+                            ManualReadoutListUiState(
+                                playButtonLayoutEnabled = playLayout.value,
+                                sets = List(40) { ManualReadoutSet("set-$it") },
+                            ),
+                        simulatorId = "lmu_windows",
+                        simulatorName = "LMU",
+                        onAddSet = {},
+                        onReadSet = {},
+                    )
+                }
+            }
+        }
+        listOf(false, true).forEach {
+            rule.runOnIdle { playLayout.value = it }
+            rule.onNodeWithText("40セット").assertIsDisplayed()
+            rule.onNode(hasScrollToIndexAction()).performScrollToIndex(25)
+            rule.onNodeWithText("40セット").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `空状態は高さが足りなければ見出し行ごとスクロールできる`() {
+        rule.setContent {
+            KoDriverTheme {
+                Box(modifier = Modifier.requiredSize(360.dp, 120.dp)) {
+                    ManualReadoutListPaneContent(
+                        uiState = ManualReadoutListUiState(),
+                        simulatorId = "ace_windows",
+                        simulatorName = "ACE",
+                        onAddSet = {},
+                        onReadSet = {},
+                    )
+                }
+            }
+        }
+        rule
+            .onNodeWithText("まだありません", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 }
