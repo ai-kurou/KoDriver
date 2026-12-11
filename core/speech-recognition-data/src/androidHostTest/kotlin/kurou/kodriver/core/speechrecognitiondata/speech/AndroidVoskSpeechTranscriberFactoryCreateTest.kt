@@ -101,6 +101,20 @@ class AndroidVoskSpeechTranscriberFactoryCreateTest {
         }
     }
 
+    @Test
+    fun `認識器の設定に失敗したら作成済みの認識器とモデルを閉じて例外を投げ直す`() {
+        val installed = File(filesDir, VOSK_MODEL_ASSET_DIRECTORY)
+        installed.mkdirs()
+        markInstalled(installed)
+        // 2つ目の認識器（ウェイクワード用）の設定で失敗すると、1つ目（コマンド用）も作成済みの状態で閉じられる
+        val failing = FakeVoskEngine(failAlternativesOnCall = 2)
+
+        assertFailsWith<IllegalStateException> { AndroidVoskSpeechTranscriberFactory(context, failing).create() }
+
+        assertTrue(failing.model.closed)
+        assertEquals(2, failing.recognizers.count { it.closed })
+    }
+
     private fun markInstalled(installed: File) {
         val packageInfo = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
         File(installed, MODEL_READY_MARKER).writeText(packageInfo.lastUpdateTime.toString())
@@ -108,6 +122,7 @@ class AndroidVoskSpeechTranscriberFactoryCreateTest {
 
     private class FakeVoskEngine(
         private val failOnCall: Int = 0,
+        private val failAlternativesOnCall: Int = 0,
     ) : VoskEngine {
         val model = FakeModel()
         val recognizers = mutableListOf<FakeRecognizer>()
@@ -125,7 +140,7 @@ class AndroidVoskSpeechTranscriberFactoryCreateTest {
         ): VoskRecognizerPort {
             grammars += grammar
             check(grammars.size != failOnCall) { "fail" }
-            return FakeRecognizer().also { recognizers += it }
+            return FakeRecognizer(failAlternatives = grammars.size == failAlternativesOnCall).also { recognizers += it }
         }
     }
 
@@ -137,10 +152,14 @@ class AndroidVoskSpeechTranscriberFactoryCreateTest {
         }
     }
 
-    private class FakeRecognizer : VoskRecognizerPort {
+    private class FakeRecognizer(
+        private val failAlternatives: Boolean = false,
+    ) : VoskRecognizerPort {
         var closed = false
 
-        override fun setMaxAlternatives(count: Int) = Unit
+        override fun setMaxAlternatives(count: Int) {
+            check(!failAlternatives) { "fail" }
+        }
 
         override fun acceptWaveForm(
             pcm: ByteArray,
