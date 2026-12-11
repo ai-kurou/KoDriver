@@ -235,4 +235,28 @@ class ObserveLmuWindowsBrakeWearRemainingUseCaseTest {
             verify(exactly = 1) { classRepo.vehicleClassStream() }
             confirmVerified(wearRepo, classRepo)
         }
+
+    @Test
+    fun `名前のある未知のクラスに変わると最大値を取り直す`() =
+        runTest {
+            val classes = MutableSharedFlow<LmuWindowsVehicleClassData>()
+            val wears = MutableSharedFlow<LmuWindowsBrakeWearData?>()
+            every { wearRepo.brakeWearStream() } returns wears
+            every { classRepo.vehicleClassStream() } returns classes
+            val useCase = ObserveLmuWindowsBrakeWearRemainingUseCase(wearRepo, classRepo)
+            val results = mutableListOf<Int?>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                useCase().collect { results.add(it.frontLeftPercent()) }
+            }
+
+            classes.emit(LmuWindowsVehicleClassData.Hypercar)
+            wears.emit(wear(0.036f))
+            classes.emit(LmuWindowsVehicleClassData.fromRawValue("Unknown class"))
+            wears.emit(wear(0.0305f))
+
+            assertEquals(listOf<Int?>(100, 100), results)
+            verify(exactly = 1) { wearRepo.brakeWearStream() }
+            verify(exactly = 1) { classRepo.vehicleClassStream() }
+            confirmVerified(wearRepo, classRepo)
+        }
 }
