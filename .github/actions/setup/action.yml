@@ -21,6 +21,7 @@ runs:
     # ローカル向けの gradle.properties（ヒープ2GB・workers.max=2）は変更せず、GRADLE_USER_HOME の
     # gradle.properties はプロジェクトの gradle.properties より優先される。
     # ヒープを16GBいっぱいにしないのは、テストJVM・OS・ネイティブ領域の分を残すため。
+    # 依存取得が Maven Central の 429 等で失敗しないよう、リトライ回数とバックオフ（指数的に増える初期待ち時間）も上げる。
     - name: Configure Gradle for CI runners
       shell: bash
       run: |
@@ -29,4 +30,6 @@ runs:
         {
           echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8"
           echo "org.gradle.workers.max=4"
+          echo "systemProp.org.gradle.internal.repository.max.tentatives=5"
+          echo "systemProp.org.gradle.internal.repository.initial.backoff=2000"
         } >> "$gradle_home/gradle.properties"
