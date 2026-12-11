@@ -328,9 +328,13 @@ internal fun ManualReadoutListPaneContent(
                 modifier =
                     Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(KoDriverSpacing.large)
-                        // 共通シェルが右下に重ねる音声認識のチップの上に置く
-                        .padding(bottom = bottomEndOverlayInset),
+                        // 下端は、共通シェルが右下に重ねる音声認識のチップがあればその上、なければ通常の余白だけ空ける
+                        .padding(
+                            start = KoDriverSpacing.large,
+                            top = KoDriverSpacing.large,
+                            end = KoDriverSpacing.large,
+                            bottom = maxOf(bottomEndOverlayInset, KoDriverSpacing.large),
+                        ),
             ) {
                 ExtendedFloatingActionButton(
                     onClick = addSet,

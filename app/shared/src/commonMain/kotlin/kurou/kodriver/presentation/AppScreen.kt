@@ -68,6 +68,7 @@ import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListViewModel
 import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
 import kurou.kodriver.feature.otherlist.rememberOpenTtsSettings
+import kurou.kodriver.feature.speechrecognition.SPEECH_RECOGNITION_CHIP_MARGIN
 import kurou.kodriver.feature.speechrecognition.SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
 import kurou.kodriver.feature.speechrecognition.rememberSpeechRecognition
 import kurou.kodriver.feature.speechrecognition.speechRecognitionChipOverlayInset
@@ -567,12 +568,12 @@ private fun AppScreenScaffold(
             Modifier
                 .align(Alignment.BottomEnd)
                 .padding(
-                    end = AppSpacing.large,
+                    end = SPEECH_RECOGNITION_CHIP_MARGIN,
                     bottom =
                         if (resolvedLayoutType == NavigationSuiteType.NavigationBar) {
                             NAVIGATION_BAR_OVERLAY_BOTTOM_OFFSET
                         } else {
-                            AppSpacing.large
+                            SPEECH_RECOGNITION_CHIP_MARGIN
                         },
                 ),
         )

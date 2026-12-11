@@ -21,7 +21,7 @@ class ManualReadoutListPaneOverlayInsetTest {
     private var density = 1f
 
     @Test
-    fun `右下に重なる要素があるときは追加ボタンをその分だけ上に置く`() {
+    fun `右下に重なる要素があるときは追加ボタンをその上に置く`() {
         rule.setContent {
             density = LocalDensity.current.density
             CompositionLocalProvider(LocalBottomEndOverlayInset provides inset.value) {
@@ -43,7 +43,8 @@ class ManualReadoutListPaneOverlayInsetTest {
         rule.waitForIdle()
         val withOverlay = addButtonBottom()
 
-        assertEquals(OVERLAY_INSET.value * density, withoutOverlay - withOverlay, absoluteTolerance = 0.5f)
+        // 重なる要素がないときの下の余白（16dp）との差だけ上へ動く
+        assertEquals((OVERLAY_INSET - 16.dp).value * density, withoutOverlay - withOverlay, absoluteTolerance = 0.5f)
     }
 
     private fun addButtonBottom(): Float {
@@ -52,6 +53,6 @@ class ManualReadoutListPaneOverlayInsetTest {
     }
 
     private companion object {
-        val OVERLAY_INSET: Dp = 52.dp
+        val OVERLAY_INSET: Dp = 68.dp
     }
 }
