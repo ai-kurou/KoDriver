@@ -211,7 +211,7 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 `ObserveLowVolumeWarningUseCase` は同じ表示設定の下で無音の原因を音量値より優先して `LowVolumeWarning` に載せる。
 
 
-手動読み上げ一覧の再生ボタン表示設定は `MANUAL_READOUT_PLAY_BUTTON_LAYOUT_ENABLED_DEFAULT`（false）を既定値とする。
+手動読み上げ一覧の再生ボタン表示設定は `:core:manual-readout-domain` の `MANUAL_READOUT_PLAY_BUTTON_LAYOUT_ENABLED_DEFAULT`（false）を既定値とする。
 
 
 LMUピットタイミングの燃料は `LmuWindowsReadoutItemKey.PitTiming.Fuel`（`lmu_windows_auto_pit_timing_fuel`）で保存する。
