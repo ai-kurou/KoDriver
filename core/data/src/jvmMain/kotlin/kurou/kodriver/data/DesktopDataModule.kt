@@ -42,7 +42,6 @@ import kurou.kodriver.data.preferences.createVoiceSpeedPreferencesRepository
 import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
 import kurou.kodriver.data.process.JvmSimulatorProcessRepository
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
-import kurou.kodriver.data.telemetrylog.createTelemetryLogRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.debug.repository.DebugReadoutRequestRepository
@@ -88,7 +87,6 @@ import kurou.kodriver.domain.serverconnection.repository.ConsoleAddressPreferenc
 import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabledRepository
 import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionTranscriptRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyPreferencesRepository
-import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
@@ -100,7 +98,7 @@ import org.koin.dsl.module
  * app エントリーポイント（desktopApp）で composition root として束ねられる。ここで束ねた
  * Repository 実装が、各 feature モジュールの UseCase から get() で解決される。
  * 大半は引数 `directory` 配下（Desktop アプリは `~/.kodriver`）の DataStore バインド。例外は AppUpdate（GitHub ネットワーク）・
- * KeepScreenOn（プラットフォーム実装）・TelemetryLog（Room DB）。Android 版は AndroidDataModule を参照。
+ * KeepScreenOn（プラットフォーム実装）。Android 版は AndroidDataModule を参照。
  */
 public fun desktopDataModule(directory: String): Module =
     module {
@@ -110,7 +108,7 @@ public fun desktopDataModule(directory: String): Module =
         includes(desktopDataModuleSimulatorPreferences(directory))
         includes(desktopDataModuleAudioPreferences(directory))
         includes(desktopDataModuleAppPreferences(directory))
-        includes(desktopDataModulePlatform(directory))
+        includes(desktopDataModulePlatform())
     }
 
 /** 設定リセット（Core 側の Resetter 実装を、各種 Repository を get() で解決して束ねる）。 */
@@ -230,8 +228,8 @@ private fun desktopDataModuleAppPreferences(directory: String) =
         }
     }
 
-/** プラットフォーム依存・ネットワーク・ログの Repository バインド。 */
-private fun desktopDataModulePlatform(directory: String) =
+/** プラットフォーム依存・ネットワークの Repository バインド。 */
+private fun desktopDataModulePlatform() =
     module {
         // アプリ更新確認（GitHub リリース API を叩くネットワーク実装）
         single<AppUpdateRepository> { GitHubAppReleaseRepository() }
@@ -244,10 +242,6 @@ private fun desktopDataModulePlatform(directory: String) =
         single<HapticFeedbackAvailabilityRepository> { JvmHapticFeedbackAvailabilityRepository() }
         // ACCESS_LOCAL_NETWORK 権限（プラットフォーム固有実装。Desktop はこの権限自体が存在しないため常に許可済み扱い）
         single<AccessLocalNetworkPermissionRepository> { JvmAccessLocalNetworkPermissionRepository() }
-        // テレメトリログ（Room データベース）
-        single<TelemetryLogRepository> {
-            createTelemetryLogRepository(directory = directory)
-        }
         // シミュレーターのプロセス起動検出（実行中プロセスの実行ファイル名をポーリング）
         single<SimulatorProcessRepository> { JvmSimulatorProcessRepository() }
     }

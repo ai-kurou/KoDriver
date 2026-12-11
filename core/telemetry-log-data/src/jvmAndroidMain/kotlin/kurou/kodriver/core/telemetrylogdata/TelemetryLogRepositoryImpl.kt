@@ -1,4 +1,4 @@
-package kurou.kodriver.data.telemetrylog
+package kurou.kodriver.core.telemetrylogdata
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

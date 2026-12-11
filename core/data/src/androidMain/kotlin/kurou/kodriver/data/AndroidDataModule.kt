@@ -48,7 +48,6 @@ import kurou.kodriver.data.preferences.createVoiceSpeedPreferencesRepository
 import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
 import kurou.kodriver.data.release.HttpServerVersionRepository
-import kurou.kodriver.data.telemetrylog.createTelemetryLogRepository
 import kurou.kodriver.data.websocket.WebSocketSimulatorProcessRepository
 import kurou.kodriver.data.websocket.createWebSocketHttpClient
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
@@ -99,7 +98,6 @@ import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabl
 import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionTranscriptRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyPreferencesRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyRepository
-import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
@@ -136,7 +134,7 @@ private val Context.hapticFeedbackEnabledDataStore by preferencesDataStore(
  * app エントリーポイント（androidApp）で composition root として束ねられ、各 feature モジュールの
  * UseCase が get() で解決する Repository 実装を提供する。デスクトップ版（DesktopDataModule）との違いは、
  * LMU の走行データは別登録の `androidLmuWindowsDataModule` が **KoDriver サーバーへの WebSocket** から取得する。
- * 大半は DataStore バインドで、ServerVersion/AppUpdate はネットワーク、TelemetryLog は Room DB。
+ * 大半は DataStore バインドで、ServerVersion/AppUpdate はネットワーク。
  */
 public fun androidDataModule(context: Context): Module =
     module {
@@ -296,7 +294,7 @@ private fun androidDataModuleAppSettings(context: Context) =
     }
 
 /**
- * androidDataModule から分離した共通の DataStore バインドと TelemetryLog（LongMethod 対策）。
+ * androidDataModule から分離した共通の DataStore バインド（LongMethod 対策）。
  */
 private fun androidDataModuleCommonPreferences(context: Context) =
     module {
@@ -305,10 +303,6 @@ private fun androidDataModuleCommonPreferences(context: Context) =
         }
         single<FeedbackCooldownPreferencesRepository> {
             createFeedbackCooldownPreferencesRepository(context.filesDir.absolutePath)
-        }
-        // テレメトリログ（Room データベース）
-        single<TelemetryLogRepository> {
-            createTelemetryLogRepository(context = context)
         }
     }
 

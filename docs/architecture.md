@@ -25,6 +25,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:feedback-domain` | フィードバック送信のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-feedback-domain.svg) |
 | `:core:debug-domain` | デバッグ表示の読み上げ要求・カード順序のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-debug-domain.svg) |
 | `:core:data` | 共通 DataStore、HTTP/WebSocketクライアント、共通リポジトリ実装（JVM / Android） | [図](graphs/core-data.svg) |
+| `:core:telemetry-log-data` | テレメトリログの Room データベースとリポジトリ実装（JVM / Android） | [図](graphs/core-telemetry-log-data.svg) |
 | `:core:feedback-data` | Sentry User Feedback へのフィードバック送信のリポジトリ実装（JVM / Android） | [図](graphs/core-feedback-data.svg) |
 | `:core:lmu-windows-data` | LMU Windows共有メモリ読み取り（JVM）、設定永続化（JVM / Android）、Android WebSocketクライアント | [図](graphs/core-lmu-windows-data.svg) |
 | `:core:lmu-windows-rest-api-data` | LMU内蔵ローカルREST API利用（JVM）向けのモジュール。現時点ではブレーキ摩耗用に `RepairAndRefuel` の DataSource・`wearables.brakes` のポーリング Repository と Mapper のみ実装（過去に実装した天気予報機能は削除済み、詳細は `docs/lmu-windows-rest-api.md` の調査メモを参照） | [図](graphs/core-lmu-windows-rest-api-data.svg) |

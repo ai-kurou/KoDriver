@@ -10,7 +10,7 @@ import org.koin.dsl.module
 /**
  * フィードバック送信詳細（other-feedback-detail feature）の Koin モジュール。
  *
- * 消費（get で解決）: TelemetryLogRepository・FeedbackCooldownPreferencesRepository（:core:data で登録）。
+ * 消費（get で解決）: TelemetryLogRepository（:core:telemetry-log-data で登録）・FeedbackCooldownPreferencesRepository（:core:data で登録）。
  */
 public val otherFeedbackDetailModule: Module =
     module {

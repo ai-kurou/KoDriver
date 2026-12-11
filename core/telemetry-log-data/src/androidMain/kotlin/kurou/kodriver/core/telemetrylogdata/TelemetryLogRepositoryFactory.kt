@@ -1,4 +1,4 @@
-package kurou.kodriver.data.telemetrylog
+package kurou.kodriver.core.telemetrylogdata
 
 import android.content.Context
 import androidx.room.Room

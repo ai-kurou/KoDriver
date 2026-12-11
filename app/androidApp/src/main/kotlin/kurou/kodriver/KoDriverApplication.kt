@@ -14,6 +14,7 @@ import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
 import kurou.kodriver.core.lmuwindowsdata.androidLmuWindowsDataModule
 import kurou.kodriver.core.serverdiscoverydata.serverDiscoveryDataModule
 import kurou.kodriver.core.speechrecognitiondata.speechRecognitionDataModule
+import kurou.kodriver.core.telemetrylogdata.telemetryLogDataModule
 import kurou.kodriver.core.texttospeechdata.textToSpeechDataModule
 import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
 import kurou.kodriver.data.androidDataModule
@@ -52,6 +53,7 @@ public class KoDriverApplication : Application() {
             modules(
                 listOf(
                     androidDataModule(this@KoDriverApplication),
+                    telemetryLogDataModule(this@KoDriverApplication),
                     feedbackDataModule,
                     androidLmuWindowsDataModule(this@KoDriverApplication),
                     androidAceWindowsDataModule(this@KoDriverApplication),
