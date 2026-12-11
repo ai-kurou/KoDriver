@@ -44,6 +44,7 @@ import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.predictiveBackDetailPane
 import kurou.kodriver.core.designsystem.shouldCollapseDetailPane
+import kurou.kodriver.core.designsystem.takeUnlessHinged
 import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -184,7 +185,7 @@ internal fun ManualReadoutContentScaffold(
         ListDetailPaneScaffold(
             directive = navigator.scaffoldDirective.withoutAutoFocusOnCurrentDestination(),
             scaffoldState = navigator.scaffoldState,
-            paneExpansionState = paneExpansionState,
+            paneExpansionState = paneExpansionState.takeUnlessHinged(navigator.scaffoldDirective),
             paneExpansionDragHandle = { VerticalDivider() },
             modifier = Modifier.fillMaxSize(),
             listPane = {

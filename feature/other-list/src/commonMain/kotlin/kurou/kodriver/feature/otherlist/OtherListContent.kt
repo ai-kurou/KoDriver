@@ -46,6 +46,7 @@ import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.predictiveBackDetailPane
 import kurou.kodriver.core.designsystem.shouldCollapseDetailPane
+import kurou.kodriver.core.designsystem.takeUnlessHinged
 import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
 import kurou.kodriver.feature.otherlist.generated.resources.Res
 import kurou.kodriver.feature.otherlist.generated.resources.auto_readout_settings_reset_failure
@@ -275,7 +276,7 @@ public fun OtherListContent(
         ListDetailPaneScaffold(
             directive = navigator.scaffoldDirective.withoutAutoFocusOnCurrentDestination(),
             scaffoldState = navigator.scaffoldState,
-            paneExpansionState = paneExpansionState,
+            paneExpansionState = paneExpansionState.takeUnlessHinged(navigator.scaffoldDirective),
             paneExpansionDragHandle = { VerticalDivider() },
             modifier = Modifier.constrainToTabletopTopPane(windowPosture),
             listPane = {
