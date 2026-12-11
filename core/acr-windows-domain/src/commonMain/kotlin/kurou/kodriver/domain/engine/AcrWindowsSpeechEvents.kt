@@ -1,6 +1,8 @@
 package kurou.kodriver.domain.engine
 
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_REMAINING_DISTANCE_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
@@ -58,7 +60,8 @@ public data class AcrWindowsRemainingDistance(
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.RemainingDistance.Root
-    override val narratedText: String = formatAcrWindowsRemainingDistanceReadoutText(meters)
+    override val narratedText: String =
+        formatAcrWindowsRemainingDistanceReadoutText(ACR_WINDOWS_REMAINING_DISTANCE_READOUT_TEXT_DEFAULT, meters)
 
     override fun withResolvedText(text: String): AcrWindowsRemainingDistance = copy(resolvedText = text)
 }
@@ -70,7 +73,12 @@ public data class AcrWindowsStageProgressMilestone(
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.RemainingDistance.Root
-    override val narratedText: String = formatAcrWindowsStageProgressReadoutText(numerator, denominator)
+    override val narratedText: String =
+        formatAcrWindowsStageProgressReadoutText(
+            ACR_WINDOWS_STAGE_PROGRESS_READOUT_TEXT_DEFAULT,
+            numerator,
+            denominator,
+        )
 
     override fun withResolvedText(text: String): AcrWindowsStageProgressMilestone = copy(resolvedText = text)
 }
