@@ -353,7 +353,6 @@ class AppTest {
 
         clickItem("その他")
         clickItem("ゲーム機・SimHubへ接続するIPアドレス")
-        clickItem("音量")
         clickItem("読み上げ音声")
         waitUntilDisplayed("テスト音声")
         clickItem("テスト音声")
@@ -367,8 +366,11 @@ class AppTest {
         scrollToItem("声の高さ")
         clickItem("声の高さ")
         waitUntilDisplayed("読み上げ音声の高さを設定します。")
+        scrollToItem("読み上げ開始音")
         clickItem("読み上げ開始音")
         clickItem("キャンセル")
+        scrollToItem("音量")
+        clickItem("音量")
         // 「テレメトリ受信中は画面をスリープさせない」は Desktop では表示されないため、AppTest では対象外。
         scrollToItem("テーマ")
         clickItem("テーマ")

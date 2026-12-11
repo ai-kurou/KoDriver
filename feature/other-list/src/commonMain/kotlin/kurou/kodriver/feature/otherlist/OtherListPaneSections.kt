@@ -95,10 +95,9 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.AccessLocalNetworkPermission,
         OtherListItemType.ServerIp,
         OtherListItemType.ConsoleIp,
+        OtherListItemType.AutoSwitchSimulator,
         -> OtherListSection.ConnectionSettings
 
-        OtherListItemType.ServerIp,
-        OtherListItemType.ConsoleIp,
         OtherListItemType.Volume,
         OtherListItemType.Voice,
         OtherListItemType.VoiceSpeed,
@@ -126,7 +125,6 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.DynamicColor,
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
-        OtherListItemType.AutoSwitchSimulator,
         -> OtherListSection.AppSettings
 
         OtherListItemType.ShowLogs,
@@ -156,16 +154,8 @@ private fun otherDataLogItemDisplayName(itemType: OtherListItemType): String =
 @Composable
 internal fun otherItemDisplayName(itemType: OtherListItemType): String =
     when (itemType) {
-        OtherListItemType.AccessLocalNetworkPermission -> {
-            stringResource(Res.string.item_access_local_network_permission)
-        }
-
-        OtherListItemType.ServerIp -> {
-            stringResource(Res.string.item_server_ip)
-        }
-
-        OtherListItemType.ConsoleIp -> {
-            stringResource(Res.string.item_console_ip)
+        is OtherListItemType.ConnectionSettings -> {
+            otherConnectionSettingsItemDisplayName(itemType)
         }
 
         is OtherListItemType.ReadoutSettings -> {
@@ -214,6 +204,26 @@ internal fun otherItemDisplayName(itemType: OtherListItemType): String =
     }
 
 @Composable
+private fun otherConnectionSettingsItemDisplayName(itemType: OtherListItemType.ConnectionSettings): String =
+    when (itemType) {
+        OtherListItemType.AccessLocalNetworkPermission -> {
+            stringResource(Res.string.item_access_local_network_permission)
+        }
+
+        OtherListItemType.ServerIp -> {
+            stringResource(Res.string.item_server_ip)
+        }
+
+        OtherListItemType.ConsoleIp -> {
+            stringResource(Res.string.item_console_ip)
+        }
+
+        OtherListItemType.AutoSwitchSimulator -> {
+            stringResource(Res.string.item_auto_switch_simulator)
+        }
+    }
+
+@Composable
 private fun otherReadoutSettingsItemDisplayName(itemType: OtherListItemType.ReadoutSettings): String =
     when (itemType) {
         OtherListItemType.Volume -> stringResource(Res.string.item_volume)
@@ -243,7 +253,6 @@ private fun otherAppSettingsItemDisplayName(itemType: OtherListItemType.AppSetti
         OtherListItemType.DynamicColor -> stringResource(Res.string.item_dynamic_color)
         OtherListItemType.HapticFeedback -> stringResource(Res.string.item_haptic_feedback)
         OtherListItemType.Startup -> stringResource(Res.string.item_startup)
-        OtherListItemType.AutoSwitchSimulator -> stringResource(Res.string.item_auto_switch_simulator)
     }
 
 @Composable

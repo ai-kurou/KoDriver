@@ -15,11 +15,11 @@ class OtherListItemsTest {
     }
 
     @Test
-    fun `声の高さを読み上げ設定の最下部に含める`() {
+    fun `声の高さを読み上げ開始音の前に含める`() {
         val items = buildOtherListItems()
 
         assertEquals(OtherListItemType.VoicePitch, items[items.indexOf(OtherListItemType.VoiceSpeed) + 1])
-        assertEquals(OtherListItemType.Theme, items[items.indexOf(OtherListItemType.VoicePitch) + 1])
+        assertEquals(OtherListItemType.ReadoutStartSound, items[items.indexOf(OtherListItemType.VoicePitch) + 1])
     }
 
     @Test
@@ -36,11 +36,12 @@ class OtherListItemsTest {
         assertEquals(
             listOf(
                 OtherListItemType.ConsoleIp,
-                OtherListItemType.Volume,
-                OtherListItemType.ReadoutStartSound,
+                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.Voice,
                 OtherListItemType.VoiceSpeed,
                 OtherListItemType.VoicePitch,
+                OtherListItemType.ReadoutStartSound,
+                OtherListItemType.Volume,
                 OtherListItemType.Theme,
                 OtherListItemType.OverlayVisible,
                 OtherListItemType.OverlayTextSize,
@@ -49,7 +50,6 @@ class OtherListItemsTest {
                 OtherListItemType.MicrophoneCutQuietSound,
                 OtherListItemType.WakeWordHotkey,
                 OtherListItemType.Startup,
-                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,
