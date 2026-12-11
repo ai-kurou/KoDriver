@@ -7,7 +7,7 @@ digraph G {
   ":app:androidBenchmark" [label=":app:androidBenchmark", fillcolor="#FFE0B2", color="#FB8C00"]
   ":app:desktopApp" [label=":app:desktopApp", fillcolor="#FFE0B2", color="#FB8C00"]
   ":app:shared" [label=":app:shared", fillcolor="#FFE0B2", color="#FB8C00"]
-  ":core:*-data" [label=":core:*-data\n7 modules", fillcolor="#BBDEFB", color="#1E88E5"]
+  ":core:*-data" [label=":core:*-data\n8 modules", fillcolor="#BBDEFB", color="#1E88E5"]
   ":core:*-domain" [label=":core:*-domain\n9 modules", fillcolor="#E1BEE7", color="#8E24AA"]
   ":core:ace-windows-data" [label=":core:ace-windows-data", fillcolor="#BBDEFB", color="#1E88E5"]
   ":core:ace-windows-domain" [label=":core:ace-windows-domain", fillcolor="#E1BEE7", color="#8E24AA"]
