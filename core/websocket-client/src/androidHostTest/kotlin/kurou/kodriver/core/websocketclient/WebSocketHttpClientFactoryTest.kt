@@ -1,6 +1,6 @@
 @file:Suppress("FunctionNaming")
 
-package kurou.kodriver.core.lmuwindowsdata.websocket
+package kurou.kodriver.core.websocketclient
 
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.websocket.Frame

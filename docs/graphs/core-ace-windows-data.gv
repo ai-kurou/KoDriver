@@ -8,9 +8,11 @@ digraph G {
   ":core:auto-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:server-connection-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:websocket-client" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
   ":core:windows-shared-memory" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
   ":app:androidApp" -> ":core:ace-windows-data"
   ":app:desktopApp" -> ":core:ace-windows-data"
+  ":core:ace-windows-data" -> ":core:websocket-client"
   ":core:ace-windows-data" -> ":core:domain"
   ":core:ace-windows-data" -> ":core:ace-windows-domain"
   ":core:ace-windows-data" -> ":core:auto-readout-domain"
@@ -19,4 +21,5 @@ digraph G {
   ":core:ace-windows-domain" -> ":core:domain"
   ":core:auto-readout-domain" -> ":core:domain"
   ":core:server-connection-domain" -> ":core:domain"
+  ":core:websocket-client" -> ":core:domain"
 }

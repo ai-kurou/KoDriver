@@ -178,6 +178,9 @@ moduleGraphAssert {
         ":feature:.* -> :core:designsystem",
         // core:data 系 → core:domain（.*data にマッチ: core:data, core:*-data。core:designsystem は除外される）
         ":core:.*data -> :core:domain",
+        // KoDriver サーバーの WebSocket へ接続する data モジュール → core:websocket-client（再接続付きクライアントの共通基盤）
+        ":core:(lmu-windows-|ace-windows-|acr-windows-)?data -> :core:websocket-client",
+        ":core:websocket-client -> :core:domain",
         // LMU / ACE / ACR の Windows 共有メモリ系データモジュール → core:windows-shared-memory（Windows共有メモリI/Oの共通基盤）
         ":core:(lmu|ace|acr)-windows-data -> :core:windows-shared-memory",
         // narrator系featureモジュール → core:narrator（開始音のWAV再生・TTS読み上げ制御・SoundPlayer・NarratorEngineの共通基盤。

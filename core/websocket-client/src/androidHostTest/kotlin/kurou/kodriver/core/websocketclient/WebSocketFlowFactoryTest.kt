@@ -1,6 +1,6 @@
 @file:Suppress("FunctionNaming")
 
-package kurou.kodriver.core.acrwindowsdata.websocket
+package kurou.kodriver.core.websocketclient
 
 import io.ktor.client.plugins.websocket.webSocket
 import kotlinx.coroutines.CancellationException

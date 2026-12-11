@@ -24,7 +24,8 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:speech-recognition-domain` | 音声認識のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-speech-recognition-domain.svg) |
 | `:core:feedback-domain` | フィードバック送信のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-feedback-domain.svg) |
 | `:core:debug-domain` | デバッグ表示の読み上げ要求・カード順序のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-debug-domain.svg) |
-| `:core:data` | 共通 DataStore、HTTP/WebSocketクライアント、共通リポジトリ実装（JVM / Android） | [図](graphs/core-data.svg) |
+| `:core:data` | 共通 DataStore、HTTPクライアント、共通リポジトリ実装（JVM / Android） | [図](graphs/core-data.svg) |
+| `:core:websocket-client` | KoDriver サーバーへ接続する Android 向け WebSocket クライアントの共通部品（再接続付き `Flow`） | [図](graphs/core-websocket-client.svg) |
 | `:core:telemetry-log-data` | テレメトリログの Room データベースとリポジトリ実装（JVM / Android） | [図](graphs/core-telemetry-log-data.svg) |
 | `:core:feedback-data` | Sentry User Feedback へのフィードバック送信のリポジトリ実装（JVM / Android） | [図](graphs/core-feedback-data.svg) |
 | `:core:lmu-windows-data` | LMU Windows共有メモリ読み取り（JVM）、設定永続化（JVM / Android）、Android WebSocketクライアント | [図](graphs/core-lmu-windows-data.svg) |
