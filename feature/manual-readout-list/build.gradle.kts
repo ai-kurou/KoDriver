@@ -35,6 +35,11 @@ kotlin {
                     "build-logic/src/featureComposeScreenshotAndroidHostTest/kotlin",
                 ),
             )
+            kotlin.srcDir(
+                rootProject.layout.projectDirectory.dir(
+                    "build-logic/src/paneDirectiveAndroidHostTest/kotlin",
+                ),
+            )
             dependencies {
                 implementation(libs.kotlin.testJunit)
                 implementation(libs.junit)
