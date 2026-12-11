@@ -9,6 +9,7 @@ import io.sentry.protocol.User
 import kurou.kodriver.core.acewindowsdata.androidAceWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.androidAcrWindowsDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
+import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
 import kurou.kodriver.core.lmuwindowsdata.androidLmuWindowsDataModule
 import kurou.kodriver.core.serverdiscoverydata.serverDiscoveryDataModule
@@ -53,6 +54,7 @@ public class KoDriverApplication : Application() {
                 listOf(
                     androidDataModule(this@KoDriverApplication),
                     telemetryLogDataModule(this@KoDriverApplication),
+                    feedbackDataModule,
                     androidLmuWindowsDataModule(this@KoDriverApplication),
                     androidAceWindowsDataModule(this@KoDriverApplication),
                     androidAcrWindowsDataModule(this@KoDriverApplication),

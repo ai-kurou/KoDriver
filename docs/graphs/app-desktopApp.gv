@@ -7,19 +7,19 @@ digraph G {
   ":core:acr-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:device-volume-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
+  ":core:feedback-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:gt7-ps5-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:lmu-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:lmu-windows-rest-api-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:server-discovery-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:speech-recognition-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
-  ":core:telemetry-log-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:text-to-speech-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:windows-hotkey-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:windows-startup-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":server" [fillcolor="#F8BBD0", color="#D81B60", penwidth=1]
   ":app:desktopApp" -> ":app:shared"
   ":app:desktopApp" -> ":core:data"
-  ":app:desktopApp" -> ":core:telemetry-log-data"
+  ":app:desktopApp" -> ":core:feedback-data"
   ":app:desktopApp" -> ":core:lmu-windows-data"
   ":app:desktopApp" -> ":core:lmu-windows-rest-api-data"
   ":app:desktopApp" -> ":core:gt7-ps5-data"

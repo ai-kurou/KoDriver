@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.app.shared)
     implementation(projects.core.data)
     implementation(projects.core.telemetryLogData)
+    implementation(projects.core.feedbackData)
     implementation(projects.core.lmuWindowsData)
     implementation(projects.core.lmuWindowsRestApiData)
     implementation(projects.core.gt7Ps5Data)

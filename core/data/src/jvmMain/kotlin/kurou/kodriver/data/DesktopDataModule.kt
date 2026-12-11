@@ -3,7 +3,6 @@ package kurou.kodriver.data
 import kurou.kodriver.data.debugreadout.InMemoryDebugReadoutRequestRepository
 import kurou.kodriver.data.device.JvmAccessLocalNetworkPermissionRepository
 import kurou.kodriver.data.device.JvmHapticFeedbackAvailabilityRepository
-import kurou.kodriver.data.feedback.SentryFeedbackSenderRepository
 import kurou.kodriver.data.manualreadout.InMemoryManualReadoutItemRequestRepository
 import kurou.kodriver.data.manualreadout.InMemoryManualReadoutItemSpokenRepository
 import kurou.kodriver.data.manualreadout.InMemoryManualReadoutRequestRepository
@@ -48,7 +47,6 @@ import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.debug.repository.DebugReadoutRequestRepository
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
 import kurou.kodriver.domain.feedback.repository.FeedbackCooldownPreferencesRepository
-import kurou.kodriver.domain.feedback.repository.FeedbackSenderRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemSpokenRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
@@ -230,7 +228,7 @@ private fun desktopDataModuleAppPreferences(directory: String) =
         }
     }
 
-/** プラットフォーム依存・ネットワーク・フィードバック送信の Repository バインド。 */
+/** プラットフォーム依存・ネットワークの Repository バインド。 */
 private fun desktopDataModulePlatform() =
     module {
         // アプリ更新確認（GitHub リリース API を叩くネットワーク実装）
@@ -244,7 +242,6 @@ private fun desktopDataModulePlatform() =
         single<HapticFeedbackAvailabilityRepository> { JvmHapticFeedbackAvailabilityRepository() }
         // ACCESS_LOCAL_NETWORK 権限（プラットフォーム固有実装。Desktop はこの権限自体が存在しないため常に許可済み扱い）
         single<AccessLocalNetworkPermissionRepository> { JvmAccessLocalNetworkPermissionRepository() }
-        single<FeedbackSenderRepository> { SentryFeedbackSenderRepository() }
         // シミュレーターのプロセス起動検出（実行中プロセスの実行ファイル名をポーリング）
         single<SimulatorProcessRepository> { JvmSimulatorProcessRepository() }
     }

@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import kurou.kodriver.core.acewindowsdata.androidAceWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.androidAcrWindowsDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
+import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
 import kurou.kodriver.core.lmuwindowsdata.androidLmuWindowsDataModule
 import kurou.kodriver.core.serverdiscoverydata.serverDiscoveryDataModule
@@ -51,6 +52,7 @@ class AndroidKoinModuleGraphTest {
             listOf(
                 androidDataModule(context),
                 telemetryLogDataModule(context),
+                feedbackDataModule,
                 androidLmuWindowsDataModule(context),
                 androidAceWindowsDataModule(context),
                 androidAcrWindowsDataModule(context),

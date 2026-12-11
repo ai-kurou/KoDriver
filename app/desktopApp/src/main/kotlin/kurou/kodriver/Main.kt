@@ -23,6 +23,7 @@ import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
 import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
+import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
 import kurou.kodriver.core.lmuwindowsdata.lmuWindowsDataModule
@@ -85,6 +86,7 @@ private fun desktopPreferencesModules(directory: String) =
     listOf(
         desktopDataModule(directory),
         telemetryLogDataModule(directory),
+        feedbackDataModule,
         desktopAceWindowsPreferencesDataModule(directory),
         desktopAcrWindowsPreferencesDataModule(directory),
         desktopLmuWindowsPreferencesDataModule(directory),
