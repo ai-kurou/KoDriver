@@ -6,7 +6,6 @@ import io.ktor.client.HttpClient
 import kurou.kodriver.data.debugreadout.InMemoryDebugReadoutRequestRepository
 import kurou.kodriver.data.device.AndroidAccessLocalNetworkPermissionRepository
 import kurou.kodriver.data.device.AndroidHapticFeedbackAvailabilityRepository
-import kurou.kodriver.data.feedback.SentryFeedbackSenderRepository
 import kurou.kodriver.data.hotkey.UnsupportedManualReadoutHotkeyRepository
 import kurou.kodriver.data.hotkey.UnsupportedWakeWordHotkeyRepository
 import kurou.kodriver.data.manualreadout.InMemoryManualReadoutItemRequestRepository
@@ -57,7 +56,6 @@ import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.debug.repository.DebugReadoutRequestRepository
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
 import kurou.kodriver.domain.feedback.repository.FeedbackCooldownPreferencesRepository
-import kurou.kodriver.domain.feedback.repository.FeedbackSenderRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutHotkeyRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemSpokenRepository
@@ -221,7 +219,6 @@ private fun androidDataModuleMisc(context: Context) =
         // ネットワーク（KoDriver サーバーのバージョン取得 / GitHub リリース確認）
         single<ServerVersionRepository> { HttpServerVersionRepository() }
         single<AppUpdateRepository> { GitHubAppReleaseRepository() }
-        single<FeedbackSenderRepository> { SentryFeedbackSenderRepository() }
     }
 
 /**

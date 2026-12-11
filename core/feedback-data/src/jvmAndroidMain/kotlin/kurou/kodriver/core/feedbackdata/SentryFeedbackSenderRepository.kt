@@ -1,4 +1,4 @@
-package kurou.kodriver.data.feedback
+package kurou.kodriver.core.feedbackdata
 
 import io.sentry.Hint
 import io.sentry.ScopeCallback
