@@ -15,6 +15,7 @@ internal fun otherListItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon
         OtherListItemType.GitHubRepository -> MaterialSymbols.STAR
         OtherListItemType.ReleasePage -> MaterialSymbols.NEW_RELEASES
         OtherListItemType.Feedback -> MaterialSymbols.FEEDBACK
+        OtherListItemType.Support -> MaterialSymbols.FAVORITE
         OtherListItemType.License -> MaterialSymbols.DESCRIPTION
         OtherListItemType.DebugState -> MaterialSymbols.CODE
     }

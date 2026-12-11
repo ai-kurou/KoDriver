@@ -149,6 +149,10 @@ public sealed interface OtherListItemType {
         override val id: String = "feedback"
     }
 
+    public data object Support : OtherListItemType {
+        override val id: String = "support"
+    }
+
     public data object License : OtherListItemType {
         override val id: String = "license"
     }
@@ -189,6 +193,7 @@ public sealed interface OtherListItemType {
                 GitHubRepository,
                 ReleasePage,
                 Feedback,
+                Support,
                 License,
                 DebugState,
                 ShowLogs,

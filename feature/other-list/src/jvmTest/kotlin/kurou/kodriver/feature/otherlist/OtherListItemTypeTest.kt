@@ -104,6 +104,7 @@ class OtherListItemTypeTest {
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,
+                OtherListItemType.Support,
                 OtherListItemType.License,
                 OtherListItemType.DebugState,
                 OtherListItemType.ShowLogs,
@@ -173,6 +174,7 @@ class OtherListItemTypeTest {
                 "github_repository",
                 "release_page",
                 "feedback",
+                "support",
                 "license",
                 "debug_state",
             )
