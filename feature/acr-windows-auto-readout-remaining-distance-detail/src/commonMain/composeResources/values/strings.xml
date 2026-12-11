@@ -9,4 +9,7 @@
     <string name="stage_progress_description">コースを%1$d等分した位置を通過するたびに読み上げます。2等分は半分、3等分は3分の1と3分の2です。</string>
     <string name="stage_progress_divisions_label">%1$d等分</string>
     <string name="stage_progress_divisions_reset">区切りの等分数をデフォルトに戻す</string>
+    <string name="stage_bar_start">スタート</string>
+    <string name="stage_bar_goal">ゴール</string>
+    <string name="stage_bar_goal_range">ゴール手前 %1$.1f km</string>
 </resources>
