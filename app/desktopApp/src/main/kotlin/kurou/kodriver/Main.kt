@@ -29,6 +29,7 @@ import kurou.kodriver.core.lmuwindowsdata.lmuWindowsDataModule
 import kurou.kodriver.core.lmuwindowsrestapidata.lmuWindowsRestApiDataModule
 import kurou.kodriver.core.serverdiscoverydata.serverDiscoveryDataModule
 import kurou.kodriver.core.speechrecognitiondata.speechRecognitionDataModule
+import kurou.kodriver.core.telemetrylogdata.telemetryLogDataModule
 import kurou.kodriver.core.texttospeechdata.textToSpeechDataModule
 import kurou.kodriver.core.windowshotkeydata.windowsHotkeyDataModule
 import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
@@ -83,6 +84,7 @@ private fun acquireSingleInstanceLock(): SingleInstanceLock? {
 private fun desktopPreferencesModules(directory: String) =
     listOf(
         desktopDataModule(directory),
+        telemetryLogDataModule(directory),
         desktopAceWindowsPreferencesDataModule(directory),
         desktopAcrWindowsPreferencesDataModule(directory),
         desktopLmuWindowsPreferencesDataModule(directory),

@@ -11,6 +11,7 @@ import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
 import kurou.kodriver.core.lmuwindowsrestapidata.lmuWindowsRestApiDataModule
 import kurou.kodriver.core.serverdiscoverydata.serverDiscoveryDataModule
 import kurou.kodriver.core.speechrecognitiondata.speechRecognitionDataModule
+import kurou.kodriver.core.telemetrylogdata.telemetryLogDataModule
 import kurou.kodriver.core.texttospeechdata.textToSpeechDataModule
 import kurou.kodriver.core.windowshotkeydata.windowsHotkeyDataModule
 import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
@@ -117,6 +118,7 @@ class DesktopKoinModuleGraphTest {
             koinApplication {
                 modules(
                     desktopDataModule(directory),
+                    telemetryLogDataModule(directory),
                     desktopLmuWindowsPreferencesDataModule(directory),
                     desktopAceWindowsPreferencesDataModule(directory),
                     desktopAcrWindowsPreferencesDataModule(directory),
@@ -151,7 +153,7 @@ class DesktopKoinModuleGraphTest {
 
     @Test
     fun `手動読み上げ依頼RepositoryをDesktop構成からシングルトンとして解決できる`() {
-        val application = koinApplication { modules(desktopDataModule(directory)) }
+        val application = koinApplication { modules(desktopDataModule(directory), telemetryLogDataModule(directory)) }
         try {
             val repository = application.koin.get<ManualReadoutRequestRepository>()
             assertSame(repository, application.koin.get<ManualReadoutRequestRepository>())
@@ -166,6 +168,7 @@ class DesktopKoinModuleGraphTest {
             koinApplication {
                 modules(
                     desktopDataModule(directory),
+                    telemetryLogDataModule(directory),
                     desktopAceWindowsPreferencesDataModule(directory),
                     desktopAcrWindowsPreferencesDataModule(directory),
                     windowsHotkeyDataModule,
@@ -181,7 +184,7 @@ class DesktopKoinModuleGraphTest {
 
     @Test
     fun `全シミュレーターのカード順序Repositoryを名前付きで解決できる`() {
-        val application = koinApplication { modules(desktopDataModule(directory)) }
+        val application = koinApplication { modules(desktopDataModule(directory), telemetryLogDataModule(directory)) }
         try {
             Simulator.entries.forEach { simulator ->
                 assertNotNull(application.koin.get<DebugStateCardOrderPreferencesRepository>(named(simulator.id)))
@@ -193,7 +196,7 @@ class DesktopKoinModuleGraphTest {
 
     @Test
     fun `全シミュレーターの読み上げセットRepositoryを名前付きで解決できる`() {
-        val application = koinApplication { modules(desktopDataModule(directory)) }
+        val application = koinApplication { modules(desktopDataModule(directory), telemetryLogDataModule(directory)) }
         try {
             Simulator.entries.forEach { simulator ->
                 assertNotNull(application.koin.get<ManualReadoutSetPreferencesRepository>(named(simulator.id)))
@@ -210,6 +213,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        telemetryLogDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
                         desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
@@ -239,6 +243,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        telemetryLogDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
                         desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
@@ -265,6 +270,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        telemetryLogDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
                         desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
@@ -291,6 +297,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        telemetryLogDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
                         desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
@@ -317,6 +324,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        telemetryLogDataModule(directory),
                         desktopAceWindowsPreferencesDataModule(directory),
                         desktopAcrWindowsPreferencesDataModule(directory),
                         desktopLmuWindowsPreferencesDataModule(directory),
@@ -337,6 +345,7 @@ class DesktopKoinModuleGraphTest {
         checkKoinModules(
             listOf(
                 desktopDataModule(directory),
+                telemetryLogDataModule(directory),
                 desktopAceWindowsPreferencesDataModule(directory),
                 desktopAcrWindowsPreferencesDataModule(directory),
                 desktopLmuWindowsPreferencesDataModule(directory),

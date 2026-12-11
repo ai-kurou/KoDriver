@@ -1,6 +1,5 @@
-package kurou.kodriver.data.telemetrylog
+package kurou.kodriver.core.telemetrylogdata
 
-import kurou.kodriver.data.registerReadoutItemKeys
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome

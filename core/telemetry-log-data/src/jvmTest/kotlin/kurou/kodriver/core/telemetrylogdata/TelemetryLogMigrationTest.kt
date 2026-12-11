@@ -1,8 +1,7 @@
-package kurou.kodriver.data.telemetrylog
+package kurou.kodriver.core.telemetrylogdata
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
-import kurou.kodriver.data.registerReadoutItemKeys
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
