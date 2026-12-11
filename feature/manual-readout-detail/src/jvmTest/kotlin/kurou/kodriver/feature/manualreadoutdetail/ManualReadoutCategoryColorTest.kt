@@ -27,6 +27,7 @@ class ManualReadoutCategoryColorTest {
                         ManualReadoutItemCategory.TYRE to c.categoryTyre,
                         ManualReadoutItemCategory.BRAKE to c.categoryBrake,
                         ManualReadoutItemCategory.TIME to c.categoryTime,
+                        ManualReadoutItemCategory.DISTANCE to c.categoryDistance,
                     )
                 ManualReadoutItemCategory.entries.forEach { actual[it] = manualReadoutCategoryColor(it) }
             }

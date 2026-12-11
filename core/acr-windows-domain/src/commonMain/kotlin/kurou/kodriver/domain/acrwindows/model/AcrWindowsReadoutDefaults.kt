@@ -15,4 +15,5 @@ private fun acrWindowsOrderIndex(key: AcrWindowsReadoutItemKey.TopLevel): Int =
     when (key) {
         AcrWindowsReadoutItemKey.BrakeTemperature.Root -> 0
         AcrWindowsReadoutItemKey.TyrePressure.Root -> 1
+        AcrWindowsReadoutItemKey.RemainingDistance.Root -> 2
     }

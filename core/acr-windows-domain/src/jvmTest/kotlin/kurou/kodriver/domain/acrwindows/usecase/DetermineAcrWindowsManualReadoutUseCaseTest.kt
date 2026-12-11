@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.acrwindows.usecase
 
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.engine.AcrWindowsManualReadoutText
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
@@ -50,6 +51,50 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
     }
 
     @Test
+    fun `ステージ長から走行距離を引いた残り距離を読み値が不正ならデータ無しにし保存文言と連結に対応する`() {
+        val distanceKey = AcrWindowsReadoutItemKey.RemainingDistance.Root.value
+        val set = ManualReadoutSet(id = "set", itemKeys = listOf(key, distanceKey))
+
+        assertEquals(
+            "ブレーキ温度は300℃、残り距離は2.3キロです",
+            useCase.determineManualReadout(set, vehicle(300f), AcrWindowsStageProgressData(3700f, 6000f)).text,
+        )
+        assertEquals(
+            "あと850メートル",
+            useCase
+                .determineManualReadout(
+                    set.copy(itemKeys = listOf(distanceKey), itemTexts = mapOf(distanceKey to "あと{distance}")),
+                    null,
+                    AcrWindowsStageProgressData(5150f, 6000f),
+                ).text,
+        )
+        val distanceOnly = set.copy(itemKeys = listOf(distanceKey))
+        // 小数部のある残り距離は、整数に丸めずに一度だけ丸めて読む。
+        assertEquals(
+            "残り距離は990メートルです",
+            useCase.determineManualReadout(distanceOnly, null, AcrWindowsStageProgressData(5005.4f, 6000f)).text,
+        )
+        listOf(
+            null,
+            AcrWindowsStageProgressData(100f, 0f),
+            AcrWindowsStageProgressData(-1f, 6000f),
+            AcrWindowsStageProgressData(Float.NaN, 6000f),
+            AcrWindowsStageProgressData(7000f, 6000f),
+        ).forEach {
+            assertEquals("残り距離はデータがありません", useCase.determineManualReadout(distanceOnly, null, it).text)
+        }
+        assertEquals(
+            "",
+            useCase
+                .determineManualReadout(
+                    distanceOnly.copy(itemTexts = mapOf(distanceKey to " ")),
+                    null,
+                    AcrWindowsStageProgressData(0f, 6000f),
+                ).text,
+        )
+    }
+
+    @Test
     fun `保存文言を使い空欄は読まず対応項目がなければその旨を読む`() {
         val set = ManualReadoutSet(id = "set", itemKeys = listOf(key))
 
@@ -69,7 +114,9 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
     @Test
     fun `開始音とログのキーは先頭の対応項目から決め対応項目がなければブレーキ温度にする`() {
         val pressureKey = AcrWindowsReadoutItemKey.TyrePressure.Root.value
+        val distanceKey = AcrWindowsReadoutItemKey.RemainingDistance.Root.value
         listOf(
+            listOf(distanceKey, key) to AcrWindowsReadoutItemKey.RemainingDistance.Root,
             listOf(pressureKey, key) to AcrWindowsReadoutItemKey.TyrePressure.Root,
             listOf("other", pressureKey) to AcrWindowsReadoutItemKey.TyrePressure.Root,
             listOf(key, pressureKey) to AcrWindowsReadoutItemKey.BrakeTemperature.Root,

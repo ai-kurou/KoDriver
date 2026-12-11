@@ -13,11 +13,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withTimeout
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusType
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStageProgressRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
 import kotlin.test.Test
@@ -31,9 +34,10 @@ import kotlin.time.TimeSource
 class AcrWindowsRoutesTest {
     private val vehicleRepository: AcrWindowsVehicleRepository = mockk()
     private val statusRepository: AcrWindowsStatusRepository = mockk()
+    private val stageProgressRepository: AcrWindowsStageProgressRepository = mockk()
 
     @Test
-    fun `車両の状態とステータスを同一値も含めて配信し車両は送信間隔を空ける`() =
+    fun `車両の状態とステータスとステージ進捗を同一値も含めて配信し車両とステージ進捗は送信間隔を空ける`() =
         testApplication {
             val vehicle =
                 AcrWindowsVehicleData(
@@ -54,6 +58,15 @@ class AcrWindowsRoutesTest {
                     delay(10)
                     emit(vehicle)
                 }
+            val progress = AcrWindowsStageProgressData(1200.5f, 5400f)
+            var progressFirstEmitted: TimeMark? = null
+            every { stageProgressRepository.stageProgressStream() } returns
+                flow {
+                    progressFirstEmitted = TimeSource.Monotonic.markNow()
+                    emit(progress)
+                    delay(10)
+                    emit(progress)
+                }
             every { statusRepository.statusStream() } returns flowOf(status, status)
             application {
                 module(
@@ -64,6 +77,7 @@ class AcrWindowsRoutesTest {
                             AcrWindowsServerUseCases(
                                 ObserveAcrWindowsVehicleUseCase(vehicleRepository),
                                 ObserveAcrWindowsStatusUseCase(statusRepository),
+                                ObserveAcrWindowsStageProgressUseCase(stageProgressRepository),
                             ),
                     ),
                 )
@@ -77,6 +91,13 @@ class AcrWindowsRoutesTest {
                 }
                 assertTrue(assertNotNull(firstEmitted).elapsedNow() >= 100.milliseconds)
             }
+            webSocketClient.webSocket("/ws/acr_windows/stage_progress") {
+                repeat(2) {
+                    val message = withTimeout(5_000) { (incoming.receive() as Frame.Text).readText() }
+                    assertEquals(progress, serverJson.decodeFromString<AcrWindowsStageProgressData>(message))
+                }
+                assertTrue(assertNotNull(progressFirstEmitted).elapsedNow() >= 100.milliseconds)
+            }
             webSocketClient.webSocket("/ws/acr_windows/status") {
                 repeat(2) {
                     val message = withTimeout(5_000) { (incoming.receive() as Frame.Text).readText() }
@@ -86,6 +107,7 @@ class AcrWindowsRoutesTest {
 
             verify(exactly = 1) { vehicleRepository.vehicleStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
-            confirmVerified(vehicleRepository, statusRepository)
+            verify(exactly = 1) { stageProgressRepository.stageProgressStream() }
+            confirmVerified(vehicleRepository, statusRepository, stageProgressRepository)
         }
 }
