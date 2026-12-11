@@ -18,11 +18,13 @@ digraph G {
   ":core:server-connection-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:speech-recognition-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:telemetry-log-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:websocket-client" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
   ":app:androidApp" -> ":core:data"
   ":app:desktopApp" -> ":core:data"
   ":core:ace-windows-domain" -> ":core:domain"
   ":core:acr-windows-domain" -> ":core:domain"
   ":core:auto-readout-domain" -> ":core:domain"
+  ":core:data" -> ":core:websocket-client"
   ":core:data" -> ":core:gt7-ps5-domain"
   ":core:data" -> ":core:domain"
   ":core:data" -> ":core:ace-windows-domain"
@@ -47,4 +49,5 @@ digraph G {
   ":core:server-connection-domain" -> ":core:domain"
   ":core:speech-recognition-domain" -> ":core:domain"
   ":core:telemetry-log-domain" -> ":core:domain"
+  ":core:websocket-client" -> ":core:domain"
 }
