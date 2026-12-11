@@ -45,6 +45,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_release_page
 import kurou.kodriver.feature.otherlist.generated.resources.item_server_ip
 import kurou.kodriver.feature.otherlist.generated.resources.item_show_logs
 import kurou.kodriver.feature.otherlist.generated.resources.item_startup
+import kurou.kodriver.feature.otherlist.generated.resources.item_support
 import kurou.kodriver.feature.otherlist.generated.resources.item_theme
 import kurou.kodriver.feature.otherlist.generated.resources.item_tts_engine_missing
 import kurou.kodriver.feature.otherlist.generated.resources.item_tts_language_data_missing
@@ -136,6 +137,7 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.Feedback,
+        OtherListItemType.Support,
         OtherListItemType.License,
         -> OtherListSection.Information
 
@@ -184,6 +186,10 @@ internal fun otherItemDisplayName(itemType: OtherListItemType): String =
 
         OtherListItemType.Feedback -> {
             stringResource(Res.string.item_feedback)
+        }
+
+        OtherListItemType.Support -> {
+            stringResource(Res.string.item_support)
         }
 
         OtherListItemType.License -> {
@@ -323,6 +329,7 @@ internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
         OtherListItemType.WakeWordHotkey,
         OtherListItemType.ShowLogs,
         OtherListItemType.Feedback,
+        OtherListItemType.Support,
         OtherListItemType.License,
         OtherListItemType.DebugState,
         -> {

@@ -135,6 +135,24 @@ class DefaultOtherDetailContentTest {
     }
 
     @Test
+    fun `開発を支援を選択すると支援の案内を表示する`() {
+        rule.setContent {
+            MaterialTheme {
+                DefaultOtherDetailContent(
+                    itemType = OtherListItemType.Support,
+                    selectedSimulatorId = "",
+                    canNavigateBack = false,
+                    onBack = {},
+                    feedbackTelemetryLogId = null,
+                    feedbackAttachRequestId = 0L,
+                )
+            }
+        }
+
+        rule.onNodeWithText("KoDriver の開発を支援する").assertIsDisplayed()
+    }
+
+    @Test
     fun `音声の用途を選択すると用途の選択肢を表示する`() {
         rule.setContent {
             MaterialTheme {
