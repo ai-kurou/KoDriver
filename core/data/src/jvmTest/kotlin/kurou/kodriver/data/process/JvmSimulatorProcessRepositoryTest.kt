@@ -10,9 +10,10 @@ import kotlin.test.assertTrue
 
 class JvmSimulatorProcessRepositoryTest {
     private fun repository(snapshots: List<Set<String>>): JvmSimulatorProcessRepository {
-        val iterator = snapshots.iterator()
+        // flowOn(IO) 上のポーリングは take 完了のキャンセルより先に進むことがあるため、使い切ったら最後の値を返し続ける
+        var index = 0
         return JvmSimulatorProcessRepository(
-            runningProcessNames = { iterator.next() },
+            runningProcessNames = { snapshots[minOf(index++, snapshots.lastIndex)] },
             pollIntervalMillis = 1,
         )
     }
