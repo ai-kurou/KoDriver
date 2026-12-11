@@ -145,12 +145,12 @@ internal fun OtherListItemType.section(): OtherListSection =
     }
 
 @Composable
-private fun otherDataLogItemDisplayName(itemType: OtherListItemType): String =
+private fun otherDataLogItemDisplayName(itemType: OtherListItemType.DataLogSettings): String =
     when (itemType) {
         OtherListItemType.ShowLogs -> stringResource(Res.string.item_show_logs)
         OtherListItemType.DeleteAllLogs -> stringResource(Res.string.item_delete_all_logs)
+        OtherListItemType.ResetAutoReadoutSettings -> stringResource(Res.string.auto_readout_settings_reset_item)
         OtherListItemType.ResetManualReadoutSettings -> stringResource(Res.string.manual_readout_settings_reset_item)
-        else -> stringResource(Res.string.auto_readout_settings_reset_item)
     }
 
 @Composable
@@ -172,11 +172,7 @@ internal fun otherItemDisplayName(itemType: OtherListItemType): String =
             otherMicrophoneSettingsItemDisplayName(itemType)
         }
 
-        OtherListItemType.ShowLogs,
-        OtherListItemType.DeleteAllLogs,
-        OtherListItemType.ResetAutoReadoutSettings,
-        OtherListItemType.ResetManualReadoutSettings,
-        -> {
+        is OtherListItemType.DataLogSettings -> {
             otherDataLogItemDisplayName(itemType)
         }
 
