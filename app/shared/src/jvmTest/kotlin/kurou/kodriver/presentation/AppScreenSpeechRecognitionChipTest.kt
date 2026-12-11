@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kurou.kodriver.feature.speechrecognition.SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
 import kurou.kodriver.feature.speechrecognition.SpeechRecognitionSlots
 import kurou.kodriver.feature.speechrecognition.speechRecognitionChipOverlayInset
 import org.junit.Rule
@@ -82,7 +81,7 @@ class AppScreenSpeechRecognitionChipTest {
             }
         }
 
-        rule.runOnIdle { assertEquals(setOf(SPEECH_RECOGNITION_CHIP_OVERLAY_INSET), insets.toSet()) }
+        rule.runOnIdle { assertEquals(setOf(68.dp), insets.toSet()) }
     }
 
     @Test
