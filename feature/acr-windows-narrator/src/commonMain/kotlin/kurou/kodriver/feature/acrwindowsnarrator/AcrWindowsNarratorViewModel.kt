@@ -48,6 +48,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.SELECTED_SIMULATOR_DEFAULT
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.onEachCapturingErrors
+import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 import kotlin.time.Clock
@@ -283,6 +284,7 @@ internal class AcrWindowsNarratorViewModel(
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),
                             playStartSound = request.playStartSound,
+                            narrationSource = NarrationSource.VOICE,
                         )
                     // 読み上げに至った場合だけ、音声タブが一致した語句を強調できるよう知らせる
                     if (spoken) manualReadoutUseCases.notifyItemSpoken(request)
@@ -292,6 +294,7 @@ internal class AcrWindowsNarratorViewModel(
     private suspend fun readManualReadout(
         set: ManualReadoutSet,
         playStartSound: Boolean = true,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
         if (selectedSimulator.value !is Simulator.AcrWindows) return false
         val observedAtMs = currentTimeMs()
@@ -309,6 +312,7 @@ internal class AcrWindowsNarratorViewModel(
             stageProgress = stageProgress,
             observedAtMs = observedAtMs,
             playStartSound = playStartSound,
+            narrationSource = narrationSource,
         )
     }
 }

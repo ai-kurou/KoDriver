@@ -608,7 +608,7 @@ class Gt7Ps5NarratorViewModelTest {
                     key,
                     text,
                     NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
+                    NarrationSource.VOICE,
                     capture(json),
                 )
             } just Runs
@@ -628,7 +628,7 @@ class Gt7Ps5NarratorViewModelTest {
                         key,
                         text,
                         NarrationOutcome.SPOKEN,
-                        NarrationSource.MANUAL,
+                        NarrationSource.VOICE,
                         json.captured,
                     )
                 }
@@ -663,7 +663,7 @@ class Gt7Ps5NarratorViewModelTest {
                     key,
                     text,
                     NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
+                    NarrationSource.VOICE,
                     capture(json),
                 )
             } just Runs
@@ -691,7 +691,7 @@ class Gt7Ps5NarratorViewModelTest {
                         key,
                         text,
                         NarrationOutcome.SPOKEN,
-                        NarrationSource.MANUAL,
+                        NarrationSource.VOICE,
                         json.captured,
                     )
                 }
@@ -751,7 +751,7 @@ class Gt7Ps5NarratorViewModelTest {
                     key,
                     text,
                     NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
+                    NarrationSource.VOICE,
                     capture(json),
                 )
             } just Runs
@@ -780,7 +780,7 @@ class Gt7Ps5NarratorViewModelTest {
                         key,
                         text,
                         NarrationOutcome.SPOKEN,
-                        NarrationSource.MANUAL,
+                        NarrationSource.VOICE,
                         json.captured,
                     )
                 }

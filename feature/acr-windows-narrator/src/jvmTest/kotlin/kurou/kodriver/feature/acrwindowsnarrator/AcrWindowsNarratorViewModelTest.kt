@@ -144,7 +144,7 @@ class AcrWindowsNarratorViewModelTest {
                     readoutItemKey = root,
                     narratedText = "ブレーキ温度は500℃",
                     narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
+                    narrationSource = NarrationSource.VOICE,
                     telemetryJson = capture(jsons),
                 )
             } returns Unit
@@ -155,7 +155,7 @@ class AcrWindowsNarratorViewModelTest {
                     readoutItemKey = root,
                     narratedText = "",
                     narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.MANUAL,
+                    narrationSource = NarrationSource.VOICE,
                     telemetryJson = capture(jsons),
                 )
             } returns Unit
@@ -191,7 +191,7 @@ class AcrWindowsNarratorViewModelTest {
                     readoutItemKey = root,
                     narratedText = "ブレーキ温度は500℃",
                     narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
+                    narrationSource = NarrationSource.VOICE,
                     telemetryJson = jsons.first(),
                 )
             }
@@ -202,7 +202,7 @@ class AcrWindowsNarratorViewModelTest {
                     readoutItemKey = root,
                     narratedText = "",
                     narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.MANUAL,
+                    narrationSource = NarrationSource.VOICE,
                     telemetryJson = jsons.last(),
                 )
             }
@@ -229,7 +229,7 @@ class AcrWindowsNarratorViewModelTest {
                     readoutItemKey = root,
                     narratedText = "残り距離は4キロです",
                     narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
+                    narrationSource = NarrationSource.VOICE,
                     telemetryJson = capture(jsons),
                 )
             } returns Unit
@@ -240,7 +240,7 @@ class AcrWindowsNarratorViewModelTest {
                     readoutItemKey = root,
                     narratedText = "",
                     narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.MANUAL,
+                    narrationSource = NarrationSource.VOICE,
                     telemetryJson = capture(jsons),
                 )
             } returns Unit
@@ -272,7 +272,7 @@ class AcrWindowsNarratorViewModelTest {
                     readoutItemKey = root,
                     narratedText = "残り距離は4キロです",
                     narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
+                    narrationSource = NarrationSource.VOICE,
                     telemetryJson = jsons.first(),
                 )
             }
@@ -283,7 +283,7 @@ class AcrWindowsNarratorViewModelTest {
                     readoutItemKey = root,
                     narratedText = "",
                     narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.MANUAL,
+                    narrationSource = NarrationSource.VOICE,
                     telemetryJson = jsons.last(),
                 )
             }

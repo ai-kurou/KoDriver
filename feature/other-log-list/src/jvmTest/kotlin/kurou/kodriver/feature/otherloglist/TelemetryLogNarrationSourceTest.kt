@@ -35,8 +35,10 @@ class TelemetryLogNarrationSourceTest {
             listOf(
                 Case(NarrationSource.AUTO, "自動読み上げ"),
                 Case(NarrationSource.MANUAL, "手動読み上げ"),
+                Case(NarrationSource.VOICE, "音声認識読み上げ"),
                 Case(NarrationSource.AUTO, "自動読み上げ", isSelected = true, outcome = NarrationOutcome.SKIPPED),
                 Case(NarrationSource.MANUAL, "手動読み上げ", isSelected = true, outcome = NarrationOutcome.SKIPPED),
+                Case(NarrationSource.VOICE, "音声認識読み上げ", isSelected = true, outcome = NarrationOutcome.SKIPPED),
             )
         var current by mutableStateOf(cases.first())
         rule.setContent {
@@ -62,7 +64,7 @@ class TelemetryLogNarrationSourceTest {
 
             withCaseName(case.toString()) {
                 rule.onNodeWithContentDescription(case.expectedDescription).assertIsDisplayed()
-                listOf("自動読み上げ", "手動読み上げ")
+                listOf("自動読み上げ", "手動読み上げ", "音声認識読み上げ")
                     .filterNot { it == case.expectedDescription }
                     .forEach { rule.onNodeWithContentDescription(it).assertDoesNotExist() }
             }
@@ -70,13 +72,14 @@ class TelemetryLogNarrationSourceTest {
     }
 
     @Test
-    fun `narrationSourceIconは2種の経路に対応するアイコンを返す`() {
+    fun `narrationSourceIconは3種の経路に対応するアイコンを返す`() {
         assertEquals(MaterialSymbols.HEADSET_MIC, narrationSourceIcon(NarrationSource.AUTO))
         assertEquals(MaterialSymbols.TOUCH_APP, narrationSourceIcon(NarrationSource.MANUAL))
+        assertEquals(MaterialSymbols.MIC, narrationSourceIcon(NarrationSource.VOICE))
     }
 
     @Test
-    fun `読み上げ結果ヘルプから自動と手動の説明を確認できる`() {
+    fun `読み上げ結果ヘルプから経路ごとの説明を確認できる`() {
         rule.setContent {
             KoDriverTheme {
                 TelemetryLogListPane(uiState = TelemetryLogListUiState(logs = listOf(createTelemetryLog(id = 1))))
@@ -94,6 +97,9 @@ class TelemetryLogNarrationSourceTest {
             .onNodeWithText("手動読み上げタブの操作やホットキーで、読み上げが要求されました。")
             .performScrollTo()
             .assertIsDisplayed()
+        // ボトムシートは半開きで表示されるため、末尾の行は画面内に入らない。内容の存在だけを検証する
+        rule.onNodeWithText("音声認識読み上げ").assertExists()
+        rule.onNodeWithText("「コドライバー」と呼びかけて語句を言うことで、読み上げが要求されました。").assertExists()
     }
 }
 

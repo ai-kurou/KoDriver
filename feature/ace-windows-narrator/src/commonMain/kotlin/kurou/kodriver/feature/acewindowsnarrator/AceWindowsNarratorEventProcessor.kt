@@ -71,6 +71,7 @@ internal class AceWindowsNarratorEventProcessor(
         observedAtMs: Long,
         logContext: AceWindowsTelemetryLogContext,
         playStartSound: Boolean = true,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
         var spoken = false
         processEvents(
@@ -78,7 +79,7 @@ internal class AceWindowsNarratorEventProcessor(
             autoReadoutOrder = emptyList(),
             queueEnabledStates = emptyMap(),
             observedAtMs = observedAtMs,
-            narrationSource = NarrationSource.MANUAL,
+            narrationSource = narrationSource,
             playStartSound = playStartSound,
             onOutcome = { if (it != NarrationOutcome.SKIPPED) spoken = true },
         ) {
@@ -300,7 +301,7 @@ internal class AceWindowsNarratorEventProcessor(
                         resolvedEvent,
                         autoReadoutOrder,
                         queueEnabledStates,
-                        isManual = narrationSource == NarrationSource.MANUAL,
+                        isManual = narrationSource != NarrationSource.AUTO,
                         playStartSound = playStartSound,
                     )
                 }

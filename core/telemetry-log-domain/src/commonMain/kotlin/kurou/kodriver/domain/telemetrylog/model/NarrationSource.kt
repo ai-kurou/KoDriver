@@ -9,6 +9,9 @@ public enum class NarrationSource(
 
     /** 手動読み上げ。 */
     MANUAL("manual"),
+
+    /** 音声認識の発話による読み上げ。優先度判定などの扱いは手動読み上げと同じ。 */
+    VOICE("voice"),
     ;
 
     public companion object {

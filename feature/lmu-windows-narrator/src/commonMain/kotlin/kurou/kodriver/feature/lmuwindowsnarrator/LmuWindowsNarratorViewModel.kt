@@ -23,6 +23,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.SELECTED_SIMULATOR_DEFAULT
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.onEachCapturingErrors
+import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -529,6 +530,7 @@ internal class LmuWindowsNarratorViewModel(
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),
                             playStartSound = request.playStartSound,
+                            narrationSource = NarrationSource.VOICE,
                         )
                     // 読み上げに至った場合だけ、音声タブが一致した語句を強調できるよう知らせる
                     if (spoken) remainingVirtualEnergyUseCases.notifyManualReadoutItemSpoken(request)
@@ -538,6 +540,7 @@ internal class LmuWindowsNarratorViewModel(
     private suspend fun readManualReadout(
         set: ManualReadoutSet,
         playStartSound: Boolean = true,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
         if (selectedSimulator.value !is Simulator.LmuWindows) return false
         val observedAtMs = currentTimeMs()
@@ -551,6 +554,7 @@ internal class LmuWindowsNarratorViewModel(
             observedAtMs = observedAtMs,
             logContext = LmuWindowsTelemetryLogContext(state, settings, decision.state),
             playStartSound = playStartSound,
+            narrationSource = narrationSource,
         )
     }
 

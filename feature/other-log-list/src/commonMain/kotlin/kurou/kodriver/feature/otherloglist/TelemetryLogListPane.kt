@@ -110,6 +110,9 @@ import kurou.kodriver.feature.otherloglist.generated.resources.telemetry_log_sou
 import kurou.kodriver.feature.otherloglist.generated.resources.telemetry_log_source_manual_description
 import kurou.kodriver.feature.otherloglist.generated.resources.telemetry_log_source_manual_hint_description
 import kurou.kodriver.feature.otherloglist.generated.resources.telemetry_log_source_manual_title
+import kurou.kodriver.feature.otherloglist.generated.resources.telemetry_log_source_voice_description
+import kurou.kodriver.feature.otherloglist.generated.resources.telemetry_log_source_voice_hint_description
+import kurou.kodriver.feature.otherloglist.generated.resources.telemetry_log_source_voice_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -571,6 +574,11 @@ internal fun TelemetryLogNarrationOutcomeHintSheetContent(modifier: Modifier = M
             title = stringResource(Res.string.telemetry_log_source_manual_title),
             description = stringResource(Res.string.telemetry_log_source_manual_hint_description),
         )
+        KoDriverHintSheetRow(
+            icon = narrationSourceIcon(NarrationSource.VOICE),
+            title = stringResource(Res.string.telemetry_log_source_voice_title),
+            description = stringResource(Res.string.telemetry_log_source_voice_hint_description),
+        )
     }
 }
 
@@ -584,12 +592,14 @@ private fun TelemetryLogNarrationSourceBadge(
         when {
             isSelected -> MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.12f)
             source == NarrationSource.MANUAL -> MaterialTheme.colorScheme.tertiaryContainer
+            source == NarrationSource.VOICE -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.surfaceVariant
         }
     val contentColor =
         when {
             isSelected -> MaterialTheme.colorScheme.onSecondaryContainer
             source == NarrationSource.MANUAL -> MaterialTheme.colorScheme.onTertiaryContainer
+            source == NarrationSource.VOICE -> MaterialTheme.colorScheme.onPrimaryContainer
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
     val backgroundAlpha = backgroundColor.copy(alpha = 1f).applySkippedAlpha(narrationOutcome).alpha
@@ -608,6 +618,7 @@ private fun TelemetryLogNarrationSourceBadge(
                     when (source) {
                         NarrationSource.AUTO -> Res.string.telemetry_log_source_auto_description
                         NarrationSource.MANUAL -> Res.string.telemetry_log_source_manual_description
+                        NarrationSource.VOICE -> Res.string.telemetry_log_source_voice_description
                     },
                 ),
             tint = contentColor.applySkippedAlpha(narrationOutcome),
@@ -620,6 +631,7 @@ internal fun narrationSourceIcon(source: NarrationSource): SymbolIcon =
     when (source) {
         NarrationSource.AUTO -> MaterialSymbols.HEADSET_MIC
         NarrationSource.MANUAL -> MaterialSymbols.TOUCH_APP
+        NarrationSource.VOICE -> MaterialSymbols.MIC
     }
 
 internal fun narrationOutcomeIcon(outcome: NarrationOutcome): SymbolIcon =
