@@ -76,6 +76,28 @@ class SpeechRecognitionHistoryAnimationTest {
     }
 
     @Test
+    fun `開始方法のヒントは待ち受けが始まると縮みながら消える`() {
+        val uiState = mutableStateOf(SpeechRecognitionUiState(enabled = false))
+        showCard(uiState)
+        rule.waitForIdle()
+        val stoppedHeight = cardHeight()
+
+        rule.mainClock.autoAdvance = false
+        uiState.value = uiState.value.copy(status = SpeechRecognitionStatus.Listening)
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeBy(100)
+        val shrinkingHeight = cardHeight()
+        rule.mainClock.advanceTimeBy(400)
+        val listeningHeight = cardHeight()
+
+        assertTrue(
+            shrinkingHeight in (listeningHeight + 1) until stoppedHeight,
+            "stopped=$stoppedHeight shrinking=$shrinkingHeight listening=$listeningHeight",
+        )
+    }
+
+    @Test
     fun `認識履歴は現れる時に展開しながら表示される`() {
         val uiState = mutableStateOf(SpeechRecognitionUiState(enabled = true))
         showCard(uiState)
