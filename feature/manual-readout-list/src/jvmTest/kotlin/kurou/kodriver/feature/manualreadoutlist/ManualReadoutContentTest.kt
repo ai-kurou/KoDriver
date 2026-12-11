@@ -14,9 +14,11 @@ import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
@@ -385,5 +387,57 @@ class ManualReadoutContentTest {
                 .fetchSemanticsNode()
                 .boundsInRoot.left
         assertTrue(detailLeft >= 520f, "詳細ペインの左端: $detailLeft")
+    }
+
+    @Test
+    fun `詳細表示中にテーブルトップ姿勢や平らでない縦ヒンジの姿勢になると選択解除コールバックを呼ぶ`() {
+        val nonFlatVerticalHinge =
+            Posture(
+                hingeList =
+                    listOf(
+                        HingeInfo(
+                            bounds = Rect(left = 400f, top = 0f, right = 420f, bottom = 800f),
+                            isFlat = false,
+                            isVertical = true,
+                            isSeparating = true,
+                            isOccluding = false,
+                        ),
+                    ),
+            )
+        var windowPosture by mutableStateOf(Posture())
+        var selectedSetId by mutableStateOf<String?>("target")
+        var clearCount = 0
+        rule.setContent {
+            KoDriverTheme {
+                ManualReadoutContentScaffold(
+                    uiState =
+                        ManualReadoutListUiState(
+                            sets = listOf(ManualReadoutSet("target")),
+                            selectedSetId = selectedSetId,
+                        ),
+                    simulatorId = "lmu_windows",
+                    simulatorName = "LMU",
+                    onAddSet = {},
+                    onReadSet = {},
+                    onSetClick = {},
+                    onClearSelectedSet = {
+                        clearCount++
+                        selectedSetId = null
+                    },
+                    windowPosture = windowPosture,
+                    detailContent = { _, _, _ -> },
+                )
+            }
+        }
+
+        listOf(Posture(isTabletop = true), nonFlatVerticalHinge).forEachIndexed { index, posture ->
+            rule.runOnIdle {
+                windowPosture = Posture()
+                selectedSetId = "target"
+            }
+            rule.runOnIdle { windowPosture = posture }
+            rule.waitUntil { clearCount == index + 1 }
+            rule.runOnIdle { assertEquals(null, selectedSetId) }
+        }
     }
 }
