@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
+import kurou.kodriver.core.designsystem.Gt7Ps5PcAudioHint
 import kurou.kodriver.core.designsystem.KoDriverListEntrance
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
@@ -65,6 +66,7 @@ import kurou.kodriver.core.designsystem.PreReleaseNotice
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
 import kurou.kodriver.core.designsystem.handleListGridArrowKey
 import kurou.kodriver.core.designsystem.handleListRowArrowKey
+import kurou.kodriver.core.designsystem.shouldShowGt7Ps5PcAudioHint
 import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.model.Simulator
@@ -137,6 +139,9 @@ internal fun ManualReadoutListPaneContent(
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().padding(vertical = KoDriverSpacing.large)) {
                 ManualReadoutPreReleaseNotice(simulatorId)
+                if (shouldShowGt7Ps5PcAudioHint(simulatorId)) {
+                    Gt7Ps5PcAudioHint(modifier = Modifier.padding(horizontal = KoDriverSpacing.small))
+                }
                 ManualReadoutHintRow(
                     setCount = uiState.sets.size,
                     showSimHubGuideLink = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulatorId),

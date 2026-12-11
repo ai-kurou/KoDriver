@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
+import kurou.kodriver.core.designsystem.shouldShowGt7Ps5PcAudioHint
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemSpokenUseCase
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.speechrecognition.usecase.ObserveSpeechCommandGuideUseCase
@@ -55,6 +56,7 @@ internal class SpeechRecognitionListViewModel(
                 groups = groups,
                 highlight = highlight,
                 preReleaseSimulatorId = simulator.takeIf { it.isPreRelease }?.id,
+                showsGt7Ps5PcAudioHint = shouldShowGt7Ps5PcAudioHint(simulator.id),
             )
         }.stateIn(
             viewModelScope,
