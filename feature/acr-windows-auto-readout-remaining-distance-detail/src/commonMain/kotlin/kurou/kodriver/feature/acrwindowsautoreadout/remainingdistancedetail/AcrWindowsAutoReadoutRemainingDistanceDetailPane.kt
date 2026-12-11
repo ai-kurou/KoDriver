@@ -112,6 +112,10 @@ private fun RemainingDistanceCard(
                 DetailPaneBodyText(
                     text = descriptionTemplate.formatSliderLabel(uiState.thresholdMeters / METERS_PER_KILOMETER),
                 )
+                RemainingDistanceBar(
+                    thresholdMeters = uiState.thresholdMeters,
+                    modifier = Modifier.padding(vertical = KoDriverSpacing.small),
+                )
                 ThresholdSlider(
                     value = uiState.thresholdMeters.toFloat(),
                     valueRange = min..max,
@@ -144,6 +148,10 @@ private fun StageProgressCard(
         bottomContent = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 DetailPaneBodyText(text = descriptionTemplate.formatSliderLabel(uiState.progressDivisions))
+                StageDivisionBar(
+                    divisions = uiState.progressDivisions,
+                    modifier = Modifier.padding(vertical = KoDriverSpacing.small),
+                )
                 ThresholdSlider(
                     value = uiState.progressDivisions.toFloat(),
                     valueRange = min..max,
