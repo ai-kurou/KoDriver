@@ -6,6 +6,7 @@ digraph G {
   ":core:lmu-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:lmu-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=2.5]
   ":core:lmu-windows-rest-api-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
+  ":core:telemetry-log-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":feature:auto-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-wear-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -39,6 +40,8 @@ digraph G {
   ":core:lmu-windows-domain" -> ":core:domain"
   ":core:lmu-windows-rest-api-data" -> ":core:domain"
   ":core:lmu-windows-rest-api-data" -> ":core:lmu-windows-domain"
+  ":core:telemetry-log-data" -> ":core:domain"
+  ":core:telemetry-log-data" -> ":core:lmu-windows-domain"
   ":feature:auto-readout-list" -> ":core:domain"
   ":feature:auto-readout-list" -> ":core:lmu-windows-domain"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:domain"
