@@ -8,9 +8,10 @@ import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_READ
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsStageProgressReadoutText
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureWarningReadoutText
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 
 /** ACR 由来の読み上げイベントを識別する共通マーカー。 */
 public sealed interface AcrWindowsSpeechEvent : ReadoutTextEvent
@@ -30,26 +31,28 @@ public data class AcrWindowsBrakeOverheat(
     override fun withResolvedText(text: String): AcrWindowsBrakeOverheat = copy(resolvedText = text)
 }
 
-/** 判定時点の閾値と解決済み本文を保持するタイヤ空気圧低下イベント。 */
+/** 判定時点の最低空気圧とその輪、解決済み本文を保持するタイヤ空気圧低下イベント。 */
 public data class AcrWindowsTyrePressureLow(
     val kpa: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.TyrePressure.Root
     override val narratedText: String =
-        formatAcrWindowsTyrePressureReadoutText(ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT, kpa)
+        formatAcrWindowsTyrePressureWarningReadoutText(ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT, wheel, kpa)
 
     override fun withResolvedText(text: String): AcrWindowsTyrePressureLow = copy(resolvedText = text)
 }
 
-/** 判定時点の閾値と解決済み本文を保持するタイヤ空気圧上昇イベント。 */
+/** 判定時点の最高空気圧とその輪、解決済み本文を保持するタイヤ空気圧上昇イベント。 */
 public data class AcrWindowsTyrePressureHigh(
     val kpa: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.TyrePressure.Root
     override val narratedText: String =
-        formatAcrWindowsTyrePressureReadoutText(ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT, kpa)
+        formatAcrWindowsTyrePressureWarningReadoutText(ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT, wheel, kpa)
 
     override fun withResolvedText(text: String): AcrWindowsTyrePressureHigh = copy(resolvedText = text)
 }

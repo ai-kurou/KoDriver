@@ -453,7 +453,7 @@ class AcrWindowsNarratorViewModelTest {
     fun `一覧でタイヤ空気圧を有効にすると低下を読み上げてログに保存する`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.TyrePressure.Root
-            val event = AcrWindowsTyrePressureLow(180, resolvedText = "過熱")
+            val event = AcrWindowsTyrePressureLow(170, WheelIndex.FRONT_LEFT, resolvedText = "過熱")
             val jsons = mutableListOf<String>()
             stubPreferences()
             every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns

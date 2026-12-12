@@ -62,8 +62,8 @@ class AcrWindowsTyrePressurePreferencesRepositoryImplTest {
                     PressureKpa(180.0),
                     PressureKpa(240.0),
                     emptyMap<ReadoutItemKey, Boolean>(),
-                    "タイヤ空気圧は{kpa}キロパスカル以下",
-                    "タイヤ空気圧は{kpa}キロパスカル以上",
+                    "タイヤ空気圧低下 {wheel} {kpa}キロパスカル",
+                    "タイヤ空気圧上昇 {wheel} {kpa}キロパスカル",
                 )
             assertEquals(defaults, values())
 

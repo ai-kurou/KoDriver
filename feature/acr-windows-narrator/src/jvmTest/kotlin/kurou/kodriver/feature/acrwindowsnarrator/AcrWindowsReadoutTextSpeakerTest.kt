@@ -24,6 +24,7 @@ import kurou.kodriver.domain.engine.AcrWindowsTyrePressureHigh
 import kurou.kodriver.domain.engine.AcrWindowsTyrePressureLow
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 import kotlin.test.Test
@@ -89,12 +90,12 @@ class AcrWindowsReadoutTextSpeakerTest {
     @Test
     fun `空気圧の低下と上昇は保存文言のkPaを置換する`() =
         runTest {
-            every { tyreTextRepository.observeLowReadoutText() } returns flowOf("低下{kpa}")
-            every { tyreTextRepository.observeHighReadoutText() } returns flowOf("上昇{kpa}")
+            every { tyreTextRepository.observeLowReadoutText() } returns flowOf("{wheel}低下{kpa}")
+            every { tyreTextRepository.observeHighReadoutText() } returns flowOf("{wheel}上昇{kpa}")
             coEvery { checkAvailable() } returns true
 
-            assertEquals("低下180", speaker.readoutText(AcrWindowsTyrePressureLow(180)))
-            assertEquals("上昇240", speaker.readoutText(AcrWindowsTyrePressureHigh(240)))
+            assertEquals("フロントレフト低下180", speaker.readoutText(AcrWindowsTyrePressureLow(180, WheelIndex.FRONT_LEFT)))
+            assertEquals("リアライト上昇240", speaker.readoutText(AcrWindowsTyrePressureHigh(240, WheelIndex.REAR_RIGHT)))
 
             verify(exactly = 1) { tyreTextRepository.observeLowReadoutText() }
             verify(exactly = 1) { tyreTextRepository.observeHighReadoutText() }
