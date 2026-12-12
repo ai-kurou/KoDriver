@@ -11,6 +11,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.window.core.layout.WindowSizeClass
+import kurou.kodriver.core.designsystem.KoDriverSpacing
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -36,6 +38,20 @@ class SimulatorSelectionScreenTest {
             rule.onNode(hasContentDescription(name)).assertExists()
             rule.onNode(hasText(name)).assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun `高さがcompactのときはカード間隔を詰める`() {
+        assertEquals(
+            KoDriverSpacing.medium,
+            simulatorCardSpacing(WindowSizeClass(minWidthDp = 800, minHeightDp = 0)),
+        )
+        assertEquals(
+            KoDriverSpacing.large,
+            simulatorCardSpacing(
+                WindowSizeClass(minWidthDp = 800, minHeightDp = WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND),
+            ),
+        )
     }
 
     @Test
