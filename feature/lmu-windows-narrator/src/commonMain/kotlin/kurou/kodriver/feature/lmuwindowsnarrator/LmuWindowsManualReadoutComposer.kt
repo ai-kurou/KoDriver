@@ -73,11 +73,8 @@ internal class LmuWindowsManualReadoutComposer(
                     fuel = fuel,
                     energy = energy,
                 )
-            val celsius = celsius(key, brakeTemperature?.wheels?.values)
-            val hottestTyre =
-                tyreTemperature
-                    ?.takeIf { key == LmuWindowsReadoutItemKey.TyreTemperature.Root.value }
-                    ?.let { hottestFiniteWheel(it.wheels) }
+            val celsius = brakeCelsius(key, brakeTemperature)
+            val hottestTyre = hottestTyreWheel(key, tyreTemperature)
             val remainingLaps =
                 remainingLaps(
                     key = key,
@@ -178,14 +175,26 @@ internal class LmuWindowsManualReadoutComposer(
             }
         }
 
-    /** ブレーキ温度の手動読み上げ項目の最高温度。ブレーキ温度以外、またはデータ無しなら null。 */
-    private fun celsius(
+    /** ブレーキ温度項目の最高温度。ブレーキ温度以外、またはデータ無しなら null。 */
+    private fun brakeCelsius(
         key: String,
-        brakeReadings: Collection<CelsiusReading>?,
+        brakeTemperature: LmuWindowsBrakeTemperatureData?,
     ): Float? =
-        when (key) {
-            LmuWindowsReadoutItemKey.BrakeTemperature.Root.value -> brakeReadings?.let { maxFiniteCelsius(it) }
-            else -> null
+        if (key == LmuWindowsReadoutItemKey.BrakeTemperature.Root.value) {
+            brakeTemperature?.let { maxFiniteCelsius(it.wheels.values) }
+        } else {
+            null
+        }
+
+    /** タイヤ温度項目の最も高温の輪。タイヤ温度以外、またはデータ無しなら null。 */
+    private fun hottestTyreWheel(
+        key: String,
+        tyreTemperature: LmuWindowsTyreCarcassTemperatureData?,
+    ): Map.Entry<WheelIndex, CelsiusReading>? =
+        if (key == LmuWindowsReadoutItemKey.TyreTemperature.Root.value) {
+            tyreTemperature?.let { hottestFiniteWheel(it.wheels) }
+        } else {
+            null
         }
 
     /** 非有限値を除いて最も高温の輪を返す。有効な値が無ければ null（データ無し扱い）。 */
