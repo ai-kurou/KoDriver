@@ -6,7 +6,6 @@
   - 例: `git worktree add .claude/worktrees/<worktree-name> -b <branch-name>`
 - **ワークツリーを作成したら、リポジトリルートの `local.properties` から `sdk.dir` の行だけをワークツリーへコピーすること。** `local.properties` はマシン固有で git 管理外のため新規ワークツリーには存在せず、コピーしないと `./gradlew preSubmitChecks` が「SDK location not found」で失敗する。一方、同ファイルには `app/androidApp/build.gradle.kts` が読む署名鍵の秘匿情報（`STORE_PASSWORD` 等）も含まれるため、ファイルごとは複製しない（Claude・Codex からワークツリー内で読めてしまうため）。
   - 例: `grep '^sdk\.dir=' <リポジトリルート>/local.properties > .claude/worktrees/<worktree-name>/local.properties`
-  - `scripts/nightly-implement-local.sh` も同じ方針でコピーしている。
   - リポジトリルートに `local.properties` がない場合はコピーしない（`ANDROID_HOME` 等で SDK を解決している環境）。
 - **パスワード・トークン・署名鍵のパスワードなどの秘匿情報を、コマンド引数に直接書かないこと。** Claude Code で「次回から表示しない」を選ぶと、許可したコマンドの内容が `.claude/settings.local.json` に平文で保存される。秘匿情報は環境変数経由で渡す。同ファイルは `.gitignore` で除外しており、コミットしてはならない（作業者のグローバル設定に頼らず、リポジトリ側にも除外設定を置いている）。
 - **ワークツリーの削除は、自分のセッションで作成したものだけに限定すること。** 複数の Claude セッションが並行してワークツリーを使用している場合があるため、他のワークツリーは削除してはならない。
