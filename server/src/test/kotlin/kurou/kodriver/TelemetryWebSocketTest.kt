@@ -87,6 +87,8 @@ class TelemetryWebSocketTest {
     @Test
     fun `送信間隔の下限を指定すると待機中の古い値を捨てて最新値だけを送信する`() =
         testApplication {
+            // 2・3件目は1件目をクライアントが受信してから流す。時間で待つと、遅い環境では1件目も潰れて2回目の受信が閉じられる。
+            val firstReceived = CompletableDeferred<Unit>()
             application {
                 install(ServerWebSockets)
                 routing {
@@ -98,7 +100,7 @@ class TelemetryWebSocketTest {
                     ) {
                         flow {
                             emit(1)
-                            delay(10)
+                            firstReceived.await()
                             emit(2)
                             emit(3)
                         }
@@ -111,6 +113,7 @@ class TelemetryWebSocketTest {
                     install(WebSockets)
                 }.webSocket("/ws/lmu_windows/flags") {
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    firstReceived.complete(Unit)
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals("1", first)
