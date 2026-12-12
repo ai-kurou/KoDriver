@@ -69,15 +69,15 @@ class Gt7Ps5ReadoutTextSpeakerTest {
     @Test
     fun `手動タイヤ温度は自動読み上げ文言を参照せず既定文言と解決済み文言を読む`() =
         runTest {
-            val event = Gt7Ps5TyreTemperatureCurrentValue(90)
+            val event = Gt7Ps5TyreTemperatureCurrentValue(90, WheelIndex.FRONT_LEFT)
             coEvery { checkAvailable() } returns true
-            coEvery { speakText("タイヤ温度は90℃", volume = 80) } just Runs
+            coEvery { speakText("フロントレフトのタイヤ温度は90℃", volume = 80) } just Runs
             coEvery { speakText("温度90℃", volume = 80) } just Runs
-            assertEquals("タイヤ温度は90℃", speaker.readoutText(event))
+            assertEquals("フロントレフトのタイヤ温度は90℃", speaker.readoutText(event))
             speaker(event, 80)
             speaker(event.withResolvedText("温度90℃"), 80)
             coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("タイヤ温度は90℃", volume = 80) }
+            coVerify(exactly = 1) { speakText("フロントレフトのタイヤ温度は90℃", volume = 80) }
             coVerify(exactly = 1) { speakText("温度90℃", volume = 80) }
             confirmVerified(checkAvailable, speakText, observeText, observeEmptyText)
         }

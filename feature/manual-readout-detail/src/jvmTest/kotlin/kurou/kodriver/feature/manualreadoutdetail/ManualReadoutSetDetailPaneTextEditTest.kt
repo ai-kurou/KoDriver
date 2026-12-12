@@ -205,7 +205,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemKey = gt7Tyre,
                 itemLabel = "タイヤ温度",
                 defaultText = gt7Ps5ManualReadoutItemTextDefault(gt7Tyre),
-                hint = celsiusHint,
+                hint = "{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります",
                 placeholder = "{celsius}",
                 invalidInput = "温度{other}℃",
                 invalidWarning = otherWarning,

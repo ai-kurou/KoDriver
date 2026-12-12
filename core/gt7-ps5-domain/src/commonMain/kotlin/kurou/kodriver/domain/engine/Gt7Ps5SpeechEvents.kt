@@ -12,7 +12,6 @@ import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5MyBestLapReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelLapsReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreOverheatReadoutText
-import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreTemperatureReadoutText
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.WheelIndex
@@ -124,12 +123,14 @@ public data class Gt7Ps5RemainingFuelLapsCurrentValue(
 /** GT7 の現在の最高タイヤ温度。手動読み上げではセット内の文言を優先する。 */
 public data class Gt7Ps5TyreTemperatureCurrentValue(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : Gt7Ps5SpeechEvent {
     override val readoutItemKey: ReadoutItemKey = Gt7Ps5ReadoutItemKey.TyreTemperature.Root
     override val narratedText: String =
-        resolvedText ?: formatGt7Ps5TyreTemperatureReadoutText(
+        resolvedText ?: formatGt7Ps5TyreOverheatReadoutText(
             GT7_PS5_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT,
+            wheel,
             celsius,
         )
 

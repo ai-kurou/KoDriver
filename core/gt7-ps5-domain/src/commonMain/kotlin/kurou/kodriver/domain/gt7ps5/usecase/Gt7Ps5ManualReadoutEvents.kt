@@ -9,12 +9,13 @@ import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_EMPTY_READ
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5MyBestLapReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelLapsReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelReadoutText
-import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreTemperatureReadoutText
+import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreOverheatReadoutText
 import kurou.kodriver.domain.gt7ps5.model.gt7Ps5ManualReadoutItemName
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.Gt7Ps5ManualReadoutItem
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutValue
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.manualReadoutNoDataText
 
 /** GT7 の手動読み上げセットの各項目から、読み上げイベントを組み立てる。 */
@@ -27,7 +28,7 @@ internal object Gt7Ps5ManualReadoutEvents {
             }
 
             Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value -> {
-                (item.value as? ManualReadoutValue.Celsius)?.value
+                (item.value as? ManualReadoutValue.WheelCelsius)?.value
             }
 
             Gt7Ps5ReadoutItemKey.MyBestLap.Root.value -> {
@@ -58,9 +59,11 @@ internal object Gt7Ps5ManualReadoutEvents {
                 }
 
                 Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value -> {
+                    val wheel = (item.value as? ManualReadoutValue.WheelCelsius)?.wheel ?: WheelIndex.FRONT_LEFT
                     Gt7Ps5TyreTemperatureCurrentValue(
                         value,
-                        formatGt7Ps5TyreTemperatureReadoutText(item.textTemplate, value),
+                        wheel,
+                        formatGt7Ps5TyreOverheatReadoutText(item.textTemplate, wheel, value),
                     )
                 }
 
