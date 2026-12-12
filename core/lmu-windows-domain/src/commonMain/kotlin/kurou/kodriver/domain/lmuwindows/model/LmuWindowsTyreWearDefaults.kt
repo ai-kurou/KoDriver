@@ -15,10 +15,13 @@ public const val LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_MIN: Int = 10
 public const val LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_MAX: Int = 90
 
 /** タイヤ残存率警告の既定文言。DataStore の初期値として使用する。 */
-public const val LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT: String = "タイヤは残り{percent}%以下"
+public const val LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT: String = "タイヤ摩耗 {wheel} 残り{percent}%"
 
-/** タイヤ残存率警告の閾値（%）を埋め込むプレースホルダー。 */
+/** タイヤ残存率警告の残存率（%）を埋め込むプレースホルダー。 */
 public const val LMU_WINDOWS_TYRE_WEAR_PERCENT_PLACEHOLDER: String = "{percent}"
+
+/** タイヤ残存率警告の輪名を埋め込むプレースホルダー。 */
+public const val LMU_WINDOWS_TYRE_WEAR_WHEEL_PLACEHOLDER: String = "{wheel}"
 
 /** 手動読み上げの現在のタイヤ残存率の既定文言。 */
 internal const val LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_TEXT_DEFAULT = "タイヤは残り{percent}%"

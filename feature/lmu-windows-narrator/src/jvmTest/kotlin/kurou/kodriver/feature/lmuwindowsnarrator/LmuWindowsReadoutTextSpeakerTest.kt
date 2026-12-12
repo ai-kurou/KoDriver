@@ -58,6 +58,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamageTy
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
@@ -264,9 +265,9 @@ class LmuWindowsReadoutTextSpeakerTest {
                     verifyObserved = { verify(exactly = 2) { observeBrakeWearText() } },
                 ),
                 SpeakCase(
-                    event = LmuWindowsTyreWearWarning(50),
-                    template = "閾値{percent}%、{percent}",
-                    expected = "閾値50%、50",
+                    event = LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
+                    template = "閾値{percent}%、{percent}、{wheel}、{unknown}",
+                    expected = "閾値50%、50、フロントレフト、{unknown}",
                     stub = { every { observeTyreWearText() } returns flowOf(it) },
                     verifyObserved = { verify(exactly = 2) { observeTyreWearText() } },
                 ),
