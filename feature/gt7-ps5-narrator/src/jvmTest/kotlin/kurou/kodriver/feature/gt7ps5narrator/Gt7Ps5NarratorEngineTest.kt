@@ -23,6 +23,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerGt7Ps5ReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -179,17 +180,17 @@ class Gt7Ps5NarratorEngineTest {
                 )
             runCurrent()
             val narrator = Gt7Ps5NarratorEngine(engine)
-            narrator.speak(Gt7Ps5TyreOverheat(107, "タイヤ107度"))
+            narrator.speak(Gt7Ps5TyreOverheat(107, WheelIndex.FRONT_LEFT, "タイヤ107度"))
             runCurrent()
-            narrator.speak(Gt7Ps5TyreOverheat(95, "タイヤ95度"))
+            narrator.speak(Gt7Ps5TyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤ95度"))
             runCurrent()
-            narrator.speak(Gt7Ps5TyreOverheat(95, ""))
+            narrator.speak(Gt7Ps5TyreOverheat(95, WheelIndex.FRONT_LEFT, ""))
             runCurrent()
             assertEquals(
                 listOf<SpeechEvent>(
-                    Gt7Ps5TyreOverheat(107, "タイヤ107度"),
-                    Gt7Ps5TyreOverheat(95, "タイヤ95度"),
-                    Gt7Ps5TyreOverheat(95, ""),
+                    Gt7Ps5TyreOverheat(107, WheelIndex.FRONT_LEFT, "タイヤ107度"),
+                    Gt7Ps5TyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤ95度"),
+                    Gt7Ps5TyreOverheat(95, WheelIndex.FRONT_LEFT, ""),
                 ),
                 customEvents,
             )

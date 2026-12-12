@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.engine
 
+import kurou.kodriver.domain.model.WheelIndex
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -12,7 +13,7 @@ class Gt7Ps5ReadoutTextEventTest {
                 Gt7Ps5RemainingFuelLapsWarning(3),
                 Gt7Ps5RemainingFuelLapsWarning(0),
                 Gt7Ps5RemainingFuelWarning(30),
-                Gt7Ps5TyreOverheat(120),
+                Gt7Ps5TyreOverheat(120, WheelIndex.FRONT_LEFT),
             )
         events.forEach { event ->
             assertEquals(null, event.resolvedText)

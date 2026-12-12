@@ -29,6 +29,7 @@ import kurou.kodriver.domain.gt7ps5.usecase.Gt7Ps5NarratorState
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
@@ -1079,7 +1080,7 @@ class Gt7Ps5NarratorEventProcessorTest {
         runTest {
             val jsons = mutableListOf<String>()
             val key = Gt7Ps5ReadoutItemKey.TyreTemperature.Root
-            val event = Gt7Ps5TyreOverheat(107)
+            val event = Gt7Ps5TyreOverheat(107, WheelIndex.FRONT_LEFT)
             val resolved = event.copy(resolvedText = "タイヤ107度")
             every { ttsEngine.speak(resolved, true) } just Runs
             coEvery {
@@ -1202,7 +1203,7 @@ class Gt7Ps5NarratorEventProcessorTest {
                     Gt7Ps5RemainingFuelLapsWarning(0),
                     Gt7Ps5RemainingFuelWarning(20),
                     Gt7Ps5MyBestLap(83_456),
-                    Gt7Ps5TyreOverheat(120),
+                    Gt7Ps5TyreOverheat(120, WheelIndex.FRONT_LEFT),
                 )
             var observedAtMs = 0L
             events.forEach { event ->

@@ -30,6 +30,7 @@ import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureOverheat
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerGt7Ps5ReadoutItemKeys
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
@@ -181,7 +182,7 @@ class Gt7Ps5ReadoutTextSpeakerTest {
                     Gt7Ps5RemainingFuelLapsWarning(0) to "燃料なし",
                     Gt7Ps5RemainingFuelWarning(30) to "残り30%",
                     Gt7Ps5MyBestLap(83_005) to "更新1分23秒005",
-                    Gt7Ps5TyreOverheat(120) to "温度120度",
+                    Gt7Ps5TyreOverheat(120, WheelIndex.FRONT_LEFT) to "温度120度",
                 )
             events.forEach { (_, text) ->
                 coEvery { speakText(text, volume = 80) } coAnswers { delay(1) }
@@ -271,7 +272,7 @@ class Gt7Ps5ReadoutTextSpeakerTest {
                 speaker(Gt7Ps5RemainingFuelLapsWarning(laps, "確定した文言{laps}"), 80)
             }
             speaker(Gt7Ps5RemainingFuelWarning(30, "確定した文言{percent}"), 80)
-            speaker(Gt7Ps5TyreOverheat(30, "確定した文言{celsius}"), 80)
+            speaker(Gt7Ps5TyreOverheat(30, WheelIndex.FRONT_LEFT, "確定した文言{celsius}"), 80)
             speaker(Gt7Ps5MyBestLap(83_005, "確定した文言{laptime}"), 80)
 
             verify(exactly = 0) { observeText() }
@@ -396,16 +397,16 @@ class Gt7Ps5ReadoutTextSpeakerTest {
     @Test
     fun `タイヤ過熱の保存文言を整数で置換して読み上げる`() =
         runTest {
-            every { observeTyreText() } returns flowOf("温度{celsius}度・{celsius}{wheel}")
+            every { observeTyreText() } returns flowOf("{wheel}温度{celsius}度・{celsius}{unknown}")
             coEvery { checkAvailable() } returns true
-            coEvery { speakText("温度30度・30{wheel}", volume = 42) } just Runs
+            coEvery { speakText("リアレフト温度30度・30{unknown}", volume = 42) } just Runs
 
-            assertEquals("温度30度・30{wheel}", speaker.readoutText(Gt7Ps5TyreOverheat(30)))
-            speaker(Gt7Ps5TyreOverheat(30), 42)
+            assertEquals("リアレフト温度30度・30{unknown}", speaker.readoutText(Gt7Ps5TyreOverheat(30, WheelIndex.REAR_LEFT)))
+            speaker(Gt7Ps5TyreOverheat(30, WheelIndex.REAR_LEFT), 42)
 
             verify(exactly = 2) { observeTyreText() }
             coVerify(exactly = 2) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("温度30度・30{wheel}", volume = 42) }
+            coVerify(exactly = 1) { speakText("リアレフト温度30度・30{unknown}", volume = 42) }
             confirmVerified(
                 observeText,
                 observeEmptyText,

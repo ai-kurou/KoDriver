@@ -18,6 +18,7 @@ import kurou.kodriver.domain.model.Gt7Ps5ManualReadoutItem
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutValue
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerGt7Ps5ReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -1344,16 +1345,16 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
                     telemetry(
                         tyreTemperature =
                             Gt7Ps5TyreTemperatureData(
+                                CelsiusReading(90f),
+                                CelsiusReading(90f),
+                                CelsiusReading(90f),
                                 CelsiusReading(95f),
-                                CelsiusReading(90f),
-                                CelsiusReading(90f),
-                                CelsiusReading(90f),
                             ),
                     ),
                 settings = settings(tyreTemperatureHighThresholdCelsius = Celsius(95)),
             )
 
-        assertEquals(listOf(Gt7Ps5TyreOverheat(95)), decision.events)
+        assertEquals(listOf(Gt7Ps5TyreOverheat(95, WheelIndex.REAR_RIGHT)), decision.events)
         assertEquals(true, decision.state.tyreOverheating)
     }
 
@@ -1375,7 +1376,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
                 settings = settings(tyreTemperatureHighThresholdCelsius = Celsius(95)),
             )
 
-        assertEquals(listOf(Gt7Ps5TyreOverheat(96)), decision.events)
+        assertEquals(listOf(Gt7Ps5TyreOverheat(96, WheelIndex.FRONT_LEFT)), decision.events)
         assertEquals(true, decision.state.tyreOverheating)
     }
 
@@ -1534,7 +1535,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             )
 
         assertEquals(false, cooledState.tyreOverheating)
-        assertEquals(listOf(Gt7Ps5TyreOverheat(95)), decision.events)
+        assertEquals(listOf(Gt7Ps5TyreOverheat(95, WheelIndex.FRONT_LEFT)), decision.events)
     }
 
     @Test
@@ -1654,7 +1655,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
                             ),
                         settings = settings(tyreTemperatureHighThresholdCelsius = Celsius(95)),
                     )
-                assertEquals(listOf(Gt7Ps5TyreOverheat(rounded)), decision.events)
+                assertEquals(listOf(Gt7Ps5TyreOverheat(rounded, WheelIndex.entries[hotWheel])), decision.events)
             }
         }
     }

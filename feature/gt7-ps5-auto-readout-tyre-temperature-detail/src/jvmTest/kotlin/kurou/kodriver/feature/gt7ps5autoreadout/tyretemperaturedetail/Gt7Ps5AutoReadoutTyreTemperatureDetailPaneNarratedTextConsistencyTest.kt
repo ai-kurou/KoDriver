@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import kurou.kodriver.domain.engine.Gt7Ps5TyreOverheat
+import kurou.kodriver.domain.model.WheelIndex
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -26,6 +27,6 @@ class Gt7Ps5AutoReadoutTyreTemperatureDetailPaneNarratedTextConsistencyTest {
         }
 
         rule.onNodeWithText("タイヤ過熱警告の文言").assertIsDisplayed()
-        assertEquals("タイヤ過熱95℃", Gt7Ps5TyreOverheat(95).narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 95度", Gt7Ps5TyreOverheat(95, WheelIndex.FRONT_LEFT).narratedText)
     }
 }

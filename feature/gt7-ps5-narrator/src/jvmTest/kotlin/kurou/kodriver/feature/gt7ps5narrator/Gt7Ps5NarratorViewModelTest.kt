@@ -81,6 +81,7 @@ import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerGt7Ps5ReadoutItemKeys
 import kurou.kodriver.domain.repository.QueuePreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
@@ -1355,7 +1356,10 @@ class Gt7Ps5NarratorViewModelTest {
                 ),
             )
 
-            assertEquals(listOf<SpeechEvent>(Gt7Ps5TyreOverheat(95, "タイヤ過熱95℃")), spokenTexts)
+            assertEquals(
+                listOf<SpeechEvent>(Gt7Ps5TyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 95度")),
+                spokenTexts,
+            )
         }
 
     @Test
@@ -1448,7 +1452,7 @@ class Gt7Ps5NarratorViewModelTest {
                     123_456L,
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
-                    "タイヤ過熱95℃",
+                    "タイヤ過熱 フロントレフト 95度",
                     NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     capture(telemetryJsons),
@@ -1479,7 +1483,10 @@ class Gt7Ps5NarratorViewModelTest {
                 ),
             )
 
-            assertEquals(listOf<SpeechEvent>(Gt7Ps5TyreOverheat(95, "タイヤ過熱95℃")), spokenTexts)
+            assertEquals(
+                listOf<SpeechEvent>(Gt7Ps5TyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 95度")),
+                spokenTexts,
+            )
             assertEquals(1, telemetryJsons.size)
             assertEquals(true, telemetryJsons.single().contains("tyreOverheating=false"))
             assertEquals(true, telemetryJsons.single().contains("tyreOverheating=true"))
@@ -1488,7 +1495,7 @@ class Gt7Ps5NarratorViewModelTest {
                     123_456L,
                     Simulator.Gt7Ps5,
                     Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
-                    "タイヤ過熱95℃",
+                    "タイヤ過熱 フロントレフト 95度",
                     NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     telemetryJsons.single(),
@@ -1826,7 +1833,7 @@ class Gt7Ps5NarratorViewModelTest {
                 any(),
                 Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
-                "タイヤ過熱95℃",
+                "タイヤ過熱 フロントレフト 95度",
                 NarrationOutcome.QUEUED,
                 NarrationSource.AUTO,
                 capture(telemetryJsons),
@@ -1870,7 +1877,7 @@ class Gt7Ps5NarratorViewModelTest {
             val channel = Channel<Gt7Ps5TelemetryData>(Channel.UNLIMITED)
             val key = Gt7Ps5ReadoutItemKey.TyreTemperature.Root
             val jsons = mutableListOf<String>()
-            val event = Gt7Ps5TyreOverheat(108, "温度108度")
+            val event = Gt7Ps5TyreOverheat(108, WheelIndex.REAR_LEFT, "温度108度")
             stubReadoutDefaults(orderOverride = listOf(key))
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(event, true) } just Runs
@@ -1902,7 +1909,7 @@ class Gt7Ps5NarratorViewModelTest {
                         ),
                 ),
             )
-            assertEquals(listOf<SpeechEvent>(Gt7Ps5TyreOverheat(108)), resolvedEvents)
+            assertEquals(listOf<SpeechEvent>(Gt7Ps5TyreOverheat(108, WheelIndex.REAR_LEFT)), resolvedEvents)
             verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) { ttsEngine.speak(event, true) }
             coVerify(exactly = 1) {
@@ -1925,7 +1932,7 @@ class Gt7Ps5NarratorViewModelTest {
             val channel = Channel<Gt7Ps5TelemetryData>(Channel.UNLIMITED)
             val key = Gt7Ps5ReadoutItemKey.TyreTemperature.Root
             val jsons = mutableListOf<String>()
-            val event = Gt7Ps5TyreOverheat(108, null)
+            val event = Gt7Ps5TyreOverheat(108, WheelIndex.REAR_LEFT, null)
             stubReadoutDefaults(orderOverride = listOf(key))
 
             coEvery {
@@ -1956,7 +1963,7 @@ class Gt7Ps5NarratorViewModelTest {
                         ),
                 ),
             )
-            assertEquals(listOf<SpeechEvent>(Gt7Ps5TyreOverheat(108)), resolvedEvents)
+            assertEquals(listOf<SpeechEvent>(Gt7Ps5TyreOverheat(108, WheelIndex.REAR_LEFT)), resolvedEvents)
             verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 0) { ttsEngine.speak(event, true) }
             coVerify(exactly = 1) {

@@ -3,6 +3,7 @@
 package kurou.kodriver.domain.engine
 
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerGt7Ps5ReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -102,7 +103,7 @@ class Gt7Ps5SpeechEventTest {
                 Gt7Ps5MyBestLap(83_456),
                 Gt7Ps5RemainingFuelLapsWarning(3),
                 Gt7Ps5RemainingFuelWarning(20),
-                Gt7Ps5TyreOverheat(110),
+                Gt7Ps5TyreOverheat(110, WheelIndex.FRONT_LEFT),
             )
 
         events.forEach { event ->
@@ -162,7 +163,7 @@ class Gt7Ps5SpeechEventTest {
     fun `Gt7Ps5の燃料残量は整数を展開しタイヤは警告文言を返す`() {
         assertEquals("燃料は残り30%", Gt7Ps5RemainingFuelWarning(30).narratedText)
 
-        assertEquals("タイヤ過熱107℃", Gt7Ps5TyreOverheat(107).narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 107度", Gt7Ps5TyreOverheat(107, WheelIndex.FRONT_LEFT).narratedText)
     }
 
     @Test
@@ -182,9 +183,9 @@ class Gt7Ps5SpeechEventTest {
 
     @Test
     fun `GT7タイヤ過熱は既定文言とキーを維持し解決文言を保持する`() {
-        val event = Gt7Ps5TyreOverheat(0, "設定文言")
+        val event = Gt7Ps5TyreOverheat(0, WheelIndex.FRONT_LEFT, "設定文言")
 
-        assertEquals("タイヤ過熱0℃", event.narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 0度", event.narratedText)
 
         assertEquals(Gt7Ps5ReadoutItemKey.TyreTemperature.Root, event.readoutItemKey)
 
