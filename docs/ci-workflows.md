@@ -16,7 +16,7 @@
 | `release-apps.yml` | 手動リリース | E2E → バージョンバンプ → baseline profile 再生成 → MSI/APK ビルド → リリース作成 | `_e2e-android-maestro.yml`・`_build-android-release.yml`・`_build-windows-msi.yml` を呼び出し。`generate-baseline-profile` は `contents: read`、`commit-baseline-profile` は `contents: write` |
 | `_e2e-android-maestro.yml` | `release-apps.yml` から呼び出し、または `ref` 指定の手動実行 | Maestro によるボトムナビ（自動・手動・その他）の E2E | `_build-android-release.yml` を呼び出し |
 | `nightly-todo.yml` | 毎日 JST 午前5時ごろ、`workflow_dispatch` | Claude Code CLI による調査と Issue 起票 | `GITHUB_TOKEN`（`issues: write`）、`CLAUDE_CODE_OAUTH_TOKEN` で認証。許可 Bash は限定 |
-| 夜間実装バッチ（`scripts/nightly-implement-local.sh`） | ユーザーのローカル Mac で launchd が定期実行 | 夜間実装 | GitHub Actions ではない。旧 `nightly-implement.yml` は 2026-09-01 に削除 |
+| 夜間実装（Claude Duet のルーティン） | 毎朝 JST 4:37 | `claude-implementable` ラベル付き Issue の実装と `claude/duet-issue-<番号>` ブランチへのプッシュ | GitHub Actions ではない。旧 `nightly-implement.yml` は 2026-09-01、ローカル Mac 版（`scripts/nightly-implement-local.sh`）は 2026-12-12 に削除。PR 作成・Issue コメントはユーザーの返答後に行う |
 
 ## 各ワークフローの詳細
 
@@ -31,44 +31,16 @@
 - `build-apps.yml`: `workflow_dispatch` で起動し、Android APK と Windows MSI を並列にビルドする。Android APK のビルドは `_build-android-release.yml`、Windows MSI のビルドは `_build-windows-msi.yml` を呼び出す
 - `release-apps.yml`: 手動でリリースする際に実行。まず `_e2e-android-maestro.yml`（`ref: main`）を実行し、成功した場合のみバージョンバンプ・MSI/APK ビルド・リリース作成に進む。バージョンバンプ後、`generate-baseline-profile` ジョブが Android エミュレーター上で `./gradlew :app:androidApp:generateReleaseBaselineProfile` を実行して `baseline-prof.txt` を再生成し artifact としてアップロードし、`commit-baseline-profile` ジョブがそれをダウンロードして差分があれば main へコミット・プッシュする（差分がなければコミットしない）。ジョブを分けているのは、main へ push 可能な `GH_PAT` を、サードパーティ Action（`reactivecircus/android-emulator-runner`）や任意の Gradle ビルド実行と同じジョブに同居させない（該当コードが侵害された場合の `GH_PAT` 漏洩・不正 push を避ける）ため。両ジョブとも `permissions` を明示（`generate-baseline-profile` は `contents: read` のみ、`commit-baseline-profile` は `contents: write`）し、`commit-baseline-profile` の `checkout` は `persist-credentials: false` としたうえで push 時のみ `GH_TOKEN` を使って認証ヘッダを都度指定する（zizmor の `artipacked`: チェックアウトした認証情報がジョブ内に永続化されたままになるリスクを避けるため）。Android APK のビルド（`_build-android-release.yml`）もこの再生成後の main を対象に `permissions: contents: read` で実行され、Windows MSI のビルド（`_build-windows-msi.yml`）はバージョンバンプ後すぐに並行して実行される
 - `_e2e-android-maestro.yml`: `_build-android-release.yml` で署名付き APK をビルドし、Android エミュレーター上で Maestro（`.maestro/tap-bottom-tabs.yaml`）を実行してボトムナビゲーションの各タブ（自動・手動・その他）をタップする E2E テスト。`matrix.target` で最新の API 36（`latest`）と `gradle/libs.versions.toml` の `android-minSdk`（`min-sdk`。値はワークフロー内で読み取るため、`minSdk` 変更時の修正は不要）の 2 つのエミュレーターで実行する（デバッグ artifact 名には target が付く）。Maestro CLI はバージョン（`MAESTRO_VERSION`）と zip の SHA256（`MAESTRO_SHA256`）を固定し、検証に成功した zip のみを展開する。更新時は新バージョンの zip の SHA256 を `curl -sL <zipのURL> | shasum -a 256` で取得し、両方の値を `Install Maestro` ステップで更新する。一時的な障害に備え、失敗時は 1 回だけ再実行する。`release-apps.yml` から呼び出されるほか、Actions の画面から `ref` を指定して手動実行できる
-- 夜間実装バッチは GitHub Actions ではなく、ユーザーのローカル Mac 上で `scripts/nightly-implement-local.sh` を launchd 経由で定期実行する方式に移行した（旧 `nightly-implement.yml` は削除、2026-09-01）。詳細は「[夜間実装バッチ（ローカル実行）](#夜間実装バッチローカル実行)」を参照
+- 夜間実装は GitHub Actions でもローカル Mac でもなく、Claude Duet の定期実行（ルーティン）が毎朝 JST 4:37 に行う方式に移行した（旧 `nightly-implement.yml` は 2026-09-01、ローカル Mac の launchd で動かしていた `scripts/nightly-implement-local.sh` は 2026-12-12 に削除）。`claude-implementable` ラベル付きの未ブロック Issue を番号順に最大3件選び、Issue ごとに独立したワークツリーで実装し、`./gradlew preSubmitChecks` が通れば `claude/duet-issue-<番号>` ブランチへプッシュする。無人実行中は PR の作成・Issue へのコメント・ラベル変更を行わず、結果をユーザーに報告し、ユーザーが選んだものだけ PR 作成やコメント投稿を行う
 - `nightly-todo.yml`: 毎日 JST 午前5時ごろ（`workflow_dispatch` でも手動実行可）に起動する。`nightly-todo.yml` 内で `docs/nightly-todo-list.md` の毎晩の全項目と当日の曜日ローテーションの調査をClaude Code CLI（2.1.226、`CLAUDE_CODE_OAUTH_TOKEN`で認証、Pro/Maxサブスクリプション枠）へ依頼し、必要なIssueを起票する。`gh issue list --state all --search`で重複確認し、`gh issue view`で既存Issueの本文を確認できる。許可するBashは `gh issue list/view`、`gh run list`、`gh api repos/*/actions/runs*`（木曜のみ追加で `gh api repos/*/security-advisories*`）に限定し、水曜のみ `./gradlew detekt` と `./gradlew ktlintCheck` を追加で許可する（引数追加・自動整形は許可しない）。火曜は Claude 呼び出しの前の別ステップで `./gradlew koverXmlReport` を実行し（Bash の10分上限を避けるため）、Claude は `build/reports/kover/report.xml` を読むだけにする。ライブラリの最新版は GitHub Releases・公式ページで確認させる。火曜・水曜は共通setup ActionでJava 17とGradleを準備する。通常のビルド成果物・レポートはGit管理対象外のため、リポジトリ変更検証から除外する設定は追加しない。`dontAsk`で無人実行し、Edit/Writeは明示的に禁止する。GitHub操作は `GITHUB_TOKEN`（`issues: write`）を使用する。
   - Issue起票はClaudeに `gh issue create` を実行させず、`--output-format json --json-schema`で得た構造化出力の `issues`（各要素の `title` と `body`）をもとに、後続の「Create improvement issues」ステップが `gh issue create --body-file` で1件ずつ起票する。Claude側の権限判定による起票拒否（blocked）を避けるための構成である。起票はラベルなしで行う。Claudeは全体の完了状態、各項目の確認内容・判断理由を含むサマリー、起票候補のissuesを返し、YAML内の`jq`で検証する。CLI終了コード、エラー、結果欠落、blockedを検出した場合はジョブを失敗にする。許可外のBash（find・cd&&grep等の調査用コマンド）の拒否は実行されず副作用がないため、完了判定では許容する。起票候補ゼロでも全調査が完了していれば成功。外部サイト・フィードの取得失敗（403・タイムアウト等）はURLと理由を「取得不可」として記録し、残りの調査が完了すればcompletedとして扱います。blockedは調査自体が実施できない場合（リポジトリ内ファイルが読めない等）のみとします。起票ステップは1件失敗しても残りを試み、失敗があればジョブを失敗にし、summaryに失敗があったことを記録します。完了判定はモデルの報告を検証するもので、調査内容の正しさを保証するものではない。
   - 結果JSON・stderr・終了コード・サマリーは `$RUNNER_TEMP/nightly-todo/` に保存し、成功・失敗を問わずジョブサマリーと7日保持の `nightly-todo-diagnostics` Artifactを公開する。開始前の失敗はその旨を表示する。調査が完了しなかった場合は起票ステップが実行されないため、起票件数は0と表示する。リポジトリに変更がないことも `if: always()` で検証する。
 
 ### 定期実行系機能の使い分け
 
-KoDriverの夜間バッチ・自動化フローでは、Claude Code自体が持つ `/goal`（完了条件駆動）・`/loop`（時間駆動）・`Cron`（`CronCreate` によるセッション内スケジューラ）・`Workflow`（複数エージェント協調）はいずれも使用せず、GitHub Actions の cron（`nightly-todo.yml`）とユーザーのローカル Mac 上の `launchd`（`nightly-implement-local.sh`、詳細は次節）に統一している。
+KoDriverの夜間バッチ・自動化フローでは、Claude Code自体が持つ `/goal`（完了条件駆動）・`/loop`（時間駆動）・`Cron`（`CronCreate` によるセッション内スケジューラ）・`Workflow`（複数エージェント協調）はいずれも使用せず、GitHub Actions の cron（`nightly-todo.yml`）と Claude Duet の定期実行（夜間実装）に統一している。
 
 - `/goal` ・`/loop` ・`Workflow`: いずれも対話セッションに紐づく機能であり、無人・定期実行が前提の夜間バッチとは実行モデルが合わないため採用していない。
-- `Cron`（`CronCreate`）: セッション起動中のみ発火し、セッション終了で消える・7日で自動失効するため、無人の夜間バッチの置き換えには使わない（詳細は次節「[夜間実装バッチ（ローカル実行）](#夜間実装バッチローカル実行)」の「移行した理由・制約」を参照）。
-- 暴走時のキルスイッチ: GitHub Actions 側の `nightly-todo.yml` は、今後のスケジュール実行や手動起動を停止するには GitHub の Actions 画面からワークフローを無効化（Disable workflow）し、すでに実行中の処理を停止するには対象の run で `Cancel workflow` を実行する（Disable workflow は今後の起動を抑止するのみで、実行中のジョブはキャンセルしない）。ローカル `launchd` 側（`nightly-implement-local.sh`）は `launchctl bootout gui/$(id -u)/local.kodriver.nightly-implement` で即座に停止できる（詳細は次節「登録解除する場合」を参照）。`CLAUDE_CODE_DISABLE_CRON=1` 等の環境変数によるキルスイッチは、`Cron`（`CronCreate`）自体を使っていないため対象外。
-- トークン消費監視: `nightly-todo.yml` は `CLAUDE_CODE_OAUTH_TOKEN`（Pro/Max サブスクリプション枠）を使用する。`nightly-implement-local.sh` はローカル `claude` CLI の認証設定に依存するため、課金形態を断定しない。想定外の実行量になっていないかは、認証設定に応じて `/usage`（Claude Code CLI）または該当する請求画面で確認する。
-
-## 夜間実装バッチ（ローカル実行）
-
-旧 `nightly-implement.yml`（GitHub Actions版）は削除し、`scripts/nightly-implement-local.sh` をユーザーのローカル Mac から launchd で定期実行する方式に置き換えた（2026-09-01）。ロジック自体（`claude-implementable` ラベル付きの最古issueを選定し、専用ワークツリーで Claude Code CLI に実装させ、`./gradlew preSubmitChecks` 通過後にコミット・プッシュ・PR作成する一連の流れ）は旧ワークフローと同一で、実行主体を GitHub Actions ランナーからローカル Mac に変えただけ。
-
-1回の実行で処理するissue件数はスクリプト先頭の `MAX_ISSUES_PER_RUN`（デフォルト5件）で制御する。`claude-implementable` ラベル付きの未ブロックissueを番号順に最大でこの件数だけ選び、issueごとに独立したワークツリー・ブランチで上記の一連の流れ（実装→`preSubmitChecks`→コミット・プッシュ・PR作成）を順番に実行する。あるissueの処理が保留・失敗しても、後続のissueの処理は継続する。
-
-### 移行した理由・制約
-
-このリポジトリの `CronCreate`（Claude Codeセッション内のスケジューラ）はセッション起動中のみ発火し、セッション終了で消える・7日で自動失効するため、無人の夜間バッチの置き換えには使わず、macOS 標準の `launchd` を使う。launchd はセッションに依存せず、Mac の電源が入っていれば動作する（スリープ中に発火時刻を過ぎた場合はその回はスキップされる。次回の予定時刻には動く）。
-
-### 初回セットアップ（ユーザーがローカル Mac で1回だけ実行）
-
-1. `scripts/launchd/local.kodriver.nightly-implement.plist` をコピーし、`REPO_ROOT` をこのリポジトリの絶対パスに書き換える。
-   ```bash
-   cp scripts/launchd/local.kodriver.nightly-implement.plist ~/Library/LaunchAgents/local.kodriver.nightly-implement.plist
-   sed -i '' "s#REPO_ROOT#$(pwd)#" ~/Library/LaunchAgents/local.kodriver.nightly-implement.plist
-   ```
-2. `claude` CLI・`gh` CLI がローカルで認証済み（`gh auth status` が通ること）であることを確認する。
-3. launchd に登録する。
-   ```bash
-   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.kodriver.nightly-implement.plist
-   ```
-4. ログは実行ごとに `/tmp/kodriver-nightly-implement-YYYYMMDD_HHMMSS.log`（実行開始時刻付き）へ出力される。plistの `StandardOutPath`/`StandardErrorPath`（`/tmp/kodriver-nightly-implement.log`固定）は、スクリプトがこのリダイレクト設定に到達する前に失敗した場合のフォールバック用。
-
-登録解除する場合は `launchctl bootout gui/$(id -u)/local.kodriver.nightly-implement` を実行し、plist ファイルを削除する。
-
-`scripts/nightly-implement-local.sh` は単独でも `./scripts/nightly-implement-local.sh` として手動実行できる（動作確認・デバッグ用途）。
+- `Cron`（`CronCreate`）: セッション起動中のみ発火し、セッション終了で消える・7日で自動失効するため、無人の夜間バッチの置き換えには使わない。
+- 暴走時のキルスイッチ: GitHub Actions 側の `nightly-todo.yml` は、今後のスケジュール実行や手動起動を停止するには GitHub の Actions 画面からワークフローを無効化（Disable workflow）し、すでに実行中の処理を停止するには対象の run で `Cancel workflow` を実行する（Disable workflow は今後の起動を抑止するのみで、実行中のジョブはキャンセルしない）。Claude Duet 側の夜間実装は、Claude Duet でルーティンを一時停止または削除して停止する。`CLAUDE_CODE_DISABLE_CRON=1` 等の環境変数によるキルスイッチは、`Cron`（`CronCreate`）自体を使っていないため対象外。
+- トークン消費監視: `nightly-todo.yml` は `CLAUDE_CODE_OAUTH_TOKEN`（Pro/Max サブスクリプション枠）を使用する。夜間実装は Claude Duet 上で実行されるため、使用量は Claude Duet 側で確認する。
