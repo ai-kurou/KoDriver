@@ -125,14 +125,14 @@ class AcrWindowsNarratorViewModelTest {
             val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
             val current =
                 AcrWindowsManualReadoutText(
-                    "ブレーキ温度は500℃",
+                    "フロントレフトのブレーキ温度は500℃",
                     AcrWindowsReadoutItemKey.BrakeTemperature.Root,
-                    resolvedText = "ブレーキ温度は500℃",
+                    resolvedText = "フロントレフトのブレーキ温度は500℃",
                 )
             val stale = ManualReadoutItemRequest(Simulator.AcrWindows.id, root.value, playStartSound = false)
             val jsons = mutableListOf<String>()
             var nowMs = 1000L
-            var text: String? = "ブレーキ温度は500℃"
+            var text: String? = "フロントレフトのブレーキ温度は500℃"
             stubPreferences()
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(current, false, true, false) } returns Unit
@@ -142,7 +142,7 @@ class AcrWindowsNarratorViewModelTest {
                     createdAt = 1000L,
                     simulator = Simulator.AcrWindows,
                     readoutItemKey = root,
-                    narratedText = "ブレーキ温度は500℃",
+                    narratedText = "フロントレフトのブレーキ温度は500℃",
                     narrationOutcome = NarrationOutcome.SPOKEN,
                     narrationSource = NarrationSource.VOICE,
                     telemetryJson = capture(jsons),
@@ -178,7 +178,7 @@ class AcrWindowsNarratorViewModelTest {
             itemRequests.emit(stale)
             runCurrent()
 
-            assertEquals(listOf("ブレーキ温度は500℃", "ブレーキ温度はデータがありません"), resolved)
+            assertEquals(listOf("フロントレフトのブレーキ温度は500℃", "ブレーキ温度はデータがありません"), resolved)
             assertContains(jsons.first(), "\"vehicle\":{")
             assertContains(jsons.last(), "\"vehicle\":null")
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
@@ -189,7 +189,7 @@ class AcrWindowsNarratorViewModelTest {
                     createdAt = 1000L,
                     simulator = Simulator.AcrWindows,
                     readoutItemKey = root,
-                    narratedText = "ブレーキ温度は500℃",
+                    narratedText = "フロントレフトのブレーキ温度は500℃",
                     narrationOutcome = NarrationOutcome.SPOKEN,
                     narrationSource = NarrationSource.VOICE,
                     telemetryJson = jsons.first(),

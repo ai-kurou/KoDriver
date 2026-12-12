@@ -3,11 +3,13 @@ package kurou.kodriver.domain.acrwindows.model
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
 
 private const val PREVIEW_BRAKE_TEMPERATURE_CELSIUS = 500
 private const val PREVIEW_TYRE_PRESSURE_KPA = 190
+private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 private const val PREVIEW_REMAINING_DISTANCE_METERS = 2300f
 
 internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefinition> =
@@ -18,8 +20,8 @@ internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutIt
             "ブレーキ温度",
             ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT,
             ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER,
-            ::findUnknownAcrWindowsBrakeTemperatureReadoutPlaceholders,
-            { formatAcrWindowsBrakeTemperatureReadoutText(it, PREVIEW_BRAKE_TEMPERATURE_CELSIUS) },
+            ::findUnknownAcrWindowsBrakeOverheatReadoutPlaceholders,
+            { formatAcrWindowsBrakeOverheatReadoutText(it, PREVIEW_WHEEL, PREVIEW_BRAKE_TEMPERATURE_CELSIUS) },
         ),
         manualReadoutItemDefinitionOf(
             AcrWindowsReadoutItemKey.TyrePressure.Root,
@@ -27,8 +29,8 @@ internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutIt
             "タイヤ空気圧",
             ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT,
             ACR_WINDOWS_TYRE_PRESSURE_KPA_PLACEHOLDER,
-            ::findUnknownAcrWindowsTyrePressureReadoutPlaceholders,
-            { formatAcrWindowsTyrePressureReadoutText(it, PREVIEW_TYRE_PRESSURE_KPA) },
+            ::findUnknownAcrWindowsTyrePressureWarningReadoutPlaceholders,
+            { formatAcrWindowsTyrePressureWarningReadoutText(it, PREVIEW_WHEEL, PREVIEW_TYRE_PRESSURE_KPA) },
         ),
         manualReadoutItemDefinitionOf(
             AcrWindowsReadoutItemKey.RemainingDistance.Root,
