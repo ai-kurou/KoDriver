@@ -2,7 +2,7 @@ package kurou.kodriver.feature.acewindowsnarrator
 
 import kotlinx.coroutines.flow.first
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagReadoutTextKey
-import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsRemainingFuelLapsReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsRemainingFuelReadoutText
@@ -111,7 +111,7 @@ internal class AceWindowsReadoutTextSpeaker(
         formatAceWindowsTyreOverheatReadoutText(readoutTexts.tyreOverheat().first(), event.wheel, event.celsius)
 
     private suspend fun brakeOverheatText(event: AceWindowsBrakeOverheat): String =
-        formatAceWindowsBrakeTemperatureReadoutText(readoutTexts.brakeOverheat().first(), event.celsius)
+        formatAceWindowsBrakeOverheatReadoutText(readoutTexts.brakeOverheat().first(), event.wheel, event.celsius)
 
     private suspend fun remainingFuelText(event: AceWindowsRemainingFuelWarning): String =
         formatAceWindowsRemainingFuelReadoutText(readoutTexts.remainingFuel.fuel().first(), event.percent)

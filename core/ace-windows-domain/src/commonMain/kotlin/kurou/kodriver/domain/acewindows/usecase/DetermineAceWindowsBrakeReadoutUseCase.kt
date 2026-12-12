@@ -34,6 +34,10 @@ public class DetermineAceWindowsBrakeReadoutUseCase {
                 hysteresisCelsius = BRAKE_OVERHEAT_HYSTERESIS_CELSIUS,
                 currentState = state.brakeOverheating,
             )
+        val hottest =
+            data.wheels.entries
+                .filter { it.value.value.isFinite() }
+                .maxByOrNull { it.value.value }
         val shouldAnnounce =
             !state.brakeOverheating && nextOverheating &&
                 settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.BrakeTemperature.Root) &&
@@ -41,11 +45,11 @@ public class DetermineAceWindowsBrakeReadoutUseCase {
         return AceWindowsNarratorReadoutDecision(
             state = state.copy(brakeOverheating = nextOverheating),
             events =
-                if (shouldAnnounce) {
-                    listOf(AceWindowsBrakeOverheat(settings.brakeTemperatureHighThresholdCelsius.value))
-                } else {
-                    emptyList()
-                },
+                listOfNotNull(
+                    hottest
+                        ?.takeIf { shouldAnnounce }
+                        ?.let { AceWindowsBrakeOverheat(it.value.value.roundToInt(), it.key) },
+                ),
         )
     }
 }

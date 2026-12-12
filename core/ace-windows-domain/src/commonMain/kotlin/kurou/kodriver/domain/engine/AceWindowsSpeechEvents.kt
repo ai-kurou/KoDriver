@@ -25,6 +25,7 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_VEHICLE_APPROACH_READO
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_WHITE_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeTemperatureReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsCarGapReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsMyBestLapReadoutText
@@ -190,15 +191,17 @@ public data class AceWindowsFfbClipping(
     override fun withResolvedText(text: String): AceWindowsFfbClipping = copy(resolvedText = text)
 }
 
-/** 判定時点の過熱閾値と解決済み本文を保持するブレーキ過熱イベント。 */
+/** 判定時点の最高ブレーキ温度とその輪、解決済み本文を保持するブレーキ過熱イベント。 */
 public data class AceWindowsBrakeOverheat(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.BrakeTemperature.Root
     override val narratedText: String =
-        formatAceWindowsBrakeTemperatureReadoutText(
+        formatAceWindowsBrakeOverheatReadoutText(
             ACE_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT,
+            wheel,
             celsius,
         )
 

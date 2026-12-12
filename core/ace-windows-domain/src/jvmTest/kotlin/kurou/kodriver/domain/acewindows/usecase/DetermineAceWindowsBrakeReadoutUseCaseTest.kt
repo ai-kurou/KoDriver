@@ -41,10 +41,10 @@ class DetermineAceWindowsBrakeReadoutUseCaseTest {
     }
 
     @Test
-    fun `いずれかのブレーキが閾値以上になると閾値を持つAceWindowsBrakeOverheatを返す`() {
-        val decision = determineBrake(AceWindowsNarratorState(), 800f)
+    fun `いずれかのブレーキが閾値以上になると最高温の輪と実測温度を持つAceWindowsBrakeOverheatを返す`() {
+        val decision = determineBrake(AceWindowsNarratorState(), 800.4f)
 
-        assertEquals(listOf(AceWindowsBrakeOverheat(800)), decision.events)
+        assertEquals(listOf(AceWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT)), decision.events)
         assertEquals(true, decision.state.brakeOverheating)
     }
 
@@ -67,7 +67,7 @@ class DetermineAceWindowsBrakeReadoutUseCaseTest {
         assertEquals(true, slightlyCooled.state.brakeOverheating)
         assertEquals(emptyList(), hotAgain.events)
         assertEquals(false, cooled.state.brakeOverheating)
-        assertEquals(listOf(AceWindowsBrakeOverheat(800)), overheatedAgain.events)
+        assertEquals(listOf(AceWindowsBrakeOverheat(850, WheelIndex.FRONT_LEFT)), overheatedAgain.events)
     }
 
     @Test
