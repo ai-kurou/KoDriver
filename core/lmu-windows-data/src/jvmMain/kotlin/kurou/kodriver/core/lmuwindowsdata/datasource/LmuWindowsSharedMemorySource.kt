@@ -9,13 +9,14 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kurou.kodriver.core.lmuwindowsdata.mapper.LmuWindowsMapper
+import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryConnectionMonitor
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryPollingSource
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryReader
+import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS
 import java.nio.ByteBuffer
-import kotlin.time.Clock
 
 internal class LmuWindowsSharedMemorySource(
     pollingIntervalMs: Long = 25L,
@@ -26,7 +27,8 @@ internal class LmuWindowsSharedMemorySource(
             sizeBytes = 324_820,
             captureError = ::captureError,
         ),
-    private val currentTimeMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    // システム時計が戻っても切断を検知できるよう、単調増加する時刻で経過時間を測る。
+    currentTimeMs: () -> Long = monotonicTimeMs(),
     scope: CoroutineScope,
 ) {
     private val pollingSource =
@@ -41,8 +43,13 @@ internal class LmuWindowsSharedMemorySource(
             },
             scope = scope,
         )
-    private var lastKnownEt: Double = Double.NaN
-    private var lastEtChangeTimeMs: Long = 0L
+    private val connectionMonitor =
+        SharedMemoryConnectionMonitor(
+            pollingSource = pollingSource,
+            staleThresholdMillis = LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS,
+            readKey = { it.getDouble(CURRENT_ET_OFFSET) },
+            currentTimeMs = currentTimeMs,
+        )
 
     // mCurrentET advances with simulator time; repeated polls of a stopped frame must not refresh telemetry.
     private val rawBufferFlow = pollingSource.bufferFlow
@@ -90,30 +97,12 @@ internal class LmuWindowsSharedMemorySource(
             transform = transform,
         )
 
-    suspend fun isConnected(): Boolean =
-        pollingSource.withReaderLock { reader ->
-            // 存在確認の前に自分のマッピングを解放することが必須。LMU が終了している場合、
-            // 自分の MapViewOfFile がセクションを生かしている最後の参照になっているため。
-            // 先に close してその参照を手放すことで、LMU が起動していなければ
-            // OpenFileMappingA が失敗するようになる。bufferFlow はヒープへコピーした
-            // バッファを emit し、ネイティブメモリ上の ByteBuffer を公開しないため、
-            // 下流の呼び出し側に影響はない。
-            reader.close()
-            if (!reader.open()) return@withReaderLock false
-            val buffer = reader.readBuffer() ?: return@withReaderLock false
-
-            // OpenFileMappingA が成功しても、LMU の終了後に別のプロセス（Steam など）が
-            // セクションを生かし続けている場合がある。これを検出するため mCurrentET が
-            // 進んでいるかを確認し、LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS の間値が変化しなければ LMU は
-            // 既に起動していないとみなす。
-            val currentEt = buffer.getDouble(CURRENT_ET_OFFSET)
-            val nowMs = currentTimeMs()
-            if (currentEt != lastKnownEt) {
-                lastKnownEt = currentEt
-                lastEtChangeTimeMs = nowMs
-            }
-            nowMs - lastEtChangeTimeMs < LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS
-        }
+    /**
+     * 存在確認の前に自分のマッピングを解放する（LMU 終了後は自分の MapViewOfFile が最後の参照になるため）。
+     * OpenFileMappingA が成功しても Steam など別プロセスがセクションを保持し続ける場合があるため、
+     * mCurrentET が [LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS] の間変化しなければ LMU は起動していないとみなす。
+     */
+    suspend fun isConnected(): Boolean = connectionMonitor.isConnected()
 
     suspend fun disconnect() = pollingSource.withReaderLock { reader -> reader.close() }
 
