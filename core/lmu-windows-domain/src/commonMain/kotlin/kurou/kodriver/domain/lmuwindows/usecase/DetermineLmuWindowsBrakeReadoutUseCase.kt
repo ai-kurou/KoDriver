@@ -8,6 +8,7 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.finiteCelsius
 import kurou.kodriver.domain.model.readoutEnabled
 import kurou.kodriver.domain.usecase.determineHysteresisState
+import kotlin.math.roundToInt
 
 private const val BRAKE_TEMPERATURE_OVERHEAT_HYSTERESIS_CELSIUS = 100f
 
@@ -25,8 +26,12 @@ public class DetermineLmuWindowsBrakeReadoutUseCase {
                 hysteresisCelsius = BRAKE_TEMPERATURE_OVERHEAT_HYSTERESIS_CELSIUS,
                 currentState = state.brakeOverheating,
             )
+        val hottest =
+            data.wheels.entries
+                .filter { it.value.value.isFinite() }
+                .maxByOrNull { it.value.value }
         val shouldAnnounce =
-            !state.brakeOverheating && nextOverheating &&
+            hottest != null && !state.brakeOverheating && nextOverheating &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.BrakeTemperature.Root) &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.BrakeTemperature.WarningReadout)
         return LmuWindowsNarratorReadoutDecision(
@@ -34,9 +39,7 @@ public class DetermineLmuWindowsBrakeReadoutUseCase {
             events =
                 if (shouldAnnounce) {
                     listOf(
-                        LmuWindowsBrakeOverheat(
-                            celsius = settings.brakeTemperatureHighThresholdCelsius.value,
-                        ),
+                        LmuWindowsBrakeOverheat(celsius = hottest.value.value.roundToInt(), wheel = hottest.key),
                     )
                 } else {
                     emptyList()

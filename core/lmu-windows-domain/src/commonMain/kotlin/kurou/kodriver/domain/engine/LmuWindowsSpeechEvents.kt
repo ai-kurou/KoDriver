@@ -21,7 +21,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_DAMAGE_TYRE_DE
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.PitTimingSource
 import kurou.kodriver.domain.lmuwindows.model.defaultLmuWindowsPitTimingReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
@@ -214,18 +214,20 @@ public data class LmuWindowsTyreWearWarning(
 }
 
 /**
- * ブレーキ過熱警告。[celsius] は実測ではなく設定した閾値（℃）。
+ * ブレーキ過熱警告。[celsius] は判定時点の全輪の最高ブレーキ温度（整数℃）、[wheel] はその輪。
  * [resolvedText] は判定時に解決済みの文言。キュー待機中もログと発話を一致させる。
  */
 public data class LmuWindowsBrakeOverheat(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : LmuWindowsThresholdWarningSpeechEvent {
     override val readoutItemKey: LmuWindowsReadoutItemKey.BrakeTemperature.Root =
         LmuWindowsReadoutItemKey.BrakeTemperature.Root
     override val narratedText: String =
-        formatLmuWindowsBrakeTemperatureReadoutText(
+        formatLmuWindowsBrakeOverheatReadoutText(
             LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT,
+            wheel,
             celsius,
         )
 

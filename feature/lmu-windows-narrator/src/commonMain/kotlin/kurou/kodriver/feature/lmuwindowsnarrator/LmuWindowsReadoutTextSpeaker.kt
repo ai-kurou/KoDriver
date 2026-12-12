@@ -31,7 +31,7 @@ import kurou.kodriver.domain.engine.LmuWindowsVehicleDamageSpeechEvent
 import kurou.kodriver.domain.engine.LmuWindowsYellowFlag
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.lmuwindows.model.PitTimingSource
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsPitTimingReadoutText
@@ -66,7 +66,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * - [LmuWindowsOverheating] : オーバーヒート
  * - [LmuWindowsPartDetached] : 部品脱落
  * - [LmuWindowsTyreDetached] : タイヤ脱落
- * - [LmuWindowsBrakeOverheat] : 設定した温度閾値の警告
+ * - [LmuWindowsBrakeOverheat] : 最も高温のブレーキの輪名と温度の警告
  * - [LmuWindowsBrakeWearLow] : 設定したブレーキ残量閾値の警告
  * - [LmuWindowsTyreWearWarning] : 最も摩耗した輪と実測残存率の警告
  * - [LmuWindowsPitTimingWarning] : バーチャルエネルギー・タイヤ摩耗由来のピットタイミング
@@ -206,8 +206,9 @@ internal class LmuWindowsReadoutTextSpeaker(
         )
 
     private suspend fun brakeTemperatureText(event: LmuWindowsBrakeOverheat): String =
-        formatLmuWindowsBrakeTemperatureReadoutText(
+        formatLmuWindowsBrakeOverheatReadoutText(
             readoutTexts.brake.temperature().first(),
+            event.wheel,
             event.celsius,
         )
 

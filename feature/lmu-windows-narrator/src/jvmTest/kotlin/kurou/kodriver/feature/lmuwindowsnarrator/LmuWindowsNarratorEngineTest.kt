@@ -143,7 +143,10 @@ class LmuWindowsNarratorEngineTest {
                 CustomCase(
                     "ブレーキ過熱警告",
                     { it is LmuWindowsBrakeOverheat },
-                    listOf(LmuWindowsBrakeOverheat(700), LmuWindowsBrakeOverheat(900)),
+                    listOf(
+                        LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT),
+                        LmuWindowsBrakeOverheat(900, WheelIndex.REAR_RIGHT),
+                    ),
                 ),
                 CustomCase(
                     "過熱警告",

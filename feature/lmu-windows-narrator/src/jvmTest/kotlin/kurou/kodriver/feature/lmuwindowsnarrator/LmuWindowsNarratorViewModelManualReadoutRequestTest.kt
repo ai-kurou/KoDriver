@@ -741,12 +741,12 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             temperature.send(brakeTemperature(fl = 850.0))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "temperature"))
             temperature.send(brakeTemperature(fl = 900.0))
-            assertEquals(listOf("ブレーキ温度は800℃以上", "ブレーキ温度は850℃"), spoken.map { it.narratedText })
+            assertEquals(listOf("ブレーキ過熱 フロントレフト 850度", "ブレーキ温度は850℃"), spoken.map { it.narratedText })
             temperature.send(brakeTemperature(fl = 20.0))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "temperature"))
             temperature.send(brakeTemperature(fl = 850.0))
             assertEquals(
-                listOf("ブレーキ温度は800℃以上", "ブレーキ温度は850℃", "ブレーキ温度は20℃", "ブレーキ温度は800℃以上"),
+                listOf("ブレーキ過熱 フロントレフト 850度", "ブレーキ温度は850℃", "ブレーキ温度は20℃", "ブレーキ過熱 フロントレフト 850度"),
                 spoken.map { it.narratedText },
             )
             assertContains(logs.last().telemetryJson, "\"previousBrakeTemperature\":{\"wheels\":{\"FRONT_LEFT\":20.0")
