@@ -21,7 +21,7 @@
 | LMU Windows | 燃料残り周回数 | `RemainingFuel.Laps.value`（`lmu_windows_auto_remaining_fuel_laps`） | `LMU_WINDOWS_MANUAL_READOUT_FUEL_LAPS_TEXT_DEFAULT`（「燃料は残り約{laps}周」）。0周は `LMU_WINDOWS_MANUAL_READOUT_FUEL_LAPS_EMPTY_TEXT_DEFAULT`（「燃料は残り1周未満」） | 「燃料残り周回数はデータがありません」 | 燃料カテゴリ |
 | LMU Windows | バーチャルエネルギー残量 | `RemainingVirtualEnergy.Root`（`lmu_windows_auto_remaining_virtual_energy`） | `LMU_WINDOWS_MANUAL_READOUT_REMAINING_VIRTUAL_ENERGY_TEXT_DEFAULT`（「バーチャルエネルギーは残り{percent}%」） | 「バーチャルエネルギー残量はデータがありません」（項目名付き連結） | バーチャルエネルギーカテゴリ |
 | LMU Windows | バーチャルエネルギーの残り周回数 | `PitTiming.VirtualEnergy.value`（`lmu_windows_auto_pit_timing_virtual_energy`） | `LMU_WINDOWS_MANUAL_READOUT_VIRTUAL_ENERGY_LAPS_TEXT_DEFAULT`（「バーチャルエネルギーは残り約{laps}周」）。0周は `LMU_WINDOWS_MANUAL_READOUT_VIRTUAL_ENERGY_LAPS_EMPTY_TEXT_DEFAULT`（「バーチャルエネルギーは残り1周未満」） | 「バーチャルエネルギーの残り周回数はデータがありません」 | バーチャルエネルギーカテゴリ |
-| LMU Windows | タイヤ摩耗 | `TyreWear.Root`（`lmu_windows_auto_tyre_wear`） | `LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_TEXT_DEFAULT`（「タイヤは残り{percent}%」） | 項目名付きのデータなし文言 | タイヤカテゴリ |
+| LMU Windows | タイヤ摩耗 | `TyreWear.Root`（`lmu_windows_auto_tyre_wear`） | `LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_TEXT_DEFAULT`（「{wheel}のタイヤは残り{percent}%」） | 項目名付きのデータなし文言 | タイヤカテゴリ |
 | LMU Windows | タイヤ摩耗の残り周回数 | `PitTiming.TyreWear.value`（`lmu_windows_auto_pit_timing_tyre_wear`） | `LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_LAPS_TEXT_DEFAULT`（「タイヤは残り約{laps}周」）。0周は `LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_LAPS_EMPTY_TEXT_DEFAULT`（「タイヤは残り1周未満」） | 項目名付きのデータなし文言 | タイヤカテゴリ |
 | LMU Windows | ブレーキ残量 | `BrakeWear.Root`（`lmu_windows_auto_brake_wear`） | `LMU_WINDOWS_MANUAL_READOUT_BRAKE_WEAR_TEXT_DEFAULT`（「ブレーキは残り{percent}%」） | 項目名付きのデータなし文言 | ブレーキカテゴリ |
 | LMU Windows | ブレーキ温度 | `BrakeTemperature.Root`（`lmu_windows_auto_brake_temperature`） | `LMU_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`（「{wheel}のブレーキ温度は{celsius}℃」） | 項目名付きのデータなし文言 | ブレーキカテゴリ |
@@ -102,7 +102,7 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 
 手動タイヤ摩耗残り周回数は `LmuWindowsReadoutItemKey.PitTiming.TyreWear.value`（項目名「タイヤ摩耗の残り周回数」）に対応し、蓄積済みの `pitTimingTyreWear.trackingState` からエネルギーと同じ式で算出する（共通の private ヘルパーを `manualPitTimingTyreWearRemainingLaps` から呼ぶ）。既定文言は `LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_LAPS_TEXT_DEFAULT`（「タイヤは残り約{laps}周」）で、1周以上なら `formatLmuWindowsPitTimingReadoutText` で置換し、0周なら固定文言「タイヤは残り1周未満」を読む（空欄テンプレートなら0周でも空文字）。蓄積前・消費量が null・0以下・非有限、算出結果が負、最新タイヤ摩耗が未受信・受信から5秒超の場合はデータ無しとし、`PitTiming.Root` を開始音・優先度・ログに使う。バーチャルエネルギーの残り周回数とは別項目で、既存の「タイヤ摩耗」(%) 項目とも別。
 
-ブレーキ温度・タイヤ温度の文言欄は `{celsius}` の挿入・最高温度への置換説明と、温度用の未知プレースホルダー検出を使う。LMUのタイヤ温度は、ACE・GT7と同じく `{wheel}`（最も高温の輪名）の挿入チップと説明を表示し、`formatLmuWindowsTyreOverheatReadoutText`・`findUnknownLmuWindowsTyreOverheatReadoutPlaceholders` を使う。プレビューはフロントレフト90℃。1セットの選択上限は従来どおり3件。
+ブレーキ温度・タイヤ温度の文言欄は `{celsius}` の挿入・最高温度への置換説明と、温度用の未知プレースホルダー検出を使う。LMUのタイヤ摩耗も `{wheel}`（最も摩耗した輪名）の挿入チップと専用の説明を表示し、`findUnknownLmuWindowsTyreWearWarningReadoutPlaceholders` で検証する（プレビューはフロントレフト50%）。LMUのタイヤ温度は、ACE・GT7と同じく `{wheel}`（最も高温の輪名）の挿入チップと説明を表示し、`formatLmuWindowsTyreOverheatReadoutText`・`findUnknownLmuWindowsTyreOverheatReadoutPlaceholders` を使う。プレビューはフロントレフト90℃。1セットの選択上限は従来どおり3件。
 
 GT7 の燃料残量は `Gt7Ps5ReadoutItemKey.RemainingFuel.Root.value` を使い、既定文言は「燃料は残り{percent}%」。`{percent}` の挿入・現在の残量（%）の説明は LMU の割合項目と共通で、文言編集・リセット・試聴に対応する。保存した項目と文言は GT7 Narrator の `determineManualReadout` が参照する。未受信・受信から5秒超は「燃料残量はデータがありません」、対応項目なしは「読み上げる項目がありません」を読む。
 

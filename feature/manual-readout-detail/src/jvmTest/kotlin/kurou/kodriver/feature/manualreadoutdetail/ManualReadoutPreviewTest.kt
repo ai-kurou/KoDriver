@@ -196,7 +196,7 @@ class ManualReadoutPreviewTest {
                 "LMUタイヤ摩耗",
                 lmu,
                 LmuWindowsReadoutItemKey.TyreWear.Root.value,
-                "タイヤは残り50%",
+                "フロントレフトのタイヤは残り50%",
                 listOf("残り{percent}%" to "残り50%"),
             ),
         )

@@ -16,6 +16,12 @@ public sealed interface LmuWindowsManualReadoutValue {
         val value: Double,
     ) : LmuWindowsManualReadoutValue
 
+    /** 最も摩耗した輪とその残存率（0〜1）。 */
+    public data class WheelRatio(
+        val value: Double,
+        val wheel: WheelIndex,
+    ) : LmuWindowsManualReadoutValue
+
     /** 摂氏温度（℃）。 */
     public data class Celsius(
         val value: Float,

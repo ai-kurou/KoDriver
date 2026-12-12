@@ -77,7 +77,7 @@ LMU のバーチャルエネルギー残量・燃料残量・タイヤ摩耗・�
 
 `ManualReadoutHotkeyRepository` はセットホットキーの押下（`ManualReadoutRequest`）とセット別の登録状態を配信し、競合・失敗時の再試行を受け付ける。対応する Observe / Retry UseCase を通じて Narrator とセット詳細画面から利用する。
 
-手動タイヤ摩耗は4輪の最小残存率×100を四捨五入し、既定文言「タイヤは残り{percent}%」へ置換する。未受信・鮮度切れ・空の wheels はデータ無しとして扱う。自動警告の閾値・状態は変更しない。
+手動タイヤ摩耗は4輪のうち残存率が最小の輪と、その残存率×100を四捨五入した整数%を、既定文言「{wheel}のタイヤは残り{percent}%」へ置換する（`{wheel}` は輪名）。未受信・鮮度切れ・空の wheels はデータ無しとして扱う。自動警告の閾値・状態は変更しない。
 
 LMU の手動セットは鮮度判定済みの残存率・摂氏温度・ラップタイム・バーチャルエネルギーの残り周回数を `LmuWindowsManualReadoutItem` で受け取り、`determineManualReadout` 内で残存率は既存の `PERCENTAGE_SCALE` を使って整数%へ、温度は整数℃へ四捨五入する。各項目の文を保存順に「、」で連結し、`LmuWindowsManualReadoutText` の1イベントで読み上げる。項目のデータが無い場合は `manualReadoutItemName` の日本語名を使った「<項目名>はデータがありません」を連結する。保存データが3件を超えても先頭 `MANUAL_READOUT_SET_ITEM_MAX`（3件）までを読む。対象項目なしは「読み上げる項目がありません」を維持する。
 

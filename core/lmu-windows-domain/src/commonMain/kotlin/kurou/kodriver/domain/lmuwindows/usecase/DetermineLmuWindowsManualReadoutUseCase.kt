@@ -16,7 +16,7 @@ import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsPitTimingReadoutTe
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingVirtualEnergyReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreOverheatReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemKeys
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemName
@@ -135,6 +135,10 @@ public class DetermineLmuWindowsManualReadoutUseCase {
                     manualCelsiusText(item, value.value)
                 }
 
+                is LmuWindowsManualReadoutValue.WheelRatio -> {
+                    manualWheelRatioText(item, value)
+                }
+
                 is LmuWindowsManualReadoutValue.WheelCelsius -> {
                     manualWheelCelsiusText(item, value)
                 }
@@ -190,6 +194,20 @@ public class DetermineLmuWindowsManualReadoutUseCase {
         formatLmuWindowsTyreOverheatReadoutText(item.textTemplate, value.wheel, value.value.roundToInt())
             .takeIf { item.key == LmuWindowsReadoutItemKey.TyreTemperature.Root.value }
 
+    private fun manualWheelRatioText(
+        item: LmuWindowsManualReadoutItem,
+        value: LmuWindowsManualReadoutValue.WheelRatio,
+    ): String? =
+        value.value
+            .takeIf { it.isFinite() && item.key == LmuWindowsReadoutItemKey.TyreWear.Root.value }
+            ?.let {
+                formatLmuWindowsTyreWearWarningReadoutText(
+                    item.textTemplate,
+                    value.wheel,
+                    (it * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt(),
+                )
+            }
+
     private fun manualRatioText(
         item: LmuWindowsManualReadoutItem,
         ratio: Double,
@@ -203,10 +221,6 @@ public class DetermineLmuWindowsManualReadoutUseCase {
 
             LmuWindowsReadoutItemKey.BrakeWear.Root.value -> {
                 formatLmuWindowsBrakeWearReadoutText(item.textTemplate, percentage)
-            }
-
-            LmuWindowsReadoutItemKey.TyreWear.Root.value -> {
-                formatLmuWindowsTyreWearReadoutText(item.textTemplate, percentage)
             }
 
             LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value -> {

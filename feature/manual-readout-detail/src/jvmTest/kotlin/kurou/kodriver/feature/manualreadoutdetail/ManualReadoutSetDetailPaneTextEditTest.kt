@@ -195,6 +195,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val gt7Tyre = Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value
         val lmuTyre = LmuWindowsReadoutItemKey.TyreTemperature.Root.value
         val lmuBrake = LmuWindowsReadoutItemKey.BrakeTemperature.Root.value
+        val lmuTyreWear = LmuWindowsReadoutItemKey.TyreWear.Root.value
         val lmuBest = LmuWindowsReadoutItemKey.MyBestLap.Root.value
         val gt7Best = Gt7Ps5ReadoutItemKey.MyBestLap.Root.value
         return listOf(
@@ -219,6 +220,17 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 invalidInput = "温度{other}℃",
                 invalidWarning = otherWarning,
                 deleteDescription = "タイヤ温度を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.LmuWindows.id,
+                itemKey = lmuTyreWear,
+                itemLabel = "タイヤ摩耗",
+                defaultText = lmuWindowsManualReadoutItemTextDefault(lmuTyreWear),
+                hint = "{wheel} は最も摩耗した輪の名前（フロントレフトなど）、{percent} はその残量（%）に置き換わります",
+                placeholder = "{percent}",
+                invalidInput = "残り{other}",
+                invalidWarning = otherWarning,
+                deleteDescription = "タイヤ摩耗を削除",
             ),
             ItemTextEditCase(
                 simulatorId = Simulator.LmuWindows.id,

@@ -1171,7 +1171,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             wear.send(LmuWindowsTyreWearData(emptyMap()))
             requests.send(request)
             assertEquals(
-                listOf("タイヤ摩耗はデータがありません", "タイヤは残り42%", "タイヤ摩耗はデータがありません", "タイヤ摩耗はデータがありません"),
+                listOf("タイヤ摩耗はデータがありません", "フロントレフトのタイヤは残り42%", "タイヤ摩耗はデータがありません", "タイヤ摩耗はデータがありません"),
                 spoken.map { it.narratedText },
             )
             assertEquals(listOf(key, key, key, key), spoken.map { it.readoutItemKey })

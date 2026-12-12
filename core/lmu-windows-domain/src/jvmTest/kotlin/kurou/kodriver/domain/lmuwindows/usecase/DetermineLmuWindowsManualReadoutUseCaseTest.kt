@@ -15,6 +15,7 @@ import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue.ClassCarGap
 import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue.LapTimeMs
 import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue.Ratio
 import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue.RemainingLaps
+import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue.WheelRatio
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_NO_ITEMS_TEXT
 import kurou.kodriver.domain.model.WheelIndex
@@ -143,7 +144,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val state =
             LmuWindowsNarratorState(pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 2))
         val energy = LmuWindowsManualReadoutItem(key, "あと{laps}周 {unknown}", RemainingLaps(3))
-        val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
+        val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", WheelRatio(0.8, WheelIndex.FRONT_LEFT))
         listOf(
             Triple(listOf(energy), root, "あと3周 {unknown}"),
             Triple(listOf(energy.copy(value = RemainingLaps(0))), root, "バーチャルエネルギーは残り1周未満"),
@@ -220,7 +221,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val tyre = LmuWindowsReadoutItemKey.TyreWear.Root
         val state = LmuWindowsNarratorState(pitTimingTyreWear = LmuWindowsPitTimingItemState(lastAnnouncedLaps = 2))
         val laps = LmuWindowsManualReadoutItem(key, "あと{laps}周 {unknown}", RemainingLaps(3))
-        val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
+        val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", WheelRatio(0.8, WheelIndex.FRONT_LEFT))
         listOf(
             Triple(listOf(laps), root, "あと3周 {unknown}"),
             Triple(listOf(laps.copy(value = RemainingLaps(0))), root, "タイヤは残り1周未満"),
@@ -261,7 +262,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val tyre = LmuWindowsReadoutItemKey.TyreWear.Root
         val state = LmuWindowsNarratorState(remainingFuelWarned = true)
         val laps = LmuWindowsManualReadoutItem(key, "あと{laps}周 {unknown}", RemainingLaps(3))
-        val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
+        val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", WheelRatio(0.8, WheelIndex.FRONT_LEFT))
         listOf(
             Triple(listOf(laps), root, "あと3周 {unknown}"),
             Triple(listOf(laps.copy(value = RemainingLaps(0))), root, "燃料は残り1周未満"),
@@ -363,7 +364,11 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val key = LmuWindowsReadoutItemKey.ClassCarGap.Root.value
         val state = LmuWindowsNarratorState()
         val tyre =
-            LmuWindowsManualReadoutItem(LmuWindowsReadoutItemKey.TyreWear.Root.value, "タイヤ{percent}%", Ratio(0.8))
+            LmuWindowsManualReadoutItem(
+                LmuWindowsReadoutItemKey.TyreWear.Root.value,
+                "タイヤ{percent}%",
+                WheelRatio(0.8, WheelIndex.FRONT_LEFT),
+            )
         val valid = LmuWindowsClassCarGapData(1.0, 1.0, classPosition = 2, classVehicleCount = 3)
         val name = "クラス内前後車とのギャップ"
         listOf(
@@ -404,7 +409,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val tyre = LmuWindowsReadoutItemKey.TyreWear.Root
         val state = LmuWindowsNarratorState(personalBestMs = 80_000L)
         val best = LmuWindowsManualReadoutItem(key.value, "自己ベストラップ {laptime}", LapTimeMs(83_456L))
-        val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
+        val wear = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", WheelRatio(0.8, WheelIndex.FRONT_LEFT))
         val cases =
             listOf(
                 Triple(listOf(best), key, "自己ベストラップ 1分23秒456"),
@@ -494,6 +499,8 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
                     LmuWindowsManualReadoutValue.WheelCelsius(90f, WheelIndex.FRONT_LEFT),
                 LmuWindowsReadoutItemKey.TyreWear.Root to LapTimeMs(83_456L),
                 LmuWindowsReadoutItemKey.MyBestLap.Root to LapTimeMs(0L),
+                LmuWindowsReadoutItemKey.TyreWear.Root to Ratio(0.5),
+                LmuWindowsReadoutItemKey.BrakeWear.Root to WheelRatio(0.5, WheelIndex.FRONT_LEFT),
                 LmuWindowsReadoutItemKey.TyreWear.Root to RemainingLaps(3),
                 LmuWindowsReadoutItemKey.TyreWear.Root to ClassCarGap(gap),
                 LmuWindowsReadoutItemKey.BrakeWear.Root to ClassCarGap(gap),
@@ -550,7 +557,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
                 "{wheel}のタイヤ温度は{celsius}℃",
                 LmuWindowsManualReadoutValue.WheelCelsius(90.5f, WheelIndex.FRONT_LEFT),
             )
-        val tyreItem = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
+        val tyreItem = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", WheelRatio(0.8, WheelIndex.FRONT_LEFT))
         val cases =
             listOf(
                 Triple(listOf(temperature), key, "フロントレフトのタイヤ温度は91℃"),
@@ -595,7 +602,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val state = LmuWindowsNarratorState(brakeOverheating = true)
         val temperature =
             LmuWindowsManualReadoutItem(key.value, "ブレーキ温度は{celsius}℃", LmuWindowsManualReadoutValue.Celsius(500.5f))
-        val tyreItem = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
+        val tyreItem = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", WheelRatio(0.8, WheelIndex.FRONT_LEFT))
         val cases =
             listOf(
                 Triple(listOf(temperature), key, "ブレーキ温度は501℃"),
@@ -631,7 +638,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val tyre = LmuWindowsReadoutItemKey.TyreWear.Root
         val state = LmuWindowsNarratorState(brakeWearWarned = true)
         val brakeItem = LmuWindowsManualReadoutItem(brake.value, "ブレーキ{percent}%", Ratio(0.425))
-        val tyreItem = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
+        val tyreItem = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", WheelRatio(0.8, WheelIndex.FRONT_LEFT))
         val cases =
             listOf(
                 Triple(listOf(brakeItem, tyreItem), brake, "ブレーキ43%、タイヤ80%"),
@@ -683,7 +690,6 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
             listOf(
                 LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
                 LmuWindowsReadoutItemKey.RemainingFuel.Root,
-                LmuWindowsReadoutItemKey.TyreWear.Root,
                 LmuWindowsReadoutItemKey.BrakeWear.Root,
             )
         keys.forEach { key ->
@@ -705,7 +711,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val energy = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root
         val tyre = LmuWindowsReadoutItemKey.TyreWear.Root
         val energyItem = LmuWindowsManualReadoutItem(energy.value, "VE{percent}%", Ratio(0.5))
-        val tyreItem = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
+        val tyreItem = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", WheelRatio(0.8, WheelIndex.FRONT_LEFT))
         val state = LmuWindowsNarratorState(remainingVirtualEnergyWarned = true, tyreWearWarned = true)
         val cases =
             listOf(
@@ -746,7 +752,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
             listOf(
                 LmuWindowsManualReadoutItem(energy.value, "VE{percent}%", Ratio(0.5)),
                 LmuWindowsManualReadoutItem("unknown", "無視", Ratio(1.0)),
-                LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8)),
+                LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", WheelRatio(0.8, WheelIndex.FRONT_LEFT)),
                 LmuWindowsManualReadoutItem(fuel.value, "燃料{percent}%", Ratio(0.4)),
                 LmuWindowsManualReadoutItem(brake.value, "ブレーキ{percent}%", Ratio(0.3)),
             )
@@ -754,6 +760,28 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val decision = manualUseCase.determineManualReadout(state, items)
 
         assertEquals(listOf(LmuWindowsManualReadoutText(energy, "VE50%、タイヤ80%、燃料40%")), decision.events)
+    }
+
+    @Test
+    fun `手動タイヤ摩耗は最も摩耗した輪名と整数パーセントを読み警告状態を維持する`() {
+        val state = LmuWindowsNarratorState(tyreWearWarned = true)
+        val key = LmuWindowsReadoutItemKey.TyreWear.Root
+        listOf(0.0 to "0", 0.424 to "42", 0.425 to "43", 1.0 to "100").forEach { (ratio, percent) ->
+            val decision =
+                manualUseCase.determineManualReadout(
+                    state,
+                    listOf(
+                        LmuWindowsManualReadoutItem(
+                            key.value,
+                            "{wheel}は残り{percent}%",
+                            WheelRatio(ratio, WheelIndex.REAR_RIGHT),
+                        ),
+                    ),
+                )
+            assertEquals(state, decision.state)
+            assertEquals("リアライトは残り$percent%", decision.events.single().narratedText)
+            assertEquals(key, decision.events.single().readoutItemKey)
+        }
     }
 
     @Test
@@ -768,7 +796,13 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
             val decision =
                 manualUseCase.determineManualReadout(
                     LmuWindowsNarratorState(),
-                    listOf(LmuWindowsManualReadoutItem(key.value, "残り{percent}%", Ratio(ratio))),
+                    listOf(
+                        LmuWindowsManualReadoutItem(
+                            key.value,
+                            "残り{percent}%",
+                            WheelRatio(ratio, WheelIndex.FRONT_LEFT),
+                        ),
+                    ),
                 )
             assertEquals(missing, decision)
         }
