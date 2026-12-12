@@ -23,11 +23,14 @@ public val ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_MAX: PressureKpa = Press
 /** ACR (Assetto Corsa Rally) のタイヤ空気圧警告文言の kPa 値プレースホルダー。 */
 public const val ACR_WINDOWS_TYRE_PRESSURE_KPA_PLACEHOLDER: String = "{kpa}"
 
+/** ACR (Assetto Corsa Rally) のタイヤ空気圧警告文言の輪名プレースホルダー。 */
+public const val ACR_WINDOWS_TYRE_PRESSURE_WHEEL_PLACEHOLDER: String = "{wheel}"
+
 /** ACR (Assetto Corsa Rally) のタイヤ空気圧低下警告の読み上げ文言のデフォルト値。 */
-public const val ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT: String = "タイヤ空気圧は{kpa}キロパスカル以下"
+public const val ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT: String = "タイヤ空気圧低下 {wheel} {kpa}キロパスカル"
 
 /** ACR (Assetto Corsa Rally) のタイヤ空気圧上昇警告の読み上げ文言のデフォルト値。 */
-public const val ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT: String = "タイヤ空気圧は{kpa}キロパスカル以上"
+public const val ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT: String = "タイヤ空気圧上昇 {wheel} {kpa}キロパスカル"
 
 /** ACR (Assetto Corsa Rally) の手動読み上げ「タイヤ空気圧」の読み上げ文言のデフォルト値。{kpa} は4輪のうち最も低い空気圧に置き換わる。 */
 internal const val ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT: String = "タイヤ空気圧は最低{kpa}キロパスカル"

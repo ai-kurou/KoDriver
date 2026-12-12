@@ -10,6 +10,7 @@ import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_TYRE_TEMPERATURE_HIGH_THRESHOL
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5FuelUnit
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5TelemetryData
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5TyreTemperatureData
+import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5WheelTemperature
 import kurou.kodriver.domain.gt7ps5.model.gt7Ps5ManualReadoutItemName
 import kurou.kodriver.domain.gt7ps5.model.gt7Ps5ManualReadoutItemTextDefault
 import kurou.kodriver.domain.model.Celsius
@@ -39,26 +40,27 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
     fun `手動タイヤ温度は有限値の最高温度を四捨五入し無効な全輪と未受信はデータなしにする`() {
         val cases =
             listOf(
-                listOf(90.4f, 80f, 70f, 60f) to 90,
-                listOf(80f, 90.5f, 70f, 60f) to 91,
-                listOf(80f, 70f, 91.5f, 60f) to 92,
-                listOf(80f, 70f, 60f, 92.5f) to 93,
-                listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 90.5f) to 91,
+                listOf(90.4f, 80f, 70f, 60f) to Gt7Ps5WheelTemperature(WheelIndex.FRONT_LEFT, 90),
+                listOf(80f, 90.5f, 70f, 60f) to Gt7Ps5WheelTemperature(WheelIndex.FRONT_RIGHT, 91),
+                listOf(80f, 70f, 91.5f, 60f) to Gt7Ps5WheelTemperature(WheelIndex.REAR_LEFT, 92),
+                listOf(80f, 70f, 60f, 92.5f) to Gt7Ps5WheelTemperature(WheelIndex.REAR_RIGHT, 93),
+                listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 90.5f) to
+                    Gt7Ps5WheelTemperature(WheelIndex.REAR_RIGHT, 91),
                 listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NaN) to null,
                 listOf(0f, 0f, 0f, 0f) to null,
                 listOf(0f, Float.NaN, 0f, 0f) to null,
-                listOf(0f, 0f, 85.4f, 0f) to 85,
+                listOf(0f, 0f, 85.4f, 0f) to Gt7Ps5WheelTemperature(WheelIndex.REAR_LEFT, 85),
             )
         cases.forEach { (values, expected) ->
             val wheels = values.map { CelsiusReading(it) }
             assertEquals(
                 expected,
-                useCase.currentMaxTyreTemperatureCelsius(
+                useCase.currentMaxTyreTemperature(
                     telemetry(tyreTemperature = Gt7Ps5TyreTemperatureData(wheels[0], wheels[1], wheels[2], wheels[3])),
                 ),
             )
         }
-        assertEquals(null, useCase.currentMaxTyreTemperatureCelsius(null))
+        assertEquals(null, useCase.currentMaxTyreTemperature(null))
     }
 
     @Test
@@ -67,11 +69,18 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
         val state = Gt7Ps5NarratorState(tyreOverheating = true)
         val cases =
             listOf(
-                Gt7Ps5ManualReadoutItem(key, gt7Ps5ManualReadoutItemTextDefault(key), ManualReadoutValue.Celsius(90)) to
-                    "タイヤ温度は90℃",
-                Gt7Ps5ManualReadoutItem(key, "温度{celsius}℃", ManualReadoutValue.Celsius(91)) to "温度91℃",
+                Gt7Ps5ManualReadoutItem(
+                    key,
+                    gt7Ps5ManualReadoutItemTextDefault(key),
+                    ManualReadoutValue.WheelCelsius(90, WheelIndex.REAR_LEFT),
+                ) to "リアレフトのタイヤ温度は90℃",
+                Gt7Ps5ManualReadoutItem(
+                    key,
+                    "{wheel}温度{celsius}℃",
+                    ManualReadoutValue.WheelCelsius(91, WheelIndex.FRONT_RIGHT),
+                ) to "フロントライト温度91℃",
                 Gt7Ps5ManualReadoutItem(key, "温度{celsius}℃", null) to "タイヤ温度はデータがありません",
-                Gt7Ps5ManualReadoutItem(key, "", ManualReadoutValue.Celsius(90)) to "",
+                Gt7Ps5ManualReadoutItem(key, "", ManualReadoutValue.WheelCelsius(90, WheelIndex.FRONT_LEFT)) to "",
                 Gt7Ps5ManualReadoutItem(key, " ", null) to "",
             )
         cases.forEach { (item, expected) ->
@@ -87,13 +96,13 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
                     "{percent}%",
                     ManualReadoutValue.Percent(42),
                 ),
-                Gt7Ps5ManualReadoutItem(key, "{celsius}℃", ManualReadoutValue.Celsius(90)),
+                Gt7Ps5ManualReadoutItem(key, "{celsius}℃", ManualReadoutValue.WheelCelsius(90, WheelIndex.FRONT_LEFT)),
                 Gt7Ps5ManualReadoutItem(
                     Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value,
                     "{laps}周",
                     ManualReadoutValue.RemainingLaps(3),
                 ),
-                Gt7Ps5ManualReadoutItem(key, "除外", ManualReadoutValue.Celsius(90)),
+                Gt7Ps5ManualReadoutItem(key, "除外", ManualReadoutValue.WheelCelsius(90, WheelIndex.FRONT_LEFT)),
             )
         assertEquals(
             "42%、90℃、3周",

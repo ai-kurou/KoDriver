@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
@@ -16,11 +16,15 @@ import kurou.kodriver.domain.acrwindows.usecase.SaveAcrWindowsBrakeTemperatureOv
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.preview.ReadoutTextPreviewHelper
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
+
+/** 試聴で `{wheel}` に置き換える輪。 */
+private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 
 internal data class BrakeTemperatureUseCases(
     val observeEnabledStates: ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase,
@@ -97,7 +101,7 @@ internal class AcrWindowsAutoReadoutBrakeTemperatureDetailViewModel(
         text: String,
         celsius: Int,
     ) {
-        val resolvedText = formatAcrWindowsBrakeTemperatureReadoutText(text, celsius)
+        val resolvedText = formatAcrWindowsBrakeOverheatReadoutText(text, PREVIEW_WHEEL, celsius)
         preview.onPreviewClicked(resolvedText, AcrWindowsReadoutItemKey.BrakeTemperature.Root)
     }
 }

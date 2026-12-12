@@ -19,11 +19,11 @@ class Gt7Ps5SpeechEventTest {
 
     @Test
     fun `GT7の手動タイヤ温度は既定文言と解決済み文言と空文言を扱う`() {
-        val event = Gt7Ps5TyreTemperatureCurrentValue(90)
+        val event = Gt7Ps5TyreTemperatureCurrentValue(90, WheelIndex.REAR_RIGHT)
 
         assertEquals(Gt7Ps5ReadoutItemKey.TyreTemperature.Root, event.readoutItemKey)
 
-        assertEquals("タイヤ温度は90℃", event.narratedText)
+        assertEquals("リアライトのタイヤ温度は90℃", event.narratedText)
 
         assertEquals("温度90℃", event.withResolvedText("温度90℃").narratedText)
 

@@ -21,4 +21,4 @@ public const val GT7_PS5_TYRE_TEMPERATURE_WHEEL_PLACEHOLDER: String = "{wheel}"
 public const val GT7_PS5_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT: String = "タイヤ過熱 {wheel} {celsius}度"
 
 /** 手動読み上げのタイヤ温度の既定文言。 */
-internal const val GT7_PS5_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT = "タイヤ温度は{celsius}℃"
+internal const val GT7_PS5_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT = "{wheel}のタイヤ温度は{celsius}℃"

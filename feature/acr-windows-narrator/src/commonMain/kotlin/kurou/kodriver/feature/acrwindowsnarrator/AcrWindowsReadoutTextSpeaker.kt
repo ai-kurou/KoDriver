@@ -1,10 +1,10 @@
 package kurou.kodriver.feature.acrwindowsnarrator
 
 import kotlinx.coroutines.flow.first
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsStageProgressReadoutText
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureWarningReadoutText
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressReadoutTextUseCase
@@ -50,11 +50,19 @@ internal class AcrWindowsReadoutTextSpeaker(
                 }
 
                 is AcrWindowsBrakeOverheat -> {
-                    formatAcrWindowsBrakeTemperatureReadoutText(observeBrakeOverheatText().first(), event.celsius)
+                    formatAcrWindowsBrakeOverheatReadoutText(
+                        observeBrakeOverheatText().first(),
+                        event.wheel,
+                        event.celsius,
+                    )
                 }
 
                 is AcrWindowsTyrePressureLow -> {
-                    formatAcrWindowsTyrePressureReadoutText(observeTyrePressureLowText().first(), event.kpa)
+                    formatAcrWindowsTyrePressureWarningReadoutText(
+                        observeTyrePressureLowText().first(),
+                        event.wheel,
+                        event.kpa,
+                    )
                 }
 
                 is AcrWindowsRemainingDistance -> {
@@ -70,7 +78,11 @@ internal class AcrWindowsReadoutTextSpeaker(
                 }
 
                 is AcrWindowsTyrePressureHigh -> {
-                    formatAcrWindowsTyrePressureReadoutText(observeTyrePressureHighText().first(), event.kpa)
+                    formatAcrWindowsTyrePressureWarningReadoutText(
+                        observeTyrePressureHighText().first(),
+                        event.wheel,
+                        event.kpa,
+                    )
                 }
             }
         return text.takeIf { it.isNotBlank() && checkTextToSpeechAvailable() }
