@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
@@ -86,6 +87,8 @@ public fun PlaceholderReadoutTextField(
                             insertState.insert(chip.placeholder)
                         },
                         label = { Text(chip.label) },
+                        // 押下で入力欄のフォーカスが外れると選択範囲が解除されるため、チップはフォーカスを取らない。
+                        modifier = Modifier.focusProperties { canFocus = false },
                         enabled = isTextToSpeechAvailable && currentText.length + chip.placeholder.length <= maxLength,
                     )
                 }

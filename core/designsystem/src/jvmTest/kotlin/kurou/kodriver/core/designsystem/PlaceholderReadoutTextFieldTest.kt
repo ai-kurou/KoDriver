@@ -15,12 +15,14 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.AnnotatedString
@@ -53,9 +55,12 @@ class PlaceholderReadoutTextFieldTest {
         val changedTexts = mutableListOf<String>()
         setContent(savedText = "注意", maxLength = 11, onTextChanged = { changedTexts.add(it) })
 
-        rule.onNodeWithText("ラップタイムを挿入").assertIsEnabled().performClick()
+        // チップを押しても入力欄のフォーカス（選択範囲）を奪わない。
+        rule.onNode(editableTextField).performClick()
+        rule.onNodeWithText("ラップタイムを挿入").assertIsEnabled().performMouseInput { click() }
 
         rule.onNode(editableTextField).assertEditableText("注意{laptime}")
+        rule.onNode(editableTextField).assert(SemanticsMatcher.expectValue(SemanticsProperties.Focused, true))
         rule.onNodeWithText("ラップタイムを挿入").assertIsNotEnabled().performClick()
         assertEquals(listOf("注意{laptime}"), changedTexts)
     }
