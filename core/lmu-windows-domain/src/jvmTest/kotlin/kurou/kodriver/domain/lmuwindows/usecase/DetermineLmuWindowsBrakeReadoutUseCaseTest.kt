@@ -25,15 +25,15 @@ class DetermineLmuWindowsBrakeReadoutUseCaseTest {
     private val brakeUseCase = DetermineLmuWindowsBrakeReadoutUseCase()
 
     @Test
-    fun `いずれかのブレーキが閾値以上になると BrakeOverheat を返す`() {
+    fun `いずれかのブレーキが閾値以上になると最も高温の輪と温度のBrakeOverheatを返す`() {
         val decision =
             brakeUseCase.determineBrakeTemperatureOverheat(
                 state = LmuWindowsNarratorState(),
-                data = brakeTemperature(fl = 750.0),
+                data = brakeTemperature(fl = 750.0, rr = 760.4),
                 settings = settings(brakeTemperatureHighThresholdCelsius = 650),
             )
 
-        assertEquals(listOf(LmuWindowsBrakeOverheat(650)), decision.events)
+        assertEquals(listOf(LmuWindowsBrakeOverheat(760, WheelIndex.REAR_RIGHT)), decision.events)
         assertEquals(true, decision.state.brakeOverheating)
     }
 
@@ -218,7 +218,7 @@ class DetermineLmuWindowsBrakeReadoutUseCaseTest {
             )
 
         assertEquals(false, cooledState.brakeOverheating)
-        assertEquals(listOf(LmuWindowsBrakeOverheat(700)), reovertDecision.events)
+        assertEquals(listOf(LmuWindowsBrakeOverheat(750, WheelIndex.FRONT_LEFT)), reovertDecision.events)
     }
 
     @Test

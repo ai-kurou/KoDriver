@@ -604,7 +604,10 @@ class LmuWindowsNarratorEventProcessorTest {
             val telemetryJsonSlot = slot<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every {
-                ttsEngine.speak(LmuWindowsBrakeOverheat(700, resolvedText = "閾値700℃です"), queue = false)
+                ttsEngine.speak(
+                    LmuWindowsBrakeOverheat(950, WheelIndex.FRONT_LEFT, resolvedText = "閾値700℃です"),
+                    queue = false,
+                )
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
@@ -629,7 +632,7 @@ class LmuWindowsNarratorEventProcessorTest {
             )
             processor.processBrakeTemperature(
                 brakeTemperature = brakeTemperature(frontLeft = 950.0),
-                events = listOf(LmuWindowsBrakeOverheat(700)),
+                events = listOf(LmuWindowsBrakeOverheat(950, WheelIndex.FRONT_LEFT)),
                 autoReadoutOrder = listOf(LmuWindowsReadoutItemKey.BrakeTemperature.Root),
                 queueEnabledStates = emptyMap(),
                 observedAtMs = 200L,
@@ -655,7 +658,10 @@ class LmuWindowsNarratorEventProcessorTest {
             assertContains(telemetryJson, """"observedAtMs":200""")
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) {
-                ttsEngine.speak(LmuWindowsBrakeOverheat(700, resolvedText = "閾値700℃です"), false)
+                ttsEngine.speak(
+                    LmuWindowsBrakeOverheat(950, WheelIndex.FRONT_LEFT, resolvedText = "閾値700℃です"),
+                    false,
+                )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(

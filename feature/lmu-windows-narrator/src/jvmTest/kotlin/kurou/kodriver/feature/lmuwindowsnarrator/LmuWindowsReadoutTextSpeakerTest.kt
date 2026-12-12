@@ -251,9 +251,9 @@ class LmuWindowsReadoutTextSpeakerTest {
                     verifyObserved = { verify(exactly = 2) { observeRemainingFuelText() } },
                 ),
                 SpeakCase(
-                    event = LmuWindowsBrakeOverheat(50),
-                    template = "閾値{celsius}℃、{celsius}",
-                    expected = "閾値50℃、50",
+                    event = LmuWindowsBrakeOverheat(50, WheelIndex.FRONT_LEFT),
+                    template = "閾値{celsius}℃、{celsius}、{wheel}、{unknown}",
+                    expected = "閾値50℃、50、フロントレフト、{unknown}",
                     stub = { every { observeBrakeText() } returns flowOf(it) },
                     verifyObserved = { verify(exactly = 2) { observeBrakeText() } },
                 ),

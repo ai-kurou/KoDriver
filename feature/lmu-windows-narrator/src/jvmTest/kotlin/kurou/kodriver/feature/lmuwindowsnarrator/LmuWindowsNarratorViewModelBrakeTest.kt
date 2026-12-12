@@ -12,6 +12,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearData
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -34,7 +35,9 @@ internal class LmuWindowsNarratorViewModelBrakeTest : LmuWindowsNarratorViewMode
             channel.send(brakeTemperature(fl = 850.0))
 
             assertEquals(
-                listOf<SpeechEvent>(LmuWindowsBrakeOverheat(800, resolvedText = "ブレーキ温度は800℃以上")),
+                listOf<SpeechEvent>(
+                    LmuWindowsBrakeOverheat(850, WheelIndex.FRONT_LEFT, resolvedText = "ブレーキ過熱 フロントレフト 850度"),
+                ),
                 spokenTexts,
             )
         }
@@ -55,7 +58,9 @@ internal class LmuWindowsNarratorViewModelBrakeTest : LmuWindowsNarratorViewMode
             channel.send(brakeTemperature(fl = 850.0))
 
             assertEquals(
-                listOf<SpeechEvent>(LmuWindowsBrakeOverheat(800, resolvedText = "ブレーキ温度は800℃以上")),
+                listOf<SpeechEvent>(
+                    LmuWindowsBrakeOverheat(850, WheelIndex.FRONT_LEFT, resolvedText = "ブレーキ過熱 フロントレフト 850度"),
+                ),
                 spokenTexts,
             )
         }
@@ -78,8 +83,8 @@ internal class LmuWindowsNarratorViewModelBrakeTest : LmuWindowsNarratorViewMode
 
             assertEquals(
                 listOf<SpeechEvent>(
-                    LmuWindowsBrakeOverheat(800, resolvedText = "ブレーキ温度は800℃以上"),
-                    LmuWindowsBrakeOverheat(800, resolvedText = "ブレーキ温度は800℃以上"),
+                    LmuWindowsBrakeOverheat(850, WheelIndex.FRONT_LEFT, resolvedText = "ブレーキ過熱 フロントレフト 850度"),
+                    LmuWindowsBrakeOverheat(850, WheelIndex.FRONT_LEFT, resolvedText = "ブレーキ過熱 フロントレフト 850度"),
                 ),
                 spokenTexts,
             )

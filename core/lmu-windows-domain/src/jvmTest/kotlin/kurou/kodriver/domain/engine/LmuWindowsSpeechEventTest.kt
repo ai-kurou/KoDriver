@@ -41,7 +41,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT),
                 LmuWindowsTyreCold(60),
                 LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
-                LmuWindowsBrakeOverheat(700),
+                LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT),
                 LmuWindowsBrakeWearLow(30),
                 LmuWindowsRemainingVirtualEnergyWarning(50),
                 LmuWindowsManualReadoutText(LmuWindowsReadoutItemKey.TyreWear.Root, "連結本文"),
@@ -79,7 +79,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT),
                 LmuWindowsTyreCold(60),
                 LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
-                LmuWindowsBrakeOverheat(700),
+                LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT),
                 LmuWindowsRemainingVirtualEnergyWarning(50),
                 LmuWindowsMyBestLap(83_456L),
                 LmuWindowsPitTimingWarning(2, PitTimingSource.TyreWear),
@@ -102,7 +102,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 LmuWindowsTyreCold(60, "判定時の本文"),
                 LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT, "判定時の本文"),
-                LmuWindowsBrakeOverheat(700, "判定時の本文"),
+                LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 LmuWindowsRemainingVirtualEnergyWarning(50, "判定時の本文"),
                 LmuWindowsMyBestLap(83_456L, "判定時の本文"),
                 LmuWindowsPitTimingWarning(2, PitTimingSource.TyreWear, "判定時の本文"),
@@ -166,7 +166,10 @@ class LmuWindowsSpeechEventTest {
 
     @Test
     fun `LMUタイヤ・エネルギー系のnarratedTextはChipと同じ文言を返す`() {
-        assertEquals("ブレーキ温度は800℃以上", LmuWindowsBrakeOverheat(800).narratedText)
+        assertEquals(
+            "ブレーキ過熱 リアライト 800度",
+            LmuWindowsBrakeOverheat(800, WheelIndex.REAR_RIGHT).narratedText,
+        )
 
         assertEquals("タイヤ過熱 フロントレフト 100℃", LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT).narratedText)
 

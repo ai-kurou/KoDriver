@@ -38,6 +38,7 @@ import kurou.kodriver.core.designsystem.HelpIconButton
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.PlaceholderInsertChip
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.VehicleClassImageOption
@@ -53,8 +54,9 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_CELS
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MAX
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MIN
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_WHEEL_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
-import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsBrakeTemperatureReadoutPlaceholders
+import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsBrakeOverheatReadoutPlaceholders
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.Res
@@ -76,6 +78,7 @@ import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.gener
 import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_threshold_subtitle
 import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_vehicle_class_target_subtitle
 import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_warning_title
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_wheel_insert
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -150,8 +153,15 @@ internal fun LmuWindowsAutoReadoutBrakeTemperatureDetailPaneContent(
                         selectedContentDescription = stringResource(Res.string.brake_temperature_text_selected_icon),
                         unavailableText = stringResource(Res.string.brake_temperature_text_unavailable),
                         supportingText = stringResource(Res.string.brake_temperature_text_supporting),
+                        leadingChips =
+                            listOf(
+                                PlaceholderInsertChip(
+                                    placeholder = LMU_WINDOWS_BRAKE_TEMPERATURE_WHEEL_PLACEHOLDER,
+                                    label = stringResource(Res.string.brake_temperature_wheel_insert),
+                                ),
+                            ),
                         unknownPlaceholdersText = { currentText ->
-                            findUnknownLmuWindowsBrakeTemperatureReadoutPlaceholders(currentText)
+                            findUnknownLmuWindowsBrakeOverheatReadoutPlaceholders(currentText)
                                 .joinToString("、")
                                 .takeIf { it.isNotEmpty() }
                                 ?.let { stringResource(Res.string.brake_temperature_text_unknown_placeholders, it) }
