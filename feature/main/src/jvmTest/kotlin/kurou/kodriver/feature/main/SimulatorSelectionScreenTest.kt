@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import org.junit.Rule
@@ -52,6 +53,15 @@ class SimulatorSelectionScreenTest {
                 WindowSizeClass(minWidthDp = 800, minHeightDp = WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND),
             ),
         )
+    }
+
+    @Test
+    fun `列数はカードの最小幅を保てる最大数で最低1列`() {
+        val spacing = KoDriverSpacing.large
+        assertEquals(1, simulatorGridColumnCount(0.dp, spacing))
+        assertEquals(1, simulatorGridColumnCount(spacing * 2 + 280.dp, spacing))
+        assertEquals(2, simulatorGridColumnCount(spacing + (280.dp + spacing) * 2, spacing))
+        assertEquals(2, simulatorGridColumnCount(spacing + (280.dp + spacing) * 2 + 100.dp, spacing))
     }
 
     @Test

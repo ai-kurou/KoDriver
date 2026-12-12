@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -84,32 +85,44 @@ public fun SimulatorSelectionScreen(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             SimulatorSelectionHeader(onDismiss = onDismiss, spacing = spacing)
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = SimulatorCardMinWidth),
-                contentPadding = PaddingValues(spacing),
-                horizontalArrangement = Arrangement.spacedBy(spacing),
-                verticalArrangement = Arrangement.spacedBy(spacing),
+            BoxWithConstraints(
                 modifier =
                     Modifier
                         .widthIn(max = SimulatorGridMaxWidth)
-                        .fillMaxSize()
-                        .testTag("simulatorSelectionGrid"),
+                        .fillMaxSize(),
             ) {
-                items(Simulator.entries, key = { it.id }) { simulator ->
-                    SimulatorCard(
-                        simulatorId = simulator.id,
-                        selected = simulator.id == selectedSimulatorId,
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            onSimulatorSelected(simulator.id)
-                            onDismiss()
-                        },
-                    )
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(simulatorGridColumnCount(maxWidth, spacing)),
+                    contentPadding = PaddingValues(spacing),
+                    horizontalArrangement = Arrangement.spacedBy(spacing),
+                    verticalArrangement = Arrangement.spacedBy(spacing),
+                    modifier = Modifier.fillMaxSize().testTag("simulatorSelectionGrid"),
+                ) {
+                    items(Simulator.entries, key = { it.id }) { simulator ->
+                        SimulatorCard(
+                            simulatorId = simulator.id,
+                            selected = simulator.id == selectedSimulatorId,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                onSimulatorSelected(simulator.id)
+                                onDismiss()
+                            },
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/**
+ * 両端の余白（[spacing]）を除いてカードの最小幅を保てる最大の列数を返す（最低1列）。列数だけを決め、カードは残りの幅を均等に埋めて伸びるため、
+ * 端数が左右の余白として残らない。
+ */
+internal fun simulatorGridColumnCount(
+    availableWidth: Dp,
+    spacing: Dp,
+): Int = ((availableWidth - spacing) / (SimulatorCardMinWidth + spacing)).toInt().coerceAtLeast(1)
 
 /** 高さが Compact（横向きのスマートフォンなど）のときは、縦の余白を詰めるため間隔を小さくする。 */
 internal fun simulatorCardSpacing(windowSizeClass: WindowSizeClass): Dp =
