@@ -3,6 +3,8 @@ package kurou.kodriver.feature.manualreadoutdetail
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AssistChip
@@ -332,6 +334,7 @@ private fun hintResource(itemKey: String): StringResource =
         else -> Res.string.manual_readout_percent_hint
     }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ManualReadoutItemTextField(
     text: String,
@@ -368,29 +371,34 @@ internal fun ManualReadoutItemTextField(
                 },
         )
         Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
-            if (isAceWindowsManualReadoutWheelItem(itemKey)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
+                verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+            ) {
+                if (isAceWindowsManualReadoutWheelItem(itemKey)) {
+                    AssistChip(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            insertState.insert(WHEEL_PLACEHOLDER)
+                        },
+                        label = { Text(stringResource(Res.string.manual_readout_wheel_insert)) },
+                        modifier = Modifier.focusProperties { canFocus = false },
+                    )
+                }
                 AssistChip(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        insertState.insert(WHEEL_PLACEHOLDER)
+                        insertState.insert(insertPlaceholder(simulatorId, itemKey))
                     },
-                    label = { Text(stringResource(Res.string.manual_readout_wheel_insert)) },
+                    label = {
+                        Text(
+                            stringResource(insertLabelResource(itemKey)),
+                        )
+                    },
+                    // 押下で入力欄のフォーカスが外れると選択範囲が解除されるため、チップはフォーカスを取らない。
                     modifier = Modifier.focusProperties { canFocus = false },
                 )
             }
-            AssistChip(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                    insertState.insert(insertPlaceholder(simulatorId, itemKey))
-                },
-                label = {
-                    Text(
-                        stringResource(insertLabelResource(itemKey)),
-                    )
-                },
-                // 押下で入力欄のフォーカスが外れると選択範囲が解除されるため、チップはフォーカスを取らない。
-                modifier = Modifier.focusProperties { canFocus = false },
-            )
             Text(
                 text =
                     stringResource(hintResource(itemKey)),
