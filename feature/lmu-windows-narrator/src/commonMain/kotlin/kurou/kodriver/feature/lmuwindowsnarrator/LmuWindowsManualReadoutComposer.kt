@@ -185,11 +185,11 @@ internal class LmuWindowsManualReadoutComposer(
     ): Map.Entry<WheelIndex, CelsiusReading>? =
         when (key) {
             LmuWindowsReadoutItemKey.TyreTemperature.Root.value -> {
-                tyreTemperature?.wheels?.let(::hottestFiniteWheel)
+                tyreTemperature?.let { hottestFiniteWheel(it.wheels) }
             }
 
             LmuWindowsReadoutItemKey.BrakeTemperature.Root.value -> {
-                brakeTemperature?.wheels?.let(::hottestFiniteWheel)
+                brakeTemperature?.let { hottestFiniteWheel(it.wheels) }
             }
 
             else -> {
