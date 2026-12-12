@@ -89,7 +89,11 @@ class Gt7Ps5AutoReadoutTyreTemperatureDetailPaneTest {
         rule.onNodeWithText("高温閾値: 105℃").assertIsDisplayed()
         rule.onNodeWithText("タイヤ過熱警告の文言").assertIsDisplayed()
         rule.onNodeWithText(DEFAULT_TEXT).assertIsDisplayed()
-        rule.onNodeWithText("{celsius} は判定時の全輪の最高タイヤ温度（摂氏）に置き換わります（整数に丸めます）").assertIsDisplayed()
+        rule
+            .onNodeWithText(
+                "{wheel} は判定時に最も高温のタイヤの輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、{celsius} はそのタイヤの温度（摂氏）を整数に丸めた値に置き換わります",
+            ).assertIsDisplayed()
+        rule.onNodeWithText("{wheel}を挿入").assertIsEnabled()
         rule.onNodeWithText("{celsius}を挿入").assertIsEnabled()
     }
 
@@ -131,7 +135,7 @@ class Gt7Ps5AutoReadoutTyreTemperatureDetailPaneTest {
                 )
             }
         }
-        rule.onNodeWithText("{lap}、{x} は置き換えられません。{celsius} を使用してください").assertExists()
+        rule.onNodeWithText("{lap}、{x} は置き換えられません。{wheel}・{celsius} を使用してください").assertExists()
     }
 
     @Test

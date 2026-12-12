@@ -11,9 +11,11 @@ import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_TYRE_TEMPERATURE_OVERHEAT_READ
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5MyBestLapReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelLapsReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelReadoutText
+import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreOverheatReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreTemperatureReadoutText
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 
 /** GT7 由来の読み上げイベントを識別する共通マーカー。自由文言経路で本文を扱うため [ReadoutTextEvent] の契約を持つ。 */
 public sealed interface Gt7Ps5SpeechEvent : ReadoutTextEvent
@@ -64,14 +66,15 @@ public data class Gt7Ps5RemainingFuelWarning(
     override fun withResolvedText(text: String): Gt7Ps5RemainingFuelWarning = copy(resolvedText = text)
 }
 
-/** GT7 の全輪の最高タイヤ温度。解決済み文言は判定時の発話・ログ内容を保持する。 */
+/** GT7 の全輪で最も高温のタイヤの輪名と温度。解決済み文言は判定時の発話・ログ内容を保持する。 */
 public data class Gt7Ps5TyreOverheat(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : Gt7Ps5SpeechEvent {
     override val readoutItemKey: ReadoutItemKey = Gt7Ps5ReadoutItemKey.TyreTemperature.Root
     override val narratedText: String =
-        formatGt7Ps5TyreTemperatureReadoutText(GT7_PS5_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT, celsius)
+        formatGt7Ps5TyreOverheatReadoutText(GT7_PS5_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT, wheel, celsius)
 
     override fun withResolvedText(text: String): Gt7Ps5TyreOverheat = copy(resolvedText = text)
 }

@@ -13,6 +13,7 @@ import kurou.kodriver.domain.model.Gt7Ps5ManualReadoutItem
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.finiteCelsius
 import kurou.kodriver.domain.model.joinManualReadoutTexts
 import kurou.kodriver.domain.model.readoutEnabled
@@ -248,13 +249,13 @@ public class DetermineGt7Ps5NarratorReadoutUseCase {
     ): Gt7Ps5NarratorReadoutDecision {
         val wheels =
             listOf(
-                telemetry.tyreTemperature.frontLeftCelsius,
-                telemetry.tyreTemperature.frontRightCelsius,
-                telemetry.tyreTemperature.rearLeftCelsius,
-                telemetry.tyreTemperature.rearRightCelsius,
+                WheelIndex.FRONT_LEFT to telemetry.tyreTemperature.frontLeftCelsius,
+                WheelIndex.FRONT_RIGHT to telemetry.tyreTemperature.frontRightCelsius,
+                WheelIndex.REAR_LEFT to telemetry.tyreTemperature.rearLeftCelsius,
+                WheelIndex.REAR_RIGHT to telemetry.tyreTemperature.rearRightCelsius,
             )
         // 手動読み上げ側と揃えて非有限値を外す。
-        val finiteCelsius = wheels.finiteCelsius()
+        val finiteCelsius = wheels.map { it.second }.finiteCelsius()
         val hotThreshold = settings.tyreTemperatureHighThresholdCelsius.value.toFloat()
         val nextOverheating =
             determineHysteresisState(
@@ -271,7 +272,8 @@ public class DetermineGt7Ps5NarratorReadoutUseCase {
             state = state.copy(tyreOverheating = nextOverheating),
             events =
                 if (shouldAnnounce) {
-                    listOf(Gt7Ps5TyreOverheat(finiteCelsius.max().roundToInt()))
+                    val hottest = wheels.filter { it.second.value.isFinite() }.maxBy { it.second.value }
+                    listOf(Gt7Ps5TyreOverheat(hottest.second.value.roundToInt(), hottest.first))
                 } else {
                     emptyList()
                 },
