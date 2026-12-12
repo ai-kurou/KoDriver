@@ -279,17 +279,19 @@ class AceWindowsAutoReadoutTyreTemperatureDetailPaneTest {
                 AceWindowsAutoReadoutTyreTemperatureDetailPaneContent(
                     uiState =
                         AceWindowsAutoReadoutTyreTemperatureDetailUiState(
-                            overheatReadoutText = "{celsius}{wheel}{x}{wheel}",
+                            overheatReadoutText = "{celsius}{wheel}{x}{y}{x}",
                             isTextToSpeechAvailable = true,
                         ),
                 )
             }
         }
-        rule.onNodeWithText("未対応のプレースホルダー {wheel}、{x} はそのまま読み上げられます").assertIsDisplayed()
+        rule.onNodeWithText("未対応のプレースホルダー {x}、{y} はそのまま読み上げられます").assertIsDisplayed()
         rule.onAllNodesWithText("未対応のプレースホルダー {celsius}", substring = true).assertCountEquals(0)
-        rule
-            .onNodeWithText("{celsius} は警告時点で最も高温のタイヤのカーカス温度（℃）を整数に丸めた値に置き換わります")
-            .assertIsDisplayed()
+        rule.onAllNodesWithText("未対応のプレースホルダー {wheel}", substring = true).assertCountEquals(0)
+        val hint =
+            "{celsius} は警告時点で最も高温のタイヤのカーカス温度（℃）を整数に丸めた値に、" +
+                "{wheel} はそのタイヤの輪名（フロントレフト・フロントライト・リアレフト・リアライト）に置き換わります"
+        rule.onNodeWithText(hint).assertIsDisplayed()
     }
 
     @Test

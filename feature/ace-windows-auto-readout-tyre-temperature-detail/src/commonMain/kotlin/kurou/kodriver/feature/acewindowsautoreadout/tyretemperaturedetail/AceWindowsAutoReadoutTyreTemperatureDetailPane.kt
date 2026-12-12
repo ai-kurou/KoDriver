@@ -24,7 +24,7 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MAX
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MIN
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.acewindows.model.findUnknownAceWindowsTyreTemperatureReadoutPlaceholders
+import kurou.kodriver.domain.acewindows.model.findUnknownAceWindowsTyreOverheatReadoutPlaceholders
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.generated.resources.Res
 import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_description
@@ -111,7 +111,7 @@ internal fun AceWindowsAutoReadoutTyreTemperatureDetailPaneContent(
                         unavailableText = stringResource(Res.string.tyre_temperature_overheat_text_unavailable),
                         supportingText = stringResource(Res.string.tyre_temperature_overheat_text_supporting),
                         unknownPlaceholdersText = { currentText ->
-                            findUnknownAceWindowsTyreTemperatureReadoutPlaceholders(currentText)
+                            findUnknownAceWindowsTyreOverheatReadoutPlaceholders(currentText)
                                 .joinToString("、")
                                 .takeIf { it.isNotEmpty() }
                                 ?.let {

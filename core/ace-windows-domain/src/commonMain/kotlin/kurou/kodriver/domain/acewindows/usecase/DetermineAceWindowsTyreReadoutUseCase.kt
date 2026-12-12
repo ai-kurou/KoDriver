@@ -36,13 +36,22 @@ public class DetermineAceWindowsTyreReadoutUseCase {
                 hysteresisCelsius = TYRE_OVERHEAT_HYSTERESIS_CELSIUS,
                 currentState = state.tyreOverheating,
             )
+        val hottest =
+            data.wheels.entries
+                .filter { it.value.value.isFinite() }
+                .maxByOrNull { it.value.value }
         val shouldAnnounce =
             !state.tyreOverheating && nextOverheating &&
                 settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.TyreTemperature.Root) &&
                 settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.TyreTemperature.OverheatWarning)
         return AceWindowsNarratorReadoutDecision(
             state = state.copy(tyreOverheating = nextOverheating),
-            events = if (shouldAnnounce) listOf(AceWindowsTyreOverheat(celsius.max().roundToInt())) else emptyList(),
+            events =
+                listOfNotNull(
+                    hottest
+                        ?.takeIf { shouldAnnounce }
+                        ?.let { AceWindowsTyreOverheat(it.value.value.roundToInt(), it.key) },
+                ),
         )
     }
 }

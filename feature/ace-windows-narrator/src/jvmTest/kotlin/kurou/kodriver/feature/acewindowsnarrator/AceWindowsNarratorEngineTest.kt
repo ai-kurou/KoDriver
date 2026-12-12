@@ -36,6 +36,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -146,7 +147,7 @@ class AceWindowsNarratorEngineTest {
                     AceWindowsRemainingFuelWarning(20, "燃料は残り20%"),
                     AceWindowsRemainingFuelLapsWarning(2, "残り2周"),
                     AceWindowsRemainingFuelLapsWarning(0, "燃料なし"),
-                    AceWindowsTyreOverheat(110, "タイヤ過熱110℃"),
+                    AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "フロントレフト 110度"),
                     AceWindowsCheckeredFlag(),
                     AceWindowsWhiteFlag(),
                     AceWindowsGreenFlag(),
