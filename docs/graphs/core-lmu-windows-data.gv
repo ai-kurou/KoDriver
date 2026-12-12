@@ -21,5 +21,4 @@ digraph G {
   ":core:lmu-windows-data" -> ":core:windows-shared-memory"
   ":core:lmu-windows-domain" -> ":core:domain"
   ":core:server-connection-domain" -> ":core:domain"
-  ":core:websocket-client" -> ":core:domain"
 }

@@ -48,14 +48,14 @@
 <!-- :core:domain -->
 <g id="node8" class="node">
 <title>:core:domain</title>
-<path fill="#e1bee7" stroke="#8e24aa" d="M1402.88,-36C1402.88,-36 1318.62,-36 1318.62,-36 1312.62,-36 1306.62,-30 1306.62,-24 1306.62,-24 1306.62,-12 1306.62,-12 1306.62,-6 1312.62,0 1318.62,0 1318.62,0 1402.88,0 1402.88,0 1408.88,0 1414.88,-6 1414.88,-12 1414.88,-12 1414.88,-24 1414.88,-24 1414.88,-30 1408.88,-36 1402.88,-36"/>
-<text xml:space="preserve" text-anchor="middle" x="1360.75" y="-13.32" font-family="Times,serif" font-size="14.00">:core:domain</text>
+<path fill="#e1bee7" stroke="#8e24aa" d="M1299.88,-36C1299.88,-36 1215.62,-36 1215.62,-36 1209.62,-36 1203.62,-30 1203.62,-24 1203.62,-24 1203.62,-12 1203.62,-12 1203.62,-6 1209.62,0 1215.62,0 1215.62,0 1299.88,0 1299.88,0 1305.88,0 1311.88,-6 1311.88,-12 1311.88,-12 1311.88,-24 1311.88,-24 1311.88,-30 1305.88,-36 1299.88,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="1257.75" y="-13.32" font-family="Times,serif" font-size="14.00">:core:domain</text>
 </g>
 <!-- :core:ace&#45;windows&#45;domain&#45;&gt;:core:domain -->
 <g id="edge3" class="edge">
 <title>:core:ace&#45;windows&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M203.91,-72.94C206.89,-72.6 209.84,-72.29 212.75,-72 622.95,-31.23 1118.79,-21.75 1294.85,-19.61"/>
-<polygon fill="black" stroke="black" points="1294.75,-23.11 1304.71,-19.49 1294.67,-16.11 1294.75,-23.11"/>
+<path fill="none" stroke="black" d="M203.92,-72.95C206.89,-72.62 209.84,-72.3 212.75,-72 581.61,-34.5 1026.55,-23.11 1191.8,-20.03"/>
+<polygon fill="black" stroke="black" points="1191.76,-23.53 1201.69,-19.85 1191.63,-16.53 1191.76,-23.53"/>
 </g>
 <!-- :core:acr&#45;windows&#45;domain -->
 <g id="node4" class="node">
@@ -66,8 +66,8 @@
 <!-- :core:acr&#45;windows&#45;domain&#45;&gt;:core:domain -->
 <g id="edge4" class="edge">
 <title>:core:acr&#45;windows&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M424,-72.98C426.95,-72.63 429.87,-72.3 432.75,-72 754.95,-37.98 1142.55,-24.72 1294.8,-20.59"/>
-<polygon fill="black" stroke="black" points="1294.79,-24.09 1304.7,-20.32 1294.61,-17.09 1294.79,-24.09"/>
+<path fill="none" stroke="black" d="M424,-73C426.95,-72.65 429.87,-72.31 432.75,-72 714.46,-41.24 1052.39,-26.4 1192.23,-21.22"/>
+<polygon fill="black" stroke="black" points="1192.17,-24.73 1202.04,-20.86 1191.92,-17.73 1192.17,-24.73"/>
 </g>
 <!-- :core:auto&#45;readout&#45;domain -->
 <g id="node5" class="node">
@@ -78,8 +78,8 @@
 <!-- :core:auto&#45;readout&#45;domain&#45;&gt;:core:domain -->
 <g id="edge5" class="edge">
 <title>:core:auto&#45;readout&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M646.22,-73.01C649.09,-72.66 651.94,-72.32 654.75,-72 889.53,-45.25 1169.84,-28.79 1294.89,-22.25"/>
-<polygon fill="black" stroke="black" points="1294.82,-25.75 1304.63,-21.74 1294.46,-18.76 1294.82,-25.75"/>
+<path fill="none" stroke="black" d="M646.23,-73.06C649.1,-72.69 651.94,-72.34 654.75,-72 849.49,-48.55 1080.8,-31.12 1191.84,-23.4"/>
+<polygon fill="black" stroke="black" points="1191.92,-26.9 1201.66,-22.72 1191.44,-19.92 1191.92,-26.9"/>
 </g>
 <!-- :core:data&#45;&gt;:core:ace&#45;windows&#45;domain -->
 <g id="edge9" class="edge">
@@ -114,8 +114,8 @@
 <!-- :core:data&#45;&gt;:core:domain -->
 <g id="edge8" class="edge">
 <title>:core:data&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M1316,-159.52C1200.34,-155.25 898.38,-141 868.75,-108 858.06,-96.1 858.06,-83.9 868.75,-72 896.75,-40.82 1167.86,-26.38 1295.24,-21.28"/>
-<polygon fill="black" stroke="black" points="1295.01,-24.79 1304.86,-20.9 1294.73,-17.79 1295.01,-24.79"/>
+<path fill="none" stroke="black" d="M1316,-159.52C1200.34,-155.25 898.38,-141 868.75,-108 858.06,-96.1 858.23,-84.05 868.75,-72 909.87,-24.89 1091.88,-18.09 1191.69,-18.01"/>
+<polygon fill="black" stroke="black" points="1191.63,-21.51 1201.64,-18.03 1191.64,-14.51 1191.63,-21.51"/>
 </g>
 <!-- :core:feedback&#45;domain -->
 <g id="node9" class="node">
@@ -240,68 +240,62 @@
 <!-- :core:debug&#45;domain&#45;&gt;:core:domain -->
 <g id="edge21" class="edge">
 <title>:core:debug&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M821.58,-74.14C826.37,-73.38 831.12,-72.66 835.75,-72 1000.21,-48.7 1195.08,-31.82 1294.77,-23.95"/>
-<polygon fill="black" stroke="black" points="1294.95,-27.45 1304.65,-23.18 1294.41,-20.47 1294.95,-27.45"/>
+<path fill="none" stroke="black" d="M821.6,-74.27C826.38,-73.48 831.13,-72.71 835.75,-72 961.38,-52.64 1108.88,-35.35 1192.03,-26.1"/>
+<polygon fill="black" stroke="black" points="1192.26,-29.6 1201.82,-25.02 1191.49,-22.64 1192.26,-29.6"/>
 </g>
 <!-- :core:feedback&#45;domain&#45;&gt;:core:domain -->
 <g id="edge22" class="edge">
 <title>:core:feedback&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M1054.4,-73.29C1127.4,-60.35 1229.25,-42.3 1295.1,-30.63"/>
-<polygon fill="black" stroke="black" points="1295.43,-34.13 1304.66,-28.94 1294.21,-27.24 1295.43,-34.13"/>
+<path fill="none" stroke="black" d="M1038.68,-71.52C1085.81,-60.22 1146.62,-45.64 1192.22,-34.71"/>
+<polygon fill="black" stroke="black" points="1192.79,-38.17 1201.7,-32.44 1191.15,-31.37 1192.79,-38.17"/>
 </g>
 <!-- :core:gt7&#45;ps5&#45;domain&#45;&gt;:core:domain -->
 <g id="edge23" class="edge">
 <title>:core:gt7&#45;ps5&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M1206.95,-71.52C1234.94,-61.96 1269.81,-50.05 1299.26,-40"/>
-<polygon fill="black" stroke="black" points="1300.08,-43.41 1308.41,-36.87 1297.82,-36.79 1300.08,-43.41"/>
+<path fill="none" stroke="black" d="M1181.23,-71.52C1193.98,-62.76 1209.6,-52.04 1223.4,-42.58"/>
+<polygon fill="black" stroke="black" points="1225.09,-45.66 1231.35,-37.12 1221.13,-39.89 1225.09,-45.66"/>
 </g>
 <!-- :core:lmu&#45;windows&#45;domain&#45;&gt;:core:domain -->
 <g id="edge24" class="edge">
 <title>:core:lmu&#45;windows&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M1360.75,-71.7C1360.75,-64.41 1360.75,-55.73 1360.75,-47.54"/>
-<polygon fill="black" stroke="black" points="1364.25,-47.62 1360.75,-37.62 1357.25,-47.62 1364.25,-47.62"/>
+<path fill="none" stroke="black" d="M1335.02,-71.52C1322.15,-62.76 1306.37,-52.04 1292.44,-42.58"/>
+<polygon fill="black" stroke="black" points="1294.64,-39.84 1284.4,-37.11 1290.7,-45.63 1294.64,-39.84"/>
 </g>
 <!-- :core:manual&#45;readout&#45;domain&#45;&gt;:core:domain -->
 <g id="edge25" class="edge">
 <title>:core:manual&#45;readout&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M1536.31,-71.52C1502.84,-61.5 1460.75,-48.92 1426.18,-38.57"/>
-<polygon fill="black" stroke="black" points="1427.27,-35.25 1416.69,-35.73 1425.27,-41.95 1427.27,-35.25"/>
+<path fill="none" stroke="black" d="M1510.58,-71.52C1452.61,-59.48 1376.7,-43.71 1323.24,-32.6"/>
+<polygon fill="black" stroke="black" points="1324.17,-29.22 1313.67,-30.61 1322.74,-36.08 1324.17,-29.22"/>
 </g>
 <!-- :core:microphone&#45;domain&#45;&gt;:core:domain -->
 <g id="edge26" class="edge">
 <title>:core:microphone&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M1724.94,-73.26C1722.18,-72.84 1719.45,-72.41 1716.75,-72 1615.48,-56.42 1497.88,-39.05 1426.42,-28.58"/>
-<polygon fill="black" stroke="black" points="1427.26,-25.17 1416.86,-27.18 1426.24,-32.09 1427.26,-25.17"/>
+<path fill="none" stroke="black" d="M1724.95,-73.15C1722.19,-72.75 1719.45,-72.37 1716.75,-72 1577.04,-52.84 1412.76,-35 1323.54,-25.71"/>
+<polygon fill="black" stroke="black" points="1324.06,-22.24 1313.76,-24.69 1323.34,-29.2 1324.06,-22.24"/>
 </g>
 <!-- :core:overlay&#45;domain&#45;&gt;:core:domain -->
 <g id="edge27" class="edge">
 <title>:core:overlay&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M1940.05,-73.36C1936.92,-72.88 1933.81,-72.42 1930.75,-72 1748.86,-46.79 1532.6,-30.36 1426.34,-23.17"/>
-<polygon fill="black" stroke="black" points="1426.89,-19.7 1416.68,-22.52 1426.42,-26.68 1426.89,-19.7"/>
+<path fill="none" stroke="black" d="M1940.06,-73.3C1936.92,-72.84 1933.81,-72.4 1930.75,-72 1708.98,-42.86 1443.85,-27.71 1323.25,-21.89"/>
+<polygon fill="black" stroke="black" points="1323.7,-18.41 1313.55,-21.43 1323.37,-25.4 1323.7,-18.41"/>
 </g>
 <!-- :core:server&#45;connection&#45;domain&#45;&gt;:core:domain -->
 <g id="edge28" class="edge">
 <title>:core:server&#45;connection&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M2123.27,-72.89C2120.4,-72.58 2117.56,-72.28 2114.75,-72 1860.96,-46.38 1557.86,-29.11 1426.66,-22.28"/>
-<polygon fill="black" stroke="black" points="1426.93,-18.79 1416.76,-21.77 1426.57,-25.78 1426.93,-18.79"/>
+<path fill="none" stroke="black" d="M2123.27,-72.86C2120.4,-72.56 2117.56,-72.27 2114.75,-72 1820.22,-43.52 1467.19,-27.34 1323.46,-21.51"/>
+<polygon fill="black" stroke="black" points="1323.89,-18.02 1313.76,-21.12 1323.61,-25.02 1323.89,-18.02"/>
 </g>
 <!-- :core:speech&#45;recognition&#45;domain&#45;&gt;:core:domain -->
 <g id="edge29" class="edge">
 <title>:core:speech&#45;recognition&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M2381.54,-72.83C2378.58,-72.54 2375.65,-72.26 2372.75,-72 2016.39,-39.94 1587.56,-25.37 1426.3,-20.73"/>
-<polygon fill="black" stroke="black" points="1426.76,-17.25 1416.67,-20.46 1426.56,-24.24 1426.76,-17.25"/>
+<path fill="none" stroke="black" d="M2381.54,-72.81C2378.58,-72.52 2375.65,-72.25 2372.75,-72 1975.26,-37.2 1495.91,-24.1 1323.49,-20.3"/>
+<polygon fill="black" stroke="black" points="1323.68,-16.8 1313.61,-20.08 1323.53,-23.8 1323.68,-16.8"/>
 </g>
 <!-- :core:telemetry&#45;log&#45;domain&#45;&gt;:core:domain -->
 <g id="edge30" class="edge">
 <title>:core:telemetry&#45;log&#45;domain&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M2647.14,-72.86C2644.32,-72.55 2641.51,-72.26 2638.75,-72 2175.93,-27.72 1615.33,-20.42 1426.45,-19.23"/>
-<polygon fill="black" stroke="black" points="1426.61,-15.73 1416.59,-19.17 1426.57,-22.73 1426.61,-15.73"/>
-</g>
-<!-- :core:websocket&#45;client&#45;&gt;:core:domain -->
-<g id="edge31" class="edge">
-<title>:core:websocket&#45;client&#45;&gt;:core:domain</title>
-<path fill="none" stroke="black" d="M2873.8,-73.04C2870.75,-72.66 2867.73,-72.31 2864.75,-72 2579.7,-42.14 1678.61,-24.54 1426.73,-20.11"/>
-<polygon fill="black" stroke="black" points="1426.81,-16.61 1416.75,-19.94 1426.68,-23.61 1426.81,-16.61"/>
+<path fill="none" stroke="black" d="M2647.14,-72.84C2644.32,-72.54 2641.52,-72.26 2638.75,-72 2134.32,-24.52 1522.41,-19.31 1323.56,-18.94"/>
+<polygon fill="black" stroke="black" points="1323.7,-15.44 1313.69,-18.92 1323.68,-22.44 1323.7,-15.44"/>
 </g>
 </g>
 </svg>

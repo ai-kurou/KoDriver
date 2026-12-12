@@ -4,16 +4,10 @@ digraph G {
   ":core:ace-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:acr-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
-  ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:lmu-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:websocket-client" [fillcolor="#FFF9C4", color="#F9A825", penwidth=2.5]
   ":core:ace-windows-data" -> ":core:websocket-client"
-  ":core:ace-windows-data" -> ":core:domain"
   ":core:acr-windows-data" -> ":core:websocket-client"
-  ":core:acr-windows-data" -> ":core:domain"
   ":core:data" -> ":core:websocket-client"
-  ":core:data" -> ":core:domain"
   ":core:lmu-windows-data" -> ":core:websocket-client"
-  ":core:lmu-windows-data" -> ":core:domain"
-  ":core:websocket-client" -> ":core:domain"
 }
