@@ -25,6 +25,7 @@ import kurou.kodriver.domain.lmuwindows.model.lmuWindowsAllVehicleClasses
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
@@ -268,7 +269,9 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
             channel.send(tyreWear(fl = 0.4))
 
             assertEquals(
-                listOf<SpeechEvent>(LmuWindowsTyreWearWarning(50, resolvedText = "タイヤは残り50%以下")),
+                listOf<SpeechEvent>(
+                    LmuWindowsTyreWearWarning(40, WheelIndex.FRONT_LEFT, resolvedText = "タイヤ摩耗 フロントレフト 残り40%"),
+                ),
                 spokenTexts,
             )
         }

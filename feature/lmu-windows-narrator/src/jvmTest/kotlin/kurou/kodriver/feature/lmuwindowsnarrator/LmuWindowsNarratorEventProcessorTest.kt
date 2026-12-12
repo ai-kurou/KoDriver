@@ -352,7 +352,7 @@ class LmuWindowsNarratorEventProcessorTest {
             val processor = createProcessor()
             processor.processTyreWear(tyreWear(frontLeft = 0.9), emptyList(), emptyList(), emptyMap(), 0L, logContext())
             val manual = LmuWindowsManualReadoutText(key, "データがありません")
-            val warning = LmuWindowsTyreWearWarning(50)
+            val warning = LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT)
             val logs = mutableListOf<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(manual.withResolvedText(manual.narratedText), false, true) } just Runs
@@ -528,7 +528,10 @@ class LmuWindowsNarratorEventProcessorTest {
             val telemetryJsonSlot = slot<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every {
-                ttsEngine.speak(LmuWindowsTyreWearWarning(50, resolvedText = "閾値50%です"), queue = false)
+                ttsEngine.speak(
+                    LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT, resolvedText = "閾値50%です"),
+                    queue = false,
+                )
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
@@ -553,7 +556,7 @@ class LmuWindowsNarratorEventProcessorTest {
             )
             processor.processTyreWear(
                 tyreWear = tyreWear(frontLeft = 0.4),
-                events = listOf(LmuWindowsTyreWearWarning(50)),
+                events = listOf(LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT)),
                 autoReadoutOrder = listOf(LmuWindowsReadoutItemKey.TyreWear.Root),
                 queueEnabledStates = emptyMap(),
                 observedAtMs = 200L,
@@ -579,7 +582,7 @@ class LmuWindowsNarratorEventProcessorTest {
             assertContains(telemetryJson, """"observedAtMs":200""")
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) {
-                ttsEngine.speak(LmuWindowsTyreWearWarning(50, resolvedText = "閾値50%です"), false)
+                ttsEngine.speak(LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT, resolvedText = "閾値50%です"), false)
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(

@@ -38,7 +38,7 @@ import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsPitTimingReadoutTe
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingVirtualEnergyReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreTemperatureReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
@@ -67,7 +67,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * - [LmuWindowsTyreDetached] : タイヤ脱落
  * - [LmuWindowsBrakeOverheat] : 設定した温度閾値の警告
  * - [LmuWindowsBrakeWearLow] : 設定したブレーキ残量閾値の警告
- * - [LmuWindowsTyreWearWarning] : 設定した残存率閾値の警告
+ * - [LmuWindowsTyreWearWarning] : 最も摩耗した輪と実測残存率の警告
  * - [LmuWindowsPitTimingWarning] : バーチャルエネルギー・タイヤ摩耗由来のピットタイミング
  */
 internal class LmuWindowsReadoutTextSpeaker(
@@ -213,8 +213,9 @@ internal class LmuWindowsReadoutTextSpeaker(
         )
 
     private suspend fun tyreWearText(event: LmuWindowsTyreWearWarning): String =
-        formatLmuWindowsTyreWearReadoutText(
+        formatLmuWindowsTyreWearWarningReadoutText(
             readoutTexts.tyre.wear().first(),
+            event.wheel,
             event.percentage,
         )
 

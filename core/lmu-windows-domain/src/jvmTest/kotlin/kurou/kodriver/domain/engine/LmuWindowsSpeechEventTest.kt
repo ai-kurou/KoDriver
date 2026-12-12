@@ -8,6 +8,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENE
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.PitTimingSource
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -39,7 +40,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsTyreDetached(),
                 LmuWindowsTyreOverheat(100),
                 LmuWindowsTyreCold(60),
-                LmuWindowsTyreWearWarning(50),
+                LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
                 LmuWindowsBrakeOverheat(700),
                 LmuWindowsBrakeWearLow(30),
                 LmuWindowsRemainingVirtualEnergyWarning(50),
@@ -77,7 +78,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsTyreDetached(),
                 LmuWindowsTyreOverheat(100),
                 LmuWindowsTyreCold(60),
-                LmuWindowsTyreWearWarning(50),
+                LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
                 LmuWindowsBrakeOverheat(700),
                 LmuWindowsRemainingVirtualEnergyWarning(50),
                 LmuWindowsMyBestLap(83_456L),
@@ -100,7 +101,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsTyreDetached("判定時の本文"),
                 LmuWindowsTyreOverheat(100, "判定時の本文"),
                 LmuWindowsTyreCold(60, "判定時の本文"),
-                LmuWindowsTyreWearWarning(50, "判定時の本文"),
+                LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 LmuWindowsBrakeOverheat(700, "判定時の本文"),
                 LmuWindowsRemainingVirtualEnergyWarning(50, "判定時の本文"),
                 LmuWindowsMyBestLap(83_456L, "判定時の本文"),
@@ -171,7 +172,7 @@ class LmuWindowsSpeechEventTest {
 
         assertEquals("タイヤ低温60℃", LmuWindowsTyreCold(60).narratedText)
 
-        assertEquals("タイヤは残り50%以下", LmuWindowsTyreWearWarning(50).narratedText)
+        assertEquals("タイヤ摩耗 フロントレフト 残り50%", LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT).narratedText)
 
         assertEquals("バーチャルエネルギーは残り50%以下", LmuWindowsRemainingVirtualEnergyWarning(50).narratedText)
         assertEquals("燃料は残り50%", LmuWindowsRemainingFuelWarning(50).narratedText)

@@ -31,6 +31,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.WheelIndex
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -134,7 +135,10 @@ class LmuWindowsNarratorEngineTest {
                 CustomCase(
                     "摩耗警告",
                     { it is LmuWindowsTyreWearWarning },
-                    listOf(LmuWindowsTyreWearWarning(30), LmuWindowsTyreWearWarning(70)),
+                    listOf(
+                        LmuWindowsTyreWearWarning(30, WheelIndex.FRONT_LEFT),
+                        LmuWindowsTyreWearWarning(70, WheelIndex.FRONT_LEFT),
+                    ),
                 ),
                 CustomCase(
                     "ブレーキ過熱警告",

@@ -56,8 +56,11 @@ class LmuWindowsAutoReadoutTyreWearDetailPaneTest {
         }
         rule.onNodeWithText("摩耗警告").assertIsDisplayed()
         rule.onNodeWithText("タイヤの残りが閾値以下になったときの文言").assertIsDisplayed()
-        rule.onNodeWithText("タイヤは残り{percent}%以下").assertIsDisplayed()
-        rule.onNodeWithText("{percent} は残存率閾値（%）に置き換わります").assertIsDisplayed()
+        rule.onNodeWithText("タイヤ摩耗 {wheel} 残り{percent}%").assertIsDisplayed()
+        rule
+            .onNodeWithText(
+                "{wheel} は最も摩耗している輪の輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、{percent} はその輪の残存率（%）を整数に丸めた値に置き換わります",
+            ).assertIsDisplayed()
         rule.onNodeWithText("{percent}を挿入").assertIsEnabled()
     }
 
@@ -99,7 +102,7 @@ class LmuWindowsAutoReadoutTyreWearDetailPaneTest {
                 )
             }
         }
-        rule.onNodeWithText("{lap}、{x} は置き換えられません。{percent} を使用してください").assertExists()
+        rule.onNodeWithText("{lap}、{x} は置き換えられません。{wheel}・{percent} を使用してください").assertExists()
     }
 
     @Test

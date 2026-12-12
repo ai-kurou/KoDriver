@@ -27,8 +27,9 @@ import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutTe
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingVirtualEnergyReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreTemperatureReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 
 /** LMU 由来の読み上げイベントを識別する共通マーカー。自由文言経路で本文を扱うため [ReadoutTextEvent] の契約を持つ。 */
 public sealed interface LmuWindowsSpeechEvent : ReadoutTextEvent
@@ -190,17 +191,19 @@ public data class LmuWindowsTyreCold(
 }
 
 /**
- * タイヤ摩耗警告。[percentage] は実際の残存率ではなく設定した閾値（%）。
+ * タイヤ摩耗警告。[percentage] は判定時に最も摩耗していた輪の実測残存率（%、四捨五入）、[wheel] はその輪。
  * [resolvedText] は判定時に解決済みの読み上げ文言。キュー待機中に設定が変わっても、ログと発話内容を一致させるために使う。
  */
 public data class LmuWindowsTyreWearWarning(
     val percentage: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : LmuWindowsThresholdWarningSpeechEvent {
     override val readoutItemKey: LmuWindowsReadoutItemKey.TyreWear.Root = LmuWindowsReadoutItemKey.TyreWear.Root
     override val narratedText: String =
-        formatLmuWindowsTyreWearReadoutText(
+        formatLmuWindowsTyreWearWarningReadoutText(
             LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT,
+            wheel,
             percentage,
         )
 

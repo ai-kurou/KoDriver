@@ -10,18 +10,22 @@ import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseC
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearThresholdPercentageUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreWearReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreWearThresholdPercentageUseCase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.preview.ReadoutSpeechEventPreviewHelper
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlaySpeechEventUseCase
 import kurou.kodriver.domain.usecase.StopSpeechUseCase
+
+/** 試聴で `{wheel}` に置き換える輪。 */
+private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 
 internal data class TyreWearUseCases(
     val observeThresholdPercentage: ObserveLmuWindowsTyreWearThresholdPercentageUseCase,
@@ -71,15 +75,16 @@ internal class LmuWindowsAutoReadoutTyreWearDetailViewModel(
         viewModelScope.launchCapturingErrors { tyreWearUseCases.saveText(text) }
     }
 
-    /** 現在の閾値に置換し、空白文言・TTS利用不可・音量ゼロでは再生しない。 */
+    /** 現在の閾値と代表の輪名に置換し、空白文言・TTS利用不可・音量ゼロでは再生しない。 */
     fun onReadoutTextPreviewClicked(text: String) {
         val percentage = uiState.value.thresholdPercentage
-        val formattedText = formatLmuWindowsTyreWearReadoutText(text, percentage)
+        val formattedText = formatLmuWindowsTyreWearWarningReadoutText(text, PREVIEW_WHEEL, percentage)
         viewModelScope.launchCapturingErrors {
             previewHelper.preview(
                 formattedText,
                 LmuWindowsTyreWearWarning(
                     percentage = percentage,
+                    wheel = PREVIEW_WHEEL,
                     resolvedText = formattedText,
                 ),
             )
