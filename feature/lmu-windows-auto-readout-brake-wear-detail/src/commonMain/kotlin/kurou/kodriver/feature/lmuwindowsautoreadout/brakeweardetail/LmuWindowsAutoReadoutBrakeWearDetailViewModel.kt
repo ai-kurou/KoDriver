@@ -10,7 +10,7 @@ import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseC
 import kurou.kodriver.domain.engine.LmuWindowsBrakeWearLow
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearWarningReadoutText
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleClassBrakeWearLowThresholdUseCase
@@ -20,11 +20,15 @@ import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleClassBrakeW
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleClassBrakeWearSelectionUseCase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.preview.ReadoutSpeechEventPreviewHelper
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlaySpeechEventUseCase
 import kurou.kodriver.domain.usecase.StopSpeechUseCase
+
+/** 試聴で `{wheel}` に置き換える輪。 */
+private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 
 internal data class BrakeWearUseCases(
     val observeVehicleClassLowThreshold: ObserveLmuWindowsVehicleClassBrakeWearLowThresholdUseCase,
@@ -80,18 +84,19 @@ internal class LmuWindowsAutoReadoutBrakeWearDetailViewModel(
         viewModelScope.launchCapturingErrors { brakeWearUseCases.saveText(text) }
     }
 
-    /** 現在の閾値に置換し、空白文言・TTS利用不可・音量ゼロでは再生しない。 */
+    /** 現在の閾値と代表の輪名に置換し、空白文言・TTS利用不可・音量ゼロでは再生しない。 */
     fun onReadoutTextPreviewClicked(text: String) {
         val state = uiState.value
         val percent =
             state.vehicleClassLowThresholdPercent[state.selectedVehicleClass]
                 ?: lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault(state.selectedVehicleClass)
-        val formattedText = formatLmuWindowsBrakeWearReadoutText(text, percent)
+        val formattedText = formatLmuWindowsBrakeWearWarningReadoutText(text, PREVIEW_WHEEL, percent)
         viewModelScope.launchCapturingErrors {
             previewHelper.preview(
                 formattedText,
                 LmuWindowsBrakeWearLow(
                     percent = percent,
+                    wheel = PREVIEW_WHEEL,
                     resolvedText = formattedText,
                 ),
             )

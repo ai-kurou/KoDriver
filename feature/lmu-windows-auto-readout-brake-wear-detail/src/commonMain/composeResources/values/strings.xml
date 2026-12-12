@@ -11,11 +11,12 @@
     <string name="brake_wear_threshold_reset">デフォルトに戻す</string>
     <string name="brake_wear_text_reset_to_default">デフォルトに戻す</string>
     <string name="brake_wear_text_label">ブレーキ残量が閾値以下になったときの文言</string>
+    <string name="brake_wear_wheel_insert">{wheel}を挿入</string>
     <string name="brake_wear_percent_insert">{percent}を挿入</string>
-    <string name="brake_wear_percent_placeholder_hint">{percent} は選択中の車両クラスの残量閾値（%）に置き換わります</string>
+    <string name="brake_wear_percent_placeholder_hint">{wheel} は最も摩耗している輪の輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、{percent} はその輪の残量（%）を整数に丸めた値に置き換わります</string>
     <string name="brake_wear_text_supporting">空欄のままなら読み上げません</string>
     <string name="brake_wear_text_unavailable">この端末では音声合成を利用できないため、読み上げません</string>
     <string name="brake_wear_text_preview">入力した文言を再生</string>
     <string name="brake_wear_text_selected_icon">この文言を読み上げます</string>
-    <string name="brake_wear_text_unknown_placeholders">%1$s は置き換えられません。{percent} を使用してください</string>
+    <string name="brake_wear_text_unknown_placeholders">%1$s は置き換えられません。{wheel}・{percent} を使用してください</string>
 </resources>

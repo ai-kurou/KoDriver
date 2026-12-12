@@ -301,7 +301,9 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
             channel.send(brakeWearData(thickness = 0.026f))
 
             assertEquals(
-                listOf<SpeechEvent>(LmuWindowsBrakeWearLow(20, resolvedText = "ブレーキは残り20%以下")),
+                listOf<SpeechEvent>(
+                    LmuWindowsBrakeWearLow(9, WheelIndex.FRONT_LEFT, resolvedText = "ブレーキ摩耗 フロントレフト 残り9%"),
+                ),
                 spokenTexts,
             )
         }

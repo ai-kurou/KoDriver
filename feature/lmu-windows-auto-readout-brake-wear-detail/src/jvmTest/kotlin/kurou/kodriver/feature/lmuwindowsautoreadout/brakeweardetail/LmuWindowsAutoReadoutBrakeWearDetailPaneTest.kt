@@ -105,8 +105,12 @@ class LmuWindowsAutoReadoutBrakeWearDetailPaneTest {
         rule.onNodeWithText("取得できません").assertDoesNotExist()
         rule.onNodeWithText("残量警告").assertIsDisplayed()
         rule.onNodeWithText("ブレーキ残量が閾値以下になったときの文言").assertIsDisplayed()
-        rule.onNodeWithText("ブレーキは残り{percent}%以下").assertIsDisplayed()
-        rule.onNodeWithText("{percent} は選択中の車両クラスの残量閾値（%）に置き換わります").assertIsDisplayed()
+        rule.onNodeWithText("ブレーキ摩耗 {wheel} 残り{percent}%").assertIsDisplayed()
+        val hint =
+            "{wheel} は最も摩耗している輪の輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、" +
+                "{percent} はその輪の残量（%）を整数に丸めた値に置き換わります"
+        rule.onNodeWithText(hint).assertIsDisplayed()
+        rule.onNodeWithText("{wheel}を挿入").assertIsEnabled()
         rule.onNodeWithText("{percent}を挿入").assertIsEnabled()
     }
 
@@ -148,7 +152,7 @@ class LmuWindowsAutoReadoutBrakeWearDetailPaneTest {
                 )
             }
         }
-        rule.onNodeWithText("{lap}、{x} は置き換えられません。{percent} を使用してください").assertExists()
+        rule.onNodeWithText("{lap}、{x} は置き換えられません。{wheel}・{percent} を使用してください").assertExists()
     }
 
     @Test
