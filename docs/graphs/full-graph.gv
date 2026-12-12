@@ -91,7 +91,6 @@ digraph G {
   ":core:lmu-windows-domain" -> ":core:domain" [color="#8E24AA80"]
   ":core:lmu-windows-rest-api-data" -> ":core:domain" [color="#1E88E580"]
   ":core:lmu-windows-rest-api-data" -> ":core:lmu-windows-domain" [color="#1E88E580"]
-  ":core:websocket-client" -> ":core:domain" [color="#F9A82580"]
   ":feature" -> ":core:*-domain" [color="#43A04780"]
   ":feature" -> ":core:ace-windows-domain" [color="#43A04780"]
   ":feature" -> ":core:acr-windows-domain" [color="#43A04780"]

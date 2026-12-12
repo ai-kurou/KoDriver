@@ -49,5 +49,4 @@ digraph G {
   ":core:server-connection-domain" -> ":core:domain"
   ":core:speech-recognition-domain" -> ":core:domain"
   ":core:telemetry-log-domain" -> ":core:domain"
-  ":core:websocket-client" -> ":core:domain"
 }

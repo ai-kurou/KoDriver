@@ -4,13 +4,13 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
+import io.sentry.Sentry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.SerializationException
-import kurou.kodriver.domain.captureError
 import java.io.EOFException
 import java.net.ConnectException
 import java.net.ProtocolException
@@ -36,7 +36,7 @@ public fun <T> HttpClient.webSocketFlow(
     path: String,
     retryDelayMs: Long,
     decode: (String) -> T,
-    captureException: (Throwable) -> Unit = { captureError(it) },
+    captureException: (Throwable) -> Unit = { Sentry.captureException(it) },
 ): Flow<T> =
     flow {
         var decodeFailureReported = false

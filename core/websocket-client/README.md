@@ -5,7 +5,7 @@ KoDriver サーバーの WebSocket エンドポイントへ接続する Android 
 - `createWebSocketHttpClient`: ping 間隔を設定した WebSocket 用の `HttpClient` を生成する
 - `HttpClient.webSocketFlow`: 再接続付きでテキストフレームを受信し、デコードした値を `Flow` で流す
 
-`:core:data`・`:core:lmu-windows-data`・`:core:ace-windows-data`・`:core:acr-windows-data` が利用します。依存先は `:core:domain` のみです。
+`:core:data`・`:core:lmu-windows-data`・`:core:ace-windows-data`・`:core:acr-windows-data` が利用します。`:core:domain` には依存しません（エラー記録は Sentry へ直接送ります）。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
