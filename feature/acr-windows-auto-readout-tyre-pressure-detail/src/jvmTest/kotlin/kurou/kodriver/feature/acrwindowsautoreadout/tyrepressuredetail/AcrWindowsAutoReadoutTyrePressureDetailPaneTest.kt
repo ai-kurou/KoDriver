@@ -93,16 +93,17 @@ class AcrWindowsAutoReadoutTyrePressureDetailPaneTest {
                 AcrWindowsAutoReadoutTyrePressureDetailPaneContent(
                     uiState =
                         AcrWindowsAutoReadoutTyrePressureDetailUiState(
-                            low = TyrePressureWarningUiState(true, 180, "{kpa}{wheel}"),
+                            low = TyrePressureWarningUiState(true, 180, "{kpa}{wheel}{x}"),
                             isTextToSpeechAvailable = true,
                         ),
                 )
             }
         }
 
-        rule.onNodeWithText("未対応のプレースホルダー {wheel} はそのまま読み上げられます").assertExists()
+        rule.onNodeWithText("未対応のプレースホルダー {x} はそのまま読み上げられます").assertExists()
         rule.onNodeWithText("空気圧が180 kPa以下になると読み上げます。").assertExists()
         rule.onNodeWithText("空気圧が240 kPa以上になると読み上げます。").assertExists()
         rule.onAllNodesWithText("{kpa}を挿入").assertCountEquals(2)
+        rule.onAllNodesWithText("{wheel}を挿入").assertCountEquals(2)
     }
 }
