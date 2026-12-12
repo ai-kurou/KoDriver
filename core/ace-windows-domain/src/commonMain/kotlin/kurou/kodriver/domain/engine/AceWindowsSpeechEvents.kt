@@ -30,9 +30,11 @@ import kurou.kodriver.domain.acewindows.model.formatAceWindowsCarGapReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsRemainingFuelLapsReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsRemainingFuelReadoutText
+import kurou.kodriver.domain.acewindows.model.formatAceWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsTyreTemperatureReadoutText
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 
 /** ACE 由来の読み上げイベントを識別する共通マーカー。自由文言経路で本文を扱うため [ReadoutTextEvent] の契約を持つ。 */
 public sealed interface AceWindowsSpeechEvent : ReadoutTextEvent
@@ -161,15 +163,17 @@ public data class AceWindowsRedYellowStripesFlag(
     override fun withResolvedText(text: String): AceWindowsRedYellowStripesFlag = copy(resolvedText = text)
 }
 
-/** 判定時点の最大カーカス温度と解決済み本文を保持するタイヤ過熱イベント。 */
+/** 判定時点の最大カーカス温度とその輪、解決済み本文を保持するタイヤ過熱イベント。 */
 public data class AceWindowsTyreOverheat(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.TyreTemperature.Root
     override val narratedText: String =
-        formatAceWindowsTyreTemperatureReadoutText(
+        formatAceWindowsTyreOverheatReadoutText(
             ACE_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT,
+            wheel,
             celsius,
         )
 

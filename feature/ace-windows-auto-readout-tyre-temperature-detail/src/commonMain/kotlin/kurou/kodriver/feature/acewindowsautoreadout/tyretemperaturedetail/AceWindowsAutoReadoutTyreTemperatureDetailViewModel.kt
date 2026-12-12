@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
-import kurou.kodriver.domain.acewindows.model.formatAceWindowsTyreTemperatureReadoutText
+import kurou.kodriver.domain.acewindows.model.formatAceWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreTemperatureOverheatReadoutTextUseCase
@@ -16,11 +16,15 @@ import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsTyreTemperatureOve
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.preview.ReadoutTextPreviewHelper
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
+
+/** 試聴で `{wheel}` に置き換える輪。 */
+private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 
 internal data class TyreTemperatureUseCases(
     val observeEnabledStates: ObserveAceWindowsTyreTemperatureEnabledStatesUseCase,
@@ -94,7 +98,7 @@ internal class AceWindowsAutoReadoutTyreTemperatureDetailViewModel(
         text: String,
         celsius: Int,
     ) {
-        val resolvedText = formatAceWindowsTyreTemperatureReadoutText(text, celsius)
+        val resolvedText = formatAceWindowsTyreOverheatReadoutText(text, PREVIEW_WHEEL, celsius)
         preview.onPreviewClicked(resolvedText, AceWindowsReadoutItemKey.TyreTemperature.Root)
     }
 }

@@ -52,6 +52,7 @@ import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
@@ -264,7 +265,7 @@ class AceWindowsReadoutTextSpeakerTest {
             AceWindowsCheckeredFlag(),
             AceWindowsOrangeCircleFlag(),
             AceWindowsRedYellowStripesFlag(),
-            AceWindowsTyreOverheat(110),
+            AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT),
             AceWindowsVehicleApproach(),
             AceWindowsMyBestLap(83_456),
         ).forEach { assertTrue(isAceWindowsCustomSpeakEvent(it)) }
@@ -309,9 +310,9 @@ class AceWindowsReadoutTextSpeakerTest {
             coEvery { checkAvailable() } returns true
             listOf(
                 FormatCase(
-                    event = AceWindowsTyreOverheat(111),
-                    template = "過熱 {celsius}度、{celsius}",
-                    expected = "過熱 111度、111",
+                    event = AceWindowsTyreOverheat(111, WheelIndex.FRONT_LEFT),
+                    template = "過熱 {wheel} {celsius}度、{celsius}",
+                    expected = "過熱 フロントレフト 111度、111",
                     stub = { every { observeTyreOverheat() } returns flowOf(it) },
                     verifyObserved = { verify(exactly = 2) { observeTyreOverheat() } },
                 ),
@@ -371,7 +372,7 @@ class AceWindowsReadoutTextSpeakerTest {
         runTest {
             coEvery { speakText("判定時の本文", volume = 42) } just Runs
             listOf(
-                AceWindowsTyreOverheat(111, "判定時の本文"),
+                AceWindowsTyreOverheat(111, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 AceWindowsBrakeOverheat(850, "判定時の本文"),
             ).forEach { event ->
                 coEvery { checkAvailable() } returns true

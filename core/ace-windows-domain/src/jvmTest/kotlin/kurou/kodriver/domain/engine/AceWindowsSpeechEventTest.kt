@@ -15,6 +15,7 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_WHITE_FLAG_READOUT_TEX
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -161,7 +162,7 @@ class AceWindowsSpeechEventTest {
                 AceWindowsCheckeredFlag(),
                 AceWindowsOrangeCircleFlag(),
                 AceWindowsRedYellowStripesFlag(),
-                AceWindowsTyreOverheat(110),
+                AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT),
                 AceWindowsBrakeOverheat(850),
                 AceWindowsVehicleApproach(),
                 AceWindowsFfbClipping(),
@@ -265,7 +266,7 @@ class AceWindowsSpeechEventTest {
 
     @Test
     fun `ACEタイヤと車両接近は既定文言を返す`() {
-        assertEquals("タイヤ過熱110℃", AceWindowsTyreOverheat(110).narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 110度", AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT).narratedText)
 
         assertEquals(
             ACE_WINDOWS_VEHICLE_APPROACH_READOUT_TEXT_DEFAULT,
@@ -302,7 +303,7 @@ class AceWindowsSpeechEventTest {
 
     @Test
     fun `ACEタイヤ過熱は温度と判定時本文を保持する`() {
-        val event = AceWindowsTyreOverheat(111)
+        val event = AceWindowsTyreOverheat(111, WheelIndex.FRONT_LEFT)
 
         assertEquals(AceWindowsReadoutItemKey.TyreTemperature.Root, event.readoutItemKey)
 
@@ -314,7 +315,7 @@ class AceWindowsSpeechEventTest {
 
         assertEquals("過熱注意", resolved.resolvedText)
 
-        assertEquals("タイヤ過熱111℃", resolved.narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 111度", resolved.narratedText)
     }
 
     @Test
