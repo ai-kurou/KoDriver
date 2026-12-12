@@ -8,8 +8,8 @@ class AceWindowsTyreTemperatureReadoutTextTest {
     @Test
     fun `過熱の既定文言は輪名と温度のプレースホルダーを含み置換する`() {
         val template = ACE_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
-        assertEquals("{wheel} {celsius}度", template)
-        assertEquals("フロントレフト 30度", formatAceWindowsTyreOverheatReadoutText(template, WheelIndex.FRONT_LEFT, 30))
+        assertEquals("タイヤ過熱 {wheel} {celsius}度", template)
+        assertEquals("タイヤ過熱 フロントレフト 30度", formatAceWindowsTyreOverheatReadoutText(template, WheelIndex.FRONT_LEFT, 30))
         assertEquals(emptyList(), findUnknownAceWindowsTyreOverheatReadoutPlaceholders(template))
     }
 

@@ -147,7 +147,7 @@ class AceWindowsNarratorEngineTest {
                     AceWindowsRemainingFuelWarning(20, "燃料は残り20%"),
                     AceWindowsRemainingFuelLapsWarning(2, "残り2周"),
                     AceWindowsRemainingFuelLapsWarning(0, "燃料なし"),
-                    AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "フロントレフト 110度"),
+                    AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 110度"),
                     AceWindowsCheckeredFlag(),
                     AceWindowsWhiteFlag(),
                     AceWindowsGreenFlag(),

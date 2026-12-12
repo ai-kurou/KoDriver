@@ -1168,14 +1168,19 @@ class AceWindowsNarratorEventProcessorTest {
             val telemetryJsons = mutableListOf<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
             val key = AceWindowsReadoutItemKey.TyreTemperature.Root
-            every { ttsEngine.speak(AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "フロントレフト 110度"), false) } just
+            every {
+                ttsEngine.speak(
+                    AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 110度"),
+                    false,
+                )
+            } just
                 Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     0L,
                     Simulator.AceWindows,
                     key,
-                    "フロントレフト 110度",
+                    "タイヤ過熱 フロントレフト 110度",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     capture(telemetryJsons),
@@ -1199,13 +1204,13 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(
                 exactly = 1,
-            ) { ttsEngine.speak(AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "フロントレフト 110度"), false) }
+            ) { ttsEngine.speak(AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 110度"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
                     0L,
                     Simulator.AceWindows,
                     key,
-                    "フロントレフト 110度",
+                    "タイヤ過熱 フロントレフト 110度",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     telemetryJsons.single(),
@@ -1332,14 +1337,19 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.currentReadoutItemKey } returns null
             val processor = createProcessor()
             val key = AceWindowsReadoutItemKey.TyreTemperature.Root
-            every { ttsEngine.speak(AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "フロントレフト 110度"), false) } just
+            every {
+                ttsEngine.speak(
+                    AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 110度"),
+                    false,
+                )
+            } just
                 Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     200L,
                     Simulator.AceWindows,
                     key,
-                    "フロントレフト 110度",
+                    "タイヤ過熱 フロントレフト 110度",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     capture(telemetryJsons),
@@ -1375,13 +1385,13 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(
                 exactly = 1,
-            ) { ttsEngine.speak(AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "フロントレフト 110度"), false) }
+            ) { ttsEngine.speak(AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 110度"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
                     200L,
                     Simulator.AceWindows,
                     key,
-                    "フロントレフト 110度",
+                    "タイヤ過熱 フロントレフト 110度",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     telemetryJsons.single(),

@@ -18,7 +18,7 @@ public const val ACE_WINDOWS_TYRE_TEMPERATURE_CELSIUS_PLACEHOLDER: String = "{ce
 public const val ACE_WINDOWS_TYRE_TEMPERATURE_WHEEL_PLACEHOLDER: String = "{wheel}"
 
 /** ACE (Assetto Corsa EVO) のタイヤ過熱警告の読み上げ文言のデフォルト値。 */
-public const val ACE_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT: String = "{wheel} {celsius}度"
+public const val ACE_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT: String = "タイヤ過熱 {wheel} {celsius}度"
 
 /** ACE の手動読み上げで使うタイヤ温度の既定文言。 */
 internal const val ACE_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT = "タイヤ温度は{celsius}℃"

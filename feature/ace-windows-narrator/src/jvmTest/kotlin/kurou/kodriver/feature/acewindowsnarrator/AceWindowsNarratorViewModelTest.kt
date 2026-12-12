@@ -1478,7 +1478,7 @@ class AceWindowsNarratorViewModelTest {
             verify(exactly = 0) {
                 ttsEngine.speak(AceWindowsRemainingFuelWarning(20, "燃料は残り20%"), false)
                 ttsEngine.speak(AceWindowsWhiteFlag("ホワイトフラッグ"), false)
-                ttsEngine.speak(AceWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "フロントレフト 95度"), false)
+                ttsEngine.speak(AceWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 95度"), false)
                 ttsEngine.speak(AceWindowsVehicleApproach("車両接近"), false)
                 ttsEngine.speak(AceWindowsBrakeOverheat(800, "ブレーキ温度は800℃以上"), false)
                 ttsEngine.speak(AceWindowsMyBestLap(89_000, "自己ベストラップ更新 1分29秒000"), false)
@@ -1834,7 +1834,7 @@ class AceWindowsNarratorViewModelTest {
                     123_456L,
                     Simulator.AceWindows,
                     AceWindowsReadoutItemKey.TyreTemperature.Root,
-                    "フロントレフト 95度",
+                    "タイヤ過熱 フロントレフト 95度",
                     NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     match { it.isNotEmpty() },
@@ -1855,7 +1855,7 @@ class AceWindowsNarratorViewModelTest {
                     123_456L,
                     Simulator.AceWindows,
                     AceWindowsReadoutItemKey.TyreTemperature.Root,
-                    "フロントレフト 95度",
+                    "タイヤ過熱 フロントレフト 95度",
                     NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     capture(telemetryJsonSlot),

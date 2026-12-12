@@ -266,7 +266,7 @@ class AceWindowsSpeechEventTest {
 
     @Test
     fun `ACEタイヤと車両接近は既定文言を返す`() {
-        assertEquals("フロントレフト 110度", AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT).narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 110度", AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT).narratedText)
 
         assertEquals(
             ACE_WINDOWS_VEHICLE_APPROACH_READOUT_TEXT_DEFAULT,
@@ -315,7 +315,7 @@ class AceWindowsSpeechEventTest {
 
         assertEquals("過熱注意", resolved.resolvedText)
 
-        assertEquals("フロントレフト 111度", resolved.narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 111度", resolved.narratedText)
     }
 
     @Test
