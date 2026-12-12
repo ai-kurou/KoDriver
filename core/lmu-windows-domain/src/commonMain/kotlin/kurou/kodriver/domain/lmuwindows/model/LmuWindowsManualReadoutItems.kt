@@ -62,8 +62,8 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
             "ブレーキ温度",
             LMU_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT,
             LMU_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER,
-            ::findUnknownLmuWindowsBrakeTemperatureReadoutPlaceholders,
-            { formatLmuWindowsBrakeTemperatureReadoutText(it, PREVIEW_BRAKE_TEMPERATURE_CELSIUS) },
+            ::findUnknownLmuWindowsBrakeOverheatReadoutPlaceholders,
+            { formatLmuWindowsBrakeOverheatReadoutText(it, PREVIEW_WHEEL, PREVIEW_BRAKE_TEMPERATURE_CELSIUS) },
         ),
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.TyreTemperature.Root,

@@ -176,14 +176,14 @@ class ManualReadoutPreviewTest {
                 "フロントレフトのタイヤ温度は90℃",
                 listOf("{wheel}温度{celsius}℃ {unknown}" to "フロントレフト温度90℃ {unknown}"),
                 LmuWindowsReadoutItemKey.BrakeTemperature.Root.value,
-                "フロントレフトのタイヤ温度は90℃、ブレーキ温度は500℃",
+                "フロントレフトのタイヤ温度は90℃、フロントレフトのブレーキ温度は500℃",
             ),
             PreviewCase(
                 "LMUブレーキ温度",
                 lmu,
                 LmuWindowsReadoutItemKey.BrakeTemperature.Root.value,
-                "ブレーキ温度は500℃",
-                listOf("温度{celsius}℃ {unknown}" to "温度500℃ {unknown}"),
+                "フロントレフトのブレーキ温度は500℃",
+                listOf("{wheel}温度{celsius}℃ {unknown}" to "フロントレフト温度500℃ {unknown}"),
             ),
             PreviewCase(
                 "LMUブレーキ残量",
