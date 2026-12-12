@@ -82,11 +82,11 @@ public class DetermineAcrWindowsManualReadoutUseCase {
     ): String {
         val template = savedTemplate ?: ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT
         val lowest =
-            vehicle
-                ?.tyrePressures
-                ?.entries
-                ?.filter { it.value.value.isFinite() }
-                ?.minByOrNull { it.value.value }
+            vehicle?.let { data ->
+                data.tyrePressures.entries
+                    .filter { it.value.value.isFinite() }
+                    .minByOrNull { it.value.value }
+            }
         return when {
             template.isBlank() -> {
                 ""
@@ -109,11 +109,11 @@ public class DetermineAcrWindowsManualReadoutUseCase {
     ): String {
         val template = savedTemplate ?: ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT
         val hottest =
-            vehicle
-                ?.brakeTemperatures
-                ?.entries
-                ?.filter { it.value.value.isFinite() }
-                ?.maxByOrNull { it.value.value }
+            vehicle?.let { data ->
+                data.brakeTemperatures.entries
+                    .filter { it.value.value.isFinite() }
+                    .maxByOrNull { it.value.value }
+            }
         return when {
             template.isBlank() -> {
                 ""
