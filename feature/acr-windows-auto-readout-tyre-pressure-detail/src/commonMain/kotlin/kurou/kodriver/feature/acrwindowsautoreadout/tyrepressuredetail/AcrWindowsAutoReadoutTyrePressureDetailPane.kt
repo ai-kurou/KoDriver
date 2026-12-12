@@ -17,6 +17,7 @@ import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.PlaceholderInsertChip
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
@@ -29,7 +30,8 @@ import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_READ
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MAX
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MIN
-import kurou.kodriver.domain.acrwindows.model.findUnknownAcrWindowsTyrePressureReadoutPlaceholders
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_WHEEL_PLACEHOLDER
+import kurou.kodriver.domain.acrwindows.model.findUnknownAcrWindowsTyrePressureWarningReadoutPlaceholders
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.Res
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_description
@@ -54,6 +56,7 @@ import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_text_supporting
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_text_unknown_placeholders
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_threshold_label
+import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_wheel_insert
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
@@ -195,8 +198,15 @@ private fun TyrePressureWarningCard(
                     selectedContentDescription = stringResource(Res.string.tyre_pressure_text_selected_icon),
                     unavailableText = stringResource(Res.string.tyre_pressure_text_preview_unavailable),
                     supportingText = stringResource(Res.string.tyre_pressure_text_supporting),
+                    leadingChips =
+                        listOf(
+                            PlaceholderInsertChip(
+                                placeholder = ACR_WINDOWS_TYRE_PRESSURE_WHEEL_PLACEHOLDER,
+                                label = stringResource(Res.string.tyre_pressure_wheel_insert),
+                            ),
+                        ),
                     unknownPlaceholdersText = { currentText ->
-                        findUnknownAcrWindowsTyrePressureReadoutPlaceholders(currentText)
+                        findUnknownAcrWindowsTyrePressureWarningReadoutPlaceholders(currentText)
                             .joinToString("、")
                             .takeIf { it.isNotEmpty() }
                             ?.let { stringResource(Res.string.tyre_pressure_text_unknown_placeholders, it) }

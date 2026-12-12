@@ -9,7 +9,7 @@ ACR（Assetto Corsa Rally）向けの読み上げ判定とアナウンス制御�
 読み上げ項目はブレーキ過熱・タイヤ空気圧・ステージの残り距離。一覧の「ブレーキ温度」と詳細の過熱警告の両方が有効で、いずれかのブレーキが閾値以上になったときに
 1回読み上げ、全輪が閾値より100℃以上下がるまで再び読み上げない。メニュー・ポーズ中などの値がない間は直前の状態を維持する。
 
-タイヤ空気圧は `DetermineAcrWindowsTyrePressureReadoutUseCase` が判定する。いずれかの輪が低下の閾値以下・上昇の閾値以上になったときに
+タイヤ空気圧は `DetermineAcrWindowsTyrePressureReadoutUseCase` が判定する（文言の `{wheel}` は原因の輪名、`{kpa}` はその輪の空気圧）。いずれかの輪が低下の閾値以下・上昇の閾値以上になったときに
 1回ずつ読み上げ、全輪が閾値から5 kPa以上戻るまで再び読み上げない。
 
 残り距離は `DetermineAcrWindowsRemainingDistanceReadoutUseCase` が判定する。ステージ進捗（走行距離とステージ長）は車両データとは別の
