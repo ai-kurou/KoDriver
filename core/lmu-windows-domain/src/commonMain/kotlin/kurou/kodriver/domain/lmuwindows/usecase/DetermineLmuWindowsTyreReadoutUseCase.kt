@@ -32,8 +32,12 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
                 hysteresisCelsius = TYRE_OVERHEAT_HYSTERESIS_CELSIUS,
                 currentState = state.tyreOverheating,
             )
+        val hottest =
+            data.wheels.entries
+                .filter { it.value.value.isFinite() }
+                .maxByOrNull { it.value.value }
         val shouldAnnounce =
-            !state.tyreOverheating && nextOverheating &&
+            hottest != null && !state.tyreOverheating && nextOverheating &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreTemperature.Root) &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreTemperature.OverheatWarning)
         return LmuWindowsNarratorReadoutDecision(
@@ -41,7 +45,7 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
             events =
                 if (shouldAnnounce) {
                     listOf(
-                        LmuWindowsTyreOverheat(celsius = finiteCelsius.max().roundToInt()),
+                        LmuWindowsTyreOverheat(celsius = hottest.value.value.roundToInt(), wheel = hottest.key),
                     )
                 } else {
                     emptyList()

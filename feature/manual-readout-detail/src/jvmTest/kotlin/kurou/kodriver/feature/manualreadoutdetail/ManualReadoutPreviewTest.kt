@@ -113,7 +113,7 @@ class ManualReadoutPreviewTest {
                 "バーチャルエネルギーは残り約3周",
                 listOf("エネルギーは残り約{laps}周" to "エネルギーは残り約3周", "あと{laps} {unknown}" to "あと3 {unknown}"),
                 tyre,
-                "バーチャルエネルギーは残り約3周、タイヤ温度は90℃",
+                "バーチャルエネルギーは残り約3周、フロントレフトのタイヤ温度は90℃",
             ),
             PreviewCase(
                 "タイヤ摩耗周回数",
@@ -122,7 +122,7 @@ class ManualReadoutPreviewTest {
                 "タイヤは残り約3周",
                 listOf("あと{laps} {unknown}" to "あと3 {unknown}"),
                 tyre,
-                "タイヤは残り約3周、タイヤ温度は90℃",
+                "タイヤは残り約3周、フロントレフトのタイヤ温度は90℃",
             ),
             PreviewCase(
                 "燃料周回数",
@@ -131,7 +131,7 @@ class ManualReadoutPreviewTest {
                 "燃料は残り約3周",
                 listOf("あと{laps} {unknown}" to "あと3 {unknown}"),
                 tyre,
-                "燃料は残り約3周、タイヤ温度は90℃",
+                "燃料は残り約3周、フロントレフトのタイヤ温度は90℃",
             ),
             PreviewCase(
                 "クラス内ギャップ",
@@ -140,7 +140,7 @@ class ManualReadoutPreviewTest {
                 "前方1.5秒、後方1.5秒",
                 listOf("後ろ{behind} 前{ahead} {unknown}" to "後ろ1.5 前1.5 {unknown}"),
                 tyre,
-                "前方1.5秒、後方1.5秒、タイヤ温度は90℃",
+                "前方1.5秒、後方1.5秒、フロントレフトのタイヤ温度は90℃",
             ),
             PreviewCase(
                 "LMU自己ベスト",
@@ -149,7 +149,7 @@ class ManualReadoutPreviewTest {
                 "自己ベストラップ 1分23秒456",
                 listOf("記録{laptime} {unknown}" to "記録1分23秒456 {unknown}"),
                 tyre,
-                "自己ベストラップ 1分23秒456、タイヤ温度は90℃",
+                "自己ベストラップ 1分23秒456、フロントレフトのタイヤ温度は90℃",
             ),
             PreviewCase(
                 "GT7自己ベスト",
@@ -173,10 +173,10 @@ class ManualReadoutPreviewTest {
                 "LMUタイヤ温度",
                 lmu,
                 tyre,
-                "タイヤ温度は90℃",
-                listOf("温度{celsius}℃ {unknown}" to "温度90℃ {unknown}"),
+                "フロントレフトのタイヤ温度は90℃",
+                listOf("{wheel}温度{celsius}℃ {unknown}" to "フロントレフト温度90℃ {unknown}"),
                 LmuWindowsReadoutItemKey.BrakeTemperature.Root.value,
-                "タイヤ温度は90℃、ブレーキ温度は500℃",
+                "フロントレフトのタイヤ温度は90℃、ブレーキ温度は500℃",
             ),
             PreviewCase(
                 "LMUブレーキ温度",

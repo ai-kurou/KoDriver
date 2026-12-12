@@ -546,13 +546,15 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
                 )
             }
         }
+        rule.onNodeWithText("{wheel}を挿入").performScrollTo().performClick()
+        rule.waitForIdle()
         rule.onAllNodesWithText("{celsius}を挿入")[0].performScrollTo().performClick()
         rule.waitForIdle()
         rule.onAllNodesWithText("{celsius}を挿入")[1].performScrollTo().performClick()
         rule.waitForIdle()
-        assertEquals(listOf("過熱{celsius}"), overheatChanges)
+        assertEquals(listOf("過熱{wheel}", "過熱{wheel}{celsius}"), overheatChanges)
         assertEquals(listOf("低温{celsius}"), coldChanges)
-        rule.onNode(hasSetTextAction() and hasText("過熱{celsius}")).assertExists()
+        rule.onNode(hasSetTextAction() and hasText("過熱{wheel}{celsius}")).assertExists()
         rule.onNode(hasSetTextAction() and hasText("低温{celsius}")).assertExists()
     }
 
@@ -570,12 +572,15 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
                 )
             }
         }
-        listOf(0, 1).forEach { index ->
-            rule
-                .onAllNodesWithText("未対応のプレースホルダー {wheel}、{x} はそのまま読み上げられます")[index]
-                .performScrollTo()
-                .assertIsDisplayed()
-        }
+        // 過熱文言は {wheel} を既知として扱い、低温文言は {wheel} も未知として警告する。
+        rule
+            .onNodeWithText("未対応のプレースホルダー {x} はそのまま読み上げられます")
+            .performScrollTo()
+            .assertIsDisplayed()
+        rule
+            .onNodeWithText("未対応のプレースホルダー {wheel}、{x} はそのまま読み上げられます")
+            .performScrollTo()
+            .assertIsDisplayed()
         rule.onAllNodesWithText("未対応のプレースホルダー {celsius}", substring = true).assertCountEquals(0)
     }
 }

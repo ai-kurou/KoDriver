@@ -17,6 +17,7 @@ import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.NARRATOR_CURRENT_VALUE_MAX_AGE_MS
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.isLmuWindowsManualReadoutClassCarGapItem
 import kurou.kodriver.domain.model.isLmuWindowsManualReadoutTemperatureItem
 
@@ -72,7 +73,11 @@ internal class LmuWindowsManualReadoutComposer(
                     fuel = fuel,
                     energy = energy,
                 )
-            val celsius = celsius(key, brakeTemperature?.wheels?.values, tyreTemperature?.wheels?.values)
+            val celsius = celsius(key, brakeTemperature?.wheels?.values)
+            val hottestTyre =
+                tyreTemperature
+                    ?.takeIf { key == LmuWindowsReadoutItemKey.TyreTemperature.Root.value }
+                    ?.let { hottestFiniteWheel(it.wheels) }
             val remainingLaps =
                 remainingLaps(
                     key = key,
@@ -85,6 +90,7 @@ internal class LmuWindowsManualReadoutComposer(
             val value =
                 ratio?.let { LmuWindowsManualReadoutValue.Ratio(it) }
                     ?: celsius?.let { LmuWindowsManualReadoutValue.Celsius(it) }
+                    ?: hottestTyre?.let { LmuWindowsManualReadoutValue.WheelCelsius(it.value.value, it.key) }
                     ?: bestLapTimeMs
                         ?.takeIf { key == LmuWindowsReadoutItemKey.MyBestLap.Root.value }
                         ?.let { LmuWindowsManualReadoutValue.LapTimeMs(it) }
@@ -172,17 +178,19 @@ internal class LmuWindowsManualReadoutComposer(
             }
         }
 
-    /** 温度系の手動読み上げ項目の最高温度。温度系以外、またはデータ無しなら null。 */
+    /** ブレーキ温度の手動読み上げ項目の最高温度。ブレーキ温度以外、またはデータ無しなら null。 */
     private fun celsius(
         key: String,
         brakeReadings: Collection<CelsiusReading>?,
-        tyreReadings: Collection<CelsiusReading>?,
     ): Float? =
         when (key) {
             LmuWindowsReadoutItemKey.BrakeTemperature.Root.value -> brakeReadings?.let { maxFiniteCelsius(it) }
-            LmuWindowsReadoutItemKey.TyreTemperature.Root.value -> tyreReadings?.let { maxFiniteCelsius(it) }
             else -> null
         }
+
+    /** 非有限値を除いて最も高温の輪を返す。有効な値が無ければ null（データ無し扱い）。 */
+    private fun hottestFiniteWheel(wheels: Map<WheelIndex, CelsiusReading>): Map.Entry<WheelIndex, CelsiusReading>? =
+        wheels.entries.filter { it.value.value.isFinite() }.maxByOrNull { it.value.value }
 
     /** 非有限値（NaN・無限大）を除いた最高温度。有効な値が無ければ null（データ無し扱い）。 */
     private fun maxFiniteCelsius(readings: Collection<CelsiusReading>): Float? =

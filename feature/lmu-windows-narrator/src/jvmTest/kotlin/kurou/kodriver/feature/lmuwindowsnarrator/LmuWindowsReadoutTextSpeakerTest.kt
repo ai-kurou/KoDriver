@@ -58,6 +58,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamageTy
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
@@ -271,9 +272,9 @@ class LmuWindowsReadoutTextSpeakerTest {
                     verifyObserved = { verify(exactly = 2) { observeTyreWearText() } },
                 ),
                 SpeakCase(
-                    event = LmuWindowsTyreOverheat(100),
-                    template = "温度{celsius}℃、{unknown}",
-                    expected = "温度100℃、{unknown}",
+                    event = LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT),
+                    template = "{wheel}温度{celsius}℃、{unknown}",
+                    expected = "フロントレフト温度100℃、{unknown}",
                     stub = { every { observeTyreOverheatReadoutText() } returns flowOf(it) },
                     verifyObserved = { verify(exactly = 2) { observeTyreOverheatReadoutText() } },
                 ),
@@ -324,7 +325,7 @@ class LmuWindowsReadoutTextSpeakerTest {
         runTest {
             every { observeTyreOverheatReadoutText() } returns flowOf("タイヤを冷やして")
             coEvery { checkTextToSpeechAvailable() } returns true
-            assertEquals("タイヤを冷やして", speaker.readoutText(LmuWindowsTyreOverheat(100)))
+            assertEquals("タイヤを冷やして", speaker.readoutText(LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT)))
             verify(exactly = 1) { observeTyreOverheatReadoutText() }
             coVerify(exactly = 1) { checkTextToSpeechAvailable() }
             confirmAllMocksVerified()
@@ -499,7 +500,7 @@ class LmuWindowsReadoutTextSpeakerTest {
     @Test
     fun `過熱警告は解決済み文言を保存値より優先する`() =
         runTest {
-            val event = LmuWindowsTyreOverheat(100, resolvedText = "判定時{celsius}")
+            val event = LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT, resolvedText = "判定時{celsius}")
             coEvery { checkTextToSpeechAvailable() } returns true
             coEvery { speakText("判定時{celsius}", volume = VOLUME) } just Runs
             assertEquals("判定時{celsius}", speaker.readoutText(event))

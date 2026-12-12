@@ -25,6 +25,7 @@ import kurou.kodriver.domain.lmuwindows.model.lmuWindowsAllVehicleClasses
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
@@ -163,7 +164,7 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
 
             vehicleClass.emit(LmuWindowsVehicleClassData.P3)
             tyre.send(tyreTemperature(fl = 95.0))
-            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, "タイヤを冷やして")), spoken)
+            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして")), spoken)
         }
 
     @Test
