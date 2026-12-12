@@ -33,6 +33,7 @@ import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
+import kurou.kodriver.core.designsystem.VehicleClassTargetOption
 import kurou.kodriver.core.designsystem.formatSliderLabel
 import kurou.kodriver.core.designsystem.generated.resources.class_elms_lmp2
 import kurou.kodriver.core.designsystem.generated.resources.class_hypercar
@@ -230,7 +231,6 @@ private fun EnergySourceVehicleClassOption(
     target: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
     val targetLabel =
         stringResource(
             if (target) {
@@ -239,33 +239,16 @@ private fun EnergySourceVehicleClassOption(
                 Res.string.remaining_fuel_vehicle_class_not_target
             },
         )
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = if (target) colors.primaryContainer else colors.surfaceContainerLow,
-        contentColor = if (target) colors.onPrimaryContainer else colors.onSurface,
-        border = BorderStroke(1.dp, if (target) colors.primary else colors.outlineVariant),
-        modifier =
-            modifier.semantics(mergeDescendants = true) {
-                contentDescription = "$accessibleName、$targetLabel"
-            },
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-            modifier = Modifier.padding(KoDriverSpacing.extraSmall).alpha(if (target) 1f else 0.5f),
-        ) {
-            Image(
-                painter = painterResource(image),
-                contentDescription = null,
-                modifier = Modifier.size(VEHICLE_CLASS_IMAGE_SIZE),
-            )
-            Text(targetLabel, style = MaterialTheme.typography.labelLarge)
-        }
-    }
+    VehicleClassTargetOption(
+        image = image,
+        accessibleName = accessibleName,
+        label = targetLabel,
+        target = target,
+        modifier = modifier,
+    )
 }
 
 private val VEHICLE_CLASS_OPTION_WIDTH = 104.dp
-private val VEHICLE_CLASS_IMAGE_SIZE = 72.dp
 
 @Preview(showBackground = true)
 @Composable
