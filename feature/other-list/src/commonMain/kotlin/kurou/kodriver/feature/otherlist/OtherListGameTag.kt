@@ -63,6 +63,6 @@ internal fun OtherListGameTag(
             modifier
                 .widthIn(min = 60.dp)
                 .background(backgroundColor, MaterialTheme.shapes.small)
-                .padding(vertical = KoDriverSpacing.extraSmall),
+                .padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
     )
 }
