@@ -587,7 +587,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             wear.send(tyreWear(fl = 0.7))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "mixed"))
             assertEquals(
-                listOf("記録1分23秒456、バーチャルエネルギーは残り80%、タイヤは残り70%"),
+                listOf("記録1分23秒456、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
                 spoken.map { it.narratedText },
             )
             assertEquals(key, spoken.single().readoutItemKey)
@@ -628,7 +628,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             wear.send(tyreWear(fl = 0.7))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "mixed"))
             assertEquals(
-                listOf("温度91℃、バーチャルエネルギーは残り80%、タイヤは残り70%"),
+                listOf("温度91℃、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
                 spoken.map { it.narratedText },
             )
             assertEquals(key, spoken.single().readoutItemKey)
@@ -669,7 +669,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             wear.send(tyreWear(fl = 0.7))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "mixed"))
             assertEquals(
-                listOf("温度501℃、バーチャルエネルギーは残り80%、タイヤは残り70%"),
+                listOf("温度501℃、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
                 spoken.map { it.narratedText },
             )
             assertEquals(key, spoken.single().readoutItemKey)
@@ -711,7 +711,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             wear.send(tyreWear(fl = 0.7))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "mixed"))
             assertEquals(
-                listOf("ブレーキ50%、バーチャルエネルギーは残り80%、タイヤは残り70%"),
+                listOf("ブレーキ50%、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
                 spoken.map { it.narratedText },
             )
             assertEquals(key, spoken.single().readoutItemKey)
@@ -752,8 +752,8 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 listOf(
                     "バーチャルエネルギー残量はデータがありません、タイヤ摩耗はデータがありません",
                     "バーチャルエネルギーは残り50%、タイヤ摩耗はデータがありません",
-                    "バーチャルエネルギーは残り50%、タイヤは残り80%",
-                    "バーチャルエネルギー残量はデータがありません、タイヤは残り80%",
+                    "バーチャルエネルギーは残り50%、フロントレフトのタイヤは残り80%",
+                    "バーチャルエネルギー残量はデータがありません、フロントレフトのタイヤは残り80%",
                     "バーチャルエネルギー残量はデータがありません、タイヤ摩耗はデータがありません",
                 ),
                 spoken.map { it.narratedText },

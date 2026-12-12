@@ -139,7 +139,7 @@ class LmuWindowsManualReadoutComposerTest {
         assertEquals(
             listOf(
                 LmuWindowsManualReadoutValue.Ratio(0.7),
-                LmuWindowsManualReadoutValue.Ratio(0.6),
+                LmuWindowsManualReadoutValue.WheelRatio(0.6, WheelIndex.FRONT_RIGHT),
                 LmuWindowsManualReadoutValue.Ratio(0.405),
                 LmuWindowsManualReadoutValue.Ratio(0.5),
                 LmuWindowsManualReadoutValue.Celsius(400f),

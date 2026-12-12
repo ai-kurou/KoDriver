@@ -50,6 +50,7 @@
     <string name="manual_readout_celsius_hint">{celsius} は現在の項目の最高温度（℃）に置き換わります</string>
     <string name="manual_readout_wheel_insert">{wheel}を挿入</string>
     <string name="manual_readout_wheel_celsius_hint">{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります</string>
+    <string name="manual_readout_wheel_percent_hint">{wheel} は最も摩耗した輪の名前（フロントレフトなど）、{percent} はその残量（%）に置き換わります</string>
     <string name="manual_readout_laps_insert">{laps}を挿入</string>
     <string name="manual_readout_laps_hint">{laps}は残り燃料で走れる周回数に置き換わります。</string>
     <string name="manual_readout_set_name">セット名</string>

@@ -43,9 +43,9 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
             ManualReadoutItemCategory.TYRE,
             "タイヤ摩耗",
             LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_TEXT_DEFAULT,
-            LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_PERCENT_PLACEHOLDER,
-            ::findUnknownLmuWindowsRemainingVirtualEnergyReadoutPlaceholders,
-            { formatLmuWindowsTyreWearReadoutText(it, PREVIEW_TYRE_WEAR_PERCENT) },
+            LMU_WINDOWS_TYRE_WEAR_PERCENT_PLACEHOLDER,
+            ::findUnknownLmuWindowsTyreWearWarningReadoutPlaceholders,
+            { formatLmuWindowsTyreWearWarningReadoutText(it, PREVIEW_WHEEL, PREVIEW_TYRE_WEAR_PERCENT) },
         ),
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.BrakeWear.Root,
