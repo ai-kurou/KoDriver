@@ -317,9 +317,9 @@ class AceWindowsReadoutTextSpeakerTest {
                     verifyObserved = { verify(exactly = 2) { observeTyreOverheat() } },
                 ),
                 FormatCase(
-                    event = AceWindowsBrakeOverheat(850),
-                    template = "過熱 {celsius}度、{celsius}",
-                    expected = "過熱 850度、850",
+                    event = AceWindowsBrakeOverheat(850, WheelIndex.REAR_RIGHT),
+                    template = "過熱 {wheel} {celsius}度、{celsius}",
+                    expected = "過熱 リアライト 850度、850",
                     stub = { every { observeBrakeOverheat() } returns flowOf(it) },
                     verifyObserved = { verify(exactly = 2) { observeBrakeOverheat() } },
                 ),
@@ -373,7 +373,7 @@ class AceWindowsReadoutTextSpeakerTest {
             coEvery { speakText("判定時の本文", volume = 42) } just Runs
             listOf(
                 AceWindowsTyreOverheat(111, WheelIndex.FRONT_LEFT, "判定時の本文"),
-                AceWindowsBrakeOverheat(850, "判定時の本文"),
+                AceWindowsBrakeOverheat(850, WheelIndex.FRONT_LEFT, "判定時の本文"),
             ).forEach { event ->
                 coEvery { checkAvailable() } returns true
                 assertEquals("判定時の本文", speaker.readoutText(event))

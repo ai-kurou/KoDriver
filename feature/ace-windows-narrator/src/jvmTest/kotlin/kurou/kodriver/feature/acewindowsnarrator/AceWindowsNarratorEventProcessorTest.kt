@@ -1225,13 +1225,19 @@ class AceWindowsNarratorEventProcessorTest {
             val telemetryJsons = mutableListOf<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
             val key = AceWindowsReadoutItemKey.BrakeTemperature.Root
-            every { ttsEngine.speak(AceWindowsBrakeOverheat(110, "ブレーキ温度は110℃以上"), false) } just Runs
+            every {
+                ttsEngine.speak(
+                    AceWindowsBrakeOverheat(110, WheelIndex.FRONT_LEFT, "ブレーキ過熱 フロントレフト 110度"),
+                    false,
+                )
+            } just
+                Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     0L,
                     Simulator.AceWindows,
                     key,
-                    "ブレーキ温度は110℃以上",
+                    "ブレーキ過熱 フロントレフト 110度",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     capture(telemetryJsons),
@@ -1240,7 +1246,7 @@ class AceWindowsNarratorEventProcessorTest {
 
             createProcessor().processBrakeTemperature(
                 brakeTemperature = brakeTemperature(110.0f),
-                events = listOf(AceWindowsBrakeOverheat(110)),
+                events = listOf(AceWindowsBrakeOverheat(110, WheelIndex.FRONT_LEFT)),
                 autoReadoutOrder = listOf(key),
                 queueEnabledStates = emptyMap(),
                 observedAtMs = 0L,
@@ -1253,13 +1259,15 @@ class AceWindowsNarratorEventProcessorTest {
                 telemetryJsons.single().contains(""""brakeTemperature":{"wheels":{"FRONT_LEFT":110.0}}"""),
             )
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 1) { ttsEngine.speak(AceWindowsBrakeOverheat(110, "ブレーキ温度は110℃以上"), false) }
+            verify(exactly = 1) {
+                ttsEngine.speak(AceWindowsBrakeOverheat(110, WheelIndex.FRONT_LEFT, "ブレーキ過熱 フロントレフト 110度"), false)
+            }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
                     0L,
                     Simulator.AceWindows,
                     key,
-                    "ブレーキ温度は110℃以上",
+                    "ブレーキ過熱 フロントレフト 110度",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     telemetryJsons.single(),
@@ -1275,13 +1283,19 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.currentReadoutItemKey } returns null
             val processor = createProcessor()
             val key = AceWindowsReadoutItemKey.BrakeTemperature.Root
-            every { ttsEngine.speak(AceWindowsBrakeOverheat(110, "ブレーキ温度は110℃以上"), false) } just Runs
+            every {
+                ttsEngine.speak(
+                    AceWindowsBrakeOverheat(110, WheelIndex.FRONT_LEFT, "ブレーキ過熱 フロントレフト 110度"),
+                    false,
+                )
+            } just
+                Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     200L,
                     Simulator.AceWindows,
                     key,
-                    "ブレーキ温度は110℃以上",
+                    "ブレーキ過熱 フロントレフト 110度",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     capture(telemetryJsons),
@@ -1298,7 +1312,7 @@ class AceWindowsNarratorEventProcessorTest {
             )
             processor.processBrakeTemperature(
                 brakeTemperature(110.0f),
-                listOf(AceWindowsBrakeOverheat(110)),
+                listOf(AceWindowsBrakeOverheat(110, WheelIndex.FRONT_LEFT)),
                 listOf(key),
                 emptyMap(),
                 200L,
@@ -1315,13 +1329,15 @@ class AceWindowsNarratorEventProcessorTest {
                 telemetryJsons.single().contains(""""brakeTemperature":{"wheels":{"FRONT_LEFT":110.0}}"""),
             )
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 1) { ttsEngine.speak(AceWindowsBrakeOverheat(110, "ブレーキ温度は110℃以上"), false) }
+            verify(exactly = 1) {
+                ttsEngine.speak(AceWindowsBrakeOverheat(110, WheelIndex.FRONT_LEFT, "ブレーキ過熱 フロントレフト 110度"), false)
+            }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
                     200L,
                     Simulator.AceWindows,
                     key,
-                    "ブレーキ温度は110℃以上",
+                    "ブレーキ過熱 フロントレフト 110度",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
                     telemetryJsons.single(),
@@ -1821,7 +1837,7 @@ class AceWindowsNarratorEventProcessorTest {
         val tyreOverheat = AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT)
         val fuelWarning = AceWindowsRemainingFuelWarning(20)
         val fuelLapsWarning = AceWindowsRemainingFuelLapsWarning(20)
-        val brakeOverheat = AceWindowsBrakeOverheat(800)
+        val brakeOverheat = AceWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT)
         val vehicleApproachKey = AceWindowsReadoutItemKey.VehicleApproach.Root
         val tyreKey = AceWindowsReadoutItemKey.TyreTemperature.Root
         val fuelKey = AceWindowsReadoutItemKey.RemainingFuel.Root

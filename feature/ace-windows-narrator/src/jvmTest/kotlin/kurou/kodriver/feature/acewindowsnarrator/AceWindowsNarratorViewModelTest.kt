@@ -1480,7 +1480,7 @@ class AceWindowsNarratorViewModelTest {
                 ttsEngine.speak(AceWindowsWhiteFlag("ホワイトフラッグ"), false)
                 ttsEngine.speak(AceWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 95度"), false)
                 ttsEngine.speak(AceWindowsVehicleApproach("車両接近"), false)
-                ttsEngine.speak(AceWindowsBrakeOverheat(800, "ブレーキ温度は800℃以上"), false)
+                ttsEngine.speak(AceWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT, "ブレーキ過熱 フロントレフト 800度"), false)
                 ttsEngine.speak(AceWindowsMyBestLap(89_000, "自己ベストラップ更新 1分29秒000"), false)
                 ttsEngine.speak(AceWindowsRemainingFuelLapsWarning(2, "燃料は残り約2周"), false)
             }
@@ -1665,7 +1665,7 @@ class AceWindowsNarratorViewModelTest {
                     0L,
                     Simulator.AceWindows,
                     AceWindowsReadoutItemKey.BrakeTemperature.Root,
-                    "ブレーキ温度は700℃以上",
+                    "ブレーキ過熱 フロントレフト 710度",
                     NarrationOutcome.QUEUED,
                     NarrationSource.AUTO,
                     match { it.contains(""""brakeTemperature":{"wheels":{"FRONT_LEFT":710.0}}""") },
@@ -1680,7 +1680,10 @@ class AceWindowsNarratorViewModelTest {
             brakeTemperatureChannel.send(brakeTemperature(fl = 650.0f))
             brakeTemperatureChannel.send(brakeTemperature(fl = 710.0f))
 
-            assertEquals(listOf<SpeechEvent>(AceWindowsBrakeOverheat(700, "ブレーキ温度は700℃以上")), spokenTexts)
+            assertEquals(
+                listOf<SpeechEvent>(AceWindowsBrakeOverheat(710, WheelIndex.FRONT_LEFT, "ブレーキ過熱 フロントレフト 710度")),
+                spokenTexts,
+            )
         }
 
     @Test
