@@ -9,7 +9,7 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withTimeout
@@ -50,21 +50,24 @@ class AcrWindowsRoutesTest {
                 )
             val status = AcrWindowsStatusData(AcrWindowsStatusType.LIVE)
             // 接続にかかる時間を含めないよう、1件目を流した時点から2件目を受信するまでを測る。
+            // 2件目は1件目をクライアントが受信してから流す。時間で待つと、遅い環境で2件が1件に潰れて受信が閉じられる。
+            val vehicleFirstReceived = CompletableDeferred<Unit>()
             var firstEmitted: TimeMark? = null
             every { vehicleRepository.vehicleStream() } returns
                 flow {
                     firstEmitted = TimeSource.Monotonic.markNow()
                     emit(vehicle)
-                    delay(10)
+                    vehicleFirstReceived.await()
                     emit(vehicle)
                 }
             val progress = AcrWindowsStageProgressData(1200.5f, 5400f)
+            val progressFirstReceived = CompletableDeferred<Unit>()
             var progressFirstEmitted: TimeMark? = null
             every { stageProgressRepository.stageProgressStream() } returns
                 flow {
                     progressFirstEmitted = TimeSource.Monotonic.markNow()
                     emit(progress)
-                    delay(10)
+                    progressFirstReceived.await()
                     emit(progress)
                 }
             every { statusRepository.statusStream() } returns flowOf(status, status)
@@ -88,6 +91,7 @@ class AcrWindowsRoutesTest {
                 repeat(2) {
                     val message = withTimeout(5_000) { (incoming.receive() as Frame.Text).readText() }
                     assertEquals(vehicle, serverJson.decodeFromString<AcrWindowsVehicleData>(message))
+                    vehicleFirstReceived.complete(Unit)
                 }
                 assertTrue(assertNotNull(firstEmitted).elapsedNow() >= 100.milliseconds)
             }
@@ -95,6 +99,7 @@ class AcrWindowsRoutesTest {
                 repeat(2) {
                     val message = withTimeout(5_000) { (incoming.receive() as Frame.Text).readText() }
                     assertEquals(progress, serverJson.decodeFromString<AcrWindowsStageProgressData>(message))
+                    progressFirstReceived.complete(Unit)
                 }
                 assertTrue(assertNotNull(progressFirstEmitted).elapsedNow() >= 100.milliseconds)
             }
