@@ -42,7 +42,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsTyreCold(60),
                 LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
                 LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT),
-                LmuWindowsBrakeWearLow(30),
+                LmuWindowsBrakeWearLow(30, WheelIndex.FRONT_LEFT),
                 LmuWindowsRemainingVirtualEnergyWarning(50),
                 LmuWindowsManualReadoutText(LmuWindowsReadoutItemKey.TyreWear.Root, "連結本文"),
                 LmuWindowsMyBestLap(83_456L),

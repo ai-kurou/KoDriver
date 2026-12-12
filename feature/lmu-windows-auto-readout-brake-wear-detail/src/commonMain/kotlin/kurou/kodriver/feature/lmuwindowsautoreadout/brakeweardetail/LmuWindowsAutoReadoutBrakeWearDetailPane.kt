@@ -38,6 +38,7 @@ import kurou.kodriver.core.designsystem.HelpIconButton
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.PlaceholderInsertChip
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.VehicleClassImageOption
@@ -53,8 +54,9 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_LOW_THRESHO
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_LOW_THRESHOLD_PERCENT_MIN
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_PERCENT_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_WHEEL_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
-import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsBrakeWearReadoutPlaceholders
+import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsBrakeWearWarningReadoutPlaceholders
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.Res
@@ -76,6 +78,7 @@ import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.re
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.brake_wear_threshold_subtitle
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.brake_wear_vehicle_class_target_subtitle
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.brake_wear_warning_title
+import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.brake_wear_wheel_insert
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -143,6 +146,13 @@ internal fun LmuWindowsAutoReadoutBrakeWearDetailPaneContent(
                         onTextChanged = onReadoutTextChanged,
                         onPreviewClick = onReadoutTextPreviewClicked,
                         placeholder = LMU_WINDOWS_BRAKE_WEAR_PERCENT_PLACEHOLDER,
+                        leadingChips =
+                            listOf(
+                                PlaceholderInsertChip(
+                                    placeholder = LMU_WINDOWS_BRAKE_WEAR_WHEEL_PLACEHOLDER,
+                                    label = stringResource(Res.string.brake_wear_wheel_insert),
+                                ),
+                            ),
                         insertLabel = stringResource(Res.string.brake_wear_percent_insert),
                         placeholderHint = stringResource(Res.string.brake_wear_percent_placeholder_hint),
                         resetContentDescription = stringResource(Res.string.brake_wear_text_reset_to_default),
@@ -151,7 +161,7 @@ internal fun LmuWindowsAutoReadoutBrakeWearDetailPaneContent(
                         unavailableText = stringResource(Res.string.brake_wear_text_unavailable),
                         supportingText = stringResource(Res.string.brake_wear_text_supporting),
                         unknownPlaceholdersText = { currentText ->
-                            findUnknownLmuWindowsBrakeWearReadoutPlaceholders(currentText)
+                            findUnknownLmuWindowsBrakeWearWarningReadoutPlaceholders(currentText)
                                 .joinToString("、")
                                 .takeIf { it.isNotEmpty() }
                                 ?.let { stringResource(Res.string.brake_wear_text_unknown_placeholders, it) }

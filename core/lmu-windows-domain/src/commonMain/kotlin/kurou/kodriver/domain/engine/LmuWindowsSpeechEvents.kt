@@ -22,7 +22,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_YELLOW_FLAG_READOUT_TE
 import kurou.kodriver.domain.lmuwindows.model.PitTimingSource
 import kurou.kodriver.domain.lmuwindows.model.defaultLmuWindowsPitTimingReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeOverheatReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearWarningReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingVirtualEnergyReadoutText
@@ -235,17 +235,19 @@ public data class LmuWindowsBrakeOverheat(
 }
 
 /**
- * ブレーキ残量警告。[percent] は実測の残量ではなく設定した閾値（%）。
+ * ブレーキ残量警告。[percent] は判定時に最も摩耗していた輪の実測残量（%、四捨五入）、[wheel] はその輪。
  * [resolvedText] は判定時に解決済みの文言。キュー待機中もログと発話を一致させる。
  */
 public data class LmuWindowsBrakeWearLow(
     val percent: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : LmuWindowsThresholdWarningSpeechEvent {
     override val readoutItemKey: LmuWindowsReadoutItemKey.BrakeWear.Root = LmuWindowsReadoutItemKey.BrakeWear.Root
     override val narratedText: String =
-        formatLmuWindowsBrakeWearReadoutText(
+        formatLmuWindowsBrakeWearWarningReadoutText(
             LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT,
+            wheel,
             percent,
         )
 

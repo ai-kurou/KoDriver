@@ -35,6 +35,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleClassBrakeW
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlaySpeechEventUseCase
@@ -271,7 +272,7 @@ class LmuWindowsAutoReadoutBrakeWearDetailViewModelTest {
                 textFlow.update { "残り{percent}%" }
             }
             val viewModel = createViewModel()
-            assertEquals("ブレーキは残り{percent}%以下", viewModel.uiState.first().readoutText)
+            assertEquals("ブレーキ摩耗 {wheel} 残り{percent}%", viewModel.uiState.first().readoutText)
             viewModel.onReadoutTextChanged(" 残り{percent}% ")
             assertEquals("残り{percent}%", viewModel.uiState.first().readoutText)
             verify(exactly = 1) { vehicleClassRepository.observeReadoutText() }
@@ -293,8 +294,8 @@ class LmuWindowsAutoReadoutBrakeWearDetailViewModelTest {
                 )
             every { vehicleClassRepository.observeLowThresholdPercent() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
-            every { playSpeechEvent(LmuWindowsBrakeWearLow(20, "残り20%")) } returns Unit
-            every { playSpeechEvent(LmuWindowsBrakeWearLow(12, "残り12%")) } returns Unit
+            every { playSpeechEvent(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, "フロントレフト残り20%")) } returns Unit
+            every { playSpeechEvent(LmuWindowsBrakeWearLow(12, WheelIndex.FRONT_LEFT, "フロントレフト残り12%")) } returns Unit
             val viewModel = createViewModel()
             val collection =
                 backgroundScope.launch(
@@ -304,12 +305,12 @@ class LmuWindowsAutoReadoutBrakeWearDetailViewModelTest {
                 20,
                 viewModel.uiState.first().vehicleClassLowThresholdPercent[LmuWindowsVehicleClassData.Hypercar],
             )
-            viewModel.onReadoutTextPreviewClicked("残り{percent}%")
+            viewModel.onReadoutTextPreviewClicked("{wheel}残り{percent}%")
             threshold.update { mapOf(LmuWindowsVehicleClassData.Gte to 12) }
             selection.update { LmuWindowsVehicleClassData.Gte }
-            viewModel.onReadoutTextPreviewClicked("残り{percent}%")
-            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeWearLow(20, "残り20%")) }
-            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeWearLow(12, "残り12%")) }
+            viewModel.onReadoutTextPreviewClicked("{wheel}残り{percent}%")
+            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, "フロントレフト残り20%")) }
+            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeWearLow(12, WheelIndex.FRONT_LEFT, "フロントレフト残り12%")) }
             verify(exactly = 2) { observeVolume() }
             coVerify(exactly = 1) { checkAvailable() }
             confirmVerified(playSpeechEvent, observeVolume, checkAvailable)
@@ -328,7 +329,7 @@ class LmuWindowsAutoReadoutBrakeWearDetailViewModelTest {
             assertEquals(false, viewModel.uiState.first().isTextToSpeechAvailable)
             viewModel.onReadoutTextPreviewClicked("注意")
             verify(exactly = 0) { observeVolume() }
-            verify(exactly = 0) { playSpeechEvent(LmuWindowsBrakeWearLow(20, "注意")) }
+            verify(exactly = 0) { playSpeechEvent(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, "注意")) }
             confirmVerified(observeVolume, playSpeechEvent)
         }
 
@@ -340,11 +341,11 @@ class LmuWindowsAutoReadoutBrakeWearDetailViewModelTest {
             every { vehicleClassRepository.observeSelectedVehicleClass() } returns
                 MutableStateFlow(LmuWindowsVehicleClassData.Gte)
             every { observeVolume() } returns MutableStateFlow(60)
-            every { playSpeechEvent(LmuWindowsBrakeWearLow(20, "残量20%")) } returns Unit
+            every { playSpeechEvent(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, "残量20%")) } returns Unit
             val viewModel = createViewModel()
             assertEquals(LmuWindowsVehicleClassData.Gte, viewModel.uiState.first().selectedVehicleClass)
             viewModel.onReadoutTextPreviewClicked("残量{percent}%")
-            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeWearLow(20, "残量20%")) }
+            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, "残量20%")) }
             verify(exactly = 1) { observeVolume() }
             coVerify(exactly = 1) { checkAvailable() }
             confirmVerified(playSpeechEvent, observeVolume, checkAvailable)
@@ -359,7 +360,7 @@ class LmuWindowsAutoReadoutBrakeWearDetailViewModelTest {
             every { vehicleClassRepository.observeSelectedVehicleClass() } returns
                 MutableStateFlow(LmuWindowsVehicleClassData.Hypercar)
             every { observeVolume() } returns MutableStateFlow(60)
-            every { playSpeechEvent(LmuWindowsBrakeWearLow(20, "残量20%")) } returns Unit
+            every { playSpeechEvent(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, "残量20%")) } returns Unit
             every { stopSpeech(LmuWindowsReadoutItemKey.BrakeWear.Root) } returns Unit
             val viewModel = createViewModel()
             viewModel.onPreviewStopped()
@@ -368,7 +369,7 @@ class LmuWindowsAutoReadoutBrakeWearDetailViewModelTest {
             viewModel.onPreviewStopped()
             viewModel.onPreviewStopped()
             verify(exactly = 1) { stopSpeech(LmuWindowsReadoutItemKey.BrakeWear.Root) }
-            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeWearLow(20, "残量20%")) }
+            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, "残量20%")) }
             verify(exactly = 1) { observeVolume() }
             coVerify(exactly = 1) { checkAvailable() }
             confirmVerified(playSpeechEvent, observeVolume, checkAvailable, stopSpeech)
