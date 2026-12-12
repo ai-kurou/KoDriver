@@ -27,12 +27,3 @@ public fun formatLmuWindowsTyreOverheatReadoutText(
 public fun findUnknownLmuWindowsTyreOverheatReadoutPlaceholders(template: String): List<String> =
     findUnknownLmuWindowsTyreTemperatureReadoutPlaceholders(template)
         .filter { it != LMU_WINDOWS_TYRE_TEMPERATURE_WHEEL_PLACEHOLDER }
-
-/** `{wheel}` に読み上げる輪名。 */
-internal fun WheelIndex.lmuWindowsReadoutName(): String =
-    when (this) {
-        WheelIndex.FRONT_LEFT -> "フロントレフト"
-        WheelIndex.FRONT_RIGHT -> "フロントライト"
-        WheelIndex.REAR_LEFT -> "リアレフト"
-        WheelIndex.REAR_RIGHT -> "リアライト"
-    }
