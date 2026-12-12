@@ -21,4 +21,4 @@ public const val ACE_WINDOWS_BRAKE_TEMPERATURE_WHEEL_PLACEHOLDER: String = "{whe
 public const val ACE_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT: String = "ブレーキ過熱 {wheel} {celsius}度"
 
 /** ACE の手動読み上げで使うブレーキ温度の既定文言。 */
-internal const val ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT = "ブレーキ温度は{celsius}℃"
+internal const val ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT = "{wheel}のブレーキ温度は{celsius}℃"

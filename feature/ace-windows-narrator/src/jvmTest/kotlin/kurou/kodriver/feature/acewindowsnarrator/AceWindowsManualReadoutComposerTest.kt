@@ -87,8 +87,8 @@ class AceWindowsManualReadoutComposerTest {
                 item(fuelKey, ManualReadoutValue.Percent(42)),
                 item(fuelLapsKey, ManualReadoutValue.RemainingLaps(7)),
                 item(bestLapKey, ManualReadoutValue.LapTimeMs(83_456)),
-                item(tyreKey, ManualReadoutValue.Celsius(80)),
-                item(brakeKey, ManualReadoutValue.Celsius(300)),
+                item(tyreKey, ManualReadoutValue.WheelCelsius(80, WheelIndex.FRONT_LEFT)),
+                item(brakeKey, ManualReadoutValue.WheelCelsius(300, WheelIndex.FRONT_LEFT)),
                 item(gapKey, null, gap),
             ),
             items,
@@ -137,8 +137,8 @@ class AceWindowsManualReadoutComposerTest {
             item(fuelKey, ManualReadoutValue.Percent(42)),
             item(fuelLapsKey, ManualReadoutValue.RemainingLaps(7)),
             item(bestLapKey, ManualReadoutValue.LapTimeMs(83_456)),
-            item(tyreKey, ManualReadoutValue.Celsius(80)),
-            item(brakeKey, ManualReadoutValue.Celsius(300)),
+            item(tyreKey, ManualReadoutValue.WheelCelsius(80, WheelIndex.FRONT_LEFT)),
+            item(brakeKey, ManualReadoutValue.WheelCelsius(300, WheelIndex.FRONT_LEFT)),
             item(gapKey, null, gap),
         )
 }

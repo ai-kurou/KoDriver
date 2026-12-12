@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.acewindows.usecase
 
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsWheelTemperature
 import kurou.kodriver.domain.engine.AceWindowsBrakeOverheat
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
@@ -22,11 +23,11 @@ class DetermineAceWindowsBrakeReadoutUseCaseTest {
 
     @Test
     fun `手動ブレーキ温度は有限かつ正の最高温度を四捨五入する`() {
-        assertEquals(null, useCase.currentMaxBrakeTemperatureCelsius(null))
-        assertEquals(null, useCase.currentMaxBrakeTemperatureCelsius(AceWindowsBrakeTemperatureData(emptyMap())))
+        assertEquals(null, useCase.currentMaxBrakeTemperature(null))
+        assertEquals(null, useCase.currentMaxBrakeTemperature(AceWindowsBrakeTemperatureData(emptyMap())))
         listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 0f, -1f).forEach { value ->
             val invalid = AceWindowsBrakeTemperatureData(mapOf(WheelIndex.FRONT_LEFT to CelsiusReading(value)))
-            assertEquals(null, useCase.currentMaxBrakeTemperatureCelsius(invalid))
+            assertEquals(null, useCase.currentMaxBrakeTemperature(invalid))
         }
         val data =
             AceWindowsBrakeTemperatureData(
@@ -37,7 +38,7 @@ class DetermineAceWindowsBrakeReadoutUseCaseTest {
                     WheelIndex.REAR_RIGHT to CelsiusReading(0f),
                 ),
             )
-        assertEquals(450, useCase.currentMaxBrakeTemperatureCelsius(data))
+        assertEquals(AceWindowsWheelTemperature(WheelIndex.REAR_LEFT, 450), useCase.currentMaxBrakeTemperature(data))
     }
 
     @Test

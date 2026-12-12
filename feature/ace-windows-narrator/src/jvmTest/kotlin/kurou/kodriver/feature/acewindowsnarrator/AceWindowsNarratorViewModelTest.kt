@@ -703,7 +703,7 @@ class AceWindowsNarratorViewModelTest {
                 ManualCase(
                     hotkey = false,
                     valueAgeMs = 5_000L,
-                    expectedText = "タイヤ温度は85℃",
+                    expectedText = "フロントレフトのタイヤ温度は85℃",
                     itemKeys = listOf(AceWindowsReadoutItemKey.TyreTemperature.Root.value),
                 ),
                 ManualCase(
@@ -765,7 +765,7 @@ class AceWindowsNarratorViewModelTest {
                 ManualCase(
                     hotkey = false,
                     valueAgeMs = 5_000L,
-                    expectedText = "ブレーキ温度は485℃",
+                    expectedText = "フロントレフトのブレーキ温度は485℃",
                     itemKeys = listOf(AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
                 ),
                 ManualCase(

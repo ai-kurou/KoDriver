@@ -79,7 +79,7 @@ class ManualReadoutSetDetailPaneItemAddTest {
                     itemLabel = "タイヤ温度",
                     simulatorId = Simulator.AceWindows.id,
                     availableItemKeys = aceWindowsManualReadoutItemDefinitions.keys.toList(),
-                    expectedPreview = "タイヤ温度は90℃",
+                    expectedPreview = "フロントレフトのタイヤ温度は90℃",
                 ),
                 AddItemCase(
                     itemLabel = "自己ベストラップ",
@@ -126,12 +126,21 @@ class ManualReadoutSetDetailPaneItemAddTest {
             key: String,
         ) = ManualReadoutSetDetailUiState(simulatorId = simulator.id, setNumber = 1, availableItemKeys = listOf(key))
 
+        val aceHint = "{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります"
         val cases =
             listOf(
-                uiState(Simulator.AceWindows, AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
-                uiState(Simulator.AcrWindows, AcrWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                Triple(
+                    uiState(Simulator.AceWindows, AceWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                    "フロントレフトのブレーキ温度は500℃",
+                    aceHint,
+                ),
+                Triple(
+                    uiState(Simulator.AcrWindows, AcrWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                    "ブレーキ温度は500℃",
+                    "{celsius} は現在の項目の最高温度（℃）に置き換わります",
+                ),
             )
-        val state = mutableStateOf(cases.first())
+        val state = mutableStateOf(cases.first().first)
         rule.setContent {
             KoDriverTheme {
                 ManualReadoutSetDetailPane(
@@ -141,13 +150,13 @@ class ManualReadoutSetDetailPaneItemAddTest {
                 )
             }
         }
-        cases.forEach { case ->
+        cases.forEach { (case, preview, hint) ->
             state.value = case
             rule.onNodeWithText("＋ 項目を追加").performClick()
             rule.onNodeWithText("ブレーキ温度").performScrollTo().performClick()
-            rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("ブレーキ温度は500℃")
+            rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals(preview)
             rule.onNodeWithText("{celsius}を挿入").assertExists()
-            rule.onNodeWithText("{celsius} は現在の項目の最高温度（℃）に置き換わります").assertExists()
+            rule.onNodeWithText(hint).assertExists()
         }
     }
 

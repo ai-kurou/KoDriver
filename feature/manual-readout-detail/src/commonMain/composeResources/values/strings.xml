@@ -48,6 +48,8 @@
     <string name="manual_readout_kpa_insert">{kpa}を挿入</string>
     <string name="manual_readout_kpa_hint">{kpa} は4輪のうち最も低い空気圧（kPa）に置き換わります</string>
     <string name="manual_readout_celsius_hint">{celsius} は現在の項目の最高温度（℃）に置き換わります</string>
+    <string name="manual_readout_wheel_insert">{wheel}を挿入</string>
+    <string name="manual_readout_wheel_celsius_hint">{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります</string>
     <string name="manual_readout_laps_insert">{laps}を挿入</string>
     <string name="manual_readout_laps_hint">{laps}は残り燃料で走れる周回数に置き換わります。</string>
     <string name="manual_readout_set_name">セット名</string>

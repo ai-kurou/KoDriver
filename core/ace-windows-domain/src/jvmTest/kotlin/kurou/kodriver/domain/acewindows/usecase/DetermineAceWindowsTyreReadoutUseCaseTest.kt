@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.acewindows.usecase
 
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsWheelTemperature
 import kurou.kodriver.domain.engine.AceWindowsTyreOverheat
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
@@ -25,10 +26,10 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
 
     @Test
     fun `手動タイヤ温度は有限かつ正の最高温度を四捨五入する`() {
-        assertEquals(null, useCase.currentMaxTyreTemperatureCelsius(null))
-        assertEquals(null, useCase.currentMaxTyreTemperatureCelsius(AceWindowsTyreCarcassTemperatureData(emptyMap())))
+        assertEquals(null, useCase.currentMaxTyreTemperature(null))
+        assertEquals(null, useCase.currentMaxTyreTemperature(AceWindowsTyreCarcassTemperatureData(emptyMap())))
         listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 0f, -1f).forEach { value ->
-            assertEquals(null, useCase.currentMaxTyreTemperatureCelsius(tyreCarcassTemperature(value)))
+            assertEquals(null, useCase.currentMaxTyreTemperature(tyreCarcassTemperature(value)))
         }
         val data =
             AceWindowsTyreCarcassTemperatureData(
@@ -39,8 +40,11 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
                     WheelIndex.REAR_RIGHT to CelsiusReading(0f),
                 ),
             )
-        assertEquals(90, useCase.currentMaxTyreTemperatureCelsius(data))
-        assertEquals(89, useCase.currentMaxTyreTemperatureCelsius(tyreCarcassTemperature(89.4f)))
+        assertEquals(AceWindowsWheelTemperature(WheelIndex.REAR_LEFT, 90), useCase.currentMaxTyreTemperature(data))
+        assertEquals(
+            AceWindowsWheelTemperature(WheelIndex.FRONT_LEFT, 89),
+            useCase.currentMaxTyreTemperature(tyreCarcassTemperature(89.4f)),
+        )
     }
 
     @Test

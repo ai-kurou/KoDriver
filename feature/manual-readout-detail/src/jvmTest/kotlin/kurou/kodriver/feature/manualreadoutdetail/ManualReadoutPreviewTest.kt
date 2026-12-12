@@ -69,14 +69,14 @@ class ManualReadoutPreviewTest {
                 "ACEタイヤ温度",
                 Simulator.AceWindows.id,
                 AceWindowsReadoutItemKey.TyreTemperature.Root.value,
-                "タイヤ温度は90℃",
+                "フロントレフトのタイヤ温度は90℃",
                 listOf("温度{celsius} {other}" to "温度90 {other}"),
             ),
             PreviewCase(
                 "ACEブレーキ温度",
                 Simulator.AceWindows.id,
                 AceWindowsReadoutItemKey.BrakeTemperature.Root.value,
-                "ブレーキ温度は500℃",
+                "フロントレフトのブレーキ温度は500℃",
                 listOf("温度{celsius} {other}" to "温度500 {other}"),
             ),
             PreviewCase(
