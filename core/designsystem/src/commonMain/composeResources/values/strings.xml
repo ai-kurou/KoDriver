@@ -49,4 +49,5 @@
     <string name="debug_readout_request_send">読み上げ</string>
     <string name="gt7_ps5_pc_audio_hint">読み上げ音声はWindows PCから再生されます。PS5からは再生されません。</string>
     <string name="gt7_ps5_pc_microphone_hint">呼びかけはPCのマイクで認識します。PS5側のマイクは使われません。</string>
+    <string name="kofi_support_button">Ko-fi で開発を支援する</string>
 </resources>
