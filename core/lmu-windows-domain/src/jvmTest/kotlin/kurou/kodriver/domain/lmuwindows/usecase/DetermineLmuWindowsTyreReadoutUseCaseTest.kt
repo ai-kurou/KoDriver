@@ -33,7 +33,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings = settings(tyreTemperatureHighThresholdCelsius = 90),
             )
 
-        assertEquals(listOf(LmuWindowsTyreOverheat(95)), decision.events)
+        assertEquals(listOf(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT)), decision.events)
         assertEquals(true, decision.state.tyreOverheating)
     }
 
@@ -60,7 +60,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings(),
             )
 
-        assertEquals(listOf(LmuWindowsTyreOverheat(96)), overheat.events)
+        assertEquals(listOf(LmuWindowsTyreOverheat(96, WheelIndex.FRONT_LEFT)), overheat.events)
         assertEquals(listOf(LmuWindowsTyreCold(96)), cold.events)
     }
 
@@ -138,7 +138,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                         input,
                         settings(),
                     )
-                assertEquals(listOf(LmuWindowsTyreOverheat(expected)), overheat.events)
+                assertEquals(listOf(LmuWindowsTyreOverheat(expected, hottestWheel)), overheat.events)
                 assertEquals(listOf(LmuWindowsTyreCold(expected)), cold.events)
             }
         }
@@ -184,7 +184,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             )
 
         assertEquals(false, cooledState.tyreOverheating)
-        assertEquals(listOf(LmuWindowsTyreOverheat(95)), reovertState.events)
+        assertEquals(listOf(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT)), reovertState.events)
     }
 
     @Test
@@ -421,7 +421,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings = settings(tyreTemperatureHighThresholdCelsius = 90),
             )
 
-        assertEquals(listOf(LmuWindowsTyreOverheat(90)), decision.events)
+        assertEquals(listOf(LmuWindowsTyreOverheat(90, WheelIndex.FRONT_LEFT)), decision.events)
     }
 
     @Test

@@ -37,6 +37,7 @@ import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutTe
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsPitTimingReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingVirtualEnergyReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreTemperatureReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
@@ -51,7 +52,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  *
  * 対象イベントと文言の対応:
  * - [LmuWindowsMyBestLap] : 自己ベストラップ更新（`{laptime}` は更新後のタイム）
- * - [LmuWindowsTyreOverheat] : タイヤ過熱警告（`{celsius}` は判定時の全輪の最高カーカス温度）
+ * - [LmuWindowsTyreOverheat] : タイヤ過熱警告（`{wheel}` は最も高温の輪名、`{celsius}` はその輪の判定時カーカス温度）
  * - [LmuWindowsTyreCold] : タイヤ低温警告（`{celsius}` は判定時の全輪の最高カーカス温度）
  * - [LmuWindowsYellowFlag] : セクターイエロー
  * - [LmuWindowsBlueFlag] : ブルー
@@ -151,7 +152,11 @@ internal class LmuWindowsReadoutTextSpeaker(
     private suspend fun thresholdWarningText(event: LmuWindowsThresholdWarningSpeechEvent): String =
         when (event) {
             is LmuWindowsTyreOverheat -> {
-                tyreTemperatureText(event.celsius) { readoutTexts.tyre.overheat() }
+                formatLmuWindowsTyreOverheatReadoutText(
+                    readoutTexts.tyre.overheat().first(),
+                    event.wheel,
+                    event.celsius,
+                )
             }
 
             is LmuWindowsTyreCold -> {

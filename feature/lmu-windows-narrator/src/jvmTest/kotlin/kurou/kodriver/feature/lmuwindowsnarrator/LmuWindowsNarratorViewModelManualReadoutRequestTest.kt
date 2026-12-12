@@ -867,7 +867,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             temperature.send(LmuWindowsTyreCarcassTemperatureData(emptyMap()))
             requests.send(request)
             assertEquals(
-                listOf("タイヤ温度はデータがありません", "タイヤ温度は91℃", "タイヤ温度はデータがありません", "タイヤ温度はデータがありません"),
+                listOf("タイヤ温度はデータがありません", "フロントライトのタイヤ温度は91℃", "タイヤ温度はデータがありません", "タイヤ温度はデータがありません"),
                 spoken.map { it.narratedText },
             )
             assertEquals(listOf(key, key, key, key), spoken.map { it.readoutItemKey })
@@ -880,7 +880,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             }
             verify(exactly = 1) {
                 ttsEngine.speak(
-                    LmuWindowsManualReadoutText(key, "タイヤ温度は91℃", "タイヤ温度は91℃"),
+                    LmuWindowsManualReadoutText(key, "フロントライトのタイヤ温度は91℃", "フロントライトのタイヤ温度は91℃"),
                     queue = false,
                     isManual = true,
                 )
@@ -1005,7 +1005,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             requests.send(request)
             temperature.send(tyreTemperature(fl = Double.NaN, fr = Double.NaN, rl = Double.NaN, rr = Double.NaN))
             requests.send(request)
-            assertEquals(listOf("タイヤ温度は80℃", "タイヤ温度はデータがありません"), spoken.map { it.narratedText })
+            assertEquals(listOf("フロントライトのタイヤ温度は80℃", "タイヤ温度はデータがありません"), spoken.map { it.narratedText })
         }
 
     @Test

@@ -143,7 +143,7 @@ class LmuWindowsManualReadoutComposerTest {
                 LmuWindowsManualReadoutValue.Ratio(0.405),
                 LmuWindowsManualReadoutValue.Ratio(0.5),
                 LmuWindowsManualReadoutValue.Celsius(400f),
-                LmuWindowsManualReadoutValue.Celsius(95f),
+                LmuWindowsManualReadoutValue.WheelCelsius(95f, WheelIndex.REAR_LEFT),
                 LmuWindowsManualReadoutValue.LapTimeMs(90_000L),
                 LmuWindowsManualReadoutValue.ClassCarGap(classCarGap),
                 LmuWindowsManualReadoutValue.RemainingLaps(5),

@@ -164,7 +164,7 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
 
             vehicleClass.emit(LmuWindowsVehicleClassData.P3)
             tyre.send(tyreTemperature(fl = 95.0))
-            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, "タイヤを冷やして")), spoken)
+            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして")), spoken)
         }
 
     @Test

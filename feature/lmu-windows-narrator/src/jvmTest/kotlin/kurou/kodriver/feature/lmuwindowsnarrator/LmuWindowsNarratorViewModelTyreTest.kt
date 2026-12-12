@@ -44,7 +44,10 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
 
             channel.send(tyreTemperature(fl = 95.0))
 
-            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, "タイヤを冷やして")), spokenTexts)
+            assertEquals(
+                listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして")),
+                spokenTexts,
+            )
         }
 
     @Test
@@ -91,7 +94,10 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
             channel.send(tyreTemperature(fl = 95.0))
             channel.send(tyreTemperature(fl = 95.0))
 
-            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, "タイヤを冷やして")), spokenTexts)
+            assertEquals(
+                listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして")),
+                spokenTexts,
+            )
         }
 
     @Test
@@ -116,8 +122,8 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
 
             assertEquals(
                 listOf<SpeechEvent>(
-                    LmuWindowsTyreOverheat(95, "タイヤを冷やして"),
-                    LmuWindowsTyreOverheat(95, "タイヤを冷やして"),
+                    LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして"),
+                    LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして"),
                 ),
                 spokenTexts,
             )

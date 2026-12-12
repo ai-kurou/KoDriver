@@ -18,7 +18,7 @@ LMUの4種類のフラッグ本文と車両接近開始時・継続時の左右�
 | タイヤ摩耗 | `TyreWear.Root` / `WarningReadout` | `LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT`（「タイヤ摩耗 {wheel} 残り{percent}%」） | `{wheel}`（最も摩耗した輪の輪名）・`{percent}`（その輪の実測残存率） | `LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT`（30） | 残存率が閾値以下 |
 | ブレーキ摩耗 | `BrakeWear.Root` / `WarningReadout` | `LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT`（「ブレーキは残り{percent}%以下」） | `{percent}`（判定時の車両クラス閾値に置換） | `LMU_WINDOWS_VEHICLE_CLASS_BRAKE_WEAR_LOW_THRESHOLD_PERCENT_*_DEFAULT`（各20） | いずれかの輪が閾値以下で1回。全輪が閾値超で再武装 |
 | ブレーキ過熱 | `BrakeTemperature.Root` / `WarningReadout` | `LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT`（「ブレーキ温度は{celsius}℃以上」） | `{celsius}`（判定時の車両クラス閾値に置換） | `LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_*_DEFAULT`（クラス別） | 全クラス共通の文言 |
-| タイヤ過熱 | `TyreTemperature.Root` / `OverheatWarning` | `LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT`（「タイヤ過熱{celsius}℃」） | `{celsius}`（判定時の全輪最高カーカス温度を四捨五入） | 保存済みの高温閾値 | 過熱・解除判定は従来どおり |
+| タイヤ過熱 | `TyreTemperature.Root` / `OverheatWarning` | `LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT`（「タイヤ過熱 {wheel} {celsius}℃」） | `{wheel}`（判定時に最も高温の輪名）・`{celsius}`（その輪のカーカス温度を四捨五入） | 保存済みの高温閾値 | 過熱・解除判定は従来どおり |
 | タイヤ低温 | `TyreTemperature.Root` / `LowWarning` | `LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT`（「タイヤ低温{celsius}℃」） | `{celsius}`（判定時の全輪最高温度） | 試聴は60℃固定 | 低温判定は従来どおり |
 | 車両故障 オーバーヒート | `VehicleDamage.Root` / `Overheat` | `LMU_WINDOWS_VEHICLE_DAMAGE_OVERHEAT_READOUT_TEXT_DEFAULT`（「オーバーヒート」） | なし | なし | `Root` と `Overheat` の有効状態 |
 | 車両故障 部品脱落 | `VehicleDamage.Root` / `PartDetached` | `LMU_WINDOWS_VEHICLE_DAMAGE_PART_DETACHED_READOUT_TEXT_DEFAULT`（「部品脱落」） | なし | なし | `Root` と `PartDetached` の有効状態 |
@@ -62,7 +62,7 @@ Koinモジュールは`ObserveVoiceSpeedUseCase`・`ObserveVoicePitchUseCase`を
 
 バーチャルエネルギー残量警告は設定した閾値（%）をイベントに持ち、保存文言の `{percent}` をその閾値に置換する。実際の残量は置換値に使わない。空白文言・TTS利用不可時は開始音も要求せず、ログに空文字と `SKIPPED` を記録する。残量警告の収録WAVは使用しない。
 
-LMUタイヤ過熱・低温警告は保存した自由文言の `{celsius}` を、警告を発生させた判定時点の全輪の最高カーカス温度を四捨五入した整数（℃）に置換してOS標準TTSで読み上げる。低温警告も全輪の最高温度を使い、`{wheel}` は対応しない。判定時に解決した本文をイベントの `resolvedText` に保持し、キュー待機中に設定が変わっても発話とログを一致させる。既定文言は「タイヤ過熱{celsius}℃」「タイヤ低温{celsius}℃」。DataStore の保存済み文言は変更せず、未設定の場合と「デフォルトに戻す」操作で新しい既定文言を使用する。DataStore の移行は不要。詳細画面は挿入チップと未知プレースホルダーの警告を提供し、試聴では過熱は選択中車両クラスの高温閾値（スライダーの現在値）、低温は60℃固定に置換する。空白文言・TTS利用不可時は開始音も要求せず、ログに空文字と `SKIPPED` を記録する。収録WAVへのフォールバックは行わない。開始音・優先度・キュー設定と試聴の開始音は `TyreTemperature.Root` を参照する。
+LMUタイヤ過熱警告は保存した自由文言の `{wheel}` を、警告を発生させた判定時点で最も高温の輪の輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、`{celsius}` をその輪のカーカス温度を四捨五入した整数（℃）に置換してOS標準TTSで読み上げる。低温警告は `{celsius}` のみ対応し、全輪の最高カーカス温度を四捨五入した整数に置換する（`{wheel}` は対応しない）。判定時に解決した本文をイベントの `resolvedText` に保持し、キュー待機中に設定が変わっても発話とログを一致させる。既定文言は「タイヤ過熱 {wheel} {celsius}℃」「タイヤ低温{celsius}℃」。DataStore の保存済み文言は変更せず、未設定の場合と「デフォルトに戻す」操作で新しい既定文言を使用する。DataStore の移行は不要。詳細画面は挿入チップと未知プレースホルダーの警告を提供し、試聴では過熱は輪名「フロントレフト」と選択中車両クラスの高温閾値（スライダーの現在値）、低温は60℃固定に置換する。空白文言・TTS利用不可時は開始音も要求せず、ログに空文字と `SKIPPED` を記録する。収録WAVへのフォールバックは行わない。開始音・優先度・キュー設定と試聴の開始音は `TyreTemperature.Root` を参照する。
 
 タイヤ摩耗警告は設定した残存率閾値（%）をイベントに持ち、保存文言の `{percent}` をその閾値に置換する。実際の残存率は置換値に使わない。判定時に解決した文言を `resolvedText` に保持し、キュー待機中の設定変更でもログと発話を一致させる。空白文言・TTS利用不可時は開始音も要求せず、ログに空文字と `SKIPPED` を記録する。`tyre_wear_caution.wav` は廃止し、WAVへはフォールバックしない。
 
@@ -132,7 +132,7 @@ LMU の手動「燃料残量」は既存の `LmuWindowsReadoutItemKey.RemainingF
 
 手動ブレーキ温度は `BrakeTemperature.Root` に対応し、`LmuWindowsBrakeTemperatureData.wheels` の最高温度を四捨五入した整数℃を、既定文言「ブレーキ温度は{celsius}℃」へ置換する。未受信・受信から5秒超・空の wheels はデータ無しとして扱う。セットの保存順に他項目と連結し、先頭項目の開始音と常時キュー追加を使う。自動過熱警告の前回値・警告済み状態は変更しない。
 
-手動タイヤ温度は `TyreTemperature.Root` に対応し、`LmuWindowsTyreCarcassTemperatureData.wheels` の `CelsiusReading.value` の最大カーカス温度を四捨五入した整数℃を、既定文言「タイヤ温度は{celsius}℃」へ置換する。未受信・受信から5秒超・空の wheels はデータ無しとして扱う。セットの保存順に他項目と連結し、先頭項目の開始音と常時キュー追加を使う。自動過熱・低温警告の前回値・警告済み状態は変更しない。
+手動タイヤ温度は `TyreTemperature.Root` に対応し、`LmuWindowsTyreCarcassTemperatureData.wheels` の有限値で最も高温の輪と、そのカーカス温度を四捨五入した整数℃を、既定文言「{wheel}のタイヤ温度は{celsius}℃」へ置換する（`{wheel}` は輪名。値は `LmuWindowsManualReadoutValue.WheelCelsius`）。未受信・受信から5秒超・空の wheels はデータ無しとして扱う。セットの保存順に他項目と連結し、先頭項目の開始音と常時キュー追加を使う。自動過熱・低温警告の前回値・警告済み状態は変更しない。
 
 手動自己ベストラップは `LmuWindowsReadoutItemKey.MyBestLap.Root.value` に対応し、セッションの `timing.bestLapTimeMs` を読む。既定文言は `LMU_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`（「自己ベストラップ {laptime}」）。既存の `formatLmuWindowsMyBestLapReadoutText` で `{laptime}` を「1分23秒456」形式に置換する。未受信・最後の受信から `NARRATOR_CURRENT_VALUE_MAX_AGE_MS`（5秒）超・0以下はデータ無しとし、複数項目では「自己ベストラップはデータがありません」を連結。自動の `MyBestLap.Root` / `DetailEnabled` スイッチとは独立し、`determineMyBestLap`・`personalBestMs` の自動更新判定の状態は変更しない。保存順に連結した1イベントを手動優先で読み上げ、開始音・優先度・ログには先頭項目のキーを使う。
 

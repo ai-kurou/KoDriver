@@ -382,13 +382,13 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             temperature.send(tyreTemperature(fl = 95.0))
             requests.send(request)
             temperature.send(tyreTemperature(fl = 100.0))
-            assertEquals(listOf("タイヤ過熱95℃", "タイヤ温度は95℃"), spoken.map { it.narratedText })
+            assertEquals(listOf("タイヤ過熱 フロントレフト 95℃", "フロントレフトのタイヤ温度は95℃"), spoken.map { it.narratedText })
             temperature.send(tyreTemperature(fl = 55.0))
             flags.send(clearFlags(gamePhase = SessionPhase.GARAGE))
             requests.send(request)
             temperature.send(tyreTemperature(fl = 55.0))
             assertEquals(
-                listOf("タイヤ過熱95℃", "タイヤ温度は95℃", "タイヤ低温55℃", "タイヤ温度は55℃"),
+                listOf("タイヤ過熱 フロントレフト 95℃", "フロントレフトのタイヤ温度は95℃", "タイヤ低温55℃", "フロントレフトのタイヤ温度は55℃"),
                 spoken.map { it.narratedText },
             )
             time = 5_001L
@@ -396,7 +396,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             requests.send(request)
             assertEquals("タイヤ温度はデータがありません", spoken.last().narratedText)
             temperature.send(tyreTemperature(fl = 95.0))
-            assertEquals("タイヤ過熱95℃", spoken.last().narratedText)
+            assertEquals("タイヤ過熱 フロントレフト 95℃", spoken.last().narratedText)
             assertEquals(6, spoken.size)
         }
 

@@ -26,6 +26,7 @@ import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearReadoutTe
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingVirtualEnergyReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreTemperatureReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -158,13 +159,15 @@ public data class LmuWindowsTyreDetached(
  */
 public data class LmuWindowsTyreOverheat(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : LmuWindowsThresholdWarningSpeechEvent {
     override val readoutItemKey: LmuWindowsReadoutItemKey.TyreTemperature.Root =
         LmuWindowsReadoutItemKey.TyreTemperature.Root
     override val narratedText: String =
-        formatLmuWindowsTyreTemperatureReadoutText(
+        formatLmuWindowsTyreOverheatReadoutText(
             LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT,
+            wheel,
             celsius,
         )
 

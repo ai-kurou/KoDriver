@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreTemperatureReadoutText
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
@@ -24,6 +25,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleClassTyreTe
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleClassTyreTemperatureSelectionUseCase
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.preview.ReadoutTextPreviewHelper
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
@@ -101,7 +103,7 @@ internal class LmuWindowsAutoReadoutTyreTemperatureDetailViewModel(
         text: String,
         celsius: Int,
     ) {
-        previewReadoutText(formatLmuWindowsTyreTemperatureReadoutText(text, celsius))
+        previewReadoutText(formatLmuWindowsTyreOverheatReadoutText(text, PREVIEW_WHEEL, celsius))
     }
 
     private fun previewReadoutText(text: String) {
@@ -151,6 +153,9 @@ internal class LmuWindowsAutoReadoutTyreTemperatureDetailViewModel(
         viewModelScope.launchCapturingErrors { tyreTemperatureUseCases.saveVehicleClassSelection(vehicleClass) }
     }
 }
+
+/** 試聴で `{wheel}` に置き換える輪。 */
+private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 
 /** 低温文言の試聴専用の代表温度。実際の警告判定には使用しない。 */
 private const val COLD_PREVIEW_CELSIUS = 60
