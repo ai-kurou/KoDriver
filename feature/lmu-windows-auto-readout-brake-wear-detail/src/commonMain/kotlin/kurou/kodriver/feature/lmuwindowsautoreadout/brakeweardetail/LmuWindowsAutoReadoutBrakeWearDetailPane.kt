@@ -40,6 +40,7 @@ import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
+import kurou.kodriver.core.designsystem.VehicleClassImageOption
 import kurou.kodriver.core.designsystem.animateListRowSelectionColor
 import kurou.kodriver.core.designsystem.formatSliderLabel
 import kurou.kodriver.core.designsystem.generated.resources.class_elms_lmp2
@@ -196,7 +197,7 @@ internal fun LmuWindowsAutoReadoutBrakeWearDetailPaneContent(
                                 VehicleClassImageOption(
                                     image = image,
                                     accessibleName = "$accessibleName、$percent%",
-                                    percent = percent,
+                                    label = "$percent%",
                                     selected = uiState.selectedVehicleClass == vehicleClass,
                                     enabled = uiState.enabled,
                                     onClick = {
@@ -255,51 +256,7 @@ internal fun LmuWindowsAutoReadoutBrakeWearDetailPaneContent(
     }
 }
 
-@Composable
-private fun VehicleClassImageOption(
-    image: org.jetbrains.compose.resources.DrawableResource,
-    accessibleName: String,
-    percent: Int,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = animateListRowSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
-        contentColor = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
-        border =
-            BorderStroke(
-                1.dp,
-                animateListRowSelectionColor(if (selected) colors.primary else colors.outlineVariant),
-            ),
-        modifier =
-            modifier.semantics { contentDescription = accessibleName }.selectable(
-                selected = selected,
-                enabled = enabled,
-                role = Role.RadioButton,
-                onClick = onClick,
-            ),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-            modifier = Modifier.padding(KoDriverSpacing.extraSmall),
-        ) {
-            Image(
-                painter = painterResource(image),
-                contentDescription = null,
-                modifier = Modifier.size(VEHICLE_CLASS_IMAGE_SIZE),
-            )
-            Text("$percent%", style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
 private val VEHICLE_CLASS_OPTION_WIDTH = 104.dp
-private val VEHICLE_CLASS_IMAGE_SIZE = 72.dp
 
 @Composable
 internal fun BrakeWearThresholdHelpSheetContent(modifier: Modifier = Modifier) {
