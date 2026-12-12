@@ -5,7 +5,7 @@ import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_REMAINING_DISTANCE_REA
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsStageProgressReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureWarningReadoutText
@@ -16,15 +16,17 @@ import kurou.kodriver.domain.model.WheelIndex
 /** ACR 由来の読み上げイベントを識別する共通マーカー。 */
 public sealed interface AcrWindowsSpeechEvent : ReadoutTextEvent
 
-/** 判定時点の過熱閾値と解決済み本文を保持するブレーキ過熱イベント。 */
+/** 判定時点の最高ブレーキ温度とその輪、解決済み本文を保持するブレーキ過熱イベント。 */
 public data class AcrWindowsBrakeOverheat(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.BrakeTemperature.Root
     override val narratedText: String =
-        formatAcrWindowsBrakeTemperatureReadoutText(
+        formatAcrWindowsBrakeOverheatReadoutText(
             ACR_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT,
+            wheel,
             celsius,
         )
 

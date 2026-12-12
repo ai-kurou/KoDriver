@@ -51,21 +51,21 @@ class AcrWindowsReadoutTextSpeakerTest {
     @Test
     fun `保存文言の温度を置換して読み上げ解決済み本文はそのまま再生する`() =
         runTest {
-            every { repository.observeOverheatReadoutText() } returns flowOf("ブレーキ{celsius}度")
+            every { repository.observeOverheatReadoutText() } returns flowOf("{wheel}ブレーキ{celsius}度")
             coEvery { checkAvailable() } returns true
-            coEvery { speakText("ブレーキ600度", volume = 50) } returns Unit
+            coEvery { speakText("フロントレフトブレーキ600度", volume = 50) } returns Unit
             coEvery { speakText("確定済み", volume = 50) } returns Unit
 
-            assertEquals("ブレーキ600度", speaker.readoutText(AcrWindowsBrakeOverheat(600)))
+            assertEquals("フロントレフトブレーキ600度", speaker.readoutText(AcrWindowsBrakeOverheat(600, WheelIndex.FRONT_LEFT)))
             // 手動読み上げは保存文言を参照せず、依頼時点で確定した本文を使う。
             val manual = AcrWindowsManualReadoutText("現在値", AcrWindowsReadoutItemKey.BrakeTemperature.Root)
             assertEquals("現在値", speaker.readoutText(manual))
-            speaker(AcrWindowsBrakeOverheat(600), 50)
-            speaker(AcrWindowsBrakeOverheat(600, resolvedText = "確定済み"), 50)
+            speaker(AcrWindowsBrakeOverheat(600, WheelIndex.FRONT_LEFT), 50)
+            speaker(AcrWindowsBrakeOverheat(600, WheelIndex.FRONT_LEFT, resolvedText = "確定済み"), 50)
 
             verify(exactly = 2) { repository.observeOverheatReadoutText() }
             coVerify(exactly = 3) { checkAvailable() }
-            coVerify(exactly = 1) { speakText("ブレーキ600度", volume = 50) }
+            coVerify(exactly = 1) { speakText("フロントレフトブレーキ600度", volume = 50) }
             coVerify(exactly = 1) { speakText("確定済み", volume = 50) }
             confirmVerified(repository, checkAvailable, speakText)
         }
@@ -110,8 +110,8 @@ class AcrWindowsReadoutTextSpeakerTest {
             every { repository.observeOverheatReadoutText() } returnsMany listOf(flowOf(" "), flowOf("過熱"))
             coEvery { checkAvailable() } returns false
 
-            assertNull(speaker.readoutText(AcrWindowsBrakeOverheat(600)))
-            speaker(AcrWindowsBrakeOverheat(600), 50)
+            assertNull(speaker.readoutText(AcrWindowsBrakeOverheat(600, WheelIndex.FRONT_LEFT)))
+            speaker(AcrWindowsBrakeOverheat(600, WheelIndex.FRONT_LEFT), 50)
             speaker(other, 50)
 
             verify(exactly = 2) { repository.observeOverheatReadoutText() }

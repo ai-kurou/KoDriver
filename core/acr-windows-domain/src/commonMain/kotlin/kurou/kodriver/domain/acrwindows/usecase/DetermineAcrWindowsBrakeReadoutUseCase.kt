@@ -6,6 +6,7 @@ import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.finiteCelsius
 import kurou.kodriver.domain.model.readoutEnabled
 import kurou.kodriver.domain.usecase.determineHysteresisState
+import kotlin.math.roundToInt
 
 private const val BRAKE_OVERHEAT_HYSTERESIS_CELSIUS = 100f
 
@@ -27,6 +28,10 @@ public class DetermineAcrWindowsBrakeReadoutUseCase {
                 hysteresisCelsius = BRAKE_OVERHEAT_HYSTERESIS_CELSIUS,
                 currentState = state.brakeOverheating,
             )
+        val hottest =
+            data.brakeTemperatures.entries
+                .filter { it.value.value.isFinite() }
+                .maxByOrNull { it.value.value }
         val shouldAnnounce =
             !state.brakeOverheating && nextOverheating &&
                 settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.BrakeTemperature.Root) &&
@@ -34,11 +39,11 @@ public class DetermineAcrWindowsBrakeReadoutUseCase {
         return AcrWindowsNarratorReadoutDecision(
             state = state.copy(brakeOverheating = nextOverheating),
             events =
-                if (shouldAnnounce) {
-                    listOf(AcrWindowsBrakeOverheat(settings.brakeTemperatureHighThresholdCelsius.value))
-                } else {
-                    emptyList()
-                },
+                listOfNotNull(
+                    hottest
+                        ?.takeIf { shouldAnnounce }
+                        ?.let { AcrWindowsBrakeOverheat(it.value.value.roundToInt(), it.key) },
+                ),
         )
     }
 }

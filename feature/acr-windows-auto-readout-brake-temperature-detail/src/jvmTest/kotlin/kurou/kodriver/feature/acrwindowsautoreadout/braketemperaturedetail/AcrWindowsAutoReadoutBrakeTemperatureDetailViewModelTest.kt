@@ -229,15 +229,15 @@ class AcrWindowsAutoReadoutBrakeTemperatureDetailViewModelTest {
             stubReadout(available = true)
             every { observeVolume() } returns flowOf(60)
             coEvery { playStartSound(AcrWindowsReadoutItemKey.BrakeTemperature.Root) } returns Unit
-            coEvery { speakText("注意907℃{unknown}", volume = 60) } returns Unit
+            coEvery { speakText("注意フロントレフト907℃{unknown}", volume = 60) } returns Unit
             val viewModel = createViewModel()
-            viewModel.onOverheatReadoutTextPreviewClicked("注意{celsius}℃{unknown}", 907)
+            viewModel.onOverheatReadoutTextPreviewClicked("注意{wheel}{celsius}℃{unknown}", 907)
             verify(exactly = 1) { observeVolume() }
             coVerify(exactly = 1) { playStartSound(AcrWindowsReadoutItemKey.BrakeTemperature.Root) }
-            coVerify(exactly = 1) { speakText("注意907℃{unknown}", volume = 60) }
+            coVerify(exactly = 1) { speakText("注意フロントレフト907℃{unknown}", volume = 60) }
             coVerifyOrder {
                 playStartSound(AcrWindowsReadoutItemKey.BrakeTemperature.Root)
-                speakText("注意907℃{unknown}", volume = 60)
+                speakText("注意フロントレフト907℃{unknown}", volume = 60)
             }
             confirmVerified(observeVolume, playStartSound, speakText)
         }
