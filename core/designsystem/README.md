@@ -194,3 +194,7 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 ## 一覧の登場アニメーション
 
 `KoDriverListEntrance` は、一覧を開いたときに中身を12dp下からスライドしながら200msでフェードインさせる。自動読み上げ一覧・手動読み上げ一覧・テレメトリログ一覧が利用する。画面いっぱいに広げるかどうかは呼び出し側が `modifier` で指定する。
+
+## Ko-fi 支援ボタン
+
+`KofiSupportButton` は、Ko-fi 公式のブランド素材（`kofi_support_button.png`、加工しない）をタップで Ko-fi のページへ開く共通部品。大きさは呼び出し側が `modifier` で決める。デスクトップ版の詳細ペインと一覧の末尾で使う。Android では表示しない方針のため、呼び出し側で出し分ける。

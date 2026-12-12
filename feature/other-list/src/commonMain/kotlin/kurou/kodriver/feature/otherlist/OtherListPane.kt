@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -19,10 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.KoDriverVerticalScrollbar
+import kurou.kodriver.core.designsystem.KofiSupportButton
 import kurou.kodriver.core.designsystem.ListRowFocusState
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
@@ -30,6 +34,10 @@ import kurou.kodriver.core.designsystem.handleListRowArrowKey
 
 /** アプリバージョン行の項目キー。項目の [OtherListItemType.id] と衝突しない値を使う。 */
 internal const val OTHER_APP_VERSION_ROW_KEY = "app_version"
+
+/** Ko-fi 支援ボタンの項目キー。項目の [OtherListItemType.id] と衝突しない値を使う。 */
+private const val OTHER_KOFI_SUPPORT_KEY = "kofi_support_banner"
+private val OTHER_KOFI_SUPPORT_MAX_WIDTH = 280.dp
 
 /**
  * 一覧の行（項目とアプリバージョン行）の並び順と、LazyColumn 上のインデックス。
@@ -180,6 +188,7 @@ internal fun OtherListPane(
                     }
                     if (section == OtherListSection.Information) {
                         otherAppVersionItem(uiState, appVersionVisible, rowFocusState, onAppVersionTapped)
+                        otherKofiSupportItem(visible = OtherListItemType.Support in sectionItems)
                     }
                 }
             }
@@ -188,6 +197,19 @@ internal fun OtherListPane(
             listState = listState,
             modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
         )
+    }
+}
+
+/** 開発支援の項目があるときだけ、一覧の末尾に Ko-fi の支援ボタンを置く。矢印キーの移動対象には含めない。 */
+private fun LazyListScope.otherKofiSupportItem(visible: Boolean) {
+    if (!visible) return
+    item(key = OTHER_KOFI_SUPPORT_KEY) {
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(KoDriverSpacing.large),
+            contentAlignment = Alignment.Center,
+        ) {
+            KofiSupportButton(modifier = Modifier.widthIn(max = OTHER_KOFI_SUPPORT_MAX_WIDTH))
+        }
     }
 }
 

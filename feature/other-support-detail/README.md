@@ -5,7 +5,7 @@
 ## 主要なファイルの役割
 
 - `OtherSupportDetailPane.kt`: 支援の案内と、Ko-fi のページを開くボタンを表示するUI。
-- `composeResources/drawable/`: [Ko-fi 公式のブランド素材](https://more.ko-fi.com/brand-assets)を PNG に変換・縮小したもの。色や形は加工しない。
+- `composeResources/drawable/`: [Ko-fi 公式のブランド素材](https://more.ko-fi.com/brand-assets)を PNG に変換・縮小したカップ画像。色や形は加工しない。支援ボタンは `:core:designsystem` の `KofiSupportButton` を使う。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
