@@ -8,7 +8,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MANUAL_READOUT_TYRE_WE
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MANUAL_READOUT_VIRTUAL_ENERGY_LAPS_EMPTY_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
 import kurou.kodriver.domain.lmuwindows.model.formatClassCarGapSeconds
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsClassCarGapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutText
@@ -131,10 +131,6 @@ public class DetermineLmuWindowsManualReadoutUseCase {
                     manualRatioText(item, value.value)
                 }
 
-                is LmuWindowsManualReadoutValue.Celsius -> {
-                    manualCelsiusText(item, value.value)
-                }
-
                 is LmuWindowsManualReadoutValue.WheelRatio -> {
                     manualWheelRatioText(item, value)
                 }
@@ -173,26 +169,23 @@ public class DetermineLmuWindowsManualReadoutUseCase {
             .takeIf { it > 0 && item.key == LmuWindowsReadoutItemKey.MyBestLap.Root.value }
             ?.let { formatLmuWindowsMyBestLapReadoutText(item.textTemplate, it) }
 
-    private fun manualCelsiusText(
+    private fun manualWheelCelsiusText(
         item: LmuWindowsManualReadoutItem,
-        celsius: Float,
+        value: LmuWindowsManualReadoutValue.WheelCelsius,
     ): String? =
         when (item.key) {
+            LmuWindowsReadoutItemKey.TyreTemperature.Root.value -> {
+                formatLmuWindowsTyreOverheatReadoutText(item.textTemplate, value.wheel, value.value.roundToInt())
+            }
+
             LmuWindowsReadoutItemKey.BrakeTemperature.Root.value -> {
-                formatLmuWindowsBrakeTemperatureReadoutText(item.textTemplate, celsius.roundToInt())
+                formatLmuWindowsBrakeOverheatReadoutText(item.textTemplate, value.wheel, value.value.roundToInt())
             }
 
             else -> {
                 null
             }
         }
-
-    private fun manualWheelCelsiusText(
-        item: LmuWindowsManualReadoutItem,
-        value: LmuWindowsManualReadoutValue.WheelCelsius,
-    ): String? =
-        formatLmuWindowsTyreOverheatReadoutText(item.textTemplate, value.wheel, value.value.roundToInt())
-            .takeIf { item.key == LmuWindowsReadoutItemKey.TyreTemperature.Root.value }
 
     private fun manualWheelRatioText(
         item: LmuWindowsManualReadoutItem,

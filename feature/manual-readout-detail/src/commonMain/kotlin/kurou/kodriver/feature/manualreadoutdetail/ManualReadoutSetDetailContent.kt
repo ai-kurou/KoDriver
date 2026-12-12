@@ -303,10 +303,11 @@ private fun isManualReadoutTemperatureItem(itemKey: String): Boolean =
 /** 輪名プレースホルダー（ACE のタイヤ・ブレーキ温度の定義と同じ文字列）。 */
 private const val WHEEL_PLACEHOLDER = "{wheel}"
 
-/** 最も高温の輪名を読む ACE のタイヤ・ブレーキ温度項目と GT7・LMU のタイヤ温度項目。 */
+/** 最も高温の輪名を読む ACE のタイヤ・ブレーキ温度項目と GT7 のタイヤ温度項目と LMU のタイヤ温度・ブレーキ温度項目。 */
 private fun isManualReadoutWheelItem(itemKey: String): Boolean =
     itemKey == Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value ||
         itemKey == LmuWindowsReadoutItemKey.TyreTemperature.Root.value ||
+        itemKey == LmuWindowsReadoutItemKey.BrakeTemperature.Root.value ||
         itemKey == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
         itemKey == AceWindowsReadoutItemKey.TyreTemperature.Root.value ||
         itemKey == AceWindowsReadoutItemKey.BrakeTemperature.Root.value

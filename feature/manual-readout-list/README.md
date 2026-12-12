@@ -93,7 +93,7 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 - おすすめセット・Android の運転中モード・セット数の上限・ログ上での手動/自動の区別は別フェーズ（未実装）。
 - 現状は LMU のバーチャルエネルギー残量・燃料残量・タイヤ摩耗・ブレーキ残量・ブレーキ温度・タイヤ温度・自己ベストラップ・バーチャルエネルギーの残り周回数・タイヤ摩耗の残り周回数に対応済み。GT7 は「燃料残量」「燃料残り周回数」「タイヤ温度」「自己ベストラップ」に対応済み。セット内の保存文言（既定は「燃料は残り{percent}%」）に現在の整数％を埋め、未受信・受信から5秒超は「燃料残量はデータがありません」を読む。対応項目なしの固定文言と常時キュー追加・ログ保存は維持する。ACE は「燃料残量」「燃料残り周回数」「自己ベストラップ」「タイヤ温度」「ブレーキ温度」「前後車とのギャップ」に対応済み（自己ベストのみ鮮度判定なし）。周回数は `AceWindowsRemainingFuelLapsData.remainingLaps` の整数部を使い、未受信・鮮度切れ・不正値は「燃料残り周回数はデータがありません」を読む。既存の `RemainingFuel.Root` キーを手動項目に使い、受信から5秒以内の `remainingPercent` を四捨五入した整数％で読む。未受信・鮮度切れ・不正値なら「燃料残量はデータがありません」を読む。
 
-手動ブレーキ温度は `BrakeTemperature.Root` に対応し、`LmuWindowsBrakeTemperatureData.wheels` の最高温度を四捨五入した整数℃を、既定文言「ブレーキ温度は{celsius}℃」へ置換する。未受信・受信から5秒超・空の wheels はデータ無しとして扱う。セットの保存順に他項目と連結し、先頭項目の開始音と常時キュー追加を使う。自動過熱警告の前回値・警告済み状態は変更しない。
+手動ブレーキ温度は `BrakeTemperature.Root` に対応し、`LmuWindowsBrakeTemperatureData.wheels` の有限値で最も高温の輪と、その温度を四捨五入した整数℃を、既定文言「{wheel}のブレーキ温度は{celsius}℃」へ置換する（`{wheel}` は輪名。値は `LmuWindowsManualReadoutValue.WheelCelsius`）。未受信・受信から5秒超・空の wheels はデータ無しとして扱う。セットの保存順に他項目と連結し、先頭項目の開始音と常時キュー追加を使う。自動過熱警告の前回値・警告済み状態は変更しない。
 
 手動タイヤ温度は `TyreTemperature.Root` に対応し、`LmuWindowsTyreCarcassTemperatureData.wheels` の有限値で最も高温の輪と、そのカーカス温度を四捨五入した整数℃を、既定文言「{wheel}のタイヤ温度は{celsius}℃」へ置換する（`{wheel}` は輪名。値は `LmuWindowsManualReadoutValue.WheelCelsius`）。未受信・受信から5秒超・空の wheels はデータ無しとして扱う。セットの保存順に他項目と連結し、先頭項目の開始音と常時キュー追加を使う。自動過熱・低温警告の前回値・警告済み状態は変更しない。
 
