@@ -4,6 +4,7 @@ import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
 
@@ -11,6 +12,7 @@ private const val PREVIEW_PIT_TIMING_LAPS = 3
 private const val PREVIEW_CLASS_CAR_GAP_SECONDS = 1.5
 private const val PREVIEW_BEST_LAP_TIME_MS = 83_456L
 private const val PREVIEW_TYRE_TEMPERATURE_CELSIUS = 90
+private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 private const val PREVIEW_BRAKE_TEMPERATURE_CELSIUS = 500
 private const val PREVIEW_BRAKE_WEAR_PERCENT = 50
 private const val PREVIEW_TYRE_WEAR_PERCENT = 50
@@ -68,9 +70,9 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
             ManualReadoutItemCategory.TYRE,
             "タイヤ温度",
             LMU_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT,
-            LMU_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER,
-            ::findUnknownLmuWindowsBrakeTemperatureReadoutPlaceholders,
-            { formatLmuWindowsTyreTemperatureReadoutText(it, PREVIEW_TYRE_TEMPERATURE_CELSIUS) },
+            LMU_WINDOWS_TYRE_TEMPERATURE_CELSIUS_PLACEHOLDER,
+            ::findUnknownLmuWindowsTyreOverheatReadoutPlaceholders,
+            { formatLmuWindowsTyreOverheatReadoutText(it, PREVIEW_WHEEL, PREVIEW_TYRE_TEMPERATURE_CELSIUS) },
         ),
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.MyBestLap.Root,

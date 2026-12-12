@@ -5,6 +5,7 @@ import kurou.kodriver.domain.engine.LmuWindowsTyreOverheat
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWearData
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
 import kurou.kodriver.domain.model.CelsiusReading
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -32,7 +33,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings = settings(tyreTemperatureHighThresholdCelsius = 90),
             )
 
-        assertEquals(listOf(LmuWindowsTyreOverheat(95)), decision.events)
+        assertEquals(listOf(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT)), decision.events)
         assertEquals(true, decision.state.tyreOverheating)
     }
 
@@ -59,7 +60,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings(),
             )
 
-        assertEquals(listOf(LmuWindowsTyreOverheat(96)), overheat.events)
+        assertEquals(listOf(LmuWindowsTyreOverheat(96, WheelIndex.FRONT_LEFT)), overheat.events)
         assertEquals(listOf(LmuWindowsTyreCold(96)), cold.events)
     }
 
@@ -137,7 +138,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                         input,
                         settings(),
                     )
-                assertEquals(listOf(LmuWindowsTyreOverheat(expected)), overheat.events)
+                assertEquals(listOf(LmuWindowsTyreOverheat(expected, hottestWheel)), overheat.events)
                 assertEquals(listOf(LmuWindowsTyreCold(expected)), cold.events)
             }
         }
@@ -183,7 +184,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             )
 
         assertEquals(false, cooledState.tyreOverheating)
-        assertEquals(listOf(LmuWindowsTyreOverheat(95)), reovertState.events)
+        assertEquals(listOf(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT)), reovertState.events)
     }
 
     @Test
@@ -290,8 +291,33 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings = settings(tyreWearThresholdPercentage = 50),
             )
 
-        assertEquals(listOf(LmuWindowsTyreWearWarning(50)), decision.events)
+        assertEquals(listOf(LmuWindowsTyreWearWarning(40, WheelIndex.FRONT_LEFT)), decision.events)
         assertEquals(true, decision.state.tyreWearWarned)
+    }
+
+    @Test
+    fun `最も摩耗した輪と実測残存率を四捨五入して警告に含める`() {
+        val decision =
+            tyreUseCase.determineTyreWear(
+                state = LmuWindowsNarratorState(),
+                data = tyreWear(fl = 0.45, fr = 0.4, rl = 0.3149, rr = 0.9),
+                settings = settings(tyreWearThresholdPercentage = 50),
+            )
+
+        assertEquals(listOf(LmuWindowsTyreWearWarning(31, WheelIndex.REAR_LEFT)), decision.events)
+    }
+
+    @Test
+    fun `輪のデータがない場合は警告せず警告済みにもしない`() {
+        val decision =
+            tyreUseCase.determineTyreWear(
+                state = LmuWindowsNarratorState(),
+                data = LmuWindowsTyreWearData(wheels = emptyMap()),
+                settings = settings(tyreWearThresholdPercentage = 50),
+            )
+
+        assertEquals(emptyList<SpeechEvent>(), decision.events)
+        assertEquals(false, decision.state.tyreWearWarned)
     }
 
     @Test
@@ -334,7 +360,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             )
 
         assertEquals(false, recoveredState.tyreWearWarned)
-        assertEquals(listOf(LmuWindowsTyreWearWarning(50)), rewarnedDecision.events)
+        assertEquals(listOf(LmuWindowsTyreWearWarning(40, WheelIndex.FRONT_LEFT)), rewarnedDecision.events)
     }
 
     @Test
@@ -395,7 +421,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings = settings(tyreTemperatureHighThresholdCelsius = 90),
             )
 
-        assertEquals(listOf(LmuWindowsTyreOverheat(90)), decision.events)
+        assertEquals(listOf(LmuWindowsTyreOverheat(90, WheelIndex.FRONT_LEFT)), decision.events)
     }
 
     @Test

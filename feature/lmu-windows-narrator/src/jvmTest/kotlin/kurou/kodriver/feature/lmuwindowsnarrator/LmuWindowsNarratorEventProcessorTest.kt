@@ -352,7 +352,7 @@ class LmuWindowsNarratorEventProcessorTest {
             val processor = createProcessor()
             processor.processTyreWear(tyreWear(frontLeft = 0.9), emptyList(), emptyList(), emptyMap(), 0L, logContext())
             val manual = LmuWindowsManualReadoutText(key, "データがありません")
-            val warning = LmuWindowsTyreWearWarning(50)
+            val warning = LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT)
             val logs = mutableListOf<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(manual.withResolvedText(manual.narratedText), false, true) } just Runs
@@ -528,7 +528,10 @@ class LmuWindowsNarratorEventProcessorTest {
             val telemetryJsonSlot = slot<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every {
-                ttsEngine.speak(LmuWindowsTyreWearWarning(50, resolvedText = "閾値50%です"), queue = false)
+                ttsEngine.speak(
+                    LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT, resolvedText = "閾値50%です"),
+                    queue = false,
+                )
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
@@ -553,7 +556,7 @@ class LmuWindowsNarratorEventProcessorTest {
             )
             processor.processTyreWear(
                 tyreWear = tyreWear(frontLeft = 0.4),
-                events = listOf(LmuWindowsTyreWearWarning(50)),
+                events = listOf(LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT)),
                 autoReadoutOrder = listOf(LmuWindowsReadoutItemKey.TyreWear.Root),
                 queueEnabledStates = emptyMap(),
                 observedAtMs = 200L,
@@ -579,7 +582,7 @@ class LmuWindowsNarratorEventProcessorTest {
             assertContains(telemetryJson, """"observedAtMs":200""")
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) {
-                ttsEngine.speak(LmuWindowsTyreWearWarning(50, resolvedText = "閾値50%です"), false)
+                ttsEngine.speak(LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT, resolvedText = "閾値50%です"), false)
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
@@ -1834,7 +1837,13 @@ class LmuWindowsNarratorEventProcessorTest {
         runTest {
             val telemetryJsonSlot = slot<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
-            every { ttsEngine.speak(LmuWindowsTyreOverheat(100, "タイヤを冷やして"), queue = false) } just Runs
+            every {
+                ttsEngine.speak(
+                    LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT, "タイヤを冷やして"),
+                    queue = false,
+                )
+            } just
+                Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     createdAt = 200L,
@@ -1856,7 +1865,7 @@ class LmuWindowsNarratorEventProcessorTest {
                             ),
                         raceFlags = raceFlags(PrimaryFlag.GREEN),
                     ),
-                events = listOf(LmuWindowsTyreOverheat(100)),
+                events = listOf(LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT)),
                 autoReadoutOrder = listOf(LmuWindowsReadoutItemKey.TyreTemperature.Root),
                 queueEnabledStates = emptyMap(),
                 observedAtMs = 200L,
@@ -1870,7 +1879,9 @@ class LmuWindowsNarratorEventProcessorTest {
             )
             assertContains(telemetryJsonSlot.captured, "\"observedAtMs\":200")
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 1) { ttsEngine.speak(LmuWindowsTyreOverheat(100, "タイヤを冷やして"), false) }
+            verify(
+                exactly = 1,
+            ) { ttsEngine.speak(LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT, "タイヤを冷やして"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
                     createdAt = 200L,
@@ -1948,9 +1959,9 @@ class LmuWindowsNarratorEventProcessorTest {
             val template = MutableStateFlow("警告{celsius}℃")
             val queuedEvents = mutableListOf<SpeechEvent>()
             val telemetryJsonSlot = slot<String>()
-            val events = listOf(LmuWindowsTyreOverheat(100), LmuWindowsTyreCold(60))
+            val events = listOf(LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT), LmuWindowsTyreCold(60))
             val resolvedEvents =
-                listOf(LmuWindowsTyreOverheat(100, "警告100℃"), LmuWindowsTyreCold(60, "警告60℃"))
+                listOf(LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT, "警告100℃"), LmuWindowsTyreCold(60, "警告60℃"))
             every { observeTyreOverheatReadoutText() } returns template
             every { observeTyreColdReadoutText() } returns template
             coEvery { checkTextToSpeechAvailable() } returns true

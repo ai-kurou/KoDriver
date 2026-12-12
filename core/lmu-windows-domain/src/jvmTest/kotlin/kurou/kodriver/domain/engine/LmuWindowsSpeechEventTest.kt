@@ -8,6 +8,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENE
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.PitTimingSource
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -37,9 +38,9 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsOverheating(),
                 LmuWindowsPartDetached(),
                 LmuWindowsTyreDetached(),
-                LmuWindowsTyreOverheat(100),
+                LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT),
                 LmuWindowsTyreCold(60),
-                LmuWindowsTyreWearWarning(50),
+                LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
                 LmuWindowsBrakeOverheat(700),
                 LmuWindowsBrakeWearLow(30),
                 LmuWindowsRemainingVirtualEnergyWarning(50),
@@ -75,9 +76,9 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsOverheating(),
                 LmuWindowsPartDetached(),
                 LmuWindowsTyreDetached(),
-                LmuWindowsTyreOverheat(100),
+                LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT),
                 LmuWindowsTyreCold(60),
-                LmuWindowsTyreWearWarning(50),
+                LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
                 LmuWindowsBrakeOverheat(700),
                 LmuWindowsRemainingVirtualEnergyWarning(50),
                 LmuWindowsMyBestLap(83_456L),
@@ -98,9 +99,9 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsOverheating("判定時の本文"),
                 LmuWindowsPartDetached("判定時の本文"),
                 LmuWindowsTyreDetached("判定時の本文"),
-                LmuWindowsTyreOverheat(100, "判定時の本文"),
+                LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 LmuWindowsTyreCold(60, "判定時の本文"),
-                LmuWindowsTyreWearWarning(50, "判定時の本文"),
+                LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 LmuWindowsBrakeOverheat(700, "判定時の本文"),
                 LmuWindowsRemainingVirtualEnergyWarning(50, "判定時の本文"),
                 LmuWindowsMyBestLap(83_456L, "判定時の本文"),
@@ -167,11 +168,11 @@ class LmuWindowsSpeechEventTest {
     fun `LMUタイヤ・エネルギー系のnarratedTextはChipと同じ文言を返す`() {
         assertEquals("ブレーキ温度は800℃以上", LmuWindowsBrakeOverheat(800).narratedText)
 
-        assertEquals("タイヤ過熱100℃", LmuWindowsTyreOverheat(100).narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 100℃", LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT).narratedText)
 
         assertEquals("タイヤ低温60℃", LmuWindowsTyreCold(60).narratedText)
 
-        assertEquals("タイヤは残り50%以下", LmuWindowsTyreWearWarning(50).narratedText)
+        assertEquals("タイヤ摩耗 フロントレフト 残り50%", LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT).narratedText)
 
         assertEquals("バーチャルエネルギーは残り50%以下", LmuWindowsRemainingVirtualEnergyWarning(50).narratedText)
         assertEquals("燃料は残り50%", LmuWindowsRemainingFuelWarning(50).narratedText)
@@ -209,7 +210,7 @@ class LmuWindowsSpeechEventTest {
 
     @Test
     fun `LMUのタイヤ温度警告は温度と解決済み文言を保持し既定文言とキーを維持する`() {
-        val overheat = LmuWindowsTyreOverheat(100)
+        val overheat = LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT)
 
         val cold = LmuWindowsTyreCold(60)
 
@@ -229,7 +230,9 @@ class LmuWindowsSpeechEventTest {
 
         assertEquals("低温60℃", cold.copy(resolvedText = "低温60℃").resolvedText)
 
-        assertEquals("タイヤ過熱100℃", overheat.copy(resolvedText = "過熱100℃").narratedText)
+        assertEquals(WheelIndex.FRONT_LEFT, overheat.wheel)
+
+        assertEquals("タイヤ過熱 フロントレフト 100℃", overheat.copy(resolvedText = "過熱100℃").narratedText)
 
         assertEquals("タイヤ低温60℃", cold.copy(resolvedText = "低温60℃").narratedText)
     }

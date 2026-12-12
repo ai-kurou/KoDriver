@@ -124,7 +124,6 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val lapsHintFuel = "{laps}は残り燃料で走れる周回数に置き換わります。"
         val percentWarning = "未対応のプレースホルダー: {percent}（そのまま読み上げます）"
         val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
-        val celsiusHint = "{celsius} は現在の項目の最高温度（℃）に置き換わります"
         val virtualEnergy = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
         val tyreWear = LmuWindowsReadoutItemKey.PitTiming.TyreWear.value
         val lmuFuelLaps = LmuWindowsReadoutItemKey.RemainingFuel.Laps.value
@@ -192,7 +191,6 @@ class ManualReadoutSetDetailPaneTextEditTest {
     private fun temperatureItemTextEditCases(): List<ItemTextEditCase> {
         val percentWarning = "未対応のプレースホルダー: {percent}（そのまま読み上げます）"
         val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
-        val celsiusHint = "{celsius} は現在の項目の最高温度（℃）に置き換わります"
         val lapTimeHint = "{laptime} はセッションの自己ベストラップタイムに置き換わります"
         val gt7Tyre = Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value
         val lmuTyre = LmuWindowsReadoutItemKey.TyreTemperature.Root.value
@@ -216,7 +214,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemKey = lmuTyre,
                 itemLabel = "タイヤ温度",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(lmuTyre),
-                hint = celsiusHint,
+                hint = "{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります",
                 placeholder = "{celsius}",
                 invalidInput = "温度{other}℃",
                 invalidWarning = otherWarning,

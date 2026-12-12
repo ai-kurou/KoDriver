@@ -22,7 +22,7 @@ description: 実装内容とベースブランチを指定して専用ワーク�
 4. `.claude/worktrees/<ワークツリー名>` にワークツリーを作成する。ワークツリー名はブランチ名から `feature/` 等のprefixを除いたものを使う。
    - `git worktree add .claude/worktrees/<ワークツリー名> -b <ブランチ名> <ベースブランチ>`
    - 既に同名のワークツリーやブランチが存在する場合は、上書き・削除せずユーザーに報告して終了する。
-   - `local.properties` はマシン固有でgit管理外のため新規ワークツリーには存在せず、そのままだと `preSubmitChecks` が「SDK location not found」で失敗する。ただし署名鍵の秘匿情報（`STORE_PASSWORD` 等）も含まれるため丸ごとは複製せず、リポジトリルートに存在する場合のみ `sdk.dir` の行だけを複製する（`scripts/nightly-implement-local.sh` と同じ方針）: `grep '^sdk\.dir=' <リポジトリルート>/local.properties > .claude/worktrees/<ワークツリー名>/local.properties`
+   - `local.properties` はマシン固有でgit管理外のため新規ワークツリーには存在せず、そのままだと `preSubmitChecks` が「SDK location not found」で失敗する。ただし署名鍵の秘匿情報（`STORE_PASSWORD` 等）も含まれるため丸ごとは複製せず、リポジトリルートに存在する場合のみ `sdk.dir` の行だけを複製する: `grep '^sdk\.dir=' <リポジトリルート>/local.properties > .claude/worktrees/<ワークツリー名>/local.properties`
 5. 作成したワークツリーに移動し、CLAUDE.md の「実装前」チェックリストに従う。
    - 既存実装を確認する（対象モジュールの README・近い責務の既存コードを `rg` 等で調査）。
    - 実装対象のモジュール・依存方向が妥当かを確認する。

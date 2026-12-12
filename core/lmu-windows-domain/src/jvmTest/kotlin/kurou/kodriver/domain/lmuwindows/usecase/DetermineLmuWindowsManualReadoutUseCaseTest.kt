@@ -17,6 +17,7 @@ import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue.Ratio
 import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue.RemainingLaps
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_NO_ITEMS_TEXT
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -488,6 +489,9 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
             listOf(
                 LmuWindowsReadoutItemKey.MyBestLap.Root to Ratio(0.5),
                 LmuWindowsReadoutItemKey.TyreWear.Root to LmuWindowsManualReadoutValue.Celsius(90f),
+                LmuWindowsReadoutItemKey.TyreTemperature.Root to LmuWindowsManualReadoutValue.Celsius(90f),
+                LmuWindowsReadoutItemKey.BrakeTemperature.Root to
+                    LmuWindowsManualReadoutValue.WheelCelsius(90f, WheelIndex.FRONT_LEFT),
                 LmuWindowsReadoutItemKey.TyreWear.Root to LapTimeMs(83_456L),
                 LmuWindowsReadoutItemKey.MyBestLap.Root to LapTimeMs(0L),
                 LmuWindowsReadoutItemKey.TyreWear.Root to RemainingLaps(3),
@@ -509,14 +513,18 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         val brakeItem =
             LmuWindowsManualReadoutItem(brake.value, "ブレーキ{celsius}℃", LmuWindowsManualReadoutValue.Celsius(500.5f))
         val tyreItem =
-            LmuWindowsManualReadoutItem(tyre.value, "タイヤ{celsius}℃", LmuWindowsManualReadoutValue.Celsius(90.5f))
+            LmuWindowsManualReadoutItem(
+                tyre.value,
+                "{wheel}タイヤ{celsius}℃",
+                LmuWindowsManualReadoutValue.WheelCelsius(90.5f, WheelIndex.REAR_RIGHT),
+            )
         val state = LmuWindowsNarratorState()
         val cases =
             listOf(
-                listOf(brakeItem, tyreItem) to "ブレーキ501℃、タイヤ91℃",
-                listOf(tyreItem, brakeItem) to "タイヤ91℃、ブレーキ501℃",
+                listOf(brakeItem, tyreItem) to "ブレーキ501℃、リアライトタイヤ91℃",
+                listOf(tyreItem, brakeItem) to "リアライトタイヤ91℃、ブレーキ501℃",
                 listOf(brakeItem, tyreItem.copy(value = Ratio(1.0))) to "ブレーキ501℃、タイヤ温度はデータがありません",
-                listOf(brakeItem.copy(value = null), tyreItem) to "ブレーキ温度はデータがありません、タイヤ91℃",
+                listOf(brakeItem.copy(value = null), tyreItem) to "ブレーキ温度はデータがありません、リアライトタイヤ91℃",
                 listOf(brakeItem.copy(value = null), tyreItem.copy(value = Ratio(1.0))) to
                     "ブレーキ温度はデータがありません、タイヤ温度はデータがありません",
             )
@@ -537,16 +545,28 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
                 previousGamePhaseForTyreLowWarning = SessionPhase.GARAGE,
             )
         val temperature =
-            LmuWindowsManualReadoutItem(key.value, "タイヤ温度は{celsius}℃", LmuWindowsManualReadoutValue.Celsius(90.5f))
+            LmuWindowsManualReadoutItem(
+                key.value,
+                "{wheel}のタイヤ温度は{celsius}℃",
+                LmuWindowsManualReadoutValue.WheelCelsius(90.5f, WheelIndex.FRONT_LEFT),
+            )
         val tyreItem = LmuWindowsManualReadoutItem(tyre.value, "タイヤ{percent}%", Ratio(0.8))
         val cases =
             listOf(
-                Triple(listOf(temperature), key, "タイヤ温度は91℃"),
-                Triple(listOf(temperature.copy(value = LmuWindowsManualReadoutValue.Celsius(90.4f))), key, "タイヤ温度は90℃"),
-                Triple(listOf(temperature, tyreItem), key, "タイヤ温度は91℃、タイヤ80%"),
-                Triple(listOf(tyreItem, temperature), tyre, "タイヤ80%、タイヤ温度は91℃"),
+                Triple(listOf(temperature), key, "フロントレフトのタイヤ温度は91℃"),
+                Triple(
+                    listOf(
+                        temperature.copy(
+                            value = LmuWindowsManualReadoutValue.WheelCelsius(90.4f, WheelIndex.REAR_LEFT),
+                        ),
+                    ),
+                    key,
+                    "リアレフトのタイヤ温度は90℃",
+                ),
+                Triple(listOf(temperature, tyreItem), key, "フロントレフトのタイヤ温度は91℃、タイヤ80%"),
+                Triple(listOf(tyreItem, temperature), tyre, "タイヤ80%、フロントレフトのタイヤ温度は91℃"),
                 Triple(listOf(temperature.copy(value = null), tyreItem), key, "タイヤ温度はデータがありません、タイヤ80%"),
-                Triple(listOf(temperature, tyreItem.copy(value = null)), key, "タイヤ温度は91℃、タイヤ摩耗はデータがありません"),
+                Triple(listOf(temperature, tyreItem.copy(value = null)), key, "フロントレフトのタイヤ温度は91℃、タイヤ摩耗はデータがありません"),
                 Triple(listOf(temperature.copy(value = null)), key, "タイヤ温度はデータがありません"),
                 Triple(
                     listOf(temperature.copy(value = null), tyreItem.copy(value = null)),
@@ -554,7 +574,11 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
                     "タイヤ温度はデータがありません、タイヤ摩耗はデータがありません",
                 ),
                 Triple(listOf(temperature.copy(textTemplate = "")), key, ""),
-                Triple(listOf(temperature.copy(textTemplate = "温度{celsius}℃ {unknown}")), key, "温度91℃ {unknown}"),
+                Triple(
+                    listOf(temperature.copy(textTemplate = "{wheel}温度{celsius}℃ {unknown}")),
+                    key,
+                    "フロントレフト温度91℃ {unknown}",
+                ),
             )
         cases.forEach { (items, firstKey, text) ->
             val decision = manualUseCase.determineManualReadout(state, items)

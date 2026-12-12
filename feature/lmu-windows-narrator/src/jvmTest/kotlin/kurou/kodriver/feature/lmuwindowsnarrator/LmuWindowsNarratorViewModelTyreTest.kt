@@ -17,6 +17,7 @@ import kurou.kodriver.domain.lmuwindows.model.SessionPhase
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsAllVehicleClasses
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kotlin.test.Test
@@ -43,7 +44,10 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
 
             channel.send(tyreTemperature(fl = 95.0))
 
-            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, "タイヤを冷やして")), spokenTexts)
+            assertEquals(
+                listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして")),
+                spokenTexts,
+            )
         }
 
     @Test
@@ -90,7 +94,10 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
             channel.send(tyreTemperature(fl = 95.0))
             channel.send(tyreTemperature(fl = 95.0))
 
-            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, "タイヤを冷やして")), spokenTexts)
+            assertEquals(
+                listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして")),
+                spokenTexts,
+            )
         }
 
     @Test
@@ -115,8 +122,8 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
 
             assertEquals(
                 listOf<SpeechEvent>(
-                    LmuWindowsTyreOverheat(95, "タイヤを冷やして"),
-                    LmuWindowsTyreOverheat(95, "タイヤを冷やして"),
+                    LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして"),
+                    LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして"),
                 ),
                 spokenTexts,
             )
@@ -221,7 +228,9 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
             channel.send(tyreWear(fl = 0.4))
 
             assertEquals(
-                listOf<SpeechEvent>(LmuWindowsTyreWearWarning(50, resolvedText = "タイヤは残り50%以下")),
+                listOf<SpeechEvent>(
+                    LmuWindowsTyreWearWarning(40, WheelIndex.FRONT_LEFT, resolvedText = "タイヤ摩耗 フロントレフト 残り40%"),
+                ),
                 spokenTexts,
             )
         }
@@ -243,7 +252,9 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
             channel.send(tyreWear(fl = 0.4))
 
             assertEquals(
-                listOf<SpeechEvent>(LmuWindowsTyreWearWarning(50, resolvedText = "タイヤは残り50%以下")),
+                listOf<SpeechEvent>(
+                    LmuWindowsTyreWearWarning(40, WheelIndex.FRONT_LEFT, resolvedText = "タイヤ摩耗 フロントレフト 残り40%"),
+                ),
                 spokenTexts,
             )
         }
@@ -267,8 +278,8 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
 
             assertEquals(
                 listOf<SpeechEvent>(
-                    LmuWindowsTyreWearWarning(50, resolvedText = "タイヤは残り50%以下"),
-                    LmuWindowsTyreWearWarning(50, resolvedText = "タイヤは残り50%以下"),
+                    LmuWindowsTyreWearWarning(40, WheelIndex.FRONT_LEFT, resolvedText = "タイヤ摩耗 フロントレフト 残り40%"),
+                    LmuWindowsTyreWearWarning(40, WheelIndex.FRONT_LEFT, resolvedText = "タイヤ摩耗 フロントレフト 残り40%"),
                 ),
                 spokenTexts,
             )
