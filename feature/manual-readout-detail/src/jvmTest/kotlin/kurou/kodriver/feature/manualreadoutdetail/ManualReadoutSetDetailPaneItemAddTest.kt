@@ -136,8 +136,8 @@ class ManualReadoutSetDetailPaneItemAddTest {
                 ),
                 Triple(
                     uiState(Simulator.AcrWindows, AcrWindowsReadoutItemKey.BrakeTemperature.Root.value),
-                    "ブレーキ温度は500℃",
-                    "{celsius} は現在の項目の最高温度（℃）に置き換わります",
+                    "フロントレフトのブレーキ温度は500℃",
+                    aceHint,
                 ),
             )
         val state = mutableStateOf(cases.first().first)
@@ -181,9 +181,10 @@ class ManualReadoutSetDetailPaneItemAddTest {
         }
         rule.onNodeWithText("＋ 項目を追加").performClick()
         rule.onNodeWithText("タイヤ空気圧").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("タイヤ空気圧は最低190キロパスカル")
+        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("フロントレフトのタイヤ空気圧は190キロパスカル")
         rule.onNodeWithText("{kpa}を挿入").assertExists()
-        rule.onNodeWithText("{kpa} は4輪のうち最も低い空気圧（kPa）に置き換わります").assertExists()
+        rule.onNodeWithText("{wheel}を挿入").assertExists()
+        rule.onNodeWithText("{wheel} は最も空気圧が低い輪の名前（フロントレフトなど）、{kpa} はその空気圧（kPa）に置き換わります").assertExists()
     }
 
     @Test
