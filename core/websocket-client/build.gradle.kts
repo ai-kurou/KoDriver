@@ -11,7 +11,6 @@ kotlin {
     sourceSets {
         androidMain {
             dependencies {
-                implementation(projects.core.domain)
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(libs.kotlinx.coroutinesCore)
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
@@ -20,6 +19,8 @@ kotlin {
                 implementation(libs.ktor.clientCore)
                 implementation(libs.ktor.clientOkhttp)
                 implementation(libs.ktor.clientWebsocketsMultiplatform)
+                implementation(project.dependencies.platform(libs.sentry.bom))
+                implementation(libs.sentry)
             }
         }
         named("androidHostTest") {
