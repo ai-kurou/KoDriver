@@ -267,7 +267,7 @@ class Gt7Ps5NarratorViewModelTest {
             assertManualReadout(
                 true,
                 selectedTemperature = true,
-                template = "温度{celsius}℃",
+                template = "{wheel}温度{celsius}℃",
                 telemetry =
                     Gt7Ps5TelemetryData(
                         1,
@@ -284,7 +284,7 @@ class Gt7Ps5NarratorViewModelTest {
                             ),
                     ),
                 ageMs = 5_000L,
-                expectedText = "温度91℃",
+                expectedText = "リアレフト温度91℃",
             )
         }
 
