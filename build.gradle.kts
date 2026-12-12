@@ -334,12 +334,12 @@ tasks.register("generateModuleGraphImages") {
         fun moduleStrokeColor(module: String): String = moduleStrokeColors.getValue(moduleCategory(module))
 
         // 全体図ではシミュレーター別の feature を1ノードにまとめ、それ以外の feature も1ノードにまとめる
-        val featureGroup = "feature"
+        val featureGroup = ":feature"
         val simulatorFeatureGroups = listOf(
-            ":feature:lmu-windows" to "feature:lmu-windows*",
-            ":feature:ace-windows" to "feature:ace-windows*",
-            ":feature:acr-windows" to "feature:acr-windows*",
-            ":feature:gt7-ps5" to "feature:gt7-ps5*",
+            ":feature:lmu-windows" to ":feature:lmu-windows*",
+            ":feature:ace-windows" to ":feature:ace-windows*",
+            ":feature:acr-windows" to ":feature:acr-windows*",
+            ":feature:gt7-ps5" to ":feature:gt7-ps5*",
         )
 
         // domain はシミュレーター別と :core:domain をそのまま表示し、それ以外を1ノードにまとめる

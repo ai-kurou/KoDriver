@@ -180,7 +180,7 @@
 <polygon fill="#fb8c00" fill-opacity="0.501961" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" points="672.53,-241.28 677.84,-237.79 671.51,-237.21 672.53,-241.28"/>
 </g>
 <!-- :server -->
-<g id="node22" class="node">
+<g id="node27" class="node">
 <title>:server</title>
 <path fill="#f8bbd0" stroke="#d81b60" d="M522.72,-113.02C522.72,-113.02 312.48,-113.02 312.48,-113.02 307.44,-113.02 302.4,-107.98 302.4,-102.94 302.4,-102.94 302.4,-92.86 302.4,-92.86 302.4,-87.82 307.44,-82.78 312.48,-82.78 312.48,-82.78 522.72,-82.78 522.72,-82.78 527.76,-82.78 532.8,-87.82 532.8,-92.86 532.8,-92.86 532.8,-102.94 532.8,-102.94 532.8,-107.98 527.76,-113.02 522.72,-113.02"/>
 <text xml:space="preserve" text-anchor="middle" x="417.6" y="-92.45" font-family="Helvetica,sans-Serif" font-size="16.00">:server</text>
@@ -191,69 +191,69 @@
 <path fill="none" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" d="M130.65,-362.33C161.29,-329.55 235.48,-251.45 302.4,-190.9 331.59,-164.49 366.97,-136.21 390.54,-117.86"/>
 <polygon fill="#fb8c00" fill-opacity="0.501961" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" points="391.74,-119.59 395.19,-114.25 389.17,-116.27 391.74,-119.59"/>
 </g>
-<!-- feature -->
-<g id="node23" class="node">
-<title>feature</title>
+<!-- :feature -->
+<g id="node22" class="node">
+<title>:feature</title>
 <path fill="#c8e6c9" stroke="#43a047" d="M845.75,-961.4C845.75,-961.4 639.35,-961.4 639.35,-961.4 633.35,-961.4 627.35,-955.4 627.35,-949.4 627.35,-949.4 627.35,-926.4 627.35,-926.4 627.35,-920.4 633.35,-914.4 639.35,-914.4 639.35,-914.4 845.75,-914.4 845.75,-914.4 851.75,-914.4 857.75,-920.4 857.75,-926.4 857.75,-926.4 857.75,-949.4 857.75,-949.4 857.75,-955.4 851.75,-961.4 845.75,-961.4"/>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-942.2" font-family="Helvetica,sans-Serif" font-size="16.00">feature</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-942.2" font-family="Helvetica,sans-Serif" font-size="16.00">:feature</text>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-922.7" font-family="Helvetica,sans-Serif" font-size="16.00">29 modules</text>
 </g>
-<!-- :app:shared&#45;&gt;feature -->
+<!-- :app:shared&#45;&gt;:feature -->
 <g id="edge19" class="edge">
-<title>:app:shared&#45;&gt;feature</title>
+<title>:app:shared&#45;&gt;:feature</title>
 <path fill="none" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" d="M533.12,-573.7C641.57,-677.43 498.17,-798.32 604.8,-904.4 609.6,-909.17 614.98,-913.25 620.76,-916.74"/>
 <polygon fill="#fb8c00" fill-opacity="0.501961" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" points="619.71,-918.56 625.98,-919.63 621.75,-914.89 619.71,-918.56"/>
 </g>
-<!-- :app:shared&#45;&gt;feature -->
-<!-- feature:ace&#45;windows* -->
-<g id="node24" class="node">
-<title>feature:ace&#45;windows*</title>
+<!-- :app:shared&#45;&gt;:feature -->
+<!-- :feature:ace&#45;windows* -->
+<g id="node23" class="node">
+<title>:feature:ace&#45;windows*</title>
 <path fill="#c8e6c9" stroke="#43a047" d="M845.75,-904.4C845.75,-904.4 639.35,-904.4 639.35,-904.4 633.35,-904.4 627.35,-898.4 627.35,-892.4 627.35,-892.4 627.35,-869.4 627.35,-869.4 627.35,-863.4 633.35,-857.4 639.35,-857.4 639.35,-857.4 845.75,-857.4 845.75,-857.4 851.75,-857.4 857.75,-863.4 857.75,-869.4 857.75,-869.4 857.75,-892.4 857.75,-892.4 857.75,-898.4 851.75,-904.4 845.75,-904.4"/>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-885.2" font-family="Helvetica,sans-Serif" font-size="16.00">feature:ace&#45;windows*</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-885.2" font-family="Helvetica,sans-Serif" font-size="16.00">:feature:ace&#45;windows*</text>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-865.7" font-family="Helvetica,sans-Serif" font-size="16.00">10 modules</text>
 </g>
-<!-- :app:shared&#45;&gt;feature:ace&#45;windows* -->
+<!-- :app:shared&#45;&gt;:feature:ace&#45;windows* -->
 <g id="edge20" class="edge">
-<title>:app:shared&#45;&gt;feature:ace&#45;windows*</title>
+<title>:app:shared&#45;&gt;:feature:ace&#45;windows*</title>
 <path fill="none" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" d="M528.66,-574.42C530.08,-575.52 531.46,-576.68 532.8,-577.9 626.12,-663.07 513.08,-766.01 604.8,-852.9 609.65,-857.49 615.03,-861.41 620.78,-864.77"/>
 <polygon fill="#fb8c00" fill-opacity="0.501961" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" points="619.68,-866.56 625.96,-867.54 621.66,-862.86 619.68,-866.56"/>
 </g>
-<!-- feature:acr&#45;windows* -->
-<g id="node25" class="node">
-<title>feature:acr&#45;windows*</title>
+<!-- :feature:acr&#45;windows* -->
+<g id="node24" class="node">
+<title>:feature:acr&#45;windows*</title>
 <path fill="#c8e6c9" stroke="#43a047" d="M845.75,-848.4C845.75,-848.4 639.35,-848.4 639.35,-848.4 633.35,-848.4 627.35,-842.4 627.35,-836.4 627.35,-836.4 627.35,-813.4 627.35,-813.4 627.35,-807.4 633.35,-801.4 639.35,-801.4 639.35,-801.4 845.75,-801.4 845.75,-801.4 851.75,-801.4 857.75,-807.4 857.75,-813.4 857.75,-813.4 857.75,-836.4 857.75,-836.4 857.75,-842.4 851.75,-848.4 845.75,-848.4"/>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-829.2" font-family="Helvetica,sans-Serif" font-size="16.00">feature:acr&#45;windows*</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-829.2" font-family="Helvetica,sans-Serif" font-size="16.00">:feature:acr&#45;windows*</text>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-809.7" font-family="Helvetica,sans-Serif" font-size="16.00">5 modules</text>
 </g>
-<!-- :app:shared&#45;&gt;feature:acr&#45;windows* -->
+<!-- :app:shared&#45;&gt;:feature:acr&#45;windows* -->
 <g id="edge21" class="edge">
-<title>:app:shared&#45;&gt;feature:acr&#45;windows*</title>
+<title>:app:shared&#45;&gt;:feature:acr&#45;windows*</title>
 <path fill="none" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" d="M528.05,-574.2C529.69,-575.36 531.27,-576.59 532.8,-577.9 609.47,-643.3 530.3,-725.04 604.8,-792.9 609.63,-797.3 614.95,-801.13 620.6,-804.46"/>
 <polygon fill="#fb8c00" fill-opacity="0.501961" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" points="619.39,-806.19 625.66,-807.23 621.41,-802.51 619.39,-806.19"/>
 </g>
-<!-- feature:gt7&#45;ps5* -->
-<g id="node26" class="node">
-<title>feature:gt7&#45;ps5*</title>
+<!-- :feature:gt7&#45;ps5* -->
+<g id="node25" class="node">
+<title>:feature:gt7&#45;ps5*</title>
 <path fill="#c8e6c9" stroke="#43a047" d="M845.75,-732.4C845.75,-732.4 639.35,-732.4 639.35,-732.4 633.35,-732.4 627.35,-726.4 627.35,-720.4 627.35,-720.4 627.35,-697.4 627.35,-697.4 627.35,-691.4 633.35,-685.4 639.35,-685.4 639.35,-685.4 845.75,-685.4 845.75,-685.4 851.75,-685.4 857.75,-691.4 857.75,-697.4 857.75,-697.4 857.75,-720.4 857.75,-720.4 857.75,-726.4 851.75,-732.4 845.75,-732.4"/>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-713.2" font-family="Helvetica,sans-Serif" font-size="16.00">feature:gt7&#45;ps5*</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-713.2" font-family="Helvetica,sans-Serif" font-size="16.00">:feature:gt7&#45;ps5*</text>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-693.7" font-family="Helvetica,sans-Serif" font-size="16.00">6 modules</text>
 </g>
-<!-- :app:shared&#45;&gt;feature:gt7&#45;ps5* -->
+<!-- :app:shared&#45;&gt;:feature:gt7&#45;ps5* -->
 <g id="edge22" class="edge">
-<title>:app:shared&#45;&gt;feature:gt7&#45;ps5*</title>
+<title>:app:shared&#45;&gt;:feature:gt7&#45;ps5*</title>
 <path fill="none" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" d="M523,-574.49C526.33,-575.55 529.61,-576.69 532.8,-577.9 598.95,-603 666.75,-650.33 706.46,-680.7"/>
 <polygon fill="#fb8c00" fill-opacity="0.501961" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" points="704.99,-682.23 711.03,-684.23 707.56,-678.9 704.99,-682.23"/>
 </g>
-<!-- feature:lmu&#45;windows* -->
-<g id="node27" class="node">
-<title>feature:lmu&#45;windows*</title>
+<!-- :feature:lmu&#45;windows* -->
+<g id="node26" class="node">
+<title>:feature:lmu&#45;windows*</title>
 <path fill="#c8e6c9" stroke="#43a047" d="M845.75,-788.4C845.75,-788.4 639.35,-788.4 639.35,-788.4 633.35,-788.4 627.35,-782.4 627.35,-776.4 627.35,-776.4 627.35,-753.4 627.35,-753.4 627.35,-747.4 633.35,-741.4 639.35,-741.4 639.35,-741.4 845.75,-741.4 845.75,-741.4 851.75,-741.4 857.75,-747.4 857.75,-753.4 857.75,-753.4 857.75,-776.4 857.75,-776.4 857.75,-782.4 851.75,-788.4 845.75,-788.4"/>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-769.2" font-family="Helvetica,sans-Serif" font-size="16.00">feature:lmu&#45;windows*</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-769.2" font-family="Helvetica,sans-Serif" font-size="16.00">:feature:lmu&#45;windows*</text>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-749.7" font-family="Helvetica,sans-Serif" font-size="16.00">13 modules</text>
 </g>
-<!-- :app:shared&#45;&gt;feature:lmu&#45;windows* -->
+<!-- :app:shared&#45;&gt;:feature:lmu&#45;windows* -->
 <g id="edge23" class="edge">
-<title>:app:shared&#45;&gt;feature:lmu&#45;windows*</title>
+<title>:app:shared&#45;&gt;:feature:lmu&#45;windows*</title>
 <path fill="none" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" d="M527.88,-574.42C529.56,-575.52 531.21,-576.67 532.8,-577.9 594.31,-625.17 544.18,-688.5 604.8,-736.9 609.63,-740.76 614.86,-744.12 620.36,-747.06"/>
 <polygon fill="#fb8c00" fill-opacity="0.501961" stroke="#fb8c00" stroke-width="0.9" stroke-opacity="0.501961" points="619.39,-748.93 625.7,-749.71 621.26,-745.16 619.39,-748.93"/>
 </g>
@@ -560,197 +560,197 @@
 <path fill="none" stroke="#f9a825" stroke-width="0.9" stroke-opacity="0.501961" d="M1200.01,-454.06C1288.15,-457 1412.93,-462.26 1522.05,-470.9 1542.88,-472.55 1564.98,-474.69 1586.41,-476.98"/>
 <polygon fill="#f9a825" fill-opacity="0.501961" stroke="#f9a825" stroke-width="0.9" stroke-opacity="0.501961" points="1586.1,-479.06 1592.29,-477.61 1586.55,-474.88 1586.1,-479.06"/>
 </g>
-<!-- :server&#45;&gt;:core:ace&#45;windows&#45;domain -->
+<!-- :feature&#45;&gt;:core:*&#45;domain -->
 <g id="edge63" class="edge">
+<title>:feature&#45;&gt;:core:*&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.25,-955.83C958.79,-965.85 1105.77,-966.3 1216.55,-906.9 1306.91,-858.45 1366.89,-745.53 1391.56,-691.18"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1393.44,-692.12 1393.98,-685.78 1389.61,-690.4 1393.44,-692.12"/>
+</g>
+<!-- :feature&#45;&gt;:core:ace&#45;windows&#45;domain -->
+<g id="edge64" class="edge">
+<title>:feature&#45;&gt;:core:ace&#45;windows&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.16,-954.76C888.68,-958.55 921.68,-962 952.3,-963.9 1010.91,-967.53 1171.33,-1001.36 1216.55,-963.9 1348.93,-854.25 1175.15,-713.08 1288.55,-583.9 1295.59,-575.88 1304.35,-569.54 1313.88,-564.54"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1314.54,-566.56 1319.02,-562.04 1312.7,-562.78 1314.54,-566.56"/>
+</g>
+<!-- :feature&#45;&gt;:core:acr&#45;windows&#45;domain -->
+<g id="edge65" class="edge">
+<title>:feature&#45;&gt;:core:acr&#45;windows&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.21,-947.31C989.45,-956.89 1189.82,-967.43 1216.55,-944.9 1359.2,-824.67 1159.63,-663.17 1287.51,-527.45"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1288.96,-528.96 1291.65,-523.2 1285.96,-526.03 1288.96,-528.96"/>
+</g>
+<!-- :feature&#45;&gt;:core:designsystem -->
+<g id="edge66" class="edge">
+<title>:feature&#45;&gt;:core:designsystem</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.03,-914.95C865.6,-913.02 873.08,-911 880.3,-908.9 936.63,-892.49 999.64,-867.9 1040.33,-851.16"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1040.91,-853.2 1045.66,-848.96 1039.31,-849.31 1040.91,-853.2"/>
+</g>
+<!-- :feature&#45;&gt;:core:domain -->
+<g id="edge67" class="edge">
+<title>:feature&#45;&gt;:core:domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M842.72,-961.87C1003.65,-994.52 1323.63,-1032.64 1522.05,-877.9 1645.77,-781.41 1692.01,-581.97 1704.47,-514.66"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1706.52,-515.1 1705.52,-508.82 1702.39,-514.35 1706.52,-515.1"/>
+</g>
+<!-- :feature&#45;&gt;:core:gt7&#45;ps5&#45;domain -->
+<g id="edge68" class="edge">
+<title>:feature&#45;&gt;:core:gt7&#45;ps5&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M834.32,-961.85C870.72,-970.3 913.22,-978.73 952.3,-982.9 1010.69,-989.12 1171.04,-1020 1216.55,-982.9 1339.64,-882.55 1178.67,-747.56 1288.55,-632.9 1292.02,-629.28 1295.86,-626.09 1299.98,-623.27"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1301.06,-625.08 1305.05,-620.13 1298.84,-621.51 1301.06,-625.08"/>
+</g>
+<!-- :feature&#45;&gt;:core:lmu&#45;windows&#45;domain -->
+<g id="edge69" class="edge">
+<title>:feature&#45;&gt;:core:lmu&#45;windows&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.13,-931.88C981.57,-922.94 1167,-901.64 1216.55,-852.9 1334.74,-736.64 1187.73,-618.5 1288.55,-486.9 1301.95,-469.4 1322.15,-456.94 1341.94,-448.22"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1342.65,-450.2 1347.36,-445.93 1341.02,-446.33 1342.65,-450.2"/>
+</g>
+<!-- :feature&#45;&gt;:core:narrator -->
+<!-- :feature&#45;&gt;:feature:ace&#45;windows* -->
+<!-- :feature:ace&#45;windows*&#45;&gt;:core:*&#45;domain -->
+<g id="edge70" class="edge">
+<title>:feature:ace&#45;windows*&#45;&gt;:core:*&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.24,-894.92C977.62,-907.47 1155.52,-919.86 1216.55,-890.9 1304.75,-849.04 1365.21,-743.23 1390.7,-691"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1392.48,-692.15 1393.19,-685.83 1388.69,-690.33 1392.48,-692.15"/>
+</g>
+<!-- :feature:ace&#45;windows*&#45;&gt;:core:ace&#45;windows&#45;domain -->
+<g id="edge71" class="edge">
+<title>:feature:ace&#45;windows*&#45;&gt;:core:ace&#45;windows&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.08,-893.28C980.22,-903.88 1163.29,-911.47 1216.55,-868.9 1318.6,-787.32 1199.45,-679.44 1288.55,-583.9 1296,-575.9 1305.17,-569.59 1315.04,-564.6"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1315.85,-566.54 1320.39,-562.09 1314.07,-562.74 1315.85,-566.54"/>
+</g>
+<!-- :feature:ace&#45;windows*&#45;&gt;:core:designsystem -->
+<g id="edge72" class="edge">
+<title>:feature:ace&#45;windows*&#45;&gt;:core:designsystem</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.14,-864.71C892.92,-859.8 931.17,-854.4 966.13,-849.46"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="966.07,-851.59 971.72,-848.67 965.49,-847.43 966.07,-851.59"/>
+</g>
+<!-- :feature:ace&#45;windows*&#45;&gt;:core:domain -->
+<g id="edge73" class="edge">
+<title>:feature:ace&#45;windows*&#45;&gt;:core:domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.16,-897.76C888.68,-901.55 921.68,-905 952.3,-906.9 1208.17,-922.77 1320.87,-975.8 1522.05,-816.9 1627.51,-733.6 1684.04,-572.99 1701.92,-514.18"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1703.91,-514.86 1703.61,-508.51 1699.88,-513.66 1703.91,-514.86"/>
+</g>
+<!-- :feature:ace&#45;windows*&#45;&gt;:core:narrator -->
+<g id="edge74" class="edge">
+<title>:feature:ace&#45;windows*&#45;&gt;:core:narrator</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.08,-860.18C865.67,-857.97 873.14,-855.55 880.3,-852.9 914.63,-840.19 917.62,-824.6 952.3,-812.9 955.39,-811.86 958.53,-810.87 961.72,-809.94"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="962.24,-811.98 967.46,-808.35 961.12,-807.93 962.24,-811.98"/>
+</g>
+<!-- :feature:ace&#45;windows*&#45;&gt;:feature:acr&#45;windows* -->
+<!-- :feature:acr&#45;windows*&#45;&gt;:core:*&#45;domain -->
+<g id="edge75" class="edge">
+<title>:feature:acr&#45;windows*&#45;&gt;:core:*&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.11,-848.21C865.62,-849.78 873.07,-851.35 880.3,-852.9 1026.62,-884.13 1079.83,-929.67 1216.55,-868.9 1299.08,-832.21 1360.66,-739.33 1388.26,-691.07"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1389.98,-692.29 1391.1,-686.03 1386.32,-690.22 1389.98,-692.29"/>
+</g>
+<!-- :feature:acr&#45;windows*&#45;&gt;:core:acr&#45;windows&#45;domain -->
+<g id="edge76" class="edge">
+<title>:feature:acr&#45;windows*&#45;&gt;:core:acr&#45;windows&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.12,-843.06C888.64,-847.13 921.65,-850.85 952.3,-852.9 1010.89,-856.81 1170.78,-889.69 1216.55,-852.9 1330.73,-761.12 1185.2,-632.34 1287.62,-527.29"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1288.91,-528.97 1291.71,-523.26 1285.96,-525.98 1288.91,-528.97"/>
+</g>
+<!-- :feature:acr&#45;windows*&#45;&gt;:core:designsystem -->
+<g id="edge77" class="edge">
+<title>:feature:acr&#45;windows*&#45;&gt;:core:designsystem</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.14,-827.6C891.43,-828.38 927.89,-829.24 961.6,-830.03"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="961.34,-832.12 967.39,-830.17 961.44,-827.93 961.34,-832.12"/>
+</g>
+<!-- :feature:acr&#45;windows*&#45;&gt;:core:domain -->
+<g id="edge78" class="edge">
+<title>:feature:acr&#45;windows*&#45;&gt;:core:domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.02,-845.79C865.62,-847.96 873.11,-850.33 880.3,-852.9 914.37,-865.09 917.18,-882.2 952.3,-890.9 1066.3,-919.14 1101.94,-916.55 1216.55,-890.9 1363.03,-858.11 1406.31,-842.48 1522.05,-746.9 1606.22,-677.39 1672.11,-561.72 1697.23,-513.77"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1698.97,-514.96 1699.87,-508.67 1695.25,-513.03 1698.97,-514.96"/>
+</g>
+<!-- :feature:acr&#45;windows*&#45;&gt;:core:narrator -->
+<g id="edge79" class="edge">
+<title>:feature:acr&#45;windows*&#45;&gt;:core:narrator</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.14,-814.45C891.43,-811.41 927.89,-808.08 961.6,-805.01"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="961.61,-807.12 967.4,-804.48 961.23,-802.93 961.61,-807.12"/>
+</g>
+<!-- :feature:acr&#45;windows*&#45;&gt;:feature:lmu&#45;windows* -->
+<!-- :feature:gt7&#45;ps5*&#45;&gt;:core:*&#45;domain -->
+<g id="edge80" class="edge">
+<title>:feature:gt7&#45;ps5*&#45;&gt;:core:*&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M857.8,-701.73C953.63,-695.58 1094.07,-686.26 1216.55,-676.9 1237.89,-675.27 1260.58,-673.42 1282.54,-671.59"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1282.49,-673.7 1288.29,-671.1 1282.14,-669.51 1282.49,-673.7"/>
+</g>
+<!-- :feature:gt7&#45;ps5*&#45;&gt;:core:data -->
+<!-- :feature:gt7&#45;ps5*&#45;&gt;:core:designsystem -->
+<g id="edge81" class="edge">
+<title>:feature:gt7&#45;ps5*&#45;&gt;:core:designsystem</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.18,-726.73C865.87,-729.63 873.32,-732.99 880.3,-736.9 921.18,-759.79 910.77,-792.2 952.3,-813.9 955.53,-815.59 958.86,-817.14 962.27,-818.56"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="961.3,-820.44 967.65,-820.66 962.82,-816.52 961.3,-820.44"/>
+</g>
+<!-- :feature:gt7&#45;ps5*&#45;&gt;:core:domain -->
+<g id="edge82" class="edge">
+<title>:feature:gt7&#45;ps5*&#45;&gt;:core:domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.1,-732.27C1015.42,-758.67 1303.66,-786.33 1522.05,-688.9 1606.06,-651.42 1670.33,-556.32 1696.03,-513.45"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1697.74,-514.68 1698.99,-508.44 1694.13,-512.54 1697.74,-514.68"/>
+</g>
+<!-- :feature:gt7&#45;ps5*&#45;&gt;:core:gt7&#45;ps5&#45;domain -->
+<g id="edge83" class="edge">
+<title>:feature:gt7&#45;ps5*&#45;&gt;:core:gt7&#45;ps5&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.11,-690.12C888.7,-685.14 921.75,-679.78 952.3,-674.9 1070.22,-656.03 1205.52,-634.84 1297.12,-620.56"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1297.24,-622.67 1302.84,-619.67 1296.59,-618.52 1297.24,-622.67"/>
+</g>
+<!-- :feature:gt7&#45;ps5*&#45;&gt;:core:narrator -->
+<g id="edge84" class="edge">
+<title>:feature:gt7&#45;ps5*&#45;&gt;:core:narrator</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.22,-731.75C865.7,-733.43 873.12,-735.16 880.3,-736.9 929.43,-748.8 984.62,-764.44 1025.06,-776.32"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1024.28,-778.28 1030.62,-777.96 1025.46,-774.25 1024.28,-778.28"/>
+</g>
+<!-- :feature:lmu&#45;windows*&#45;&gt;:core:*&#45;domain -->
+<g id="edge85" class="edge">
+<title>:feature:lmu&#45;windows*&#45;&gt;:core:*&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M857.85,-748.08C953.71,-733.84 1094.16,-712.64 1216.55,-692.9 1237.91,-689.45 1260.61,-685.68 1282.57,-681.97"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1282.77,-684.07 1288.33,-680.99 1282.07,-679.93 1282.77,-684.07"/>
+</g>
+<!-- :feature:lmu&#45;windows*&#45;&gt;:core:designsystem -->
+<g id="edge86" class="edge">
+<title>:feature:lmu&#45;windows*&#45;&gt;:core:designsystem</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M845.86,-788.81C857.48,-791.54 869.14,-794.28 880.3,-796.9 912.31,-804.42 920,-807.76 952.3,-813.9 956.18,-814.64 960.14,-815.36 964.13,-816.07"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="963.75,-818.14 970.03,-817.1 964.48,-814 963.75,-818.14"/>
+</g>
+<!-- :feature:lmu&#45;windows*&#45;&gt;:core:domain -->
+<g id="edge87" class="edge">
+<title>:feature:lmu&#45;windows*&#45;&gt;:core:domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M857.91,-764.34C1060.03,-762.59 1464.6,-755.39 1522.05,-725.9 1614.27,-678.55 1675.91,-562.7 1698.57,-514.02"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1700.47,-514.91 1701.06,-508.58 1696.65,-513.16 1700.47,-514.91"/>
+</g>
+<!-- :feature:lmu&#45;windows*&#45;&gt;:core:lmu&#45;windows&#45;domain -->
+<g id="edge88" class="edge">
+<title>:feature:lmu&#45;windows*&#45;&gt;:core:lmu&#45;windows&#45;domain</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.21,-744.53C865.77,-742.23 873.2,-739.7 880.3,-736.9 929.78,-717.38 1241.96,-512.56 1288.55,-486.9 1313.28,-473.27 1341.72,-459.25 1364.22,-448.52"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1364.95,-450.49 1369.47,-446.02 1363.15,-446.7 1364.95,-450.49"/>
+</g>
+<!-- :feature:lmu&#45;windows*&#45;&gt;:core:narrator -->
+<g id="edge89" class="edge">
+<title>:feature:lmu&#45;windows*&#45;&gt;:core:narrator</title>
+<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.14,-774.68C891.43,-777.52 927.89,-780.63 961.6,-783.5"/>
+<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="961.24,-785.58 967.39,-784 961.6,-781.4 961.24,-785.58"/>
+</g>
+<!-- :feature:lmu&#45;windows*&#45;&gt;:feature:gt7&#45;ps5* -->
+<!-- :server&#45;&gt;:core:ace&#45;windows&#45;domain -->
+<g id="edge90" class="edge">
 <title>:server&#45;&gt;:core:ace&#45;windows&#45;domain</title>
 <path fill="none" stroke="#d81b60" stroke-width="0.9" stroke-opacity="0.501961" d="M533.09,-96.84C741.59,-96.02 1166.47,-99.86 1216.55,-143.9 1344.84,-256.71 1169.59,-401.82 1287.55,-525.42"/>
 <polygon fill="#d81b60" fill-opacity="0.501961" stroke="#d81b60" stroke-width="0.9" stroke-opacity="0.501961" points="1285.96,-526.79 1291.67,-529.58 1288.94,-523.83 1285.96,-526.79"/>
 </g>
 <!-- :server&#45;&gt;:core:acr&#45;windows&#45;domain -->
-<g id="edge64" class="edge">
+<g id="edge91" class="edge">
 <title>:server&#45;&gt;:core:acr&#45;windows&#45;domain</title>
 <path fill="none" stroke="#d81b60" stroke-width="0.9" stroke-opacity="0.501961" d="M533.24,-91.87C741.48,-82.04 1165.17,-67.61 1216.55,-109.9 1335.82,-208.05 1193.73,-327.96 1288.55,-449.9 1302.08,-467.29 1322.3,-479.74 1342.08,-488.47"/>
 <polygon fill="#d81b60" fill-opacity="0.501961" stroke="#d81b60" stroke-width="0.9" stroke-opacity="0.501961" points="1341.16,-490.36 1347.5,-490.76 1342.79,-486.49 1341.16,-490.36"/>
 </g>
 <!-- :server&#45;&gt;:core:domain -->
-<g id="edge65" class="edge">
+<g id="edge92" class="edge">
 <title>:server&#45;&gt;:core:domain</title>
 <path fill="none" stroke="#d81b60" stroke-width="0.9" stroke-opacity="0.501961" d="M468.99,-82.37C506.13,-71.75 558.09,-58.6 604.8,-52.9 807.14,-28.2 1353.29,55.43 1522.05,-58.9 1667.46,-157.4 1699.93,-395.09 1706.63,-469.35"/>
 <polygon fill="#d81b60" fill-opacity="0.501961" stroke="#d81b60" stroke-width="0.9" stroke-opacity="0.501961" points="1704.51,-469.25 1707.11,-475.05 1708.69,-468.89 1704.51,-469.25"/>
 </g>
 <!-- :server&#45;&gt;:core:lmu&#45;windows&#45;domain -->
-<g id="edge66" class="edge">
+<g id="edge93" class="edge">
 <title>:server&#45;&gt;:core:lmu&#45;windows&#45;domain</title>
 <path fill="none" stroke="#d81b60" stroke-width="0.9" stroke-opacity="0.501961" d="M533.08,-82.78C725.6,-59.64 1104.21,-24.7 1216.55,-90.9 1337.97,-162.45 1386.39,-343.9 1399.98,-407.48"/>
 <polygon fill="#d81b60" fill-opacity="0.501961" stroke="#d81b60" stroke-width="0.9" stroke-opacity="0.501961" points="1397.92,-407.85 1401.19,-413.3 1402.03,-406.99 1397.92,-407.85"/>
 </g>
-<!-- feature&#45;&gt;:core:*&#45;domain -->
-<g id="edge67" class="edge">
-<title>feature&#45;&gt;:core:*&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.25,-955.83C958.79,-965.85 1105.77,-966.3 1216.55,-906.9 1306.91,-858.45 1366.89,-745.53 1391.56,-691.18"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1393.44,-692.12 1393.98,-685.78 1389.61,-690.4 1393.44,-692.12"/>
-</g>
-<!-- feature&#45;&gt;:core:ace&#45;windows&#45;domain -->
-<g id="edge68" class="edge">
-<title>feature&#45;&gt;:core:ace&#45;windows&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.16,-954.76C888.68,-958.55 921.68,-962 952.3,-963.9 1010.91,-967.53 1171.33,-1001.36 1216.55,-963.9 1348.93,-854.25 1175.15,-713.08 1288.55,-583.9 1295.59,-575.88 1304.35,-569.54 1313.88,-564.54"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1314.54,-566.56 1319.02,-562.04 1312.7,-562.78 1314.54,-566.56"/>
-</g>
-<!-- feature&#45;&gt;:core:acr&#45;windows&#45;domain -->
-<g id="edge69" class="edge">
-<title>feature&#45;&gt;:core:acr&#45;windows&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.21,-947.31C989.45,-956.89 1189.82,-967.43 1216.55,-944.9 1359.2,-824.67 1159.63,-663.17 1287.51,-527.45"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1288.96,-528.96 1291.65,-523.2 1285.96,-526.03 1288.96,-528.96"/>
-</g>
-<!-- feature&#45;&gt;:core:designsystem -->
-<g id="edge70" class="edge">
-<title>feature&#45;&gt;:core:designsystem</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.03,-914.95C865.6,-913.02 873.08,-911 880.3,-908.9 936.63,-892.49 999.64,-867.9 1040.33,-851.16"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1040.91,-853.2 1045.66,-848.96 1039.31,-849.31 1040.91,-853.2"/>
-</g>
-<!-- feature&#45;&gt;:core:domain -->
-<g id="edge71" class="edge">
-<title>feature&#45;&gt;:core:domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M842.72,-961.87C1003.65,-994.52 1323.63,-1032.64 1522.05,-877.9 1645.77,-781.41 1692.01,-581.97 1704.47,-514.66"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1706.52,-515.1 1705.52,-508.82 1702.39,-514.35 1706.52,-515.1"/>
-</g>
-<!-- feature&#45;&gt;:core:gt7&#45;ps5&#45;domain -->
-<g id="edge72" class="edge">
-<title>feature&#45;&gt;:core:gt7&#45;ps5&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M834.32,-961.85C870.72,-970.3 913.22,-978.73 952.3,-982.9 1010.69,-989.12 1171.04,-1020 1216.55,-982.9 1339.64,-882.55 1178.67,-747.56 1288.55,-632.9 1292.02,-629.28 1295.86,-626.09 1299.98,-623.27"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1301.06,-625.08 1305.05,-620.13 1298.84,-621.51 1301.06,-625.08"/>
-</g>
-<!-- feature&#45;&gt;:core:lmu&#45;windows&#45;domain -->
-<g id="edge73" class="edge">
-<title>feature&#45;&gt;:core:lmu&#45;windows&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.13,-931.88C981.57,-922.94 1167,-901.64 1216.55,-852.9 1334.74,-736.64 1187.73,-618.5 1288.55,-486.9 1301.95,-469.4 1322.15,-456.94 1341.94,-448.22"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1342.65,-450.2 1347.36,-445.93 1341.02,-446.33 1342.65,-450.2"/>
-</g>
-<!-- feature&#45;&gt;:core:narrator -->
-<!-- feature&#45;&gt;feature:ace&#45;windows* -->
-<!-- feature:ace&#45;windows*&#45;&gt;:core:*&#45;domain -->
-<g id="edge74" class="edge">
-<title>feature:ace&#45;windows*&#45;&gt;:core:*&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.24,-894.92C977.62,-907.47 1155.52,-919.86 1216.55,-890.9 1304.75,-849.04 1365.21,-743.23 1390.7,-691"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1392.48,-692.15 1393.19,-685.83 1388.69,-690.33 1392.48,-692.15"/>
-</g>
-<!-- feature:ace&#45;windows*&#45;&gt;:core:ace&#45;windows&#45;domain -->
-<g id="edge75" class="edge">
-<title>feature:ace&#45;windows*&#45;&gt;:core:ace&#45;windows&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.08,-893.28C980.22,-903.88 1163.29,-911.47 1216.55,-868.9 1318.6,-787.32 1199.45,-679.44 1288.55,-583.9 1296,-575.9 1305.17,-569.59 1315.04,-564.6"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1315.85,-566.54 1320.39,-562.09 1314.07,-562.74 1315.85,-566.54"/>
-</g>
-<!-- feature:ace&#45;windows*&#45;&gt;:core:designsystem -->
-<g id="edge76" class="edge">
-<title>feature:ace&#45;windows*&#45;&gt;:core:designsystem</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.14,-864.71C892.92,-859.8 931.17,-854.4 966.13,-849.46"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="966.07,-851.59 971.72,-848.67 965.49,-847.43 966.07,-851.59"/>
-</g>
-<!-- feature:ace&#45;windows*&#45;&gt;:core:domain -->
-<g id="edge77" class="edge">
-<title>feature:ace&#45;windows*&#45;&gt;:core:domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.16,-897.76C888.68,-901.55 921.68,-905 952.3,-906.9 1208.17,-922.77 1320.87,-975.8 1522.05,-816.9 1627.51,-733.6 1684.04,-572.99 1701.92,-514.18"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1703.91,-514.86 1703.61,-508.51 1699.88,-513.66 1703.91,-514.86"/>
-</g>
-<!-- feature:ace&#45;windows*&#45;&gt;:core:narrator -->
-<g id="edge78" class="edge">
-<title>feature:ace&#45;windows*&#45;&gt;:core:narrator</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.08,-860.18C865.67,-857.97 873.14,-855.55 880.3,-852.9 914.63,-840.19 917.62,-824.6 952.3,-812.9 955.39,-811.86 958.53,-810.87 961.72,-809.94"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="962.24,-811.98 967.46,-808.35 961.12,-807.93 962.24,-811.98"/>
-</g>
-<!-- feature:ace&#45;windows*&#45;&gt;feature:acr&#45;windows* -->
-<!-- feature:acr&#45;windows*&#45;&gt;:core:*&#45;domain -->
-<g id="edge79" class="edge">
-<title>feature:acr&#45;windows*&#45;&gt;:core:*&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.11,-848.21C865.62,-849.78 873.07,-851.35 880.3,-852.9 1026.62,-884.13 1079.83,-929.67 1216.55,-868.9 1299.08,-832.21 1360.66,-739.33 1388.26,-691.07"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1389.98,-692.29 1391.1,-686.03 1386.32,-690.22 1389.98,-692.29"/>
-</g>
-<!-- feature:acr&#45;windows*&#45;&gt;:core:acr&#45;windows&#45;domain -->
-<g id="edge80" class="edge">
-<title>feature:acr&#45;windows*&#45;&gt;:core:acr&#45;windows&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.12,-843.06C888.64,-847.13 921.65,-850.85 952.3,-852.9 1010.89,-856.81 1170.78,-889.69 1216.55,-852.9 1330.73,-761.12 1185.2,-632.34 1287.62,-527.29"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1288.91,-528.97 1291.71,-523.26 1285.96,-525.98 1288.91,-528.97"/>
-</g>
-<!-- feature:acr&#45;windows*&#45;&gt;:core:designsystem -->
-<g id="edge81" class="edge">
-<title>feature:acr&#45;windows*&#45;&gt;:core:designsystem</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.14,-827.6C891.43,-828.38 927.89,-829.24 961.6,-830.03"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="961.34,-832.12 967.39,-830.17 961.44,-827.93 961.34,-832.12"/>
-</g>
-<!-- feature:acr&#45;windows*&#45;&gt;:core:domain -->
-<g id="edge82" class="edge">
-<title>feature:acr&#45;windows*&#45;&gt;:core:domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.02,-845.79C865.62,-847.96 873.11,-850.33 880.3,-852.9 914.37,-865.09 917.18,-882.2 952.3,-890.9 1066.3,-919.14 1101.94,-916.55 1216.55,-890.9 1363.03,-858.11 1406.31,-842.48 1522.05,-746.9 1606.22,-677.39 1672.11,-561.72 1697.23,-513.77"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1698.97,-514.96 1699.87,-508.67 1695.25,-513.03 1698.97,-514.96"/>
-</g>
-<!-- feature:acr&#45;windows*&#45;&gt;:core:narrator -->
-<g id="edge83" class="edge">
-<title>feature:acr&#45;windows*&#45;&gt;:core:narrator</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.14,-814.45C891.43,-811.41 927.89,-808.08 961.6,-805.01"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="961.61,-807.12 967.4,-804.48 961.23,-802.93 961.61,-807.12"/>
-</g>
-<!-- feature:acr&#45;windows*&#45;&gt;feature:lmu&#45;windows* -->
-<!-- feature:gt7&#45;ps5*&#45;&gt;:core:*&#45;domain -->
-<g id="edge84" class="edge">
-<title>feature:gt7&#45;ps5*&#45;&gt;:core:*&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M857.8,-701.73C953.63,-695.58 1094.07,-686.26 1216.55,-676.9 1237.89,-675.27 1260.58,-673.42 1282.54,-671.59"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1282.49,-673.7 1288.29,-671.1 1282.14,-669.51 1282.49,-673.7"/>
-</g>
-<!-- feature:gt7&#45;ps5*&#45;&gt;:core:data -->
-<!-- feature:gt7&#45;ps5*&#45;&gt;:core:designsystem -->
-<g id="edge85" class="edge">
-<title>feature:gt7&#45;ps5*&#45;&gt;:core:designsystem</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.18,-726.73C865.87,-729.63 873.32,-732.99 880.3,-736.9 921.18,-759.79 910.77,-792.2 952.3,-813.9 955.53,-815.59 958.86,-817.14 962.27,-818.56"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="961.3,-820.44 967.65,-820.66 962.82,-816.52 961.3,-820.44"/>
-</g>
-<!-- feature:gt7&#45;ps5*&#45;&gt;:core:domain -->
-<g id="edge86" class="edge">
-<title>feature:gt7&#45;ps5*&#45;&gt;:core:domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.1,-732.27C1015.42,-758.67 1303.66,-786.33 1522.05,-688.9 1606.06,-651.42 1670.33,-556.32 1696.03,-513.45"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1697.74,-514.68 1698.99,-508.44 1694.13,-512.54 1697.74,-514.68"/>
-</g>
-<!-- feature:gt7&#45;ps5*&#45;&gt;:core:gt7&#45;ps5&#45;domain -->
-<g id="edge87" class="edge">
-<title>feature:gt7&#45;ps5*&#45;&gt;:core:gt7&#45;ps5&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.11,-690.12C888.7,-685.14 921.75,-679.78 952.3,-674.9 1070.22,-656.03 1205.52,-634.84 1297.12,-620.56"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1297.24,-622.67 1302.84,-619.67 1296.59,-618.52 1297.24,-622.67"/>
-</g>
-<!-- feature:gt7&#45;ps5*&#45;&gt;:core:narrator -->
-<g id="edge88" class="edge">
-<title>feature:gt7&#45;ps5*&#45;&gt;:core:narrator</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.22,-731.75C865.7,-733.43 873.12,-735.16 880.3,-736.9 929.43,-748.8 984.62,-764.44 1025.06,-776.32"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1024.28,-778.28 1030.62,-777.96 1025.46,-774.25 1024.28,-778.28"/>
-</g>
-<!-- feature:lmu&#45;windows*&#45;&gt;:core:*&#45;domain -->
-<g id="edge89" class="edge">
-<title>feature:lmu&#45;windows*&#45;&gt;:core:*&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M857.85,-748.08C953.71,-733.84 1094.16,-712.64 1216.55,-692.9 1237.91,-689.45 1260.61,-685.68 1282.57,-681.97"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1282.77,-684.07 1288.33,-680.99 1282.07,-679.93 1282.77,-684.07"/>
-</g>
-<!-- feature:lmu&#45;windows*&#45;&gt;:core:designsystem -->
-<g id="edge90" class="edge">
-<title>feature:lmu&#45;windows*&#45;&gt;:core:designsystem</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M845.86,-788.81C857.48,-791.54 869.14,-794.28 880.3,-796.9 912.31,-804.42 920,-807.76 952.3,-813.9 956.18,-814.64 960.14,-815.36 964.13,-816.07"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="963.75,-818.14 970.03,-817.1 964.48,-814 963.75,-818.14"/>
-</g>
-<!-- feature:lmu&#45;windows*&#45;&gt;:core:domain -->
-<g id="edge91" class="edge">
-<title>feature:lmu&#45;windows*&#45;&gt;:core:domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M857.91,-764.34C1060.03,-762.59 1464.6,-755.39 1522.05,-725.9 1614.27,-678.55 1675.91,-562.7 1698.57,-514.02"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1700.47,-514.91 1701.06,-508.58 1696.65,-513.16 1700.47,-514.91"/>
-</g>
-<!-- feature:lmu&#45;windows*&#45;&gt;:core:lmu&#45;windows&#45;domain -->
-<g id="edge92" class="edge">
-<title>feature:lmu&#45;windows*&#45;&gt;:core:lmu&#45;windows&#45;domain</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.21,-744.53C865.77,-742.23 873.2,-739.7 880.3,-736.9 929.78,-717.38 1241.96,-512.56 1288.55,-486.9 1313.28,-473.27 1341.72,-459.25 1364.22,-448.52"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="1364.95,-450.49 1369.47,-446.02 1363.15,-446.7 1364.95,-450.49"/>
-</g>
-<!-- feature:lmu&#45;windows*&#45;&gt;:core:narrator -->
-<g id="edge93" class="edge">
-<title>feature:lmu&#45;windows*&#45;&gt;:core:narrator</title>
-<path fill="none" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" d="M858.14,-774.68C891.43,-777.52 927.89,-780.63 961.6,-783.5"/>
-<polygon fill="#43a047" fill-opacity="0.501961" stroke="#43a047" stroke-width="0.9" stroke-opacity="0.501961" points="961.24,-785.58 967.39,-784 961.6,-781.4 961.24,-785.58"/>
-</g>
-<!-- feature:lmu&#45;windows*&#45;&gt;feature:gt7&#45;ps5* -->
 </g>
 </svg>
