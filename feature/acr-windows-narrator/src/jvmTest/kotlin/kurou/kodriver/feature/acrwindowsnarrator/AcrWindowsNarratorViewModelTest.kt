@@ -355,7 +355,7 @@ class AcrWindowsNarratorViewModelTest {
     fun `ACR選択中の過熱を読み上げてログに保存し本文を解決できなければスキップする`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
-            val event = AcrWindowsBrakeOverheat(600, resolvedText = "過熱")
+            val event = AcrWindowsBrakeOverheat(600, WheelIndex.FRONT_LEFT, resolvedText = "過熱")
             val acrId = Simulator.AcrWindows.id
             val lmuId = Simulator.LmuWindows.id
             val queuedJsons = mutableListOf<String>()

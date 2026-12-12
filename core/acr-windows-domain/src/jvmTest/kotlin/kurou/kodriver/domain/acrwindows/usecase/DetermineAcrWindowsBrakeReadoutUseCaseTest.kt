@@ -26,30 +26,40 @@ class DetermineAcrWindowsBrakeReadoutUseCaseTest {
     @Test
     fun `閾値以上になった時だけ読み上げ100℃下がるまで過熱状態を維持する`() {
         var state = AcrWindowsNarratorState()
+        val inputs =
+            listOf(
+                listOf(599f),
+                listOf(600f),
+                listOf(700f),
+                emptyList(),
+                listOf(501f),
+                listOf(500f),
+                listOf(100f, 612.6f, 300f),
+            )
         val results =
-            listOf(listOf(599f), listOf(600f), listOf(700f), emptyList(), listOf(501f), listOf(500f), listOf(600f))
-                .map { temperatures ->
-                    val decision = determine(state, temperatures, enabled)
-                    state = decision.state
-                    decision.state.brakeOverheating to decision.events
-                }
+            inputs.map { temperatures ->
+                val decision = determine(state, temperatures, enabled)
+                state = decision.state
+                decision.state.brakeOverheating to decision.events
+            }
 
-        val overheat = listOf(AcrWindowsBrakeOverheat(600))
+        val first = listOf(AcrWindowsBrakeOverheat(600, WheelIndex.FRONT_LEFT))
+        val second = listOf(AcrWindowsBrakeOverheat(613, WheelIndex.FRONT_RIGHT))
         assertEquals(
             listOf(
                 false to emptyList(),
-                true to overheat,
+                true to first,
                 true to emptyList(),
                 true to emptyList(),
                 true to emptyList(),
                 false to emptyList(),
-                true to overheat,
+                true to second,
             ),
             results,
         )
-        val event = AcrWindowsBrakeOverheat(600)
-        assertEquals("ブレーキ温度は600℃以上", event.narratedText)
-        assertEquals(AcrWindowsBrakeOverheat(600, "過熱"), event.withResolvedText("過熱"))
+        val event = AcrWindowsBrakeOverheat(600, WheelIndex.REAR_LEFT)
+        assertEquals("ブレーキ過熱 リアレフト 600度", event.narratedText)
+        assertEquals(AcrWindowsBrakeOverheat(600, WheelIndex.REAR_LEFT, "過熱"), event.withResolvedText("過熱"))
     }
 
     @Test

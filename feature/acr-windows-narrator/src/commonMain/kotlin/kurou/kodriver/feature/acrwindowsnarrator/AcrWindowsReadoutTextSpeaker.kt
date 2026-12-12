@@ -1,7 +1,7 @@
 package kurou.kodriver.feature.acrwindowsnarrator
 
 import kotlinx.coroutines.flow.first
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsStageProgressReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureReadoutText
@@ -50,7 +50,11 @@ internal class AcrWindowsReadoutTextSpeaker(
                 }
 
                 is AcrWindowsBrakeOverheat -> {
-                    formatAcrWindowsBrakeTemperatureReadoutText(observeBrakeOverheatText().first(), event.celsius)
+                    formatAcrWindowsBrakeOverheatReadoutText(
+                        observeBrakeOverheatText().first(),
+                        event.wheel,
+                        event.celsius,
+                    )
                 }
 
                 is AcrWindowsTyrePressureLow -> {
