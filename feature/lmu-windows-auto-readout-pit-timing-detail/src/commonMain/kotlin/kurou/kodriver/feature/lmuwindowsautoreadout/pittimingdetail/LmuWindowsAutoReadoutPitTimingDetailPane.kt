@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
@@ -496,6 +497,8 @@ private fun PitTimingReadoutFields(
                         insertState.insert(LMU_WINDOWS_PIT_TIMING_LAPS_PLACEHOLDER)
                     },
                     label = { Text(stringResource(Res.string.pit_timing_laps_insert)) },
+                    // 押下で入力欄のフォーカスが外れると選択範囲が解除されるため、チップはフォーカスを取らない。
+                    modifier = Modifier.focusProperties { canFocus = false },
                     enabled =
                         available &&
                             currentText.length + LMU_WINDOWS_PIT_TIMING_LAPS_PLACEHOLDER.length <=
