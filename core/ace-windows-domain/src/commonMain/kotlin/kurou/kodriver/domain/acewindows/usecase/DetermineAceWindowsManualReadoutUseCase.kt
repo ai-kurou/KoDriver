@@ -4,12 +4,12 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_LAPS_EM
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemName
-import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsCarGapReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsRemainingFuelLapsReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsRemainingFuelReadoutText
-import kurou.kodriver.domain.acewindows.model.formatAceWindowsTyreTemperatureReadoutText
+import kurou.kodriver.domain.acewindows.model.formatAceWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.engine.AceWindowsBrakeTemperatureCurrentValue
 import kurou.kodriver.domain.engine.AceWindowsCarGapCurrentValue
 import kurou.kodriver.domain.engine.AceWindowsManualReadoutText
@@ -23,6 +23,7 @@ import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
 import kurou.kodriver.domain.model.ManualReadoutValue
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.joinManualReadoutTexts
 import kurou.kodriver.domain.model.manualReadoutNoDataText
 
@@ -59,12 +60,14 @@ public class DetermineAceWindowsManualReadoutUseCase {
         }
 
     private fun manualTyreTemperatureValue(item: AceWindowsManualReadoutItem): ReadoutTextEvent {
-        val data = (item.value as? ManualReadoutValue.Celsius)?.value
-        val celsius = data ?: 0
+        val data = item.value as? ManualReadoutValue.WheelCelsius
+        val celsius = data?.value ?: 0
+        val wheel = data?.wheel ?: WheelIndex.FRONT_LEFT
         val event =
             AceWindowsTyreTemperatureCurrentValue(
                 celsius,
-                formatAceWindowsTyreTemperatureReadoutText(item.textTemplate, celsius),
+                wheel,
+                formatAceWindowsTyreOverheatReadoutText(item.textTemplate, wheel, celsius),
             )
         return withManualNoDataText(item, event, data != null)
     }
@@ -107,12 +110,14 @@ public class DetermineAceWindowsManualReadoutUseCase {
     }
 
     private fun manualBrakeTemperatureValue(item: AceWindowsManualReadoutItem): ReadoutTextEvent {
-        val data = (item.value as? ManualReadoutValue.Celsius)?.value
-        val celsius = data ?: 0
+        val data = item.value as? ManualReadoutValue.WheelCelsius
+        val celsius = data?.value ?: 0
+        val wheel = data?.wheel ?: WheelIndex.FRONT_LEFT
         val event =
             AceWindowsBrakeTemperatureCurrentValue(
                 celsius,
-                formatAceWindowsBrakeTemperatureReadoutText(item.textTemplate, celsius),
+                wheel,
+                formatAceWindowsBrakeOverheatReadoutText(item.textTemplate, wheel, celsius),
             )
         return withManualNoDataText(item, event, data != null)
     }

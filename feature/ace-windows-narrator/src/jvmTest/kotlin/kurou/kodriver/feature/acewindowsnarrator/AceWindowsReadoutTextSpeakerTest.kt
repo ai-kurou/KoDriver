@@ -127,8 +127,8 @@ class AceWindowsReadoutTextSpeakerTest {
     fun `手動イベントの本文を再生する`() =
         runTest {
             listOf(
-                AceWindowsTyreTemperatureCurrentValue(90),
-                AceWindowsBrakeTemperatureCurrentValue(500),
+                AceWindowsTyreTemperatureCurrentValue(90, WheelIndex.FRONT_LEFT),
+                AceWindowsBrakeTemperatureCurrentValue(500, WheelIndex.FRONT_LEFT),
                 AceWindowsCarGapCurrentValue(AceWindowsGapData(1.5f, 2.3f)),
                 AceWindowsMyBestLapCurrentValue(83_456),
                 AceWindowsRemainingFuelCurrentValue(42),

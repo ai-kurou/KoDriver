@@ -292,13 +292,15 @@ public data class AceWindowsMyBestLapCurrentValue(
 /** ACE のタイヤ温度現在値。手動読み上げではセット内の文言を優先する。 */
 public data class AceWindowsTyreTemperatureCurrentValue(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.TyreTemperature.Root
     override val narratedText: String =
         resolvedText
-            ?: formatAceWindowsTyreTemperatureReadoutText(
+            ?: formatAceWindowsTyreOverheatReadoutText(
                 ACE_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT,
+                wheel,
                 celsius,
             )
 
@@ -308,13 +310,15 @@ public data class AceWindowsTyreTemperatureCurrentValue(
 /** ACE のブレーキ温度現在値。手動読み上げではセット内の文言を優先する。 */
 public data class AceWindowsBrakeTemperatureCurrentValue(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.BrakeTemperature.Root
     override val narratedText: String =
         resolvedText
-            ?: formatAceWindowsBrakeTemperatureReadoutText(
+            ?: formatAceWindowsBrakeOverheatReadoutText(
                 ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT,
+                wheel,
                 celsius,
             )
 

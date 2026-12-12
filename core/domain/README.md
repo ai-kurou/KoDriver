@@ -132,8 +132,8 @@ GT7 と LMU のキーはそれぞれ `gt7_ps5_`・`lmu_windows_` 接頭辞を持
 GT7 の手動「タイヤ温度」は `TyreTemperature.Root` を使い、`currentMaxTyreTemperatureCelsius(telemetry)` で
 4輪の有限値の最高温度を `roundToInt()` した整数℃を取得する。未受信・5秒超・全輪が非有限値または0（取得不能）は
 「タイヤ温度はデータがありません」。既定文言は `GT7_PS5_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT`
-（「タイヤ温度は{celsius}℃」）で、既存の GT7 用フォーマッターとプレースホルダー検証を使う。
-詳細のカテゴリはタイヤ、プレビューは90℃。空文言は読まず、自動のしきい値・ヒステリシス・重複抑止・
+（「{wheel}のタイヤ温度は{celsius}℃」）で、既存の GT7 用フォーマッターとプレースホルダー検証を使う。
+詳細のカテゴリはタイヤ、プレビューはフロントレフト90℃。空文言は読まず、自動のしきい値・ヒステリシス・重複抑止・
 スイッチ判定は適用しない。最大3項目を「、」で連結し、開始音・ログのキーは `RemainingFuel.Root` を維持する。
 
 GT7 の手動「自己ベストラップ」は `MyBestLap.Root` を使い、`currentBestLapTimeMs(telemetry)` でテレメトリの
@@ -170,20 +170,20 @@ LMU の Virtual Energy は「バーチャルエネルギー」、省略表記は
 
 ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`TyreTemperature`、`BrakeTemperature`、`CarGap` の順。
 手動「タイヤ温度」は既存の `AceWindowsReadoutItemKey.TyreTemperature.Root` を使い、
-`currentMaxTyreTemperatureCelsius` で `AceWindowsTyreCarcassTemperatureData.wheels` の有限かつ0より大きい
-最高値を四捨五入した整数℃を取得する。未受信・受信から5秒超・有効な温度なし・ACE以外への切り替え後は
+`currentMaxTyreTemperature` で `AceWindowsTyreCarcassTemperatureData.wheels` の有限かつ0より大きい
+最高値の輪と、その温度を四捨五入した整数℃（`ManualReadoutValue.WheelCelsius`）を取得する。未受信・受信から5秒超・有効な温度なし・ACE以外への切り替え後は
 「タイヤ温度はデータがありません」を読む。既定文言は `ACE_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT`
-（「タイヤ温度は{celsius}℃」）。既存の `formatAceWindowsTyreTemperatureReadoutText` と
-`findUnknownAceWindowsTyreTemperatureReadoutPlaceholders` を使い、詳細画面ではタイヤカテゴリ、プレビューは90℃。
+（「{wheel}のタイヤ温度は{celsius}℃」）。自動過熱警告と同じ `formatAceWindowsTyreOverheatReadoutText` と
+`findUnknownAceWindowsTyreOverheatReadoutPlaceholders` を使い（`{wheel}` は最高温の輪名）、詳細画面ではタイヤカテゴリ、プレビューはフロントレフト90℃。
 `AceWindowsTyreTemperatureCurrentValue` の本文をセットの保存順に連結し、空欄は読み上げない。
 自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。
 開始音とログには既存の `RemainingFuel.Root` を使い、手動優先で読み上げる。
 
 手動「ブレーキ温度」は既存の `AceWindowsReadoutItemKey.BrakeTemperature.Root` を使い、
-`currentMaxBrakeTemperatureCelsius` で `AceWindowsBrakeTemperatureData.wheels` の有限かつ0より大きい
-最高値を四捨五入した整数℃を取得する。未受信・受信から5秒超・有効な温度なし・ACE以外への切り替え後は
+`currentMaxBrakeTemperature` で `AceWindowsBrakeTemperatureData.wheels` の有限かつ0より大きい
+最高値の輪と、その温度を四捨五入した整数℃（`ManualReadoutValue.WheelCelsius`）を取得する。未受信・受信から5秒超・有効な温度なし・ACE以外への切り替え後は
 「ブレーキ温度はデータがありません」を読む。既定文言は `ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`
-（「ブレーキ温度は{celsius}℃」）。詳細画面ではブレーキカテゴリ、プレビューは500℃。
+（「{wheel}のブレーキ温度は{celsius}℃」）。詳細画面ではブレーキカテゴリ、プレビューはフロントレフト500℃。
 自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。
 開始音とログには他の ACE 手動項目と同じ `RemainingFuel.Root` を使う。
 

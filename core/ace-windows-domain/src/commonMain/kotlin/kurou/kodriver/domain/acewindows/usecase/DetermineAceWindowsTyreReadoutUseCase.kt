@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.acewindows.usecase
 
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsWheelTemperature
 import kurou.kodriver.domain.engine.AceWindowsTyreOverheat
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.finiteCelsius
@@ -12,15 +13,14 @@ private const val TYRE_OVERHEAT_HYSTERESIS_CELSIUS = 5f
 
 /** ACE のタイヤカーカス温度から、今回読み上げるべき音声イベントを決定する UseCase。 */
 public class DetermineAceWindowsTyreReadoutUseCase {
-    /** 未受信・鮮度切れ・全輪が非有限または0以下の場合はデータなしとして扱う。 */
-    public fun currentMaxTyreTemperatureCelsius(data: AceWindowsTyreCarcassTemperatureData?): Int? {
-        val wheels = data?.wheels ?: return null
-        return wheels.values
-            .map { it.value }
-            .filter { it.isFinite() && it > 0f }
-            .maxOrNull()
-            ?.roundToInt()
-    }
+    /** 最も高温の輪を返す。未受信・鮮度切れ・全輪が非有限または0以下の場合はデータなしとして扱う。 */
+    public fun currentMaxTyreTemperature(data: AceWindowsTyreCarcassTemperatureData?): AceWindowsWheelTemperature? =
+        data
+            ?.wheels
+            ?.entries
+            ?.filter { it.value.value.isFinite() && it.value.value > 0f }
+            ?.maxByOrNull { it.value.value }
+            ?.let { AceWindowsWheelTemperature(it.key, it.value.value.roundToInt()) }
 
     public fun determineTyreTemperatureOverheat(
         state: AceWindowsNarratorState,

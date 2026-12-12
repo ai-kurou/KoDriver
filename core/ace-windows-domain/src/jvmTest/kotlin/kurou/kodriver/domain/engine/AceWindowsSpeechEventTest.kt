@@ -31,13 +31,13 @@ class AceWindowsSpeechEventTest {
 
     @Test
     fun `ACEの手動タイヤ温度はRootキーと既定文言と解決済み本文を持つ`() {
-        val event = AceWindowsTyreTemperatureCurrentValue(90)
+        val event = AceWindowsTyreTemperatureCurrentValue(90, WheelIndex.FRONT_LEFT)
 
         assertEquals(AceWindowsReadoutItemKey.TyreTemperature.Root, event.readoutItemKey)
 
         assertEquals(90, event.celsius)
 
-        assertEquals("タイヤ温度は90℃", event.narratedText)
+        assertEquals("フロントレフトのタイヤ温度は90℃", event.narratedText)
 
         assertEquals("温度90", event.withResolvedText("温度90").narratedText)
 
@@ -46,11 +46,11 @@ class AceWindowsSpeechEventTest {
 
     @Test
     fun `ACEの手動ブレーキ温度はRootキーと既定文言と解決済み本文を持つ`() {
-        val event = AceWindowsBrakeTemperatureCurrentValue(500)
+        val event = AceWindowsBrakeTemperatureCurrentValue(500, WheelIndex.REAR_RIGHT)
 
         assertEquals(AceWindowsReadoutItemKey.BrakeTemperature.Root, event.readoutItemKey)
         assertEquals(500, event.celsius)
-        assertEquals("ブレーキ温度は500℃", event.narratedText)
+        assertEquals("リアライトのブレーキ温度は500℃", event.narratedText)
         assertEquals("温度500", event.withResolvedText("温度500").narratedText)
         assertEquals("", event.withResolvedText("").narratedText)
     }
