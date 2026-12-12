@@ -37,7 +37,7 @@ class AceWindowsAutoReadoutTyreTemperatureDetailPaneTest {
     val rule = createComposeRule()
 
     @Test
-    fun `過熱文言の中間のカーソル位置にcelsiusを挿入して保存通知する`() {
+    fun `過熱文言の中間のカーソル位置にcelsiusとwheelを挿入して保存通知する`() {
         val changed = mutableListOf<String>()
         rule.setContent {
             KoDriverTheme {
@@ -55,7 +55,11 @@ class AceWindowsAutoReadoutTyreTemperatureDetailPaneTest {
         rule.onNodeWithText("{celsius}を挿入").performClick()
         rule.waitForIdle()
         rule.onNode(hasSetTextAction() and hasText("前半{celsius}後半")).assertExists()
-        assertEquals(listOf("前半{celsius}後半"), changed)
+        rule.onNode(hasSetTextAction()).performTextInputSelection(TextRange(2))
+        rule.onNodeWithText("{wheel}を挿入").performClick()
+        rule.waitForIdle()
+        rule.onNode(hasSetTextAction() and hasText("前半{wheel}{celsius}後半")).assertExists()
+        assertEquals(listOf("前半{celsius}後半", "前半{wheel}{celsius}後半"), changed)
     }
 
     @Test
@@ -289,8 +293,8 @@ class AceWindowsAutoReadoutTyreTemperatureDetailPaneTest {
         rule.onAllNodesWithText("未対応のプレースホルダー {celsius}", substring = true).assertCountEquals(0)
         rule.onAllNodesWithText("未対応のプレースホルダー {wheel}", substring = true).assertCountEquals(0)
         val hint =
-            "{celsius} は警告時点で最も高温のタイヤのカーカス温度（℃）を整数に丸めた値に、" +
-                "{wheel} はそのタイヤの輪名（フロントレフト・フロントライト・リアレフト・リアライト）に置き換わります"
+            "{wheel} は警告時点で最も高温のタイヤの輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、" +
+                "{celsius} はそのタイヤのカーカス温度（℃）を整数に丸めた値に置き換わります"
         rule.onNodeWithText(hint).assertIsDisplayed()
     }
 
@@ -304,6 +308,7 @@ class AceWindowsAutoReadoutTyreTemperatureDetailPaneTest {
             }
         }
         rule.onNodeWithText("{celsius}を挿入").assertIsNotEnabled()
+        rule.onNodeWithText("{wheel}を挿入").assertIsNotEnabled()
         rule.onNodeWithContentDescription("過熱警告の文言をデフォルトに戻す").assertIsNotEnabled()
         rule.onNodeWithText("この端末では音声合成を利用できないため、読み上げません").assertExists()
         rule.onAllNodesWithText("未対応のプレースホルダー", substring = true).assertCountEquals(0)

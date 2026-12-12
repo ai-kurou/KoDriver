@@ -16,6 +16,7 @@ import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.PlaceholderInsertChip
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
@@ -24,6 +25,7 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MAX
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MIN
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_WHEEL_PLACEHOLDER
 import kurou.kodriver.domain.acewindows.model.findUnknownAceWindowsTyreOverheatReadoutPlaceholders
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.generated.resources.Res
@@ -41,6 +43,7 @@ import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.genera
 import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_overheat_text_unavailable
 import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_overheat_text_unknown_placeholders
 import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_overheat_warning_card_title
+import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_overheat_wheel_insert
 import kurou.kodriver.feature.acewindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -110,6 +113,13 @@ internal fun AceWindowsAutoReadoutTyreTemperatureDetailPaneContent(
                             stringResource(Res.string.tyre_temperature_overheat_text_selected_icon),
                         unavailableText = stringResource(Res.string.tyre_temperature_overheat_text_unavailable),
                         supportingText = stringResource(Res.string.tyre_temperature_overheat_text_supporting),
+                        leadingChips =
+                            listOf(
+                                PlaceholderInsertChip(
+                                    placeholder = ACE_WINDOWS_TYRE_TEMPERATURE_WHEEL_PLACEHOLDER,
+                                    label = stringResource(Res.string.tyre_temperature_overheat_wheel_insert),
+                                ),
+                            ),
                         unknownPlaceholdersText = { currentText ->
                             findUnknownAceWindowsTyreOverheatReadoutPlaceholders(currentText)
                                 .joinToString("、")
