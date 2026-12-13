@@ -22,11 +22,6 @@ public sealed interface LmuWindowsManualReadoutValue {
         val wheel: WheelIndex,
     ) : LmuWindowsManualReadoutValue
 
-    /** 摂氏温度（℃）。 */
-    public data class Celsius(
-        val value: Float,
-    ) : LmuWindowsManualReadoutValue
-
     /** 最も高温の輪とその摂氏温度（℃）。 */
     public data class WheelCelsius(
         val value: Float,

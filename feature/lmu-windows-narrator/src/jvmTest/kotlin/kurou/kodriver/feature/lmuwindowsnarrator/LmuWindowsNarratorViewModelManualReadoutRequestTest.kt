@@ -741,12 +741,17 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             temperature.send(brakeTemperature(fl = 850.0))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "temperature"))
             temperature.send(brakeTemperature(fl = 900.0))
-            assertEquals(listOf("ブレーキ過熱 フロントレフト 850度", "ブレーキ温度は850℃"), spoken.map { it.narratedText })
+            assertEquals(listOf("ブレーキ過熱 フロントレフト 850度", "フロントレフトのブレーキ温度は850℃"), spoken.map { it.narratedText })
             temperature.send(brakeTemperature(fl = 20.0))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "temperature"))
             temperature.send(brakeTemperature(fl = 850.0))
             assertEquals(
-                listOf("ブレーキ過熱 フロントレフト 850度", "ブレーキ温度は850℃", "ブレーキ温度は20℃", "ブレーキ過熱 フロントレフト 850度"),
+                listOf(
+                    "ブレーキ過熱 フロントレフト 850度",
+                    "フロントレフトのブレーキ温度は850℃",
+                    "フロントレフトのブレーキ温度は20℃",
+                    "ブレーキ過熱 フロントレフト 850度",
+                ),
                 spoken.map { it.narratedText },
             )
             assertContains(logs.last().telemetryJson, "\"previousBrakeTemperature\":{\"wheels\":{\"FRONT_LEFT\":20.0")
@@ -916,7 +921,12 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             wear.send(LmuWindowsBrakeTemperatureData(emptyMap()))
             requests.send(request)
             assertEquals(
-                listOf("ブレーキ温度はデータがありません", "ブレーキ温度は501℃", "ブレーキ温度はデータがありません", "ブレーキ温度はデータがありません"),
+                listOf(
+                    "ブレーキ温度はデータがありません",
+                    "フロントライトのブレーキ温度は501℃",
+                    "ブレーキ温度はデータがありません",
+                    "ブレーキ温度はデータがありません",
+                ),
                 spoken.map { it.narratedText },
             )
             assertEquals(listOf(key, key, key, key), spoken.map { it.readoutItemKey })
@@ -929,7 +939,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             }
             verify(exactly = 1) {
                 ttsEngine.speak(
-                    LmuWindowsManualReadoutText(key, "ブレーキ温度は501℃", "ブレーキ温度は501℃"),
+                    LmuWindowsManualReadoutText(key, "フロントライトのブレーキ温度は501℃", "フロントライトのブレーキ温度は501℃"),
                     queue = false,
                     isManual = true,
                 )
@@ -1027,7 +1037,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             requests.send(request)
             temperature.send(brakeTemperature(fl = Double.NaN, fr = Double.NaN, rl = Double.NaN, rr = Double.NaN))
             requests.send(request)
-            assertEquals(listOf("ブレーキ温度は400℃", "ブレーキ温度はデータがありません"), spoken.map { it.narratedText })
+            assertEquals(listOf("フロントライトのブレーキ温度は400℃", "ブレーキ温度はデータがありません"), spoken.map { it.narratedText })
         }
 
     @Test
