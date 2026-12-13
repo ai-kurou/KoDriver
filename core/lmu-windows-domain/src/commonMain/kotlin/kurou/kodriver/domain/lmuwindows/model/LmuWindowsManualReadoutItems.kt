@@ -53,8 +53,8 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
             "ブレーキ残量",
             LMU_WINDOWS_MANUAL_READOUT_BRAKE_WEAR_TEXT_DEFAULT,
             LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_PERCENT_PLACEHOLDER,
-            ::findUnknownLmuWindowsRemainingVirtualEnergyReadoutPlaceholders,
-            { formatLmuWindowsBrakeWearReadoutText(it, PREVIEW_BRAKE_WEAR_PERCENT) },
+            ::findUnknownLmuWindowsBrakeWearWarningReadoutPlaceholders,
+            { formatLmuWindowsBrakeWearWarningReadoutText(it, PREVIEW_WHEEL, PREVIEW_BRAKE_WEAR_PERCENT) },
         ),
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.BrakeTemperature.Root,

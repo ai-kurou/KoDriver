@@ -73,7 +73,7 @@ class ManualReadoutSetDetailPaneItemAddTest {
                     itemLabel = "ブレーキ残量",
                     simulatorId = Simulator.LmuWindows.id,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
-                    expectedPreview = "ブレーキは残り50%",
+                    expectedPreview = "フロントレフトのブレーキは残り50%",
                 ),
                 AddItemCase(
                     itemLabel = "タイヤ温度",

@@ -698,7 +698,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                                 LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value,
                                 LmuWindowsReadoutItemKey.TyreWear.Root.value,
                             ),
-                            mapOf(key.value to "ブレーキ{percent}%"),
+                            mapOf(key.value to "{wheel}のブレーキ{percent}%"),
                         ),
                     ),
                 ttsEngine = mockTts(spoken),
@@ -711,7 +711,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             wear.send(tyreWear(fl = 0.7))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "mixed"))
             assertEquals(
-                listOf("ブレーキ50%、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
+                listOf("フロントレフトのブレーキ50%、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
                 spoken.map { it.narratedText },
             )
             assertEquals(key, spoken.single().readoutItemKey)
