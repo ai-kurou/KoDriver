@@ -4,6 +4,9 @@
 # ローカル実行向けに移植したもの。インストール手順は docs/ci-workflows.md を参照。
 set -euo pipefail
 
+# launchdのPATHは最小限のため、claude CLI（~/.local/bin）を明示的に追加する。
+export PATH="${HOME}/.local/bin:${PATH}"
+
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_ROOT}"
 
