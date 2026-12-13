@@ -258,9 +258,9 @@ class LmuWindowsReadoutTextSpeakerTest {
                     verifyObserved = { verify(exactly = 2) { observeBrakeText() } },
                 ),
                 SpeakCase(
-                    event = LmuWindowsBrakeWearLow(50),
-                    template = "閾値{percent}%、{percent}",
-                    expected = "閾値50%、50",
+                    event = LmuWindowsBrakeWearLow(50, WheelIndex.FRONT_LEFT),
+                    template = "閾値{percent}%、{percent}、{wheel}、{unknown}",
+                    expected = "閾値50%、50、フロントレフト、{unknown}",
                     stub = { every { observeBrakeWearText() } returns flowOf(it) },
                     verifyObserved = { verify(exactly = 2) { observeBrakeWearText() } },
                 ),

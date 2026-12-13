@@ -2318,7 +2318,10 @@ class LmuWindowsNarratorEventProcessorTest {
             val telemetryJsonSlot = slot<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every {
-                ttsEngine.speak(LmuWindowsBrakeWearLow(20, resolvedText = "残量20%です"), queue = false)
+                ttsEngine.speak(
+                    LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, resolvedText = "残量20%です"),
+                    queue = false,
+                )
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
@@ -2343,7 +2346,7 @@ class LmuWindowsNarratorEventProcessorTest {
             )
             processor.processBrakeWear(
                 brakeWear = brakeWear(frontLeft = 18),
-                events = listOf(LmuWindowsBrakeWearLow(20)),
+                events = listOf(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT)),
                 autoReadoutOrder = listOf(LmuWindowsReadoutItemKey.BrakeWear.Root),
                 queueEnabledStates = emptyMap(),
                 observedAtMs = 200L,
@@ -2370,7 +2373,7 @@ class LmuWindowsNarratorEventProcessorTest {
             assertContains(telemetryJsonSlot.captured, """"observedAtMs":200""")
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) {
-                ttsEngine.speak(LmuWindowsBrakeWearLow(20, resolvedText = "残量20%です"), false)
+                ttsEngine.speak(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, resolvedText = "残量20%です"), false)
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
@@ -2392,7 +2395,10 @@ class LmuWindowsNarratorEventProcessorTest {
             val telemetryJsonSlot = slot<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every {
-                ttsEngine.speak(LmuWindowsBrakeWearLow(20, resolvedText = "残量20%です"), queue = false)
+                ttsEngine.speak(
+                    LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, resolvedText = "残量20%です"),
+                    queue = false,
+                )
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
@@ -2409,7 +2415,7 @@ class LmuWindowsNarratorEventProcessorTest {
 
             processor.processBrakeWear(
                 brakeWear = brakeWear(frontLeft = 18),
-                events = listOf(LmuWindowsBrakeWearLow(20)),
+                events = listOf(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT)),
                 autoReadoutOrder = listOf(LmuWindowsReadoutItemKey.BrakeWear.Root),
                 queueEnabledStates = emptyMap(),
                 observedAtMs = 200L,
@@ -2429,7 +2435,7 @@ class LmuWindowsNarratorEventProcessorTest {
             assertContains(telemetryJsonSlot.captured, """"observedAtMs":200""")
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) {
-                ttsEngine.speak(LmuWindowsBrakeWearLow(20, resolvedText = "残量20%です"), false)
+                ttsEngine.speak(LmuWindowsBrakeWearLow(20, WheelIndex.FRONT_LEFT, resolvedText = "残量20%です"), false)
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(

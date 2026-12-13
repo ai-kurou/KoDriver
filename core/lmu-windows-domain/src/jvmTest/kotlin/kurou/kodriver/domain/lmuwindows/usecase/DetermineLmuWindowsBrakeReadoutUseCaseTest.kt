@@ -96,16 +96,35 @@ class DetermineLmuWindowsBrakeReadoutUseCaseTest {
     }
 
     @Test
-    fun `いずれかのブレーキ残量が閾値以下になると BrakeWearLow を返す`() {
+    fun `いずれかのブレーキ残量が閾値以下になると最も摩耗した輪と実測残量の BrakeWearLow を返す`() {
         val decision =
             brakeUseCase.determineBrakeWearLow(
                 state = LmuWindowsNarratorState(),
-                data = brakeWear(fl = 18),
+                data = brakeWear(fl = 18, rr = 15),
                 settings = settings(brakeWearLowThresholdPercent = 20),
             )
 
-        assertEquals(listOf(LmuWindowsBrakeWearLow(20)), decision.events)
+        assertEquals(listOf(LmuWindowsBrakeWearLow(15, WheelIndex.REAR_RIGHT)), decision.events)
         assertEquals(true, decision.state.brakeWearWarned)
+    }
+
+    @Test
+    fun `ブレーキ残量警告の実測残量は四捨五入する`() {
+        val data =
+            LmuWindowsBrakeWearRemainingData(
+                wheels =
+                    mapOf(
+                        WheelIndex.REAR_LEFT to LmuWindowsBrakeWearWheelRemaining(BrakeThicknessMeters(0.03f), 14.6f),
+                    ),
+            )
+        val decision =
+            brakeUseCase.determineBrakeWearLow(
+                state = LmuWindowsNarratorState(),
+                data = data,
+                settings = settings(brakeWearLowThresholdPercent = 20),
+            )
+
+        assertEquals(listOf(LmuWindowsBrakeWearLow(15, WheelIndex.REAR_LEFT)), decision.events)
     }
 
     @Test
@@ -117,7 +136,7 @@ class DetermineLmuWindowsBrakeReadoutUseCaseTest {
                 settings = settings(brakeWearLowThresholdPercent = 20),
             )
 
-        assertEquals(listOf(LmuWindowsBrakeWearLow(20)), decision.events)
+        assertEquals(listOf(LmuWindowsBrakeWearLow(20, WheelIndex.REAR_RIGHT)), decision.events)
     }
 
     @Test
@@ -156,7 +175,7 @@ class DetermineLmuWindowsBrakeReadoutUseCaseTest {
         val decision = brakeUseCase.determineBrakeWearLow(replacedState, brakeWear(fl = 10), settings())
 
         assertEquals(false, replacedState.brakeWearWarned)
-        assertEquals(listOf(LmuWindowsBrakeWearLow(20)), decision.events)
+        assertEquals(listOf(LmuWindowsBrakeWearLow(10, WheelIndex.FRONT_LEFT)), decision.events)
     }
 
     @Test
