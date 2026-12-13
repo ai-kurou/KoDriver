@@ -22,6 +22,8 @@ public data class AppScreenUiState(
     val selectedSimulator: Simulator = SELECTED_SIMULATOR_DEFAULT,
     /** 選択中のシミュレーターの手動読み上げセットで、ホットキーの登録に問題（競合・失敗）がある。 */
     val manualReadoutHotkeyProblem: Boolean = false,
+    /** ウェイクワードホットキーの登録に問題（競合・失敗）がある。その他タブのナビ項目に警告バッジを出す。 */
+    val wakeWordHotkeyProblem: Boolean = false,
 ) {
     /**
      * app:shared など `:core:domain` に依存しないモジュールへ渡すための、選択中シミュレーターの ID。

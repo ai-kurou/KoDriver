@@ -272,6 +272,7 @@ digraph G {
   ":feature:main" -> ":core:acr-windows-domain"
   ":feature:main" -> ":core:lmu-windows-domain"
   ":feature:main" -> ":core:manual-readout-domain"
+  ":feature:main" -> ":core:speech-recognition-domain"
   ":feature:main" -> ":core:debug-domain"
   ":feature:manual-readout-detail" -> ":core:domain"
   ":feature:manual-readout-detail" -> ":core:gt7-ps5-domain"
