@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -48,6 +49,7 @@ public class AppScreenViewModel internal constructor(
     private var updateCheckStarted = false
     private val _hasAppUpdate = MutableStateFlow(false)
     private val _accessLocalNetworkPermissionGranted = MutableStateFlow(checkAccessLocalNetworkPermissionGranted())
+    private val selectedSimulator = settingsUseCases.observeSelectedSimulator()
     public val uiState: StateFlow<AppScreenUiState> =
         AppScreenFlow(
             hasAppUpdate = _hasAppUpdate,
@@ -55,8 +57,8 @@ public class AppScreenViewModel internal constructor(
             keepScreenOn = settingsUseCases.observeEffectiveKeepScreenOn(),
             dynamicColorEnabled = settingsUseCases.observeDynamicColorEnabled(),
             hapticFeedbackEnabled = settingsUseCases.observeHapticFeedbackEnabled(),
-            selectedSimulator = settingsUseCases.observeSelectedSimulator(),
-            manualReadoutHotkeyProblem = manualReadoutHotkeyProblemFlow.hasProblem,
+            selectedSimulator = selectedSimulator,
+            manualReadoutHotkeyProblem = manualReadoutHotkeyProblemFlow.hasProblem(selectedSimulator.map { it.id }),
         ).uiState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppScreenUiState())
 
     private val _autoSwitchedSimulatorId = Channel<String>(Channel.BUFFERED)
