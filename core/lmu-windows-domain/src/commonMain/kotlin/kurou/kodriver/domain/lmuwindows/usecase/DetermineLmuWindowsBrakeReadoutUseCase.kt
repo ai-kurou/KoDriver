@@ -52,8 +52,12 @@ public class DetermineLmuWindowsBrakeReadoutUseCase {
         data: LmuWindowsBrakeWearRemainingData,
         settings: LmuWindowsNarratorReadoutSettings,
     ): LmuWindowsNarratorReadoutDecision {
-        val anyLow =
-            data.wheels.values.any { it.remainingPercent <= settings.brakeWearLowThresholdPercent }
+        // 最も摩耗した輪が閾値以下のときだけ警告対象にする。
+        val worn =
+            data.wheels.entries
+                .minByOrNull { it.value.remainingPercent }
+                ?.takeIf { it.value.remainingPercent <= settings.brakeWearLowThresholdPercent }
+        val anyLow = worn != null
         val shouldAnnounce =
             !state.brakeWearWarned && anyLow &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.BrakeWear.Root) &&
@@ -61,11 +65,11 @@ public class DetermineLmuWindowsBrakeReadoutUseCase {
         return LmuWindowsNarratorReadoutDecision(
             state = state.copy(brakeWearWarned = anyLow),
             events =
-                if (shouldAnnounce) {
-                    listOf(LmuWindowsBrakeWearLow(percent = settings.brakeWearLowThresholdPercent))
-                } else {
-                    emptyList()
-                },
+                listOfNotNull(
+                    worn?.takeIf { shouldAnnounce }?.let {
+                        LmuWindowsBrakeWearLow(percent = it.value.remainingPercent.roundToInt(), wheel = it.key)
+                    },
+                ),
         )
     }
 }

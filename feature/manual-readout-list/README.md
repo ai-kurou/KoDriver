@@ -148,9 +148,9 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 開始音とログには他の ACE 手動項目と同じ `RemainingFuel.Root` を使う。
 
 ACR の手動「タイヤ空気圧」は `AcrWindowsReadoutItemKey.TyrePressure.Root` を使い、`AcrWindowsVehicleData.tyrePressures` の有限値のうち
-4輪の最低値を四捨五入した整数 kPa で読む（ブレーキ温度は最高値）。未受信・鮮度切れ・有限値なしは「タイヤ空気圧はデータがありません」を読む。
-既定文言は `ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT`（「タイヤ空気圧は最低{kpa}キロパスカル」）。
-詳細画面ではタイヤカテゴリ、プレビューは190 kPa。自動の低下・上昇警告の閾値・状態は適用も変更もしない。
+最も空気圧が低い輪の輪名と値（四捨五入した整数 kPa）を読む（ブレーキ温度は最も高温の輪）。未受信・鮮度切れ・有限値なしは「タイヤ空気圧はデータがありません」を読む。
+既定文言は `ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT`（「{wheel}のタイヤ空気圧は{kpa}キロパスカル」）。
+詳細画面ではタイヤカテゴリ、プレビューはフロントレフト190 kPa。自動の低下・上昇警告の閾値・状態は適用も変更もしない。
 
 手動「前後車ギャップ」は新設の `AceWindowsReadoutItemKey.CarGap.Root`（`ace_windows_auto_car_gap`）を使う手動専用の1項目で、
 自動読み上げのスイッチ・保存設定は持たない（LMU の `ClassCarGap.Ahead` / `Behind` とは違い前後を1項目にまとめる）。
