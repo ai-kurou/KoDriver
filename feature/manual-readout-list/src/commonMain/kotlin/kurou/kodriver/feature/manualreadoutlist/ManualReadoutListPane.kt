@@ -213,6 +213,7 @@ internal fun ManualReadoutListPaneContent(
                                         setNumber = setNumber,
                                         canReadSet = uiState.canReadSets && set.itemKeys.isNotEmpty(),
                                         showHotkeyChip = showHotkeyChip,
+                                        hasHotkeyProblem = set.id in uiState.hotkeyProblemSetIds,
                                         onReadSet = { onReadSet(set.id) },
                                         onSetClick = { onSetClick(set.id) },
                                         onDeleteSet = { onDeleteSet(set.id) },
@@ -325,6 +326,7 @@ internal fun ManualReadoutListPaneContent(
                                             set = set,
                                             isSelected = set.id == uiState.selectedSetId,
                                             showHotkeyChip = showHotkeyChip,
+                                            hasHotkeyProblem = set.id in uiState.hotkeyProblemSetIds,
                                             canReadSet = uiState.canReadSets,
                                             onReadSet = { onReadSet(set.id) },
                                             onSetClick = {

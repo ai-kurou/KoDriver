@@ -213,6 +213,13 @@ class ManualReadoutListPlayButtonPaneTest {
     }
 
     @Test
+    fun `再生ボタン表示は登録に問題があるセットのチップに競合を表示する`() {
+        showPlayButtonHotkeySets(showHotkeyChip = true, hotkeyProblemSetIds = setOf("assigned"))
+        rule.onNodeWithText("⚠ Ctrl+Shift+A 競合", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("Ctrl+Shift+A", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `再生ボタン表示は非対応環境でチップを表示しない`() {
         showPlayButtonHotkeySets(showHotkeyChip = false)
         rule.onNodeWithText("Ctrl+Shift+A", useUnmergedTree = true).assertDoesNotExist()
@@ -349,13 +356,17 @@ class ManualReadoutListPlayButtonPaneTest {
         assertEquals(playHeight, addHeight)
     }
 
-    private fun showPlayButtonHotkeySets(showHotkeyChip: Boolean) {
+    private fun showPlayButtonHotkeySets(
+        showHotkeyChip: Boolean,
+        hotkeyProblemSetIds: Set<String> = emptySet(),
+    ) {
         rule.setContent {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState =
                         ManualReadoutListUiState(
                             playButtonLayoutEnabled = true,
+                            hotkeyProblemSetIds = hotkeyProblemSetIds,
                             sets =
                                 listOf(
                                     ManualReadoutSet(

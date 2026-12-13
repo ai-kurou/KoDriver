@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutHotkeyRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
@@ -43,6 +44,7 @@ class ManualReadoutListModuleTest {
     private val requestRepository: ManualReadoutRequestRepository = mockk()
     private val layoutRepository: ManualReadoutPlayButtonLayoutEnabledPreferencesRepository = mockk()
     private val startSoundRepository: ManualReadoutStartSoundEnabledPreferencesRepository = mockk()
+    private val hotkeyRepository: ManualReadoutHotkeyRepository = mockk()
     private val dispatcher = UnconfinedTestDispatcher()
     private val lmuRepository: ManualReadoutSetPreferencesRepository = mockk()
     private val gt7Repository: ManualReadoutSetPreferencesRepository = mockk()
@@ -80,6 +82,7 @@ class ManualReadoutListModuleTest {
                         manualReadoutListModule,
                         module {
                             single<ManualReadoutRequestRepository> { requestRepository }
+                            single<ManualReadoutHotkeyRepository> { hotkeyRepository }
                             single<ManualReadoutPlayButtonLayoutEnabledPreferencesRepository> { layoutRepository }
                             single<ManualReadoutStartSoundEnabledPreferencesRepository> { startSoundRepository }
                             repositories.forEach { (id, repository) ->
