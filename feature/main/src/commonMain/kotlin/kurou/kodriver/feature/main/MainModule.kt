@@ -52,7 +52,7 @@ public val mainModule: Module =
         viewModel { AppScreenViewModel(get(), currentAppVersion(), get(), get(), get()) }
         viewModelOf(::ConnectionBannerViewModel)
         viewModelOf(::LowVolumeWarningViewModel)
-        // 手動タブのバッジ用に、手動読み上げ対応の全シミュレーターのセットとホットキー登録状態を集計する
+        // 手動タブのバッジ用に、手動読み上げ対応シミュレーターのセットとホットキー登録状態を引けるようにする（集計は選択中のシミュレーターのみ）
         factory {
             val observeSets =
                 ReadoutItemKeyRegistry.manualReadoutSpecs.associate { (simulatorId, _) ->
