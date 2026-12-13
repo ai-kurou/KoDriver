@@ -71,7 +71,7 @@ internal class WakeWordHotkeyRepositoryImpl(
 
     override suspend fun retryRegistration() {
         val current = state.value
-        if (current is HotkeyRegistrationState.Conflict || current is HotkeyRegistrationState.Failed) {
+        if (current.isProblem) {
             retries.update { it + 1 }
         }
     }
