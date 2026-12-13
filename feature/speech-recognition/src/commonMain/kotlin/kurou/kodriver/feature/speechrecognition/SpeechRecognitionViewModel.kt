@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kurou.kodriver.domain.captureErrorTypeOnly
@@ -170,14 +171,24 @@ internal class SpeechRecognitionViewModel(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        captureErrorTypeOnly(e)
-                        // 一覧も保存済みの選択も読めないときは、始まらない理由が分かるよう失敗状態にする
-                        onFailed(SpeechRecognitionFailureReason.MicrophoneUnavailable)
+                        onLaunchRefreshFailed(e, isActive)
                         return@launch
                     }
                 // 取得中の操作（スイッチ・デバイス選択・停止・背面化）はこのジョブを取り消すため、ここへ来るのは何も操作されなかった場合だけ
                 if (devices.hasSavedSelection && devices.selected != null) start()
             }
+    }
+
+    /**
+     * 起動時の一覧の取得失敗を処理する。取り消された起動（[launchActive] が false）は、新しい操作の状態を上書きしない。
+     * 一覧も保存済みの選択も読めないときは、始まらない理由が分かるよう失敗状態にする。
+     */
+    private fun onLaunchRefreshFailed(
+        e: Exception,
+        launchActive: Boolean,
+    ) {
+        captureErrorTypeOnly(e)
+        if (launchActive) onFailed(SpeechRecognitionFailureReason.MicrophoneUnavailable)
     }
 
     /** スイッチの操作。マイクの権限が未許可なら [requestPermission] で要求し、結果を [onPermissionResult] で受ける。 */

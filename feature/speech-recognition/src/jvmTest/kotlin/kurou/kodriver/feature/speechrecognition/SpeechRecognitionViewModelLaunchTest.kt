@@ -33,6 +33,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /** デスクトップで、起動時に保存済みの入力デバイスがあれば聞き取りを自動で始める動作（[SpeechRecognitionViewModel.onAppLaunched]）のテスト。 */
@@ -142,6 +143,22 @@ class SpeechRecognitionViewModelLaunchTest {
         assertEquals(SpeechRecognitionStatus.MicrophoneUnavailable, viewModel.uiState.value.status)
         verify(exactly = 0) { speechRepository.observeRecognition() }
         confirmVerified(speechRepository)
+    }
+
+    @Test
+    fun `取り消された起動の一覧の取得失敗は新しい聞き取りの状態を上書きしない`() {
+        selectedRepository.saved.value = "Mic B"
+        val gate = CompletableDeferred<Unit>().also { deviceRepository.gate = it }
+        deviceRepository.gateIgnoresCancellation = true
+        deviceRepository.error = IllegalStateException("devices")
+        val viewModel = createViewModel()
+        viewModel.onAppLaunched()
+
+        viewModel.onEnabledChange(true) {}
+        gate.complete(Unit)
+
+        assertTrue(viewModel.uiState.value.enabled)
+        assertNotEquals(SpeechRecognitionStatus.MicrophoneUnavailable, viewModel.uiState.value.status)
     }
 
     @Test
