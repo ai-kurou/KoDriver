@@ -26,6 +26,7 @@ Windows デスクトップでは、各セット行の左側にセット名・項
 - `ManualReadoutListPaneHeaderTest.kt`: 表示切り替えセグメントの選択状態・未選択側だけの切り替え通知と、セット数の表示・更新・0件時の非表示を確認する JVM テスト。
 - `ManualReadoutListPaneTest.kt`: 再生タイルの再生・無効状態・長押しメニューの編集・削除・追加タイル・空グリッド、およびホットキーチップの割り当て済み・未設定・非対応時の表示分岐と、Content のセット追加 FAB の表示とクリック・見出し・空状態の表示分岐・複数セットのタイトルと項目数・読み上げボタンの有効/無効状態とセット ID の送信・ヘルプの表示とホットキー説明の表示分岐を確認する JVM テスト。
 - `ManualReadoutListPaneScreenshotTest.kt`: 再生ボタン表示（割り当て済みチップ付き）、見出し・セット追加 FAB 付きの空状態・読み上げボタンが有効な LMU の保存済みセット一覧と説明シート（ホットキーあり・なし）を確認する Desktop/JVM 向けスクリーンショットテスト。
+- `ManualReadoutListPaneHotkeyProblemScreenshotTest.kt`: ホットキーの登録が競合・失敗したセットのチップ（赤枠の「⚠ … 競合」）を、標準表示と再生ボタン表示で、正常なセットと並べて確認する Desktop/JVM 向けスクリーンショットテスト。
 - `ManualReadoutHintSheetContentScreenshotTest.kt`: Android 版の説明シート（ホットキーの説明なし）を確認する Android 向けスクリーンショットテスト。Windows デスクトップ版と表示内容が異なるため追加している。
 
 手動の「燃料残り周回数」の仕様は [`core/lmu-windows-domain/README.md`](../../core/lmu-windows-domain/README.md) を参照。
