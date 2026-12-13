@@ -6,12 +6,21 @@ import kotlin.test.assertEquals
 
 class LmuWindowsTyreTemperatureReadoutTextTest {
     @Test
-    fun `低温の既定文言は温度プレースホルダーを含み温度に置換する`() {
+    fun `温度プレースホルダーのみの文言は温度に置換し未知トークンを返す`() {
+        val template = "温度{celsius}"
+
+        assertEquals("温度30", formatLmuWindowsTyreTemperatureReadoutText(template, 30))
+        assertEquals(listOf("{wheel}"), findUnknownLmuWindowsTyreTemperatureReadoutPlaceholders("{wheel}$template"))
+    }
+
+    @Test
+    fun `低温の既定文言は輪名と温度のプレースホルダーを含み輪名と温度に置換する`() {
         val template = LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
 
-        assertEquals("タイヤ低温{celsius}℃", template)
-        assertEquals("タイヤ低温30℃", formatLmuWindowsTyreTemperatureReadoutText(template, 30))
-        assertEquals(emptyList(), findUnknownLmuWindowsTyreTemperatureReadoutPlaceholders(template))
+        assertEquals("タイヤ低温 {wheel} {celsius}℃", template)
+        assertEquals(emptyList(), findUnknownLmuWindowsTyreColdReadoutPlaceholders(template))
+        assertEquals(listOf("{x}"), findUnknownLmuWindowsTyreColdReadoutPlaceholders("{wheel}{x}{celsius}"))
+        assertEquals("タイヤ低温 リアライト 30℃", formatLmuWindowsTyreColdReadoutText(template, WheelIndex.REAR_RIGHT, 30))
     }
 
     @Test

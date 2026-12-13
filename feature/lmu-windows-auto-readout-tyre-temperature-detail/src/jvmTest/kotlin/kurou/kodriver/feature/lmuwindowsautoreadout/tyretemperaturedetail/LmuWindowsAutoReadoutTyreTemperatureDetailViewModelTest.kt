@@ -481,15 +481,15 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailViewModelTest {
             stubReadout(available = true)
             every { observeVolume() } returns flowOf(60)
             coEvery { playStartSound(LmuWindowsReadoutItemKey.TyreTemperature.Root) } returns Unit
-            coEvery { speakText("注意60℃{unknown}", volume = 60) } returns Unit
+            coEvery { speakText("注意フロントレフト60℃{unknown}", volume = 60) } returns Unit
             val viewModel = createViewModel()
-            viewModel.onLowWarningPreviewClicked("注意{celsius}℃{unknown}")
+            viewModel.onLowWarningPreviewClicked("注意{wheel}{celsius}℃{unknown}")
             verify(exactly = 1) { observeVolume() }
             coVerify(exactly = 1) { playStartSound(LmuWindowsReadoutItemKey.TyreTemperature.Root) }
-            coVerify(exactly = 1) { speakText("注意60℃{unknown}", volume = 60) }
+            coVerify(exactly = 1) { speakText("注意フロントレフト60℃{unknown}", volume = 60) }
             coVerifyOrder {
                 playStartSound(LmuWindowsReadoutItemKey.TyreTemperature.Root)
-                speakText("注意60℃{unknown}", volume = 60)
+                speakText("注意フロントレフト60℃{unknown}", volume = 60)
             }
             confirmVerified(observeVolume, playStartSound, speakText)
         }

@@ -279,9 +279,9 @@ class LmuWindowsReadoutTextSpeakerTest {
                     verifyObserved = { verify(exactly = 2) { observeTyreOverheatReadoutText() } },
                 ),
                 SpeakCase(
-                    event = LmuWindowsTyreCold(60),
-                    template = "温度{celsius}℃、{unknown}",
-                    expected = "温度60℃、{unknown}",
+                    event = LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT),
+                    template = "{wheel}温度{celsius}℃、{unknown}",
+                    expected = "フロントレフト温度60℃、{unknown}",
                     stub = { every { observeTyreColdReadoutText() } returns flowOf(it) },
                     verifyObserved = { verify(exactly = 2) { observeTyreColdReadoutText() } },
                 ),

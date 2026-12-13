@@ -66,10 +66,14 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
             previousGamePhase != null &&
                 raceFlags.gamePhase != previousGamePhase &&
                 raceFlags.gamePhase in settings.tyreTemperatureLowWarningPhases
-        val finiteCelsius = data.wheels.values.finiteCelsius()
-        val anyCold = finiteCelsius.any { it <= TYRE_LOW_WARNING_THRESHOLD_CELSIUS }
+        // 閾値以下の輪のうち最も低温の輪を警告対象にする。
+        val coldest =
+            data.wheels.entries
+                .filter { it.value.value.isFinite() }
+                .minByOrNull { it.value.value }
+                ?.takeIf { it.value.value <= TYRE_LOW_WARNING_THRESHOLD_CELSIUS }
         val shouldAnnounce =
-            enteringTargetPhase && anyCold &&
+            enteringTargetPhase && coldest != null &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreTemperature.Root) &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreTemperature.LowWarning)
         return LmuWindowsNarratorReadoutDecision(
@@ -77,7 +81,7 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
             events =
                 if (shouldAnnounce) {
                     listOf(
-                        LmuWindowsTyreCold(celsius = finiteCelsius.max().roundToInt()),
+                        LmuWindowsTyreCold(celsius = coldest.value.value.roundToInt(), wheel = coldest.key),
                     )
                 } else {
                     emptyList()

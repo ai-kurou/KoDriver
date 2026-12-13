@@ -19,7 +19,7 @@ LMUの4種類のフラッグ本文と車両接近開始時・継続時の左右�
 | ブレーキ摩耗 | `BrakeWear.Root` / `WarningReadout` | `LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT`（「ブレーキ摩耗 {wheel} 残り{percent}%」） | `{wheel}`（最も摩耗した輪の輪名）・`{percent}`（その輪の実測残量、四捨五入） | `LMU_WINDOWS_VEHICLE_CLASS_BRAKE_WEAR_LOW_THRESHOLD_PERCENT_*_DEFAULT`（各20） | いずれかの輪が閾値以下で1回。全輪が閾値超で再武装 |
 | ブレーキ過熱 | `BrakeTemperature.Root` / `WarningReadout` | `LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT`（「ブレーキ過熱 {wheel} {celsius}度」） | `{wheel}`（最も高温のブレーキの輪名）・`{celsius}`（その温度の四捨五入） | `LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_*_DEFAULT`（クラス別） | 全クラス共通の文言 |
 | タイヤ過熱 | `TyreTemperature.Root` / `OverheatWarning` | `LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT`（「タイヤ過熱 {wheel} {celsius}℃」） | `{wheel}`（判定時に最も高温の輪名）・`{celsius}`（その輪のカーカス温度を四捨五入） | 保存済みの高温閾値 | 過熱・解除判定は従来どおり |
-| タイヤ低温 | `TyreTemperature.Root` / `LowWarning` | `LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT`（「タイヤ低温{celsius}℃」） | `{celsius}`（判定時の全輪最高温度） | 試聴は60℃固定 | 低温判定は従来どおり |
+| タイヤ低温 | `TyreTemperature.Root` / `LowWarning` | `LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT`（「タイヤ低温 {wheel} {celsius}℃」） | `{wheel}`（判定時に最も低温の輪名）・`{celsius}`（その輪のカーカス温度を四捨五入） | 試聴は輪名「フロントレフト」・60℃固定 | 低温判定は従来どおり |
 | 車両故障 オーバーヒート | `VehicleDamage.Root` / `Overheat` | `LMU_WINDOWS_VEHICLE_DAMAGE_OVERHEAT_READOUT_TEXT_DEFAULT`（「オーバーヒート」） | なし | なし | `Root` と `Overheat` の有効状態 |
 | 車両故障 部品脱落 | `VehicleDamage.Root` / `PartDetached` | `LMU_WINDOWS_VEHICLE_DAMAGE_PART_DETACHED_READOUT_TEXT_DEFAULT`（「部品脱落」） | なし | なし | `Root` と `PartDetached` の有効状態 |
 | 車両故障 タイヤ脱落 | `VehicleDamage.Root` / `TyreDetached` | `LMU_WINDOWS_VEHICLE_DAMAGE_TYRE_DETACHED_READOUT_TEXT_DEFAULT`（「タイヤ脱落」） | なし | なし | `Root` と `TyreDetached` の有効状態 |
@@ -62,7 +62,7 @@ Koinモジュールは`ObserveVoiceSpeedUseCase`・`ObserveVoicePitchUseCase`を
 
 バーチャルエネルギー残量警告は設定した閾値（%）をイベントに持ち、保存文言の `{percent}` をその閾値に置換する。実際の残量は置換値に使わない。空白文言・TTS利用不可時は開始音も要求せず、ログに空文字と `SKIPPED` を記録する。残量警告の収録WAVは使用しない。
 
-LMUタイヤ過熱警告は保存した自由文言の `{wheel}` を、警告を発生させた判定時点で最も高温の輪の輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、`{celsius}` をその輪のカーカス温度を四捨五入した整数（℃）に置換してOS標準TTSで読み上げる。低温警告は `{celsius}` のみ対応し、全輪の最高カーカス温度を四捨五入した整数に置換する（`{wheel}` は対応しない）。判定時に解決した本文をイベントの `resolvedText` に保持し、キュー待機中に設定が変わっても発話とログを一致させる。既定文言は「タイヤ過熱 {wheel} {celsius}℃」「タイヤ低温{celsius}℃」。DataStore の保存済み文言は変更せず、未設定の場合と「デフォルトに戻す」操作で新しい既定文言を使用する。DataStore の移行は不要。詳細画面は挿入チップと未知プレースホルダーの警告を提供し、試聴では過熱は輪名「フロントレフト」と選択中車両クラスの高温閾値（スライダーの現在値）、低温は60℃固定に置換する。空白文言・TTS利用不可時は開始音も要求せず、ログに空文字と `SKIPPED` を記録する。収録WAVへのフォールバックは行わない。開始音・優先度・キュー設定と試聴の開始音は `TyreTemperature.Root` を参照する。
+LMUタイヤ過熱警告は保存した自由文言の `{wheel}` を、警告を発生させた判定時点で最も高温の輪の輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、`{celsius}` をその輪のカーカス温度を四捨五入した整数（℃）に置換してOS標準TTSで読み上げる。低温警告も同様に `{wheel}` を判定時に最も低温の輪の輪名に、`{celsius}` をその輪のカーカス温度を四捨五入した整数に置換する。判定時に解決した本文をイベントの `resolvedText` に保持し、キュー待機中に設定が変わっても発話とログを一致させる。既定文言は「タイヤ過熱 {wheel} {celsius}℃」「タイヤ低温 {wheel} {celsius}℃」。DataStore の保存済み文言は変更せず、未設定の場合と「デフォルトに戻す」操作で新しい既定文言を使用する。DataStore の移行は不要。詳細画面は挿入チップと未知プレースホルダーの警告を提供し、試聴では過熱は輪名「フロントレフト」と選択中車両クラスの高温閾値（スライダーの現在値）、低温は輪名「フロントレフト」と60℃固定に置換する。空白文言・TTS利用不可時は開始音も要求せず、ログに空文字と `SKIPPED` を記録する。収録WAVへのフォールバックは行わない。開始音・優先度・キュー設定と試聴の開始音は `TyreTemperature.Root` を参照する。
 
 タイヤ摩耗警告は判定時に最も摩耗した輪とその実測残存率（四捨五入した整数%）をイベントに持ち、保存文言の `{wheel}`（輪名）と `{percent}`（その残存率）に置換する。判定時に解決した文言を `resolvedText` に保持し、キュー待機中の設定変更でもログと発話を一致させる。空白文言・TTS利用不可時は開始音も要求せず、ログに空文字と `SKIPPED` を記録する。`tyre_wear_caution.wav` は廃止し、WAVへはフォールバックしない。
 

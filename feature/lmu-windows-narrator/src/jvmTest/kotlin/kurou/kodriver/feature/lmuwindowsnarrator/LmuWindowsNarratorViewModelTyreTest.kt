@@ -349,11 +349,11 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
                 tyreTemperatureLowWarningPhasesOverride = mapOf(SessionPhase.GARAGE to true),
             )
             flagChannel.send(clearFlags(gamePhase = SessionPhase.GREEN_FLAG))
-            channel.send(tyreTemperature(fl = 55.0))
+            channel.send(tyreTemperature(fl = 55.0, fr = 80.0, rl = 80.0, rr = 80.0))
 
             flagChannel.send(clearFlags(gamePhase = SessionPhase.GARAGE))
 
-            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreCold(55, "タイヤを温めて")), spokenTexts)
+            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreCold(55, WheelIndex.FRONT_LEFT, "タイヤを温めて")), spokenTexts)
         }
 
     @Test
