@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kurou.kodriver.domain.captureErrorTypeOnly
@@ -150,7 +151,8 @@ internal class SpeechRecognitionViewModel(
      * アプリの起動時に一度だけ呼び、条件を満たせば聞き取りを自動で始める。前面に戻ったときの再開は [onAppForegrounded] が担う。
      * 権限が未許可なら何もしない（起動時に権限ダイアログは出さない）。
      * 入力デバイスを選べるプラットフォームでは、ユーザーがデバイスを選んで保存している場合だけ始める
-     * （保存名が一覧になければ先頭のデバイスで開く）。開けなければ通常の失敗状態になり、やり直さない。
+     * （保存名が一覧になければ先頭のデバイスで開く）。開けない場合のほか、一覧や保存済みの選択を取得できなかった場合も
+     * 通常の失敗状態（マイクを使えない）になり、やり直さない。
      */
     fun onAppLaunched() {
         if (launchHandled) return
@@ -169,12 +171,24 @@ internal class SpeechRecognitionViewModel(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        captureErrorTypeOnly(e)
+                        onLaunchRefreshFailed(e, isActive)
                         return@launch
                     }
                 // 取得中の操作（スイッチ・デバイス選択・停止・背面化）はこのジョブを取り消すため、ここへ来るのは何も操作されなかった場合だけ
                 if (devices.hasSavedSelection && devices.selected != null) start()
             }
+    }
+
+    /**
+     * 起動時の一覧の取得失敗を処理する。取り消された起動（[launchActive] が false）は、新しい操作の状態を上書きしない。
+     * 一覧も保存済みの選択も読めないときは、始まらない理由が分かるよう失敗状態にする。
+     */
+    private fun onLaunchRefreshFailed(
+        e: Exception,
+        launchActive: Boolean,
+    ) {
+        captureErrorTypeOnly(e)
+        if (launchActive) onFailed(SpeechRecognitionFailureReason.MicrophoneUnavailable)
     }
 
     /** スイッチの操作。マイクの権限が未許可なら [requestPermission] で要求し、結果を [onPermissionResult] で受ける。 */
