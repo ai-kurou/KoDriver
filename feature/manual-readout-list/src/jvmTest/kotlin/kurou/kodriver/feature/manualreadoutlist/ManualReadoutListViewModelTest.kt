@@ -22,18 +22,21 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutHotkeyRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.usecase.AddManualReadoutSetUseCase
 import kurou.kodriver.domain.manualreadout.usecase.DeleteManualReadoutSetUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.RequestManualReadoutUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutStartSoundEnabledUseCase
+import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import java.io.IOException
@@ -53,6 +56,7 @@ class ManualReadoutListViewModelTest {
     private val repository: ManualReadoutSetPreferencesRepository = mockk()
     private val layoutRepository: ManualReadoutPlayButtonLayoutEnabledPreferencesRepository = mockk()
     private val startSoundRepository: ManualReadoutStartSoundEnabledPreferencesRepository = mockk()
+    private val hotkeyRepository: ManualReadoutHotkeyRepository = mockk()
 
     @BeforeTest
     fun setUp() {
@@ -83,6 +87,10 @@ class ManualReadoutListViewModelTest {
                         PlayButtonLayoutUseCases(
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                        ),
+                    observeHotkeyRegistrationState =
+                        ObserveManualReadoutHotkeyRegistrationStateUseCase(
+                            hotkeyRepository,
                         ),
                     startSoundUseCases =
                         StartSoundUseCases(
@@ -124,6 +132,10 @@ class ManualReadoutListViewModelTest {
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                         ),
+                    observeHotkeyRegistrationState =
+                        ObserveManualReadoutHotkeyRegistrationStateUseCase(
+                            hotkeyRepository,
+                        ),
                     startSoundUseCases =
                         StartSoundUseCases(
                             observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
@@ -160,6 +172,10 @@ class ManualReadoutListViewModelTest {
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                         ),
+                    observeHotkeyRegistrationState =
+                        ObserveManualReadoutHotkeyRegistrationStateUseCase(
+                            hotkeyRepository,
+                        ),
                     startSoundUseCases =
                         StartSoundUseCases(
                             observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
@@ -192,6 +208,10 @@ class ManualReadoutListViewModelTest {
                         PlayButtonLayoutUseCases(
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                        ),
+                    observeHotkeyRegistrationState =
+                        ObserveManualReadoutHotkeyRegistrationStateUseCase(
+                            hotkeyRepository,
                         ),
                     startSoundUseCases =
                         StartSoundUseCases(
@@ -232,6 +252,10 @@ class ManualReadoutListViewModelTest {
                         PlayButtonLayoutUseCases(
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                        ),
+                    observeHotkeyRegistrationState =
+                        ObserveManualReadoutHotkeyRegistrationStateUseCase(
+                            hotkeyRepository,
                         ),
                     startSoundUseCases =
                         StartSoundUseCases(
@@ -277,6 +301,10 @@ class ManualReadoutListViewModelTest {
                             observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                             save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                         ),
+                    observeHotkeyRegistrationState =
+                        ObserveManualReadoutHotkeyRegistrationStateUseCase(
+                            hotkeyRepository,
+                        ),
                     startSoundUseCases =
                         StartSoundUseCases(
                             observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
@@ -319,6 +347,10 @@ class ManualReadoutListViewModelTest {
                             PlayButtonLayoutUseCases(
                                 observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                                 save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                            ),
+                        observeHotkeyRegistrationState =
+                            ObserveManualReadoutHotkeyRegistrationStateUseCase(
+                                hotkeyRepository,
                             ),
                         startSoundUseCases =
                             StartSoundUseCases(
@@ -367,6 +399,7 @@ class ManualReadoutListViewModelTest {
                         ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
                         SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
                     ),
+                    ObserveManualReadoutHotkeyRegistrationStateUseCase(hotkeyRepository),
                 )
             val collection = backgroundScope.launch(dispatcher) { viewModel.uiState.collect {} }
             try {
@@ -397,6 +430,51 @@ class ManualReadoutListViewModelTest {
             }
         }
 
+    @Test
+    fun `ホットキーを割り当てたセットの登録状態を購読して競合セットをUiStateに反映する`() =
+        runTest(dispatcher) {
+            every { repository.observeSets() } returns
+                MutableStateFlow(listOf(ManualReadoutSet(id = "assigned", hotkeyVirtualKeyCode = 0x41)))
+            every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
+            every { hotkeyRepository.registrationStateStream(Simulator.LmuWindows.id, "assigned") } returns
+                MutableStateFlow(HotkeyRegistrationState.Conflict)
+            val viewModel =
+                ManualReadoutListViewModel(
+                    simulatorId = Simulator.LmuWindows.id,
+                    requestManualReadout = RequestManualReadoutUseCase(requestRepository),
+                    observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
+                    addManualReadoutSet = AddManualReadoutSetUseCase(repository),
+                    deleteManualReadoutSet = DeleteManualReadoutSetUseCase(repository),
+                    playButtonLayoutUseCases =
+                        PlayButtonLayoutUseCases(
+                            observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                            save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                        ),
+                    observeHotkeyRegistrationState =
+                        ObserveManualReadoutHotkeyRegistrationStateUseCase(
+                            hotkeyRepository,
+                        ),
+                    startSoundUseCases =
+                        StartSoundUseCases(
+                            observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                            save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                        ),
+                )
+            val collection = backgroundScope.launch(dispatcher) { viewModel.uiState.collect {} }
+            try {
+                assertEquals(
+                    setOf("assigned"),
+                    viewModel.uiState.first { it.hotkeyProblemSetIds.isNotEmpty() }.hotkeyProblemSetIds,
+                )
+                verify(exactly = 1) { repository.observeSets() }
+                verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.LmuWindows.id, "assigned") }
+                confirmVerified(repository, hotkeyRepository)
+            } finally {
+                collection.cancel()
+                viewModel.viewModelScope.cancel()
+            }
+        }
+
     private fun captureErrorViewModel(generateSetId: () -> String = { "generated" }): ManualReadoutListViewModel {
         every { repository.observeSets() } returns MutableStateFlow(emptyList())
         every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
@@ -411,6 +489,7 @@ class ManualReadoutListViewModelTest {
                     observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                     save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
                 ),
+            observeHotkeyRegistrationState = ObserveManualReadoutHotkeyRegistrationStateUseCase(hotkeyRepository),
             startSoundUseCases =
                 StartSoundUseCases(
                     observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),

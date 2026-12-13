@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.Res
+import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_hotkey_conflict
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_hotkey_unassigned
 import org.jetbrains.compose.resources.stringResource
 
@@ -24,9 +25,15 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ManualReadoutHotkeyChip(
     set: ManualReadoutSet,
     playButtonLayout: Boolean = false,
+    hasProblem: Boolean = false,
 ) {
     val label = manualReadoutHotkeyLabel(set.hotkeyModifiers, set.hotkeyVirtualKeyCode)
-    val borderColor = if (label == null) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.outline
+    val borderColor =
+        when {
+            hasProblem -> MaterialTheme.colorScheme.error
+            label == null -> MaterialTheme.colorScheme.outlineVariant
+            else -> MaterialTheme.colorScheme.outline
+        }
     Surface(
         shape = MaterialTheme.shapes.small,
         color =
@@ -48,7 +55,12 @@ internal fun ManualReadoutHotkeyChip(
         border = BorderStroke(1.dp, borderColor),
     ) {
         Text(
-            text = label ?: stringResource(Res.string.manual_readout_list_hotkey_unassigned),
+            text =
+                when {
+                    label == null -> stringResource(Res.string.manual_readout_list_hotkey_unassigned)
+                    hasProblem -> stringResource(Res.string.manual_readout_list_hotkey_conflict, label)
+                    else -> label
+                },
             style = MaterialTheme.typography.labelSmall,
             modifier =
                 Modifier

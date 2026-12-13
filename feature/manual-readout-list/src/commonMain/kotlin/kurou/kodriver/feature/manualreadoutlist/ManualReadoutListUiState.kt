@@ -11,4 +11,6 @@ internal data class ManualReadoutListUiState(
     val sets: List<ManualReadoutSet> = emptyList(),
     val playButtonLayoutEnabled: Boolean = MANUAL_READOUT_PLAY_BUTTON_LAYOUT_ENABLED_DEFAULT,
     val startSoundEnabled: Boolean = MANUAL_READOUT_START_SOUND_ENABLED_DEFAULT,
+    /** ホットキーの登録が競合または失敗しているセットの ID。 */
+    val hotkeyProblemSetIds: Set<String> = emptySet(),
 )

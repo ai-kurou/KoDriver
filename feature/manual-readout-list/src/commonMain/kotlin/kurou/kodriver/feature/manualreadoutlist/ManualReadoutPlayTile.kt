@@ -61,6 +61,7 @@ internal fun ManualReadoutSetPlayButton(
     setNumber: Int,
     canReadSet: Boolean,
     showHotkeyChip: Boolean,
+    hasHotkeyProblem: Boolean,
     onReadSet: () -> Unit,
     onSetClick: () -> Unit,
     onDeleteSet: () -> Unit,
@@ -128,7 +129,7 @@ internal fun ManualReadoutSetPlayButton(
                 var lastAssignedSet by remember { mutableStateOf(set) }
                 if (hasHotkeyLabel) lastAssignedSet = set
                 KoDriverCollapsibleVisibility(visible = showHotkeyChip && hasHotkeyLabel) {
-                    ManualReadoutHotkeyChip(lastAssignedSet, playButtonLayout = true)
+                    ManualReadoutHotkeyChip(lastAssignedSet, playButtonLayout = true, hasProblem = hasHotkeyProblem)
                 }
             }
         }

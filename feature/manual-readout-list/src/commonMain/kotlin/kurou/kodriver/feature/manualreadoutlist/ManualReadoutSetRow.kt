@@ -79,6 +79,7 @@ internal fun ManualReadoutSetRow(
     set: ManualReadoutSet,
     isSelected: Boolean,
     showHotkeyChip: Boolean,
+    hasHotkeyProblem: Boolean,
     canReadSet: Boolean,
     onReadSet: () -> Unit,
     onSetClick: () -> Unit,
@@ -157,7 +158,7 @@ internal fun ManualReadoutSetRow(
                 )
                 ManualReadoutCategoryChips(categories, set.itemKeys.size)
                 KoDriverCollapsibleVisibility(visible = showHotkeyChip) {
-                    ManualReadoutHotkeyChip(set)
+                    ManualReadoutHotkeyChip(set, hasProblem = hasHotkeyProblem)
                 }
             }
             FilledIconButton(

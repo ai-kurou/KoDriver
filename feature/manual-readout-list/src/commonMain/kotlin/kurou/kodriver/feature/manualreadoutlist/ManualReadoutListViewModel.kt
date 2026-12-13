@@ -9,6 +9,7 @@ import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
 import kurou.kodriver.domain.manualreadout.usecase.AddManualReadoutSetUseCase
 import kurou.kodriver.domain.manualreadout.usecase.DeleteManualReadoutSetUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
@@ -40,6 +41,7 @@ internal class ManualReadoutListViewModel(
     private val deleteManualReadoutSet: DeleteManualReadoutSetUseCase,
     private val playButtonLayoutUseCases: PlayButtonLayoutUseCases,
     private val startSoundUseCases: StartSoundUseCases,
+    observeHotkeyRegistrationState: ObserveManualReadoutHotkeyRegistrationStateUseCase,
     private val generateSetId: () -> String = { Uuid.random().toString() },
 ) : ViewModel() {
     private val selectedSetId = MutableStateFlow<String?>(null)
@@ -51,6 +53,7 @@ internal class ManualReadoutListViewModel(
             playButtonLayoutEnabled = playButtonLayoutUseCases.observe(),
             startSoundEnabled = startSoundUseCases.observe(),
             simulatorId = simulatorId,
+            hotkeyRegistrationState = { setId -> observeHotkeyRegistrationState(simulatorId, setId) },
         )
 
     val uiState =

@@ -2,6 +2,7 @@ package kurou.kodriver.feature.manualreadoutlist
 
 import kurou.kodriver.domain.manualreadout.usecase.AddManualReadoutSetUseCase
 import kurou.kodriver.domain.manualreadout.usecase.DeleteManualReadoutSetUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
@@ -33,6 +34,7 @@ public val manualReadoutListModule: Module =
                         observe = ObserveManualReadoutStartSoundEnabledUseCase(get()),
                         save = SaveManualReadoutStartSoundEnabledUseCase(get()),
                     ),
+                observeHotkeyRegistrationState = ObserveManualReadoutHotkeyRegistrationStateUseCase(get()),
             )
         }
     }
