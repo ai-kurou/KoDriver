@@ -9,6 +9,7 @@ digraph G {
   ":feature:acr-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:main" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:manual-readout-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:manual-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -28,6 +29,8 @@ digraph G {
   ":feature:gt7-ps5-narrator" -> ":core:manual-readout-domain"
   ":feature:lmu-windows-narrator" -> ":core:domain"
   ":feature:lmu-windows-narrator" -> ":core:manual-readout-domain"
+  ":feature:main" -> ":core:domain"
+  ":feature:main" -> ":core:manual-readout-domain"
   ":feature:manual-readout-detail" -> ":core:domain"
   ":feature:manual-readout-detail" -> ":core:manual-readout-domain"
   ":feature:manual-readout-list" -> ":core:domain"

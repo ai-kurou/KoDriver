@@ -9,6 +9,7 @@ digraph G {
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:gt7-ps5-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:lmu-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:manual-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:server-connection-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":feature:main" [fillcolor="#C8E6C9", color="#43A047", penwidth=2.5]
   ":app:shared" -> ":feature:main"
@@ -17,6 +18,7 @@ digraph G {
   ":core:debug-domain" -> ":core:domain"
   ":core:gt7-ps5-domain" -> ":core:domain"
   ":core:lmu-windows-domain" -> ":core:domain"
+  ":core:manual-readout-domain" -> ":core:domain"
   ":core:server-connection-domain" -> ":core:domain"
   ":feature:main" -> ":core:domain"
   ":feature:main" -> ":core:server-connection-domain"
@@ -24,6 +26,7 @@ digraph G {
   ":feature:main" -> ":core:ace-windows-domain"
   ":feature:main" -> ":core:acr-windows-domain"
   ":feature:main" -> ":core:lmu-windows-domain"
+  ":feature:main" -> ":core:manual-readout-domain"
   ":feature:main" -> ":core:designsystem"
   ":feature:main" -> ":core:debug-domain"
 }
