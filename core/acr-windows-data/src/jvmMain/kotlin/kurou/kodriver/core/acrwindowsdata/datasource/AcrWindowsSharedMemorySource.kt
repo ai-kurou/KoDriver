@@ -1,11 +1,7 @@
 package kurou.kodriver.core.acrwindowsdata.datasource
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.buffer
-import kotlinx.coroutines.flow.flowOn
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryConnectionMonitor
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryPollingSource
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
@@ -86,9 +82,3 @@ internal class AcrWindowsSharedMemorySource(
 }
 
 private fun readPacketId(buffer: ByteBuffer): Int = buffer.getInt(PACKET_ID_OFFSET)
-
-/**
- * ここまでの上流（バッファの変換を含む）を、購読側のスレッドではなく [Dispatchers.Default] で実行する。
- * 遅い購読側に古い値が滞留しないよう、バッファは持たせない。
- */
-internal fun <T> Flow<T>.convertOnDefaultDispatcher(): Flow<T> = flowOn(Dispatchers.Default).buffer(Channel.RENDEZVOUS)

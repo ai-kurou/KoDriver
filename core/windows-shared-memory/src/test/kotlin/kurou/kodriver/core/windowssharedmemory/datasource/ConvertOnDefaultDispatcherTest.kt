@@ -1,4 +1,4 @@
-package kurou.kodriver.core.acewindowsdata.datasource
+package kurou.kodriver.core.windowssharedmemory.datasource
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

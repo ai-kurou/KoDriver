@@ -14,6 +14,8 @@ Windows共有メモリからテレメトリを取得する各データモジュ�
 `SharedMemoryConnectionMonitor` は、接続判定（reader を開き直して読み取り、変化の目印になる値が一定時間変わらなければ切断とみなす）を共通化します。
 既定の時刻は単調増加する `monotonicTimeMs()` で、システム時計が戻っても切断を検知できます。
 
+`convertOnDefaultDispatcher()` は、共有メモリのバッファの変換を購読側のスレッドではなく `Dispatchers.Default` で実行し、バッファを持たせず（`Channel.RENDEZVOUS`）結果を購読側へ渡す共通の拡張関数です。LMU / ACE / ACR の各 Repository が利用します。
+
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
 
