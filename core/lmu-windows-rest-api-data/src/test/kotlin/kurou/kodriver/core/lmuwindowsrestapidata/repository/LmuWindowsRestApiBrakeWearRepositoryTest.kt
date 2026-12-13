@@ -11,6 +11,10 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -22,6 +26,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.core.lmuwindowsrestapidata.datasource.LmuWindowsRestApiRepairAndRefuelDataSource
+import kurou.kodriver.domain.captureErrorTypeOnly
 import kurou.kodriver.domain.model.BrakeThicknessMeters
 import kurou.kodriver.domain.model.WheelIndex
 import kotlin.test.Test
@@ -123,6 +128,59 @@ class LmuWindowsRestApiBrakeWearRepositoryTest {
 
             assertFailsWith<CancellationException> { repository.brakeWearStream().first() }
         }
+
+    @Test
+    fun `想定外の形式は種類だけを記録し正常値を挟んだ再発でだけ再度記録する`() =
+        runTest {
+            var calls = 0
+            val repository =
+                repository {
+                    calls++
+                    when (calls) {
+                        1, 2 -> plainText("not json")
+                        3 -> plainText(BODY)
+                        4 -> plainText("""{"wearables":{"brakes":[0.036]}}""")
+                        else -> plainText("""{}""")
+                    }
+                }
+
+            val captured = mutableListOf<Throwable>()
+            withTypeOnlyCapture(captured) {
+                val results = repository.brakeWearStream().take(5).toList()
+
+                assertEquals(listOf(false, false, true, false, false), results.map { it != null })
+                verify(exactly = 2) { captureErrorTypeOnly(capture(captured)) }
+            }
+            val capturedTypes = captured.map { it::class.simpleName }.distinct()
+            assertEquals(listOf("LmuWindowsRestApiUnexpectedResponseException"), capturedTypes)
+        }
+
+    @Test
+    fun `接続できない失敗は記録しない`() =
+        runTest {
+            val repository = repository { respondError(HttpStatusCode.InternalServerError) }
+
+            val captured = mutableListOf<Throwable>()
+            withTypeOnlyCapture(captured) {
+                repository.brakeWearStream().take(2).toList()
+
+                verify(exactly = 0) { captureErrorTypeOnly(capture(captured)) }
+            }
+        }
+
+    private inline fun withTypeOnlyCapture(
+        captured: MutableList<Throwable>,
+        block: () -> Unit,
+    ) {
+        val file = "kurou.kodriver.domain.ErrorCaptureTypeOnlyKt"
+        mockkStatic(file)
+        every { captureErrorTypeOnly(capture(captured)) } returns Unit
+        try {
+            block()
+        } finally {
+            unmockkStatic(file)
+        }
+    }
 
     private fun repository(
         handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
