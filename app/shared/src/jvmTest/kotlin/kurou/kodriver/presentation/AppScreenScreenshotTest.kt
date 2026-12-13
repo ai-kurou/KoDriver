@@ -121,6 +121,21 @@ class AppScreenScreenshotTest {
         }
 
     @Test
+    fun `NavigationRail 手動読み上げタブ ホットキー警告バッジ`() =
+        composeScreenshotTest {
+            setAppContent {
+                Box(modifier = Modifier.requiredSize(720.dp, 640.dp)) {
+                    AppScreenContent(
+                        layoutType = NavigationSuiteType.NavigationRail,
+                        manualReadoutHotkeyProblem = true,
+                        manualReadoutContent = { _, _ -> Text("手動画面") },
+                    )
+                }
+            }
+            onRoot().captureRoboImage()
+        }
+
+    @Test
     fun `NavigationRail その他タブ`() =
         composeScreenshotTest {
             var navMore by mutableStateOf("")

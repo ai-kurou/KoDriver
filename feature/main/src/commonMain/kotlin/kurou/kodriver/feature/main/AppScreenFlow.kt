@@ -12,6 +12,7 @@ internal class AppScreenFlow(
     dynamicColorEnabled: Flow<Boolean>,
     hapticFeedbackEnabled: Flow<Boolean>,
     selectedSimulator: Flow<Simulator>,
+    manualReadoutHotkeyProblem: Flow<Boolean>,
 ) {
     val uiState: Flow<AppScreenUiState> =
         combine(
@@ -21,8 +22,10 @@ internal class AppScreenFlow(
             combine(keepScreenOn, dynamicColorEnabled, hapticFeedbackEnabled) { keepOn, dynamicColor, haptic ->
                 Triple(keepOn, dynamicColor, haptic)
             },
-            selectedSimulator,
-        ) { (hasUpdate, permissionGranted), (keepOn, dynamicColor, haptic), simulator ->
+            combine(selectedSimulator, manualReadoutHotkeyProblem) { simulator, hotkeyProblem ->
+                simulator to hotkeyProblem
+            },
+        ) { (hasUpdate, permissionGranted), (keepOn, dynamicColor, haptic), (simulator, hotkeyProblem) ->
             AppScreenUiState(
                 hasAppUpdate = hasUpdate,
                 accessLocalNetworkPermissionGranted = permissionGranted,
@@ -30,6 +33,7 @@ internal class AppScreenFlow(
                 dynamicColorEnabled = dynamicColor,
                 hapticFeedbackEnabled = haptic,
                 selectedSimulator = simulator,
+                manualReadoutHotkeyProblem = hotkeyProblem,
             )
         }
 }

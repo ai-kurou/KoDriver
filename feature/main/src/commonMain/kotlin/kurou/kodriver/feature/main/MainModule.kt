@@ -8,6 +8,9 @@ import kurou.kodriver.domain.gt7ps5.usecase.CheckGt7Ps5ConnectionUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
 import kurou.kodriver.domain.lmuwindows.usecase.CheckLmuWindowsConnectionUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyRegistrationStateUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
+import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
 import kurou.kodriver.domain.usecase.CheckHapticFeedbackAvailableUseCase
@@ -32,6 +35,7 @@ import kurou.kodriver.domain.usecase.SaveSelectedSimulatorUseCase
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
@@ -45,9 +49,22 @@ import org.koin.dsl.module
 public val mainModule: Module =
     module {
         // ViewModel
-        viewModel { AppScreenViewModel(get(), currentAppVersion(), get(), get()) }
+        viewModel { AppScreenViewModel(get(), currentAppVersion(), get(), get(), get()) }
         viewModelOf(::ConnectionBannerViewModel)
         viewModelOf(::LowVolumeWarningViewModel)
+        // 手動タブのバッジ用に、手動読み上げ対応の全シミュレーターのセットとホットキー登録状態を集計する
+        factory {
+            val observeSets =
+                ReadoutItemKeyRegistry.manualReadoutSpecs.associate { (simulatorId, _) ->
+                    simulatorId to ObserveManualReadoutSetsUseCase(get(named(simulatorId)))
+                }
+            val observeRegistrationState = ObserveManualReadoutHotkeyRegistrationStateUseCase(get())
+            ManualReadoutHotkeyProblemFlow(
+                simulatorIds = observeSets.keys.toList(),
+                sets = { simulatorId -> observeSets.getValue(simulatorId)() },
+                registrationState = { simulatorId, setId -> observeRegistrationState(simulatorId, setId) },
+            )
+        }
         // ドメイン UseCase（:core:domain。get() は :core:data の Repository を解決）
         factory { CheckAppUpdateAvailableUseCase(get()) }
         factory { ObserveKeepScreenOnEnabledUseCase(get()) }

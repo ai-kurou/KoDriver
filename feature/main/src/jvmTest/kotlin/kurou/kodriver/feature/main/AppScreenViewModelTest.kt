@@ -47,6 +47,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleData
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsRepository
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.model.AppUpdate
+import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.repository.AppUpdateRepository
 import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
@@ -171,6 +172,12 @@ class AppScreenViewModelTest {
                 ),
             checkAccessLocalNetworkPermissionGranted =
                 CheckAccessLocalNetworkPermissionGrantedUseCase(accessLocalNetworkPermissionRepository),
+            manualReadoutHotkeyProblemFlow =
+                ManualReadoutHotkeyProblemFlow(
+                    simulatorIds = emptyList(),
+                    sets = { flowOf(emptyList()) },
+                    registrationState = { _, _ -> flowOf(HotkeyRegistrationState.Registered) },
+                ),
         )
     }
 
