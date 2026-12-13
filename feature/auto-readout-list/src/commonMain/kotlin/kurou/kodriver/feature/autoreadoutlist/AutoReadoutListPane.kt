@@ -23,7 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -142,7 +142,7 @@ internal fun AutoReadoutListPane(
     val isGt7Ps5DesktopHintShown = shouldShowGt7Ps5PcAudioHint(uiState.selectedSimulator.id)
     val autoReadoutItemStartIndex = autoReadoutItemStartIndex(preReleaseSimulatorId != null, isGt7Ps5DesktopHintShown)
     val isAtTop by remember {
-        derivedStateOf {
+        computedStateOf {
             listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
         }
     }
