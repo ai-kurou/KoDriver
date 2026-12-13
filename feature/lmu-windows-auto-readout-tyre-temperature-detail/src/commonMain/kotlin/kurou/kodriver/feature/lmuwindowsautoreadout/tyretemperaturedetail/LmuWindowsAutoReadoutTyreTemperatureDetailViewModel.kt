@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreColdReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreOverheatReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreTemperatureReadoutText
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureEnabledStatesUseCase
@@ -122,7 +122,7 @@ internal class LmuWindowsAutoReadoutTyreTemperatureDetailViewModel(
 
     /** 入力中の低温文言を過熱文言と同じTTS設定で試聴する。 */
     fun onLowWarningPreviewClicked(text: String) {
-        previewReadoutText(formatLmuWindowsTyreTemperatureReadoutText(text, COLD_PREVIEW_CELSIUS))
+        previewReadoutText(formatLmuWindowsTyreColdReadoutText(text, PREVIEW_WHEEL, COLD_PREVIEW_CELSIUS))
     }
 
     fun onLowWarningPhaseToggled(phase: SessionPhase) {

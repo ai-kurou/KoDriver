@@ -39,7 +39,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsPartDetached(),
                 LmuWindowsTyreDetached(),
                 LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT),
-                LmuWindowsTyreCold(60),
+                LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT),
                 LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
                 LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT),
                 LmuWindowsBrakeWearLow(30, WheelIndex.FRONT_LEFT),
@@ -77,7 +77,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsPartDetached(),
                 LmuWindowsTyreDetached(),
                 LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT),
-                LmuWindowsTyreCold(60),
+                LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT),
                 LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT),
                 LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT),
                 LmuWindowsRemainingVirtualEnergyWarning(50),
@@ -100,7 +100,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsPartDetached("判定時の本文"),
                 LmuWindowsTyreDetached("判定時の本文"),
                 LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT, "判定時の本文"),
-                LmuWindowsTyreCold(60, "判定時の本文"),
+                LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 LmuWindowsRemainingVirtualEnergyWarning(50, "判定時の本文"),
@@ -173,7 +173,7 @@ class LmuWindowsSpeechEventTest {
 
         assertEquals("タイヤ過熱 フロントレフト 100℃", LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT).narratedText)
 
-        assertEquals("タイヤ低温60℃", LmuWindowsTyreCold(60).narratedText)
+        assertEquals("タイヤ低温 フロントレフト 60℃", LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT).narratedText)
 
         assertEquals("タイヤ摩耗 フロントレフト 残り50%", LmuWindowsTyreWearWarning(50, WheelIndex.FRONT_LEFT).narratedText)
 
@@ -215,7 +215,7 @@ class LmuWindowsSpeechEventTest {
     fun `LMUのタイヤ温度警告は温度と解決済み文言を保持し既定文言とキーを維持する`() {
         val overheat = LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT)
 
-        val cold = LmuWindowsTyreCold(60)
+        val cold = LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT)
 
         assertEquals(null, overheat.resolvedText)
 
@@ -237,7 +237,7 @@ class LmuWindowsSpeechEventTest {
 
         assertEquals("タイヤ過熱 フロントレフト 100℃", overheat.copy(resolvedText = "過熱100℃").narratedText)
 
-        assertEquals("タイヤ低温60℃", cold.copy(resolvedText = "低温60℃").narratedText)
+        assertEquals("タイヤ低温 フロントレフト 60℃", cold.copy(resolvedText = "低温60℃").narratedText)
     }
 
     @Test

@@ -388,7 +388,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             requests.send(request)
             temperature.send(tyreTemperature(fl = 55.0))
             assertEquals(
-                listOf("タイヤ過熱 フロントレフト 95℃", "フロントレフトのタイヤ温度は95℃", "タイヤ低温55℃", "フロントレフトのタイヤ温度は55℃"),
+                listOf("タイヤ過熱 フロントレフト 95℃", "フロントレフトのタイヤ温度は95℃", "タイヤ低温 フロントライト 20℃", "フロントレフトのタイヤ温度は55℃"),
                 spoken.map { it.narratedText },
             )
             time = 5_001L

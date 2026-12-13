@@ -1,6 +1,5 @@
 package kurou.kodriver.feature.lmuwindowsnarrator
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.LmuWindowsBlueFlag
@@ -37,8 +36,8 @@ import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutTe
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsPitTimingReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingVirtualEnergyReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreColdReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreOverheatReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreTemperatureReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
@@ -53,7 +52,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * 対象イベントと文言の対応:
  * - [LmuWindowsMyBestLap] : 自己ベストラップ更新（`{laptime}` は更新後のタイム）
  * - [LmuWindowsTyreOverheat] : タイヤ過熱警告（`{wheel}` は最も高温の輪名、`{celsius}` はその輪の判定時カーカス温度）
- * - [LmuWindowsTyreCold] : タイヤ低温警告（`{celsius}` は判定時の全輪の最高カーカス温度）
+ * - [LmuWindowsTyreCold] : タイヤ低温警告（`{wheel}` は最も低温の輪名、`{celsius}` はその輪の判定時カーカス温度）
  * - [LmuWindowsYellowFlag] : セクターイエロー
  * - [LmuWindowsBlueFlag] : ブルー
  * - [LmuWindowsFullCourseYellow] : フルコースイエロー
@@ -160,7 +159,7 @@ internal class LmuWindowsReadoutTextSpeaker(
             }
 
             is LmuWindowsTyreCold -> {
-                tyreTemperatureText(event.celsius) { readoutTexts.tyre.cold() }
+                formatLmuWindowsTyreColdReadoutText(readoutTexts.tyre.cold().first(), event.wheel, event.celsius)
             }
 
             is LmuWindowsRemainingVirtualEnergyWarning -> {
@@ -193,11 +192,6 @@ internal class LmuWindowsReadoutTextSpeaker(
 
     private suspend fun myBestLapText(event: LmuWindowsMyBestLap): String =
         formatLmuWindowsMyBestLapReadoutText(readoutTexts.myBestLap().first(), event.lapTimeMs)
-
-    private suspend fun tyreTemperatureText(
-        celsius: Int,
-        observeTemplate: () -> Flow<String>,
-    ): String = formatLmuWindowsTyreTemperatureReadoutText(observeTemplate().first(), celsius)
 
     private suspend fun remainingVirtualEnergyText(event: LmuWindowsRemainingVirtualEnergyWarning): String =
         formatLmuWindowsRemainingVirtualEnergyReadoutText(

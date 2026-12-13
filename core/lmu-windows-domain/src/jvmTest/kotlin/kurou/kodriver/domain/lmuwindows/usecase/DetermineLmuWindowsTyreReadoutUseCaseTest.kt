@@ -38,7 +38,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
     }
 
     @Test
-    fun `NaNや無限大のタイヤ温度は除外して有限値の最高温度で過熱と低温を読み上げる`() {
+    fun `NaNや無限大のタイヤ温度は除外して有限値の最高温度で過熱を最低温度で低温を読み上げる`() {
         val input =
             tyreTemperatureInput(
                 fl = 96.0,
@@ -61,7 +61,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             )
 
         assertEquals(listOf(LmuWindowsTyreOverheat(96, WheelIndex.FRONT_LEFT)), overheat.events)
-        assertEquals(listOf(LmuWindowsTyreCold(96)), cold.events)
+        assertEquals(listOf(LmuWindowsTyreCold(20, WheelIndex.REAR_RIGHT)), cold.events)
     }
 
     @Test
@@ -112,34 +112,44 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
     }
 
     @Test
-    fun `過熱と低温の警告は全輪の最高温度を四捨五入する`() {
+    fun `過熱は最高温度の輪を低温は最低温度の輪を四捨五入して警告する`() {
         listOf(99.5 to 100, 99.4 to 99).forEach { (temperature, expected) ->
-            WheelIndex.entries.forEach { hottestWheel ->
-                val input =
-                    TyreTemperatureReadoutInput(
-                        tyreCarcassTemperature =
-                            LmuWindowsTyreCarcassTemperatureData(
-                                wheels =
-                                    WheelIndex.entries.associateWith {
-                                        CelsiusReading(if (it == hottestWheel) temperature.toFloat() else 55f)
-                                    },
-                            ),
-                        raceFlags = clearFlags(gamePhase = SessionPhase.GARAGE),
-                    )
+            WheelIndex.entries.forEach { targetWheel ->
+                fun input(
+                    target: Float,
+                    others: Float,
+                ) = TyreTemperatureReadoutInput(
+                    tyreCarcassTemperature =
+                        LmuWindowsTyreCarcassTemperatureData(
+                            wheels =
+                                WheelIndex.entries.associateWith {
+                                    CelsiusReading(
+                                        if (it ==
+                                            targetWheel
+                                        ) {
+                                            target
+                                        } else {
+                                            others
+                                        },
+                                    )
+                                },
+                        ),
+                    raceFlags = clearFlags(gamePhase = SessionPhase.GARAGE),
+                )
                 val overheat =
                     tyreUseCase.determineTyreTemperatureOverheat(
                         LmuWindowsNarratorState(),
-                        input,
+                        input(target = temperature.toFloat(), others = 55f),
                         settings(tyreTemperatureHighThresholdCelsius = 90),
                     )
                 val cold =
                     tyreUseCase.determineTyreTemperatureLow(
                         LmuWindowsNarratorState(previousGamePhaseForTyreLowWarning = SessionPhase.GREEN_FLAG),
-                        input,
+                        input(target = (temperature - 40).toFloat(), others = 80f),
                         settings(),
                     )
-                assertEquals(listOf(LmuWindowsTyreOverheat(expected, hottestWheel)), overheat.events)
-                assertEquals(listOf(LmuWindowsTyreCold(expected)), cold.events)
+                assertEquals(listOf(LmuWindowsTyreOverheat(expected, targetWheel)), overheat.events)
+                assertEquals(listOf(LmuWindowsTyreCold(expected - 40, targetWheel)), cold.events)
             }
         }
     }
@@ -471,11 +481,18 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
         val decision =
             tyreUseCase.determineTyreTemperatureLow(
                 state = LmuWindowsNarratorState(previousGamePhaseForTyreLowWarning = SessionPhase.GREEN_FLAG),
-                input = tyreTemperatureInput(fl = 55.0, raceFlags = clearFlags(gamePhase = SessionPhase.GARAGE)),
+                input =
+                    tyreTemperatureInput(
+                        fl = 55.0,
+                        fr = 80.0,
+                        rl = 80.0,
+                        rr = 80.0,
+                        raceFlags = clearFlags(gamePhase = SessionPhase.GARAGE),
+                    ),
                 settings = settings(),
             )
 
-        assertEquals(listOf(LmuWindowsTyreCold(55)), decision.events)
+        assertEquals(listOf(LmuWindowsTyreCold(55, WheelIndex.FRONT_LEFT)), decision.events)
     }
 
     @Test
@@ -518,7 +535,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings = settings(),
             )
 
-        assertEquals(listOf(LmuWindowsTyreCold(80)), decision.events)
+        assertEquals(listOf(LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT)), decision.events)
     }
 
     @Test
