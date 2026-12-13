@@ -60,7 +60,6 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_confirm
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_title
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_fuel_laps_hint
-import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_kpa_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_kpa_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laps_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laps_insert
@@ -80,6 +79,7 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_virtual_energy_laps_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_celsius_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_insert
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_kpa_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_percent_hint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -303,13 +303,15 @@ private fun isManualReadoutTemperatureItem(itemKey: String): Boolean =
 /** 輪名プレースホルダー（ACE のタイヤ・ブレーキ温度の定義と同じ文字列）。 */
 private const val WHEEL_PLACEHOLDER = "{wheel}"
 
-/** 最も高温の輪名を読む ACE のタイヤ・ブレーキ温度項目と GT7・LMU のタイヤ温度項目。 */
+/** 輪名を読む項目（ACE・ACR のブレーキ温度、ACE・GT7・LMU のタイヤ温度、LMU のタイヤ摩耗、ACR のタイヤ空気圧）。 */
 private fun isManualReadoutWheelItem(itemKey: String): Boolean =
     itemKey == Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value ||
         itemKey == LmuWindowsReadoutItemKey.TyreTemperature.Root.value ||
         itemKey == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
         itemKey == AceWindowsReadoutItemKey.TyreTemperature.Root.value ||
-        itemKey == AceWindowsReadoutItemKey.BrakeTemperature.Root.value
+        itemKey == AceWindowsReadoutItemKey.BrakeTemperature.Root.value ||
+        itemKey == AcrWindowsReadoutItemKey.BrakeTemperature.Root.value ||
+        itemKey == AcrWindowsReadoutItemKey.TyrePressure.Root.value
 
 private fun isManualReadoutPressureItem(itemKey: String): Boolean =
     itemKey == AcrWindowsReadoutItemKey.TyrePressure.Root.value
@@ -327,7 +329,7 @@ private fun insertLabelResource(itemKey: String): StringResource =
 
 private fun hintResource(itemKey: String): StringResource =
     when {
-        isManualReadoutPressureItem(itemKey) -> Res.string.manual_readout_kpa_hint
+        isManualReadoutPressureItem(itemKey) -> Res.string.manual_readout_wheel_kpa_hint
         itemKey == AceWindowsReadoutItemKey.CarGap.Root.value -> Res.string.manual_readout_car_gap_hint
         isLmuWindowsManualReadoutClassCarGapItem(itemKey) -> Res.string.manual_readout_class_car_gap_hint
         isManualReadoutLapTimeItem(itemKey) -> Res.string.manual_readout_laptime_hint

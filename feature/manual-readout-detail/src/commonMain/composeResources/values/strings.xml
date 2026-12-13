@@ -46,7 +46,7 @@
     <string name="manual_readout_category_brake">ブレーキ</string>
     <string name="manual_readout_celsius_insert">{celsius}を挿入</string>
     <string name="manual_readout_kpa_insert">{kpa}を挿入</string>
-    <string name="manual_readout_kpa_hint">{kpa} は4輪のうち最も低い空気圧（kPa）に置き換わります</string>
+    <string name="manual_readout_wheel_kpa_hint">{wheel} は最も空気圧が低い輪の名前（フロントレフトなど）、{kpa} はその空気圧（kPa）に置き換わります</string>
     <string name="manual_readout_celsius_hint">{celsius} は現在の項目の最高温度（℃）に置き換わります</string>
     <string name="manual_readout_wheel_insert">{wheel}を挿入</string>
     <string name="manual_readout_wheel_celsius_hint">{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります</string>
