@@ -303,12 +303,18 @@ private fun isManualReadoutTemperatureItem(itemKey: String): Boolean =
 /** 輪名プレースホルダー（ACE のタイヤ・ブレーキ温度の定義と同じ文字列）。 */
 private const val WHEEL_PLACEHOLDER = "{wheel}"
 
-/** 輪名を読む項目（ACE・ACR のブレーキ温度、ACE・GT7・LMU のタイヤ温度、LMU のブレーキ温度・タイヤ摩耗、ACR のタイヤ空気圧）。 */
+/** 最も摩耗した輪名と残量を読む LMU の項目（タイヤ摩耗・ブレーキ残量）。 */
+private fun isManualReadoutWheelWearItem(itemKey: String): Boolean =
+    itemKey == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
+        itemKey == LmuWindowsReadoutItemKey.BrakeWear.Root.value
+
+/** 輪名を読む項目（ACE・ACR のブレーキ温度、ACE・GT7・LMU のタイヤ温度、LMU のブレーキ温度・タイヤ摩耗・ブレーキ残量、ACR のタイヤ空気圧）。 */
 private fun isManualReadoutWheelItem(itemKey: String): Boolean =
     itemKey == Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value ||
         itemKey == LmuWindowsReadoutItemKey.TyreTemperature.Root.value ||
         itemKey == LmuWindowsReadoutItemKey.BrakeTemperature.Root.value ||
         itemKey == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
+        itemKey == LmuWindowsReadoutItemKey.BrakeWear.Root.value ||
         itemKey == AceWindowsReadoutItemKey.TyreTemperature.Root.value ||
         itemKey == AceWindowsReadoutItemKey.BrakeTemperature.Root.value ||
         itemKey == AcrWindowsReadoutItemKey.BrakeTemperature.Root.value ||
@@ -335,7 +341,7 @@ private fun hintResource(itemKey: String): StringResource =
         isLmuWindowsManualReadoutClassCarGapItem(itemKey) -> Res.string.manual_readout_class_car_gap_hint
         isManualReadoutLapTimeItem(itemKey) -> Res.string.manual_readout_laptime_hint
         isManualReadoutLapsItem(itemKey) -> lapsHintResource(itemKey)
-        itemKey == LmuWindowsReadoutItemKey.TyreWear.Root.value -> Res.string.manual_readout_wheel_percent_hint
+        isManualReadoutWheelWearItem(itemKey) -> Res.string.manual_readout_wheel_percent_hint
         isManualReadoutWheelItem(itemKey) -> Res.string.manual_readout_wheel_celsius_hint
         isManualReadoutTemperatureItem(itemKey) -> Res.string.manual_readout_celsius_hint
         else -> Res.string.manual_readout_percent_hint

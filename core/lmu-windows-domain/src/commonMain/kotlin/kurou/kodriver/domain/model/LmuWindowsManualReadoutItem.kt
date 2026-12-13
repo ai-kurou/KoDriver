@@ -16,7 +16,7 @@ public sealed interface LmuWindowsManualReadoutValue {
         val value: Double,
     ) : LmuWindowsManualReadoutValue
 
-    /** 最も摩耗した輪とその残存率（0〜1）。 */
+    /** 最も摩耗した輪（タイヤ・ブレーキ）とその残存率（0〜1）。 */
     public data class WheelRatio(
         val value: Double,
         val wheel: WheelIndex,

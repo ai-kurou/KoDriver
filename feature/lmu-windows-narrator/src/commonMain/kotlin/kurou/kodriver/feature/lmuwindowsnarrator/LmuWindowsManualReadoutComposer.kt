@@ -2,6 +2,7 @@ package kurou.kodriver.feature.lmuwindowsnarrator
 
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearRemainingData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearWheelRemaining
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRemainingFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
@@ -69,11 +70,10 @@ internal class LmuWindowsManualReadoutComposer(
             val ratio =
                 ratio(
                     key = key,
-                    brakeWear = brakeWear,
                     fuel = fuel,
                     energy = energy,
                 )
-            val wheelValue = wheelValue(key, tyreWear, tyreTemperature, brakeTemperature)
+            val wheelValue = wheelValue(key, tyreWear, brakeWear, tyreTemperature, brakeTemperature)
             val remainingLaps =
                 remainingLaps(
                     key = key,
@@ -103,7 +103,6 @@ internal class LmuWindowsManualReadoutComposer(
 
     private fun ratio(
         key: String,
-        brakeWear: LmuWindowsBrakeWearRemainingData?,
         fuel: LmuWindowsRemainingFuelData?,
         energy: LmuWindowsVirtualEnergyData?,
     ): Double? =
@@ -111,19 +110,12 @@ internal class LmuWindowsManualReadoutComposer(
             key == LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value ||
                 key == LmuWindowsReadoutItemKey.PitTiming.TyreWear.value ||
                 key == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
+                key == LmuWindowsReadoutItemKey.BrakeWear.Root.value ||
                 key == LmuWindowsReadoutItemKey.RemainingFuel.Laps.value ||
                 key == LmuWindowsReadoutItemKey.MyBestLap.Root.value ||
                 isLmuWindowsManualReadoutClassCarGapItem(key) ||
                 isLmuWindowsManualReadoutTemperatureItem(key) -> {
                 null
-            }
-
-            key == LmuWindowsReadoutItemKey.BrakeWear.Root.value -> {
-                brakeWear?.let { data ->
-                    data.wheels.values
-                        .minOfOrNull { it.remainingPercent }
-                        ?.let { it / PERCENTAGE_SCALE }
-                }
             }
 
             key == LmuWindowsReadoutItemKey.RemainingFuel.Root.value -> {
@@ -165,14 +157,18 @@ internal class LmuWindowsManualReadoutComposer(
             }
         }
 
-    /** 輪ごとの項目（タイヤ摩耗・タイヤ温度・ブレーキ温度）の、最も摩耗した輪または最も高温の輪を含む値。対象外・データ無しなら null。 */
+    /** 輪ごとの項目（タイヤ摩耗・ブレーキ残量・タイヤ温度・ブレーキ温度）の、最も摩耗した輪または最も高温の輪を含む値。対象外・データ無しなら null。 */
     private fun wheelValue(
         key: String,
         tyreWear: LmuWindowsTyreWearData?,
+        brakeWear: LmuWindowsBrakeWearRemainingData?,
         tyreTemperature: LmuWindowsTyreCarcassTemperatureData?,
         brakeTemperature: LmuWindowsBrakeTemperatureData?,
     ): LmuWindowsManualReadoutValue? =
         worstTyreWheel(key, tyreWear)?.let { LmuWindowsManualReadoutValue.WheelRatio(it.value.value, it.key) }
+            ?: worstBrakeWheel(key, brakeWear)?.let {
+                LmuWindowsManualReadoutValue.WheelRatio(it.value.remainingPercent / PERCENTAGE_SCALE, it.key)
+            }
             ?: hottestTemperatureWheel(key, tyreTemperature, brakeTemperature)?.let {
                 LmuWindowsManualReadoutValue.WheelCelsius(it.value.value, it.key)
             }
@@ -204,6 +200,17 @@ internal class LmuWindowsManualReadoutComposer(
     ): Map.Entry<WheelIndex, LmuWindowsTyreWearRatio>? =
         if (key == LmuWindowsReadoutItemKey.TyreWear.Root.value) {
             tyreWear?.wheels?.entries?.minByOrNull { it.value }
+        } else {
+            null
+        }
+
+    /** ブレーキ残量項目の最も摩耗した（残量が最小の）輪。ブレーキ残量以外、またはデータ無しなら null。 */
+    private fun worstBrakeWheel(
+        key: String,
+        brakeWear: LmuWindowsBrakeWearRemainingData?,
+    ): Map.Entry<WheelIndex, LmuWindowsBrakeWearWheelRemaining>? =
+        if (key == LmuWindowsReadoutItemKey.BrakeWear.Root.value) {
+            brakeWear?.wheels?.entries?.minByOrNull { it.value.remainingPercent }
         } else {
             null
         }

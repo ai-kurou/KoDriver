@@ -138,7 +138,7 @@ class LmuWindowsManualReadoutComposerTest {
     fun `鮮度の上限ちょうどまでは項目ごとの現在値を返す`() {
         assertEquals(
             listOf(
-                LmuWindowsManualReadoutValue.Ratio(0.7),
+                LmuWindowsManualReadoutValue.WheelRatio(0.7, WheelIndex.FRONT_RIGHT),
                 LmuWindowsManualReadoutValue.WheelRatio(0.6, WheelIndex.FRONT_RIGHT),
                 LmuWindowsManualReadoutValue.Ratio(0.405),
                 LmuWindowsManualReadoutValue.Ratio(0.5),

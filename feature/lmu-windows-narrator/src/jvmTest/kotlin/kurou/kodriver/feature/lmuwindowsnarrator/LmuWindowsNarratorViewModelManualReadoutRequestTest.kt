@@ -1094,7 +1094,13 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             wear.send(null)
             requests.send(request)
             assertEquals(
-                listOf("ブレーキ残量はデータがありません", "ブレーキは残り50%", "ブレーキ残量はデータがありません", "ブレーキ残量はデータがありません", "ブレーキ残量はデータがありません"),
+                listOf(
+                    "ブレーキ残量はデータがありません",
+                    "フロントレフトのブレーキは残り50%",
+                    "ブレーキ残量はデータがありません",
+                    "ブレーキ残量はデータがありません",
+                    "ブレーキ残量はデータがありません",
+                ),
                 spoken.map { it.narratedText },
             )
             assertEquals(listOf(key, key, key, key, key), spoken.map { it.readoutItemKey })
@@ -1124,7 +1130,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
                 wear.send(null)
                 requests.send(request)
 
-                assertEquals(listOf("ブレーキは残り50%", "ブレーキ残量はデータがありません"), spoken.map { it.narratedText })
+                assertEquals(listOf("フロントレフトのブレーキは残り50%", "ブレーキ残量はデータがありません"), spoken.map { it.narratedText })
             } finally {
                 viewModel.viewModelScope.cancel()
             }

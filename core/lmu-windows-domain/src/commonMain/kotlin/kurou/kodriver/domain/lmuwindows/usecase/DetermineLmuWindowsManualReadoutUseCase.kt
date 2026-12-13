@@ -9,7 +9,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MANUAL_READOUT_VIRTUAL
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
 import kurou.kodriver.domain.lmuwindows.model.formatClassCarGapSeconds
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeOverheatReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearWarningReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsClassCarGapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsPitTimingReadoutText
@@ -192,13 +192,22 @@ public class DetermineLmuWindowsManualReadoutUseCase {
         value: LmuWindowsManualReadoutValue.WheelRatio,
     ): String? =
         value.value
-            .takeIf { it.isFinite() && item.key == LmuWindowsReadoutItemKey.TyreWear.Root.value }
-            ?.let {
-                formatLmuWindowsTyreWearWarningReadoutText(
-                    item.textTemplate,
-                    value.wheel,
-                    (it * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt(),
-                )
+            .takeIf { it.isFinite() }
+            ?.let { (it * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt() }
+            ?.let { percent ->
+                when (item.key) {
+                    LmuWindowsReadoutItemKey.TyreWear.Root.value -> {
+                        formatLmuWindowsTyreWearWarningReadoutText(item.textTemplate, value.wheel, percent)
+                    }
+
+                    LmuWindowsReadoutItemKey.BrakeWear.Root.value -> {
+                        formatLmuWindowsBrakeWearWarningReadoutText(item.textTemplate, value.wheel, percent)
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
             }
 
     private fun manualRatioText(
@@ -210,10 +219,6 @@ public class DetermineLmuWindowsManualReadoutUseCase {
         return when (item.key) {
             LmuWindowsReadoutItemKey.RemainingFuel.Root.value -> {
                 formatLmuWindowsRemainingFuelReadoutText(item.textTemplate, percentage)
-            }
-
-            LmuWindowsReadoutItemKey.BrakeWear.Root.value -> {
-                formatLmuWindowsBrakeWearReadoutText(item.textTemplate, percentage)
             }
 
             LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value -> {

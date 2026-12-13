@@ -189,8 +189,8 @@ class ManualReadoutPreviewTest {
                 "LMUブレーキ残量",
                 lmu,
                 LmuWindowsReadoutItemKey.BrakeWear.Root.value,
-                "ブレーキは残り50%",
-                listOf("残り{percent}% {unknown}" to "残り50% {unknown}"),
+                "フロントレフトのブレーキは残り50%",
+                listOf("{wheel}残り{percent}% {unknown}" to "フロントレフト残り50% {unknown}"),
             ),
             PreviewCase(
                 "LMUタイヤ摩耗",
