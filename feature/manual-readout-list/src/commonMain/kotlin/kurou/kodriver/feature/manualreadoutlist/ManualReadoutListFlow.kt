@@ -19,7 +19,7 @@ internal class ManualReadoutListFlow(
     playButtonLayoutEnabled: Flow<Boolean>,
     startSoundEnabled: Flow<Boolean>,
     simulatorId: String,
-    hotkeyRegistrationState: (setId: String) -> Flow<HotkeyRegistrationState> = ::unsupportedHotkeyRegistrationState,
+    hotkeyRegistrationState: (setId: String) -> Flow<HotkeyRegistrationState>,
 ) {
     private val canReadSets = simulatorId.canReadManualReadoutSets()
     val initialUiState = ManualReadoutListUiState(canReadSets = canReadSets)
@@ -61,10 +61,6 @@ internal class ManualReadoutListFlow(
 }
 
 internal fun String.canReadManualReadoutSets(): Boolean = ReadoutItemKeyRegistry.manualReadoutSpecOf(this) != null
-
-@Suppress("UnusedParameter")
-private fun unsupportedHotkeyRegistrationState(setId: String): Flow<HotkeyRegistrationState> =
-    flowOf(HotkeyRegistrationState.Unsupported)
 
 private fun HotkeyRegistrationState.isRegistrationProblem(): Boolean =
     this is HotkeyRegistrationState.Conflict || this is HotkeyRegistrationState.Failed

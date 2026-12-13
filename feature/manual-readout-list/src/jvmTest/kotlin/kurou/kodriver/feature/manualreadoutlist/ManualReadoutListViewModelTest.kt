@@ -36,6 +36,7 @@ import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoun
 import kurou.kodriver.domain.manualreadout.usecase.RequestManualReadoutUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutStartSoundEnabledUseCase
+import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import java.io.IOException
@@ -423,6 +424,51 @@ class ManualReadoutListViewModelTest {
                 coVerify(exactly = 1) { repository.deleteSet("other") }
                 coVerify(exactly = 1) { repository.deleteSet("target") }
                 confirmVerified(repository)
+            } finally {
+                collection.cancel()
+                viewModel.viewModelScope.cancel()
+            }
+        }
+
+    @Test
+    fun `ホットキーを割り当てたセットの登録状態を購読して競合セットをUiStateに反映する`() =
+        runTest(dispatcher) {
+            every { repository.observeSets() } returns
+                MutableStateFlow(listOf(ManualReadoutSet(id = "assigned", hotkeyVirtualKeyCode = 0x41)))
+            every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
+            every { hotkeyRepository.registrationStateStream(Simulator.LmuWindows.id, "assigned") } returns
+                MutableStateFlow(HotkeyRegistrationState.Conflict)
+            val viewModel =
+                ManualReadoutListViewModel(
+                    simulatorId = Simulator.LmuWindows.id,
+                    requestManualReadout = RequestManualReadoutUseCase(requestRepository),
+                    observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
+                    addManualReadoutSet = AddManualReadoutSetUseCase(repository),
+                    deleteManualReadoutSet = DeleteManualReadoutSetUseCase(repository),
+                    playButtonLayoutUseCases =
+                        PlayButtonLayoutUseCases(
+                            observe = ObserveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                            save = SaveManualReadoutPlayButtonLayoutEnabledUseCase(layoutRepository),
+                        ),
+                    observeHotkeyRegistrationState =
+                        ObserveManualReadoutHotkeyRegistrationStateUseCase(
+                            hotkeyRepository,
+                        ),
+                    startSoundUseCases =
+                        StartSoundUseCases(
+                            observe = ObserveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                            save = SaveManualReadoutStartSoundEnabledUseCase(startSoundRepository),
+                        ),
+                )
+            val collection = backgroundScope.launch(dispatcher) { viewModel.uiState.collect {} }
+            try {
+                assertEquals(
+                    setOf("assigned"),
+                    viewModel.uiState.first { it.hotkeyProblemSetIds.isNotEmpty() }.hotkeyProblemSetIds,
+                )
+                verify(exactly = 1) { repository.observeSets() }
+                verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.LmuWindows.id, "assigned") }
+                confirmVerified(repository, hotkeyRepository)
             } finally {
                 collection.cancel()
                 viewModel.viewModelScope.cancel()
