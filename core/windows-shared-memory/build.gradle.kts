@@ -12,6 +12,7 @@ dependencies {
     testImplementation(libs.kotlin.testJunit)
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutinesTest)
     testImplementation(platform(libs.kotlinx.coroutines.bom))
 }
 
