@@ -50,6 +50,7 @@ kotlin {
             implementation(projects.core.acrWindowsDomain)
             implementation(projects.core.lmuWindowsDomain)
             implementation(projects.core.manualReadoutDomain)
+            implementation(projects.core.speechRecognitionDomain)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
             implementation(projects.core.designsystem)

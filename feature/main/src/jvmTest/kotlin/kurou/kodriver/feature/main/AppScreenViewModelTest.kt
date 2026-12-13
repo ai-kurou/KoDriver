@@ -58,6 +58,8 @@ import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorProcessRepository
 import kurou.kodriver.domain.serverconnection.repository.AccessLocalNetworkPermissionRepository
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
+import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyRepository
+import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
@@ -104,6 +106,8 @@ class AppScreenViewModelTest {
 
     private val accessLocalNetworkPermissionRepository: AccessLocalNetworkPermissionRepository = mockk()
 
+    private val wakeWordHotkeyRepository: WakeWordHotkeyRepository = mockk()
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
@@ -126,7 +130,9 @@ class AppScreenViewModelTest {
         launchedSimulators: Flow<Simulator> = emptyFlow(),
         autoSwitchSimulatorEnabled: Boolean = true,
         accessLocalNetworkPermissionGranted: Boolean = true,
+        wakeWordHotkeyState: HotkeyRegistrationState = HotkeyRegistrationState.Registered,
     ): AppScreenViewModel {
+        every { wakeWordHotkeyRepository.registrationStateStream() } returns flowOf(wakeWordHotkeyState)
         coEvery { appUpdateRepository.getLatestRelease() } returns tagName?.let { AppUpdate(it) }
         every { keepScreenOnRepository.keepScreenOn() } returns flowOf(keepScreenOnEnabled)
         every { dynamicColorEnabledRepository.dynamicColorEnabled() } returns flowOf(dynamicColorEnabled)
@@ -177,6 +183,10 @@ class AppScreenViewModelTest {
                     simulatorIds = emptyList(),
                     sets = { flowOf(emptyList()) },
                     registrationState = { _, _ -> flowOf(HotkeyRegistrationState.Registered) },
+                ),
+            observeWakeWordHotkeyRegistrationState =
+                ObserveWakeWordHotkeyRegistrationStateUseCase(
+                    wakeWordHotkeyRepository,
                 ),
         )
     }
@@ -402,6 +412,20 @@ class AppScreenViewModelTest {
                     viewModel.uiState.first().accessLocalNetworkPermissionGranted,
                     "accessLocalNetworkPermissionGranted=$granted",
                 )
+            }
+        }
+
+    @Test
+    fun `ウェイクワードホットキーの登録状態がwakeWordHotkeyProblemに反映される`() =
+        runTest {
+            mapOf(
+                HotkeyRegistrationState.Registered to false,
+                HotkeyRegistrationState.Conflict to true,
+                HotkeyRegistrationState.Failed(errorCode = 1) to true,
+            ).forEach { (state, expected) ->
+                val viewModel = createViewModel(wakeWordHotkeyState = state)
+
+                assertEquals(expected, viewModel.uiState.first().wakeWordHotkeyProblem, "state=$state")
             }
         }
 
