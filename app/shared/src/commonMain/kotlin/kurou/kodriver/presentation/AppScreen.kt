@@ -265,6 +265,7 @@ public fun AppScreen(
             },
             snackbarHostState = snackbarHostState,
             hasAppUpdate = uiState.hasAppUpdate,
+            manualReadoutHotkeyProblem = uiState.manualReadoutHotkeyProblem,
             accessLocalNetworkPermissionGranted = uiState.accessLocalNetworkPermissionGranted,
             keepScreenOn = uiState.keepScreenOn,
             hapticFeedbackEnabled = uiState.hapticFeedbackEnabled,
@@ -320,6 +321,7 @@ internal fun AppScreenContent(
     onTtsAction: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     hasAppUpdate: Boolean = false,
+    manualReadoutHotkeyProblem: Boolean = false,
     accessLocalNetworkPermissionGranted: Boolean = true,
     keepScreenOn: Boolean = false,
     hapticFeedbackEnabled: Boolean = true,
@@ -371,6 +373,7 @@ internal fun AppScreenContent(
                     resolvedLayoutType = resolvedLayoutType,
                     backHandler = backHandler,
                     hasAppUpdate = hasAppUpdate,
+                    manualReadoutHotkeyProblem = manualReadoutHotkeyProblem,
                     accessLocalNetworkPermissionGranted = accessLocalNetworkPermissionGranted,
                     selectedSimulatorId = selectedSimulatorId,
                     onSimulatorSelected = onSimulatorSelected,
@@ -401,6 +404,17 @@ internal fun AppScreenContent(
         }
     }
 }
+
+/** ナビ項目ごとの警告バッジの表示要否。 */
+private fun AppDestination.showsBadge(
+    moreBadge: Boolean,
+    manualReadoutBadge: Boolean,
+): Boolean =
+    when (this) {
+        AppDestination.More -> moreBadge
+        AppDestination.ManualReadout -> manualReadoutBadge
+        else -> false
+    }
 
 @Composable
 private fun AppDestinationNavItem(
@@ -445,6 +459,7 @@ private fun AppScreenScaffold(
     resolvedLayoutType: NavigationSuiteType,
     backHandler: AppBackHandler,
     hasAppUpdate: Boolean,
+    manualReadoutHotkeyProblem: Boolean,
     accessLocalNetworkPermissionGranted: Boolean,
     selectedSimulatorId: String,
     onSimulatorSelected: (String) -> Unit,
@@ -493,8 +508,10 @@ private fun AppScreenScaffold(
                         dest = dest,
                         resolvedLayoutType = resolvedLayoutType,
                         showBadge =
-                            dest == AppDestination.More &&
-                                (hasAppUpdate || !accessLocalNetworkPermissionGranted),
+                            dest.showsBadge(
+                                moreBadge = hasAppUpdate || !accessLocalNetworkPermissionGranted,
+                                manualReadoutBadge = manualReadoutHotkeyProblem,
+                            ),
                         navigationState = navigationState,
                         onTabReselected = { reselected ->
                             when (reselected) {

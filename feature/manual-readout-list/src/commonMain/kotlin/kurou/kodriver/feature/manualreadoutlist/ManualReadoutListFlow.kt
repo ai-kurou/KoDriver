@@ -35,7 +35,7 @@ internal class ManualReadoutListFlow(
                 } else {
                     combine(
                         ids.map { id ->
-                            hotkeyRegistrationState(id).map { state -> id.takeIf { state.isRegistrationProblem() } }
+                            hotkeyRegistrationState(id).map { state -> id.takeIf { state.isProblem } }
                         },
                     ) { problems -> problems.filterNotNull().toSet() }
                 }
@@ -61,6 +61,3 @@ internal class ManualReadoutListFlow(
 }
 
 internal fun String.canReadManualReadoutSets(): Boolean = ReadoutItemKeyRegistry.manualReadoutSpecOf(this) != null
-
-private fun HotkeyRegistrationState.isRegistrationProblem(): Boolean =
-    this is HotkeyRegistrationState.Conflict || this is HotkeyRegistrationState.Failed

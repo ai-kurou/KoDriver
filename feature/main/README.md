@@ -7,6 +7,8 @@ AppScreen の設定・接続状態に加え、端末または KoDriver の音量
 接続バナーの状態生成は `ConnectionBannerFlow` が担当します。選択中のシミュレーターに応じた LMU / ACE のステータス購読、GT7 のコンソール IP 設定監視と周期的な接続確認を cold Flow として構成します。`ConnectionBannerViewModel` は入力の配線と、`viewModelScope`・`SharingStarted.WhileSubscribed()`・既定の `ConnectionBannerVmUiState` による `stateIn` を担当します。
 AppScreen の UI 状態の合成は `AppScreenFlow` が cold Flow として担います。共有・初期値・`viewModelScope` での実行は `AppScreenViewModel` が管理します。
 
+手動読み上げのホットキー登録に問題（競合・失敗。`HotkeyRegistrationState.isProblem`）があるセットが、手動読み上げ対応のいずれかのシミュレーターにあるかは `ManualReadoutHotkeyProblemFlow` が集計し、`AppScreenUiState.manualReadoutHotkeyProblem` として app:shared へ渡します（手動タブのナビ項目に警告バッジを出すため。選択中以外のシミュレーターも対象）。
+
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
 

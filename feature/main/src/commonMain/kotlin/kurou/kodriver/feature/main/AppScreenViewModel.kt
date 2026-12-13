@@ -43,6 +43,7 @@ public class AppScreenViewModel internal constructor(
     private val currentVersion: String,
     private val settingsUseCases: AppScreenSettingsUseCases,
     private val checkAccessLocalNetworkPermissionGranted: CheckAccessLocalNetworkPermissionGrantedUseCase,
+    manualReadoutHotkeyProblemFlow: ManualReadoutHotkeyProblemFlow,
 ) : ViewModel() {
     private var updateCheckStarted = false
     private val _hasAppUpdate = MutableStateFlow(false)
@@ -55,6 +56,7 @@ public class AppScreenViewModel internal constructor(
             dynamicColorEnabled = settingsUseCases.observeDynamicColorEnabled(),
             hapticFeedbackEnabled = settingsUseCases.observeHapticFeedbackEnabled(),
             selectedSimulator = settingsUseCases.observeSelectedSimulator(),
+            manualReadoutHotkeyProblem = manualReadoutHotkeyProblemFlow.hasProblem,
         ).uiState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppScreenUiState())
 
     private val _autoSwitchedSimulatorId = Channel<String>(Channel.BUFFERED)
