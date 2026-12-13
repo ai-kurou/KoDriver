@@ -15,6 +15,7 @@
     <string name="item_microphone_cut_quiet_sound_summary">レベル %1$d</string>
     <string name="item_microphone_cut_quiet_sound_summary_off">オフ（カットしない）</string>
     <string name="item_wake_word_hotkey">ウェイクワードホットキー</string>
+    <string name="wake_word_hotkey_problem">⚠ ホットキーが登録できていません（競合など）</string>
     <string name="item_overlay_text_size">文字サイズ</string>
     <string name="item_overlay_background_opacity">背景の透明度</string>
     <string name="item_overlay_background_opacity_summary">%1$d%</string>
@@ -38,6 +39,7 @@
     <string name="item_github_repository_star_request">⭐ スターを付けていただけると嬉しいです</string>
     <string name="item_release_page">リリースページ</string>
     <string name="item_feedback">フィードバックを送信</string>
+    <string name="item_support">開発を支援</string>
     <string name="item_license">ライセンス</string>
     <string name="item_debug_state">デバッグ状態</string>
     <string name="item_record_audio_permission">マイクの権限</string>

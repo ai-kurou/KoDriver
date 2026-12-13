@@ -14,6 +14,12 @@ public sealed interface ManualReadoutValue {
         override val value: Int,
     ) : ManualReadoutValue
 
+    /** 輪ごとの摂氏温度（℃）。最も高温の輪とその温度。 */
+    public data class WheelCelsius(
+        override val value: Int,
+        val wheel: WheelIndex,
+    ) : ManualReadoutValue
+
     /** ラップタイム（ms）。 */
     public data class LapTimeMs(
         override val value: Int,

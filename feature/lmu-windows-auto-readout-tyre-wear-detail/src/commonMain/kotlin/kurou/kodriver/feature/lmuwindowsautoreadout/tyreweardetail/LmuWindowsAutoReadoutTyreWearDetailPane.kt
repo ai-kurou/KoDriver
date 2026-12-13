@@ -17,6 +17,7 @@ import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.PlaceholderInsertChip
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
@@ -25,7 +26,8 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_MAX
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_MIN
-import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsTyreWearReadoutPlaceholders
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_WHEEL_PLACEHOLDER
+import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsTyreWearWarningReadoutPlaceholders
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyreweardetail.generated.resources.Res
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyreweardetail.generated.resources.tyre_wear_description
@@ -43,6 +45,7 @@ import kurou.kodriver.feature.lmuwindowsautoreadout.tyreweardetail.generated.res
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyreweardetail.generated.resources.tyre_wear_threshold_reset
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyreweardetail.generated.resources.tyre_wear_threshold_subtitle
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyreweardetail.generated.resources.tyre_wear_warning_title
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyreweardetail.generated.resources.tyre_wear_wheel_insert
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
@@ -104,6 +107,13 @@ internal fun LmuWindowsAutoReadoutTyreWearDetailPaneContent(
                         onTextChanged = onReadoutTextChanged,
                         onPreviewClick = onReadoutTextPreviewClicked,
                         placeholder = LMU_WINDOWS_TYRE_WEAR_PERCENT_PLACEHOLDER,
+                        leadingChips =
+                            listOf(
+                                PlaceholderInsertChip(
+                                    placeholder = LMU_WINDOWS_TYRE_WEAR_WHEEL_PLACEHOLDER,
+                                    label = stringResource(Res.string.tyre_wear_wheel_insert),
+                                ),
+                            ),
                         insertLabel = stringResource(Res.string.tyre_wear_percent_insert),
                         placeholderHint = stringResource(Res.string.tyre_wear_percent_placeholder_hint),
                         resetContentDescription = stringResource(Res.string.tyre_wear_text_reset_to_default),
@@ -112,7 +122,7 @@ internal fun LmuWindowsAutoReadoutTyreWearDetailPaneContent(
                         unavailableText = stringResource(Res.string.tyre_wear_text_unavailable),
                         supportingText = stringResource(Res.string.tyre_wear_text_supporting),
                         unknownPlaceholdersText = { currentText ->
-                            findUnknownLmuWindowsTyreWearReadoutPlaceholders(currentText)
+                            findUnknownLmuWindowsTyreWearWarningReadoutPlaceholders(currentText)
                                 .joinToString("、")
                                 .takeIf { it.isNotEmpty() }
                                 ?.let { stringResource(Res.string.tyre_wear_text_unknown_placeholders, it) }

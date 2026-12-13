@@ -9,11 +9,16 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_REMAINING_DISTANCE_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_READOUT_TEXT_DEFAULT
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+
+private const val DISTANCE_TEXT = ACR_WINDOWS_REMAINING_DISTANCE_READOUT_TEXT_DEFAULT
+private const val PROGRESS_TEXT = ACR_WINDOWS_STAGE_PROGRESS_READOUT_TEXT_DEFAULT
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AcrWindowsRemainingDistancePreferencesRepositoryFactoryTest {
@@ -40,11 +45,19 @@ class AcrWindowsRemainingDistancePreferencesRepositoryFactoryTest {
 
             repository.saveThresholdMeters(2500)
             repository.saveProgressDivisions(4)
+            assertEquals(DISTANCE_TEXT, repository.observeDistanceReadoutText().first())
+            assertEquals(PROGRESS_TEXT, repository.observeProgressReadoutText().first())
+            repository.saveDistanceReadoutText("あと{distance}")
+            repository.saveProgressReadoutText("{progress}です")
+            assertEquals("あと{distance}", repository.observeDistanceReadoutText().first())
+            assertEquals("{progress}です", repository.observeProgressReadoutText().first())
             assertEquals(2500, repository.observeThresholdMeters().first())
             assertEquals(4, repository.observeProgressDivisions().first())
 
             repository.resetToDefault()
             assertEquals(ACR_WINDOWS_REMAINING_DISTANCE_METERS_DEFAULT, repository.observeThresholdMeters().first())
             assertEquals(ACR_WINDOWS_STAGE_PROGRESS_DIVISIONS_DEFAULT, repository.observeProgressDivisions().first())
+            assertEquals(DISTANCE_TEXT, repository.observeDistanceReadoutText().first())
+            assertEquals(PROGRESS_TEXT, repository.observeProgressReadoutText().first())
         }
 }

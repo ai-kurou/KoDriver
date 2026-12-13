@@ -32,8 +32,12 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
                 hysteresisCelsius = TYRE_OVERHEAT_HYSTERESIS_CELSIUS,
                 currentState = state.tyreOverheating,
             )
+        val hottest =
+            data.wheels.entries
+                .filter { it.value.value.isFinite() }
+                .maxByOrNull { it.value.value }
         val shouldAnnounce =
-            !state.tyreOverheating && nextOverheating &&
+            hottest != null && !state.tyreOverheating && nextOverheating &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreTemperature.Root) &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreTemperature.OverheatWarning)
         return LmuWindowsNarratorReadoutDecision(
@@ -41,7 +45,7 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
             events =
                 if (shouldAnnounce) {
                     listOf(
-                        LmuWindowsTyreOverheat(celsius = finiteCelsius.max().roundToInt()),
+                        LmuWindowsTyreOverheat(celsius = hottest.value.value.roundToInt(), wheel = hottest.key),
                     )
                 } else {
                     emptyList()
@@ -62,10 +66,14 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
             previousGamePhase != null &&
                 raceFlags.gamePhase != previousGamePhase &&
                 raceFlags.gamePhase in settings.tyreTemperatureLowWarningPhases
-        val finiteCelsius = data.wheels.values.finiteCelsius()
-        val anyCold = finiteCelsius.any { it <= TYRE_LOW_WARNING_THRESHOLD_CELSIUS }
+        // 閾値以下の輪のうち最も低温の輪を警告対象にする。
+        val coldest =
+            data.wheels.entries
+                .filter { it.value.value.isFinite() }
+                .minByOrNull { it.value.value }
+                ?.takeIf { it.value.value <= TYRE_LOW_WARNING_THRESHOLD_CELSIUS }
         val shouldAnnounce =
-            enteringTargetPhase && anyCold &&
+            enteringTargetPhase && coldest != null &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreTemperature.Root) &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreTemperature.LowWarning)
         return LmuWindowsNarratorReadoutDecision(
@@ -73,7 +81,7 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
             events =
                 if (shouldAnnounce) {
                     listOf(
-                        LmuWindowsTyreCold(celsius = finiteCelsius.max().roundToInt()),
+                        LmuWindowsTyreCold(celsius = coldest.value.value.roundToInt(), wheel = coldest.key),
                     )
                 } else {
                     emptyList()
@@ -86,23 +94,28 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
         data: LmuWindowsTyreWearData,
         settings: LmuWindowsNarratorReadoutSettings,
     ): LmuWindowsNarratorReadoutDecision {
-        val anyWorn =
-            data.wheels.values.any { remainingRatio ->
-                remainingRatio.value * LMU_WINDOWS_PERCENTAGE_SCALE <= settings.tyreWearThresholdPercentage
-            }
+        // 最も摩耗した輪が閾値以下のときだけ警告対象にする。
+        val wornWheel =
+            data.wheels.entries
+                .minByOrNull { it.value.value }
+                ?.takeIf { it.value.value * LMU_WINDOWS_PERCENTAGE_SCALE <= settings.tyreWearThresholdPercentage }
+        val anyWorn = wornWheel != null
         val shouldAnnounce =
             !state.tyreWearWarned && anyWorn &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreWear.Root) &&
                 settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.TyreWear.WarningReadout)
         return LmuWindowsNarratorReadoutDecision(
             state = state.copy(tyreWearWarned = anyWorn),
+            // 警告文言には最も摩耗した輪とその実測残存率（四捨五入）を渡す。
             events =
-                if (shouldAnnounce) {
-                    // 自動摩耗警告の文言には実測残量ではなく、越えた設定閾値を渡す（手動の現在値とは異なる）。
-                    listOf(LmuWindowsTyreWearWarning(percentage = settings.tyreWearThresholdPercentage))
-                } else {
-                    emptyList()
-                },
+                listOfNotNull(
+                    wornWheel?.takeIf { shouldAnnounce }?.let {
+                        LmuWindowsTyreWearWarning(
+                            percentage = (it.value.value * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt(),
+                            wheel = it.key,
+                        )
+                    },
+                ),
         )
     }
 }

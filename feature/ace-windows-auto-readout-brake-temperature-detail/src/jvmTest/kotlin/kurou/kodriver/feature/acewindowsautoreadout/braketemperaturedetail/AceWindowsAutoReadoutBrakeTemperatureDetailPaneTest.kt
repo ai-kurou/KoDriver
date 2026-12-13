@@ -277,17 +277,19 @@ class AceWindowsAutoReadoutBrakeTemperatureDetailPaneTest {
                 AceWindowsAutoReadoutBrakeTemperatureDetailPaneContent(
                     uiState =
                         AceWindowsAutoReadoutBrakeTemperatureDetailUiState(
-                            overheatReadoutText = "{celsius}{wheel}{x}{wheel}",
+                            overheatReadoutText = "{celsius}{wheel}{x}{y}{x}",
                             isTextToSpeechAvailable = true,
                         ),
                 )
             }
         }
-        rule.onNodeWithText("未対応のプレースホルダー {wheel}、{x} はそのまま読み上げられます").assertIsDisplayed()
+        rule.onNodeWithText("未対応のプレースホルダー {x}、{y} はそのまま読み上げられます").assertIsDisplayed()
         rule.onAllNodesWithText("未対応のプレースホルダー {celsius}", substring = true).assertCountEquals(0)
         rule
-            .onNodeWithText("{celsius} は過熱閾値（℃）に置き換わります")
-            .assertIsDisplayed()
+            .onNodeWithText(
+                "{wheel} は警告時点で最も高温のブレーキの輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、" +
+                    "{celsius} はそのブレーキの温度（℃）を整数に丸めた値に置き換わります",
+            ).assertIsDisplayed()
     }
 
     @Test
@@ -299,6 +301,7 @@ class AceWindowsAutoReadoutBrakeTemperatureDetailPaneTest {
                 )
             }
         }
+        rule.onNodeWithText("{wheel}を挿入").assertIsNotEnabled()
         rule.onNodeWithText("{celsius}を挿入").assertIsNotEnabled()
         rule.onNodeWithContentDescription("過熱警告の文言をデフォルトに戻す").assertIsNotEnabled()
         rule.onNodeWithText("この端末では音声合成を利用できないため、読み上げません").assertExists()

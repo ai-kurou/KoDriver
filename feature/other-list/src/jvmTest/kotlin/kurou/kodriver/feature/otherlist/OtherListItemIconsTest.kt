@@ -21,6 +21,7 @@ class OtherListItemIconsTest {
                 OtherListItemType.GitHubRepository to MaterialSymbols.STAR,
                 OtherListItemType.ReleasePage to MaterialSymbols.NEW_RELEASES,
                 OtherListItemType.Feedback to MaterialSymbols.FEEDBACK,
+                OtherListItemType.Support to MaterialSymbols.FAVORITE,
                 OtherListItemType.License to MaterialSymbols.DESCRIPTION,
                 OtherListItemType.DebugState to MaterialSymbols.CODE,
                 OtherListItemType.Volume to MaterialSymbols.VOLUME_UP,

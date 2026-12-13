@@ -1,0 +1,26 @@
+digraph G {
+  rankdir=TB
+  node [shape=box, style="rounded,filled"]
+  ":app:androidApp" [fillcolor="#FFE0B2", color="#FB8C00", penwidth=1]
+  ":app:desktopApp" [fillcolor="#FFE0B2", color="#FB8C00", penwidth=1]
+  ":core:ace-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:acr-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:gt7-ps5-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:lmu-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:telemetry-log-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=2.5]
+  ":core:telemetry-log-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":app:androidApp" -> ":core:telemetry-log-data"
+  ":app:desktopApp" -> ":core:telemetry-log-data"
+  ":core:ace-windows-domain" -> ":core:domain"
+  ":core:acr-windows-domain" -> ":core:domain"
+  ":core:gt7-ps5-domain" -> ":core:domain"
+  ":core:lmu-windows-domain" -> ":core:domain"
+  ":core:telemetry-log-data" -> ":core:domain"
+  ":core:telemetry-log-data" -> ":core:telemetry-log-domain"
+  ":core:telemetry-log-data" -> ":core:lmu-windows-domain"
+  ":core:telemetry-log-data" -> ":core:gt7-ps5-domain"
+  ":core:telemetry-log-data" -> ":core:ace-windows-domain"
+  ":core:telemetry-log-data" -> ":core:acr-windows-domain"
+  ":core:telemetry-log-domain" -> ":core:domain"
+}

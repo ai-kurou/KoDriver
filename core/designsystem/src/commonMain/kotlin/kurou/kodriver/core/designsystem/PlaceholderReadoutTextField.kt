@@ -2,6 +2,7 @@ package kurou.kodriver.core.designsystem
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AssistChip
@@ -9,12 +10,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
 
+/** 挿入チップに対応するプレースホルダーとチップのラベル。 */
+public data class PlaceholderInsertChip(
+    val placeholder: String,
+    val label: String,
+)
+
 /**
  * 保存待ちの入力状態と、プレースホルダーの挿入チップを備えた読み上げ文言入力欄。
+ * [leadingChips] は [placeholder] のチップより前に並べる追加の挿入チップ。
  * 挿入チップの下にヒントを全幅で縦に並べる。文字列は呼び出し側で解決し、[unknownPlaceholdersText] は保存前の現在の入力から生成する。
  */
 @Suppress("LongParameterList")
@@ -36,6 +45,7 @@ public fun PlaceholderReadoutTextField(
     unavailableText: String,
     supportingText: String,
     modifier: Modifier = Modifier,
+    leadingChips: List<PlaceholderInsertChip> = emptyList(),
     unknownPlaceholdersText: @Composable (currentText: String) -> String? = { null },
 ) {
     val textState = rememberPendingText(savedText, maxLength)
@@ -66,14 +76,23 @@ public fun PlaceholderReadoutTextField(
             modifier = Modifier.padding(bottom = KoDriverSpacing.small),
             verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
         ) {
-            AssistChip(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                    insertState.insert(placeholder)
-                },
-                label = { Text(insertLabel) },
-                enabled = isTextToSpeechAvailable && currentText.length + placeholder.length <= maxLength,
-            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+                verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+            ) {
+                (leadingChips + PlaceholderInsertChip(placeholder, insertLabel)).forEach { chip ->
+                    AssistChip(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            insertState.insert(chip.placeholder)
+                        },
+                        label = { Text(chip.label) },
+                        // 押下で入力欄のフォーカスが外れると選択範囲が解除されるため、チップはフォーカスを取らない。
+                        modifier = Modifier.focusProperties { canFocus = false },
+                        enabled = isTextToSpeechAvailable && currentText.length + chip.placeholder.length <= maxLength,
+                    )
+                }
+            }
             Text(
                 text = placeholderHint,
                 modifier = Modifier.fillMaxWidth(),

@@ -33,7 +33,7 @@ class DetermineAcrWindowsTyrePressureReadoutUseCaseTest {
                 listOf(Double.NaN),
                 listOf(184.0, 220.0),
                 listOf(185.0, 240.0),
-                listOf(180.0, 236.0),
+                listOf(170.4, 236.0),
                 listOf(200.0, 235.0),
             ).map { pressures ->
                 val decision = determine(state, pressures, enabled)
@@ -41,8 +41,9 @@ class DetermineAcrWindowsTyrePressureReadoutUseCaseTest {
                 Triple(decision.state.tyrePressureLow, decision.state.tyrePressureHigh, decision.events)
             }
 
-        val low = AcrWindowsTyrePressureLow(180)
-        val high = AcrWindowsTyrePressureHigh(240)
+        val low = AcrWindowsTyrePressureLow(180, WheelIndex.FRONT_LEFT)
+        val lower = AcrWindowsTyrePressureLow(170, WheelIndex.FRONT_LEFT)
+        val high = AcrWindowsTyrePressureHigh(240, WheelIndex.FRONT_RIGHT)
         assertEquals(
             listOf(
                 Triple(false, false, emptyList()),
@@ -51,15 +52,15 @@ class DetermineAcrWindowsTyrePressureReadoutUseCaseTest {
                 Triple(true, false, emptyList()),
                 Triple(true, false, emptyList()),
                 Triple(false, true, listOf(high)),
-                Triple(true, true, listOf(low)),
+                Triple(true, true, listOf(lower)),
                 Triple(false, false, emptyList()),
             ),
             results,
         )
-        assertEquals("タイヤ空気圧は180キロパスカル以下", low.narratedText)
-        assertEquals("タイヤ空気圧は240キロパスカル以上", high.narratedText)
-        assertEquals(AcrWindowsTyrePressureLow(180, "低い"), low.withResolvedText("低い"))
-        assertEquals(AcrWindowsTyrePressureHigh(240, "高い"), high.withResolvedText("高い"))
+        assertEquals("タイヤ空気圧低下 フロントレフト 180キロパスカル", low.narratedText)
+        assertEquals("タイヤ空気圧上昇 フロントライト 240キロパスカル", high.narratedText)
+        assertEquals(AcrWindowsTyrePressureLow(180, WheelIndex.FRONT_LEFT, "低い"), low.withResolvedText("低い"))
+        assertEquals(AcrWindowsTyrePressureHigh(240, WheelIndex.FRONT_RIGHT, "高い"), high.withResolvedText("高い"))
     }
 
     @Test

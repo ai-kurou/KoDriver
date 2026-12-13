@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.manualreadoutlist
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -78,6 +79,7 @@ internal fun ManualReadoutSetRow(
     set: ManualReadoutSet,
     isSelected: Boolean,
     showHotkeyChip: Boolean,
+    hasHotkeyProblem: Boolean,
     canReadSet: Boolean,
     onReadSet: () -> Unit,
     onSetClick: () -> Unit,
@@ -156,7 +158,7 @@ internal fun ManualReadoutSetRow(
                 )
                 ManualReadoutCategoryChips(categories, set.itemKeys.size)
                 KoDriverCollapsibleVisibility(visible = showHotkeyChip) {
-                    ManualReadoutHotkeyChip(set)
+                    ManualReadoutHotkeyChip(set, hasProblem = hasHotkeyProblem)
                 }
             }
             FilledIconButton(
@@ -176,13 +178,15 @@ internal fun ManualReadoutSetRow(
                         disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
             ) {
-                if (requestCount != 0) {
-                    PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
-                } else {
-                    KoDriverSymbol(
-                        icon = MaterialSymbols.PLAY_ARROW,
-                        contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
-                    )
+                Crossfade(targetState = requestCount != 0, label = "manualReadoutRowPlayIcon") { requesting ->
+                    if (requesting) {
+                        PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
+                    } else {
+                        KoDriverSymbol(
+                            icon = MaterialSymbols.PLAY_ARROW,
+                            contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
+                        )
+                    }
                 }
             }
         }

@@ -21,10 +21,13 @@ public class DetermineAcrWindowsTyrePressureReadoutUseCase {
         data: AcrWindowsVehicleData,
         settings: AcrWindowsNarratorReadoutSettings,
     ): AcrWindowsNarratorReadoutDecision {
-        val pressures =
-            data.tyrePressures.values
-                .map { it.value.toFloat() }
-                .filter { it.isFinite() }
+        val wheelPressures =
+            data.tyrePressures.entries
+                .map { it.key to it.value.value.toFloat() }
+                .filter { it.second.isFinite() }
+        val pressures = wheelPressures.map { it.second }
+        val lowest = wheelPressures.minByOrNull { it.second }
+        val highest = wheelPressures.maxByOrNull { it.second }
         val lowThreshold = settings.tyrePressureLowThreshold.value.toFloat()
         val highThreshold = settings.tyrePressureHighThreshold.value.toFloat()
         // 下回る判定は、符号を反転して上回る判定と同じヒステリシスを使う。
@@ -45,11 +48,11 @@ public class DetermineAcrWindowsTyrePressureReadoutUseCase {
         val rootEnabled = settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.TyrePressure.Root)
         val events =
             listOfNotNull(
-                AcrWindowsTyrePressureLow(lowThreshold.roundToInt()).takeIf {
+                lowest?.let { AcrWindowsTyrePressureLow(it.second.roundToInt(), it.first) }?.takeIf {
                     rootEnabled && !state.tyrePressureLow && nextLow &&
                         settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.TyrePressure.LowWarning)
                 },
-                AcrWindowsTyrePressureHigh(highThreshold.roundToInt()).takeIf {
+                highest?.let { AcrWindowsTyrePressureHigh(it.second.roundToInt(), it.first) }?.takeIf {
                     rootEnabled && !state.tyrePressureHigh && nextHigh &&
                         settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.TyrePressure.HighWarning)
                 },

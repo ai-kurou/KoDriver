@@ -15,11 +15,14 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.AnnotatedString
@@ -27,6 +30,7 @@ import androidx.compose.ui.text.TextRange
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PlaceholderReadoutTextFieldTest {
     @get:Rule
@@ -51,9 +55,12 @@ class PlaceholderReadoutTextFieldTest {
         val changedTexts = mutableListOf<String>()
         setContent(savedText = "注意", maxLength = 11, onTextChanged = { changedTexts.add(it) })
 
-        rule.onNodeWithText("ラップタイムを挿入").assertIsEnabled().performClick()
+        // チップを押しても入力欄のフォーカス（選択範囲）を奪わない。
+        rule.onNode(editableTextField).performClick()
+        rule.onNodeWithText("ラップタイムを挿入").assertIsEnabled().performMouseInput { click() }
 
         rule.onNode(editableTextField).assertEditableText("注意{laptime}")
+        rule.onNode(editableTextField).assert(SemanticsMatcher.expectValue(SemanticsProperties.Focused, true))
         rule.onNodeWithText("ラップタイムを挿入").assertIsNotEnabled().performClick()
         assertEquals(listOf("注意{laptime}"), changedTexts)
     }
@@ -102,18 +109,6 @@ class PlaceholderReadoutTextFieldTest {
 
         rule.onNodeWithText("ラップタイムを挿入").assertIsEnabled()
         assertEquals(listOf("注"), changedTexts)
-    }
-
-    @Test
-    fun `TTS不可でチップは無効になり文言を通知しない`() {
-        val changedTexts = mutableListOf<String>()
-        setContent(isTextToSpeechAvailable = false, onTextChanged = { changedTexts.add(it) })
-
-        rule.onNodeWithText("ラップタイムを挿入").assertIsNotEnabled().performClick()
-
-        rule.onNodeWithText("読み上げ不可").assertIsDisplayed()
-        rule.onNode(editableTextField).assertIsNotEnabled()
-        assertEquals(emptyList(), changedTexts)
     }
 
     @Test
@@ -245,12 +240,37 @@ class PlaceholderReadoutTextFieldTest {
     }
 
     @Test
-    fun `TTS不可では入力と試聴とチップがすべて無効になる`() {
-        setContent(isTextToSpeechAvailable = false)
+    fun `TTS不可では入力と試聴とチップがすべて無効になり文言を通知しない`() {
+        val changedTexts = mutableListOf<String>()
+        setContent(isTextToSpeechAvailable = false, onTextChanged = { changedTexts.add(it) })
 
         rule.onNode(editableTextField).assertIsNotEnabled()
         rule.onNodeWithContentDescription("試聴").assertIsNotEnabled()
+        rule.onNodeWithText("ラップタイムを挿入").assertIsNotEnabled().performClick()
+        rule.onNodeWithText("読み上げ不可").assertIsDisplayed()
+        assertEquals(emptyList(), changedTexts)
+    }
+
+    @Test
+    fun `先頭チップは通常チップより前に並び各自の上限判定で挿入できる`() {
+        val changedTexts = mutableListOf<String>()
+        setContent(
+            savedText = "注意",
+            maxLength = 8,
+            leadingChips = listOf(PlaceholderInsertChip("{w}", "輪名を挿入")),
+            onTextChanged = { changedTexts.add(it) },
+        )
+
+        val leadingLeft = rule.onNodeWithText("輪名を挿入").getUnclippedBoundsInRoot().left
+        val mainLeft = rule.onNodeWithText("ラップタイムを挿入").getUnclippedBoundsInRoot().left
+        assertTrue(leadingLeft < mainLeft)
+        rule.onNodeWithText("輪名を挿入").assertIsEnabled().performClick()
+        rule.waitForIdle()
+
+        rule.onNode(editableTextField).assertEditableText("注意{w}")
+        rule.onNodeWithText("輪名を挿入").assertIsEnabled()
         rule.onNodeWithText("ラップタイムを挿入").assertIsNotEnabled()
+        assertEquals(listOf("注意{w}"), changedTexts)
     }
 
     private fun SemanticsNodeInteraction.assertEditableText(expected: String) {
@@ -267,6 +287,7 @@ class PlaceholderReadoutTextFieldTest {
         onPreviewClick: (String) -> Unit = {},
         unknownPlaceholdersText: @Composable (String) -> String? = { null },
         haptic: HapticFeedback = RecordingHapticFeedback(),
+        leadingChips: List<PlaceholderInsertChip> = emptyList(),
     ) {
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {
@@ -287,6 +308,7 @@ class PlaceholderReadoutTextFieldTest {
                         selectedContentDescription = "選択中",
                         unavailableText = "読み上げ不可",
                         supportingText = "空欄の説明",
+                        leadingChips = leadingChips,
                         unknownPlaceholdersText = unknownPlaceholdersText,
                     )
                 }

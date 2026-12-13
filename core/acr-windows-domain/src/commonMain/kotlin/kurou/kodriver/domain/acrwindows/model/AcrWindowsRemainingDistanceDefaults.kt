@@ -16,13 +16,14 @@ public const val ACR_WINDOWS_REMAINING_DISTANCE_METERS_MAX: Int = 5000
 /** 残り距離の読み上げ距離を調整するときの刻み幅（メートル）。 */
 public const val ACR_WINDOWS_REMAINING_DISTANCE_METERS_STEP: Int = 100
 
-/** 残り距離の読み上げ文言。キロメートルで割り切れるときはキロ単位、それ以外はメートル単位で読む。 */
-public fun formatAcrWindowsRemainingDistanceReadoutText(meters: Int): String =
-    if (meters % METERS_PER_KILOMETER == 0) {
-        "残り${meters / METERS_PER_KILOMETER}キロです"
-    } else {
-        "残り${meters}メートルです"
-    }
+/** 自動読み上げ「残り距離」の読み上げ文言のデフォルト値。{distance} は読み上げる距離に置き換わる。 */
+public const val ACR_WINDOWS_REMAINING_DISTANCE_READOUT_TEXT_DEFAULT: String = "残り{distance}です"
+
+/** 自動読み上げ「残り距離」の文言の {distance} を、読み上げ距離（メートル）の表現に置換する。 */
+public fun formatAcrWindowsRemainingDistanceReadoutText(
+    template: String,
+    meters: Int,
+): String = formatAcrWindowsManualRemainingDistanceText(template, meters.toFloat())
 
 /** ACR (Assetto Corsa Rally) の手動読み上げ「残り距離」の距離プレースホルダー。 */
 public const val ACR_WINDOWS_REMAINING_DISTANCE_PLACEHOLDER: String = "{distance}"

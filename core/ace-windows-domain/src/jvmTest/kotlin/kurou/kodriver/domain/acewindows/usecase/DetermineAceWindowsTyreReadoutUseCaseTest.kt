@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.acewindows.usecase
 
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsWheelTemperature
 import kurou.kodriver.domain.engine.AceWindowsTyreOverheat
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
@@ -25,10 +26,10 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
 
     @Test
     fun `手動タイヤ温度は有限かつ正の最高温度を四捨五入する`() {
-        assertEquals(null, useCase.currentMaxTyreTemperatureCelsius(null))
-        assertEquals(null, useCase.currentMaxTyreTemperatureCelsius(AceWindowsTyreCarcassTemperatureData(emptyMap())))
+        assertEquals(null, useCase.currentMaxTyreTemperature(null))
+        assertEquals(null, useCase.currentMaxTyreTemperature(AceWindowsTyreCarcassTemperatureData(emptyMap())))
         listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 0f, -1f).forEach { value ->
-            assertEquals(null, useCase.currentMaxTyreTemperatureCelsius(tyreCarcassTemperature(value)))
+            assertEquals(null, useCase.currentMaxTyreTemperature(tyreCarcassTemperature(value)))
         }
         val data =
             AceWindowsTyreCarcassTemperatureData(
@@ -39,8 +40,11 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
                     WheelIndex.REAR_RIGHT to CelsiusReading(0f),
                 ),
             )
-        assertEquals(90, useCase.currentMaxTyreTemperatureCelsius(data))
-        assertEquals(89, useCase.currentMaxTyreTemperatureCelsius(tyreCarcassTemperature(89.4f)))
+        assertEquals(AceWindowsWheelTemperature(WheelIndex.REAR_LEFT, 90), useCase.currentMaxTyreTemperature(data))
+        assertEquals(
+            AceWindowsWheelTemperature(WheelIndex.FRONT_LEFT, 89),
+            useCase.currentMaxTyreTemperature(tyreCarcassTemperature(89.4f)),
+        )
     }
 
     @Test
@@ -52,7 +56,7 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
                 settings = tyreTemperatureSettings(highThresholdCelsius = 90),
             )
 
-        assertEquals(listOf(AceWindowsTyreOverheat(95)), decision.events)
+        assertEquals(listOf(AceWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT)), decision.events)
         assertEquals(true, decision.state.tyreOverheating)
     }
 
@@ -73,7 +77,7 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
                 settings = tyreTemperatureSettings(highThresholdCelsius = 90),
             )
 
-        assertEquals(listOf(AceWindowsTyreOverheat(96)), decision.events)
+        assertEquals(listOf(AceWindowsTyreOverheat(96, WheelIndex.FRONT_LEFT)), decision.events)
         assertEquals(true, decision.state.tyreOverheating)
     }
 
@@ -156,7 +160,7 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
             )
 
         assertEquals(false, cooledState.tyreOverheating)
-        assertEquals(listOf(AceWindowsTyreOverheat(95)), reovertDecision.events)
+        assertEquals(listOf(AceWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT)), reovertDecision.events)
     }
 
     @Test
@@ -202,7 +206,7 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
                 settings = tyreTemperatureSettings(highThresholdCelsius = 90),
             )
 
-        assertEquals(listOf(AceWindowsTyreOverheat(90)), decision.events)
+        assertEquals(listOf(AceWindowsTyreOverheat(90, WheelIndex.FRONT_LEFT)), decision.events)
     }
 
     @Test
@@ -227,7 +231,7 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
     }
 
     @Test
-    fun `タイヤ過熱は全輪の最大カーカス温度を四捨五入する`() {
+    fun `タイヤ過熱は全輪の最大カーカス温度を四捨五入し最高温の輪を示す`() {
         listOf(110.49f to 110, 110.5f to 111).forEach { (maximum, expected) ->
             val decision =
                 useCase.determineTyreTemperatureOverheat(
@@ -244,7 +248,7 @@ class DetermineAceWindowsTyreReadoutUseCaseTest {
                         ),
                     settings = tyreTemperatureSettings(highThresholdCelsius = 90),
                 )
-            assertEquals(listOf(AceWindowsTyreOverheat(expected)), decision.events)
+            assertEquals(listOf(AceWindowsTyreOverheat(expected, WheelIndex.REAR_LEFT)), decision.events)
         }
     }
 

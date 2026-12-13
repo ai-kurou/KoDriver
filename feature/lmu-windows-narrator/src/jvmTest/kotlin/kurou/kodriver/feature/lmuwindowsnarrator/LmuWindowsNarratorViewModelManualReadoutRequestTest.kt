@@ -741,12 +741,17 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             temperature.send(brakeTemperature(fl = 850.0))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "temperature"))
             temperature.send(brakeTemperature(fl = 900.0))
-            assertEquals(listOf("ブレーキ温度は800℃以上", "ブレーキ温度は850℃"), spoken.map { it.narratedText })
+            assertEquals(listOf("ブレーキ過熱 フロントレフト 850度", "フロントレフトのブレーキ温度は850℃"), spoken.map { it.narratedText })
             temperature.send(brakeTemperature(fl = 20.0))
             requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "temperature"))
             temperature.send(brakeTemperature(fl = 850.0))
             assertEquals(
-                listOf("ブレーキ温度は800℃以上", "ブレーキ温度は850℃", "ブレーキ温度は20℃", "ブレーキ温度は800℃以上"),
+                listOf(
+                    "ブレーキ過熱 フロントレフト 850度",
+                    "フロントレフトのブレーキ温度は850℃",
+                    "フロントレフトのブレーキ温度は20℃",
+                    "ブレーキ過熱 フロントレフト 850度",
+                ),
                 spoken.map { it.narratedText },
             )
             assertContains(logs.last().telemetryJson, "\"previousBrakeTemperature\":{\"wheels\":{\"FRONT_LEFT\":20.0")
@@ -867,7 +872,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             temperature.send(LmuWindowsTyreCarcassTemperatureData(emptyMap()))
             requests.send(request)
             assertEquals(
-                listOf("タイヤ温度はデータがありません", "タイヤ温度は91℃", "タイヤ温度はデータがありません", "タイヤ温度はデータがありません"),
+                listOf("タイヤ温度はデータがありません", "フロントライトのタイヤ温度は91℃", "タイヤ温度はデータがありません", "タイヤ温度はデータがありません"),
                 spoken.map { it.narratedText },
             )
             assertEquals(listOf(key, key, key, key), spoken.map { it.readoutItemKey })
@@ -880,7 +885,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             }
             verify(exactly = 1) {
                 ttsEngine.speak(
-                    LmuWindowsManualReadoutText(key, "タイヤ温度は91℃", "タイヤ温度は91℃"),
+                    LmuWindowsManualReadoutText(key, "フロントライトのタイヤ温度は91℃", "フロントライトのタイヤ温度は91℃"),
                     queue = false,
                     isManual = true,
                 )
@@ -916,7 +921,12 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             wear.send(LmuWindowsBrakeTemperatureData(emptyMap()))
             requests.send(request)
             assertEquals(
-                listOf("ブレーキ温度はデータがありません", "ブレーキ温度は501℃", "ブレーキ温度はデータがありません", "ブレーキ温度はデータがありません"),
+                listOf(
+                    "ブレーキ温度はデータがありません",
+                    "フロントライトのブレーキ温度は501℃",
+                    "ブレーキ温度はデータがありません",
+                    "ブレーキ温度はデータがありません",
+                ),
                 spoken.map { it.narratedText },
             )
             assertEquals(listOf(key, key, key, key), spoken.map { it.readoutItemKey })
@@ -929,7 +939,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             }
             verify(exactly = 1) {
                 ttsEngine.speak(
-                    LmuWindowsManualReadoutText(key, "ブレーキ温度は501℃", "ブレーキ温度は501℃"),
+                    LmuWindowsManualReadoutText(key, "フロントライトのブレーキ温度は501℃", "フロントライトのブレーキ温度は501℃"),
                     queue = false,
                     isManual = true,
                 )
@@ -1005,7 +1015,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             requests.send(request)
             temperature.send(tyreTemperature(fl = Double.NaN, fr = Double.NaN, rl = Double.NaN, rr = Double.NaN))
             requests.send(request)
-            assertEquals(listOf("タイヤ温度は80℃", "タイヤ温度はデータがありません"), spoken.map { it.narratedText })
+            assertEquals(listOf("フロントライトのタイヤ温度は80℃", "タイヤ温度はデータがありません"), spoken.map { it.narratedText })
         }
 
     @Test
@@ -1027,7 +1037,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             requests.send(request)
             temperature.send(brakeTemperature(fl = Double.NaN, fr = Double.NaN, rl = Double.NaN, rr = Double.NaN))
             requests.send(request)
-            assertEquals(listOf("ブレーキ温度は400℃", "ブレーキ温度はデータがありません"), spoken.map { it.narratedText })
+            assertEquals(listOf("フロントライトのブレーキ温度は400℃", "ブレーキ温度はデータがありません"), spoken.map { it.narratedText })
         }
 
     @Test
@@ -1084,7 +1094,13 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             wear.send(null)
             requests.send(request)
             assertEquals(
-                listOf("ブレーキ残量はデータがありません", "ブレーキは残り50%", "ブレーキ残量はデータがありません", "ブレーキ残量はデータがありません", "ブレーキ残量はデータがありません"),
+                listOf(
+                    "ブレーキ残量はデータがありません",
+                    "フロントレフトのブレーキは残り50%",
+                    "ブレーキ残量はデータがありません",
+                    "ブレーキ残量はデータがありません",
+                    "ブレーキ残量はデータがありません",
+                ),
                 spoken.map { it.narratedText },
             )
             assertEquals(listOf(key, key, key, key, key), spoken.map { it.readoutItemKey })
@@ -1114,7 +1130,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
                 wear.send(null)
                 requests.send(request)
 
-                assertEquals(listOf("ブレーキは残り50%", "ブレーキ残量はデータがありません"), spoken.map { it.narratedText })
+                assertEquals(listOf("フロントレフトのブレーキは残り50%", "ブレーキ残量はデータがありません"), spoken.map { it.narratedText })
             } finally {
                 viewModel.viewModelScope.cancel()
             }
@@ -1171,7 +1187,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             wear.send(LmuWindowsTyreWearData(emptyMap()))
             requests.send(request)
             assertEquals(
-                listOf("タイヤ摩耗はデータがありません", "タイヤは残り42%", "タイヤ摩耗はデータがありません", "タイヤ摩耗はデータがありません"),
+                listOf("タイヤ摩耗はデータがありません", "フロントレフトのタイヤは残り42%", "タイヤ摩耗はデータがありません", "タイヤ摩耗はデータがありません"),
                 spoken.map { it.narratedText },
             )
             assertEquals(listOf(key, key, key, key), spoken.map { it.readoutItemKey })

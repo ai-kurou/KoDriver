@@ -14,12 +14,12 @@ import kotlin.test.assertTrue
 @Config(sdk = [36])
 class OtherListItemsTest {
     @Test
-    fun `音声の用途を読み上げ設定の最下部に含める`() {
+    fun `音声の用途を読み上げ開始音の前に含める`() {
         val items = buildOtherListItems()
 
         assertEquals(OtherListItemType.VoicePitch, items[items.indexOf(OtherListItemType.VoiceSpeed) + 1])
         assertEquals(OtherListItemType.AndroidAudioUsage, items[items.indexOf(OtherListItemType.VoicePitch) + 1])
-        assertEquals(OtherListItemType.Theme, items[items.indexOf(OtherListItemType.AndroidAudioUsage) + 1])
+        assertEquals(OtherListItemType.ReadoutStartSound, items[items.indexOf(OtherListItemType.AndroidAudioUsage) + 1])
     }
 
     @Test
@@ -54,21 +54,21 @@ class OtherListItemsTest {
                 OtherListItemType.AccessLocalNetworkPermission,
                 OtherListItemType.ServerIp,
                 OtherListItemType.ConsoleIp,
-                OtherListItemType.Volume,
+                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.TtsEngineMissing,
                 OtherListItemType.TtsLanguageDataMissing,
-                OtherListItemType.KeepScreenOn,
-                OtherListItemType.ReadoutStartSound,
                 OtherListItemType.Voice,
                 OtherListItemType.VoiceSpeed,
                 OtherListItemType.VoicePitch,
                 OtherListItemType.AndroidAudioUsage,
+                OtherListItemType.ReadoutStartSound,
+                OtherListItemType.Volume,
+                OtherListItemType.KeepScreenOn,
                 OtherListItemType.Theme,
                 OtherListItemType.RecordAudioPermission,
                 OtherListItemType.MicrophoneCutQuietSound,
                 OtherListItemType.DynamicColor,
                 OtherListItemType.HapticFeedback,
-                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,
@@ -94,21 +94,21 @@ class OtherListItemsAndroid15Test {
             listOf(
                 OtherListItemType.ServerIp,
                 OtherListItemType.ConsoleIp,
-                OtherListItemType.Volume,
+                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.TtsEngineMissing,
                 OtherListItemType.TtsLanguageDataMissing,
-                OtherListItemType.KeepScreenOn,
-                OtherListItemType.ReadoutStartSound,
                 OtherListItemType.Voice,
                 OtherListItemType.VoiceSpeed,
                 OtherListItemType.VoicePitch,
                 OtherListItemType.AndroidAudioUsage,
+                OtherListItemType.ReadoutStartSound,
+                OtherListItemType.Volume,
+                OtherListItemType.KeepScreenOn,
                 OtherListItemType.Theme,
                 OtherListItemType.RecordAudioPermission,
                 OtherListItemType.MicrophoneCutQuietSound,
                 OtherListItemType.DynamicColor,
                 OtherListItemType.HapticFeedback,
-                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,
@@ -146,20 +146,20 @@ class OtherListItemsAndroid11Test {
             listOf(
                 OtherListItemType.ServerIp,
                 OtherListItemType.ConsoleIp,
-                OtherListItemType.Volume,
+                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.TtsEngineMissing,
                 OtherListItemType.TtsLanguageDataMissing,
-                OtherListItemType.KeepScreenOn,
-                OtherListItemType.ReadoutStartSound,
                 OtherListItemType.Voice,
                 OtherListItemType.VoiceSpeed,
                 OtherListItemType.VoicePitch,
                 OtherListItemType.AndroidAudioUsage,
+                OtherListItemType.ReadoutStartSound,
+                OtherListItemType.Volume,
+                OtherListItemType.KeepScreenOn,
                 OtherListItemType.Theme,
                 OtherListItemType.RecordAudioPermission,
                 OtherListItemType.MicrophoneCutQuietSound,
                 OtherListItemType.HapticFeedback,
-                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,

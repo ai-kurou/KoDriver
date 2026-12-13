@@ -66,7 +66,8 @@ class ReadoutItemKeyRegistryTest {
         ReadoutItemKeyRegistry.register(replacement)
 
         assertEquals(replacement.keys, ReadoutItemKeyRegistry.specOf(Simulator.Gt7Ps5).keys)
-        assertEquals(false, READOUT_ENABLED_STATE_DEFAULT.getValue(Simulator.Gt7Ps5).values.first())
+        val gt7Defaults = ReadoutItemKeyRegistry.specOf(Simulator.Gt7Ps5).autoReadoutEnabledStateDefault
+        assertEquals(false, gt7Defaults.values.first())
     }
 
     @Test
@@ -83,14 +84,13 @@ class ReadoutItemKeyRegistryTest {
         val registered = spec(Simulator.LmuWindows, "lmu", enabled = false)
         ReadoutItemKeyRegistry.register(registered)
 
-        assertEquals(
-            false,
-            READOUT_ENABLED_STATE_DEFAULT.getValue(Simulator.LmuWindows).getValue(registered.keys.first()),
-        )
-        assertEquals(true, READOUT_ENABLED_STATE_DEFAULT.getValue(Simulator.Gt7Ps5).values.first())
+        val lmuSpec = ReadoutItemKeyRegistry.specOf(Simulator.LmuWindows)
+        assertEquals(false, lmuSpec.autoReadoutEnabledStateDefault.getValue(registered.keys.first()))
+        val gt7Defaults = ReadoutItemKeyRegistry.specOf(Simulator.Gt7Ps5).autoReadoutEnabledStateDefault
+        assertEquals(true, gt7Defaults.values.first())
         assertEquals(false, QUEUE_ENABLED_STATE_DEFAULT.getValue(registered.keys.first()))
         assertEquals(true, READOUT_START_SOUND_ENABLED_STATE_DEFAULT.getValue(registered.keys.first()))
-        assertEquals(listOf(registered.keys.first()), defaultAutoReadoutOrder(Simulator.LmuWindows))
+        assertEquals(listOf(registered.keys.first()), lmuSpec.defaultAutoReadoutOrder)
         assertEquals(false, emptyMap<ReadoutItemKey, Boolean>().readoutEnabled(registered.keys.first()))
         assertEquals(true, emptyMap<ReadoutItemKey, Boolean>().readoutEnabled(registered.keys.last()))
     }

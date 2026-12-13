@@ -35,4 +35,24 @@ class AcrWindowsRemainingDistanceSettingsUseCasesTest {
             coVerify(exactly = 1) { repository.saveProgressDivisions(4) }
             confirmVerified(repository)
         }
+
+    @Test
+    fun `読み上げ文言の観測は保存値を返し保存は正規化してRepositoryへ委譲する`() =
+        runTest {
+            every { repository.observeDistanceReadoutText() } returns flowOf("残り{distance}")
+            coEvery { repository.saveDistanceReadoutText("あと{distance}") } returns Unit
+            every { repository.observeProgressReadoutText() } returns flowOf("{progress}です")
+            coEvery { repository.saveProgressReadoutText("") } returns Unit
+
+            assertEquals("残り{distance}", ObserveAcrWindowsRemainingDistanceReadoutTextUseCase(repository)().first())
+            SaveAcrWindowsRemainingDistanceReadoutTextUseCase(repository)("  あと{distance}  ")
+            assertEquals("{progress}です", ObserveAcrWindowsStageProgressReadoutTextUseCase(repository)().first())
+            SaveAcrWindowsStageProgressReadoutTextUseCase(repository)("   ")
+
+            verify(exactly = 1) { repository.observeDistanceReadoutText() }
+            coVerify(exactly = 1) { repository.saveDistanceReadoutText("あと{distance}") }
+            verify(exactly = 1) { repository.observeProgressReadoutText() }
+            coVerify(exactly = 1) { repository.saveProgressReadoutText("") }
+            confirmVerified(repository)
+        }
 }

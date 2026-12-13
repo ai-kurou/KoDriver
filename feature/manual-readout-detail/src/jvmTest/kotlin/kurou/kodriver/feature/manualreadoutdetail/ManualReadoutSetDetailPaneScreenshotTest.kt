@@ -5,14 +5,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.buildlogic.screenshottest.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
@@ -148,6 +153,10 @@ class ManualReadoutSetDetailPaneScreenshotTest {
 
     @Test
     fun `選択項目の既定文言欄`() = screenshot(lmuWindowsManualReadoutItemKeys(), selected = true)
+
+    @Test
+    fun `選択項目の既定文言欄 最下部までスクロール`() =
+        screenshot(lmuWindowsManualReadoutItemKeys(), selected = true, scrollToBottom = true)
 
     @Test
     fun `編集文言と未知プレースホルダー警告`() {
@@ -294,6 +303,7 @@ private fun screenshot(
     itemTexts: Map<String, String> = emptyMap(),
     hotkey: Pair<Int?, ManualReadoutHotkeyConflict?>? = null,
     registration: HotkeyRegistrationState = HotkeyRegistrationState.Unsupported,
+    scrollToBottom: Boolean = false,
 ) = composeScreenshotTest {
     val showSimHubGuideLink = simulatorIdForKeys(keys) != Simulator.Gt7Ps5.id
     setContent {
@@ -327,7 +337,15 @@ private fun screenshot(
         val guideLink = onNodeWithText("ステアリングのボタンから実行する方法を見る")
         if (showSimHubGuideLink) guideLink.assertIsDisplayed() else guideLink.assertDoesNotExist()
     }
+    scrollToBottomIf(scrollToBottom)
     onRoot().captureRoboImage()
+}
+
+private fun SemanticsNodeInteractionsProvider.scrollToBottomIf(enabled: Boolean) {
+    if (!enabled) return
+    onAllNodes(
+        hasScrollAction(),
+    ).onFirst().performTouchInput { repeat(SCROLL_TO_BOTTOM_SWIPE_COUNT) { swipeUp() } }
 }
 
 private fun simulatorIdForKeys(keys: List<String>): String =
@@ -337,3 +355,5 @@ private fun simulatorIdForKeys(keys: List<String>): String =
         AcrWindowsReadoutItemKey.BrakeTemperature.Root.value in keys -> Simulator.AcrWindows.id
         else -> Simulator.LmuWindows.id
     }
+
+private const val SCROLL_TO_BOTTOM_SWIPE_COUNT = 5

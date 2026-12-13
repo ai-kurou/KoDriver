@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
@@ -41,6 +42,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.LapEstimateNoteText
 import kurou.kodriver.core.designsystem.ReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
+import kurou.kodriver.core.designsystem.VehicleClassTargetOption
 import kurou.kodriver.core.designsystem.formatSliderLabel
 import kurou.kodriver.core.designsystem.generated.resources.class_elms_lmp2
 import kurou.kodriver.core.designsystem.generated.resources.class_hypercar
@@ -406,34 +408,16 @@ private fun VehicleClassOption(
                 Res.string.pit_timing_vehicle_class_not_target
             },
         )
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = if (isTarget) colors.primaryContainer else colors.surfaceContainerLow,
-        contentColor = if (isTarget) colors.onPrimaryContainer else colors.onSurface,
-        border = BorderStroke(1.dp, if (isTarget) colors.primary else colors.outlineVariant),
-        modifier =
-            modifier.semantics(mergeDescendants = true) {
-                contentDescription = "$accessibleName、$targetLabel"
-            },
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-            modifier = Modifier.padding(KoDriverSpacing.extraSmall).alpha(if (isTarget) 1f else 0.5f),
-        ) {
-            Image(
-                painter = painterResource(image),
-                contentDescription = null,
-                modifier = Modifier.size(VEHICLE_CLASS_IMAGE_SIZE),
-            )
-            Text(targetLabel, style = MaterialTheme.typography.labelLarge)
-        }
-    }
+    VehicleClassTargetOption(
+        image = image,
+        accessibleName = accessibleName,
+        label = targetLabel,
+        target = isTarget,
+        modifier = modifier,
+    )
 }
 
 private val VEHICLE_CLASS_OPTION_WIDTH = 104.dp
-private val VEHICLE_CLASS_IMAGE_SIZE = 72.dp
 
 @Suppress("LongParameterList")
 @Composable
@@ -496,6 +480,8 @@ private fun PitTimingReadoutFields(
                         insertState.insert(LMU_WINDOWS_PIT_TIMING_LAPS_PLACEHOLDER)
                     },
                     label = { Text(stringResource(Res.string.pit_timing_laps_insert)) },
+                    // 押下で入力欄のフォーカスが外れると選択範囲が解除されるため、チップはフォーカスを取らない。
+                    modifier = Modifier.focusProperties { canFocus = false },
                     enabled =
                         available &&
                             currentText.length + LMU_WINDOWS_PIT_TIMING_LAPS_PLACEHOLDER.length <=

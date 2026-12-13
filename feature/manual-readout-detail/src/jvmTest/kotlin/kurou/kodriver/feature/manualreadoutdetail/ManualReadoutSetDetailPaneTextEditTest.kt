@@ -124,7 +124,6 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val lapsHintFuel = "{laps}は残り燃料で走れる周回数に置き換わります。"
         val percentWarning = "未対応のプレースホルダー: {percent}（そのまま読み上げます）"
         val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
-        val celsiusHint = "{celsius} は現在の項目の最高温度（℃）に置き換わります"
         val virtualEnergy = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
         val tyreWear = LmuWindowsReadoutItemKey.PitTiming.TyreWear.value
         val lmuFuelLaps = LmuWindowsReadoutItemKey.RemainingFuel.Laps.value
@@ -180,7 +179,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemKey = aceTyre,
                 itemLabel = "タイヤ温度",
                 defaultText = aceWindowsManualReadoutItemTextDefault(aceTyre),
-                hint = celsiusHint,
+                hint = "{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります",
                 placeholder = "{celsius}",
                 invalidInput = "温度{other}℃",
                 invalidWarning = otherWarning,
@@ -192,11 +191,11 @@ class ManualReadoutSetDetailPaneTextEditTest {
     private fun temperatureItemTextEditCases(): List<ItemTextEditCase> {
         val percentWarning = "未対応のプレースホルダー: {percent}（そのまま読み上げます）"
         val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
-        val celsiusHint = "{celsius} は現在の項目の最高温度（℃）に置き換わります"
         val lapTimeHint = "{laptime} はセッションの自己ベストラップタイムに置き換わります"
         val gt7Tyre = Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value
         val lmuTyre = LmuWindowsReadoutItemKey.TyreTemperature.Root.value
         val lmuBrake = LmuWindowsReadoutItemKey.BrakeTemperature.Root.value
+        val lmuTyreWear = LmuWindowsReadoutItemKey.TyreWear.Root.value
         val lmuBest = LmuWindowsReadoutItemKey.MyBestLap.Root.value
         val gt7Best = Gt7Ps5ReadoutItemKey.MyBestLap.Root.value
         return listOf(
@@ -205,7 +204,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemKey = gt7Tyre,
                 itemLabel = "タイヤ温度",
                 defaultText = gt7Ps5ManualReadoutItemTextDefault(gt7Tyre),
-                hint = celsiusHint,
+                hint = "{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります",
                 placeholder = "{celsius}",
                 invalidInput = "温度{other}℃",
                 invalidWarning = otherWarning,
@@ -216,11 +215,22 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemKey = lmuTyre,
                 itemLabel = "タイヤ温度",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(lmuTyre),
-                hint = celsiusHint,
+                hint = "{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります",
                 placeholder = "{celsius}",
                 invalidInput = "温度{other}℃",
                 invalidWarning = otherWarning,
                 deleteDescription = "タイヤ温度を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.LmuWindows.id,
+                itemKey = lmuTyreWear,
+                itemLabel = "タイヤ摩耗",
+                defaultText = lmuWindowsManualReadoutItemTextDefault(lmuTyreWear),
+                hint = "{wheel} は最も摩耗した輪の名前（フロントレフトなど）、{percent} はその残量（%）に置き換わります",
+                placeholder = "{percent}",
+                invalidInput = "残り{other}",
+                invalidWarning = otherWarning,
+                deleteDescription = "タイヤ摩耗を削除",
             ),
             ItemTextEditCase(
                 simulatorId = Simulator.LmuWindows.id,

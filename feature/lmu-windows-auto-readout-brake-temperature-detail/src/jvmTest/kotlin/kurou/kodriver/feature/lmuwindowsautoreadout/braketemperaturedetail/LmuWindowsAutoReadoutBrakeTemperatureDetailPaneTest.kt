@@ -99,8 +99,13 @@ class LmuWindowsAutoReadoutBrakeTemperatureDetailPaneTest {
         }
         rule.onNodeWithText("過熱警告").assertIsDisplayed()
         rule.onNodeWithText("ブレーキ温度が閾値以上になったときの文言").assertIsDisplayed()
-        rule.onNodeWithText("ブレーキ温度は{celsius}℃以上").assertIsDisplayed()
-        rule.onNodeWithText("{celsius} は選択中の車両クラスの温度閾値（℃）に置き換わります").assertIsDisplayed()
+        rule.onNodeWithText("ブレーキ過熱 {wheel} {celsius}度").assertIsDisplayed()
+        rule
+            .onNodeWithText(
+                "{wheel} は警告時点で最も高温のブレーキの輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、" +
+                    "{celsius} はそのブレーキの温度（℃）を整数に丸めた値に置き換わります",
+            ).assertIsDisplayed()
+        rule.onNodeWithText("{wheel}を挿入").assertIsEnabled()
         rule.onNodeWithText("{celsius}を挿入").assertIsEnabled()
     }
 
@@ -142,7 +147,7 @@ class LmuWindowsAutoReadoutBrakeTemperatureDetailPaneTest {
                 )
             }
         }
-        rule.onNodeWithText("{lap}、{x} は置き換えられません。{celsius} を使用してください").assertExists()
+        rule.onNodeWithText("{lap}、{x} は置き換えられません。{wheel}・{celsius} を使用してください").assertExists()
     }
 
     @Test

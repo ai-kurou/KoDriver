@@ -25,14 +25,17 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_VEHICLE_APPROACH_READO
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_WHITE_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeTemperatureReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsCarGapReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsRemainingFuelLapsReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsRemainingFuelReadoutText
+import kurou.kodriver.domain.acewindows.model.formatAceWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsTyreTemperatureReadoutText
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 
 /** ACE 由来の読み上げイベントを識別する共通マーカー。自由文言経路で本文を扱うため [ReadoutTextEvent] の契約を持つ。 */
 public sealed interface AceWindowsSpeechEvent : ReadoutTextEvent
@@ -161,15 +164,17 @@ public data class AceWindowsRedYellowStripesFlag(
     override fun withResolvedText(text: String): AceWindowsRedYellowStripesFlag = copy(resolvedText = text)
 }
 
-/** 判定時点の最大カーカス温度と解決済み本文を保持するタイヤ過熱イベント。 */
+/** 判定時点の最大カーカス温度とその輪、解決済み本文を保持するタイヤ過熱イベント。 */
 public data class AceWindowsTyreOverheat(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.TyreTemperature.Root
     override val narratedText: String =
-        formatAceWindowsTyreTemperatureReadoutText(
+        formatAceWindowsTyreOverheatReadoutText(
             ACE_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT,
+            wheel,
             celsius,
         )
 
@@ -186,15 +191,17 @@ public data class AceWindowsFfbClipping(
     override fun withResolvedText(text: String): AceWindowsFfbClipping = copy(resolvedText = text)
 }
 
-/** 判定時点の過熱閾値と解決済み本文を保持するブレーキ過熱イベント。 */
+/** 判定時点の最高ブレーキ温度とその輪、解決済み本文を保持するブレーキ過熱イベント。 */
 public data class AceWindowsBrakeOverheat(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.BrakeTemperature.Root
     override val narratedText: String =
-        formatAceWindowsBrakeTemperatureReadoutText(
+        formatAceWindowsBrakeOverheatReadoutText(
             ACE_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT,
+            wheel,
             celsius,
         )
 
@@ -285,13 +292,15 @@ public data class AceWindowsMyBestLapCurrentValue(
 /** ACE のタイヤ温度現在値。手動読み上げではセット内の文言を優先する。 */
 public data class AceWindowsTyreTemperatureCurrentValue(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.TyreTemperature.Root
     override val narratedText: String =
         resolvedText
-            ?: formatAceWindowsTyreTemperatureReadoutText(
+            ?: formatAceWindowsTyreOverheatReadoutText(
                 ACE_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT,
+                wheel,
                 celsius,
             )
 
@@ -301,13 +310,15 @@ public data class AceWindowsTyreTemperatureCurrentValue(
 /** ACE のブレーキ温度現在値。手動読み上げではセット内の文言を優先する。 */
 public data class AceWindowsBrakeTemperatureCurrentValue(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.BrakeTemperature.Root
     override val narratedText: String =
         resolvedText
-            ?: formatAceWindowsBrakeTemperatureReadoutText(
+            ?: formatAceWindowsBrakeOverheatReadoutText(
                 ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT,
+                wheel,
                 celsius,
             )
 

@@ -79,16 +79,17 @@ class OtherListItemTypeTest {
                 OtherListItemType.AccessLocalNetworkPermission,
                 OtherListItemType.ServerIp,
                 OtherListItemType.ConsoleIp,
-                OtherListItemType.Volume,
+                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.TtsEngineMissing,
                 OtherListItemType.TtsLanguageDataMissing,
                 OtherListItemType.WindowsSpeechUnavailable,
-                OtherListItemType.KeepScreenOn,
-                OtherListItemType.ReadoutStartSound,
                 OtherListItemType.Voice,
                 OtherListItemType.VoiceSpeed,
                 OtherListItemType.VoicePitch,
                 OtherListItemType.AndroidAudioUsage,
+                OtherListItemType.ReadoutStartSound,
+                OtherListItemType.Volume,
+                OtherListItemType.KeepScreenOn,
                 OtherListItemType.Theme,
                 OtherListItemType.OverlayVisible,
                 OtherListItemType.OverlayTextSize,
@@ -100,10 +101,10 @@ class OtherListItemTypeTest {
                 OtherListItemType.DynamicColor,
                 OtherListItemType.HapticFeedback,
                 OtherListItemType.Startup,
-                OtherListItemType.AutoSwitchSimulator,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,
+                OtherListItemType.Support,
                 OtherListItemType.License,
                 OtherListItemType.DebugState,
                 OtherListItemType.ShowLogs,
@@ -112,6 +113,20 @@ class OtherListItemTypeTest {
                 OtherListItemType.DeleteAllLogs,
             ),
             OtherListItemType.entries,
+        )
+    }
+
+    @Test
+    fun `シミュレーターの自動切り替えは接続設定セクションに表示する`() {
+        assertEquals(OtherListSection.ConnectionSettings, OtherListItemType.AutoSwitchSimulator.section())
+        assertEquals(
+            setOf(
+                OtherListItemType.AccessLocalNetworkPermission,
+                OtherListItemType.ServerIp,
+                OtherListItemType.ConsoleIp,
+                OtherListItemType.AutoSwitchSimulator,
+            ),
+            OtherListItemType.entries.filterIsInstance<OtherListItemType.ConnectionSettings>().toSet(),
         )
     }
 
@@ -159,6 +174,7 @@ class OtherListItemTypeTest {
                 "github_repository",
                 "release_page",
                 "feedback",
+                "support",
                 "license",
                 "debug_state",
             )
@@ -228,7 +244,7 @@ class OtherListItemTypeTest {
     }
 
     @Test
-    fun `AppSettingsには対応する6項目だけが所属する`() {
+    fun `AppSettingsには対応する5項目だけが所属する`() {
         assertEquals(
             setOf(
                 OtherListItemType.KeepScreenOn,
@@ -236,7 +252,6 @@ class OtherListItemTypeTest {
                 OtherListItemType.DynamicColor,
                 OtherListItemType.HapticFeedback,
                 OtherListItemType.Startup,
-                OtherListItemType.AutoSwitchSimulator,
             ),
             OtherListItemType.entries.filterIsInstance<OtherListItemType.AppSettings>().toSet(),
         )

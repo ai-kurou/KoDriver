@@ -8,6 +8,7 @@ digraph G {
   ":core:windows-hotkey-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":feature:manual-readout-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:narrator-overlay" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:other-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-wake-word-hotkey-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:speech-recognition" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:speech-recognition-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -22,6 +23,8 @@ digraph G {
   ":feature:manual-readout-detail" -> ":core:speech-recognition-domain"
   ":feature:narrator-overlay" -> ":core:domain"
   ":feature:narrator-overlay" -> ":core:speech-recognition-domain"
+  ":feature:other-list" -> ":core:domain"
+  ":feature:other-list" -> ":core:speech-recognition-domain"
   ":feature:other-wake-word-hotkey-detail" -> ":core:domain"
   ":feature:other-wake-word-hotkey-detail" -> ":core:speech-recognition-domain"
   ":feature:speech-recognition" -> ":core:domain"

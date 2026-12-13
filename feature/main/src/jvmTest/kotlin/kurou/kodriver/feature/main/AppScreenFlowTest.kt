@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppScreenFlowTest {
     @Test
-    fun `六つの状態をAppScreenUiStateへ反映し更新を流す`() =
+    fun `七つの状態をAppScreenUiStateへ反映し更新を流す`() =
         runTest {
             val hasAppUpdate = MutableStateFlow(false)
             val permissionGranted = MutableStateFlow(true)
@@ -23,6 +23,7 @@ class AppScreenFlowTest {
             val dynamicColorEnabled = MutableStateFlow(false)
             val hapticFeedbackEnabled = MutableStateFlow(true)
             val selectedSimulator = MutableStateFlow<Simulator>(Simulator.LmuWindows)
+            val manualReadoutHotkeyProblem = MutableStateFlow(false)
             val flow =
                 AppScreenFlow(
                     hasAppUpdate = hasAppUpdate,
@@ -31,6 +32,7 @@ class AppScreenFlowTest {
                     dynamicColorEnabled = dynamicColorEnabled,
                     hapticFeedbackEnabled = hapticFeedbackEnabled,
                     selectedSimulator = selectedSimulator,
+                    manualReadoutHotkeyProblem = manualReadoutHotkeyProblem,
                 )
             val states = mutableListOf<AppScreenUiState>()
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -55,6 +57,7 @@ class AppScreenFlowTest {
             dynamicColorEnabled.update { true }
             hapticFeedbackEnabled.update { false }
             selectedSimulator.update { Simulator.Gt7Ps5 }
+            manualReadoutHotkeyProblem.update { true }
             runCurrent()
 
             assertEquals(
@@ -65,6 +68,7 @@ class AppScreenFlowTest {
                     dynamicColorEnabled = true,
                     hapticFeedbackEnabled = false,
                     selectedSimulator = Simulator.Gt7Ps5,
+                    manualReadoutHotkeyProblem = true,
                 ),
                 states.last(),
             )

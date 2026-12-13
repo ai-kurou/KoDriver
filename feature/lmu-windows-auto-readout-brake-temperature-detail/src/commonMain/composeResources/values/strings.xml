@@ -11,11 +11,12 @@
     <string name="brake_temperature_threshold_reset">デフォルトに戻す</string>
     <string name="brake_temperature_text_reset_to_default">デフォルトに戻す</string>
     <string name="brake_temperature_text_label">ブレーキ温度が閾値以上になったときの文言</string>
+    <string name="brake_temperature_wheel_insert">{wheel}を挿入</string>
     <string name="brake_temperature_celsius_insert">{celsius}を挿入</string>
-    <string name="brake_temperature_celsius_placeholder_hint">{celsius} は選択中の車両クラスの温度閾値（℃）に置き換わります</string>
+    <string name="brake_temperature_celsius_placeholder_hint">{wheel} は警告時点で最も高温のブレーキの輪名（フロントレフト・フロントライト・リアレフト・リアライト）に、{celsius} はそのブレーキの温度（℃）を整数に丸めた値に置き換わります</string>
     <string name="brake_temperature_text_supporting">空欄のままなら読み上げません</string>
     <string name="brake_temperature_text_unavailable">この端末では音声合成を利用できないため、読み上げません</string>
     <string name="brake_temperature_text_preview">入力した文言を再生</string>
     <string name="brake_temperature_text_selected_icon">この文言を読み上げます</string>
-    <string name="brake_temperature_text_unknown_placeholders">%1$s は置き換えられません。{celsius} を使用してください</string>
+    <string name="brake_temperature_text_unknown_placeholders">%1$s は置き換えられません。{wheel}・{celsius} を使用してください</string>
 </resources>

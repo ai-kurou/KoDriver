@@ -966,14 +966,14 @@ class DetermineLmuWindowsPitTimingReadoutUseCaseTest {
     @Test
     fun `周回番号が飛んだ区間とその直後の周は消費量に採用しない`() {
         var state = pitTimingBoundaryState()
-        listOf(1 to 0.9, 3 to 0.7, 4 to 0.6).forEachIndexed { index, (lap, value) ->
+        listOf(1 to 0.9, 1 to 0.8, 3 to 0.7, 3 to 0.65, 4 to 0.6).forEachIndexed { index, (lap, value) ->
             val decision =
                 pitTimingUseCase.determinePitTimingVirtualEnergy(
                     state = state,
                     telemetry = lapTelemetry(currentLap = lap, bestLapTimeMs = 90_000L),
                     virtualEnergy = remainingVirtualEnergy(remainingRatio = value),
                     settings = settings(),
-                    observedAtMs = index * 90_000L,
+                    observedAtMs = index * 1_000L,
                 )
             state = decision.state
             assertEquals(null, state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption)
@@ -990,7 +990,7 @@ class DetermineLmuWindowsPitTimingReadoutUseCaseTest {
                     telemetry = lapTelemetry(currentLap = lap, bestLapTimeMs = 90_000L),
                     virtualEnergy = remainingVirtualEnergy(remainingRatio = value),
                     settings = settings(),
-                    observedAtMs = index * 45_000L,
+                    observedAtMs = index * 1_000L,
                 )
             state = decision.state
             assertEquals(null, state.pitTimingVirtualEnergy.trackingState.lastValidLapConsumption)

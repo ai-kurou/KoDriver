@@ -38,7 +38,6 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 @Suppress("TooManyFunctions")
 class AutoReadoutListPaneTest {
@@ -616,18 +615,5 @@ class ReadoutItemStartIndexTest {
                 name,
             )
         }
-    }
-}
-
-class ShouldShowGt7Ps5DesktopReadoutHintTest {
-    @Test
-    fun `GT7選択時はtrueを返す（jvmTestはデスクトップ扱い）`() {
-        assertTrue(shouldShowGt7Ps5DesktopAutoReadoutHint(Simulator.Gt7Ps5))
-    }
-
-    @Test
-    fun `GT7以外を選択している場合はfalseを返す`() {
-        assertFalse(shouldShowGt7Ps5DesktopAutoReadoutHint(Simulator.LmuWindows))
-        assertFalse(shouldShowGt7Ps5DesktopAutoReadoutHint(Simulator.AceWindows))
     }
 }

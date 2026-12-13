@@ -14,8 +14,10 @@ import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsTyrePressureR
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceThresholdUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressDivisionsUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighReadoutTextUseCase
@@ -124,6 +126,8 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
                 ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase(get()),
                 ObserveAcrWindowsTyrePressureLowReadoutTextUseCase(get()),
                 ObserveAcrWindowsTyrePressureHighReadoutTextUseCase(get()),
+                ObserveAcrWindowsRemainingDistanceReadoutTextUseCase(get()),
+                ObserveAcrWindowsStageProgressReadoutTextUseCase(get()),
                 CheckTextToSpeechAvailableUseCase(get()),
                 get(acr),
             )

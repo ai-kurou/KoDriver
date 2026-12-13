@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
-import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreTemperatureReadoutText
+import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreOverheatReadoutText
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureOverheatReadoutTextUseCase
@@ -16,17 +16,22 @@ import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5TyreTemperatureOverheatRea
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.preview.ReadoutTextPreviewHelper
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
+/** 試聴で `{wheel}` に置き換える輪。 */
+private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
+
 /**
  * GT7 タイヤ温度アナウンス詳細設定の ViewModel。
  *
  * 高温閾値（スライダー）・過熱警告の有効/無効・文言はいずれも DataStore に永続化される。
  */
+
 internal data class TyreTemperatureUseCases(
     val observeEnabledStates: ObserveGt7Ps5TyreTemperatureEnabledStatesUseCase,
     val observeHighThreshold: ObserveGt7Ps5TyreTemperatureHighThresholdUseCase,
@@ -91,7 +96,7 @@ internal class Gt7Ps5AutoReadoutTyreTemperatureDetailViewModel(
 
     /** 現在の閾値に置換し、空白文言・TTS利用不可・音量ゼロでは再生しない。 */
     fun onReadoutTextPreviewClicked(text: String) {
-        val formattedText = formatGt7Ps5TyreTemperatureReadoutText(text, uiState.value.highThresholdCelsius)
+        val formattedText = formatGt7Ps5TyreOverheatReadoutText(text, PREVIEW_WHEEL, uiState.value.highThresholdCelsius)
         previewText(formattedText)
     }
 

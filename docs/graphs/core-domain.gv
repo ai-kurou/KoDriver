@@ -23,6 +23,7 @@ digraph G {
   ":core:server-discovery-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:speech-recognition-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:speech-recognition-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:telemetry-log-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:telemetry-log-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:text-to-speech-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:windows-hotkey-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
@@ -79,6 +80,7 @@ digraph G {
   ":feature:other-overlay-text-size-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-readout-start-sound-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-server-ip-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:other-support-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-theme-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-voice-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-voice-pitch-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -111,7 +113,6 @@ digraph G {
   ":core:data" -> ":core:acr-windows-domain"
   ":core:data" -> ":core:lmu-windows-domain"
   ":core:data" -> ":core:auto-readout-domain"
-  ":core:data" -> ":core:telemetry-log-domain"
   ":core:data" -> ":core:server-connection-domain"
   ":core:data" -> ":core:manual-readout-domain"
   ":core:data" -> ":core:microphone-domain"
@@ -119,6 +120,7 @@ digraph G {
   ":core:data" -> ":core:speech-recognition-domain"
   ":core:data" -> ":core:feedback-domain"
   ":core:data" -> ":core:debug-domain"
+  ":core:data" -> ":core:telemetry-log-domain"
   ":core:debug-domain" -> ":core:domain"
   ":core:device-volume-data" -> ":core:domain"
   ":core:feedback-domain" -> ":core:domain"
@@ -144,6 +146,12 @@ digraph G {
   ":core:speech-recognition-data" -> ":core:microphone-domain"
   ":core:speech-recognition-data" -> ":core:speech-recognition-domain"
   ":core:speech-recognition-domain" -> ":core:domain"
+  ":core:telemetry-log-data" -> ":core:domain"
+  ":core:telemetry-log-data" -> ":core:telemetry-log-domain"
+  ":core:telemetry-log-data" -> ":core:lmu-windows-domain"
+  ":core:telemetry-log-data" -> ":core:gt7-ps5-domain"
+  ":core:telemetry-log-data" -> ":core:ace-windows-domain"
+  ":core:telemetry-log-data" -> ":core:acr-windows-domain"
   ":core:telemetry-log-domain" -> ":core:domain"
   ":core:text-to-speech-data" -> ":core:domain"
   ":core:windows-hotkey-data" -> ":core:domain"
@@ -263,6 +271,7 @@ digraph G {
   ":feature:main" -> ":core:ace-windows-domain"
   ":feature:main" -> ":core:acr-windows-domain"
   ":feature:main" -> ":core:lmu-windows-domain"
+  ":feature:main" -> ":core:manual-readout-domain"
   ":feature:main" -> ":core:debug-domain"
   ":feature:manual-readout-detail" -> ":core:domain"
   ":feature:manual-readout-detail" -> ":core:gt7-ps5-domain"
@@ -297,6 +306,7 @@ digraph G {
   ":feature:other-list" -> ":core:server-connection-domain"
   ":feature:other-list" -> ":core:manual-readout-domain"
   ":feature:other-list" -> ":core:microphone-domain"
+  ":feature:other-list" -> ":core:speech-recognition-domain"
   ":feature:other-list" -> ":core:overlay-domain"
   ":feature:other-list" -> ":core:gt7-ps5-domain"
   ":feature:other-log-detail" -> ":core:domain"
@@ -319,6 +329,7 @@ digraph G {
   ":feature:other-readout-start-sound-detail" -> ":core:domain"
   ":feature:other-server-ip-detail" -> ":core:domain"
   ":feature:other-server-ip-detail" -> ":core:server-connection-domain"
+  ":feature:other-support-detail" -> ":core:domain"
   ":feature:other-theme-detail" -> ":core:domain"
   ":feature:other-voice-detail" -> ":core:domain"
   ":feature:other-voice-pitch-detail" -> ":core:domain"

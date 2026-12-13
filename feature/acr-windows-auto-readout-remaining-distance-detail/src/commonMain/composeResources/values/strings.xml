@@ -12,4 +12,20 @@
     <string name="stage_bar_start">スタート</string>
     <string name="stage_bar_goal">ゴール</string>
     <string name="stage_bar_goal_range">ゴール手前 %1$.1f km</string>
+    <string name="remaining_distance_text_label">読み上げる距離に入ったときの文言</string>
+    <string name="remaining_distance_text_preview">残り距離の文言を再生</string>
+    <string name="remaining_distance_text_reset">残り距離の文言をデフォルトに戻す</string>
+    <string name="remaining_distance_distance_insert">{distance}を挿入</string>
+    <string name="remaining_distance_distance_placeholder_hint">{distance} は読み上げる距離（「1キロ」「500メートル」など）に置き換わります</string>
+    <string name="stage_progress_text_label">区切りを通過したときの文言</string>
+    <string name="stage_progress_text_preview">コースの区切りの文言を再生</string>
+    <string name="stage_progress_text_reset">コースの区切りの文言をデフォルトに戻す</string>
+    <string name="stage_progress_progress_insert">{progress}を挿入</string>
+    <string name="stage_progress_progress_placeholder_hint">{progress} は「半分」「3分の1」などに置き換わります</string>
+    <string name="readout_text_preview_unavailable">この端末では音声合成を利用できないため、読み上げません</string>
+    <string name="readout_text_selected_icon">この文言を読み上げます</string>
+    <string name="readout_text_supporting">空欄のままなら読み上げません</string>
+    <string name="readout_text_unknown_placeholders">未対応のプレースホルダー %1$s はそのまま読み上げられます</string>
+    <string name="remaining_distance_threshold_subtitle">距離の閾値</string>
+    <string name="stage_progress_divisions_subtitle">区切りの等分数</string>
 </resources>

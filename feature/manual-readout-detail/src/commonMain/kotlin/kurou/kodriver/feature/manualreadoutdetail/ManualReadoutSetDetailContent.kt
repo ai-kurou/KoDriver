@@ -3,6 +3,8 @@ package kurou.kodriver.feature.manualreadoutdetail
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AssistChip
@@ -58,7 +60,6 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_confirm
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_title
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_fuel_laps_hint
-import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_kpa_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_kpa_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laps_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laps_insert
@@ -76,6 +77,10 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_title
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_tyre_wear_laps_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_virtual_energy_laps_hint
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_celsius_hint
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_insert
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_kpa_hint
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_percent_hint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -295,6 +300,26 @@ private fun isManualReadoutTemperatureItem(itemKey: String): Boolean =
         itemKey == Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value ||
         isLmuWindowsManualReadoutTemperatureItem(itemKey)
 
+/** 輪名プレースホルダー（ACE のタイヤ・ブレーキ温度の定義と同じ文字列）。 */
+private const val WHEEL_PLACEHOLDER = "{wheel}"
+
+/** 最も摩耗した輪名と残量を読む LMU の項目（タイヤ摩耗・ブレーキ残量）。 */
+private fun isManualReadoutWheelWearItem(itemKey: String): Boolean =
+    itemKey == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
+        itemKey == LmuWindowsReadoutItemKey.BrakeWear.Root.value
+
+/** 輪名を読む項目（ACE・ACR のブレーキ温度、ACE・GT7・LMU のタイヤ温度、LMU のブレーキ温度・タイヤ摩耗・ブレーキ残量、ACR のタイヤ空気圧）。 */
+private fun isManualReadoutWheelItem(itemKey: String): Boolean =
+    itemKey == Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value ||
+        itemKey == LmuWindowsReadoutItemKey.TyreTemperature.Root.value ||
+        itemKey == LmuWindowsReadoutItemKey.BrakeTemperature.Root.value ||
+        itemKey == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
+        itemKey == LmuWindowsReadoutItemKey.BrakeWear.Root.value ||
+        itemKey == AceWindowsReadoutItemKey.TyreTemperature.Root.value ||
+        itemKey == AceWindowsReadoutItemKey.BrakeTemperature.Root.value ||
+        itemKey == AcrWindowsReadoutItemKey.BrakeTemperature.Root.value ||
+        itemKey == AcrWindowsReadoutItemKey.TyrePressure.Root.value
+
 private fun isManualReadoutPressureItem(itemKey: String): Boolean =
     itemKey == AcrWindowsReadoutItemKey.TyrePressure.Root.value
 
@@ -311,15 +336,18 @@ private fun insertLabelResource(itemKey: String): StringResource =
 
 private fun hintResource(itemKey: String): StringResource =
     when {
-        isManualReadoutPressureItem(itemKey) -> Res.string.manual_readout_kpa_hint
+        isManualReadoutPressureItem(itemKey) -> Res.string.manual_readout_wheel_kpa_hint
         itemKey == AceWindowsReadoutItemKey.CarGap.Root.value -> Res.string.manual_readout_car_gap_hint
         isLmuWindowsManualReadoutClassCarGapItem(itemKey) -> Res.string.manual_readout_class_car_gap_hint
         isManualReadoutLapTimeItem(itemKey) -> Res.string.manual_readout_laptime_hint
         isManualReadoutLapsItem(itemKey) -> lapsHintResource(itemKey)
+        isManualReadoutWheelWearItem(itemKey) -> Res.string.manual_readout_wheel_percent_hint
+        isManualReadoutWheelItem(itemKey) -> Res.string.manual_readout_wheel_celsius_hint
         isManualReadoutTemperatureItem(itemKey) -> Res.string.manual_readout_celsius_hint
         else -> Res.string.manual_readout_percent_hint
     }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ManualReadoutItemTextField(
     text: String,
@@ -356,19 +384,34 @@ internal fun ManualReadoutItemTextField(
                 },
         )
         Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
-            AssistChip(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                    insertState.insert(insertPlaceholder(simulatorId, itemKey))
-                },
-                label = {
-                    Text(
-                        stringResource(insertLabelResource(itemKey)),
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
+                verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+            ) {
+                if (isManualReadoutWheelItem(itemKey)) {
+                    AssistChip(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            insertState.insert(WHEEL_PLACEHOLDER)
+                        },
+                        label = { Text(stringResource(Res.string.manual_readout_wheel_insert)) },
+                        modifier = Modifier.focusProperties { canFocus = false },
                     )
-                },
-                // 押下で入力欄のフォーカスが外れると選択範囲が解除されるため、チップはフォーカスを取らない。
-                modifier = Modifier.focusProperties { canFocus = false },
-            )
+                }
+                AssistChip(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        insertState.insert(insertPlaceholder(simulatorId, itemKey))
+                    },
+                    label = {
+                        Text(
+                            stringResource(insertLabelResource(itemKey)),
+                        )
+                    },
+                    // 押下で入力欄のフォーカスが外れると選択範囲が解除されるため、チップはフォーカスを取らない。
+                    modifier = Modifier.focusProperties { canFocus = false },
+                )
+            }
             Text(
                 text =
                     stringResource(hintResource(itemKey)),

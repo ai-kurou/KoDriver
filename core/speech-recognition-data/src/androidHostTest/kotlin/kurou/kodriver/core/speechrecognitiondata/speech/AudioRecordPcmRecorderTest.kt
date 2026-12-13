@@ -64,18 +64,26 @@ class AudioRecordPcmRecorderTest {
     }
 
     @Test
-    fun `停止が状態不正で失敗しても握りつぶす`() {
+    fun `録音中の読み取りは読めたバイト数を返し、停止が状態不正で失敗しても握りつぶす`() {
         val record = mockk<AudioRecord>()
+        val buffer = ByteArray(8)
+        every { record.read(buffer, 0, buffer.size) } returns 8
         every { record.stop() } throws IllegalStateException("released")
-        val recorder = AudioRecordPcmRecorder()
-        AudioRecordPcmRecorder::class.java
-            .getDeclaredField("record")
-            .apply { isAccessible = true }
-            .set(recorder, record)
+        val recorder = recorderWith(record)
 
+        assertEquals(8, recorder.read(buffer))
         recorder.interrupt()
 
+        verify(exactly = 1) { record.read(buffer, 0, buffer.size) }
         verify(exactly = 1) { record.stop() }
         confirmVerified(record)
     }
+
+    private fun recorderWith(record: AudioRecord): AudioRecordPcmRecorder =
+        AudioRecordPcmRecorder().also {
+            AudioRecordPcmRecorder::class.java
+                .getDeclaredField("record")
+                .apply { isAccessible = true }
+                .set(it, record)
+        }
 }

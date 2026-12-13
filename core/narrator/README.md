@@ -1,7 +1,7 @@
 # narrator
 
 開始音の再生と TTS 読み上げを制御する narrator feature（`feature:lmu-windows-narrator` / `feature:gt7-ps5-narrator` /
-`feature:ace-windows-narrator`）が共通で利用する、開始音の WAV 再生基盤モジュールです（読み上げ本文は各 feature が OS 標準 TTS で処理します）。
+`feature:ace-windows-narrator` / `feature:acr-windows-narrator`）が共通で利用する、開始音の WAV 再生基盤モジュールです（読み上げ本文は各 feature が OS 標準 TTS で処理します）。
 
 `SoundPlayer` はプラットフォームごとに JVM（`javax.sound.sampled`）/ Android（`SoundPool`）の
 実装を提供します。JVM/Android 実装は Bluetooth A2DP 接続時の音切れ対策（末尾への無音追記・アンロードタイミングの調整）を
@@ -23,7 +23,7 @@
 `SpeechEvent` / `ReadoutStartSoundType` / `ReadoutItemKey` を型パラメータとして受け取る形にすることで、
 `:core:narrator` 自体は `:core:domain` に依存しません（`moduleGraphAssert` の `maxHeight` 制約を超えないため）。
 開始音タイプ→ファイルパスのマップ・開始音を読み込む `startSoundResourceLoader`・イベントからキーへの変換関数 `eventToKey` をコンストラクタで
-受け取ることで、3つの narrator feature がそのまま利用できます。各 feature は `TextToSpeechEngine` を実装する薄い
+受け取ることで、4つの narrator feature がそのまま利用できます。各 feature は `TextToSpeechEngine` を実装する薄い
 アダプタ（`LmuWindowsNarratorEngine` など）でこのエンジンをラップします。非キューの `speak` や `stop()` が
 連続して呼ばれても、直前にキャンセルした再生ジョブの停止処理が完了するまで新しい再生を
 始めないよう `stopBarrier` で待ち合わせます。
@@ -43,11 +43,11 @@
 速度と声の高さはUseCaseの呼び出し時に取得し、OS標準TTSの本文に適用する。開始音のWAVには適用しない。
 
 `platformSoundModule(qualifier)` は `SoundPlayer` のプラットフォーム実装を、呼び出し側が指定した Koin の named
-修飾子付きでバインドする expect/actual です。3つの narrator feature は同一の Koin コンテナに同時にロードされるため、
-`named("lmu_windows")` / `named("gt7_ps5")` / `named("ace_windows")` のように feature ごとに異なる修飾子を渡すことで、
+修飾子付きでバインドする expect/actual です。4つの narrator feature は同一の Koin コンテナに同時にロードされるため、
+`named("lmu_windows")` / `named("gt7_ps5")` / `named("ace_windows")` / `named("acr_windows")` のように feature ごとに異なる修飾子を渡すことで、
 `SoundPlayer` の登録が衝突しないようにしています。
 
-`speakWithPriority<KEY>(...)`（`NarratorPriority.kt`）は、3つの narrator feature の `XxxNarratorEventProcessor` が
+`speakWithPriority<KEY>(...)`（`NarratorPriority.kt`）は、4つの narrator feature の `XxxNarratorEventProcessor` が
 共通で利用する優先度判定ロジックです。処理は次の4経路に分岐します。
 
 | # | 条件 | 動作 | 対応する `NarrationOutcome` |
@@ -82,7 +82,7 @@
 自動イベントでキュー再生が有効な場合は、再生中が手動でも従来どおりキューへ追加します。`NarratorEngine.currentIsManual` は、
 
 再生中または再生待ちのイベントがあるかが変わったときは、コンストラクタの `onPlaybackActiveChanged` が変わった後の値で呼ばれます（キューで次のイベントへ引き継ぐ間は再生中のままで、通知を繰り返しません）。開始音だけを鳴らす `previewStartSound` と `playStartSoundForKey` も、前の再生の停止完了を待った後から音が終わる（または中断される）までは再生中として通知します。各 narrator はこれを `ReportSpeechPlaybackActiveUseCase` へ渡し、音声認識が読み上げ中に聞き取りを止めるために使います。
-`speak(event, queue, isManual = true)` で手動として渡したイベント、またはコンストラクタの `isManualEvent` で手動と判定したイベントの再生中だけ `true` を返します（`currentKey` と同様に停止後は `false`）。LMU・GT7・ACE の各 narrator は `TextToSpeechEngine.speak(event, queue, isManual)` / `currentIsManual` を通じて手動読み上げをこの分岐に渡します。`speak(queue = false)` で割り込んだ直後は、前の再生の停止待ちの間も新しいイベントの `currentKey` / `currentIsManual` を返すため、待機中の手動読み上げが後続のイベントにキャンセルされません。
+`speak(event, queue, isManual = true)` で手動として渡したイベント、またはコンストラクタの `isManualEvent` で手動と判定したイベントの再生中だけ `true` を返します（`currentKey` と同様に停止後は `false`）。LMU・GT7・ACE・ACR の各 narrator は `TextToSpeechEngine.speak(event, queue, isManual)` / `currentIsManual` を通じて手動読み上げをこの分岐に渡します。`speak(queue = false)` で割り込んだ直後は、前の再生の停止待ちの間も新しいイベントの `currentKey` / `currentIsManual` を返すため、待機中の手動読み上げが後続のイベントにキャンセルされません。
 
 **戻り値の `Boolean` だけでは4経路を区別できません**（経路1・3・4がいずれも `true` になります）。テレメトリログへ
 保存する `NarrationOutcome` のように4経路を区別したい呼び出し側は、同ファイルの
@@ -96,9 +96,9 @@
 ログ保存は読み上げの補助機能のため、保存失敗で以後の読み上げを止めず、`captureNarratorError` で例外を記録します。
 `CancellationException` は再スローします。シミュレーター固有の保存引数や UseCase は各 feature に残します。
 
-`TelemetryLogJson`（`TelemetryLogJson.kt`）は、3つの narrator feature が読み上げイベントをテレメトリログとして
+`TelemetryLogJson`（`TelemetryLogJson.kt`）は、4つの narrator feature が読み上げイベントをテレメトリログとして
 保存する際に使う kotlinx.serialization の共通設定（`encodeDefaults` / `explicitNulls`）です。UDP/共有メモリ由来の
-Float/Double フィールドが NaN/Infinity を取りうる GT7/ACE では、
+Float/Double フィールドが NaN/Infinity を取りうる GT7/ACE/ACR では、
 `TelemetryLogJsonAllowingSpecialFloatingPoint` を利用します。同ファイルの `String.toJsonStringLiteral()` は、
 ログ JSON の値として埋め込む文字列をエスケープします。`Any.toRawTelemetryLogJson()` は、状態や設定の
 `toString()` をエスケープし、`{"raw":"..."}` 形式の JSON を生成します。
@@ -109,7 +109,7 @@ Float/Double フィールドが NaN/Infinity を取りうる GT7/ACE では、
 ![Module Graph](../../docs/graphs/core-narrator.svg)
 <!-- MODULE-GRAPH-END -->
 
-LMU・GT7・ACEの読み上げ文言イベントは共通のsealed interface `ReadoutTextEvent` を実装する。
+LMU・GT7・ACE・ACRの読み上げ文言イベントは共通のsealed interface `ReadoutTextEvent` を実装する。
 LMUは `ReadoutTextEvent` の型判定を `isCustomSpeakEvent` に渡し、フラッグ・車両接近・ピットタイミングを含む全自由文字列イベントを処理する。
 本文は判定時に確定してイベントへ保持し、キュー再生でもログと一致させる。共通エンジンの `customSpeak` と `isCustomSpeakEvent` パラメータは維持する。
 

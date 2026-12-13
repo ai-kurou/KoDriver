@@ -19,6 +19,7 @@ internal class OtherListFlow(
     manualReadoutSettingsReset: Flow<OtherListResetUiState>,
     startupRegistration: Flow<OtherListStartupRegistrationUiState>,
     appUpdate: Flow<OtherListAppUpdateUiState>,
+    wakeWordHotkeyProblem: Flow<Boolean>,
 ) {
     val uiState: Flow<OtherListUiState> =
         combine(
@@ -69,5 +70,7 @@ internal class OtherListFlow(
             )
         }.combine(appUpdate) { state, appUpdate ->
             state.copy(hasAppUpdate = appUpdate.hasAppUpdate)
+        }.combine(wakeWordHotkeyProblem) { state, problem ->
+            state.copy(wakeWordHotkeyProblem = problem)
         }
 }

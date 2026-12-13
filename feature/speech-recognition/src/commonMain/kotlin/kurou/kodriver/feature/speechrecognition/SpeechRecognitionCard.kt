@@ -208,7 +208,7 @@ private fun SpeechRecognitionCardHeader(uiState: SpeechRecognitionUiState) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (uiState.status == SpeechRecognitionStatus.Stopped) {
+            KoDriverCollapsibleVisibility(visible = uiState.status == SpeechRecognitionStatus.Stopped) {
                 Text(
                     text = stringResource(Res.string.speech_recognition_start_hint),
                     style = MaterialTheme.typography.bodySmall,

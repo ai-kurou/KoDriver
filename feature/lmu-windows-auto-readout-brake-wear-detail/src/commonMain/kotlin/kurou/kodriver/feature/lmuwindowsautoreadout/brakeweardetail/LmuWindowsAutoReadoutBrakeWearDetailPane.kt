@@ -38,8 +38,10 @@ import kurou.kodriver.core.designsystem.HelpIconButton
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.PlaceholderInsertChip
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
+import kurou.kodriver.core.designsystem.VehicleClassImageOption
 import kurou.kodriver.core.designsystem.animateListRowSelectionColor
 import kurou.kodriver.core.designsystem.formatSliderLabel
 import kurou.kodriver.core.designsystem.generated.resources.class_elms_lmp2
@@ -52,8 +54,9 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_LOW_THRESHO
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_LOW_THRESHOLD_PERCENT_MIN
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_PERCENT_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_WHEEL_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
-import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsBrakeWearReadoutPlaceholders
+import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsBrakeWearWarningReadoutPlaceholders
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.Res
@@ -75,6 +78,7 @@ import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.re
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.brake_wear_threshold_subtitle
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.brake_wear_vehicle_class_target_subtitle
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.brake_wear_warning_title
+import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.generated.resources.brake_wear_wheel_insert
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -142,6 +146,13 @@ internal fun LmuWindowsAutoReadoutBrakeWearDetailPaneContent(
                         onTextChanged = onReadoutTextChanged,
                         onPreviewClick = onReadoutTextPreviewClicked,
                         placeholder = LMU_WINDOWS_BRAKE_WEAR_PERCENT_PLACEHOLDER,
+                        leadingChips =
+                            listOf(
+                                PlaceholderInsertChip(
+                                    placeholder = LMU_WINDOWS_BRAKE_WEAR_WHEEL_PLACEHOLDER,
+                                    label = stringResource(Res.string.brake_wear_wheel_insert),
+                                ),
+                            ),
                         insertLabel = stringResource(Res.string.brake_wear_percent_insert),
                         placeholderHint = stringResource(Res.string.brake_wear_percent_placeholder_hint),
                         resetContentDescription = stringResource(Res.string.brake_wear_text_reset_to_default),
@@ -150,7 +161,7 @@ internal fun LmuWindowsAutoReadoutBrakeWearDetailPaneContent(
                         unavailableText = stringResource(Res.string.brake_wear_text_unavailable),
                         supportingText = stringResource(Res.string.brake_wear_text_supporting),
                         unknownPlaceholdersText = { currentText ->
-                            findUnknownLmuWindowsBrakeWearReadoutPlaceholders(currentText)
+                            findUnknownLmuWindowsBrakeWearWarningReadoutPlaceholders(currentText)
                                 .joinToString("、")
                                 .takeIf { it.isNotEmpty() }
                                 ?.let { stringResource(Res.string.brake_wear_text_unknown_placeholders, it) }
@@ -196,7 +207,7 @@ internal fun LmuWindowsAutoReadoutBrakeWearDetailPaneContent(
                                 VehicleClassImageOption(
                                     image = image,
                                     accessibleName = "$accessibleName、$percent%",
-                                    percent = percent,
+                                    label = "$percent%",
                                     selected = uiState.selectedVehicleClass == vehicleClass,
                                     enabled = uiState.enabled,
                                     onClick = {
@@ -255,51 +266,7 @@ internal fun LmuWindowsAutoReadoutBrakeWearDetailPaneContent(
     }
 }
 
-@Composable
-private fun VehicleClassImageOption(
-    image: org.jetbrains.compose.resources.DrawableResource,
-    accessibleName: String,
-    percent: Int,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = animateListRowSelectionColor(if (selected) colors.primaryContainer else colors.surfaceContainerLow),
-        contentColor = animateListRowSelectionColor(if (selected) colors.onPrimaryContainer else colors.onSurface),
-        border =
-            BorderStroke(
-                1.dp,
-                animateListRowSelectionColor(if (selected) colors.primary else colors.outlineVariant),
-            ),
-        modifier =
-            modifier.semantics { contentDescription = accessibleName }.selectable(
-                selected = selected,
-                enabled = enabled,
-                role = Role.RadioButton,
-                onClick = onClick,
-            ),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-            modifier = Modifier.padding(KoDriverSpacing.extraSmall),
-        ) {
-            Image(
-                painter = painterResource(image),
-                contentDescription = null,
-                modifier = Modifier.size(VEHICLE_CLASS_IMAGE_SIZE),
-            )
-            Text("$percent%", style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
 private val VEHICLE_CLASS_OPTION_WIDTH = 104.dp
-private val VEHICLE_CLASS_IMAGE_SIZE = 72.dp
 
 @Composable
 internal fun BrakeWearThresholdHelpSheetContent(modifier: Modifier = Modifier) {

@@ -15,6 +15,7 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_WHITE_FLAG_READOUT_TEX
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -30,13 +31,13 @@ class AceWindowsSpeechEventTest {
 
     @Test
     fun `ACEの手動タイヤ温度はRootキーと既定文言と解決済み本文を持つ`() {
-        val event = AceWindowsTyreTemperatureCurrentValue(90)
+        val event = AceWindowsTyreTemperatureCurrentValue(90, WheelIndex.FRONT_LEFT)
 
         assertEquals(AceWindowsReadoutItemKey.TyreTemperature.Root, event.readoutItemKey)
 
         assertEquals(90, event.celsius)
 
-        assertEquals("タイヤ温度は90℃", event.narratedText)
+        assertEquals("フロントレフトのタイヤ温度は90℃", event.narratedText)
 
         assertEquals("温度90", event.withResolvedText("温度90").narratedText)
 
@@ -45,11 +46,11 @@ class AceWindowsSpeechEventTest {
 
     @Test
     fun `ACEの手動ブレーキ温度はRootキーと既定文言と解決済み本文を持つ`() {
-        val event = AceWindowsBrakeTemperatureCurrentValue(500)
+        val event = AceWindowsBrakeTemperatureCurrentValue(500, WheelIndex.REAR_RIGHT)
 
         assertEquals(AceWindowsReadoutItemKey.BrakeTemperature.Root, event.readoutItemKey)
         assertEquals(500, event.celsius)
-        assertEquals("ブレーキ温度は500℃", event.narratedText)
+        assertEquals("リアライトのブレーキ温度は500℃", event.narratedText)
         assertEquals("温度500", event.withResolvedText("温度500").narratedText)
         assertEquals("", event.withResolvedText("").narratedText)
     }
@@ -161,8 +162,8 @@ class AceWindowsSpeechEventTest {
                 AceWindowsCheckeredFlag(),
                 AceWindowsOrangeCircleFlag(),
                 AceWindowsRedYellowStripesFlag(),
-                AceWindowsTyreOverheat(110),
-                AceWindowsBrakeOverheat(850),
+                AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT),
+                AceWindowsBrakeOverheat(850, WheelIndex.FRONT_LEFT),
                 AceWindowsVehicleApproach(),
                 AceWindowsFfbClipping(),
                 AceWindowsMyBestLap(83_456),
@@ -265,7 +266,7 @@ class AceWindowsSpeechEventTest {
 
     @Test
     fun `ACEタイヤと車両接近は既定文言を返す`() {
-        assertEquals("タイヤ過熱110℃", AceWindowsTyreOverheat(110).narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 110度", AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT).narratedText)
 
         assertEquals(
             ACE_WINDOWS_VEHICLE_APPROACH_READOUT_TEXT_DEFAULT,
@@ -287,8 +288,8 @@ class AceWindowsSpeechEventTest {
     }
 
     @Test
-    fun `ACEブレーキ過熱は閾値と判定時本文を保持する`() {
-        val event = AceWindowsBrakeOverheat(850)
+    fun `ACEブレーキ過熱は温度と輪と判定時本文を保持する`() {
+        val event = AceWindowsBrakeOverheat(850, WheelIndex.FRONT_LEFT)
 
         assertEquals(AceWindowsReadoutItemKey.BrakeTemperature.Root, event.readoutItemKey)
         assertEquals(null, event.resolvedText)
@@ -297,12 +298,12 @@ class AceWindowsSpeechEventTest {
 
         assertEquals(850, resolved.celsius)
         assertEquals("過熱注意", resolved.resolvedText)
-        assertEquals("ブレーキ温度は850℃以上", resolved.narratedText)
+        assertEquals("ブレーキ過熱 フロントレフト 850度", resolved.narratedText)
     }
 
     @Test
     fun `ACEタイヤ過熱は温度と判定時本文を保持する`() {
-        val event = AceWindowsTyreOverheat(111)
+        val event = AceWindowsTyreOverheat(111, WheelIndex.FRONT_LEFT)
 
         assertEquals(AceWindowsReadoutItemKey.TyreTemperature.Root, event.readoutItemKey)
 
@@ -314,7 +315,7 @@ class AceWindowsSpeechEventTest {
 
         assertEquals("過熱注意", resolved.resolvedText)
 
-        assertEquals("タイヤ過熱111℃", resolved.narratedText)
+        assertEquals("タイヤ過熱 フロントレフト 111度", resolved.narratedText)
     }
 
     @Test

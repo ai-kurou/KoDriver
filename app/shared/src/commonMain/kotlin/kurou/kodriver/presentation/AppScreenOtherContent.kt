@@ -22,6 +22,7 @@ import kurou.kodriver.feature.otheroverlaytextcolordetail.OtherOverlayTextColorD
 import kurou.kodriver.feature.otheroverlaytextsizedetail.OtherOverlayTextSizeDetailDialog
 import kurou.kodriver.feature.otherreadoutstartsounddetail.OtherReadoutStartSoundDetailDialog
 import kurou.kodriver.feature.otherserveripdetail.OtherServerIpDetailPane
+import kurou.kodriver.feature.othersupportdetail.OtherSupportDetailPane
 import kurou.kodriver.feature.otherthemedetail.OtherThemeDetailDialog
 import kurou.kodriver.feature.otherwakewordhotkeydetail.OtherWakeWordHotkeyDetailPane
 
@@ -162,6 +163,10 @@ internal fun DefaultOtherDetailContent(
 
         OtherListItemType.WakeWordHotkey -> {
             OtherWakeWordHotkeyDetailPane(canNavigateBack, onBack)
+        }
+
+        OtherListItemType.Support -> {
+            OtherSupportDetailPane(canNavigateBack, onBack)
         }
 
         OtherListItemType.License -> {

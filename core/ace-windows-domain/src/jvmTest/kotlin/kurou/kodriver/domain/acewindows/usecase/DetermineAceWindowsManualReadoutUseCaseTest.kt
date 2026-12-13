@@ -7,6 +7,7 @@ import kurou.kodriver.domain.model.AceWindowsManualReadoutItem
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.ManualReadoutValue
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -26,10 +27,15 @@ class DetermineAceWindowsManualReadoutUseCaseTest {
         val key = AceWindowsReadoutItemKey.TyreTemperature.Root.value
         val state = AceWindowsNarratorState(tyreOverheating = true)
         listOf(
-            AceWindowsManualReadoutItem(key, "温度{celsius}℃ {other}", ManualReadoutValue.Celsius(90)) to "温度90℃ {other}",
-            AceWindowsManualReadoutItem(key, "タイヤ温度は{celsius}℃", null) to "タイヤ温度はデータがありません",
+            AceWindowsManualReadoutItem(
+                key,
+                "{wheel}温度{celsius}℃ {other}",
+                ManualReadoutValue.WheelCelsius(90, WheelIndex.REAR_LEFT),
+            ) to
+                "リアレフト温度90℃ {other}",
+            AceWindowsManualReadoutItem(key, "{wheel}のタイヤ温度は{celsius}℃", null) to "タイヤ温度はデータがありません",
             AceWindowsManualReadoutItem(key, "", null) to "",
-            AceWindowsManualReadoutItem(key, "", ManualReadoutValue.Celsius(90)) to "",
+            AceWindowsManualReadoutItem(key, "", ManualReadoutValue.WheelCelsius(90, WheelIndex.REAR_LEFT)) to "",
         ).forEach { (item, expected) ->
             val decision = useCase.determineManualReadout(state, listOf(item))
             assertEquals(state, decision.state)
@@ -42,11 +48,15 @@ class DetermineAceWindowsManualReadoutUseCaseTest {
         val key = AceWindowsReadoutItemKey.BrakeTemperature.Root.value
         val state = AceWindowsNarratorState(brakeOverheating = true)
         listOf(
-            AceWindowsManualReadoutItem(key, "温度{celsius}℃ {other}", ManualReadoutValue.Celsius(500)) to
-                "温度500℃ {other}",
-            AceWindowsManualReadoutItem(key, "ブレーキ温度は{celsius}℃", null) to "ブレーキ温度はデータがありません",
+            AceWindowsManualReadoutItem(
+                key,
+                "{wheel}温度{celsius}℃ {other}",
+                ManualReadoutValue.WheelCelsius(500, WheelIndex.FRONT_RIGHT),
+            ) to
+                "フロントライト温度500℃ {other}",
+            AceWindowsManualReadoutItem(key, "{wheel}のブレーキ温度は{celsius}℃", null) to "ブレーキ温度はデータがありません",
             AceWindowsManualReadoutItem(key, "", null) to "",
-            AceWindowsManualReadoutItem(key, "", ManualReadoutValue.Celsius(500)) to "",
+            AceWindowsManualReadoutItem(key, "", ManualReadoutValue.WheelCelsius(500, WheelIndex.FRONT_RIGHT)) to "",
         ).forEach { (item, expected) ->
             val decision = useCase.determineManualReadout(state, listOf(item))
             assertEquals(state, decision.state)

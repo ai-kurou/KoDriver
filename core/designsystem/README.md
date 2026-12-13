@@ -60,7 +60,7 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 
 補足文は TTS 不可の `unavailableText`、null でも空でもない `unknownPlaceholdersText`、空欄時の `supportingText` の順に優先する。入力が空白のみでなければ選択アイコンを表示し、警告がなければ補足文を隠す。リセットは `defaultText` を `onTextChanged` に通知する。
 
-`PlaceholderReadoutTextField` は `ReadoutTextField` に保存待ちの入力状態（`rememberPendingText`）とプレースホルダー挿入チップ・説明文を組み合わせた部品。チップの下に説明文を全幅で縦に並べ、長い文言でも説明文が細く折り返されないようにする。保存値は `savedText`、挿入文字列は `placeholder`、チップと説明文は `insertLabel` / `placeholderHint` に渡す。TTS が利用可能で、現在の入力と挿入文字列の合計が `maxLength` 以下の場合だけチップを有効にする。
+`PlaceholderReadoutTextField` は `ReadoutTextField` に保存待ちの入力状態（`rememberPendingText`）とプレースホルダー挿入チップ・説明文を組み合わせた部品。チップの下に説明文を全幅で縦に並べ、長い文言でも説明文が細く折り返されないようにする。保存値は `savedText`、挿入文字列は `placeholder`、チップと説明文は `insertLabel` / `placeholderHint` に渡す。複数のプレースホルダーを持つ場合は `leadingChips`（`PlaceholderInsertChip`）で `placeholder` のチップより前に並べる追加チップを渡す。TTS が利用可能で、現在の入力と挿入文字列の合計が `maxLength` 以下の場合だけチップを有効にする。
 
 文字列リソースは呼び出し側で解決する。`unknownPlaceholdersText` は現在の入力を受け取る Composable ラムダで、保存反映前の入力からも `stringResource` を使って警告文を生成できる。入力・挿入・リセットは保存待ちの表示を更新し、`onTextChanged` に通知する。
 
@@ -194,3 +194,7 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 ## 一覧の登場アニメーション
 
 `KoDriverListEntrance` は、一覧を開いたときに中身を12dp下からスライドしながら200msでフェードインさせる。自動読み上げ一覧・手動読み上げ一覧・テレメトリログ一覧が利用する。画面いっぱいに広げるかどうかは呼び出し側が `modifier` で指定する。
+
+## Ko-fi 支援ボタン
+
+`KofiSupportButton` は、Ko-fi 公式のブランド素材（`kofi_support_button.png`、加工しない）をタップで Ko-fi のページへ開く共通部品。大きさは呼び出し側が `modifier` で決める。デスクトップ版の詳細ペインと一覧の末尾で使う。Android では表示しない方針のため、呼び出し側で出し分ける。

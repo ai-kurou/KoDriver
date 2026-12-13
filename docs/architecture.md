@@ -24,7 +24,10 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:speech-recognition-domain` | 音声認識のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-speech-recognition-domain.svg) |
 | `:core:feedback-domain` | フィードバック送信のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-feedback-domain.svg) |
 | `:core:debug-domain` | デバッグ表示の読み上げ要求・カード順序のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-debug-domain.svg) |
-| `:core:data` | 共通 DataStore、HTTP/WebSocketクライアント、共通リポジトリ実装（JVM / Android） | [図](graphs/core-data.svg) |
+| `:core:data` | 共通 DataStore、HTTPクライアント、共通リポジトリ実装（JVM / Android） | [図](graphs/core-data.svg) |
+| `:core:websocket-client` | KoDriver サーバーへ接続する Android 向け WebSocket クライアントの共通部品（再接続付き `Flow`） | [図](graphs/core-websocket-client.svg) |
+| `:core:telemetry-log-data` | テレメトリログの Room データベースとリポジトリ実装（JVM / Android） | [図](graphs/core-telemetry-log-data.svg) |
+| `:core:feedback-data` | Sentry User Feedback へのフィードバック送信のリポジトリ実装（JVM / Android） | [図](graphs/core-feedback-data.svg) |
 | `:core:lmu-windows-data` | LMU Windows共有メモリ読み取り（JVM）、設定永続化（JVM / Android）、Android WebSocketクライアント | [図](graphs/core-lmu-windows-data.svg) |
 | `:core:lmu-windows-rest-api-data` | LMU内蔵ローカルREST API利用（JVM）向けのモジュール。現時点ではブレーキ摩耗用に `RepairAndRefuel` の DataSource・`wearables.brakes` のポーリング Repository と Mapper のみ実装（過去に実装した天気予報機能は削除済み、詳細は `docs/lmu-windows-rest-api.md` の調査メモを参照） | [図](graphs/core-lmu-windows-rest-api-data.svg) |
 | `:core:gt7-ps5-data` | GT7 PS5 UDP テレメトリ読み取り・設定永続化・リポジトリ実装（JVM / Android） | [図](graphs/core-gt7-ps5-data.svg) |
@@ -44,7 +47,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:gt7-ps5-debug-state-detail` | GT7（PS5）専用のデバッグ状態表示（6枚のカード・状態集約・カード順序保存。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-gt7-ps5-debug-state-detail.svg) |
 | `:feature:ace-windows-debug-state-detail` | ACEのデバッグ状態表示（9枚のカード・状態集約・カード順序保存を備える専用モジュール。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-ace-windows-debug-state-detail.svg) |
 | `:feature:acr-windows-debug-state-detail` | ACR（Assetto Corsa Rally）専用のデバッグ状態表示 | [図](graphs/feature-acr-windows-debug-state-detail.svg) |
-| `:feature:main` | アプリ全体のメイン画面状態管理（接続バナー・音量警告・シミュレーター切り替え・ウィンドウ位置） | [図](graphs/feature-main.svg) |
+| `:feature:main` | アプリ全体のメイン画面状態管理（接続バナー・音量警告・シミュレーター切り替え・ウィンドウ位置・手動タブのホットキー警告バッジ） | [図](graphs/feature-main.svg) |
 | `:feature:speech-recognition` | 音声認識（ウェイクワード方式）の状態管理・チップ・状態カード・コマンド照合・入力デバイス選択 | [図](graphs/feature-speech-recognition.svg) |
 | `:feature:server-connection` | KoDriver サーバー（Ktor）への接続状態確認を担当する | [図](graphs/feature-server-connection.svg) |
 | `:feature:lmu-windows-narrator` | 全読み上げ項目の自由文言によるOS標準TTS読み上げ・開始音のWAV再生とアナウンス制御を担当する | [図](graphs/feature-lmu-windows-narrator.svg) |
@@ -64,6 +67,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:other-voice-pitch-detail` | その他画面の声の高さ設定詳細（保存済みピッチの監視・保存、スライダー・リセット） | [図](graphs/feature-other-voice-pitch-detail.svg) |
 | `:feature:other-volume-detail` | その他画面の読み上げ音量設定詳細 | [図](graphs/feature-other-volume-detail.svg) |
 | `:feature:other-voice-detail` | その他画面の読み上げ音声設定詳細 | [図](graphs/feature-other-voice-detail.svg) |
+| `:feature:other-support-detail` | その他画面の開発支援（Ko-fi）詳細（デスクトップのみ） | [図](graphs/feature-other-support-detail.svg) |
 | `:feature:other-feedback-detail` | その他画面のフィードバック送信詳細 | [図](graphs/feature-other-feedback-detail.svg) |
 | `:feature:auto-readout-list` | アナウンス項目の一覧表示・有効/無効の切り替え・優先度のドラッグ&リオーダー | [図](graphs/feature-auto-readout-list.svg) |
 | `:feature:manual-readout-list` | 手動読み上げセット一覧・追加・読み上げ依頼と list/detail 切り替え（詳細はスロットで受け取る） | [図](graphs/feature-manual-readout-list.svg) |

@@ -55,18 +55,21 @@ import kotlin.math.sin
 
 private val CHIP_SIZE = 44.dp
 
+/** 右下の音声認識のチップを、画面の端（下端はナビゲーションバーの上端）から離す余白。 */
+public val SPEECH_RECOGNITION_CHIP_MARGIN: Dp = KoDriverSpacing.large
+
 /**
- * 右下の音声認識のチップが占める幅・高さ（チップ本体と、他の要素との間の余白を含む）。
- * 右下に置く他の要素（FAB・Snackbar など）はこの分だけ避ける。
+ * 右下の音声認識のチップが占める幅（チップ本体と、他の要素との間の余白を含む。チップの右の余白は含まない）。
+ * 右下の Snackbar は、右の余白に加えてこの分だけ右端を空ける。
  */
 public val SPEECH_RECOGNITION_CHIP_OVERLAY_INSET: Dp = CHIP_SIZE + KoDriverSpacing.small
 
 /**
- * [SPEECH_RECOGNITION_CHIP_OVERLAY_INSET] を [LocalBottomEndOverlayInset] として配下の画面へ渡す。
+ * 下端からチップの上端までの高さに余白を足した値を [LocalBottomEndOverlayInset] として配下の画面へ渡す。
  * チップを重ねるアプリ共通シェルが `CompositionLocalProvider` に渡す。
  */
 public val speechRecognitionChipOverlayInset: ProvidedValue<Dp> =
-    LocalBottomEndOverlayInset provides SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
+    LocalBottomEndOverlayInset provides SPEECH_RECOGNITION_CHIP_MARGIN + SPEECH_RECOGNITION_CHIP_OVERLAY_INSET
 private val CHIP_ICON_SIZE = 24.dp
 private val CHIP_SHADOW_ELEVATION = 4.dp
 private val RING_INSET = 3.dp

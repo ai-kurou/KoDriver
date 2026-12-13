@@ -1,6 +1,8 @@
 package kurou.kodriver.domain.acrwindows.usecase
 
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
+import kurou.kodriver.domain.acrwindows.model.findUnknownAcrWindowsStageProgressReadoutPlaceholders
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsStageProgressReadoutText
 import kurou.kodriver.domain.engine.AcrWindowsStageProgressMilestone
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
@@ -132,10 +134,13 @@ class DetermineAcrWindowsStageProgressMilestoneUseCaseTest {
 
     @Test
     fun `読み上げ文言は約分し半分だけ半分と読む`() {
-        assertEquals("コースの半分です", formatAcrWindowsStageProgressReadoutText(1, 2))
-        assertEquals("コースの半分です", formatAcrWindowsStageProgressReadoutText(2, 4))
-        assertEquals("コースの3分の1です", formatAcrWindowsStageProgressReadoutText(1, 3))
-        assertEquals("コースの5分の4です", formatAcrWindowsStageProgressReadoutText(4, 5))
+        val default = ACR_WINDOWS_STAGE_PROGRESS_READOUT_TEXT_DEFAULT
+        assertEquals("コースの半分です", formatAcrWindowsStageProgressReadoutText(default, 1, 2))
+        assertEquals("コースの半分です", formatAcrWindowsStageProgressReadoutText(default, 2, 4))
+        assertEquals("コースの3分の1です", formatAcrWindowsStageProgressReadoutText(default, 1, 3))
+        assertEquals("コースの5分の4です", formatAcrWindowsStageProgressReadoutText(default, 4, 5))
+        assertEquals("3分の2通過", formatAcrWindowsStageProgressReadoutText("{progress}通過", 2, 3))
+        assertEquals(listOf("{x}"), findUnknownAcrWindowsStageProgressReadoutPlaceholders("{progress}{x}{x}"))
         assertEquals("コースの半分です", AcrWindowsStageProgressMilestone(1, 2).narratedText)
         assertEquals("x", AcrWindowsStageProgressMilestone(1, 2).withResolvedText("x").resolvedText)
     }

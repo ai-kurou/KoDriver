@@ -1,26 +1,33 @@
 package kurou.kodriver.feature.manualreadoutlist
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.HingeInfo
 import androidx.compose.material3.adaptive.Posture
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -34,6 +41,7 @@ import kurou.kodriver.domain.model.ManualReadoutSet
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 class ManualReadoutContentTest {
@@ -316,6 +324,120 @@ class ManualReadoutContentTest {
         rule.runOnIdle {
             assertEquals(0, gridState.firstVisibleItemIndex)
             assertEquals(0, gridState.firstVisibleItemScrollOffset)
+        }
+    }
+
+    @Test
+    fun `縦ヒンジがある場合は一覧と詳細をヒンジの左右に分けて配置する`() {
+        val hingedDirective =
+            calculatePaneScaffoldDirective(
+                WindowAdaptiveInfo(
+                    WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(840f, 640f),
+                    Posture(
+                        hingeList =
+                            listOf(
+                                HingeInfo(
+                                    bounds = Rect(left = 500f, top = 0f, right = 520f, bottom = 640f),
+                                    isFlat = true,
+                                    isVertical = true,
+                                    isSeparating = true,
+                                    isOccluding = false,
+                                ),
+                            ),
+                    ),
+                ),
+            )
+        rule.setContent {
+            KoDriverTheme {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
+                        ManualReadoutContentScaffold(
+                            uiState =
+                                ManualReadoutListUiState(
+                                    sets = listOf(ManualReadoutSet("target")),
+                                    selectedSetId = "target",
+                                ),
+                            simulatorId = "lmu_windows",
+                            simulatorName = "LMU",
+                            onAddSet = {},
+                            onReadSet = {},
+                            onSetClick = {},
+                            onClearSelectedSet = {},
+                            windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(840f, 640f),
+                            scaffoldDirective = hingedDirective,
+                            windowPosture = Posture(),
+                            detailContent = { _, _, _ ->
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxSize()
+                                            .testTag("detail"),
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        // ヒンジ（x=500〜520）より右に詳細ペインが始まること。
+        val detailLeft =
+            rule
+                .onNodeWithTag("detail")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        assertTrue(detailLeft >= 520f, "詳細ペインの左端: $detailLeft")
+    }
+
+    @Test
+    fun `詳細表示中にテーブルトップ姿勢や平らでない縦ヒンジの姿勢になると選択解除コールバックを呼ぶ`() {
+        val nonFlatVerticalHinge =
+            Posture(
+                hingeList =
+                    listOf(
+                        HingeInfo(
+                            bounds = Rect(left = 400f, top = 0f, right = 420f, bottom = 800f),
+                            isFlat = false,
+                            isVertical = true,
+                            isSeparating = true,
+                            isOccluding = false,
+                        ),
+                    ),
+            )
+        var windowPosture by mutableStateOf(Posture())
+        var selectedSetId by mutableStateOf<String?>("target")
+        var clearCount = 0
+        rule.setContent {
+            KoDriverTheme {
+                ManualReadoutContentScaffold(
+                    uiState =
+                        ManualReadoutListUiState(
+                            sets = listOf(ManualReadoutSet("target")),
+                            selectedSetId = selectedSetId,
+                        ),
+                    simulatorId = "lmu_windows",
+                    simulatorName = "LMU",
+                    onAddSet = {},
+                    onReadSet = {},
+                    onSetClick = {},
+                    onClearSelectedSet = {
+                        clearCount++
+                        selectedSetId = null
+                    },
+                    windowPosture = windowPosture,
+                    detailContent = { _, _, _ -> },
+                )
+            }
+        }
+
+        listOf(Posture(isTabletop = true), nonFlatVerticalHinge).forEachIndexed { index, posture ->
+            rule.runOnIdle {
+                windowPosture = Posture()
+                selectedSetId = "target"
+            }
+            rule.runOnIdle { windowPosture = posture }
+            rule.waitUntil { clearCount == index + 1 }
+            rule.runOnIdle { assertEquals(null, selectedSetId) }
         }
     }
 }

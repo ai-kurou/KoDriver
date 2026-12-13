@@ -207,25 +207,25 @@ class Gt7Ps5AutoReadoutTyreTemperatureDetailViewModelTest {
             every { repository.observeHighThresholdCelsius() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
             coEvery { playStartSound(Gt7Ps5ReadoutItemKey.TyreTemperature.Root) } returns Unit
-            coEvery { speakText("温度100度{wheel}", volume = 60) } returns Unit
-            coEvery { speakText("温度107度{wheel}", volume = 60) } returns Unit
+            coEvery { speakText("フロントレフト温度100度", volume = 60) } returns Unit
+            coEvery { speakText("フロントレフト温度107度", volume = 60) } returns Unit
             val viewModel = createViewModel()
             val collection =
                 backgroundScope.launch(
                     UnconfinedTestDispatcher(testScheduler),
                 ) { viewModel.uiState.collect {} }
             assertEquals(100, viewModel.uiState.first().highThresholdCelsius)
-            viewModel.onReadoutTextPreviewClicked("温度{celsius}度{wheel}")
+            viewModel.onReadoutTextPreviewClicked("{wheel}温度{celsius}度")
             threshold.update { Celsius(107) }
-            viewModel.onReadoutTextPreviewClicked("温度{celsius}度{wheel}")
+            viewModel.onReadoutTextPreviewClicked("{wheel}温度{celsius}度")
             coVerify(exactly = 2) { playStartSound(Gt7Ps5ReadoutItemKey.TyreTemperature.Root) }
-            coVerify(exactly = 1) { speakText("温度100度{wheel}", volume = 60) }
-            coVerify(exactly = 1) { speakText("温度107度{wheel}", volume = 60) }
+            coVerify(exactly = 1) { speakText("フロントレフト温度100度", volume = 60) }
+            coVerify(exactly = 1) { speakText("フロントレフト温度107度", volume = 60) }
             coVerifyOrder {
                 playStartSound(Gt7Ps5ReadoutItemKey.TyreTemperature.Root)
-                speakText("温度100度{wheel}", volume = 60)
+                speakText("フロントレフト温度100度", volume = 60)
                 playStartSound(Gt7Ps5ReadoutItemKey.TyreTemperature.Root)
-                speakText("温度107度{wheel}", volume = 60)
+                speakText("フロントレフト温度107度", volume = 60)
             }
             verify(exactly = 2) { observeVolume() }
             confirmVerified(playStartSound, speakText, observeVolume)
@@ -266,11 +266,11 @@ class Gt7Ps5AutoReadoutTyreTemperatureDetailViewModelTest {
             val pendingStartSound = CompletableDeferred<Unit>()
             coEvery { playStartSound(Gt7Ps5ReadoutItemKey.TyreTemperature.Root) } coAnswers
                 { pendingStartSound.await() }
-            viewModel.onReadoutTextPreviewClicked("温度{celsius}度{wheel}")
+            viewModel.onReadoutTextPreviewClicked("{wheel}温度{celsius}度")
             viewModel.onPreviewStopped()
             pendingStartSound.complete(Unit)
             coVerify(exactly = 1) { playStartSound(Gt7Ps5ReadoutItemKey.TyreTemperature.Root) }
-            coVerify(exactly = 0) { speakText("温度100度{wheel}", volume = 60) }
+            coVerify(exactly = 0) { speakText("フロントレフト温度100度", volume = 60) }
             verify(exactly = 1) { observeVolume() }
             confirmVerified(playStartSound, speakText, observeVolume)
             collection.cancel()

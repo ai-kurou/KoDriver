@@ -2,10 +2,12 @@ package kurou.kodriver.feature.lmuwindowsnarrator
 
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearRemainingData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearWheelRemaining
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRemainingFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWearData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWearRatio
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVirtualEnergyData
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemKeys
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemTextDefault
@@ -17,6 +19,7 @@ import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.NARRATOR_CURRENT_VALUE_MAX_AGE_MS
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.isLmuWindowsManualReadoutClassCarGapItem
 import kurou.kodriver.domain.model.isLmuWindowsManualReadoutTemperatureItem
 
@@ -67,12 +70,10 @@ internal class LmuWindowsManualReadoutComposer(
             val ratio =
                 ratio(
                     key = key,
-                    brakeWear = brakeWear,
-                    tyreWear = tyreWear,
                     fuel = fuel,
                     energy = energy,
                 )
-            val celsius = celsius(key, brakeTemperature?.wheels?.values, tyreTemperature?.wheels?.values)
+            val wheelValue = wheelValue(key, tyreWear, brakeWear, tyreTemperature, brakeTemperature)
             val remainingLaps =
                 remainingLaps(
                     key = key,
@@ -84,7 +85,7 @@ internal class LmuWindowsManualReadoutComposer(
                 )
             val value =
                 ratio?.let { LmuWindowsManualReadoutValue.Ratio(it) }
-                    ?: celsius?.let { LmuWindowsManualReadoutValue.Celsius(it) }
+                    ?: wheelValue
                     ?: bestLapTimeMs
                         ?.takeIf { key == LmuWindowsReadoutItemKey.MyBestLap.Root.value }
                         ?.let { LmuWindowsManualReadoutValue.LapTimeMs(it) }
@@ -102,35 +103,19 @@ internal class LmuWindowsManualReadoutComposer(
 
     private fun ratio(
         key: String,
-        brakeWear: LmuWindowsBrakeWearRemainingData?,
-        tyreWear: LmuWindowsTyreWearData?,
         fuel: LmuWindowsRemainingFuelData?,
         energy: LmuWindowsVirtualEnergyData?,
     ): Double? =
         when {
             key == LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value ||
                 key == LmuWindowsReadoutItemKey.PitTiming.TyreWear.value ||
+                key == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
+                key == LmuWindowsReadoutItemKey.BrakeWear.Root.value ||
                 key == LmuWindowsReadoutItemKey.RemainingFuel.Laps.value ||
                 key == LmuWindowsReadoutItemKey.MyBestLap.Root.value ||
                 isLmuWindowsManualReadoutClassCarGapItem(key) ||
                 isLmuWindowsManualReadoutTemperatureItem(key) -> {
                 null
-            }
-
-            key == LmuWindowsReadoutItemKey.BrakeWear.Root.value -> {
-                brakeWear?.let { data ->
-                    data.wheels.values
-                        .minOfOrNull { it.remainingPercent }
-                        ?.let { it / PERCENTAGE_SCALE }
-                }
-            }
-
-            key == LmuWindowsReadoutItemKey.TyreWear.Root.value -> {
-                tyreWear
-                    ?.wheels
-                    ?.values
-                    ?.minOrNull()
-                    ?.value
             }
 
             key == LmuWindowsReadoutItemKey.RemainingFuel.Root.value -> {
@@ -172,24 +157,67 @@ internal class LmuWindowsManualReadoutComposer(
             }
         }
 
-    /** 温度系の手動読み上げ項目の最高温度。温度系以外、またはデータ無しなら null。 */
-    private fun celsius(
+    /** 輪ごとの項目（タイヤ摩耗・ブレーキ残量・タイヤ温度・ブレーキ温度）の、最も摩耗した輪または最も高温の輪を含む値。対象外・データ無しなら null。 */
+    private fun wheelValue(
         key: String,
-        brakeReadings: Collection<CelsiusReading>?,
-        tyreReadings: Collection<CelsiusReading>?,
-    ): Float? =
+        tyreWear: LmuWindowsTyreWearData?,
+        brakeWear: LmuWindowsBrakeWearRemainingData?,
+        tyreTemperature: LmuWindowsTyreCarcassTemperatureData?,
+        brakeTemperature: LmuWindowsBrakeTemperatureData?,
+    ): LmuWindowsManualReadoutValue? =
+        worstTyreWheel(key, tyreWear)?.let { LmuWindowsManualReadoutValue.WheelRatio(it.value.value, it.key) }
+            ?: worstBrakeWheel(key, brakeWear)?.let {
+                LmuWindowsManualReadoutValue.WheelRatio(it.value.remainingPercent / PERCENTAGE_SCALE, it.key)
+            }
+            ?: hottestTemperatureWheel(key, tyreTemperature, brakeTemperature)?.let {
+                LmuWindowsManualReadoutValue.WheelCelsius(it.value.value, it.key)
+            }
+
+    /** タイヤ温度・ブレーキ温度項目の最も高温の輪。温度項目以外、またはデータ無しなら null。 */
+    private fun hottestTemperatureWheel(
+        key: String,
+        tyreTemperature: LmuWindowsTyreCarcassTemperatureData?,
+        brakeTemperature: LmuWindowsBrakeTemperatureData?,
+    ): Map.Entry<WheelIndex, CelsiusReading>? =
         when (key) {
-            LmuWindowsReadoutItemKey.BrakeTemperature.Root.value -> brakeReadings?.let { maxFiniteCelsius(it) }
-            LmuWindowsReadoutItemKey.TyreTemperature.Root.value -> tyreReadings?.let { maxFiniteCelsius(it) }
-            else -> null
+            LmuWindowsReadoutItemKey.TyreTemperature.Root.value -> {
+                tyreTemperature?.let { hottestFiniteWheel(it.wheels) }
+            }
+
+            LmuWindowsReadoutItemKey.BrakeTemperature.Root.value -> {
+                brakeTemperature?.let { hottestFiniteWheel(it.wheels) }
+            }
+
+            else -> {
+                null
+            }
         }
 
-    /** 非有限値（NaN・無限大）を除いた最高温度。有効な値が無ければ null（データ無し扱い）。 */
-    private fun maxFiniteCelsius(readings: Collection<CelsiusReading>): Float? =
-        readings
-            .map { it.value }
-            .filter { it.isFinite() }
-            .maxOrNull()
+    /** タイヤ摩耗項目の最も摩耗した（残存率が最小の）輪。タイヤ摩耗以外、またはデータ無しなら null。 */
+    private fun worstTyreWheel(
+        key: String,
+        tyreWear: LmuWindowsTyreWearData?,
+    ): Map.Entry<WheelIndex, LmuWindowsTyreWearRatio>? =
+        if (key == LmuWindowsReadoutItemKey.TyreWear.Root.value) {
+            tyreWear?.wheels?.entries?.minByOrNull { it.value }
+        } else {
+            null
+        }
+
+    /** ブレーキ残量項目の最も摩耗した（残量が最小の）輪。ブレーキ残量以外、またはデータ無しなら null。 */
+    private fun worstBrakeWheel(
+        key: String,
+        brakeWear: LmuWindowsBrakeWearRemainingData?,
+    ): Map.Entry<WheelIndex, LmuWindowsBrakeWearWheelRemaining>? =
+        if (key == LmuWindowsReadoutItemKey.BrakeWear.Root.value) {
+            brakeWear?.wheels?.entries?.minByOrNull { it.value.remainingPercent }
+        } else {
+            null
+        }
+
+    /** 非有限値を除いて最も高温の輪を返す。有効な値が無ければ null（データ無し扱い）。 */
+    private fun hottestFiniteWheel(wheels: Map<WheelIndex, CelsiusReading>): Map.Entry<WheelIndex, CelsiusReading>? =
+        wheels.entries.filter { it.value.value.isFinite() }.maxByOrNull { it.value.value }
 }
 
 private const val PERCENTAGE_SCALE = 100.0

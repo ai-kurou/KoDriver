@@ -36,6 +36,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.domain.manualreadout.repository.ManualReadoutHotkeyRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutPlayButtonLayoutEnabledPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
@@ -80,6 +81,7 @@ class ManualReadoutListPaneWiringTest {
     private val gt7Repository: ManualReadoutSetPreferencesRepository = mockk()
     private val layoutRepository: ManualReadoutPlayButtonLayoutEnabledPreferencesRepository = mockk()
     private val startSoundRepository: ManualReadoutStartSoundEnabledPreferencesRepository = mockk()
+    private val hotkeyRepository: ManualReadoutHotkeyRepository = mockk()
 
     @Test
     fun `Contentはシミュレーターごとの選択を保持して離脱後の再表示でも詳細を表示する`() {
@@ -101,6 +103,7 @@ class ManualReadoutListPaneWiringTest {
                 manualReadoutListModule,
                 module {
                     single<ManualReadoutRequestRepository> { requestRepository }
+                    single<ManualReadoutHotkeyRepository> { hotkeyRepository }
                     single<ManualReadoutPlayButtonLayoutEnabledPreferencesRepository> { layoutRepository }
                     single<ManualReadoutStartSoundEnabledPreferencesRepository> { startSoundRepository }
                     single<ManualReadoutSetPreferencesRepository>(named(Simulator.LmuWindows.id)) { lmuRepository }

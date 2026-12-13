@@ -546,18 +546,22 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
                 )
             }
         }
+        rule.onAllNodesWithText("{wheel}を挿入")[0].performScrollTo().performClick()
+        rule.waitForIdle()
         rule.onAllNodesWithText("{celsius}を挿入")[0].performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithText("{wheel}を挿入")[1].performScrollTo().performClick()
         rule.waitForIdle()
         rule.onAllNodesWithText("{celsius}を挿入")[1].performScrollTo().performClick()
         rule.waitForIdle()
-        assertEquals(listOf("過熱{celsius}"), overheatChanges)
-        assertEquals(listOf("低温{celsius}"), coldChanges)
-        rule.onNode(hasSetTextAction() and hasText("過熱{celsius}")).assertExists()
-        rule.onNode(hasSetTextAction() and hasText("低温{celsius}")).assertExists()
+        assertEquals(listOf("過熱{wheel}", "過熱{wheel}{celsius}"), overheatChanges)
+        assertEquals(listOf("低温{wheel}", "低温{wheel}{celsius}"), coldChanges)
+        rule.onNode(hasSetTextAction() and hasText("過熱{wheel}{celsius}")).assertExists()
+        rule.onNode(hasSetTextAction() and hasText("低温{wheel}{celsius}")).assertExists()
     }
 
     @Test
-    fun `未知のプレースホルダーは出現順で重複なく警告し既知の温度は警告しない`() {
+    fun `未知のプレースホルダーは出現順で重複なく警告し既知の輪名と温度は警告しない`() {
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutTyreTemperatureDetailPaneContent(
@@ -570,12 +574,11 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
                 )
             }
         }
-        listOf(0, 1).forEach { index ->
-            rule
-                .onAllNodesWithText("未対応のプレースホルダー {wheel}、{x} はそのまま読み上げられます")[index]
-                .performScrollTo()
-                .assertIsDisplayed()
-        }
+        // 過熱・低温の両文言で {wheel}・{celsius} を既知として扱い、未知の {x} だけを警告する。
+        rule
+            .onAllNodesWithText("未対応のプレースホルダー {x} はそのまま読み上げられます")
+            .assertCountEquals(2)
+        rule.onAllNodesWithText("未対応のプレースホルダー {wheel}", substring = true).assertCountEquals(0)
         rule.onAllNodesWithText("未対応のプレースホルダー {celsius}", substring = true).assertCountEquals(0)
     }
 }

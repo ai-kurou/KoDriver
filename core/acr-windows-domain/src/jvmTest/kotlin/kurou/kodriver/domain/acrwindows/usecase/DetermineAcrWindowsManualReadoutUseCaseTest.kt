@@ -17,22 +17,22 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
     private val key = AcrWindowsReadoutItemKey.BrakeTemperature.Root.value
 
     @Test
-    fun `4輪の最高ブレーキ温度を読み値がなければデータ無しにする`() {
+    fun `最も高温の輪のブレーキ温度を輪名つきで読み値がなければデータ無しにする`() {
         val set = ManualReadoutSet(id = "set", itemKeys = listOf(key, "other"))
 
-        assertEquals("ブレーキ温度は513℃", text(set, vehicle(300f, 512.6f, Float.NaN)))
+        assertEquals("フロントライトのブレーキ温度は513℃", text(set, vehicle(300f, 512.6f, Float.NaN)))
         listOf(null, vehicle(), vehicle(Float.NaN)).forEach {
             assertEquals("ブレーキ温度はデータがありません", text(set, it))
         }
     }
 
     @Test
-    fun `4輪の最低タイヤ空気圧を読み値がなければデータ無しにし保存文言と連結に対応する`() {
+    fun `最も空気圧が低い輪のタイヤ空気圧を輪名つきで読み値がなければデータ無しにし保存文言と連結に対応する`() {
         val pressureKey = AcrWindowsReadoutItemKey.TyrePressure.Root.value
         val set = ManualReadoutSet(id = "set", itemKeys = listOf(key, pressureKey))
 
         assertEquals(
-            "ブレーキ温度は300℃、タイヤ空気圧は最低200キロパスカル",
+            "フロントレフトのブレーキ温度は300℃、フロントライトのタイヤ空気圧は200キロパスカル",
             text(set, vehicle(300f, pressures = listOf(230.0, 199.6, Double.NaN))),
         )
         assertEquals(
@@ -40,9 +40,9 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
             text(set.copy(itemKeys = listOf(pressureKey)), vehicle(300f, pressures = listOf(Double.NaN))),
         )
         assertEquals(
-            "今は210kPa",
+            "今はフロントレフト210kPa",
             text(
-                set.copy(itemKeys = listOf(pressureKey), itemTexts = mapOf(pressureKey to "今は{kpa}kPa")),
+                set.copy(itemKeys = listOf(pressureKey), itemTexts = mapOf(pressureKey to "今は{wheel}{kpa}kPa")),
                 vehicle(pressures = listOf(210.0)),
             ),
         )
@@ -56,7 +56,7 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
         val set = ManualReadoutSet(id = "set", itemKeys = listOf(key, distanceKey))
 
         assertEquals(
-            "ブレーキ温度は300℃、残り距離は2.3キロです",
+            "フロントレフトのブレーキ温度は300℃、残り距離は2.3キロです",
             useCase.determineManualReadout(set, vehicle(300f), AcrWindowsStageProgressData(3700f, 6000f)).text,
         )
         assertEquals(
@@ -98,7 +98,7 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
     fun `保存文言を使い空欄は読まず対応項目がなければその旨を読む`() {
         val set = ManualReadoutSet(id = "set", itemKeys = listOf(key))
 
-        assertEquals("今は300度", text(set.copy(itemTexts = mapOf(key to "今は{celsius}度")), vehicle(300f)))
+        assertEquals("今はフロントレフト300度", text(set.copy(itemTexts = mapOf(key to "今は{wheel}{celsius}度")), vehicle(300f)))
         assertEquals("", text(set.copy(itemTexts = mapOf(key to " ")), null))
         assertEquals(MANUAL_READOUT_NO_ITEMS_TEXT, text(set.copy(itemKeys = listOf("other")), vehicle(300f)))
     }

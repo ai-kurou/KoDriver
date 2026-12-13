@@ -15,7 +15,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5MyBestLapReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelLapsReadoutText
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelReadoutText
-import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreTemperatureReadoutText
+import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5TyreOverheatReadoutText
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
@@ -77,7 +77,7 @@ internal class Gt7Ps5ReadoutTextSpeaker(
                 is Gt7Ps5RemainingFuelWarning -> remainingFuelText(event.percent)
                 is Gt7Ps5RemainingFuelLapsWarning -> remainingFuelLapsText(event.laps)
                 is Gt7Ps5MyBestLap -> myBestLapText(event.lapTimeMs)
-                is Gt7Ps5TyreOverheat -> tyreOverheatText(event.celsius)
+                is Gt7Ps5TyreOverheat -> tyreOverheatText(event)
             }
         return ReadoutText(text, resolved != null)
     }
@@ -95,6 +95,6 @@ internal class Gt7Ps5ReadoutTextSpeaker(
     private suspend fun myBestLapText(lapTimeMs: Int): String =
         formatGt7Ps5MyBestLapReadoutText(readoutTexts.myBestLap().first(), lapTimeMs)
 
-    private suspend fun tyreOverheatText(celsius: Int): String =
-        formatGt7Ps5TyreTemperatureReadoutText(readoutTexts.tyreOverheat().first(), celsius)
+    private suspend fun tyreOverheatText(event: Gt7Ps5TyreOverheat): String =
+        formatGt7Ps5TyreOverheatReadoutText(readoutTexts.tyreOverheat().first(), event.wheel, event.celsius)
 }

@@ -38,6 +38,7 @@ kotlin {
             implementation(projects.feature.otherAndroidAudioUsageDetail)
             implementation(projects.feature.otherList)
             implementation(projects.feature.otherFeedbackDetail)
+            implementation(projects.feature.otherSupportDetail)
             implementation(projects.feature.otherServerIpDetail)
             implementation(projects.feature.otherConsoleIpDetail)
             implementation(projects.feature.otherReadoutStartSoundDetail)

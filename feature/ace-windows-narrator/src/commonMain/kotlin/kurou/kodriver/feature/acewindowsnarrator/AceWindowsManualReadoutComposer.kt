@@ -56,10 +56,10 @@ internal class AceWindowsManualReadoutComposer(
     ): List<AceWindowsManualReadoutItem> {
         val percent = fuelReadout.currentRemainingFuelPercent(snapshot.fuel.freshValue(observedAtMs))
         val laps = fuelReadout.currentRemainingFuelLaps(snapshot.fuelLaps.freshValue(observedAtMs))
-        val tyreCelsius =
-            tyreReadout.currentMaxTyreTemperatureCelsius(snapshot.tyreTemperature.freshValue(observedAtMs))
-        val brakeCelsius =
-            brakeReadout.currentMaxBrakeTemperatureCelsius(snapshot.brakeTemperature.freshValue(observedAtMs))
+        val tyreTemperature =
+            tyreReadout.currentMaxTyreTemperature(snapshot.tyreTemperature.freshValue(observedAtMs))
+        val brakeTemperature =
+            brakeReadout.currentMaxBrakeTemperature(snapshot.brakeTemperature.freshValue(observedAtMs))
         val gap = snapshot.gap.freshValue(observedAtMs)
         val bestLapTimeMs = myBestLapReadout.currentBestLapTimeMs(snapshot.bestLap)
         return set.itemKeys.map { key ->
@@ -78,11 +78,11 @@ internal class AceWindowsManualReadoutComposer(
                     }
 
                     AceWindowsReadoutItemKey.TyreTemperature.Root.value -> {
-                        tyreCelsius?.let { ManualReadoutValue.Celsius(it) }
+                        tyreTemperature?.let { ManualReadoutValue.WheelCelsius(it.celsius, it.wheel) }
                     }
 
                     AceWindowsReadoutItemKey.BrakeTemperature.Root.value -> {
-                        brakeCelsius?.let { ManualReadoutValue.Celsius(it) }
+                        brakeTemperature?.let { ManualReadoutValue.WheelCelsius(it.celsius, it.wheel) }
                     }
 
                     else -> {

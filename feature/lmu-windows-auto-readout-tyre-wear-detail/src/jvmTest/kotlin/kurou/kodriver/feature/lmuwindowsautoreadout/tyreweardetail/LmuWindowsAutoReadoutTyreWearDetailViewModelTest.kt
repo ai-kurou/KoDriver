@@ -32,6 +32,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreWearThresholdP
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlaySpeechEventUseCase
@@ -240,11 +241,12 @@ class LmuWindowsAutoReadoutTyreWearDetailViewModelTest {
                 playSpeechEvent(
                     LmuWindowsTyreWearWarning(
                         DEFAULT_THRESHOLD,
+                        WheelIndex.FRONT_LEFT,
                         "残り${DEFAULT_THRESHOLD}%",
                     ),
                 )
             } returns Unit
-            every { playSpeechEvent(LmuWindowsTyreWearWarning(70, "残り70%")) } returns Unit
+            every { playSpeechEvent(LmuWindowsTyreWearWarning(70, WheelIndex.FRONT_LEFT, "残り70%")) } returns Unit
             val viewModel = createViewModel()
             val collection =
                 backgroundScope.launch(
@@ -261,11 +263,12 @@ class LmuWindowsAutoReadoutTyreWearDetailViewModelTest {
                 playSpeechEvent(
                     LmuWindowsTyreWearWarning(
                         DEFAULT_THRESHOLD,
+                        WheelIndex.FRONT_LEFT,
                         "残り${DEFAULT_THRESHOLD}%",
                     ),
                 )
             }
-            verify(exactly = 1) { playSpeechEvent(LmuWindowsTyreWearWarning(70, "残り70%")) }
+            verify(exactly = 1) { playSpeechEvent(LmuWindowsTyreWearWarning(70, WheelIndex.FRONT_LEFT, "残り70%")) }
             verify(exactly = 2) { observeVolume() }
             coVerify(exactly = 1) { checkAvailable() }
             verify(exactly = 0) { stopSpeech(LmuWindowsReadoutItemKey.TyreWear.Root) }
@@ -286,6 +289,7 @@ class LmuWindowsAutoReadoutTyreWearDetailViewModelTest {
                 playSpeechEvent(
                     LmuWindowsTyreWearWarning(
                         DEFAULT_THRESHOLD,
+                        WheelIndex.FRONT_LEFT,
                         "注意",
                     ),
                 )
@@ -306,6 +310,7 @@ class LmuWindowsAutoReadoutTyreWearDetailViewModelTest {
                 playSpeechEvent(
                     LmuWindowsTyreWearWarning(
                         DEFAULT_THRESHOLD,
+                        WheelIndex.FRONT_LEFT,
                         "残り${DEFAULT_THRESHOLD}%",
                     ),
                 )
@@ -323,6 +328,7 @@ class LmuWindowsAutoReadoutTyreWearDetailViewModelTest {
                 playSpeechEvent(
                     LmuWindowsTyreWearWarning(
                         DEFAULT_THRESHOLD,
+                        WheelIndex.FRONT_LEFT,
                         "残り${DEFAULT_THRESHOLD}%",
                     ),
                 )

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureWarningReadoutText
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureEnabledStatesUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighThresholdUseCase
@@ -24,12 +24,16 @@ import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.preview.ReadoutTextPreviewHelper
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 import kotlin.math.roundToInt
+
+/** 試聴で `{wheel}` に置き換える輪。 */
+private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 
 internal data class TyrePressureEnabledStateUseCases(
     val observe: ObserveAcrWindowsTyrePressureEnabledStatesUseCase,
@@ -154,7 +158,7 @@ internal class AcrWindowsAutoReadoutTyrePressureDetailViewModel(
         kpa: Int,
     ) {
         preview.onPreviewClicked(
-            formatAcrWindowsTyrePressureReadoutText(text, kpa),
+            formatAcrWindowsTyrePressureWarningReadoutText(text, PREVIEW_WHEEL, kpa),
             AcrWindowsReadoutItemKey.TyrePressure.Root,
         )
     }

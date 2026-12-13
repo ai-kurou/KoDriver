@@ -1,9 +1,13 @@
 package kurou.kodriver.feature.acrwindowsnarrator
 
 import kotlinx.coroutines.flow.first
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeOverheatReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsStageProgressReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureWarningReadoutText
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsRemainingDistanceReadoutTextUseCase
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureHighReadoutTextUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsTyrePressureLowReadoutTextUseCase
 import kurou.kodriver.domain.engine.AcrWindowsBrakeOverheat
@@ -22,6 +26,8 @@ internal class AcrWindowsReadoutTextSpeaker(
     private val observeBrakeOverheatText: ObserveAcrWindowsBrakeTemperatureOverheatReadoutTextUseCase,
     private val observeTyrePressureLowText: ObserveAcrWindowsTyrePressureLowReadoutTextUseCase,
     private val observeTyrePressureHighText: ObserveAcrWindowsTyrePressureHighReadoutTextUseCase,
+    private val observeDistanceText: ObserveAcrWindowsRemainingDistanceReadoutTextUseCase,
+    private val observeProgressText: ObserveAcrWindowsStageProgressReadoutTextUseCase,
     private val checkTextToSpeechAvailable: CheckTextToSpeechAvailableUseCase,
     private val speakText: SpeakTextUseCase,
 ) {
@@ -44,24 +50,39 @@ internal class AcrWindowsReadoutTextSpeaker(
                 }
 
                 is AcrWindowsBrakeOverheat -> {
-                    formatAcrWindowsBrakeTemperatureReadoutText(observeBrakeOverheatText().first(), event.celsius)
+                    formatAcrWindowsBrakeOverheatReadoutText(
+                        observeBrakeOverheatText().first(),
+                        event.wheel,
+                        event.celsius,
+                    )
                 }
 
                 is AcrWindowsTyrePressureLow -> {
-                    formatAcrWindowsTyrePressureReadoutText(observeTyrePressureLowText().first(), event.kpa)
+                    formatAcrWindowsTyrePressureWarningReadoutText(
+                        observeTyrePressureLowText().first(),
+                        event.wheel,
+                        event.kpa,
+                    )
                 }
 
-                // 文言はまだ設定できないため、イベントの既定文言をそのまま読む。
                 is AcrWindowsRemainingDistance -> {
-                    event.narratedText
+                    formatAcrWindowsRemainingDistanceReadoutText(observeDistanceText().first(), event.meters)
                 }
 
                 is AcrWindowsStageProgressMilestone -> {
-                    event.narratedText
+                    formatAcrWindowsStageProgressReadoutText(
+                        observeProgressText().first(),
+                        event.numerator,
+                        event.denominator,
+                    )
                 }
 
                 is AcrWindowsTyrePressureHigh -> {
-                    formatAcrWindowsTyrePressureReadoutText(observeTyrePressureHighText().first(), event.kpa)
+                    formatAcrWindowsTyrePressureWarningReadoutText(
+                        observeTyrePressureHighText().first(),
+                        event.wheel,
+                        event.kpa,
+                    )
                 }
             }
         return text.takeIf { it.isNotBlank() && checkTextToSpeechAvailable() }

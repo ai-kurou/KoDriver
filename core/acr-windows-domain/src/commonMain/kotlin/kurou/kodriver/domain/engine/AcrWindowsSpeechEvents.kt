@@ -1,53 +1,60 @@
 package kurou.kodriver.domain.engine
 
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_REMAINING_DISTANCE_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_STAGE_PROGRESS_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeTemperatureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsStageProgressReadoutText
-import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureReadoutText
+import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureWarningReadoutText
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 
 /** ACR 由来の読み上げイベントを識別する共通マーカー。 */
 public sealed interface AcrWindowsSpeechEvent : ReadoutTextEvent
 
-/** 判定時点の過熱閾値と解決済み本文を保持するブレーキ過熱イベント。 */
+/** 判定時点の最高ブレーキ温度とその輪、解決済み本文を保持するブレーキ過熱イベント。 */
 public data class AcrWindowsBrakeOverheat(
     val celsius: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.BrakeTemperature.Root
     override val narratedText: String =
-        formatAcrWindowsBrakeTemperatureReadoutText(
+        formatAcrWindowsBrakeOverheatReadoutText(
             ACR_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT,
+            wheel,
             celsius,
         )
 
     override fun withResolvedText(text: String): AcrWindowsBrakeOverheat = copy(resolvedText = text)
 }
 
-/** 判定時点の閾値と解決済み本文を保持するタイヤ空気圧低下イベント。 */
+/** 判定時点の最低空気圧とその輪、解決済み本文を保持するタイヤ空気圧低下イベント。 */
 public data class AcrWindowsTyrePressureLow(
     val kpa: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.TyrePressure.Root
     override val narratedText: String =
-        formatAcrWindowsTyrePressureReadoutText(ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT, kpa)
+        formatAcrWindowsTyrePressureWarningReadoutText(ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT, wheel, kpa)
 
     override fun withResolvedText(text: String): AcrWindowsTyrePressureLow = copy(resolvedText = text)
 }
 
-/** 判定時点の閾値と解決済み本文を保持するタイヤ空気圧上昇イベント。 */
+/** 判定時点の最高空気圧とその輪、解決済み本文を保持するタイヤ空気圧上昇イベント。 */
 public data class AcrWindowsTyrePressureHigh(
     val kpa: Int,
+    val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.TyrePressure.Root
     override val narratedText: String =
-        formatAcrWindowsTyrePressureReadoutText(ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT, kpa)
+        formatAcrWindowsTyrePressureWarningReadoutText(ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT, wheel, kpa)
 
     override fun withResolvedText(text: String): AcrWindowsTyrePressureHigh = copy(resolvedText = text)
 }
@@ -58,7 +65,8 @@ public data class AcrWindowsRemainingDistance(
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.RemainingDistance.Root
-    override val narratedText: String = formatAcrWindowsRemainingDistanceReadoutText(meters)
+    override val narratedText: String =
+        formatAcrWindowsRemainingDistanceReadoutText(ACR_WINDOWS_REMAINING_DISTANCE_READOUT_TEXT_DEFAULT, meters)
 
     override fun withResolvedText(text: String): AcrWindowsRemainingDistance = copy(resolvedText = text)
 }
@@ -70,7 +78,12 @@ public data class AcrWindowsStageProgressMilestone(
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.RemainingDistance.Root
-    override val narratedText: String = formatAcrWindowsStageProgressReadoutText(numerator, denominator)
+    override val narratedText: String =
+        formatAcrWindowsStageProgressReadoutText(
+            ACR_WINDOWS_STAGE_PROGRESS_READOUT_TEXT_DEFAULT,
+            numerator,
+            denominator,
+        )
 
     override fun withResolvedText(text: String): AcrWindowsStageProgressMilestone = copy(resolvedText = text)
 }

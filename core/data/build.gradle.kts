@@ -4,7 +4,6 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 plugins {
     id("kmp-library")
     alias(libs.plugins.kotlinxSerialization)
-    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -33,7 +32,6 @@ kotlin {
             implementation(projects.core.acrWindowsDomain)
             implementation(projects.core.lmuWindowsDomain)
             implementation(projects.core.autoReadoutDomain)
-            implementation(projects.core.telemetryLogDomain)
             implementation(projects.core.serverConnectionDomain)
             implementation(projects.core.manualReadoutDomain)
             implementation(projects.core.microphoneDomain)
@@ -49,13 +47,9 @@ kotlin {
         named("jvmAndroidMain") {
             dependencies {
                 implementation(libs.androidx.datastore.core)
-                implementation(libs.androidx.room.runtime)
-                implementation(libs.androidx.sqlite.bundled)
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
                 implementation(libs.kotlinx.serialization.protobuf)
                 implementation(libs.kotlinx.serialization.json)
-                implementation(project.dependencies.platform(libs.sentry.bom))
-                implementation(libs.sentry)
             }
         }
         jvmMain {
@@ -65,12 +59,12 @@ kotlin {
         }
         androidMain {
             dependencies {
+                implementation(projects.core.websocketClient)
                 implementation(libs.androidx.datastore.preferences.android)
                 implementation(libs.androidx.core.ktx)
                 implementation(project.dependencies.platform(libs.ktor.bom))
                 implementation(libs.ktor.clientCore)
                 implementation(libs.ktor.clientOkhttp)
-                implementation(libs.ktor.clientWebsocketsMultiplatform)
             }
         }
         jvmTest.dependencies {
@@ -79,6 +73,7 @@ kotlin {
             implementation(libs.junit)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesTest)
+            implementation(projects.core.telemetryLogDomain)
         }
         named("androidHostTest") {
             dependencies {
@@ -96,13 +91,4 @@ kotlin {
             }
         }
     }
-}
-
-dependencies {
-    add("kspAndroid", libs.androidx.room.compiler)
-    add("kspJvm", libs.androidx.room.compiler)
-}
-
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
 }

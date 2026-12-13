@@ -77,7 +77,7 @@ LMU のバーチャルエネルギー残量・燃料残量・タイヤ摩耗・�
 
 `ManualReadoutHotkeyRepository` はセットホットキーの押下（`ManualReadoutRequest`）とセット別の登録状態を配信し、競合・失敗時の再試行を受け付ける。対応する Observe / Retry UseCase を通じて Narrator とセット詳細画面から利用する。
 
-手動タイヤ摩耗は4輪の最小残存率×100を四捨五入し、既定文言「タイヤは残り{percent}%」へ置換する。未受信・鮮度切れ・空の wheels はデータ無しとして扱う。自動警告の閾値・状態は変更しない。
+手動タイヤ摩耗は4輪のうち残存率が最小の輪と、その残存率×100を四捨五入した整数%を、既定文言「{wheel}のタイヤは残り{percent}%」へ置換する（`{wheel}` は輪名）。未受信・鮮度切れ・空の wheels はデータ無しとして扱う。自動警告の閾値・状態は変更しない。
 
 LMU の手動セットは鮮度判定済みの残存率・摂氏温度・ラップタイム・バーチャルエネルギーの残り周回数を `LmuWindowsManualReadoutItem` で受け取り、`determineManualReadout` 内で残存率は既存の `PERCENTAGE_SCALE` を使って整数%へ、温度は整数℃へ四捨五入する。各項目の文を保存順に「、」で連結し、`LmuWindowsManualReadoutText` の1イベントで読み上げる。項目のデータが無い場合は `manualReadoutItemName` の日本語名を使った「<項目名>はデータがありません」を連結する。保存データが3件を超えても先頭 `MANUAL_READOUT_SET_ITEM_MAX`（3件）までを読む。対象項目なしは「読み上げる項目がありません」を維持する。
 
@@ -85,7 +85,7 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 
 手動ブレーキ残量の仕様は [`feature/lmu-windows-narrator/README.md`](../../feature/lmu-windows-narrator/README.md) を参照。
 
-手動ブレーキ温度は `BrakeTemperature.Root` に対応し、`LmuWindowsBrakeTemperatureData.wheels` の最高温度を四捨五入した整数℃を、既定文言「ブレーキ温度は{celsius}℃」へ置換する。未受信・受信から5秒超・空の wheels はデータ無しとして扱う。セットの保存順に他項目と連結し、先頭項目の開始音と常時キュー追加を使う。自動過熱警告の前回値・警告済み状態は変更しない。
+手動ブレーキ温度は `BrakeTemperature.Root` に対応し、`LmuWindowsBrakeTemperatureData.wheels` の有限値で最も高温の輪と、その温度を四捨五入した整数℃を、既定文言「{wheel}のブレーキ温度は{celsius}℃」へ置換する（`{wheel}` は輪名。値は `LmuWindowsManualReadoutValue.WheelCelsius`）。未受信・受信から5秒超・空の wheels はデータ無しとして扱う。セットの保存順に他項目と連結し、先頭項目の開始音と常時キュー追加を使う。自動過熱警告の前回値・警告済み状態は変更しない。
 
 手動タイヤ温度は `TyreTemperature.Root` に対応し、`LmuWindowsTyreCarcassTemperatureData.wheels` の `CelsiusReading.value` の最大カーカス温度を四捨五入した整数℃を、既定文言「タイヤ温度は{celsius}℃」へ置換する。未受信・受信から5秒超・空の wheels はデータ無しとして扱う。セットの保存順に他項目と連結し、先頭項目の開始音と常時キュー追加を使う。自動過熱・低温警告の前回値・警告済み状態は変更しない。
 
@@ -132,8 +132,8 @@ GT7 と LMU のキーはそれぞれ `gt7_ps5_`・`lmu_windows_` 接頭辞を持
 GT7 の手動「タイヤ温度」は `TyreTemperature.Root` を使い、`currentMaxTyreTemperatureCelsius(telemetry)` で
 4輪の有限値の最高温度を `roundToInt()` した整数℃を取得する。未受信・5秒超・全輪が非有限値または0（取得不能）は
 「タイヤ温度はデータがありません」。既定文言は `GT7_PS5_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT`
-（「タイヤ温度は{celsius}℃」）で、既存の GT7 用フォーマッターとプレースホルダー検証を使う。
-詳細のカテゴリはタイヤ、プレビューは90℃。空文言は読まず、自動のしきい値・ヒステリシス・重複抑止・
+（「{wheel}のタイヤ温度は{celsius}℃」）で、既存の GT7 用フォーマッターとプレースホルダー検証を使う。
+詳細のカテゴリはタイヤ、プレビューはフロントレフト90℃。空文言は読まず、自動のしきい値・ヒステリシス・重複抑止・
 スイッチ判定は適用しない。最大3項目を「、」で連結し、開始音・ログのキーは `RemainingFuel.Root` を維持する。
 
 GT7 の手動「自己ベストラップ」は `MyBestLap.Root` を使い、`currentBestLapTimeMs(telemetry)` でテレメトリの
@@ -170,20 +170,20 @@ LMU の Virtual Energy は「バーチャルエネルギー」、省略表記は
 
 ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`TyreTemperature`、`BrakeTemperature`、`CarGap` の順。
 手動「タイヤ温度」は既存の `AceWindowsReadoutItemKey.TyreTemperature.Root` を使い、
-`currentMaxTyreTemperatureCelsius` で `AceWindowsTyreCarcassTemperatureData.wheels` の有限かつ0より大きい
-最高値を四捨五入した整数℃を取得する。未受信・受信から5秒超・有効な温度なし・ACE以外への切り替え後は
+`currentMaxTyreTemperature` で `AceWindowsTyreCarcassTemperatureData.wheels` の有限かつ0より大きい
+最高値の輪と、その温度を四捨五入した整数℃（`ManualReadoutValue.WheelCelsius`）を取得する。未受信・受信から5秒超・有効な温度なし・ACE以外への切り替え後は
 「タイヤ温度はデータがありません」を読む。既定文言は `ACE_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT`
-（「タイヤ温度は{celsius}℃」）。既存の `formatAceWindowsTyreTemperatureReadoutText` と
-`findUnknownAceWindowsTyreTemperatureReadoutPlaceholders` を使い、詳細画面ではタイヤカテゴリ、プレビューは90℃。
+（「{wheel}のタイヤ温度は{celsius}℃」）。自動過熱警告と同じ `formatAceWindowsTyreOverheatReadoutText` と
+`findUnknownAceWindowsTyreOverheatReadoutPlaceholders` を使い（`{wheel}` は最高温の輪名）、詳細画面ではタイヤカテゴリ、プレビューはフロントレフト90℃。
 `AceWindowsTyreTemperatureCurrentValue` の本文をセットの保存順に連結し、空欄は読み上げない。
 自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。
 開始音とログには既存の `RemainingFuel.Root` を使い、手動優先で読み上げる。
 
 手動「ブレーキ温度」は既存の `AceWindowsReadoutItemKey.BrakeTemperature.Root` を使い、
-`currentMaxBrakeTemperatureCelsius` で `AceWindowsBrakeTemperatureData.wheels` の有限かつ0より大きい
-最高値を四捨五入した整数℃を取得する。未受信・受信から5秒超・有効な温度なし・ACE以外への切り替え後は
+`currentMaxBrakeTemperature` で `AceWindowsBrakeTemperatureData.wheels` の有限かつ0より大きい
+最高値の輪と、その温度を四捨五入した整数℃（`ManualReadoutValue.WheelCelsius`）を取得する。未受信・受信から5秒超・有効な温度なし・ACE以外への切り替え後は
 「ブレーキ温度はデータがありません」を読む。既定文言は `ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`
-（「ブレーキ温度は{celsius}℃」）。詳細画面ではブレーキカテゴリ、プレビューは500℃。
+（「{wheel}のブレーキ温度は{celsius}℃」）。詳細画面ではブレーキカテゴリ、プレビューはフロントレフト500℃。
 自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。
 開始音とログには他の ACE 手動項目と同じ `RemainingFuel.Root` を使う。
 
@@ -211,7 +211,7 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 `ObserveLowVolumeWarningUseCase` は同じ表示設定の下で無音の原因を音量値より優先して `LowVolumeWarning` に載せる。
 
 
-手動読み上げ一覧の再生ボタン表示設定は `MANUAL_READOUT_PLAY_BUTTON_LAYOUT_ENABLED_DEFAULT`（false）を既定値とする。
+手動読み上げ一覧の再生ボタン表示設定は `:core:manual-readout-domain` の `MANUAL_READOUT_PLAY_BUTTON_LAYOUT_ENABLED_DEFAULT`（false）を既定値とする。
 
 
 LMUピットタイミングの燃料は `LmuWindowsReadoutItemKey.PitTiming.Fuel`（`lmu_windows_auto_pit_timing_fuel`）で保存する。

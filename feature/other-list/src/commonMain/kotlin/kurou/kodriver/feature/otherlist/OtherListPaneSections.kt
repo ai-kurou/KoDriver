@@ -45,6 +45,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_release_page
 import kurou.kodriver.feature.otherlist.generated.resources.item_server_ip
 import kurou.kodriver.feature.otherlist.generated.resources.item_show_logs
 import kurou.kodriver.feature.otherlist.generated.resources.item_startup
+import kurou.kodriver.feature.otherlist.generated.resources.item_support
 import kurou.kodriver.feature.otherlist.generated.resources.item_theme
 import kurou.kodriver.feature.otherlist.generated.resources.item_tts_engine_missing
 import kurou.kodriver.feature.otherlist.generated.resources.item_tts_language_data_missing
@@ -95,10 +96,9 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.AccessLocalNetworkPermission,
         OtherListItemType.ServerIp,
         OtherListItemType.ConsoleIp,
+        OtherListItemType.AutoSwitchSimulator,
         -> OtherListSection.ConnectionSettings
 
-        OtherListItemType.ServerIp,
-        OtherListItemType.ConsoleIp,
         OtherListItemType.Volume,
         OtherListItemType.Voice,
         OtherListItemType.VoiceSpeed,
@@ -126,7 +126,6 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.DynamicColor,
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
-        OtherListItemType.AutoSwitchSimulator,
         -> OtherListSection.AppSettings
 
         OtherListItemType.ShowLogs,
@@ -138,6 +137,7 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.Feedback,
+        OtherListItemType.Support,
         OtherListItemType.License,
         -> OtherListSection.Information
 
@@ -145,27 +145,19 @@ internal fun OtherListItemType.section(): OtherListSection =
     }
 
 @Composable
-private fun otherDataLogItemDisplayName(itemType: OtherListItemType): String =
+private fun otherDataLogItemDisplayName(itemType: OtherListItemType.DataLogSettings): String =
     when (itemType) {
         OtherListItemType.ShowLogs -> stringResource(Res.string.item_show_logs)
         OtherListItemType.DeleteAllLogs -> stringResource(Res.string.item_delete_all_logs)
+        OtherListItemType.ResetAutoReadoutSettings -> stringResource(Res.string.auto_readout_settings_reset_item)
         OtherListItemType.ResetManualReadoutSettings -> stringResource(Res.string.manual_readout_settings_reset_item)
-        else -> stringResource(Res.string.auto_readout_settings_reset_item)
     }
 
 @Composable
 internal fun otherItemDisplayName(itemType: OtherListItemType): String =
     when (itemType) {
-        OtherListItemType.AccessLocalNetworkPermission -> {
-            stringResource(Res.string.item_access_local_network_permission)
-        }
-
-        OtherListItemType.ServerIp -> {
-            stringResource(Res.string.item_server_ip)
-        }
-
-        OtherListItemType.ConsoleIp -> {
-            stringResource(Res.string.item_console_ip)
+        is OtherListItemType.ConnectionSettings -> {
+            otherConnectionSettingsItemDisplayName(itemType)
         }
 
         is OtherListItemType.ReadoutSettings -> {
@@ -180,11 +172,7 @@ internal fun otherItemDisplayName(itemType: OtherListItemType): String =
             otherMicrophoneSettingsItemDisplayName(itemType)
         }
 
-        OtherListItemType.ShowLogs,
-        OtherListItemType.DeleteAllLogs,
-        OtherListItemType.ResetAutoReadoutSettings,
-        OtherListItemType.ResetManualReadoutSettings,
-        -> {
+        is OtherListItemType.DataLogSettings -> {
             otherDataLogItemDisplayName(itemType)
         }
 
@@ -200,6 +188,10 @@ internal fun otherItemDisplayName(itemType: OtherListItemType): String =
             stringResource(Res.string.item_feedback)
         }
 
+        OtherListItemType.Support -> {
+            stringResource(Res.string.item_support)
+        }
+
         OtherListItemType.License -> {
             stringResource(Res.string.item_license)
         }
@@ -210,6 +202,26 @@ internal fun otherItemDisplayName(itemType: OtherListItemType): String =
 
         is OtherListItemType.AppSettings -> {
             otherAppSettingsItemDisplayName(itemType)
+        }
+    }
+
+@Composable
+private fun otherConnectionSettingsItemDisplayName(itemType: OtherListItemType.ConnectionSettings): String =
+    when (itemType) {
+        OtherListItemType.AccessLocalNetworkPermission -> {
+            stringResource(Res.string.item_access_local_network_permission)
+        }
+
+        OtherListItemType.ServerIp -> {
+            stringResource(Res.string.item_server_ip)
+        }
+
+        OtherListItemType.ConsoleIp -> {
+            stringResource(Res.string.item_console_ip)
+        }
+
+        OtherListItemType.AutoSwitchSimulator -> {
+            stringResource(Res.string.item_auto_switch_simulator)
         }
     }
 
@@ -243,7 +255,6 @@ private fun otherAppSettingsItemDisplayName(itemType: OtherListItemType.AppSetti
         OtherListItemType.DynamicColor -> stringResource(Res.string.item_dynamic_color)
         OtherListItemType.HapticFeedback -> stringResource(Res.string.item_haptic_feedback)
         OtherListItemType.Startup -> stringResource(Res.string.item_startup)
-        OtherListItemType.AutoSwitchSimulator -> stringResource(Res.string.item_auto_switch_simulator)
     }
 
 @Composable
@@ -318,6 +329,7 @@ internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
         OtherListItemType.WakeWordHotkey,
         OtherListItemType.ShowLogs,
         OtherListItemType.Feedback,
+        OtherListItemType.Support,
         OtherListItemType.License,
         OtherListItemType.DebugState,
         -> {

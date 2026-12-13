@@ -41,7 +41,8 @@ detekt {
 fun kotlinx.kover.gradle.plugin.dsl.KoverReportFilter.excludeCommonCoverageTargets() {
     annotatedBy("androidx.compose.ui.tooling.preview.Preview")
     classes("*ComposableSingletons\$*")
-    classes("*Empty*")
+    // server の空実装（private object Empty*Repository）のみ。ドメインの *EmptyReadoutTextUseCase は本番コードのため対象外
+    classes("kurou.kodriver.Empty*")
     classes("*PreviewKt")
     classes("*PreviewKt\$*")
     classes("*PreviewParameterProvider")
@@ -184,6 +185,8 @@ moduleGraphAssert {
         ":feature:.* -> :core:designsystem",
         // core:data 系 → core:domain（.*data にマッチ: core:data, core:*-data。core:designsystem は除外される）
         ":core:.*data -> :core:domain",
+        // KoDriver サーバーの WebSocket へ接続する data モジュール → core:websocket-client（再接続付きクライアントの共通基盤）
+        ":core:(lmu-windows-|ace-windows-|acr-windows-)?data -> :core:websocket-client",
         // LMU / ACE / ACR の Windows 共有メモリ系データモジュール → core:windows-shared-memory（Windows共有メモリI/Oの共通基盤）
         ":core:(lmu|ace|acr)-windows-data -> :core:windows-shared-memory",
         // narrator系featureモジュール → core:narrator（開始音のWAV再生・TTS読み上げ制御・SoundPlayer・NarratorEngineの共通基盤。
@@ -337,12 +340,12 @@ tasks.register("generateModuleGraphImages") {
         fun moduleStrokeColor(module: String): String = moduleStrokeColors.getValue(moduleCategory(module))
 
         // 全体図ではシミュレーター別の feature を1ノードにまとめ、それ以外の feature も1ノードにまとめる
-        val featureGroup = "feature"
+        val featureGroup = ":feature"
         val simulatorFeatureGroups = listOf(
-            ":feature:lmu-windows" to "feature:lmu-windows*",
-            ":feature:ace-windows" to "feature:ace-windows*",
-            ":feature:acr-windows" to "feature:acr-windows*",
-            ":feature:gt7-ps5" to "feature:gt7-ps5*",
+            ":feature:lmu-windows" to ":feature:lmu-windows*",
+            ":feature:ace-windows" to ":feature:ace-windows*",
+            ":feature:acr-windows" to ":feature:acr-windows*",
+            ":feature:gt7-ps5" to ":feature:gt7-ps5*",
         )
 
         // domain はシミュレーター別と :core:domain をそのまま表示し、それ以外を1ノードにまとめる
@@ -612,13 +615,6 @@ kover {
                 excludeCommonCoverageTargets()
                 classes("kurou.kodriver.core.windowshotkeydata.JnaHotkeyNativeApi")
                 classes("kurou.kodriver.core.windowsstartupdata.windows.JnaStartupRegistryApi")
-                // Android の AudioRecord・Vosk のネイティブライブラリを直接呼ぶ薄いアダプター。
-                // 読み取りと認識の流れは AndroidVoskSpeechRecognitionRepository が検証する
-                classes(
-                    "kurou.kodriver.core.speechrecognitiondata.speech.AudioRecordPcmRecorder",
-                    "kurou.kodriver.core.speechrecognitiondata.speech.VoskRecognizerAdapter",
-                    "kurou.kodriver.core.speechrecognitiondata.speech.AndroidVoskSpeechTranscriberFactory",
-                )
                 // デスクトップのエントリーポイント。ウィンドウ・Sentry・サーバー起動は実機依存でユニットテストできない。
                 // 同じ Koin 構成は AppTest / DesktopKoinModuleGraphTest が検証する
                 classes("kurou.kodriver.MainKt", "kurou.kodriver.MainKt\$*")

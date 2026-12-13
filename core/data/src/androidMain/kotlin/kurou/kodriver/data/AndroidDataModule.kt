@@ -3,10 +3,10 @@ package kurou.kodriver.data
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import io.ktor.client.HttpClient
+import kurou.kodriver.core.websocketclient.createWebSocketHttpClient
 import kurou.kodriver.data.debugreadout.InMemoryDebugReadoutRequestRepository
 import kurou.kodriver.data.device.AndroidAccessLocalNetworkPermissionRepository
 import kurou.kodriver.data.device.AndroidHapticFeedbackAvailabilityRepository
-import kurou.kodriver.data.feedback.SentryFeedbackSenderRepository
 import kurou.kodriver.data.hotkey.UnsupportedManualReadoutHotkeyRepository
 import kurou.kodriver.data.hotkey.UnsupportedWakeWordHotkeyRepository
 import kurou.kodriver.data.manualreadout.InMemoryManualReadoutItemRequestRepository
@@ -49,15 +49,12 @@ import kurou.kodriver.data.preferences.createVoiceSpeedPreferencesRepository
 import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
 import kurou.kodriver.data.release.HttpServerVersionRepository
-import kurou.kodriver.data.telemetrylog.createTelemetryLogRepository
 import kurou.kodriver.data.websocket.WebSocketSimulatorProcessRepository
-import kurou.kodriver.data.websocket.createWebSocketHttpClient
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.debug.repository.DebugReadoutRequestRepository
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
 import kurou.kodriver.domain.feedback.repository.FeedbackCooldownPreferencesRepository
-import kurou.kodriver.domain.feedback.repository.FeedbackSenderRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutHotkeyRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemRequestRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutItemSpokenRepository
@@ -101,7 +98,6 @@ import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabl
 import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionTranscriptRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyPreferencesRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyRepository
-import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
@@ -138,7 +134,7 @@ private val Context.hapticFeedbackEnabledDataStore by preferencesDataStore(
  * app エントリーポイント（androidApp）で composition root として束ねられ、各 feature モジュールの
  * UseCase が get() で解決する Repository 実装を提供する。デスクトップ版（DesktopDataModule）との違いは、
  * LMU の走行データは別登録の `androidLmuWindowsDataModule` が **KoDriver サーバーへの WebSocket** から取得する。
- * 大半は DataStore バインドで、ServerVersion/AppUpdate はネットワーク、TelemetryLog は Room DB。
+ * 大半は DataStore バインドで、ServerVersion/AppUpdate はネットワーク。
  */
 public fun androidDataModule(context: Context): Module =
     module {
@@ -221,7 +217,6 @@ private fun androidDataModuleMisc(context: Context) =
         // ネットワーク（KoDriver サーバーのバージョン取得 / GitHub リリース確認）
         single<ServerVersionRepository> { HttpServerVersionRepository() }
         single<AppUpdateRepository> { GitHubAppReleaseRepository() }
-        single<FeedbackSenderRepository> { SentryFeedbackSenderRepository() }
     }
 
 /**
@@ -299,7 +294,7 @@ private fun androidDataModuleAppSettings(context: Context) =
     }
 
 /**
- * androidDataModule から分離した共通の DataStore バインドと TelemetryLog（LongMethod 対策）。
+ * androidDataModule から分離した共通の DataStore バインド（LongMethod 対策）。
  */
 private fun androidDataModuleCommonPreferences(context: Context) =
     module {
@@ -308,10 +303,6 @@ private fun androidDataModuleCommonPreferences(context: Context) =
         }
         single<FeedbackCooldownPreferencesRepository> {
             createFeedbackCooldownPreferencesRepository(context.filesDir.absolutePath)
-        }
-        // テレメトリログ（Room データベース）
-        single<TelemetryLogRepository> {
-            createTelemetryLogRepository(context = context)
         }
     }
 

@@ -53,9 +53,20 @@ internal fun GamePhaseContent(raceFlags: LmuWindowsRaceFlagsData?) {
             val accent =
                 when (gamePhase) {
                     SessionPhase.GREEN_FLAG -> MaterialTheme.colorScheme.primary
+
                     SessionPhase.FULL_COURSE_YELLOW -> KoDriverExtendedColors.current.onWarningContainer
+
                     SessionPhase.RED_FLAG -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.tertiary
+
+                    SessionPhase.GARAGE,
+                    SessionPhase.WARM_UP,
+                    SessionPhase.GRID_WALK,
+                    SessionPhase.FORMATION,
+                    SessionPhase.COUNTDOWN,
+                    SessionPhase.SESSION_OVER,
+                    SessionPhase.PAUSED_OR_HEARTBEAT,
+                    SessionPhase.UNKNOWN,
+                    -> MaterialTheme.colorScheme.tertiary
                 }
             DebugStateStatusChip(text = gamePhaseDisplayName(gamePhase), accent = accent)
         }

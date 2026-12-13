@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -25,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +39,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
@@ -52,7 +57,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val SimulatorCardMinWidth = 280.dp
 private const val SIMULATOR_CARD_ASPECT_RATIO = 16f / 9f
-private val SimulatorCardSpacing = KoDriverSpacing.large
+private val SimulatorGridMaxWidth = 1200.dp
 private const val SIMULATOR_CARD_LOGO_SIZE_FRACTION = 0.7f
 private val SimulatorCardImageBlur = 2.dp
 private val SimulatorCardSelectedBorderWidth = 2.dp
@@ -70,45 +75,75 @@ public fun SimulatorSelectionScreen(
     onSimulatorSelected: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass,
 ) {
     val haptic = LocalHapticFeedback.current
+    val spacing = simulatorCardSpacing(windowSizeClass)
     Surface(
         modifier = modifier.fillMaxSize().testTag("simulatorSelectionScreen"),
         color = MaterialTheme.colorScheme.background,
     ) {
-        Column {
-            SimulatorSelectionHeader(onDismiss = onDismiss)
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = SimulatorCardMinWidth),
-                contentPadding = PaddingValues(SimulatorCardSpacing),
-                horizontalArrangement = Arrangement.spacedBy(SimulatorCardSpacing),
-                verticalArrangement = Arrangement.spacedBy(SimulatorCardSpacing),
-                modifier = Modifier.fillMaxSize().testTag("simulatorSelectionGrid"),
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            SimulatorSelectionHeader(onDismiss = onDismiss, spacing = spacing)
+            BoxWithConstraints(
+                modifier =
+                    Modifier
+                        .widthIn(max = SimulatorGridMaxWidth)
+                        .fillMaxSize(),
             ) {
-                items(Simulator.entries, key = { it.id }) { simulator ->
-                    SimulatorCard(
-                        simulatorId = simulator.id,
-                        selected = simulator.id == selectedSimulatorId,
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            onSimulatorSelected(simulator.id)
-                            onDismiss()
-                        },
-                    )
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(simulatorGridColumnCount(maxWidth, spacing)),
+                    contentPadding = PaddingValues(spacing),
+                    horizontalArrangement = Arrangement.spacedBy(spacing),
+                    verticalArrangement = Arrangement.spacedBy(spacing),
+                    modifier = Modifier.fillMaxSize().testTag("simulatorSelectionGrid"),
+                ) {
+                    items(Simulator.entries, key = { it.id }) { simulator ->
+                        SimulatorCard(
+                            simulatorId = simulator.id,
+                            selected = simulator.id == selectedSimulatorId,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                onSimulatorSelected(simulator.id)
+                                onDismiss()
+                            },
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+/**
+ * 両端の余白（[spacing]）を除いてカードの最小幅を保てる最大の列数を返す（最低1列）。列数だけを決め、カードは残りの幅を均等に埋めて伸びるため、
+ * 端数が左右の余白として残らない。
+ */
+internal fun simulatorGridColumnCount(
+    availableWidth: Dp,
+    spacing: Dp,
+): Int = ((availableWidth - spacing) / (SimulatorCardMinWidth + spacing)).toInt().coerceAtLeast(1)
+
+/** 高さが Compact（横向きのスマートフォンなど）のときは、縦の余白を詰めるため間隔を小さくする。 */
+internal fun simulatorCardSpacing(windowSizeClass: WindowSizeClass): Dp =
+    if (windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)) {
+        KoDriverSpacing.large
+    } else {
+        KoDriverSpacing.medium
+    }
+
 @Composable
-private fun SimulatorSelectionHeader(onDismiss: () -> Unit) {
+private fun SimulatorSelectionHeader(
+    onDismiss: () -> Unit,
+    spacing: Dp,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
+                .widthIn(max = SimulatorGridMaxWidth)
                 .fillMaxWidth()
-                .padding(start = SimulatorCardSpacing, top = KoDriverSpacing.small, end = KoDriverSpacing.small),
+                .padding(start = spacing, top = KoDriverSpacing.small, end = KoDriverSpacing.small),
     ) {
         Text(
             text = stringResource(Res.string.select_simulator_hint),

@@ -35,6 +35,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleClassBrakeT
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlaySpeechEventUseCase
@@ -276,7 +277,7 @@ class LmuWindowsAutoReadoutBrakeTemperatureDetailViewModelTest {
                 textFlow.update { "残り{celsius}℃" }
             }
             val viewModel = createViewModel()
-            assertEquals("ブレーキ温度は{celsius}℃以上", viewModel.uiState.first().readoutText)
+            assertEquals(LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT, viewModel.uiState.first().readoutText)
             viewModel.onReadoutTextChanged(" 残り{celsius}℃ ")
             assertEquals("残り{celsius}℃", viewModel.uiState.first().readoutText)
             verify(exactly = 1) { vehicleClassRepository.observeReadoutText() }
@@ -299,8 +300,8 @@ class LmuWindowsAutoReadoutBrakeTemperatureDetailViewModelTest {
                 )
             every { vehicleClassRepository.observeHighThresholdCelsius() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
-            every { playSpeechEvent(LmuWindowsBrakeOverheat(800, "残り800℃")) } returns Unit
-            every { playSpeechEvent(LmuWindowsBrakeOverheat(650, "残り650℃")) } returns Unit
+            every { playSpeechEvent(LmuWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT, "フロントレフト残り800℃")) } returns Unit
+            every { playSpeechEvent(LmuWindowsBrakeOverheat(650, WheelIndex.FRONT_LEFT, "フロントレフト残り650℃")) } returns Unit
             val viewModel = createViewModel()
             val collection =
                 backgroundScope.launch(
@@ -310,12 +311,16 @@ class LmuWindowsAutoReadoutBrakeTemperatureDetailViewModelTest {
                 800,
                 viewModel.uiState.first().vehicleClassHighThresholdCelsius[LmuWindowsVehicleClassData.Hypercar],
             )
-            viewModel.onReadoutTextPreviewClicked("残り{celsius}℃")
+            viewModel.onReadoutTextPreviewClicked("{wheel}残り{celsius}℃")
             threshold.update { mapOf(LmuWindowsVehicleClassData.Gte to 650) }
             selection.update { LmuWindowsVehicleClassData.Gte }
-            viewModel.onReadoutTextPreviewClicked("残り{celsius}℃")
-            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeOverheat(800, "残り800℃")) }
-            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeOverheat(650, "残り650℃")) }
+            viewModel.onReadoutTextPreviewClicked("{wheel}残り{celsius}℃")
+            verify(
+                exactly = 1,
+            ) { playSpeechEvent(LmuWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT, "フロントレフト残り800℃")) }
+            verify(
+                exactly = 1,
+            ) { playSpeechEvent(LmuWindowsBrakeOverheat(650, WheelIndex.FRONT_LEFT, "フロントレフト残り650℃")) }
             verify(exactly = 2) { observeVolume() }
             coVerify(exactly = 1) { checkAvailable() }
             verify(exactly = 0) { stopSpeech(LmuWindowsReadoutItemKey.BrakeTemperature.Root) }
@@ -335,7 +340,7 @@ class LmuWindowsAutoReadoutBrakeTemperatureDetailViewModelTest {
             assertEquals(false, viewModel.uiState.first().isTextToSpeechAvailable)
             viewModel.onReadoutTextPreviewClicked("注意")
             verify(exactly = 0) { observeVolume() }
-            verify(exactly = 0) { playSpeechEvent(LmuWindowsBrakeOverheat(800, "注意")) }
+            verify(exactly = 0) { playSpeechEvent(LmuWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT, "注意")) }
             viewModel.onPreviewStopped()
             verify(exactly = 0) { stopSpeech(LmuWindowsReadoutItemKey.BrakeTemperature.Root) }
             confirmVerified(observeVolume, playSpeechEvent, stopSpeech)
@@ -349,11 +354,13 @@ class LmuWindowsAutoReadoutBrakeTemperatureDetailViewModelTest {
             every { vehicleClassRepository.observeSelectedVehicleClass() } returns
                 MutableStateFlow(LmuWindowsVehicleClassData.Gte)
             every { observeVolume() } returns MutableStateFlow(60)
-            every { playSpeechEvent(LmuWindowsBrakeOverheat(800, "温度800℃")) } returns Unit
+            every { playSpeechEvent(LmuWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT, "フロントレフト温度800℃")) } returns Unit
             val viewModel = createViewModel()
             assertEquals(LmuWindowsVehicleClassData.Gte, viewModel.uiState.first().selectedVehicleClass)
-            viewModel.onReadoutTextPreviewClicked("温度{celsius}℃")
-            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeOverheat(800, "温度800℃")) }
+            viewModel.onReadoutTextPreviewClicked("{wheel}温度{celsius}℃")
+            verify(
+                exactly = 1,
+            ) { playSpeechEvent(LmuWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT, "フロントレフト温度800℃")) }
             verify(exactly = 1) { observeVolume() }
             coVerify(exactly = 1) { checkAvailable() }
             verify(exactly = 0) { stopSpeech(LmuWindowsReadoutItemKey.BrakeTemperature.Root) }
@@ -372,7 +379,7 @@ class LmuWindowsAutoReadoutBrakeTemperatureDetailViewModelTest {
                 )
             every { vehicleClassRepository.observeHighThresholdCelsius() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
-            every { playSpeechEvent(LmuWindowsBrakeOverheat(800, "残り800℃")) } returns Unit
+            every { playSpeechEvent(LmuWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT, "フロントレフト残り800℃")) } returns Unit
             every { stopSpeech(LmuWindowsReadoutItemKey.BrakeTemperature.Root) } returns Unit
             val viewModel = createViewModel()
             viewModel.onPreviewStopped()
@@ -381,8 +388,10 @@ class LmuWindowsAutoReadoutBrakeTemperatureDetailViewModelTest {
                 800,
                 viewModel.uiState.first().vehicleClassHighThresholdCelsius[LmuWindowsVehicleClassData.Hypercar],
             )
-            viewModel.onReadoutTextPreviewClicked("残り{celsius}℃")
-            verify(exactly = 1) { playSpeechEvent(LmuWindowsBrakeOverheat(800, "残り800℃")) }
+            viewModel.onReadoutTextPreviewClicked("{wheel}残り{celsius}℃")
+            verify(
+                exactly = 1,
+            ) { playSpeechEvent(LmuWindowsBrakeOverheat(800, WheelIndex.FRONT_LEFT, "フロントレフト残り800℃")) }
             verify(exactly = 1) { observeVolume() }
             coVerify(exactly = 1) { checkAvailable() }
             viewModel.onPreviewStopped()

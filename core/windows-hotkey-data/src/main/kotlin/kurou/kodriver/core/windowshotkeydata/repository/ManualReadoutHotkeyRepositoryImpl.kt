@@ -133,7 +133,7 @@ internal class ManualReadoutHotkeyRepositoryImpl(
     ) {
         val request = ManualReadoutRequest(simulatorId, setId)
         val state = states.value[request]
-        if (state is HotkeyRegistrationState.Conflict || state is HotkeyRegistrationState.Failed) {
+        if (state?.isProblem == true) {
             retries.update { it + (request to ((it[request] ?: 0) + 1)) }
         }
     }

@@ -349,8 +349,8 @@ internal class Gt7Ps5NarratorViewModel(
     ): ManualReadoutValue? =
         when (key) {
             Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value -> {
-                determineGt7Ps5NarratorReadout.currentMaxTyreTemperatureCelsius(telemetry)?.let {
-                    ManualReadoutValue.Celsius(it)
+                determineGt7Ps5NarratorReadout.currentMaxTyreTemperature(telemetry)?.let {
+                    ManualReadoutValue.WheelCelsius(it.celsius, it.wheel)
                 }
             }
 

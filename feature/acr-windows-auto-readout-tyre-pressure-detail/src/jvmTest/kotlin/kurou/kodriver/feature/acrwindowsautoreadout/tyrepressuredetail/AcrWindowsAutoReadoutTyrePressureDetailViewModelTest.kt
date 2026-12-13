@@ -150,10 +150,10 @@ class AcrWindowsAutoReadoutTyrePressureDetailViewModelTest {
             val root = AcrWindowsReadoutItemKey.TyrePressure.Root
             every { observeVolume() } returns flowOf(60)
             coEvery { playStartSound(root) } returns Unit
-            coEvery { speakText("注意150", volume = 60) } returns Unit
+            coEvery { speakText("注意フロントレフト150", volume = 60) } returns Unit
             val viewModel = createViewModel()
 
-            viewModel.onPreviewClicked("注意{kpa}", 150)
+            viewModel.onPreviewClicked("注意{wheel}{kpa}", 150)
             val pendingStartSound = CompletableDeferred<Unit>()
             coEvery { playStartSound(root) } coAnswers { pendingStartSound.await() }
             viewModel.onPreviewClicked("停止{kpa}", 150)
@@ -162,7 +162,7 @@ class AcrWindowsAutoReadoutTyrePressureDetailViewModelTest {
 
             verify(exactly = 2) { observeVolume() }
             coVerify(exactly = 2) { playStartSound(root) }
-            coVerify(exactly = 1) { speakText("注意150", volume = 60) }
+            coVerify(exactly = 1) { speakText("注意フロントレフト150", volume = 60) }
             confirmVerified(observeVolume, playStartSound, speakText)
         }
 }

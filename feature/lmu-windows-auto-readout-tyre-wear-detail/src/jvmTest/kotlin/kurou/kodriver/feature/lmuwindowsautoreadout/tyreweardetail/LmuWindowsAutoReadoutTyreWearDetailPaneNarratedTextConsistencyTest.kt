@@ -7,7 +7,8 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
+import kurou.kodriver.domain.model.WheelIndex
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -27,11 +28,15 @@ class LmuWindowsAutoReadoutTyreWearDetailPaneNarratedTextConsistencyTest {
         }
         rule.onNode(hasSetTextAction()).assertTextContains(LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT)
         assertEquals(
-            formatLmuWindowsTyreWearReadoutText(
+            formatLmuWindowsTyreWearWarningReadoutText(
                 LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT,
+                WheelIndex.FRONT_LEFT,
                 LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT,
             ),
-            LmuWindowsTyreWearWarning(LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT).narratedText,
+            LmuWindowsTyreWearWarning(
+                LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT,
+                WheelIndex.FRONT_LEFT,
+            ).narratedText,
         )
     }
 }

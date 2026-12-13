@@ -41,6 +41,7 @@ import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.predictiveBackDetailPane
 import kurou.kodriver.core.designsystem.shouldCollapseDetailPane
+import kurou.kodriver.core.designsystem.takeUnlessHinged
 import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -150,7 +151,7 @@ internal fun AutoReadoutContent(
         ListDetailPaneScaffold(
             directive = navigator.scaffoldDirective,
             scaffoldState = navigator.scaffoldState,
-            paneExpansionState = paneExpansionState,
+            paneExpansionState = paneExpansionState.takeUnlessHinged(navigator.scaffoldDirective),
             paneExpansionDragHandle = { VerticalDivider() },
             listPane = {
                 AnimatedPane(

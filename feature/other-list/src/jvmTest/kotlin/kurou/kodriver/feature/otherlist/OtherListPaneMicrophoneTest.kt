@@ -1,9 +1,11 @@
 package kurou.kodriver.feature.otherlist
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.mockk.confirmVerified
@@ -71,6 +73,15 @@ class OtherListPaneMicrophoneTest {
             .assertIsDisplayed()
             .assertHasClickAction()
             .assertIsNotSelected()
+        rule.onAllNodesWithText("⚠ ホットキーが登録できていません（競合など）").assertCountEquals(0)
+        confirmVerified(onItemClick)
+    }
+
+    @Test
+    fun `ホットキーの登録に問題があるときは警告を副テキストに表示する`() {
+        setPane(items = listOf(OtherListItemType.WakeWordHotkey), wakeWordHotkeyProblem = true)
+
+        rule.onNodeWithText("⚠ ホットキーが登録できていません（競合など）").assertIsDisplayed()
         confirmVerified(onItemClick)
     }
 
@@ -88,6 +99,7 @@ class OtherListPaneMicrophoneTest {
     private fun setPane(
         level: Int = MICROPHONE_CUT_QUIET_SOUND_LEVEL_DEFAULT,
         items: List<OtherListItemType> = listOf(OtherListItemType.MicrophoneCutQuietSound),
+        wakeWordHotkeyProblem: Boolean = false,
     ) {
         rule.setContent {
             OtherListPane(
@@ -95,6 +107,7 @@ class OtherListPaneMicrophoneTest {
                     OtherListUiState(
                         items = items,
                         microphoneCutQuietSoundLevel = level,
+                        wakeWordHotkeyProblem = wakeWordHotkeyProblem,
                     ),
                 onItemClick = onItemClick,
                 onOverlayVisibleChange = {},

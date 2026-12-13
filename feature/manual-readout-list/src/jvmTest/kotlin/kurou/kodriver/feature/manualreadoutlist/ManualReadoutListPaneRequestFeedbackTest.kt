@@ -90,8 +90,12 @@ class ManualReadoutListPaneRequestFeedbackTest {
         rule.onNodeWithContentDescription("セット 1 を読み上げ").performClick()
         rule.mainClock.advanceTimeByFrame()
         rule.onNodeWithContentDescription("読み上げを依頼しました").assertIsDisplayed()
+        // 再生アイコンは急に消えず、依頼中表示と入れ替わるようにフェードする
+        rule.onNodeWithContentDescription("セット 1 を読み上げ").assertExists()
+        rule.mainClock.advanceTimeBy(400)
         rule.onNodeWithContentDescription("セット 1 を読み上げ").assertDoesNotExist()
         rule.mainClock.advanceTimeBy(1_600)
+        rule.mainClock.advanceTimeBy(400)
         rule.onNodeWithContentDescription("読み上げを依頼しました").assertDoesNotExist()
         rule.onNodeWithContentDescription("セット 1 を読み上げ").assertIsDisplayed().performClick()
         rule.mainClock.advanceTimeByFrame()
@@ -101,6 +105,7 @@ class ManualReadoutListPaneRequestFeedbackTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.onNodeWithContentDescription("読み上げを依頼しました").assertIsDisplayed()
         rule.mainClock.advanceTimeBy(600)
+        rule.mainClock.advanceTimeBy(400)
         rule.onNodeWithContentDescription("読み上げを依頼しました").assertDoesNotExist()
         rule.onNodeWithContentDescription("セット 1 を読み上げ").assertIsDisplayed()
         verify(exactly = 3) { onReadSet("set-1") }

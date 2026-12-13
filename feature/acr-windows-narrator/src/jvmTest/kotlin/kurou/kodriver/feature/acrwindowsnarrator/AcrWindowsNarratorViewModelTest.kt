@@ -125,14 +125,14 @@ class AcrWindowsNarratorViewModelTest {
             val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
             val current =
                 AcrWindowsManualReadoutText(
-                    "ブレーキ温度は500℃",
+                    "フロントレフトのブレーキ温度は500℃",
                     AcrWindowsReadoutItemKey.BrakeTemperature.Root,
-                    resolvedText = "ブレーキ温度は500℃",
+                    resolvedText = "フロントレフトのブレーキ温度は500℃",
                 )
             val stale = ManualReadoutItemRequest(Simulator.AcrWindows.id, root.value, playStartSound = false)
             val jsons = mutableListOf<String>()
             var nowMs = 1000L
-            var text: String? = "ブレーキ温度は500℃"
+            var text: String? = "フロントレフトのブレーキ温度は500℃"
             stubPreferences()
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(current, false, true, false) } returns Unit
@@ -142,7 +142,7 @@ class AcrWindowsNarratorViewModelTest {
                     createdAt = 1000L,
                     simulator = Simulator.AcrWindows,
                     readoutItemKey = root,
-                    narratedText = "ブレーキ温度は500℃",
+                    narratedText = "フロントレフトのブレーキ温度は500℃",
                     narrationOutcome = NarrationOutcome.SPOKEN,
                     narrationSource = NarrationSource.VOICE,
                     telemetryJson = capture(jsons),
@@ -178,7 +178,7 @@ class AcrWindowsNarratorViewModelTest {
             itemRequests.emit(stale)
             runCurrent()
 
-            assertEquals(listOf("ブレーキ温度は500℃", "ブレーキ温度はデータがありません"), resolved)
+            assertEquals(listOf("フロントレフトのブレーキ温度は500℃", "ブレーキ温度はデータがありません"), resolved)
             assertContains(jsons.first(), "\"vehicle\":{")
             assertContains(jsons.last(), "\"vehicle\":null")
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
@@ -189,7 +189,7 @@ class AcrWindowsNarratorViewModelTest {
                     createdAt = 1000L,
                     simulator = Simulator.AcrWindows,
                     readoutItemKey = root,
-                    narratedText = "ブレーキ温度は500℃",
+                    narratedText = "フロントレフトのブレーキ温度は500℃",
                     narrationOutcome = NarrationOutcome.SPOKEN,
                     narrationSource = NarrationSource.VOICE,
                     telemetryJson = jsons.first(),
@@ -355,7 +355,7 @@ class AcrWindowsNarratorViewModelTest {
     fun `ACR選択中の過熱を読み上げてログに保存し本文を解決できなければスキップする`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
-            val event = AcrWindowsBrakeOverheat(600, resolvedText = "過熱")
+            val event = AcrWindowsBrakeOverheat(600, WheelIndex.FRONT_LEFT, resolvedText = "過熱")
             val acrId = Simulator.AcrWindows.id
             val lmuId = Simulator.LmuWindows.id
             val queuedJsons = mutableListOf<String>()
@@ -453,7 +453,7 @@ class AcrWindowsNarratorViewModelTest {
     fun `一覧でタイヤ空気圧を有効にすると低下を読み上げてログに保存する`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.TyrePressure.Root
-            val event = AcrWindowsTyrePressureLow(180, resolvedText = "過熱")
+            val event = AcrWindowsTyrePressureLow(170, WheelIndex.FRONT_LEFT, resolvedText = "過熱")
             val jsons = mutableListOf<String>()
             stubPreferences()
             every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns

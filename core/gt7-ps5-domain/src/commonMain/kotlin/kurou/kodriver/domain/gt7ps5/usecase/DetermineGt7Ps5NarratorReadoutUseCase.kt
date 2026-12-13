@@ -8,11 +8,13 @@ import kurou.kodriver.domain.engine.Gt7Ps5TyreOverheat
 import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5FuelUnit
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5TelemetryData
+import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5WheelTemperature
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.Gt7Ps5ManualReadoutItem
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.finiteCelsius
 import kurou.kodriver.domain.model.joinManualReadoutTexts
 import kurou.kodriver.domain.model.readoutEnabled
@@ -93,15 +95,17 @@ public class DetermineGt7Ps5NarratorReadoutUseCase {
     /** 自己ベストラップ（ms）。未受信・鮮度切れ・0以下（未確定）の場合はデータなし。 */
     public fun currentBestLapTimeMs(telemetry: Gt7Ps5TelemetryData?): Int? = telemetry?.bestLapTimeMs?.takeIf { it > 0 }
 
-    /** 有限かつ0以外の最高タイヤ温度を四捨五入する。未受信・鮮度切れ・全輪が非有限値または0（取得不能）の場合はデータなし。 */
-    public fun currentMaxTyreTemperatureCelsius(telemetry: Gt7Ps5TelemetryData?): Int? {
+    /** 有限かつ0以外で最も高温の輪とその温度（四捨五入）。未受信・鮮度切れ・全輪が非有限値または0（取得不能）の場合はデータなし。 */
+    public fun currentMaxTyreTemperature(telemetry: Gt7Ps5TelemetryData?): Gt7Ps5WheelTemperature? {
         val temperature = telemetry?.tyreTemperature ?: return null
         return listOf(
-            temperature.frontLeftCelsius,
-            temperature.frontRightCelsius,
-            temperature.rearLeftCelsius,
-            temperature.rearRightCelsius,
-        ).map { it.value }.filter { it.isFinite() && it != 0f }.maxOrNull()?.roundToInt()
+            WheelIndex.FRONT_LEFT to temperature.frontLeftCelsius,
+            WheelIndex.FRONT_RIGHT to temperature.frontRightCelsius,
+            WheelIndex.REAR_LEFT to temperature.rearLeftCelsius,
+            WheelIndex.REAR_RIGHT to temperature.rearRightCelsius,
+        ).filter { it.second.value.isFinite() && it.second.value != 0f }
+            .maxByOrNull { it.second.value }
+            ?.let { Gt7Ps5WheelTemperature(it.first, it.second.value.roundToInt()) }
     }
 
     /** 自動読み上げの設定やタイミングに依存せず、追跡中の平均消費から現在の残り周回数を返す。 */
@@ -248,13 +252,13 @@ public class DetermineGt7Ps5NarratorReadoutUseCase {
     ): Gt7Ps5NarratorReadoutDecision {
         val wheels =
             listOf(
-                telemetry.tyreTemperature.frontLeftCelsius,
-                telemetry.tyreTemperature.frontRightCelsius,
-                telemetry.tyreTemperature.rearLeftCelsius,
-                telemetry.tyreTemperature.rearRightCelsius,
+                WheelIndex.FRONT_LEFT to telemetry.tyreTemperature.frontLeftCelsius,
+                WheelIndex.FRONT_RIGHT to telemetry.tyreTemperature.frontRightCelsius,
+                WheelIndex.REAR_LEFT to telemetry.tyreTemperature.rearLeftCelsius,
+                WheelIndex.REAR_RIGHT to telemetry.tyreTemperature.rearRightCelsius,
             )
         // 手動読み上げ側と揃えて非有限値を外す。
-        val finiteCelsius = wheels.finiteCelsius()
+        val finiteCelsius = wheels.map { it.second }.finiteCelsius()
         val hotThreshold = settings.tyreTemperatureHighThresholdCelsius.value.toFloat()
         val nextOverheating =
             determineHysteresisState(
@@ -271,7 +275,8 @@ public class DetermineGt7Ps5NarratorReadoutUseCase {
             state = state.copy(tyreOverheating = nextOverheating),
             events =
                 if (shouldAnnounce) {
-                    listOf(Gt7Ps5TyreOverheat(finiteCelsius.max().roundToInt()))
+                    val hottest = wheels.filter { it.second.value.isFinite() }.maxBy { it.second.value }
+                    listOf(Gt7Ps5TyreOverheat(hottest.second.value.roundToInt(), hottest.first))
                 } else {
                     emptyList()
                 },

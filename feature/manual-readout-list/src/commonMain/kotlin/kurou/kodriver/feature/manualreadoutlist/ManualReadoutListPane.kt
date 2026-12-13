@@ -11,8 +11,10 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,12 +25,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.FocusFirstRowOnEntry
+import kurou.kodriver.core.designsystem.Gt7Ps5PcAudioHint
 import kurou.kodriver.core.designsystem.KoDriverListEntrance
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
@@ -65,6 +71,7 @@ import kurou.kodriver.core.designsystem.PreReleaseNotice
 import kurou.kodriver.core.designsystem.RestoreRowFocusOnReturn
 import kurou.kodriver.core.designsystem.handleListGridArrowKey
 import kurou.kodriver.core.designsystem.handleListRowArrowKey
+import kurou.kodriver.core.designsystem.shouldShowGt7Ps5PcAudioHint
 import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.model.Simulator
@@ -135,17 +142,19 @@ internal fun ManualReadoutListPaneContent(
     val listContent = listContentOf(uiState)
     KoDriverListEntrance(modifier = modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.fillMaxSize().padding(vertical = KoDriverSpacing.large)) {
-                ManualReadoutPreReleaseNotice(simulatorId)
-                ManualReadoutHintRow(
+            // 上部の案内と操作部は、一覧・グリッド・空状態の先頭に置いて一緒にスクロールする
+            val header: @Composable (Modifier) -> Unit = { headerModifier ->
+                ManualReadoutListHeader(
+                    simulatorId = simulatorId,
                     setCount = uiState.sets.size,
-                    showSimHubGuideLink = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulatorId),
                     playButtonLayoutEnabled = uiState.playButtonLayoutEnabled,
                     onTogglePlayButtonLayout = onTogglePlayButtonLayout,
                     startSoundEnabled = uiState.startSoundEnabled,
                     onToggleStartSound = onToggleStartSound,
-                    modifier = Modifier.padding(horizontal = KoDriverSpacing.small),
+                    modifier = headerModifier,
                 )
+            }
+            Column(modifier = Modifier.fillMaxSize().padding(bottom = KoDriverSpacing.large)) {
                 Crossfade(
                     targetState = listContent,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -166,7 +175,7 @@ internal fun ManualReadoutListPaneContent(
                                             focusState = rowFocusState,
                                             itemKeys = gridItemKeys,
                                             columns = PLAY_BUTTON_GRID_COLUMNS,
-                                            firstItemLazyIndex = 0,
+                                            firstItemLazyIndex = HEADER_ITEM_COUNT,
                                             gridState = gridState,
                                             coroutineScope = coroutineScope,
                                         )
@@ -174,12 +183,14 @@ internal fun ManualReadoutListPaneContent(
                             contentPadding =
                                 PaddingValues(
                                     start = KoDriverSpacing.small,
+                                    top = KoDriverSpacing.large,
                                     end = KoDriverSpacing.small,
                                     bottom = 56.dp + KoDriverSpacing.large + bottomEndOverlayInset,
                                 ),
                             horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
                             verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
                         ) {
+                            item(key = HEADER_KEY, span = { GridItemSpan(maxLineSpan) }) { header(Modifier) }
                             itemsIndexed(uiState.sets, key = { _, set -> set.id }) { index, set ->
                                 val setNumber = set.number.takeIf { it > 0 } ?: (index + 1)
                                 ManualReadoutSetEntry(
@@ -202,6 +213,7 @@ internal fun ManualReadoutListPaneContent(
                                         setNumber = setNumber,
                                         canReadSet = uiState.canReadSets && set.itemKeys.isNotEmpty(),
                                         showHotkeyChip = showHotkeyChip,
+                                        hasHotkeyProblem = set.id in uiState.hotkeyProblemSetIds,
                                         onReadSet = { onReadSet(set.id) },
                                         onSetClick = { onSetClick(set.id) },
                                         onDeleteSet = { onDeleteSet(set.id) },
@@ -244,16 +256,28 @@ internal fun ManualReadoutListPaneContent(
                             }
                         }
                     } else if (content == ManualReadoutListContent.Empty) {
-                        Box(
-                            modifier = Modifier.fillMaxSize().padding(KoDriverSpacing.extraLarge),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.manual_readout_list_empty_title, simulatorName),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                textAlign = TextAlign.Center,
-                            )
+                        // 高さが足りないときはスクロールし、足りるときは残りの領域の中央に空状態を置く
+                        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                            Column(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .verticalScroll(rememberScrollState())
+                                        .heightIn(min = maxHeight)
+                                        .padding(top = KoDriverSpacing.large),
+                            ) {
+                                header(Modifier.padding(horizontal = KoDriverSpacing.small))
+                                // 本文は高さを確保し、余った高さだけを上下の余白で等分する
+                                Spacer(modifier = Modifier.weight(1f))
+                                Text(
+                                    text = stringResource(Res.string.manual_readout_list_empty_title, simulatorName),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth().padding(KoDriverSpacing.extraLarge),
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
                         }
                     } else {
                         val sets = uiState.sets.ifEmpty { lastSets }
@@ -268,14 +292,20 @@ internal fun ManualReadoutListPaneContent(
                                                 event = event,
                                                 focusState = rowFocusState,
                                                 itemKeys = itemKeys,
-                                                firstItemLazyIndex = 0,
+                                                firstItemLazyIndex = HEADER_ITEM_COUNT,
                                                 listState = listState,
                                                 coroutineScope = coroutineScope,
                                             )
                                         },
                                 contentPadding =
-                                    PaddingValues(bottom = 56.dp + KoDriverSpacing.large + bottomEndOverlayInset),
+                                    PaddingValues(
+                                        top = KoDriverSpacing.large,
+                                        bottom = 56.dp + KoDriverSpacing.large + bottomEndOverlayInset,
+                                    ),
                             ) {
+                                item(key = HEADER_KEY) {
+                                    header(Modifier.padding(horizontal = KoDriverSpacing.small))
+                                }
                                 itemsIndexed(sets, key = { _, set -> set.id }) { index, set ->
                                     ManualReadoutSetEntry(
                                         animate = additionBaseline?.let { set.id !in it } == true,
@@ -296,6 +326,7 @@ internal fun ManualReadoutListPaneContent(
                                             set = set,
                                             isSelected = set.id == uiState.selectedSetId,
                                             showHotkeyChip = showHotkeyChip,
+                                            hasHotkeyProblem = set.id in uiState.hotkeyProblemSetIds,
                                             canReadSet = uiState.canReadSets,
                                             onReadSet = { onReadSet(set.id) },
                                             onSetClick = {
@@ -328,9 +359,13 @@ internal fun ManualReadoutListPaneContent(
                 modifier =
                     Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(KoDriverSpacing.large)
-                        // 共通シェルが右下に重ねる音声認識のチップの上に置く
-                        .padding(bottom = bottomEndOverlayInset),
+                        // 下端は、共通シェルが右下に重ねる音声認識のチップがあればその上、なければ通常の余白だけ空ける
+                        .padding(
+                            start = KoDriverSpacing.large,
+                            top = KoDriverSpacing.large,
+                            end = KoDriverSpacing.large,
+                            bottom = maxOf(bottomEndOverlayInset, KoDriverSpacing.large),
+                        ),
             ) {
                 ExtendedFloatingActionButton(
                     onClick = addSet,
@@ -362,6 +397,39 @@ private fun listContentOf(uiState: ManualReadoutListUiState): ManualReadoutListC
 
 /** グリッド末尾の「セットを追加」タイルの項目キー。セットのIDとは重ならない。 */
 private const val ADD_SET_TILE_KEY = "add-set"
+
+/** 一覧・グリッドの先頭に置く見出し項目のキー。セットのIDとは重ならない。 */
+private const val HEADER_KEY = "header"
+
+/** 一覧・グリッドで最初のセットより前にある項目の数。 */
+private const val HEADER_ITEM_COUNT = 1
+
+/** 正式リリース前の案内、PC 音声の案内、説明見出し行をまとめて表示する。 */
+@Composable
+private fun ManualReadoutListHeader(
+    simulatorId: String,
+    setCount: Int,
+    playButtonLayoutEnabled: Boolean,
+    onTogglePlayButtonLayout: () -> Unit,
+    startSoundEnabled: Boolean,
+    onToggleStartSound: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        ManualReadoutPreReleaseNotice(simulatorId)
+        if (shouldShowGt7Ps5PcAudioHint(simulatorId)) {
+            Gt7Ps5PcAudioHint()
+        }
+        ManualReadoutHintRow(
+            setCount = setCount,
+            showSimHubGuideLink = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulatorId),
+            playButtonLayoutEnabled = playButtonLayoutEnabled,
+            onTogglePlayButtonLayout = onTogglePlayButtonLayout,
+            startSoundEnabled = startSoundEnabled,
+            onToggleStartSound = onToggleStartSound,
+        )
+    }
+}
 
 /** 追加操作で増えたセットだけを展開し、スクロールや表示切り替えでは再生しない。 */
 @Composable
@@ -417,6 +485,6 @@ private fun focusesFirstRowOnEntry(
 @Composable
 private fun ManualReadoutPreReleaseNotice(simulatorId: String) {
     if (Simulator.fromId(simulatorId)?.isPreRelease == true) {
-        PreReleaseNotice(simulatorId = simulatorId, modifier = Modifier.padding(horizontal = KoDriverSpacing.small))
+        PreReleaseNotice(simulatorId = simulatorId)
     }
 }

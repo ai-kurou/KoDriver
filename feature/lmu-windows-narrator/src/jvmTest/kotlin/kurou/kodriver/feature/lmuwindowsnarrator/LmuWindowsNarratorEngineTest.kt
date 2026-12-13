@@ -31,6 +31,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.WheelIndex
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -134,15 +135,25 @@ class LmuWindowsNarratorEngineTest {
                 CustomCase(
                     "摩耗警告",
                     { it is LmuWindowsTyreWearWarning },
-                    listOf(LmuWindowsTyreWearWarning(30), LmuWindowsTyreWearWarning(70)),
+                    listOf(
+                        LmuWindowsTyreWearWarning(30, WheelIndex.FRONT_LEFT),
+                        LmuWindowsTyreWearWarning(70, WheelIndex.FRONT_LEFT),
+                    ),
                 ),
                 CustomCase(
                     "ブレーキ過熱警告",
                     { it is LmuWindowsBrakeOverheat },
-                    listOf(LmuWindowsBrakeOverheat(700), LmuWindowsBrakeOverheat(900)),
+                    listOf(
+                        LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT),
+                        LmuWindowsBrakeOverheat(900, WheelIndex.REAR_RIGHT),
+                    ),
                 ),
-                CustomCase("過熱警告", { it is LmuWindowsTyreOverheat }, listOf(LmuWindowsTyreOverheat(100))),
-                CustomCase("低温警告", { it is LmuWindowsTyreCold }, listOf(LmuWindowsTyreCold(60))),
+                CustomCase(
+                    "過熱警告",
+                    { it is LmuWindowsTyreOverheat },
+                    listOf(LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT)),
+                ),
+                CustomCase("低温警告", { it is LmuWindowsTyreCold }, listOf(LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT))),
                 CustomCase(
                     "オーバーヒート",
                     { it is LmuWindowsOverheating },
