@@ -131,7 +131,7 @@ class SpeechRecognitionViewModelLaunchTest {
     }
 
     @Test
-    fun `起動時に一覧の取得に失敗したら始めない`() {
+    fun `起動時に一覧の取得に失敗したら始めず失敗状態にする`() {
         selectedRepository.saved.value = "Mic B"
         deviceRepository.error = IllegalStateException("devices")
         val viewModel = createViewModel()
@@ -139,6 +139,7 @@ class SpeechRecognitionViewModelLaunchTest {
         viewModel.onAppLaunched()
 
         assertFalse(viewModel.uiState.value.enabled)
+        assertEquals(SpeechRecognitionStatus.MicrophoneUnavailable, viewModel.uiState.value.status)
         verify(exactly = 0) { speechRepository.observeRecognition() }
         confirmVerified(speechRepository)
     }

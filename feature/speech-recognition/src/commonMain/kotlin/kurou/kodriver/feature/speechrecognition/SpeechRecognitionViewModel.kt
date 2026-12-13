@@ -150,7 +150,8 @@ internal class SpeechRecognitionViewModel(
      * アプリの起動時に一度だけ呼び、条件を満たせば聞き取りを自動で始める。前面に戻ったときの再開は [onAppForegrounded] が担う。
      * 権限が未許可なら何もしない（起動時に権限ダイアログは出さない）。
      * 入力デバイスを選べるプラットフォームでは、ユーザーがデバイスを選んで保存している場合だけ始める
-     * （保存名が一覧になければ先頭のデバイスで開く）。開けなければ通常の失敗状態になり、やり直さない。
+     * （保存名が一覧になければ先頭のデバイスで開く）。開けない場合のほか、一覧や保存済みの選択を取得できなかった場合も
+     * 通常の失敗状態（マイクを使えない）になり、やり直さない。
      */
     fun onAppLaunched() {
         if (launchHandled) return
@@ -170,6 +171,8 @@ internal class SpeechRecognitionViewModel(
                         throw e
                     } catch (e: Exception) {
                         captureErrorTypeOnly(e)
+                        // 一覧も保存済みの選択も読めないときは、始まらない理由が分かるよう失敗状態にする
+                        onFailed(SpeechRecognitionFailureReason.MicrophoneUnavailable)
                         return@launch
                     }
                 // 取得中の操作（スイッチ・デバイス選択・停止・背面化）はこのジョブを取り消すため、ここへ来るのは何も操作されなかった場合だけ
