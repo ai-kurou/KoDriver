@@ -46,6 +46,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.theme_dark
 import kurou.kodriver.feature.otherlist.generated.resources.theme_light
 import kurou.kodriver.feature.otherlist.generated.resources.theme_system
 import kurou.kodriver.feature.otherlist.generated.resources.voice_system_default
+import kurou.kodriver.feature.otherlist.generated.resources.wake_word_hotkey_problem
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.round
 
@@ -291,8 +292,23 @@ private fun otherListItemSupportingContent(
         }
 
         else -> {
-            null
+            otherWakeWordHotkeySupportingContent(item, uiState.wakeWordHotkeyProblem)
         }
+    }
+
+private fun otherWakeWordHotkeySupportingContent(
+    item: OtherListItemType,
+    hasProblem: Boolean,
+): (@Composable () -> Unit)? =
+    if (item == OtherListItemType.WakeWordHotkey && hasProblem) {
+        {
+            Text(
+                stringResource(Res.string.wake_word_hotkey_problem),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    } else {
+        null
     }
 
 @Composable

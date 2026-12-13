@@ -38,6 +38,7 @@ class OtherListFlowTest {
     private val manualReadoutSettingsReset = MutableStateFlow(OtherListResetUiState())
     private val startupRegistration = MutableStateFlow(OtherListStartupRegistrationUiState())
     private val appUpdate = MutableStateFlow(OtherListAppUpdateUiState())
+    private val wakeWordHotkeyProblem = MutableStateFlow(false)
     private var activeCollections = 0
     private var collectionStarts = 0
 
@@ -79,6 +80,7 @@ class OtherListFlowTest {
                     startupEnabled = true,
                     startupDisabledByOs = true,
                     hasAppUpdate = true,
+                    wakeWordHotkeyProblem = true,
                 )
             val updated = async(UnconfinedTestDispatcher(testScheduler)) { flow.uiState.first { it == expected } }
 
@@ -134,6 +136,7 @@ class OtherListFlowTest {
                 OtherListStartupRegistrationUiState(startupEnabled = true, startupDisabledByOs = true)
             }
             appUpdate.update { OtherListAppUpdateUiState(true) }
+            wakeWordHotkeyProblem.update { true }
 
             assertEquals(expected, updated.await())
         }
@@ -209,5 +212,6 @@ class OtherListFlowTest {
             manualReadoutSettingsReset = manualReadoutSettingsReset,
             startupRegistration = startupRegistration,
             appUpdate = appUpdate,
+            wakeWordHotkeyProblem = wakeWordHotkeyProblem,
         )
 }
