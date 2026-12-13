@@ -2,7 +2,9 @@ package kurou.kodriver.core.designsystem
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AssistChip
@@ -76,9 +78,12 @@ public fun PlaceholderReadoutTextField(
             modifier = Modifier.padding(bottom = KoDriverSpacing.small),
             verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
         ) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-                verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+            FlexBox(
+                config =
+                    FlexBoxConfig {
+                        wrap(FlexWrap.Wrap)
+                        gap(KoDriverSpacing.extraSmall)
+                    },
             ) {
                 (leadingChips + PlaceholderInsertChip(placeholder, insertLabel)).forEach { chip ->
                     AssistChip(

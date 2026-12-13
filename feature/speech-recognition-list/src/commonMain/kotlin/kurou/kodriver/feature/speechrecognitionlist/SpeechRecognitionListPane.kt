@@ -5,8 +5,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -341,7 +342,6 @@ private fun CategoryHeader(
 }
 
 /** 読み上げ項目1つ分のカード。種類の色の帯を左に置き、項目名と、その項目を読み上げさせる語句をすべて並べる。 */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SpeechCommandGuideCard(
     category: ManualReadoutItemCategory,
@@ -389,9 +389,12 @@ private fun SpeechCommandGuideCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
-                verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
+            FlexBox(
+                config =
+                    FlexBoxConfig {
+                        wrap(FlexWrap.Wrap)
+                        gap(KoDriverSpacing.small)
+                    },
             ) {
                 item.phrases.forEach { phrase ->
                     PhraseChip(

@@ -6,7 +6,10 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -186,9 +189,13 @@ private fun ManualReadoutPlayTileCategoryChips(
             style = MaterialTheme.typography.bodyMedium,
         )
     } else {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+        FlexBox(
+            config =
+                FlexBoxConfig {
+                    wrap(FlexWrap.Wrap)
+                    justifyContent(FlexJustifyContent.Center)
+                    gap(KoDriverSpacing.extraSmall)
+                },
         ) {
             counts.forEach { (category, _) ->
                 Surface(

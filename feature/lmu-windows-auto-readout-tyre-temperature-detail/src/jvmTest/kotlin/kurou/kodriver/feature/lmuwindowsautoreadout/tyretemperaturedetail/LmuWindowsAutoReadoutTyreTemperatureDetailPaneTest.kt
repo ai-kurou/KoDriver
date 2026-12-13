@@ -337,7 +337,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
     }
 
     @Test
-    fun `対象クラスの画像タイルは狭い幅ではFlowRowで折り返す`() {
+    fun `対象クラスの画像タイルは狭い幅ではFlexBoxで折り返す`() {
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutTyreTemperatureDetailPaneContent(

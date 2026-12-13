@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -287,10 +289,13 @@ private fun VoiceCards(
             } else {
                 maxWidth
             }
-        FlowRow(
-            maxItemsInEachRow = 2,
-            horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
-            verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.medium),
+        FlexBox(
+            config =
+                FlexBoxConfig {
+                    wrap(FlexWrap.Wrap)
+                    maxItemsInEachLine(2)
+                    gap(KoDriverSpacing.medium)
+                },
         ) {
             voices.forEach { voice ->
                 VoiceCard(
