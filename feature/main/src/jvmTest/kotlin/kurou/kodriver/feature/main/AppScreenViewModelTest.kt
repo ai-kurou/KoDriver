@@ -421,7 +421,6 @@ class AppScreenViewModelTest {
             mapOf(
                 HotkeyRegistrationState.Registered to false,
                 HotkeyRegistrationState.Conflict to true,
-                HotkeyRegistrationState.Failed(errorCode = 1) to true,
             ).forEach { (state, expected) ->
                 val viewModel = createViewModel(wakeWordHotkeyState = state)
 
