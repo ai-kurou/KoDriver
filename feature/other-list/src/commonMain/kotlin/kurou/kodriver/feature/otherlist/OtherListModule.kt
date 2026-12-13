@@ -12,6 +12,7 @@ import kurou.kodriver.domain.overlay.usecase.ObserveOverlayVisibleUseCase
 import kurou.kodriver.domain.overlay.usecase.SaveOverlayVisibleUseCase
 import kurou.kodriver.domain.serverconnection.usecase.ObserveConsoleAddressUseCase
 import kurou.kodriver.domain.serverconnection.usecase.ObserveServerIpUseCase
+import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.telemetrylog.usecase.ResetTelemetryLogDatabaseUseCase
 import kurou.kodriver.domain.usecase.CheckTextToSpeechUnavailableReasonUseCase
 import kurou.kodriver.domain.usecase.GetDeviceVolumeUseCase
@@ -64,6 +65,7 @@ public val otherListModule: Module =
                 ),
                 get(),
                 get(),
+                get(),
                 OtherListResetFlow(get<ResetTelemetryLogDatabaseUseCase>()::invoke),
                 OtherListResetFlow(get<ResetAutoReadoutSettingsUseCase>()::invoke),
                 OtherListResetFlow(get<ResetManualReadoutSettingsUseCase>()::invoke),
@@ -85,6 +87,7 @@ public val otherListModule: Module =
         factory { ResetAutoReadoutSettingsUseCase(getAll()) }
         factory { ResetManualReadoutSettingsUseCase(getAll()) }
         factory { OtherListStartupRegistrationFlow(get()) }
+        factory { OtherListWakeWordHotkeyFlow(ObserveWakeWordHotkeyRegistrationStateUseCase(get())) }
         factory { OtherListDeviceSettingsFlow(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         factory { OtherListSpeechSettingsFlow(get(), get(), get(), get(), get(), get()) }
         factory { OtherListTtsAvailabilityFlow(get()) }

@@ -305,6 +305,7 @@ digraph G {
   ":feature:other-list" -> ":core:server-connection-domain"
   ":feature:other-list" -> ":core:manual-readout-domain"
   ":feature:other-list" -> ":core:microphone-domain"
+  ":feature:other-list" -> ":core:speech-recognition-domain"
   ":feature:other-list" -> ":core:overlay-domain"
   ":feature:other-list" -> ":core:gt7-ps5-domain"
   ":feature:other-log-detail" -> ":core:domain"

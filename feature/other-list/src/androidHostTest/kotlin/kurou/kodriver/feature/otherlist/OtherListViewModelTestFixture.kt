@@ -7,6 +7,8 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -22,6 +24,7 @@ import kurou.kodriver.domain.microphone.repository.RecordAudioPermissionReposito
 import kurou.kodriver.domain.microphone.usecase.CheckRecordAudioPermissionGrantedUseCase
 import kurou.kodriver.domain.microphone.usecase.ObserveMicrophoneCutQuietSoundLevelUseCase
 import kurou.kodriver.domain.model.ANDROID_AUDIO_USAGE_DEFAULT
+import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.READOUT_START_SOUND_TYPE_DEFAULT
 import kurou.kodriver.domain.model.THEME_MODE_DEFAULT
 import kurou.kodriver.domain.model.VOICE_PITCH_DEFAULT
@@ -61,6 +64,8 @@ import kurou.kodriver.domain.serverconnection.repository.ServerIpPreferencesRepo
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.serverconnection.usecase.ObserveConsoleAddressUseCase
 import kurou.kodriver.domain.serverconnection.usecase.ObserveServerIpUseCase
+import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyRepository
+import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.ResetTelemetryLogDatabaseUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
@@ -244,6 +249,18 @@ abstract class OtherListViewModelTestFixture {
             checkRecordAudioPermissionGranted =
                 CheckRecordAudioPermissionGrantedUseCase(recordAudioPermissionRepository),
             openWindowsSpeechSettings = OpenWindowsSpeechSettingsUseCase(speechSettingsRepository),
+            wakeWordHotkeyFlow =
+                OtherListWakeWordHotkeyFlow(
+                    ObserveWakeWordHotkeyRegistrationStateUseCase(
+                        object : WakeWordHotkeyRepository {
+                            override fun pressStream() = emptyFlow<Unit>()
+
+                            override fun registrationStateStream() = flowOf(HotkeyRegistrationState.Registered)
+
+                            override suspend fun retryRegistration() = Unit
+                        },
+                    ),
+                ),
             startupRegistrationFlow =
                 OtherListStartupRegistrationFlow(StartupRegistrationUseCases(startupRegistrationRepository)),
             ttsAvailabilityFlow =

@@ -49,6 +49,7 @@ kotlin {
             implementation(projects.core.serverConnectionDomain)
             implementation(projects.core.manualReadoutDomain)
             implementation(projects.core.microphoneDomain)
+            implementation(projects.core.speechRecognitionDomain)
             implementation(projects.core.overlayDomain)
             implementation(projects.core.gt7Ps5Domain)
             implementation(projects.core.designsystem)

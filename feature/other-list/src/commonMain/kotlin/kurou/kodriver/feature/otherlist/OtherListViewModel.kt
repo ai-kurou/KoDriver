@@ -39,6 +39,7 @@ public class OtherListViewModel internal constructor(
     private val ttsAvailabilityFlow: OtherListTtsAvailabilityFlow,
     appVersionInfo: OtherListAppVersionInfo,
     private val appUpdateFlow: OtherListAppUpdateFlow,
+    wakeWordHotkeyFlow: OtherListWakeWordHotkeyFlow,
     private val deviceVolumeFlow: OtherListDeviceVolumeFlow,
     private val resetFlow: OtherListResetFlow,
     private val autoReadoutSettingsResetFlow: OtherListResetFlow,
@@ -74,6 +75,7 @@ public class OtherListViewModel internal constructor(
             manualReadoutSettingsReset = manualReadoutSettingsResetFlow.uiState,
             startupRegistration = startupRegistrationFlow.uiState,
             appUpdate = appUpdateFlow.uiState,
+            wakeWordHotkeyProblem = wakeWordHotkeyFlow.hasProblem,
         ).uiState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), _uiState.value)
 
     public fun onResetClick() {
