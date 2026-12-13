@@ -24,7 +24,7 @@ class ListRowSelectionStyleTest {
         rule.setContent {
             KoDriverTheme {
                 val colors = MaterialTheme.colorScheme
-                unselected = ListRowSelectionStyle(colors.surfaceContainerLow, Color.Transparent, 0.dp)
+                unselected = ListRowSelectionStyle(colors.surfaceContainer, Color.Transparent, 0.dp)
                 selected = ListRowSelectionStyle(colors.secondaryContainer, colors.primary, 8.dp)
                 actual = animateListRowSelectionStyle(isSelected)
             }

@@ -32,7 +32,7 @@ public data class ListRowSelectionStyle(
 public fun animateListRowSelectionStyle(isSelected: Boolean): ListRowSelectionStyle {
     val colors = MaterialTheme.colorScheme
     val containerColor by animateColorAsState(
-        targetValue = if (isSelected) colors.secondaryContainer else colors.surfaceContainerLow,
+        targetValue = if (isSelected) colors.secondaryContainer else colors.surfaceContainer,
         animationSpec = listRowSelectionAnimationSpec(),
         label = "selectionContainerColor",
     )
