@@ -188,10 +188,11 @@ internal fun OtherListPane(
                     }
                     if (section == OtherListSection.Information) {
                         otherAppVersionItem(uiState, appVersionVisible, rowFocusState, onAppVersionTapped)
-                        otherKofiSupportItem(visible = OtherListItemType.Support in sectionItems)
                     }
                 }
             }
+            val kofiSupportVisible = OtherListItemType.Support in groupedItems[OtherListSection.Information].orEmpty()
+            otherKofiSupportItem(visible = kofiSupportVisible)
         }
         KoDriverVerticalScrollbar(
             listState = listState,

@@ -1,6 +1,6 @@
 # :feature:other-support-detail
 
-その他画面の開発支援（Ko-fi）詳細を扱う feature モジュール。項目はデスクトップ版の一覧にのみ表示する。
+その他画面の開発支援（Ko-fi）詳細を扱う feature モジュール。項目はデスクトップ・Android の一覧に表示する。
 
 ## 主要なファイルの役割
 
