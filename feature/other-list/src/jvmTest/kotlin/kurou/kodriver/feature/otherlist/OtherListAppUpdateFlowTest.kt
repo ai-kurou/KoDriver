@@ -6,6 +6,7 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.emptyFlow
@@ -248,6 +249,36 @@ class OtherListAppUpdateFlowTest {
             coVerify(exactly = 1) { installer.install("a.msi") }
             verify(exactly = 1) { downloader.download(installerAsset) }
             coVerify(exactly = 2) { repository.getLatestRelease() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
+    fun `ダウンロードやインストーラー起動で例外が起きたら失敗にして再試行できる`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns release()
+            every { downloader.download(installerAsset) } returns
+                flow { throw IllegalStateException("download") } andThen
+                flowOf(AppUpdateDownloadState.Completed("a.msi")) andThen
+                flow { throw CancellationException("cancel") }
+            coEvery { installer.install("a.msi") } throws IllegalStateException("install")
+            val flow = createInAppFlow()
+            flow.checkUpdate()
+
+            assertFailsWith<IllegalStateException> { flow.startUpdate() }
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.DownloadFailed),
+                flow.uiState.value.install,
+            )
+            assertFailsWith<IllegalStateException> { flow.startUpdate() }
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.InstallFailed),
+                flow.uiState.value.install,
+            )
+            assertFailsWith<CancellationException> { flow.startUpdate() }
+            assertEquals(OtherListAppUpdateInstallState.Idle, flow.uiState.value.install)
+            coVerify(exactly = 1) { installer.install("a.msi") }
+            verify(exactly = 3) { downloader.download(installerAsset) }
+            coVerify(exactly = 4) { repository.getLatestRelease() }
             confirmVerified(repository, downloader, installer)
         }
 

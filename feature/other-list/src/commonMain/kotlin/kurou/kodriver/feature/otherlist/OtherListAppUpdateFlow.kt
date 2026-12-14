@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.otherlist
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -38,6 +39,29 @@ internal class OtherListAppUpdateFlow(
         val download = downloadAppUpdate ?: return
         val install = installAppUpdate ?: return
         if (!tryStart()) return
+        try {
+            runUpdate(download, install)
+        } catch (e: CancellationException) {
+            // 中断された場合は再試行できるよう待機状態へ戻す
+            setInstall(OtherListAppUpdateInstallState.Idle)
+            throw e
+        } catch (e: Exception) {
+            // 状態が実行中のまま残ると再試行できないため、失敗へ戻して呼び出し元へ再送出する
+            val reason =
+                if (uiState.value.install is OtherListAppUpdateInstallState.Preparing) {
+                    OtherListAppUpdateFailure.InstallFailed
+                } else {
+                    OtherListAppUpdateFailure.DownloadFailed
+                }
+            setInstall(OtherListAppUpdateInstallState.Failed(reason))
+            throw e
+        }
+    }
+
+    private suspend fun runUpdate(
+        download: DownloadAppUpdateUseCase,
+        install: InstallAppUpdateUseCase,
+    ) {
         var filePath: String? = null
         download().collect { state ->
             when (state) {
