@@ -41,9 +41,10 @@ import kurou.kodriver.data.preferences.createVoicePreferencesRepository
 import kurou.kodriver.data.preferences.createVoiceSpeedPreferencesRepository
 import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
 import kurou.kodriver.data.process.JvmSimulatorProcessRepository
+import kurou.kodriver.data.release.AppExitRequester
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
 import kurou.kodriver.data.release.HttpAppUpdateDownloader
-import kurou.kodriver.data.release.UnsupportedAppInstaller
+import kurou.kodriver.data.release.WindowsAppInstaller
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.debug.repository.DebugReadoutRequestRepository
@@ -95,6 +96,7 @@ import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import java.io.File
 
 /**
  * デスクトップ（JVM）版の Repository バインドを行う Koin モジュール（:core:data / jvmMain）。
@@ -232,6 +234,15 @@ private fun desktopDataModuleAppPreferences(directory: String) =
         }
     }
 
+// jpackage 以外（IDE など）の起動では java.exe になり、再起動しても KoDriver は起動しないため対象にしない
+private fun currentCommand(): String? =
+    ProcessHandle
+        .current()
+        .info()
+        .command()
+        .orElse(null)
+        ?.takeIf { File(it).name.equals("KoDriver.exe", ignoreCase = true) }
+
 /** プラットフォーム依存・ネットワークの Repository バインド。 */
 private fun desktopDataModulePlatform() =
     module {
@@ -239,7 +250,17 @@ private fun desktopDataModulePlatform() =
         single<AppUpdateRepository> { GitHubAppReleaseRepository() }
         // アプリ更新のインストーラーのダウンロード・ハッシュ検証（Desktop 専用。Android はアプリ内更新を行わない）
         single<AppUpdateDownloader> { HttpAppUpdateDownloader() }
-        single<AppInstaller> { UnsupportedAppInstaller() }
+        // インストーラー起動後のアプリ終了依頼（Main.kt が購読して exitApplication する）
+        single { AppExitRequester() }
+        // MSI の起動と再起動（Windows のみ。他 OS では起動できないことを返す）
+        single<AppInstaller> {
+            WindowsAppInstaller(
+                isWindows = System.getProperty("os.name").orEmpty().startsWith("Windows"),
+                currentPid = ProcessHandle.current().pid(),
+                appPath = System.getProperty("jpackage.app-path") ?: currentCommand(),
+                exitRequester = get(),
+            )
+        }
         // 画面スリープ抑止（プラットフォーム固有実装。Desktop は no-op 相当）
         single<KeepScreenOnEnabledRepository> { JvmKeepScreenOnEnabledRepository() }
         // Dynamic Color（プラットフォーム固有実装。Desktop は no-op 相当。Android 12+ でのみ意味を持つ）
