@@ -198,4 +198,4 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 
 ## Ko-fi 支援ボタン
 
-`KofiSupportButton` は、Ko-fi 公式のブランド素材（`kofi_support_button.png`、加工しない）をタップで Ko-fi のページへ開く共通部品。大きさは呼び出し側が `modifier` で決める。詳細ペインと一覧の末尾で使う。
+`KofiSupportButton` は、Ko-fi 公式のブランド素材（`kofi_support_button.png`、加工しない）をタップで Ko-fi のページへ開く共通部品。大きさは呼び出し側が `modifier` で決める。詳細ペインで使う。
