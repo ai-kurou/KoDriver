@@ -32,7 +32,7 @@ class ThresholdSliderScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -55,7 +55,7 @@ class ThresholdSliderScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -78,7 +78,7 @@ class ThresholdSliderScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -98,6 +98,6 @@ class ThresholdSliderScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 }

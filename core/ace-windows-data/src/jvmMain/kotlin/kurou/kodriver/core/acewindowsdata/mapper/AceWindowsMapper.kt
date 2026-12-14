@@ -200,7 +200,7 @@ internal object AceWindowsMapper {
         AceWindowsGapData(
             gapAheadSeconds = buffer.getFloat(OFF_GAP_AHEAD),
             gapBehindSeconds = buffer.getFloat(OFF_GAP_BEHIND),
-            debugActiveCars = buffer.get(OFF_ACTIVE_CARS).toInt() and BYTE_MASK,
+            debugActiveCars = buffer[OFF_ACTIVE_CARS].toInt() and BYTE_MASK,
             debugRawWords =
                 List(GAP_DEBUG_WINDOW_WORDS) {
                     buffer.getInt(AceWindowsGapData.GAP_DEBUG_WINDOW_START_OFFSET + it * Int.SIZE_BYTES)
@@ -223,7 +223,7 @@ internal object AceWindowsMapper {
     // 直線距離を求める。ACE の Graphics 共有メモリには自車の向き（yaw）に相当する
     // フィールドが無いため、LMU のような左右の並走判定はできない。
     fun mapVehicleApproach(buffer: ByteBuffer): AceWindowsVehicleApproachData {
-        val activeCars = (buffer.get(OFF_ACTIVE_CARS).toInt() and BYTE_MASK).coerceAtMost(MAX_CARS)
+        val activeCars = (buffer[OFF_ACTIVE_CARS].toInt() and BYTE_MASK).coerceAtMost(MAX_CARS)
         val playerCarIdA = buffer.getLong(OFF_PLAYER_CAR_ID_A)
         val playerCarIdB = buffer.getLong(OFF_PLAYER_CAR_ID_B)
         val ownIndex =

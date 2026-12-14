@@ -28,7 +28,7 @@ class DetailPaneTopAppBarScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -47,7 +47,7 @@ class DetailPaneTopAppBarScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -66,7 +66,7 @@ class DetailPaneTopAppBarScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -86,7 +86,7 @@ class DetailPaneTopAppBarScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -113,6 +113,6 @@ class DetailPaneTopAppBarScreenshotTest {
                 }
             }
         }
-        onAllNodes(isRoot()).get(0).captureRoboImage()
+        onAllNodes(isRoot())[0].captureRoboImage()
     }
 }

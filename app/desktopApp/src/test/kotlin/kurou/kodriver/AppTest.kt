@@ -601,7 +601,7 @@ class AppTest {
     }
 
     private fun scrollToItem(text: String) {
-        rule.onAllNodes(hasScrollAction()).get(0).performScrollToNode(hasText(text))
+        rule.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(text))
         rule.waitForIdle()
     }
 
@@ -610,7 +610,7 @@ class AppTest {
         rule.waitForIdle()
         // 閉じた確認が空振りで通らないよう、先にヘルプが開いたことを確認する。
         waitUntilDisplayed(READOUT_PRIORITY_HELP_DESCRIPTION)
-        rule.onAllNodes(isRoot()).get(0).performTouchInput { click(Offset(10f, 10f)) }
+        rule.onAllNodes(isRoot())[0].performTouchInput { click(Offset(10f, 10f)) }
         rule.waitForIdle()
         // 外側タップでヘルプが閉じたことを確認する。閉じていないと後続の操作が誤ってパスする恐れがある。
         waitUntilNotDisplayed(READOUT_PRIORITY_HELP_DESCRIPTION)
@@ -620,7 +620,7 @@ class AppTest {
     private fun clickLastSimulatorCard(simulatorName: String) {
         val matcher = hasText(simulatorName) or hasContentDescription(simulatorName)
         val nodeIndex = rule.onAllNodes(matcher).fetchSemanticsNodes().lastIndex
-        val node = rule.onAllNodes(matcher).get(nodeIndex)
+        val node = rule.onAllNodes(matcher)[nodeIndex]
         node.performScrollTo()
         rule.waitForIdle()
         node.performClick()

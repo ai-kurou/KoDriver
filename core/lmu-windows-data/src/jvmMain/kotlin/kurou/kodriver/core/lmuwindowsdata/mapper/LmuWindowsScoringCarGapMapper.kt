@@ -52,6 +52,6 @@ internal object LmuWindowsScoringCarGapMapper {
         buffer: ByteBuffer,
         otherBase: Int,
     ): Boolean =
-        buffer.get(otherBase + LmuWindowsMapper.OFF_SCORING_IS_PLAYER).toInt() == 0 &&
-            buffer.get(otherBase + LmuWindowsMapper.OFF_SCORING_IN_GARAGE_STALL).toInt() == 0
+        buffer[otherBase + LmuWindowsMapper.OFF_SCORING_IS_PLAYER].toInt() == 0 &&
+            buffer[otherBase + LmuWindowsMapper.OFF_SCORING_IN_GARAGE_STALL].toInt() == 0
 }
