@@ -461,7 +461,7 @@ private class FakePcmRecorder : PcmRecorder {
     override fun start() {
         startCount++
         startError?.let { throw it }
-        if (startCount <= startFailures) throw IllegalStateException("mic busy")
+        check(startCount > startFailures) { "mic busy" }
         onStart()
     }
 
