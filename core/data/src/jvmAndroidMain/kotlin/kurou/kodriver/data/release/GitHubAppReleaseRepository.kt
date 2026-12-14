@@ -4,11 +4,16 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.APP_RELEASE_CHECK_TIMEOUT_MS
+import kurou.kodriver.domain.model.AppInstallerAsset
 import kurou.kodriver.domain.model.AppUpdate
 import kurou.kodriver.domain.repository.AppUpdateRepository
 import java.net.HttpURLConnection
@@ -26,13 +31,9 @@ internal class GitHubAppReleaseRepository(
         withContext(Dispatchers.IO) {
             try {
                 val body = fetch() ?: return@withContext null
-                val tagName =
-                    json
-                        .parseToJsonElement(body)
-                        .jsonObject["tag_name"]
-                        ?.jsonPrimitive
-                        ?.contentOrNull
-                tagName?.let { AppUpdate(it) }
+                val release = json.parseToJsonElement(body).jsonObject
+                val tagName = release["tag_name"]?.jsonPrimitive?.contentOrNull
+                tagName?.let { AppUpdate(tagName = it, installer = parseInstaller(release)) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -41,6 +42,31 @@ internal class GitHubAppReleaseRepository(
             }
         }
 }
+
+private const val SHA256_DIGEST_PREFIX = "sha256:"
+private const val SHA256_HEX_LENGTH = 64
+
+/** リリースの assets から MSI を探し、公開されている SHA-256（`digest`）とともに返す。揃わない場合は null。 */
+private fun parseInstaller(release: JsonObject): AppInstallerAsset? {
+    val asset =
+        (release["assets"] as? JsonArray)
+            ?.firstNotNullOfOrNull { element ->
+                (element as? JsonObject)?.takeIf { it.stringOrNull("name")?.endsWith(".msi") == true }
+            } ?: return null
+    val downloadUrl = asset.stringOrNull("browser_download_url") ?: return null
+    val sha256 =
+        asset
+            .stringOrNull("digest")
+            ?.takeIf { it.startsWith(SHA256_DIGEST_PREFIX) }
+            ?.removePrefix(SHA256_DIGEST_PREFIX)
+            ?.lowercase()
+            ?.takeIf { it.length == SHA256_HEX_LENGTH && it.all { c -> c in '0'..'9' || c in 'a'..'f' } }
+            ?: return null
+    val sizeBytes = (asset["size"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 } ?: return null
+    return AppInstallerAsset(downloadUrl = downloadUrl, sha256 = sha256, sizeBytes = sizeBytes)
+}
+
+private fun JsonObject.stringOrNull(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
 @Suppress("UNENCRYPTED_SOCKET")
 internal fun fetchLatestReleaseBody(
