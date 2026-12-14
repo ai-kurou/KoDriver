@@ -93,6 +93,8 @@ TTS利用可否の判定と一覧案内項目・警告表示への反映は `Oth
 
 一覧の最終的な `OtherListUiState` 合成は専用の冷たい `OtherListFlow` が担う。ViewModel が所有する mutable UI state と各設定・端末音量・TTS・初期化・自動起動・更新確認の Flow を入力として受け取り、TTS案内項目には `OtherListTtsAvailabilityFlow.applyGuidance` を適用する。`OtherListViewModel` は入力の配線、初期状態、`stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), _uiState.value)` による共有、およびユーザー操作とライフサイクルを管理する。購読解除後5秒で入力の収集を停止し、再購読時には最新の入力から再合成する。
 
+「リリースページ」項目は、デスクトップ版で更新がある場合だけ末尾に「アプリ内で更新」ボタンを表示する（Android は従来どおりタップでリリースページを開くだけ）。ボタンを押すと `OtherListAppUpdateFlow.startUpdate` が最新リリースの MSI をダウンロードし、公開された SHA-256 と照合して、検証済みのファイルを `AppInstaller` で起動する。ダウンロード中は副テキストに進行バー、起動準備中は「インストーラーを準備しています」を表示し、実行中の再タップは無視する。ダウンロード失敗・インストーラー未公開・ハッシュ不一致・起動失敗のときは、副テキストに理由と「リリースページから更新してください」の案内を出し、ボタンは「再試行」になる。項目のタップでリリースページを開く操作は常に残す。アプリ内更新の UseCase は `AppUpdateDownloader` と `AppInstaller` を持つデスクトップ版だけ Koin から渡し、Android では null のため更新を実行しない。`AppInstaller` の Windows 実装は、MSI を別プロセスの `msiexec /i <msi> /passive /norestart` で実行して KoDriver を再起動し、起動できたらアプリを終了する（`core/data/README.md` の `release` を参照）。起動できなければ終了せず「起動失敗」を表示する。
+
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
 

@@ -69,7 +69,11 @@ internal class OtherListFlow(
                 startupDisabledByOs = startupRegistration.startupDisabledByOs,
             )
         }.combine(appUpdate) { state, appUpdate ->
-            state.copy(hasAppUpdate = appUpdate.hasAppUpdate)
+            state.copy(
+                hasAppUpdate = appUpdate.hasAppUpdate,
+                inAppUpdateSupported = appUpdate.inAppUpdateSupported,
+                appUpdateInstall = appUpdate.install,
+            )
         }.combine(wakeWordHotkeyProblem) { state, problem ->
             state.copy(wakeWordHotkeyProblem = problem)
         }

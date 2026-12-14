@@ -89,6 +89,7 @@ internal fun OtherListPane(
     onAutoSwitchSimulatorEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onAppVersionTapped: () -> Unit = {},
+    onStartAppUpdate: () -> Unit = {},
     restoreFocusItemKey: String? = null,
     onFocusRestored: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
@@ -167,6 +168,7 @@ internal fun OtherListPane(
                             uiState = uiState,
                             switchCallbacks = switchCallbacks,
                             onItemClick = onItemClick,
+                            onStartAppUpdate = onStartAppUpdate,
                             modifier =
                                 Modifier.onFocusChanged {
                                     rowFocusState.onRowFocusChanged(

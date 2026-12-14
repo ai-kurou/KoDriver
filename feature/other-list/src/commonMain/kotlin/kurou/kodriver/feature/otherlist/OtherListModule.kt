@@ -10,12 +10,16 @@ import kurou.kodriver.domain.overlay.usecase.ObserveOverlayTextColorUseCase
 import kurou.kodriver.domain.overlay.usecase.ObserveOverlayTextSizeUseCase
 import kurou.kodriver.domain.overlay.usecase.ObserveOverlayVisibleUseCase
 import kurou.kodriver.domain.overlay.usecase.SaveOverlayVisibleUseCase
+import kurou.kodriver.domain.repository.AppInstaller
+import kurou.kodriver.domain.repository.AppUpdateDownloader
 import kurou.kodriver.domain.serverconnection.usecase.ObserveConsoleAddressUseCase
 import kurou.kodriver.domain.serverconnection.usecase.ObserveServerIpUseCase
 import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.telemetrylog.usecase.ResetTelemetryLogDatabaseUseCase
 import kurou.kodriver.domain.usecase.CheckTextToSpeechUnavailableReasonUseCase
+import kurou.kodriver.domain.usecase.DownloadAppUpdateUseCase
 import kurou.kodriver.domain.usecase.GetDeviceVolumeUseCase
+import kurou.kodriver.domain.usecase.InstallAppUpdateUseCase
 import kurou.kodriver.domain.usecase.ObserveAndroidAudioUsageUseCase
 import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
@@ -93,7 +97,17 @@ public val otherListModule: Module =
         factory { OtherListTtsAvailabilityFlow(get()) }
         factory { OtherListDeviceVolumeFlow(get()) }
         // CheckAppUpdateAvailableUseCase は既存の mainModule の登録を使用する。
-        factory { OtherListAppUpdateFlow(get(), currentAppVersion()) }
+        // アプリ内更新は Desktop のみ。AppUpdateDownloader / AppInstaller がないプラットフォーム（Android）では null にする。
+        factory {
+            val downloader = getOrNull<AppUpdateDownloader>()
+            val installer = getOrNull<AppInstaller>()
+            OtherListAppUpdateFlow(
+                get(),
+                currentAppVersion(),
+                downloader?.let { DownloadAppUpdateUseCase(get(), it) },
+                installer?.let { InstallAppUpdateUseCase(it) },
+            )
+        }
         factory { ResetTelemetryLogDatabaseUseCase(get()) }
 
         // ドメイン UseCase（:core:domain。get() は :core:windows-startup-data の Repository を解決）
