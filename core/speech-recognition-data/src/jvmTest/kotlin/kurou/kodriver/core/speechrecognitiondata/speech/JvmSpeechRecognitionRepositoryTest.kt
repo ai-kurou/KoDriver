@@ -42,7 +42,7 @@ class JvmSpeechRecognitionRepositoryTest {
             .observeRecognition()
             .toList()
 
-    private fun chunk(vararg value: Byte) = MicrophoneAudioEvent.Chunk(byteArrayOf(*value))
+    private fun chunk(vararg value: Byte) = MicrophoneAudioEvent.Chunk(value)
 
     @Test
     fun `isAvailableは認識モデルの有無に従う`() {

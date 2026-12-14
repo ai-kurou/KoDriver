@@ -137,7 +137,7 @@ class RecognitionPipelineTest {
         runTest {
             repeat(VOLUME_GATE_HOLD_CHUNKS + 2) { results += null }
 
-            feed(loudPcm, *Array(VOLUME_GATE_HOLD_CHUNKS + 1) { quietPcm })
+            feedChunks(listOf(loudPcm) + List(VOLUME_GATE_HOLD_CHUNKS + 1) { quietPcm })
 
             assertContentEquals(loudPcm, accepted.first())
             repeat(VOLUME_GATE_HOLD_CHUNKS) { i -> assertContentEquals(quietPcm, accepted[i + 1]) }
@@ -209,7 +209,9 @@ class RecognitionPipelineTest {
             assertContentEquals(ByteArray(quietPcm.size), accepted[2])
         }
 
-    private suspend fun feed(vararg chunks: ByteArray): List<SpeechRecognitionEvent> =
+    private suspend fun feed(vararg chunks: ByteArray): List<SpeechRecognitionEvent> = feedChunks(chunks.toList())
+
+    private suspend fun feedChunks(chunks: List<ByteArray>): List<SpeechRecognitionEvent> =
         flow<SpeechRecognitionEvent> {
             chunks.forEach { with(pipeline) { process(it) } }
         }.toList()
