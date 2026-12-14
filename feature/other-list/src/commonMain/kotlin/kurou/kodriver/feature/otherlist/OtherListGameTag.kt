@@ -1,8 +1,9 @@
 package kurou.kodriver.feature.otherlist
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
@@ -28,10 +29,13 @@ internal fun OtherListGameTags(
     isSelected: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    FlowRow(
+    FlexBox(
         modifier = modifier.padding(top = KoDriverSpacing.extraSmall),
-        horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-        verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+        config =
+            FlexBoxConfig {
+                wrap(FlexWrap.Wrap)
+                gap(KoDriverSpacing.extraSmall)
+            },
     ) {
         simulators.forEach { simulator ->
             OtherListGameTag(simulator = simulator, isSelected = isSelected)

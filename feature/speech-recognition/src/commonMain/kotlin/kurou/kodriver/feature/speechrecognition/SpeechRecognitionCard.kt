@@ -15,8 +15,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -111,7 +112,6 @@ internal fun SpeechRecognitionCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SpeechRecognitionCardContent(
     uiState: SpeechRecognitionUiState,
@@ -248,9 +248,12 @@ private fun SpeechRecognitionHistory(
             key(rowKey) {
                 RecognizedRowEntry(animate = rowKey !in rowKeys.initialKeys) {
                     // 1行が1回の発話。候補はチップで並べ、幅を超える分は折り返す
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-                        verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+                    FlexBox(
+                        config =
+                            FlexBoxConfig {
+                                wrap(FlexWrap.Wrap)
+                                gap(KoDriverSpacing.extraSmall)
+                            },
                     ) {
                         candidates.forEach {
                             KoDriverPhraseChip(
