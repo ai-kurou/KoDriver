@@ -1,7 +1,6 @@
 package kurou.kodriver.data.release
 
 import kurou.kodriver.domain.repository.AppInstaller
-import java.io.IOException
 import java.util.Base64
 
 /**
@@ -33,7 +32,8 @@ internal class WindowsAppInstaller(
             )
         try {
             startProcess(command)
-        } catch (_: IOException) {
+        } catch (_: Exception) {
+            // IOException のほか SecurityException なども、起動できなかったものとして扱う
             return false
         }
         exitRequester.request()

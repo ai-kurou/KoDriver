@@ -96,6 +96,7 @@ import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import java.io.File
 
 /**
  * デスクトップ（JVM）版の Repository バインドを行う Koin モジュール（:core:data / jvmMain）。
@@ -233,14 +234,16 @@ private fun desktopDataModuleAppPreferences(directory: String) =
         }
     }
 
-/** プラットフォーム依存・ネットワークの Repository バインド。 */
+// jpackage 以外（IDE など）の起動では java.exe になり、再起動しても KoDriver は起動しないため対象にしない
 private fun currentCommand(): String? =
     ProcessHandle
         .current()
         .info()
         .command()
         .orElse(null)
+        ?.takeIf { File(it).name.equals("KoDriver.exe", ignoreCase = true) }
 
+/** プラットフォーム依存・ネットワークの Repository バインド。 */
 private fun desktopDataModulePlatform() =
     module {
         // アプリ更新確認（GitHub リリース API を叩くネットワーク実装）

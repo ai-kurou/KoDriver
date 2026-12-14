@@ -2,11 +2,13 @@ package kurou.kodriver.data.release
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WindowsAppInstallerTest {
@@ -25,9 +27,7 @@ class WindowsAppInstallerTest {
 
             assertFalse(installer(isWindows = false, exitRequester = requester) { started = true }.install("a.msi"))
             assertFalse(started)
-            requester.request()
-            // 終了依頼は install からは出ていない（上の request の1件だけ）
-            assertEquals(Unit, requester.requests.first())
+            assertNull(withTimeoutOrNull(1) { requester.requests.first() })
         }
 
     @Test
@@ -64,10 +64,11 @@ class WindowsAppInstallerTest {
     @Test
     fun `プロセスを起動できなければfalseを返し終了を依頼しない`() =
         runTest {
-            val requester = AppExitRequester()
+            listOf(IOException("fail"), SecurityException("denied")).forEach { error ->
+                val requester = AppExitRequester()
 
-            assertFalse(installer(exitRequester = requester) { throw IOException("fail") }.install("a.msi"))
-            requester.request()
-            assertEquals(Unit, requester.requests.first())
+                assertFalse(installer(exitRequester = requester) { throw error }.install("a.msi"))
+                assertNull(withTimeoutOrNull(1) { requester.requests.first() })
+            }
         }
 }
