@@ -1,6 +1,8 @@
 package kurou.kodriver.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import kurou.kodriver.feature.otherthemedetail.rememberOtherThemeDarkTheme
 
 @Composable
-internal expect fun rememberAppDarkTheme(): Boolean
+internal fun rememberAppDarkTheme(): Boolean = rememberOtherThemeDarkTheme(systemDarkTheme = isSystemInDarkTheme())
