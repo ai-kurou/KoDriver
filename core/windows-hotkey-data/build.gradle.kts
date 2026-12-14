@@ -4,9 +4,9 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.core.domain)
-    implementation(projects.core.manualReadoutDomain)
-    implementation(projects.core.speechRecognitionDomain)
+    implementation(project(":core:domain"))
+    implementation(project(":core:manual-readout-domain"))
+    implementation(project(":core:speech-recognition-domain"))
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.jna)

@@ -25,9 +25,9 @@ kotlin {
     sourceSets {
         named("jvmAndroidMain") {
             dependencies {
-                implementation(projects.core.domain)
-                implementation(projects.core.acrWindowsDomain)
-                implementation(projects.core.autoReadoutDomain)
+                implementation(project(":core:domain"))
+                implementation(project(":core:acr-windows-domain"))
+                implementation(project(":core:auto-readout-domain"))
                 implementation(libs.androidx.datastore.core)
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
                 implementation(libs.kotlinx.serialization.protobuf)
@@ -39,8 +39,8 @@ kotlin {
         }
         androidMain {
             dependencies {
-                implementation(projects.core.websocketClient)
-                implementation(projects.core.serverConnectionDomain)
+                implementation(project(":core:websocket-client"))
+                implementation(project(":core:server-connection-domain"))
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
                 implementation(libs.kotlinx.serialization.json)
                 implementation(project.dependencies.platform(libs.ktor.bom))
@@ -48,7 +48,7 @@ kotlin {
             }
         }
         jvmMain {
-            dependencies { implementation(projects.core.windowsSharedMemory) }
+            dependencies { implementation(project(":core:windows-shared-memory")) }
         }
         jvmTest.dependencies {
             implementation(libs.mockk)

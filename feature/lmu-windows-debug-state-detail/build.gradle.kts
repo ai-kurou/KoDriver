@@ -12,10 +12,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
-            implementation(projects.core.domain)
-            implementation(projects.core.debugDomain)
-            implementation(projects.core.lmuWindowsDomain)
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:domain"))
+            implementation(project(":core:debug-domain"))
+            implementation(project(":core:lmu-windows-domain"))
         }
         jvmTest.dependencies {
             implementation(libs.mockk)

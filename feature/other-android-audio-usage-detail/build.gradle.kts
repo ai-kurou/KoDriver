@@ -33,7 +33,7 @@ kotlin {
             }
         }
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
+            implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)
         }
     }
