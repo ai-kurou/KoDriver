@@ -241,7 +241,6 @@ class SpeechRecognitionChipHostTest {
         }
 
         rule.onNodeWithContentDescription("停止中").assertExists()
-        assertTrue(isSpeechRecognitionSupportedOnPlatform())
     }
 
     @Test

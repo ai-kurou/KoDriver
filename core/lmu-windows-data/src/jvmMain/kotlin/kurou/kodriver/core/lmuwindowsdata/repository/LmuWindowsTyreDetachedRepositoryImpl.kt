@@ -21,7 +21,7 @@ internal class LmuWindowsTyreDetachedRepositoryImpl(
         val wheels =
             WheelIndex.entries.associateWith { wheel ->
                 val wheelBase = vehicleBase + OFF_WHEELS + (wheel.ordinal * WHEEL_STRIDE)
-                buffer.get(wheelBase + OFF_WHEEL_DETACHED).toInt() != 0
+                buffer[wheelBase + OFF_WHEEL_DETACHED].toInt() != 0
             }
         return LmuWindowsTyreDetachedData(wheels)
     }

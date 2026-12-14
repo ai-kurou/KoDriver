@@ -26,19 +26,19 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.gt7Ps5Domain)
-            implementation(projects.core.domain)
-            implementation(projects.core.aceWindowsDomain)
-            implementation(projects.core.acrWindowsDomain)
-            implementation(projects.core.lmuWindowsDomain)
-            implementation(projects.core.autoReadoutDomain)
-            implementation(projects.core.serverConnectionDomain)
-            implementation(projects.core.manualReadoutDomain)
-            implementation(projects.core.microphoneDomain)
-            implementation(projects.core.overlayDomain)
-            implementation(projects.core.speechRecognitionDomain)
-            implementation(projects.core.feedbackDomain)
-            implementation(projects.core.debugDomain)
+            implementation(project(":core:gt7-ps5-domain"))
+            implementation(project(":core:domain"))
+            implementation(project(":core:ace-windows-domain"))
+            implementation(project(":core:acr-windows-domain"))
+            implementation(project(":core:lmu-windows-domain"))
+            implementation(project(":core:auto-readout-domain"))
+            implementation(project(":core:server-connection-domain"))
+            implementation(project(":core:manual-readout-domain"))
+            implementation(project(":core:microphone-domain"))
+            implementation(project(":core:overlay-domain"))
+            implementation(project(":core:speech-recognition-domain"))
+            implementation(project(":core:feedback-domain"))
+            implementation(project(":core:debug-domain"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
             implementation(project.dependencies.platform(libs.koin.bom))
@@ -59,7 +59,7 @@ kotlin {
         }
         androidMain {
             dependencies {
-                implementation(projects.core.websocketClient)
+                implementation(project(":core:websocket-client"))
                 implementation(libs.androidx.datastore.preferences.android)
                 implementation(libs.androidx.core.ktx)
                 implementation(project.dependencies.platform(libs.ktor.bom))
@@ -73,7 +73,7 @@ kotlin {
             implementation(libs.junit)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesTest)
-            implementation(projects.core.telemetryLogDomain)
+            implementation(project(":core:telemetry-log-domain"))
         }
         named("androidHostTest") {
             dependencies {

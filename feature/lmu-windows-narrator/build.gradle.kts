@@ -11,13 +11,13 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.autoReadoutDomain)
-            implementation(projects.core.telemetryLogDomain)
-            implementation(projects.core.lmuWindowsDomain)
-            implementation(projects.core.domain)
-            implementation(projects.core.debugDomain)
-            implementation(projects.core.manualReadoutDomain)
-            implementation(projects.core.narrator)
+            implementation(project(":core:auto-readout-domain"))
+            implementation(project(":core:telemetry-log-domain"))
+            implementation(project(":core:lmu-windows-domain"))
+            implementation(project(":core:domain"))
+            implementation(project(":core:debug-domain"))
+            implementation(project(":core:manual-readout-domain"))
+            implementation(project(":core:narrator"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
             implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
@@ -34,9 +34,9 @@ kotlin {
 }
 
 dependencies {
-    testFixturesImplementation(projects.core.domain)
-    testFixturesImplementation(projects.core.manualReadoutDomain)
-    testFixturesImplementation(projects.core.lmuWindowsDomain)
+    testFixturesImplementation(project(":core:domain"))
+    testFixturesImplementation(project(":core:manual-readout-domain"))
+    testFixturesImplementation(project(":core:lmu-windows-domain"))
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
 }

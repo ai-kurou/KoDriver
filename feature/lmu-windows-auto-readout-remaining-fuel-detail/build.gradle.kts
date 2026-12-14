@@ -6,9 +6,9 @@ kotlin {
     android { namespace = "kurou.kodriver.feature.lmuwindowsautoreadout.remainingfueldetail" }
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.autoReadoutDomain)
-            implementation(projects.core.lmuWindowsDomain)
-            implementation(projects.core.designsystem)
+            implementation(project(":core:auto-readout-domain"))
+            implementation(project(":core:lmu-windows-domain"))
+            implementation(project(":core:designsystem"))
         }
         jvmTest.dependencies {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

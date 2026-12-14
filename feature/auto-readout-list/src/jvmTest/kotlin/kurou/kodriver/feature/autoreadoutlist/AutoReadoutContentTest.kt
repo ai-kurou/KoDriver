@@ -480,13 +480,11 @@ class AutoReadoutContentTest {
         rule.onNodeWithText(tyreTemperatureText).assertExists()
         rule.onAllNodes(hasSwitchRole()).assertCountEquals(2)
         rule
-            .onAllNodes(hasSwitchRole())
-            .get(0)
+            .onAllNodes(hasSwitchRole())[0]
             .assertIsEnabled()
             .performClick()
         rule
-            .onAllNodes(hasSwitchRole())
-            .get(1)
+            .onAllNodes(hasSwitchRole())[1]
             .assertIsEnabled()
             .performClick()
 

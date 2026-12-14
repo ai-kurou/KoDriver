@@ -4,7 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -363,14 +365,17 @@ internal fun LmuWindowsAutoReadoutPitTimingDetailPaneContent(
 
 @Composable
 private fun VehicleClassTargets(targetSource: LmuWindowsEnergySource) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-        verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+    FlexBox(
         modifier =
             Modifier.fillMaxWidth().padding(
                 horizontal = KoDriverSpacing.extraSmall,
                 vertical = KoDriverSpacing.extraSmall,
             ),
+        config =
+            FlexBoxConfig {
+                wrap(FlexWrap.Wrap)
+                gap(KoDriverSpacing.extraSmall)
+            },
     ) {
         listOf(
             Triple(LmuWindowsVehicleClassData.Hypercar, DesignSystemRes.drawable.class_hypercar, "Hypercar"),

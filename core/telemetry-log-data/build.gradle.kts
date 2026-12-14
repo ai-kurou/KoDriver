@@ -24,8 +24,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.domain)
-            implementation(projects.core.telemetryLogDomain)
+            implementation(project(":core:domain"))
+            implementation(project(":core:telemetry-log-domain"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
             implementation(project.dependencies.platform(libs.koin.bom))
@@ -38,10 +38,10 @@ kotlin {
             }
         }
         jvmTest.dependencies {
-            implementation(projects.core.lmuWindowsDomain)
-            implementation(projects.core.gt7Ps5Domain)
-            implementation(projects.core.aceWindowsDomain)
-            implementation(projects.core.acrWindowsDomain)
+            implementation(project(":core:lmu-windows-domain"))
+            implementation(project(":core:gt7-ps5-domain"))
+            implementation(project(":core:ace-windows-domain"))
+            implementation(project(":core:acr-windows-domain"))
             implementation(libs.mockk)
             implementation(libs.kotlin.testJunit)
             implementation(libs.junit)

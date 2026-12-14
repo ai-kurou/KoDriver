@@ -9,6 +9,8 @@ AppScreen の UI 状態の合成は `AppScreenFlow` が cold Flow として担�
 
 手動読み上げのホットキー登録に問題（競合・失敗。`HotkeyRegistrationState.isProblem`）があるセットが、選択中のシミュレーターにあるかは `ManualReadoutHotkeyProblemFlow` が集計し、`AppScreenUiState.manualReadoutHotkeyProblem` として app:shared へ渡します（手動タブのナビ項目に警告バッジを出すため）。手動タブの一覧と対象をそろえるため選択中のシミュレーターだけを見ます。ホットキー自体は選択に関係なく全シミュレーター分が有効ですが、選択中以外のシミュレーターの競合はそのシミュレーターを選ぶまでバッジに出ません。手動読み上げ非対応のシミュレーターでは出しません。
 
+ウェイクワードホットキーの登録に問題（`isProblem`）があるかは、`ObserveWakeWordHotkeyRegistrationStateUseCase` を購読して `AppScreenUiState.wakeWordHotkeyProblem` として app:shared へ渡し、その他タブのナビ項目の警告バッジ（アップデート・ローカルネットワーク権限未許可と同じ条件の OR）に使います。シミュレーターの選択には依存しません。
+
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
 

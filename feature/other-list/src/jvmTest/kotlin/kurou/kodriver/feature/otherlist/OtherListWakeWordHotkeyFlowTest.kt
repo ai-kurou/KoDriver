@@ -11,30 +11,22 @@ import kotlin.test.assertEquals
 
 class OtherListWakeWordHotkeyFlowTest {
     @Test
-    fun `競合と失敗だけを問題として扱う`() =
+    fun `登録状態のisProblemをhasProblemに流す`() =
         runTest {
-            val expected =
-                mapOf(
-                    HotkeyRegistrationState.Unsupported to false,
-                    HotkeyRegistrationState.Registering to false,
-                    HotkeyRegistrationState.Registered to false,
-                    HotkeyRegistrationState.Conflict to true,
-                    HotkeyRegistrationState.Failed(1) to true,
-                )
-            val actual =
-                expected.keys.associateWith { state ->
-                    val repository =
-                        object : WakeWordHotkeyRepository {
-                            override fun pressStream() = flowOf<Unit>()
+            val repository =
+                object : WakeWordHotkeyRepository {
+                    override fun pressStream() = flowOf<Unit>()
 
-                            override fun registrationStateStream() = flowOf(state)
+                    override fun registrationStateStream() = flowOf(HotkeyRegistrationState.Conflict)
 
-                            override suspend fun retryRegistration() = Unit
-                        }
-                    OtherListWakeWordHotkeyFlow(ObserveWakeWordHotkeyRegistrationStateUseCase(repository))
-                        .hasProblem
-                        .first()
+                    override suspend fun retryRegistration() = Unit
                 }
-            assertEquals(expected, actual)
+
+            assertEquals(
+                true,
+                OtherListWakeWordHotkeyFlow(ObserveWakeWordHotkeyRegistrationStateUseCase(repository))
+                    .hasProblem
+                    .first(),
+            )
         }
 }

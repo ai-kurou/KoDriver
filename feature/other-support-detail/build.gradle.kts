@@ -9,7 +9,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
+            implementation(project(":core:designsystem"))
         }
         jvmTest.dependencies {
             implementation(libs.mockk)

@@ -23,7 +23,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -326,6 +328,7 @@ private fun OtherServerIpDetailPaneDiscoveredServersPreview() {
 }
 
 /** 検出ボタンの文言。権限がなければ許可が必要な旨、検出結果がなければ検出中、あれば選択を促す文言を出す。 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DiscoveryButtonLabel(
     permissionGranted: Boolean,
@@ -342,9 +345,9 @@ private fun DiscoveryButtonLabel(
                 }
 
                 DiscoveryButtonLabelState.Discovering -> {
-                    CircularProgressIndicator(
+                    LoadingIndicator(
                         modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
+                        color = LocalContentColor.current,
                     )
                     Spacer(modifier = Modifier.width(KoDriverSpacing.small))
                     Text(stringResource(Res.string.server_ip_discovering))
@@ -430,6 +433,7 @@ private fun ServerIpDescription(onOpenGuide: () -> Unit) {
 }
 
 /** 保存ボタン。接続警告中は「このまま保存」、それ以外は接続確認中のスピナー付き保存ボタンを出す。 */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ServerIpSaveButton(
     uiState: OtherServerIpDetailUiState,
@@ -461,9 +465,9 @@ private fun ServerIpSaveButton(
                             exit = shrinkHorizontally() + fadeOut(),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                CircularProgressIndicator(
+                                LoadingIndicator(
                                     modifier = Modifier.size(16.dp).testTag(SAVE_CHECKING_SPINNER_TEST_TAG),
-                                    strokeWidth = 2.dp,
+                                    color = LocalContentColor.current,
                                 )
                                 Spacer(modifier = Modifier.width(KoDriverSpacing.small))
                             }

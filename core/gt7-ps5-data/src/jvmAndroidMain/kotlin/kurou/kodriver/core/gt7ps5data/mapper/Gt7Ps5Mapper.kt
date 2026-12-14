@@ -45,7 +45,7 @@ internal object Gt7Ps5Mapper {
     private fun readCarCategory(packet: ByteBuffer): String {
         val bytes = ByteArray(CAR_CATEGORY_LENGTH)
         for (i in 0 until CAR_CATEGORY_LENGTH) {
-            bytes[i] = packet.get(CAR_CATEGORY_OFFSET + i)
+            bytes[i] = packet[CAR_CATEGORY_OFFSET + i]
         }
         val nullIndex = bytes.indexOf(0).let { if (it == -1) bytes.size else it }
         return String(bytes, 0, nullIndex, StandardCharsets.US_ASCII)

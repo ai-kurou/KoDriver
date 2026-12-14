@@ -10,8 +10,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
-            implementation(projects.core.overlayDomain)
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:overlay-domain"))
         }
         jvmTest.dependencies {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
@@ -26,8 +26,8 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesImplementation(projects.core.domain)
-    testFixturesImplementation(projects.core.overlayDomain)
+    testFixturesImplementation(project(":core:domain"))
+    testFixturesImplementation(project(":core:overlay-domain"))
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

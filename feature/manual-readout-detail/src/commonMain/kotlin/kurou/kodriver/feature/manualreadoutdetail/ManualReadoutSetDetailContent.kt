@@ -3,8 +3,9 @@ package kurou.kodriver.feature.manualreadoutdetail
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AssistChip
@@ -347,7 +348,6 @@ private fun hintResource(itemKey: String): StringResource =
         else -> Res.string.manual_readout_percent_hint
     }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ManualReadoutItemTextField(
     text: String,
@@ -384,9 +384,12 @@ internal fun ManualReadoutItemTextField(
                 },
         )
         Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall)) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
-                verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+            FlexBox(
+                config =
+                    FlexBoxConfig {
+                        wrap(FlexWrap.Wrap)
+                        gap(row = KoDriverSpacing.extraSmall, column = KoDriverSpacing.small)
+                    },
             ) {
                 if (isManualReadoutWheelItem(itemKey)) {
                     AssistChip(

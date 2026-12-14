@@ -2,9 +2,10 @@ package kurou.kodriver.feature.lmuwindowsautoreadout.remainingvirtualenergydetai
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
@@ -127,14 +127,17 @@ internal fun LmuWindowsAutoReadoutRemainingVirtualEnergyDetailPaneContent(
                     DetailPaneSubtitle(
                         text = stringResource(Res.string.remaining_virtual_energy_vehicle_class_target_subtitle),
                     )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-                        verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+                    FlexBox(
                         modifier =
                             Modifier.fillMaxWidth().padding(
                                 horizontal = KoDriverSpacing.extraSmall,
                                 vertical = KoDriverSpacing.extraSmall,
                             ),
+                        config =
+                            FlexBoxConfig {
+                                wrap(FlexWrap.Wrap)
+                                gap(KoDriverSpacing.extraSmall)
+                            },
                     ) {
                         listOf(
                             Triple(

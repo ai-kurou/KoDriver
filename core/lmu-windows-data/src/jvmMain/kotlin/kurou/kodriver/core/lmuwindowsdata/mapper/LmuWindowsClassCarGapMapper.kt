@@ -15,7 +15,7 @@ internal object LmuWindowsClassCarGapMapper {
             LmuWindowsScoringCarGapMapper.readCarGap(buffer, vehicleBase) { otherBase ->
                 LmuWindowsMapper.readVehicleClassName(buffer, otherBase) == playerClass
             }
-        val playerPlace = buffer.get(vehicleBase + LmuWindowsMapper.OFF_SCORING_PLACE).toInt() and 0xFF
+        val playerPlace = buffer[vehicleBase + LmuWindowsMapper.OFF_SCORING_PLACE].toInt() and 0xFF
         if (playerPlace == 0) return LmuWindowsClassCarGapData(gap.gapAheadSeconds, gap.gapBehindSeconds)
 
         var classPosition = 1
@@ -24,13 +24,13 @@ internal object LmuWindowsClassCarGapMapper {
         for (otherBase in LmuWindowsScoringCarGapMapper.vehicleScoringBases(buffer)) {
             if (
                 otherBase == vehicleBase ||
-                buffer.get(otherBase + LmuWindowsMapper.OFF_SCORING_IN_GARAGE_STALL).toInt() != 0 ||
+                buffer[otherBase + LmuWindowsMapper.OFF_SCORING_IN_GARAGE_STALL].toInt() != 0 ||
                 LmuWindowsMapper.readVehicleClassName(buffer, otherBase) != playerClass
             ) {
                 continue
             }
             classVehicleCount++
-            val otherPlace = buffer.get(otherBase + LmuWindowsMapper.OFF_SCORING_PLACE).toInt() and 0xFF
+            val otherPlace = buffer[otherBase + LmuWindowsMapper.OFF_SCORING_PLACE].toInt() and 0xFF
             when {
                 otherPlace == 0 -> placeUnknown = true
                 otherPlace < playerPlace -> classPosition++

@@ -18,20 +18,20 @@ kotlin {
     }
 }
 dependencies {
-    implementation(projects.app.shared)
-    implementation(projects.core.data)
-    implementation(projects.core.telemetryLogData)
-    implementation(projects.core.feedbackData)
-    implementation(projects.core.aceWindowsData)
-    implementation(projects.core.acrWindowsData)
-    implementation(projects.core.gt7Ps5Data)
-    implementation(projects.core.lmuWindowsData)
-    implementation(projects.core.deviceVolumeData)
-    implementation(projects.core.serverDiscoveryData)
-    implementation(projects.core.speechRecognitionData)
-    implementation(projects.core.textToSpeechData)
+    implementation(project(":app:shared"))
+    implementation(project(":core:data"))
+    implementation(project(":core:telemetry-log-data"))
+    implementation(project(":core:feedback-data"))
+    implementation(project(":core:ace-windows-data"))
+    implementation(project(":core:acr-windows-data"))
+    implementation(project(":core:gt7-ps5-data"))
+    implementation(project(":core:lmu-windows-data"))
+    implementation(project(":core:device-volume-data"))
+    implementation(project(":core:server-discovery-data"))
+    implementation(project(":core:speech-recognition-data"))
+    implementation(project(":core:text-to-speech-data"))
     // JVM 専用モジュール経由の JNA JAR が vosk-android の JNA AAR と重複するため除外する
-    implementation(projects.core.windowsStartupData) {
+    implementation(project(":core:windows-startup-data")) {
         exclude(group = "net.java.dev.jna")
     }
 
@@ -47,7 +47,7 @@ dependencies {
 
     androidTestImplementation(libs.androidx.testExt.junit)
     androidTestImplementation(libs.compose.uiTestJunit4)
-    androidTestImplementation(testFixtures(projects.app.shared))
+    androidTestImplementation(testFixtures(project(":app:shared")))
     debugImplementation(libs.compose.uiTest)
 
     testImplementation(libs.junit)
@@ -56,7 +56,7 @@ dependencies {
     testImplementation(platform(libs.koin.bom))
     testImplementation(libs.koin.test)
 
-    baselineProfile(projects.app.androidBenchmark)
+    baselineProfile(project(":app:androidBenchmark"))
 }
 
 android {

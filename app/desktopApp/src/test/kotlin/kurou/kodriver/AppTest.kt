@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -190,6 +191,12 @@ class AppTest {
             "バーチャルエネルギー残量が設定した閾値以下になった場合に音声でお知らせします。\n" +
                 "読み上げる文言は下の欄で設定できます。",
         )
+        scrollToItem("燃料残量")
+        clickItemAndVerifyDescription(
+            "燃料残量",
+            "燃料残量が設定した閾値以下になった場合に音声でお知らせします。\n" +
+                "読み上げる文言は下の欄で設定できます。",
+        )
         scrollToItem("タイヤ摩耗")
         clickItemAndVerifyDescription(
             "タイヤ摩耗",
@@ -307,6 +314,19 @@ class AppTest {
             "ブレーキ温度",
             "いずれかのブレーキが過熱閾値以上になると読み上げます。一度過熱を判定すると、" +
                 "すべてのブレーキが閾値より100℃以上下がるまで再び読み上げません。",
+        )
+        scrollToItem("タイヤ空気圧")
+        clickItemAndVerifyDescription(
+            "タイヤ空気圧",
+            "いずれかのタイヤの空気圧が閾値に達すると読み上げます。" +
+                "一度読み上げると、すべてのタイヤが閾値から5 kPa以上戻るまで再び読み上げません。",
+        )
+        scrollToItem("残り距離")
+        clickItemAndVerifyDescription(
+            "残り距離",
+            "ステージの残り距離が設定した距離以下になると読み上げます。" +
+                "一度読み上げると、ステージをやり直すまで再び読み上げません。" +
+                "ステージ長が取得できないときは読み上げません。",
         )
     }
 
@@ -471,6 +491,26 @@ class AppTest {
     }
 
     @Test
+    fun `LMUの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Le Mans Ultimate（Windows版）", "LMU (Win)")
+    }
+
+    @Test
+    fun `GT7の手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Gran Turismo 7（PS5）", "GT7")
+    }
+
+    @Test
+    fun `ACEの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Assetto Corsa EVO（Windows版）", "ACE (Win)")
+    }
+
+    @Test
+    fun `ACRの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Assetto Corsa Rally（Windows版）", "ACR (Win)")
+    }
+
+    @Test
     fun `LMU選択時に音声タブを開くと呼びかけの案内を表示する`() {
         assertSpeechRecognitionGuide("Le Mans Ultimate（Windows版）")
     }
@@ -496,6 +536,35 @@ class AppTest {
         waitUntilDisplayed("音声")
         clickItem("音声")
         waitUntilDisplayed("まずはこう呼びかけます")
+    }
+
+    private fun assertManualReadoutAddSet(
+        simulatorDisplayName: String,
+        simulatorShortName: String,
+    ) {
+        setContent()
+        selectSimulator(simulatorDisplayName)
+        clickItem("手動")
+        waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+        // 設定はテスト間で共有されるため、途中で失敗しても追加したセットが残らないよう finally で削除する
+        try {
+            // 追加ボタンはアイコンとテキストが結合されるため、結合前のノードを押す
+            rule.onNodeWithText("セットを追加", useUnmergedTree = true).performClick()
+            rule.waitForIdle()
+            waitUntilDisplayed("${simulatorShortName}セット1")
+            waitUntilNotDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+        } finally {
+            deleteManualReadoutSetIfPresent("${simulatorShortName}セット1")
+        }
+        waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+    }
+
+    private fun deleteManualReadoutSetIfPresent(setTitle: String) {
+        if (rule.onAllNodes(hasText(setTitle)).fetchSemanticsNodes().isEmpty()) return
+        rule.onNodeWithText(setTitle).performTouchInput { longClick() }
+        rule.waitForIdle()
+        clickItem("削除")
+        clickItem("削除")
     }
 
     private fun assertManualReadoutEmptyState(
@@ -601,7 +670,7 @@ class AppTest {
     }
 
     private fun scrollToItem(text: String) {
-        rule.onAllNodes(hasScrollAction()).get(0).performScrollToNode(hasText(text))
+        rule.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(text))
         rule.waitForIdle()
     }
 
@@ -610,7 +679,7 @@ class AppTest {
         rule.waitForIdle()
         // 閉じた確認が空振りで通らないよう、先にヘルプが開いたことを確認する。
         waitUntilDisplayed(READOUT_PRIORITY_HELP_DESCRIPTION)
-        rule.onAllNodes(isRoot()).get(0).performTouchInput { click(Offset(10f, 10f)) }
+        rule.onAllNodes(isRoot())[0].performTouchInput { click(Offset(10f, 10f)) }
         rule.waitForIdle()
         // 外側タップでヘルプが閉じたことを確認する。閉じていないと後続の操作が誤ってパスする恐れがある。
         waitUntilNotDisplayed(READOUT_PRIORITY_HELP_DESCRIPTION)
@@ -620,7 +689,7 @@ class AppTest {
     private fun clickLastSimulatorCard(simulatorName: String) {
         val matcher = hasText(simulatorName) or hasContentDescription(simulatorName)
         val nodeIndex = rule.onAllNodes(matcher).fetchSemanticsNodes().lastIndex
-        val node = rule.onAllNodes(matcher).get(nodeIndex)
+        val node = rule.onAllNodes(matcher)[nodeIndex]
         node.performScrollTo()
         rule.waitForIdle()
         node.performClick()

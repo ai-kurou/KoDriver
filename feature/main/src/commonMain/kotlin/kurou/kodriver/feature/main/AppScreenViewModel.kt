@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -17,6 +18,7 @@ import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.onEachCapturingErrors
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
+import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
@@ -45,6 +47,7 @@ public class AppScreenViewModel internal constructor(
     private val settingsUseCases: AppScreenSettingsUseCases,
     private val checkAccessLocalNetworkPermissionGranted: CheckAccessLocalNetworkPermissionGrantedUseCase,
     manualReadoutHotkeyProblemFlow: ManualReadoutHotkeyProblemFlow,
+    observeWakeWordHotkeyRegistrationState: ObserveWakeWordHotkeyRegistrationStateUseCase,
 ) : ViewModel() {
     private var updateCheckStarted = false
     private val _hasAppUpdate = MutableStateFlow(false)
@@ -59,6 +62,11 @@ public class AppScreenViewModel internal constructor(
             hapticFeedbackEnabled = settingsUseCases.observeHapticFeedbackEnabled(),
             selectedSimulator = selectedSimulator,
             manualReadoutHotkeyProblem = manualReadoutHotkeyProblemFlow.hasProblem(selectedSimulator.map { it.id }),
+            wakeWordHotkeyProblem =
+                observeWakeWordHotkeyRegistrationState()
+                    .map {
+                        it.isProblem
+                    }.distinctUntilChanged(),
         ).uiState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppScreenUiState())
 
     private val _autoSwitchedSimulatorId = Channel<String>(Channel.BUFFERED)

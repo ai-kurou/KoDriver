@@ -10,7 +10,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
+            implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)
             implementation(libs.compose.animation)
         }
@@ -25,7 +25,7 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesImplementation(projects.core.domain)
+    testFixturesImplementation(project(":core:domain"))
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

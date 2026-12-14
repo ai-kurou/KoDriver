@@ -1,6 +1,9 @@
 package kurou.kodriver.core.designsystem
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,6 +52,29 @@ public fun DebugStateWheelTemperatureTile(
 }
 
 private const val WHEEL_TEMPERATURE_UNAVAILABLE_TEXT = "-"
+
+/**
+ * 4輪分のタイルを前輪が上段・左が先の2×2に並べる。各スロットには均等幅にするための [Modifier] が渡される。
+ */
+@Composable
+public fun DebugStateWheelGrid(
+    frontLeft: @Composable (Modifier) -> Unit,
+    frontRight: @Composable (Modifier) -> Unit,
+    rearLeft: @Composable (Modifier) -> Unit,
+    rearRight: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
+            frontLeft(Modifier.weight(1f))
+            frontRight(Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
+            rearLeft(Modifier.weight(1f))
+            rearRight(Modifier.weight(1f))
+        }
+    }
+}
 
 /** 状態をアクセント色のチップで表示する。 */
 @Composable

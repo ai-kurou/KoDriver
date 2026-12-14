@@ -266,6 +266,7 @@ public fun AppScreen(
             snackbarHostState = snackbarHostState,
             hasAppUpdate = uiState.hasAppUpdate,
             manualReadoutHotkeyProblem = uiState.manualReadoutHotkeyProblem,
+            wakeWordHotkeyProblem = uiState.wakeWordHotkeyProblem,
             accessLocalNetworkPermissionGranted = uiState.accessLocalNetworkPermissionGranted,
             keepScreenOn = uiState.keepScreenOn,
             hapticFeedbackEnabled = uiState.hapticFeedbackEnabled,
@@ -322,6 +323,7 @@ internal fun AppScreenContent(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     hasAppUpdate: Boolean = false,
     manualReadoutHotkeyProblem: Boolean = false,
+    wakeWordHotkeyProblem: Boolean = false,
     accessLocalNetworkPermissionGranted: Boolean = true,
     keepScreenOn: Boolean = false,
     hapticFeedbackEnabled: Boolean = true,
@@ -374,6 +376,7 @@ internal fun AppScreenContent(
                     backHandler = backHandler,
                     hasAppUpdate = hasAppUpdate,
                     manualReadoutHotkeyProblem = manualReadoutHotkeyProblem,
+                    wakeWordHotkeyProblem = wakeWordHotkeyProblem,
                     accessLocalNetworkPermissionGranted = accessLocalNetworkPermissionGranted,
                     selectedSimulatorId = selectedSimulatorId,
                     onSimulatorSelected = onSimulatorSelected,
@@ -460,6 +463,7 @@ private fun AppScreenScaffold(
     backHandler: AppBackHandler,
     hasAppUpdate: Boolean,
     manualReadoutHotkeyProblem: Boolean,
+    wakeWordHotkeyProblem: Boolean,
     accessLocalNetworkPermissionGranted: Boolean,
     selectedSimulatorId: String,
     onSimulatorSelected: (String) -> Unit,
@@ -509,7 +513,8 @@ private fun AppScreenScaffold(
                         resolvedLayoutType = resolvedLayoutType,
                         showBadge =
                             dest.showsBadge(
-                                moreBadge = hasAppUpdate || !accessLocalNetworkPermissionGranted,
+                                moreBadge =
+                                    hasAppUpdate || !accessLocalNetworkPermissionGranted || wakeWordHotkeyProblem,
                                 manualReadoutBadge = manualReadoutHotkeyProblem,
                             ),
                         navigationState = navigationState,

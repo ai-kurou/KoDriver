@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.manualreadoutlist
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -161,37 +163,26 @@ internal fun ManualReadoutSetRow(
                     ManualReadoutHotkeyChip(set, hasProblem = hasHotkeyProblem)
                 }
             }
-            FilledIconButton(
+            ManualReadoutRowPlayButton(
+                requesting = requestCount != 0,
+                set = set,
+                setNumber = setNumber,
+                canReadSet = canReadSet,
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                     onReadSet()
                     requestCount++
                 },
-                enabled = canReadSet,
-                modifier = Modifier.size(52.dp),
-                shape = CircleShape,
-                colors =
-                    IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-            ) {
-                Crossfade(targetState = requestCount != 0, label = "manualReadoutRowPlayIcon") { requesting ->
-                    if (requesting) {
-                        PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
-                    } else {
-                        KoDriverSymbol(
-                            icon = MaterialSymbols.PLAY_ARROW,
-                            contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
-                        )
-                    }
-                }
-            }
+            )
         }
     }
 }
+
+/** 再生ボタンの待機中の角丸（円）。 */
+private const val PLAY_BUTTON_IDLE_CORNER_PERCENT = 50f
+
+/** 読み上げ要求中の角丸。円から角丸四角へ変形させ、要求中であることを形でも示す。 */
+private const val PLAY_BUTTON_REQUESTING_CORNER_PERCENT = 28f
 
 /** 長押しで開く「編集」「削除」メニューと、削除の確認ダイアログ。アンカーとなる要素の子として置く。 */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -300,4 +291,43 @@ internal fun ManualReadoutListDeleteConfirmDialog(
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )
+}
+
+/** 手動読み上げの行の再生ボタン。読み上げ要求中だけ円から角丸四角へ変形する。 */
+@Composable
+internal fun ManualReadoutRowPlayButton(
+    requesting: Boolean,
+    set: ManualReadoutSet,
+    setNumber: Int,
+    canReadSet: Boolean,
+    onClick: () -> Unit,
+) {
+    val playButtonCornerPercent by animateFloatAsState(
+        targetValue = if (requesting) PLAY_BUTTON_REQUESTING_CORNER_PERCENT else PLAY_BUTTON_IDLE_CORNER_PERCENT,
+        label = "manualReadoutRowPlayButtonCorner",
+    )
+    FilledIconButton(
+        onClick = onClick,
+        enabled = canReadSet,
+        modifier = Modifier.size(52.dp),
+        shape = RoundedCornerShape(CornerSize(playButtonCornerPercent)),
+        colors =
+            IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+    ) {
+        Crossfade(targetState = requesting, label = "manualReadoutRowPlayIcon") { isRequesting ->
+            if (isRequesting) {
+                PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
+            } else {
+                KoDriverSymbol(
+                    icon = MaterialSymbols.PLAY_ARROW,
+                    contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
+                )
+            }
+        }
+    }
 }

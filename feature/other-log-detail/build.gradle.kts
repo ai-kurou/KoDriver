@@ -12,15 +12,15 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
-            implementation(projects.core.domain)
-            implementation(projects.core.telemetryLogDomain)
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:domain"))
+            implementation(project(":core:telemetry-log-domain"))
             implementation(libs.compose.foundation)
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
         jvmTest.dependencies {
-            implementation(projects.core.aceWindowsDomain)
-            implementation(projects.core.lmuWindowsDomain)
+            implementation(project(":core:ace-windows-domain"))
+            implementation(project(":core:lmu-windows-domain"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesTest)
             implementation(libs.compose.uiTest)

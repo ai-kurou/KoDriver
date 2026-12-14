@@ -12,6 +12,7 @@ import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyReg
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
+import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
 import kurou.kodriver.domain.usecase.CheckHapticFeedbackAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
@@ -49,7 +50,16 @@ import org.koin.dsl.module
 public val mainModule: Module =
     module {
         // ViewModel
-        viewModel { AppScreenViewModel(get(), currentAppVersion(), get(), get(), get()) }
+        viewModel {
+            AppScreenViewModel(
+                get(),
+                currentAppVersion(),
+                get(),
+                get(),
+                get(),
+                ObserveWakeWordHotkeyRegistrationStateUseCase(get()),
+            )
+        }
         viewModelOf(::ConnectionBannerViewModel)
         viewModelOf(::LowVolumeWarningViewModel)
         // 手動タブのバッジ用に、手動読み上げ対応シミュレーターのセットとホットキー登録状態を引けるようにする（集計は選択中のシミュレーターのみ）

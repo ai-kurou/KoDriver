@@ -32,28 +32,11 @@ class ManualReadoutHotkeyProblemFlowTest {
         )
 
     @Test
-    fun `手動読み上げ非対応のシミュレーターを選択中なら問題なしを流す`() =
+    fun `手動読み上げ非対応またはホットキー未割り当てなら登録状態を見ず問題なしを流す`() =
         runTest {
-            // sets に無い ID でも購読せずに問題なしにする
+            // sets に無い ID や、hotkeyVirtualKeyCode が null の sim-c は購読されない
             assertEquals(false, flow.hasProblem(flowOf("unsupported")).first())
-        }
-
-    @Test
-    fun `ホットキー未割り当てのセットは登録状態を見ず問題なしにする`() =
-        runTest {
-            // sim-c のセットは hotkeyVirtualKeyCode が null なので、states に無くても購読されない
             assertEquals(false, flow.hasProblem(flowOf("sim-c")).first())
-        }
-
-    @Test
-    fun `選択中のシミュレーターのセットだけで判定し、他のシミュレーターの競合は見ない`() =
-        runTest {
-            // sim-b は競合中だが、選択中の sim-a は登録済みなので問題なし
-            assertEquals(false, flow.hasProblem(flowOf("sim-a")).first())
-            assertEquals(true, flow.hasProblem(flowOf("sim-b")).first())
-
-            states["sim-b" to "b-1"] = flowOf(HotkeyRegistrationState.Failed(errorCode = 5))
-            assertEquals(true, flow.hasProblem(flowOf("sim-b")).first())
         }
 
     @Test

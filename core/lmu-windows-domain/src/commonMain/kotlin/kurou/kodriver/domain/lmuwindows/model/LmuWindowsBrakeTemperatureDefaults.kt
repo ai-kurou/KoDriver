@@ -10,7 +10,7 @@ public const val LMU_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MAX: Int =
 /** 警告判定時の全輪の最高ブレーキ温度（整数の摂氏）に置換するプレースホルダー。過熱警告と手動読み上げで使う。 */
 public const val LMU_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER: String = "{celsius}"
 
-/** 最も高温のブレーキの輪名（フロントレフト等）に置換するプレースホルダー。過熱警告で使う。 */
+/** 最も高温のブレーキの輪名（フロントレフト等）に置換するプレースホルダー。過熱警告と手動読み上げで使う。 */
 public const val LMU_WINDOWS_BRAKE_TEMPERATURE_WHEEL_PLACEHOLDER: String = "{wheel}"
 
 /** 輪名・温度プレースホルダーを含むブレーキ過熱警告の既定文言。DataStore の初期値とリセット値に使用する。 */

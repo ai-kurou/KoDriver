@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.launch
 import kurou.kodriver.core.designsystem.AppBackHandler
@@ -63,7 +64,7 @@ public fun AutoReadoutContent(
     detailContent: @Composable (AutoReadoutListItemType) -> Unit = {},
 ) {
     val viewModel: AutoReadoutListViewModel = koinViewModel()
-    val uiState by viewModel.uiState.collectAsStateInLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     AutoReadoutContent(
         uiState = uiState,
         onMove = viewModel::moveItem,

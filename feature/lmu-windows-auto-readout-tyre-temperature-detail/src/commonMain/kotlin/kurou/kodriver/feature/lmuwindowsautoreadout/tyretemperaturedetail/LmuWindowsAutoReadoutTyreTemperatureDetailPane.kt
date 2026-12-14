@@ -2,9 +2,10 @@ package kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -220,14 +220,17 @@ internal fun LmuWindowsAutoReadoutTyreTemperatureDetailPaneContent(
                     DetailPaneSubtitle(
                         text = stringResource(Res.string.tyre_temperature_vehicle_class_target_subtitle),
                     )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
-                        verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.extraSmall),
+                    FlexBox(
                         modifier =
                             Modifier.fillMaxWidth().padding(
                                 horizontal = KoDriverSpacing.extraSmall,
                                 vertical = KoDriverSpacing.extraSmall,
                             ),
+                        config =
+                            FlexBoxConfig {
+                                wrap(FlexWrap.Wrap)
+                                gap(KoDriverSpacing.extraSmall)
+                            },
                     ) {
                         listOf(
                             Triple(
@@ -352,14 +355,17 @@ internal fun LmuWindowsAutoReadoutTyreTemperatureDetailPaneContent(
                             )
                         },
                     )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
-                        verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
+                    FlexBox(
                         modifier =
                             Modifier.fillMaxWidth().padding(
                                 horizontal = KoDriverSpacing.extraSmall,
                                 vertical = KoDriverSpacing.extraSmall,
                             ),
+                        config =
+                            FlexBoxConfig {
+                                wrap(FlexWrap.Wrap)
+                                gap(KoDriverSpacing.small)
+                            },
                     ) {
                         phaseLabels.forEach { (phase, label) ->
                             val selected = phase in uiState.lowWarningPhases

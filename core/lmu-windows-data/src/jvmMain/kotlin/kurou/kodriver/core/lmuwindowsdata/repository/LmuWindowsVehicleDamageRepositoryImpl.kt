@@ -18,8 +18,8 @@ internal class LmuWindowsVehicleDamageRepositoryImpl(
     private fun readDamage(buffer: ByteBuffer): LmuWindowsVehicleDamageData? {
         val vehicleBase = LmuWindowsMapper.findPlayerVehicleBase(buffer) ?: return null
         return LmuWindowsVehicleDamageData(
-            overheating = buffer.get(vehicleBase + OFF_OVERHEATING).toInt() != 0,
-            partDetached = buffer.get(vehicleBase + OFF_PART_DETACHED).toInt() != 0,
+            overheating = buffer[vehicleBase + OFF_OVERHEATING].toInt() != 0,
+            partDetached = buffer[vehicleBase + OFF_PART_DETACHED].toInt() != 0,
             lastImpactMagnitude = buffer.getDouble(vehicleBase + OFF_LAST_IMPACT_MAGNITUDE),
         )
     }
