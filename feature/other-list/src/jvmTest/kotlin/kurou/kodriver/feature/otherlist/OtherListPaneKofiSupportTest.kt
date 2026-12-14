@@ -4,8 +4,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import io.mockk.confirmVerified
@@ -14,6 +16,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Rule
 import org.junit.Test
+import kotlin.test.assertTrue
 
 class OtherListPaneKofiSupportTest {
     @get:Rule
@@ -51,6 +54,16 @@ class OtherListPaneKofiSupportTest {
 
         verify(exactly = 1) { uriHandler.openUri("https://ko-fi.com/saitouyusuke") }
         confirmVerified(uriHandler)
+    }
+
+    @Test
+    fun `Ko-fi支援ボタンはデータ・ログカテゴリより下の最下部に置かれる`() {
+        setPane(listOf(OtherListItemType.Support, OtherListItemType.ShowLogs))
+
+        val logsBottom = rule.onNodeWithText("ログを表示").getUnclippedBoundsInRoot().bottom
+        val kofiTop = rule.onNodeWithContentDescription("Ko-fi で開発を支援する").getUnclippedBoundsInRoot().top
+
+        assertTrue(kofiTop >= logsBottom)
     }
 
     @Test
