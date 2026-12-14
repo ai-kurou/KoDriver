@@ -1,6 +1,6 @@
 package kurou.kodriver.feature.main
 
 /**
- * currentAppVersion のプラットフォーム別実装を要求する expect 宣言。
+ * このアプリのバージョン名。ビルド時に生成した定数を返す。
  */
-public expect fun currentAppVersion(): String
+public fun currentAppVersion(): String = GENERATED_APP_VERSION
