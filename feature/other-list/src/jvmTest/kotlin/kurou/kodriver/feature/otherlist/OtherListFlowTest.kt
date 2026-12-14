@@ -142,6 +142,23 @@ class OtherListFlowTest {
         }
 
     @Test
+    fun `アプリ内更新の状態を一覧の状態へ反映する`() =
+        runTest {
+            appUpdate.update {
+                OtherListAppUpdateUiState(
+                    hasAppUpdate = true,
+                    inAppUpdateSupported = true,
+                    install = OtherListAppUpdateInstallState.Preparing,
+                )
+            }
+
+            val state = createFlow().uiState.first()
+
+            assertEquals(true, state.inAppUpdateSupported)
+            assertEquals(OtherListAppUpdateInstallState.Preparing, state.appUpdateInstall)
+        }
+
+    @Test
     fun `TTS案内を差し替えて順序を整え利用可能時には除去する`() =
         runTest {
             val items = listOf(OtherListItemType.KeepScreenOn, OtherListItemType.TtsLanguageDataMissing)

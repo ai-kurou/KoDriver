@@ -43,6 +43,7 @@ import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
 import kurou.kodriver.data.process.JvmSimulatorProcessRepository
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
 import kurou.kodriver.data.release.HttpAppUpdateDownloader
+import kurou.kodriver.data.release.UnsupportedAppInstaller
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.debug.repository.DebugReadoutRequestRepository
@@ -64,6 +65,7 @@ import kurou.kodriver.domain.overlay.repository.OverlayTextSizePreferencesReposi
 import kurou.kodriver.domain.overlay.repository.OverlayVisiblePreferencesRepository
 import kurou.kodriver.domain.overlay.repository.OverlayWindowBoundsPreferencesRepository
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
+import kurou.kodriver.domain.repository.AppInstaller
 import kurou.kodriver.domain.repository.AppUpdateDownloader
 import kurou.kodriver.domain.repository.AppUpdateRepository
 import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
@@ -237,6 +239,7 @@ private fun desktopDataModulePlatform() =
         single<AppUpdateRepository> { GitHubAppReleaseRepository() }
         // アプリ更新のインストーラーのダウンロード・ハッシュ検証（Desktop 専用。Android はアプリ内更新を行わない）
         single<AppUpdateDownloader> { HttpAppUpdateDownloader() }
+        single<AppInstaller> { UnsupportedAppInstaller() }
         // 画面スリープ抑止（プラットフォーム固有実装。Desktop は no-op 相当）
         single<KeepScreenOnEnabledRepository> { JvmKeepScreenOnEnabledRepository() }
         // Dynamic Color（プラットフォーム固有実装。Desktop は no-op 相当。Android 12+ でのみ意味を持つ）
