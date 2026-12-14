@@ -16,10 +16,12 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -343,6 +345,7 @@ private fun FeedbackEmailField(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FeedbackSendButton(
     uiState: OtherFeedbackDetailUiState,
@@ -360,7 +363,7 @@ private fun FeedbackSendButton(
             label = "feedbackSendButtonContent",
         ) { sending ->
             if (sending) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                LoadingIndicator(modifier = Modifier.size(20.dp), color = LocalContentColor.current)
             } else {
                 Text(stringResource(Res.string.feedback_send))
             }
