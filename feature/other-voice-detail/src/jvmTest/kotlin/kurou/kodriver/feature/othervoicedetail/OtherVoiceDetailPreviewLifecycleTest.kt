@@ -78,7 +78,7 @@ class OtherVoiceDetailPreviewLifecycleTest {
                 coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } coAnswers {
                     // キャンセルに協調しない外部処理が、新しい試聴開始後に終了する状況を再現する。
                     withContext(NonCancellable) { oldFinish.await() }
-                    if (throwsOnOldFinish) throw IllegalStateException("古い試聴の失敗")
+                    check(!throwsOnOldFinish) { "古い試聴の失敗" }
                 }
                 coEvery { speakText("試聴", volume = 42, voiceId = VOICE_ID_UNSPECIFIED) } coAnswers { newFinish.await() }
                 val viewModel = createViewModel()
