@@ -546,18 +546,25 @@ class AppTest {
         selectSimulator(simulatorDisplayName)
         clickItem("手動")
         waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
-        // 追加ボタンはアイコンとテキストが結合されるため、結合前のノードを押す
-        rule.onNodeWithText("セットを追加", useUnmergedTree = true).performClick()
-        rule.waitForIdle()
-        waitUntilDisplayed("${simulatorShortName}セット1")
-        waitUntilNotDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
-
-        // 設定はテスト間で共有されるため、空状態のテストに影響しないよう追加したセットを削除する
-        rule.onNodeWithText("${simulatorShortName}セット1").performTouchInput { longClick() }
-        rule.waitForIdle()
-        clickItem("削除")
-        clickItem("削除")
+        // 設定はテスト間で共有されるため、途中で失敗しても追加したセットが残らないよう finally で削除する
+        try {
+            // 追加ボタンはアイコンとテキストが結合されるため、結合前のノードを押す
+            rule.onNodeWithText("セットを追加", useUnmergedTree = true).performClick()
+            rule.waitForIdle()
+            waitUntilDisplayed("${simulatorShortName}セット1")
+            waitUntilNotDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+        } finally {
+            deleteManualReadoutSetIfPresent("${simulatorShortName}セット1")
+        }
         waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+    }
+
+    private fun deleteManualReadoutSetIfPresent(setTitle: String) {
+        if (rule.onAllNodes(hasText(setTitle)).fetchSemanticsNodes().isEmpty()) return
+        rule.onNodeWithText(setTitle).performTouchInput { longClick() }
+        rule.waitForIdle()
+        clickItem("削除")
+        clickItem("削除")
     }
 
     private fun assertManualReadoutEmptyState(

@@ -421,18 +421,25 @@ class MainActivityTest {
         waitUntilDisplayed("手動")
         clickItem("手動")
         waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
-        // 追加ボタンはアイコンとテキストが結合されるため、結合前のノードを押す
-        composeTestRule.onNodeWithText("セットを追加", useUnmergedTree = true).performClick()
-        composeTestRule.waitForIdle()
-        waitUntilDisplayed("${simulatorShortName}セット1")
-        waitUntilNotDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
-
-        // 設定はテスト間で共有されるため、空状態のテストに影響しないよう追加したセットを削除する
-        composeTestRule.onNodeWithText("${simulatorShortName}セット1").performTouchInput { longClick() }
-        composeTestRule.waitForIdle()
-        clickItem("削除")
-        clickItem("削除")
+        // 設定はテスト間で共有されるため、途中で失敗しても追加したセットが残らないよう finally で削除する
+        try {
+            // 追加ボタンはアイコンとテキストが結合されるため、結合前のノードを押す
+            composeTestRule.onNodeWithText("セットを追加", useUnmergedTree = true).performClick()
+            composeTestRule.waitForIdle()
+            waitUntilDisplayed("${simulatorShortName}セット1")
+            waitUntilNotDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+        } finally {
+            deleteManualReadoutSetIfPresent("${simulatorShortName}セット1")
+        }
         waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+    }
+
+    private fun deleteManualReadoutSetIfPresent(setTitle: String) {
+        if (composeTestRule.onAllNodes(hasText(setTitle)).fetchSemanticsNodes().isEmpty()) return
+        composeTestRule.onNodeWithText(setTitle).performTouchInput { longClick() }
+        composeTestRule.waitForIdle()
+        clickItem("削除")
+        clickItem("削除")
     }
 
     private fun assertManualReadoutEmptyState(
