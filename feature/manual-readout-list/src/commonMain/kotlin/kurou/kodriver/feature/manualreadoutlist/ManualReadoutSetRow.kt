@@ -103,10 +103,6 @@ internal fun ManualReadoutSetRow(
     val cardShape = CardDefaults.elevatedShape
     val haptic = LocalHapticFeedback.current
     var requestCount by remember { mutableIntStateOf(0) }
-    val playButtonCornerPercent by animateFloatAsState(
-        targetValue = if (requestCount != 0) PLAY_BUTTON_REQUESTING_CORNER_PERCENT else PLAY_BUTTON_IDLE_CORNER_PERCENT,
-        label = "manualReadoutRowPlayButtonCorner",
-    )
     LaunchedEffect(requestCount) {
         if (requestCount != 0) {
             delay(REQUEST_FEEDBACK_MS)
@@ -167,34 +163,17 @@ internal fun ManualReadoutSetRow(
                     ManualReadoutHotkeyChip(set, hasProblem = hasHotkeyProblem)
                 }
             }
-            FilledIconButton(
+            ManualReadoutRowPlayButton(
+                requesting = requestCount != 0,
+                set = set,
+                setNumber = setNumber,
+                canReadSet = canReadSet,
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                     onReadSet()
                     requestCount++
                 },
-                enabled = canReadSet,
-                modifier = Modifier.size(52.dp),
-                shape = RoundedCornerShape(CornerSize(playButtonCornerPercent)),
-                colors =
-                    IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-            ) {
-                Crossfade(targetState = requestCount != 0, label = "manualReadoutRowPlayIcon") { requesting ->
-                    if (requesting) {
-                        PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
-                    } else {
-                        KoDriverSymbol(
-                            icon = MaterialSymbols.PLAY_ARROW,
-                            contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
-                        )
-                    }
-                }
-            }
+            )
         }
     }
 }
@@ -312,4 +291,43 @@ internal fun ManualReadoutListDeleteConfirmDialog(
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )
+}
+
+/** 手動読み上げの行の再生ボタン。読み上げ要求中だけ円から角丸四角へ変形する。 */
+@Composable
+internal fun ManualReadoutRowPlayButton(
+    requesting: Boolean,
+    set: ManualReadoutSet,
+    setNumber: Int,
+    canReadSet: Boolean,
+    onClick: () -> Unit,
+) {
+    val playButtonCornerPercent by animateFloatAsState(
+        targetValue = if (requesting) PLAY_BUTTON_REQUESTING_CORNER_PERCENT else PLAY_BUTTON_IDLE_CORNER_PERCENT,
+        label = "manualReadoutRowPlayButtonCorner",
+    )
+    FilledIconButton(
+        onClick = onClick,
+        enabled = canReadSet,
+        modifier = Modifier.size(52.dp),
+        shape = RoundedCornerShape(CornerSize(playButtonCornerPercent)),
+        colors =
+            IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+    ) {
+        Crossfade(targetState = requesting, label = "manualReadoutRowPlayIcon") { isRequesting ->
+            if (isRequesting) {
+                PlayingEqualizer(stringResource(Res.string.manual_readout_list_requesting))
+            } else {
+                KoDriverSymbol(
+                    icon = MaterialSymbols.PLAY_ARROW,
+                    contentDescription = manualReadoutPlayButtonDescription(set, setNumber),
+                )
+            }
+        }
+    }
 }

@@ -347,7 +347,7 @@ private fun FeedbackEmailField(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun FeedbackSendButton(
+internal fun FeedbackSendButton(
     uiState: OtherFeedbackDetailUiState,
     onSend: () -> Unit,
 ) {
