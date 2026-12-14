@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -492,22 +493,22 @@ class AppTest {
 
     @Test
     fun `LMUの手動タブでセットを追加するとセットが一覧に表示される`() {
-        assertManualReadoutAddSet("Le Mans Ultimate（Windows版）", "LMU (Win)")
+        assertManualReadoutAddSet("Le Mans Ultimate（Windows版）", "LMU (Win)", "燃料残量")
     }
 
     @Test
     fun `GT7の手動タブでセットを追加するとセットが一覧に表示される`() {
-        assertManualReadoutAddSet("Gran Turismo 7（PS5）", "GT7")
+        assertManualReadoutAddSet("Gran Turismo 7（PS5）", "GT7", "燃料残量")
     }
 
     @Test
     fun `ACEの手動タブでセットを追加するとセットが一覧に表示される`() {
-        assertManualReadoutAddSet("Assetto Corsa EVO（Windows版）", "ACE (Win)")
+        assertManualReadoutAddSet("Assetto Corsa EVO（Windows版）", "ACE (Win)", "燃料残量")
     }
 
     @Test
     fun `ACRの手動タブでセットを追加するとセットが一覧に表示される`() {
-        assertManualReadoutAddSet("Assetto Corsa Rally（Windows版）", "ACR (Win)")
+        assertManualReadoutAddSet("Assetto Corsa Rally（Windows版）", "ACR (Win)", "ブレーキ温度")
     }
 
     @Test
@@ -541,6 +542,7 @@ class AppTest {
     private fun assertManualReadoutAddSet(
         simulatorDisplayName: String,
         simulatorShortName: String,
+        itemName: String,
     ) {
         setContent()
         selectSimulator(simulatorDisplayName)
@@ -553,6 +555,13 @@ class AppTest {
             rule.waitForIdle()
             waitUntilDisplayed("${simulatorShortName}セット1")
             waitUntilNotDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+            // セットを開いて項目を追加すると、追加した項目が詳細に表示される
+            clickItem("${simulatorShortName}セット1")
+            clickItem("＋ 項目を追加")
+            clickItem(itemName)
+            rule.waitUntil(timeoutMillis = 5_000L) {
+                rule.onAllNodes(hasContentDescription("${itemName}を削除")).fetchSemanticsNodes().isNotEmpty()
+            }
         } finally {
             deleteManualReadoutSetIfPresent("${simulatorShortName}セット1")
         }
@@ -561,7 +570,7 @@ class AppTest {
 
     private fun deleteManualReadoutSetIfPresent(setTitle: String) {
         if (rule.onAllNodes(hasText(setTitle)).fetchSemanticsNodes().isEmpty()) return
-        rule.onNodeWithText(setTitle).performTouchInput { longClick() }
+        rule.onAllNodes(hasText(setTitle)).onFirst().performTouchInput { longClick() }
         rule.waitForIdle()
         clickItem("削除")
         clickItem("削除")

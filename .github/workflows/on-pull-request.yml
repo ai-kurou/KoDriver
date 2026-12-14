@@ -25,7 +25,7 @@ jobs:
 
   update-module-graph:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     needs: module-graph-assert
     permissions:
       contents: write
