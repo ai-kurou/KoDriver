@@ -10,7 +10,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
+            implementation(project(":core:designsystem"))
         }
         jvmTest.dependencies {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
@@ -26,7 +26,7 @@ compose.resources {
 
 dependencies {
     // testFixturesApi の行は、app のテストコンパイルに型を中継するために必要
-    testFixturesApi(projects.core.domain)
+    testFixturesApi(project(":core:domain"))
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

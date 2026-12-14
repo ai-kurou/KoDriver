@@ -5,8 +5,8 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.core.domain)
-    implementation(projects.core.lmuWindowsDomain)
+    implementation(project(":core:domain"))
+    implementation(project(":core:lmu-windows-domain"))
     implementation(platform(libs.ktor.bom))
     implementation(libs.ktor.clientCore)
     implementation(libs.ktor.clientOkhttp)

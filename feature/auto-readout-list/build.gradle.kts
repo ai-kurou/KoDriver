@@ -13,12 +13,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.autoReadoutDomain)
-            implementation(projects.core.lmuWindowsDomain)
-            implementation(projects.core.aceWindowsDomain)
-            implementation(projects.core.acrWindowsDomain)
-            implementation(projects.core.gt7Ps5Domain)
-            implementation(projects.core.designsystem)
+            implementation(project(":core:auto-readout-domain"))
+            implementation(project(":core:lmu-windows-domain"))
+            implementation(project(":core:ace-windows-domain"))
+            implementation(project(":core:acr-windows-domain"))
+            implementation(project(":core:gt7-ps5-domain"))
+            implementation(project(":core:designsystem"))
             implementation(libs.compose.animation)
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material3.adaptive.navigation)
@@ -68,8 +68,8 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesImplementation(projects.core.domain)
-    testFixturesImplementation(projects.core.autoReadoutDomain)
+    testFixturesImplementation(project(":core:domain"))
+    testFixturesImplementation(project(":core:auto-readout-domain"))
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

@@ -9,9 +9,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.autoReadoutDomain)
-            implementation(projects.core.gt7Ps5Domain)
-            implementation(projects.core.designsystem)
+            implementation(project(":core:auto-readout-domain"))
+            implementation(project(":core:gt7-ps5-domain"))
+            implementation(project(":core:designsystem"))
         }
         jvmTest.dependencies {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

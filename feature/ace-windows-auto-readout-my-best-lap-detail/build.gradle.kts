@@ -9,9 +9,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.autoReadoutDomain)
-            implementation(projects.core.aceWindowsDomain)
-            implementation(projects.core.designsystem)
+            implementation(project(":core:auto-readout-domain"))
+            implementation(project(":core:ace-windows-domain"))
+            implementation(project(":core:designsystem"))
         }
         jvmTest.dependencies {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

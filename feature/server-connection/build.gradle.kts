@@ -10,7 +10,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.serverConnectionDomain)
+            implementation(project(":core:server-connection-domain"))
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

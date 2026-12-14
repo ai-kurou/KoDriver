@@ -10,10 +10,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
-            implementation(projects.core.domain)
-            implementation(projects.core.manualReadoutDomain)
-            implementation(projects.core.speechRecognitionDomain)
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:domain"))
+            implementation(project(":core:manual-readout-domain"))
+            implementation(project(":core:speech-recognition-domain"))
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
         jvmTest.dependencies {
@@ -33,9 +33,9 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesImplementation(projects.core.domain)
-    testFixturesImplementation(projects.core.manualReadoutDomain)
-    testFixturesImplementation(projects.core.speechRecognitionDomain)
+    testFixturesImplementation(project(":core:domain"))
+    testFixturesImplementation(project(":core:manual-readout-domain"))
+    testFixturesImplementation(project(":core:speech-recognition-domain"))
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

@@ -10,13 +10,13 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.autoReadoutDomain)
-            implementation(projects.core.telemetryLogDomain)
-            implementation(projects.core.aceWindowsDomain)
-            implementation(projects.core.domain)
-            implementation(projects.core.debugDomain)
-            implementation(projects.core.manualReadoutDomain)
-            implementation(projects.core.narrator)
+            implementation(project(":core:auto-readout-domain"))
+            implementation(project(":core:telemetry-log-domain"))
+            implementation(project(":core:ace-windows-domain"))
+            implementation(project(":core:domain"))
+            implementation(project(":core:debug-domain"))
+            implementation(project(":core:manual-readout-domain"))
+            implementation(project(":core:narrator"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
             implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))

@@ -13,12 +13,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
-            implementation(projects.core.domain)
-            implementation(projects.core.telemetryLogDomain)
-            implementation(projects.core.aceWindowsDomain)
-            implementation(projects.core.lmuWindowsDomain)
-            implementation(projects.core.gt7Ps5Domain)
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:domain"))
+            implementation(project(":core:telemetry-log-domain"))
+            implementation(project(":core:ace-windows-domain"))
+            implementation(project(":core:lmu-windows-domain"))
+            implementation(project(":core:gt7-ps5-domain"))
             implementation(libs.compose.material3)
             implementation(libs.compose.material.symbols)
             implementation(libs.androidx.lifecycle.runtimeCompose)
@@ -40,9 +40,9 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesImplementation(projects.core.domain)
+    testFixturesImplementation(project(":core:domain"))
     // testFixturesApi の行は、app のテストコンパイルに型を中継するために必要
-    testFixturesApi(projects.core.telemetryLogDomain)
+    testFixturesApi(project(":core:telemetry-log-domain"))
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

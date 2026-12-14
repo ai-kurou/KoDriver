@@ -12,14 +12,14 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.gt7Ps5Domain)
-            implementation(projects.core.designsystem)
-            implementation(projects.core.domain)
-            implementation(projects.core.manualReadoutDomain)
-            implementation(projects.core.speechRecognitionDomain)
-            implementation(projects.core.aceWindowsDomain)
-            implementation(projects.core.acrWindowsDomain)
-            implementation(projects.core.lmuWindowsDomain)
+            implementation(project(":core:gt7-ps5-domain"))
+            implementation(project(":core:designsystem"))
+            implementation(project(":core:domain"))
+            implementation(project(":core:manual-readout-domain"))
+            implementation(project(":core:speech-recognition-domain"))
+            implementation(project(":core:ace-windows-domain"))
+            implementation(project(":core:acr-windows-domain"))
+            implementation(project(":core:lmu-windows-domain"))
             implementation(libs.compose.foundation)
             implementation(libs.compose.animation)
             implementation(libs.compose.material.symbols)

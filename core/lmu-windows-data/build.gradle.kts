@@ -25,10 +25,10 @@ kotlin {
     sourceSets {
         named("jvmAndroidMain") {
             dependencies {
-                implementation(projects.core.domain)
-                implementation(projects.core.lmuWindowsDomain)
-                implementation(projects.core.autoReadoutDomain)
-                implementation(projects.core.serverConnectionDomain)
+                implementation(project(":core:domain"))
+                implementation(project(":core:lmu-windows-domain"))
+                implementation(project(":core:auto-readout-domain"))
+                implementation(project(":core:server-connection-domain"))
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(libs.kotlinx.coroutinesCore)
                 implementation(project.dependencies.platform(libs.koin.bom))
@@ -40,11 +40,11 @@ kotlin {
             }
         }
         jvmMain {
-            dependencies { implementation(projects.core.windowsSharedMemory) }
+            dependencies { implementation(project(":core:windows-shared-memory")) }
         }
         androidMain {
             dependencies {
-                implementation(projects.core.websocketClient)
+                implementation(project(":core:websocket-client"))
                 implementation(project.dependencies.platform(libs.ktor.bom))
                 implementation(libs.ktor.clientCore)
             }
@@ -56,7 +56,7 @@ kotlin {
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesTest)
             implementation(libs.androidx.datastore.core)
-            implementation(project(path = projects.core.windowsSharedMemory.path, configuration = "testArtifacts"))
+            implementation(project(path = ":core:windows-shared-memory", configuration = "testArtifacts"))
         }
         named("androidHostTest") {
             dependencies {

@@ -13,10 +13,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.domain)
-            implementation(projects.core.serverConnectionDomain)
-            implementation(projects.core.gt7Ps5Domain)
-            implementation(projects.core.designsystem)
+            implementation(project(":core:domain"))
+            implementation(project(":core:server-connection-domain"))
+            implementation(project(":core:gt7-ps5-domain"))
+            implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)
         }
         jvmTest.dependencies {
@@ -50,9 +50,9 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesImplementation(projects.core.domain)
-    testFixturesImplementation(projects.core.serverConnectionDomain)
-    testFixturesImplementation(projects.core.gt7Ps5Domain)
+    testFixturesImplementation(project(":core:domain"))
+    testFixturesImplementation(project(":core:server-connection-domain"))
+    testFixturesImplementation(project(":core:gt7-ps5-domain"))
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))

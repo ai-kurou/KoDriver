@@ -13,17 +13,17 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.domain)
-            implementation(projects.core.manualReadoutDomain)
-            implementation(projects.core.microphoneDomain)
-            implementation(projects.core.speechRecognitionDomain)
-            implementation(projects.core.gt7Ps5Domain)
-            implementation(projects.core.aceWindowsDomain)
-            implementation(projects.core.acrWindowsDomain)
-            implementation(projects.core.lmuWindowsDomain)
+            implementation(project(":core:domain"))
+            implementation(project(":core:manual-readout-domain"))
+            implementation(project(":core:microphone-domain"))
+            implementation(project(":core:speech-recognition-domain"))
+            implementation(project(":core:gt7-ps5-domain"))
+            implementation(project(":core:ace-windows-domain"))
+            implementation(project(":core:acr-windows-domain"))
+            implementation(project(":core:lmu-windows-domain"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
-            implementation(projects.core.designsystem)
+            implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)
         }
         androidMain.dependencies {
@@ -54,10 +54,10 @@ compose.resources {
 }
 
 dependencies {
-    testFixturesImplementation(projects.core.speechRecognitionDomain)
+    testFixturesImplementation(project(":core:speech-recognition-domain"))
     testFixturesImplementation(platform(libs.koin.bom))
     testFixturesImplementation(libs.koin.core)
     testFixturesImplementation(platform(libs.kotlinx.coroutines.bom))
     testFixturesImplementation(libs.kotlinx.coroutinesCore)
-    testFixturesImplementation(projects.core.domain)
+    testFixturesImplementation(project(":core:domain"))
 }
