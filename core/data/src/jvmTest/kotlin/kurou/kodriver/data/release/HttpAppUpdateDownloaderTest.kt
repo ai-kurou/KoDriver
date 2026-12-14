@@ -2,6 +2,7 @@ package kurou.kodriver.data.release
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.model.AppInstallerAsset
@@ -41,6 +42,14 @@ class HttpAppUpdateDownloaderTest {
         server.createContext("/redirect-without-location") { it.respond(302, ByteArray(0)) }
         server.createContext("/redirect-loop") { it.redirect(302, "/redirect-loop") }
         server.createContext("/redirect-disallowed") { it.redirect(302, "http://other.example.com/ok") }
+        server.createContext("/oversized") { it.respond(200, content + content) }
+        server.createContext("/slow") { exchange ->
+            exchange.sendResponseHeaders(200, content.size.toLong())
+            exchange.responseBody.write(content, 0, 100_000)
+            exchange.responseBody.flush()
+            Thread.sleep(2_000)
+            exchange.close()
+        }
         server.createContext("/truncated") { exchange ->
             exchange.sendResponseHeaders(200, content.size.toLong())
             exchange.responseBody.write(content, 0, 1_000)
@@ -97,7 +106,7 @@ class HttpAppUpdateDownloaderTest {
             assertTrue(progress.isNotEmpty())
             assertEquals(content.size.toLong(), progress.last().downloadedBytes)
             assertEquals(content.size.toLong(), progress.last().totalBytes)
-            assertEquals(listOf("KoDriver-update.msi"), directory.list()!!.toList())
+            assertEquals(listOf("KoDriver-update.msi"), directory.list().orEmpty().toList())
         }
 
     @Test
@@ -123,7 +132,7 @@ class HttpAppUpdateDownloaderTest {
 
             assertEquals(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.HashMismatch), states.last())
             assertTrue(states.none { it is AppUpdateDownloadState.Completed })
-            assertEquals(emptyList(), directory.list()!!.toList())
+            assertEquals(emptyList(), directory.list().orEmpty().toList())
         }
 
     @Test
@@ -132,7 +141,7 @@ class HttpAppUpdateDownloaderTest {
             val states = downloader().download(asset("/truncated")).toList()
 
             assertEquals(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.HashMismatch), states.last())
-            assertEquals(emptyList(), directory.list()!!.toList())
+            assertEquals(emptyList(), directory.list().orEmpty().toList())
         }
 
     @Test
@@ -142,7 +151,7 @@ class HttpAppUpdateDownloaderTest {
 
             downloader().download(asset("/ok", sha256 = "0".repeat(64))).toList()
 
-            assertEquals(emptyList(), directory.list()!!.toList())
+            assertEquals(emptyList(), directory.list().orEmpty().toList())
         }
 
     @Test
@@ -163,8 +172,29 @@ class HttpAppUpdateDownloaderTest {
                     states.last(),
                     case,
                 )
-                assertEquals(emptyList(), directory.list()!!.toList(), case)
+                assertEquals(emptyList(), directory.list().orEmpty().toList(), case)
             }
+        }
+
+    @Test
+    fun `公開サイズを超えて受信したときDownloadFailedを流しファイルを残さない`() =
+        runTest {
+            val states = downloader().download(asset("/oversized")).toList()
+
+            assertEquals(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.DownloadFailed), states.last())
+            assertEquals(emptyList(), directory.list().orEmpty().toList())
+        }
+
+    @Test
+    fun `ダウンロード途中でキャンセルしたときファイルを残さない`() =
+        runTest {
+            val first = downloader().download(asset("/slow")).first()
+
+            assertIs<AppUpdateDownloadState.Progress>(first)
+            // 読み取り中のブロッキング read が戻った後に後始末されるため、完了を待つ
+            val deadline = System.currentTimeMillis() + 10_000
+            while (directory.exists() && System.currentTimeMillis() < deadline) Thread.sleep(50)
+            assertEquals(emptyList(), directory.list().orEmpty().toList())
         }
 
     @Test
@@ -210,6 +240,7 @@ class HttpAppUpdateDownloaderTest {
             "http://github.com/ai-kurou/KoDriver/releases/download/v1.0.0/a.msi" to false,
             "https://github.com/other/Repo/releases/download/v1.0.0/a.msi" to false,
             "https://github.com/ai-kurou/KoDriver/archive/main.zip" to false,
+            "https://raw.githubusercontent.com/ai-kurou/KoDriver/main/a.msi" to false,
             "https://githubusercontent.com.evil.example/a.msi" to false,
             "https://evilgithubusercontent.com/a.msi" to false,
             "https://user@github.com/ai-kurou/KoDriver/releases/download/v1/a.msi" to false,

@@ -15,6 +15,7 @@ import kurou.kodriver.domain.model.AppUpdateDownloadFailure
 import kurou.kodriver.domain.model.AppUpdateDownloadState
 import kurou.kodriver.domain.repository.AppUpdateDownloader
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.HttpURLConnection
@@ -28,6 +29,7 @@ private const val PART_FILE_SUFFIX = ".part"
 private const val BUFFER_SIZE_BYTES = 64 * 1024
 private const val MAX_REDIRECTS = 5
 private const val PERCENT = 100
+private val ALLOWED_ASSET_HOSTS = setOf("objects.githubusercontent.com", "release-assets.githubusercontent.com")
 private const val HTTP_TEMPORARY_REDIRECT = 307
 private const val HTTP_PERMANENT_REDIRECT = 308
 private val REDIRECT_CODES =
@@ -63,7 +65,10 @@ internal class HttpAppUpdateDownloader(
                 send(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.DownloadFailed))
             } finally {
                 part.delete()
-                if (!completed) target.delete()
+                if (!completed) {
+                    target.delete()
+                    dir.delete()
+                }
             }
         }.flowOn(Dispatchers.IO)
 
@@ -83,7 +88,7 @@ internal class HttpAppUpdateDownloader(
         try {
             connection.inputStream.use { input ->
                 part.outputStream().use { output ->
-                    copyWithProgress(input, output, digest, totalBytes)
+                    copyWithProgress(input, output, digest, totalBytes, installer.sizeBytes)
                 }
             }
         } finally {
@@ -104,6 +109,7 @@ internal class HttpAppUpdateDownloader(
         output: OutputStream,
         digest: MessageDigest,
         totalBytes: Long,
+        maxBytes: Long,
     ) {
         val buffer = ByteArray(BUFFER_SIZE_BYTES)
         var downloaded = 0L
@@ -115,6 +121,8 @@ internal class HttpAppUpdateDownloader(
             output.write(buffer, 0, read)
             digest.update(buffer, 0, read)
             downloaded += read
+            // 公開されたサイズを超える応答は異常とみなし、ディスクを消費する前に中止する
+            if (downloaded > maxBytes) throw IOException("受信サイズが公開サイズ($maxBytes)を超えた")
             val percent = downloaded * PERCENT / totalBytes
             if (percent != lastPercent) {
                 lastPercent = percent
@@ -143,11 +151,11 @@ internal class HttpAppUpdateDownloader(
     }
 }
 
-/** GitHub Releases のこのリポジトリの asset、またはその配信先（githubusercontent.com）の https URI だけ許可する。 */
+/** GitHub Releases のこのリポジトリの asset、またはその配信先（objects / release-assets.githubusercontent.com）の https URI だけ許可する。 */
 internal fun URI.isAllowedAppUpdateDownloadUri(): Boolean {
     if (scheme != "https" || rawFragment != null || rawUserInfo != null || port != -1) return false
     val host = host ?: return false
     val isReleaseAsset =
         host == "github.com" && rawPath?.startsWith("/ai-kurou/KoDriver/releases/download/") == true
-    return isReleaseAsset || host.endsWith(".githubusercontent.com")
+    return isReleaseAsset || host in ALLOWED_ASSET_HOSTS
 }
