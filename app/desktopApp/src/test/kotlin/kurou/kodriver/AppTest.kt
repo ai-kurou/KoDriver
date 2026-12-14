@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -490,6 +491,26 @@ class AppTest {
     }
 
     @Test
+    fun `LMUの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Le Mans Ultimate（Windows版）", "LMU (Win)")
+    }
+
+    @Test
+    fun `GT7の手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Gran Turismo 7（PS5）", "GT7")
+    }
+
+    @Test
+    fun `ACEの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Assetto Corsa EVO（Windows版）", "ACE (Win)")
+    }
+
+    @Test
+    fun `ACRの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Assetto Corsa Rally（Windows版）", "ACR (Win)")
+    }
+
+    @Test
     fun `LMU選択時に音声タブを開くと呼びかけの案内を表示する`() {
         assertSpeechRecognitionGuide("Le Mans Ultimate（Windows版）")
     }
@@ -515,6 +536,28 @@ class AppTest {
         waitUntilDisplayed("音声")
         clickItem("音声")
         waitUntilDisplayed("まずはこう呼びかけます")
+    }
+
+    private fun assertManualReadoutAddSet(
+        simulatorDisplayName: String,
+        simulatorShortName: String,
+    ) {
+        setContent()
+        selectSimulator(simulatorDisplayName)
+        clickItem("手動")
+        waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+        // 追加ボタンはアイコンとテキストが結合されるため、結合前のノードを押す
+        rule.onNodeWithText("セットを追加", useUnmergedTree = true).performClick()
+        rule.waitForIdle()
+        waitUntilDisplayed("${simulatorShortName}セット1")
+        waitUntilNotDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+
+        // 設定はテスト間で共有されるため、空状態のテストに影響しないよう追加したセットを削除する
+        rule.onNodeWithText("${simulatorShortName}セット1").performTouchInput { longClick() }
+        rule.waitForIdle()
+        clickItem("削除")
+        clickItem("削除")
+        waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
     }
 
     private fun assertManualReadoutEmptyState(
