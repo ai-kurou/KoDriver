@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CornerRounding
 import androidx.compose.foundation.shape.MorphPolygonShape
@@ -41,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import dev.vicart.compose.material.symbols.MaterialSymbols
 import dev.vicart.compose.material.symbols.SymbolIcon
 import kurou.kodriver.core.designsystem.KoDriverSpacing
@@ -73,6 +73,9 @@ public val speechRecognitionChipOverlayInset: ProvidedValue<Dp> =
 private val CHIP_ICON_SIZE = 24.dp
 private val CHIP_SHADOW_ELEVATION = 4.dp
 private val RING_INSET = 3.dp
+
+/** 星形のとき、リングを星形の谷の内側へ収めるための縁からの余白。 */
+private val RING_INSET_STAR = 6.5.dp
 private val RING_STROKE_WIDTH = 3.dp
 private const val RING_TRACK_ALPHA = 0.2f
 
@@ -90,7 +93,7 @@ private const val COMMAND_PULSE_COUNT = 3
 private const val CHIP_SHAPE_MORPH_MILLIS = 300
 private const val CHIP_CIRCLE_VERTEX_COUNT = 16
 private const val CHIP_STAR_POINT_COUNT = 8
-private const val CHIP_STAR_INNER_RADIUS = 0.88f
+private const val CHIP_STAR_INNER_RADIUS = 0.72f
 private const val CHIP_STAR_ROUNDING = 0.5f
 private const val COMMAND_PULSE_MILLIS = 700
 private const val COMMAND_PULSE_START_RADIUS_FRACTION = 0.4f
@@ -278,6 +281,7 @@ internal fun SpeechRecognitionChip(
                 step = ringStep,
                 color = animatedContentColor,
                 thresholdAngle = volumeRingThresholdAngle(uiState.effectiveCutThreshold),
+                starProgress = { shapeProgress.value },
             )
         }
     }
@@ -306,6 +310,7 @@ private fun VolumeRing(
     step: Int,
     color: Color,
     thresholdAngle: Float,
+    starProgress: () -> Float,
 ) {
     // 前回の段階は再コンポーズを起こさないよう、スナップショット状態ではなく単なる配列で持つ
     val previousStep = remember { intArrayOf(step) }
@@ -314,10 +319,12 @@ private fun VolumeRing(
         animationSpec = tween(durationMillis = volumeRingAnimationMillis(rising = step > previousStep[0])),
     )
     SideEffect { previousStep[0] = step }
-    Canvas(modifier = Modifier.fillMaxSize().padding(RING_INSET)) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
         val strokeWidth = RING_STROKE_WIDTH.toPx()
-        val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
-        val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
+        // 星形へ変形するほど、リングを谷の内側へ寄せる。進み具合は描画時にだけ読む
+        val inset = lerp(RING_INSET, RING_INSET_STAR, starProgress().coerceIn(0f, 1f)).toPx()
+        val arcSize = Size(size.width - strokeWidth - 2 * inset, size.height - strokeWidth - 2 * inset)
+        val topLeft = Offset(inset + strokeWidth / 2, inset + strokeWidth / 2)
         drawArc(
             color = color.copy(alpha = RING_TRACK_ALPHA),
             startAngle = RING_START_ANGLE,
