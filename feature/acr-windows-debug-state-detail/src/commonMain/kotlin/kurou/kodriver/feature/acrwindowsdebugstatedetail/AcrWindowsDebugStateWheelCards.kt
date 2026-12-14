@@ -1,13 +1,10 @@
 package kurou.kodriver.feature.acrwindowsdebugstatedetail
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import kurou.kodriver.core.designsystem.DebugStateHeatTile
 import kurou.kodriver.core.designsystem.DebugStateUnavailableContent
-import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.DebugStateWheelGrid
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.util.formatCelsius
@@ -45,20 +42,28 @@ private fun WheelGrid(
         DebugStateUnavailableContent()
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
-        // WheelIndex は FL, FR, RL, RR の順なので、2 個ずつで前輪と後輪の行になる。
-        WheelIndex.entries.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
-                row.forEach { wheel ->
-                    DebugStateHeatTile(
-                        text = stringResource(valueRes, wheel.label(), values[wheel] ?: "-"),
-                        heatLevel = null,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-    }
+    DebugStateWheelGrid(
+        frontLeft = { WheelValueTile(values, WheelIndex.FRONT_LEFT, valueRes, it) },
+        frontRight = { WheelValueTile(values, WheelIndex.FRONT_RIGHT, valueRes, it) },
+        rearLeft = { WheelValueTile(values, WheelIndex.REAR_LEFT, valueRes, it) },
+        rearRight = { WheelValueTile(values, WheelIndex.REAR_RIGHT, valueRes, it) },
+    )
+}
+
+// デバッグ表示専用の固定4輪分Mapのため、ImmutableMap化のコストに見合わない。
+@Suppress("UnstableCollections")
+@Composable
+private fun WheelValueTile(
+    values: Map<WheelIndex, String>,
+    wheel: WheelIndex,
+    valueRes: StringResource,
+    modifier: Modifier,
+) {
+    DebugStateHeatTile(
+        text = stringResource(valueRes, wheel.label(), values[wheel] ?: "-"),
+        heatLevel = null,
+        modifier = modifier,
+    )
 }
 
 private fun WheelIndex.label(): String =

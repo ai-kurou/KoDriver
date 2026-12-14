@@ -1,13 +1,10 @@
 package kurou.kodriver.feature.lmuwindowsdebugstatedetail
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import kurou.kodriver.core.designsystem.DebugStateHeatTile
 import kurou.kodriver.core.designsystem.DebugStateUnavailableContent
-import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.DebugStateWheelGrid
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.model.CelsiusReading
 import kurou.kodriver.domain.model.WheelIndex
@@ -27,36 +24,20 @@ internal fun TyreCarcassTemperatureContent(tyreCarcassTemperature: LmuWindowsTyr
         DebugStateUnavailableContent()
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
-            WheelCarcassTemperatureText(
-                wheels,
-                WheelIndex.FRONT_LEFT,
-                Res.string.debug_state_wheel_temperature_fl,
-                Modifier.weight(1f),
-            )
-            WheelCarcassTemperatureText(
-                wheels,
-                WheelIndex.FRONT_RIGHT,
-                Res.string.debug_state_wheel_temperature_fr,
-                Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
-            WheelCarcassTemperatureText(
-                wheels,
-                WheelIndex.REAR_LEFT,
-                Res.string.debug_state_wheel_temperature_rl,
-                Modifier.weight(1f),
-            )
-            WheelCarcassTemperatureText(
-                wheels,
-                WheelIndex.REAR_RIGHT,
-                Res.string.debug_state_wheel_temperature_rr,
-                Modifier.weight(1f),
-            )
-        }
-    }
+    DebugStateWheelGrid(
+        frontLeft = {
+            WheelCarcassTemperatureText(wheels, WheelIndex.FRONT_LEFT, Res.string.debug_state_wheel_temperature_fl, it)
+        },
+        frontRight = {
+            WheelCarcassTemperatureText(wheels, WheelIndex.FRONT_RIGHT, Res.string.debug_state_wheel_temperature_fr, it)
+        },
+        rearLeft = {
+            WheelCarcassTemperatureText(wheels, WheelIndex.REAR_LEFT, Res.string.debug_state_wheel_temperature_rl, it)
+        },
+        rearRight = {
+            WheelCarcassTemperatureText(wheels, WheelIndex.REAR_RIGHT, Res.string.debug_state_wheel_temperature_rr, it)
+        },
+    )
 }
 
 // デバッグ表示専用の固定4輪分Mapのため、ImmutableMap化のコストに見合わない。

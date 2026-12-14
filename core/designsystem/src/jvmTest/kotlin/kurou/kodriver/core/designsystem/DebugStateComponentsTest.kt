@@ -6,8 +6,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.generated.resources.Res
@@ -15,6 +18,7 @@ import kurou.kodriver.core.designsystem.generated.resources.simulator_name_ace_w
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_lmu_windows
 import org.junit.Rule
 import org.junit.Test
+import kotlin.test.assertTrue
 
 class DebugStateComponentsTest {
     @get:Rule
@@ -80,6 +84,28 @@ class DebugStateComponentsTest {
         (HeatLevel.entries.map { it.name } + listOf("-℃", "グリーンフラッグ", "未取得")).forEach {
             rule.onNodeWithText(it).assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun `4輪グリッドは前輪を上段に左から順に並べる`() {
+        rule.setContent {
+            KoDriverTheme {
+                DebugStateWheelGrid(
+                    frontLeft = { DebugStateHeatTile("FL", null, it.testTag("FL")) },
+                    frontRight = { DebugStateHeatTile("FR", null, it.testTag("FR")) },
+                    rearLeft = { DebugStateHeatTile("RL", null, it.testTag("RL")) },
+                    rearRight = { DebugStateHeatTile("RR", null, it.testTag("RR")) },
+                )
+            }
+        }
+
+        val fl = rule.onNodeWithTag("FL").fetchSemanticsNode().boundsInRoot
+        val fr = rule.onNodeWithTag("FR").fetchSemanticsNode().boundsInRoot
+        val rl = rule.onNodeWithTag("RL").fetchSemanticsNode().boundsInRoot
+        val rr = rule.onNodeWithTag("RR").fetchSemanticsNode().boundsInRoot
+        assertTrue(fl.left < fr.left && fl.top == fr.top)
+        assertTrue(rl.left < rr.left && rl.top == rr.top)
+        assertTrue(fl.bottom <= rl.top && fl.left == rl.left && fr.left == rr.left)
     }
 
     @Test
