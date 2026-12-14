@@ -437,6 +437,10 @@ class MainActivityTest {
             composeTestRule.waitUntil(timeoutMillis = 5_000L) {
                 composeTestRule.onAllNodes(hasContentDescription("${itemName}を削除")).fetchSemanticsNodes().isNotEmpty()
             }
+            // 幅の狭い画面では詳細を開くと一覧が隠れるため、削除する前に一覧へ戻す
+            if (composeTestRule.onAllNodes(hasContentDescription("戻る")).fetchSemanticsNodes().isNotEmpty()) {
+                navigateBack()
+            }
         } finally {
             deleteManualReadoutSetIfPresent("${simulatorShortName}セット1")
         }
