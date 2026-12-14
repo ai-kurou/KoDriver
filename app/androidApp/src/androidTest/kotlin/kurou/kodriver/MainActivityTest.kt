@@ -8,12 +8,14 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kurou.kodriver.domain.model.TextToSpeechUnavailableReason
@@ -94,6 +96,11 @@ class MainActivityTest {
         clickItemAndVerifyDescription(
             "バーチャルエネルギー残量",
             "バーチャルエネルギー残量が設定した閾値以下になった場合に音声でお知らせします。\n" +
+                "読み上げる文言は下の欄で設定できます。",
+        )
+        clickItemAndVerifyDescription(
+            "燃料残量",
+            "燃料残量が設定した閾値以下になった場合に音声でお知らせします。\n" +
                 "読み上げる文言は下の欄で設定できます。",
         )
         clickItemAndVerifyDescription(
@@ -202,6 +209,17 @@ class MainActivityTest {
             "ブレーキ温度",
             "いずれかのブレーキが過熱閾値以上になると読み上げます。一度過熱を判定すると、" +
                 "すべてのブレーキが閾値より100℃以上下がるまで再び読み上げません。",
+        )
+        clickItemAndVerifyDescription(
+            "タイヤ空気圧",
+            "いずれかのタイヤの空気圧が閾値に達すると読み上げます。" +
+                "一度読み上げると、すべてのタイヤが閾値から5 kPa以上戻るまで再び読み上げません。",
+        )
+        clickItemAndVerifyDescription(
+            "残り距離",
+            "ステージの残り距離が設定した距離以下になると読み上げます。" +
+                "一度読み上げると、ステージをやり直すまで再び読み上げません。" +
+                "ステージ長が取得できないときは読み上げません。",
         )
     }
 
@@ -347,6 +365,26 @@ class MainActivityTest {
     }
 
     @Test
+    fun `LMUの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Le Mans Ultimate（Windows版）", "LMU (Win)")
+    }
+
+    @Test
+    fun `GT7の手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Gran Turismo 7（PS5）", "GT7")
+    }
+
+    @Test
+    fun `ACEの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Assetto Corsa EVO（Windows版）", "ACE (Win)")
+    }
+
+    @Test
+    fun `ACRの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("Assetto Corsa Rally（Windows版）", "ACR (Win)")
+    }
+
+    @Test
     fun `LMU選択時に音声タブを開くと呼びかけの案内を表示する`() {
         assertSpeechRecognitionGuide("Le Mans Ultimate（Windows版）")
     }
@@ -372,6 +410,36 @@ class MainActivityTest {
         waitUntilDisplayed("音声")
         clickItem("音声")
         waitUntilDisplayed("まずはこう呼びかけます")
+    }
+
+    private fun assertManualReadoutAddSet(
+        simulatorDisplayName: String,
+        simulatorShortName: String,
+    ) {
+        launchActivity()
+        selectSimulator(simulatorDisplayName)
+        waitUntilDisplayed("手動")
+        clickItem("手動")
+        waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+        // 設定はテスト間で共有されるため、途中で失敗しても追加したセットが残らないよう finally で削除する
+        try {
+            // 追加ボタンはアイコンとテキストが結合されるため、結合前のノードを押す
+            composeTestRule.onNodeWithText("セットを追加", useUnmergedTree = true).performClick()
+            composeTestRule.waitForIdle()
+            waitUntilDisplayed("${simulatorShortName}セット1")
+            waitUntilNotDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+        } finally {
+            deleteManualReadoutSetIfPresent("${simulatorShortName}セット1")
+        }
+        waitUntilDisplayed("${simulatorShortName}の手動読み上げセットはまだありません")
+    }
+
+    private fun deleteManualReadoutSetIfPresent(setTitle: String) {
+        if (composeTestRule.onAllNodes(hasText(setTitle)).fetchSemanticsNodes().isEmpty()) return
+        composeTestRule.onNodeWithText(setTitle).performTouchInput { longClick() }
+        composeTestRule.waitForIdle()
+        clickItem("削除")
+        clickItem("削除")
     }
 
     private fun assertManualReadoutEmptyState(
@@ -507,7 +575,7 @@ class MainActivityTest {
     private fun clickLastSimulatorCard(simulatorName: String) {
         val matcher = hasText(simulatorName) or hasContentDescription(simulatorName)
         val nodeIndex = composeTestRule.onAllNodes(matcher).fetchSemanticsNodes().lastIndex
-        val node = composeTestRule.onAllNodes(matcher).get(nodeIndex)
+        val node = composeTestRule.onAllNodes(matcher)[nodeIndex]
         node.performScrollTo()
         composeTestRule.waitForIdle()
         node.performClick()
@@ -527,8 +595,7 @@ class MainActivityTest {
                 .isNotEmpty()
         }
         composeTestRule
-            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
-            .get(0)
+            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))[0]
             .performSemanticsAction(SemanticsActions.Dismiss)
         composeTestRule.waitForIdle()
     }

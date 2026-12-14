@@ -51,7 +51,7 @@ class SentryFeedbackSenderRepositoryTest {
             assertEquals("Kurou", capturedFeedback?.name)
             assertTrue(capturedHint != null)
             assertEquals("feature_request", scope.tags["feedback.type"])
-            val context = scope.contexts.get("kodriver.feedback") as Map<*, *>
+            val context = scope.contexts["kodriver.feedback"] as Map<*, *>
             assertEquals(true, context["includesDiagnostics"])
             assertTrue(!context.containsKey("telemetryLogId"))
             assertTrue(!context.containsKey("telemetryLogJson"))
@@ -81,7 +81,7 @@ class SentryFeedbackSenderRepositoryTest {
                 )
 
             assertTrue(result.isSuccess)
-            val context = scope.contexts.get("kodriver.feedback") as Map<*, *>
+            val context = scope.contexts["kodriver.feedback"] as Map<*, *>
             assertEquals(1L, context["telemetryLogId"])
             assertEquals("""{"lapCount":1}""", context["telemetryLogJson"])
         }

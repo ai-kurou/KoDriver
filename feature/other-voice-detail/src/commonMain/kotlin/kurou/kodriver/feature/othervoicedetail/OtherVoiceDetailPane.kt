@@ -388,7 +388,7 @@ private const val PREVIEW_BUTTON_IDLE_CORNER_PERCENT = 50f
 private const val PREVIEW_BUTTON_PLAYING_CORNER_PERCENT = 28f
 
 @Composable
-private fun VoicePreviewButton(
+internal fun VoicePreviewButton(
     voice: TextToSpeechVoice,
     selected: Boolean,
     previewing: Boolean,

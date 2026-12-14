@@ -245,7 +245,7 @@ internal object LmuWindowsMapper {
     ): String {
         val bytes = ByteArray(VEHICLE_CLASS_LENGTH)
         for (i in 0 until VEHICLE_CLASS_LENGTH) {
-            bytes[i] = buffer.get(vehicleScoringBase + OFF_SCORING_VEHICLE_CLASS + i)
+            bytes[i] = buffer[vehicleScoringBase + OFF_SCORING_VEHICLE_CLASS + i]
         }
         val nullIndex = bytes.indexOf(0).let { if (it < 0) bytes.size else it }
         return String(bytes, 0, nullIndex, Charsets.US_ASCII)
@@ -257,10 +257,10 @@ internal object LmuWindowsMapper {
         vehicleScoringBase: Int,
     ): LmuWindowsPitStatusData =
         LmuWindowsPitStatusData(
-            inPits = buffer.get(vehicleScoringBase + OFF_SCORING_IN_PITS).toInt() != 0,
+            inPits = buffer[vehicleScoringBase + OFF_SCORING_IN_PITS].toInt() != 0,
             pitState =
-                LmuWindowsPitState.fromRaw(buffer.get(vehicleScoringBase + OFF_SCORING_PIT_STATE).toInt() and 0xFF),
-            inGarageStall = buffer.get(vehicleScoringBase + OFF_SCORING_IN_GARAGE_STALL).toInt() != 0,
+                LmuWindowsPitState.fromRaw(buffer[vehicleScoringBase + OFF_SCORING_PIT_STATE].toInt() and 0xFF),
+            inGarageStall = buffer[vehicleScoringBase + OFF_SCORING_IN_GARAGE_STALL].toInt() != 0,
         )
 
     internal fun findPlayerVehicleScoringBase(buffer: ByteBuffer): Int? {
@@ -270,7 +270,7 @@ internal object LmuWindowsMapper {
                 .coerceIn(0, LMU_WINDOWS_MAX_SCORING_VEHICLES)
         for (index in 0 until vehicleCount) {
             val vehicleBase = VEHICLE_SCORING_BASE + index * VEHICLE_SCORING_STRIDE
-            if (buffer.get(vehicleBase + OFF_SCORING_IS_PLAYER).toInt() != 0) {
+            if (buffer[vehicleBase + OFF_SCORING_IS_PLAYER].toInt() != 0) {
                 return vehicleBase
             }
         }
