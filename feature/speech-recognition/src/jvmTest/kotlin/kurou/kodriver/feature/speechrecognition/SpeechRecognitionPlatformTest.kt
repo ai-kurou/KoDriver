@@ -5,7 +5,6 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class SpeechRecognitionPlatformTest {
     @get:Rule
@@ -20,8 +19,7 @@ class SpeechRecognitionPlatformTest {
     }
 
     @Test
-    fun `デスクトップでは音声認識を提供しウィンドウが見えなくなっても止めない`() {
-        assertTrue(isSpeechRecognitionSupportedOnPlatform())
+    fun `デスクトップではウィンドウが見えなくなっても音声認識を止めない`() {
         assertFalse(isSpeechRecognitionStoppedInBackgroundOnPlatform())
     }
 }

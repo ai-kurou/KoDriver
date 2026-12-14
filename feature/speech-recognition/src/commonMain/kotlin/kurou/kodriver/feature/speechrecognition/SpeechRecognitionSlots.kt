@@ -30,11 +30,9 @@ public class SpeechRecognitionSlots(
  * 起動時の自動開始（[SpeechRecognitionViewModel.onAppLaunched]）、マイクの権限の要求を持つ。
  * Android のみ、アプリが背面に回ったとき（ON_STOP）に停止し、前面に戻ったとき（ON_START）に再開する。デスクトップは最小化されても聞き取りを続ける。
  * そのため `AppScreen` から一度だけ呼べば、タブを切り替えても聞き取りは止まらない。
- * 音声認識を提供しないプラットフォームでは [SpeechRecognitionSlots.None] を返す。
  */
 @Composable
 public fun rememberSpeechRecognition(): SpeechRecognitionSlots {
-    if (!isSpeechRecognitionSupportedOnPlatform()) return SpeechRecognitionSlots.None
     val viewModel: SpeechRecognitionViewModel = koinViewModel()
     val requestPermission = rememberRecordAudioPermissionRequester(viewModel::onPermissionResult)
     return rememberSpeechRecognition(viewModel, requestPermission)

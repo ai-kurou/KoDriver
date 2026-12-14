@@ -5,9 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 
-/** isSpeechRecognitionSupportedOnPlatform のこのプラットフォーム向け実装。Androidでは表示する。 */
-internal actual fun isSpeechRecognitionSupportedOnPlatform(): Boolean = true
-
 /** isSpeechRecognitionStoppedInBackgroundOnPlatform のこのプラットフォーム向け実装。Androidは背面化で聞き取りを止めるため true。 */
 internal actual fun isSpeechRecognitionStoppedInBackgroundOnPlatform(): Boolean = true
 
