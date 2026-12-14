@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.manualreadoutlist
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -101,6 +103,10 @@ internal fun ManualReadoutSetRow(
     val cardShape = CardDefaults.elevatedShape
     val haptic = LocalHapticFeedback.current
     var requestCount by remember { mutableIntStateOf(0) }
+    val playButtonCornerPercent by animateFloatAsState(
+        targetValue = if (requestCount != 0) PLAY_BUTTON_REQUESTING_CORNER_PERCENT else PLAY_BUTTON_IDLE_CORNER_PERCENT,
+        label = "manualReadoutRowPlayButtonCorner",
+    )
     LaunchedEffect(requestCount) {
         if (requestCount != 0) {
             delay(REQUEST_FEEDBACK_MS)
@@ -169,7 +175,7 @@ internal fun ManualReadoutSetRow(
                 },
                 enabled = canReadSet,
                 modifier = Modifier.size(52.dp),
-                shape = CircleShape,
+                shape = RoundedCornerShape(CornerSize(playButtonCornerPercent)),
                 colors =
                     IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -192,6 +198,12 @@ internal fun ManualReadoutSetRow(
         }
     }
 }
+
+/** 再生ボタンの待機中の角丸（円）。 */
+private const val PLAY_BUTTON_IDLE_CORNER_PERCENT = 50f
+
+/** 読み上げ要求中の角丸。円から角丸四角へ変形させ、要求中であることを形でも示す。 */
+private const val PLAY_BUTTON_REQUESTING_CORNER_PERCENT = 28f
 
 /** 長押しで開く「編集」「削除」メニューと、削除の確認ダイアログ。アンカーとなる要素の子として置く。 */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
