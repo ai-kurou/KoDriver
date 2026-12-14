@@ -3,6 +3,7 @@ package kurou.kodriver.feature.othervoicedetail
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,6 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -378,6 +381,12 @@ private fun VoiceCardLabel(
     }
 }
 
+/** 試聴ボタンの待機中の角丸（円）。 */
+private const val PREVIEW_BUTTON_IDLE_CORNER_PERCENT = 50f
+
+/** 試聴中の角丸。円から角丸四角へ変形させ、試聴中であることを形でも示す（手動読み上げの再生ボタンと同じ形）。 */
+private const val PREVIEW_BUTTON_PLAYING_CORNER_PERCENT = 28f
+
 @Composable
 private fun VoicePreviewButton(
     voice: TextToSpeechVoice,
@@ -386,9 +395,13 @@ private fun VoicePreviewButton(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val cornerPercent by animateFloatAsState(
+        targetValue = if (previewing) PREVIEW_BUTTON_PLAYING_CORNER_PERCENT else PREVIEW_BUTTON_IDLE_CORNER_PERCENT,
+        label = "voicePreviewButtonCorner",
+    )
     FilledTonalIconButton(
         onClick = onClick,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = RoundedCornerShape(CornerSize(cornerPercent)),
         colors =
             IconButtonDefaults.filledTonalIconButtonColors(
                 containerColor =
