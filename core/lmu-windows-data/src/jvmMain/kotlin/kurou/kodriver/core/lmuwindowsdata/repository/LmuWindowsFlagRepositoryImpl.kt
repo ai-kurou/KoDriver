@@ -27,16 +27,16 @@ internal class LmuWindowsFlagRepositoryImpl(
         val playerVehicleBase = findPlayerVehicleBase(buffer, vehicleCount) ?: return null
 
         return LmuWindowsRaceFlagsData(
-            gamePhase = SessionPhase.fromRaw(buffer.get(SCORING_BASE + OFF_GAME_PHASE).toInt() and 0xFF),
-            yellowFlagState = SessionYellowFlagState.fromRaw(buffer.get(SCORING_BASE + OFF_YELLOW_FLAG_STATE).toInt()),
+            gamePhase = SessionPhase.fromRaw(buffer[SCORING_BASE + OFF_GAME_PHASE].toInt() and 0xFF),
+            yellowFlagState = SessionYellowFlagState.fromRaw(buffer[SCORING_BASE + OFF_YELLOW_FLAG_STATE].toInt()),
             sectorFlags =
                 listOf(
-                    SectorFlagState.fromRaw(buffer.get(SCORING_BASE + OFF_SECTOR_FLAGS).toInt()),
-                    SectorFlagState.fromRaw(buffer.get(SCORING_BASE + OFF_SECTOR_FLAGS + 1).toInt()),
-                    SectorFlagState.fromRaw(buffer.get(SCORING_BASE + OFF_SECTOR_FLAGS + 2).toInt()),
+                    SectorFlagState.fromRaw(buffer[SCORING_BASE + OFF_SECTOR_FLAGS].toInt()),
+                    SectorFlagState.fromRaw(buffer[SCORING_BASE + OFF_SECTOR_FLAGS + 1].toInt()),
+                    SectorFlagState.fromRaw(buffer[SCORING_BASE + OFF_SECTOR_FLAGS + 2].toInt()),
                 ),
-            playerFlag = PrimaryFlag.fromRaw(buffer.get(playerVehicleBase + OFF_PLAYER_FLAG).toInt() and 0xFF),
-            playerUnderYellow = buffer.get(playerVehicleBase + OFF_PLAYER_UNDER_YELLOW).toInt() != 0,
+            playerFlag = PrimaryFlag.fromRaw(buffer[playerVehicleBase + OFF_PLAYER_FLAG].toInt() and 0xFF),
+            playerUnderYellow = buffer[playerVehicleBase + OFF_PLAYER_UNDER_YELLOW].toInt() != 0,
         )
     }
 
@@ -46,7 +46,7 @@ internal class LmuWindowsFlagRepositoryImpl(
     ): Int? {
         for (index in 0 until vehicleCount) {
             val vehicleBase = VEHICLE_SCORING_BASE + index * VEHICLE_SCORING_STRIDE
-            if (buffer.get(vehicleBase + OFF_IS_PLAYER).toInt() != 0) {
+            if (buffer[vehicleBase + OFF_IS_PLAYER].toInt() != 0) {
                 return vehicleBase
             }
         }

@@ -507,7 +507,7 @@ class MainActivityTest {
     private fun clickLastSimulatorCard(simulatorName: String) {
         val matcher = hasText(simulatorName) or hasContentDescription(simulatorName)
         val nodeIndex = composeTestRule.onAllNodes(matcher).fetchSemanticsNodes().lastIndex
-        val node = composeTestRule.onAllNodes(matcher).get(nodeIndex)
+        val node = composeTestRule.onAllNodes(matcher)[nodeIndex]
         node.performScrollTo()
         composeTestRule.waitForIdle()
         node.performClick()
@@ -527,8 +527,7 @@ class MainActivityTest {
                 .isNotEmpty()
         }
         composeTestRule
-            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
-            .get(0)
+            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))[0]
             .performSemanticsAction(SemanticsActions.Dismiss)
         composeTestRule.waitForIdle()
     }

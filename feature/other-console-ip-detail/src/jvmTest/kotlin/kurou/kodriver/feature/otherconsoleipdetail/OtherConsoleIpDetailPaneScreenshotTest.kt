@@ -26,7 +26,7 @@ class OtherConsoleIpDetailPaneScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -43,7 +43,7 @@ class OtherConsoleIpDetailPaneScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -60,7 +60,7 @@ class OtherConsoleIpDetailPaneScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 
     @Test
@@ -81,6 +81,6 @@ class OtherConsoleIpDetailPaneScreenshotTest {
                     }
                 }
             }
-            onAllNodes(isRoot()).get(0).captureRoboImage()
+            onAllNodes(isRoot())[0].captureRoboImage()
         }
 }

@@ -47,7 +47,7 @@ class DetailPaneCardTextFieldScreenshotTest {
                 }
             }
         }
-        onAllNodes(isRoot()).get(0).captureRoboImage()
+        onAllNodes(isRoot())[0].captureRoboImage()
     }
 }
 
