@@ -40,6 +40,8 @@ import kurou.kodriver.domain.overlay.usecase.ObserveOverlayTextSizeUseCase
 import kurou.kodriver.domain.overlay.usecase.ObserveOverlayVisibleUseCase
 import kurou.kodriver.domain.overlay.usecase.SaveOverlayVisibleUseCase
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
+import kurou.kodriver.domain.repository.AppInstaller
+import kurou.kodriver.domain.repository.AppUpdateDownloader
 import kurou.kodriver.domain.repository.AppUpdateRepository
 import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DeviceVolumeRepository
@@ -69,7 +71,9 @@ import kurou.kodriver.domain.telemetrylog.usecase.ResetTelemetryLogDatabaseUseCa
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
 import kurou.kodriver.domain.usecase.CheckHapticFeedbackAvailableUseCase
 import kurou.kodriver.domain.usecase.CheckTextToSpeechUnavailableReasonUseCase
+import kurou.kodriver.domain.usecase.DownloadAppUpdateUseCase
 import kurou.kodriver.domain.usecase.GetDeviceVolumeUseCase
+import kurou.kodriver.domain.usecase.InstallAppUpdateUseCase
 import kurou.kodriver.domain.usecase.ObserveAndroidAudioUsageUseCase
 import kurou.kodriver.domain.usecase.ObserveAutoSwitchSimulatorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
@@ -104,6 +108,8 @@ abstract class OtherListViewModelTestFixture {
     protected val dispatcher = UnconfinedTestDispatcher()
 
     protected val appUpdateRepository: AppUpdateRepository = mockk()
+    protected val appUpdateDownloader: AppUpdateDownloader = mockk()
+    protected val appInstaller: AppInstaller = mockk()
 
     protected val overlayTextSizeRepository: OverlayTextSizePreferencesRepository = mockk()
     protected val overlayBackgroundOpacityRepository: OverlayBackgroundOpacityPreferencesRepository = mockk()
@@ -203,6 +209,7 @@ abstract class OtherListViewModelTestFixture {
         hapticFeedbackAvailable: Boolean = true,
         accessLocalNetworkPermissionGranted: Boolean = true,
         recordAudioPermissionGranted: Boolean = true,
+        inAppUpdate: Boolean = false,
     ): OtherListViewModel {
         every { hapticFeedbackAvailabilityRepository.isHapticFeedbackAvailable() } returns hapticFeedbackAvailable
         every {
@@ -273,7 +280,12 @@ abstract class OtherListViewModelTestFixture {
             ttsAvailabilityFlow =
                 OtherListTtsAvailabilityFlow(CheckTextToSpeechUnavailableReasonUseCase(textToSpeechRepository)),
             appUpdateFlow =
-                OtherListAppUpdateFlow(CheckAppUpdateAvailableUseCase(appUpdateRepository), currentVersion),
+                OtherListAppUpdateFlow(
+                    CheckAppUpdateAvailableUseCase(appUpdateRepository),
+                    currentVersion,
+                    if (inAppUpdate) DownloadAppUpdateUseCase(appUpdateRepository, appUpdateDownloader) else null,
+                    if (inAppUpdate) InstallAppUpdateUseCase(appInstaller) else null,
+                ),
             deviceVolumeFlow = OtherListDeviceVolumeFlow(GetDeviceVolumeUseCase(deviceVolumeRepository)),
             resetFlow = OtherListResetFlow(ResetTelemetryLogDatabaseUseCase(telemetryLogRepository)::invoke),
             autoReadoutSettingsResetFlow =

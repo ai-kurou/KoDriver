@@ -37,6 +37,8 @@ public data class OtherListUiState(
     // uiState の値を必ず変化させ、detailContent 側の LaunchedEffect(telemetryLogId) を再実行させるために使う。
     val feedbackAttachRequestId: Long = 0,
     val hasAppUpdate: Boolean = false,
+    val inAppUpdateSupported: Boolean = false,
+    val appUpdateInstall: OtherListAppUpdateInstallState = OtherListAppUpdateInstallState.Idle,
     val wakeWordHotkeyProblem: Boolean = false,
     val accessLocalNetworkPermissionGranted: Boolean = true,
     val recordAudioPermissionGranted: Boolean = true,

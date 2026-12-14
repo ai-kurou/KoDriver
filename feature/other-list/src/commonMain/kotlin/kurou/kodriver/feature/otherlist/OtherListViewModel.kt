@@ -130,6 +130,11 @@ public class OtherListViewModel internal constructor(
         viewModelScope.launchCapturingErrors { appUpdateFlow.checkUpdate() }
     }
 
+    /** 最新のインストーラーをダウンロード・検証して起動する（Desktop のみ）。 */
+    public fun startAppUpdate() {
+        viewModelScope.launchCapturingErrors { appUpdateFlow.startUpdate() }
+    }
+
     public fun checkAccessLocalNetworkPermission() {
         val granted = checkAccessLocalNetworkPermissionGranted()
         _uiState.update { it.copy(accessLocalNetworkPermissionGranted = granted) }

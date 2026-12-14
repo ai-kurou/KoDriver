@@ -1,0 +1,29 @@
+package kurou.kodriver.domain.usecase
+
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.confirmVerified
+import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.repository.AppInstaller
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class InstallAppUpdateUseCaseTest {
+    private val installer: AppInstaller = mockk()
+
+    @Test
+    fun `インストーラーの起動結果をそのまま返す`() =
+        runTest {
+            coEvery { installer.install("a.msi") } returns true
+            coEvery { installer.install("b.msi") } returns false
+            val useCase = InstallAppUpdateUseCase(installer)
+
+            assertEquals(true, useCase("a.msi"))
+            assertEquals(false, useCase("b.msi"))
+
+            coVerify(exactly = 1) { installer.install("a.msi") }
+            coVerify(exactly = 1) { installer.install("b.msi") }
+            confirmVerified(installer)
+        }
+}

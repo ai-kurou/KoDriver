@@ -3,15 +3,28 @@ package kurou.kodriver.feature.otherlist
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.model.AppInstallerAsset
 import kurou.kodriver.domain.model.AppUpdate
+import kurou.kodriver.domain.model.AppUpdateDownloadFailure
+import kurou.kodriver.domain.model.AppUpdateDownloadState
+import kurou.kodriver.domain.repository.AppInstaller
+import kurou.kodriver.domain.repository.AppUpdateDownloader
 import kurou.kodriver.domain.repository.AppUpdateRepository
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
+import kurou.kodriver.domain.usecase.DownloadAppUpdateUseCase
+import kurou.kodriver.domain.usecase.InstallAppUpdateUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -19,6 +32,8 @@ import kotlin.test.assertFailsWith
 @OptIn(ExperimentalCoroutinesApi::class)
 class OtherListAppUpdateFlowTest {
     private val repository: AppUpdateRepository = mockk()
+    private val downloader: AppUpdateDownloader = mockk()
+    private val installer: AppInstaller = mockk()
 
     @Test
     fun `新しいバージョンがある場合更新ありを通知する`() =
@@ -97,6 +112,189 @@ class OtherListAppUpdateFlowTest {
             confirmVerified(repository)
         }
 
+    @Test
+    fun `アプリ内更新が使えない環境では更新を実行しない`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns AppUpdate(tagName = "v9.9.9")
+            val flow = createFlow()
+            flow.checkUpdate()
+
+            flow.startUpdate()
+
+            assertEquals(OtherListAppUpdateUiState(hasAppUpdate = true), flow.uiState.value)
+            coVerify(exactly = 1) { repository.getLatestRelease() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
+    fun `更新がないときは更新を実行しない`() =
+        runTest {
+            val flow = createInAppFlow()
+
+            flow.startUpdate()
+
+            assertEquals(OtherListAppUpdateUiState(inAppUpdateSupported = true), flow.uiState.value)
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
+    fun `ダウンロードと検証に成功したらインストーラーを起動して準備中にする`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns release()
+            every { downloader.download(installerAsset) } returns
+                flowOf(
+                    AppUpdateDownloadState.Progress(50, 100),
+                    AppUpdateDownloadState.Completed("C:/tmp/KoDriver-update.msi"),
+                )
+            coEvery { installer.install("C:/tmp/KoDriver-update.msi") } returns true
+            val flow = createInAppFlow()
+            flow.checkUpdate()
+
+            flow.startUpdate()
+
+            assertEquals(OtherListAppUpdateInstallState.Preparing, flow.uiState.value.install)
+            coVerify(exactly = 1) { installer.install("C:/tmp/KoDriver-update.msi") }
+            verify(exactly = 1) { downloader.download(installerAsset) }
+            coVerify(exactly = 2) { repository.getLatestRelease() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
+    fun `ダウンロード中の進捗を状態に反映する`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns release()
+            val gate = CompletableDeferred<Unit>()
+            every { downloader.download(installerAsset) } returns
+                flow {
+                    emit(AppUpdateDownloadState.Progress(25, 100))
+                    gate.await()
+                    emit(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.DownloadFailed))
+                }
+            val flow = createInAppFlow()
+            flow.checkUpdate()
+
+            val job = backgroundScope.launch { flow.startUpdate() }
+            runCurrent()
+
+            val downloading = flow.uiState.value.install as OtherListAppUpdateInstallState.Downloading
+            assertEquals(0.25f, downloading.fraction)
+            assertEquals(0f, OtherListAppUpdateInstallState.Downloading(0, 0).fraction)
+            // 実行中の再タップは無視する
+            flow.startUpdate()
+            gate.complete(Unit)
+            job.join()
+            verify(exactly = 1) { downloader.download(installerAsset) }
+            coVerify(exactly = 2) { repository.getLatestRelease() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
+    fun `ダウンロードの失敗理由を表示用の失敗に変換しインストーラーを起動しない`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns release()
+            val flow = createInAppFlow()
+            flow.checkUpdate()
+
+            mapOf(
+                AppUpdateDownloadFailure.InstallerNotPublished to OtherListAppUpdateFailure.InstallerNotPublished,
+                AppUpdateDownloadFailure.DownloadFailed to OtherListAppUpdateFailure.DownloadFailed,
+                AppUpdateDownloadFailure.HashMismatch to OtherListAppUpdateFailure.HashMismatch,
+            ).forEach { (reason, expected) ->
+                every { downloader.download(installerAsset) } returns flowOf(AppUpdateDownloadState.Failed(reason))
+
+                // 失敗後は再試行できる
+                flow.startUpdate()
+
+                assertEquals(OtherListAppUpdateInstallState.Failed(expected), flow.uiState.value.install, "$reason")
+            }
+            verify(exactly = 3) { downloader.download(installerAsset) }
+            coVerify(exactly = 4) { repository.getLatestRelease() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
+    fun `完了も失敗も流れずに終了したらダウンロード失敗にする`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns release()
+            every { downloader.download(installerAsset) } returns emptyFlow()
+            val flow = createInAppFlow()
+            flow.checkUpdate()
+
+            flow.startUpdate()
+
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.DownloadFailed),
+                flow.uiState.value.install,
+            )
+            verify(exactly = 1) { downloader.download(installerAsset) }
+            coVerify(exactly = 2) { repository.getLatestRelease() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
+    fun `インストーラーを起動できなかったら失敗にする`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns release()
+            every { downloader.download(installerAsset) } returns flowOf(AppUpdateDownloadState.Completed("a.msi"))
+            coEvery { installer.install("a.msi") } returns false
+            val flow = createInAppFlow()
+            flow.checkUpdate()
+
+            flow.startUpdate()
+
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.InstallFailed),
+                flow.uiState.value.install,
+            )
+            coVerify(exactly = 1) { installer.install("a.msi") }
+            verify(exactly = 1) { downloader.download(installerAsset) }
+            coVerify(exactly = 2) { repository.getLatestRelease() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
+    fun `ダウンロードやインストーラー起動で例外が起きたら失敗にして再試行できる`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns release()
+            every { downloader.download(installerAsset) } returns
+                flow { throw IllegalStateException("download") } andThen
+                flowOf(AppUpdateDownloadState.Completed("a.msi")) andThen
+                flow { throw CancellationException("cancel") }
+            coEvery { installer.install("a.msi") } throws IllegalStateException("install")
+            val flow = createInAppFlow()
+            flow.checkUpdate()
+
+            assertFailsWith<IllegalStateException> { flow.startUpdate() }
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.DownloadFailed),
+                flow.uiState.value.install,
+            )
+            assertFailsWith<IllegalStateException> { flow.startUpdate() }
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.InstallFailed),
+                flow.uiState.value.install,
+            )
+            assertFailsWith<CancellationException> { flow.startUpdate() }
+            assertEquals(OtherListAppUpdateInstallState.Idle, flow.uiState.value.install)
+            coVerify(exactly = 1) { installer.install("a.msi") }
+            verify(exactly = 3) { downloader.download(installerAsset) }
+            coVerify(exactly = 4) { repository.getLatestRelease() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    private val installerAsset =
+        AppInstallerAsset(downloadUrl = "https://github.com/a.msi", sha256 = "0".repeat(64), sizeBytes = 100)
+
+    private fun release() = AppUpdate(tagName = "v9.9.9", installer = installerAsset)
+
     private fun createFlow(currentVersion: String = "1.0.0") =
         OtherListAppUpdateFlow(CheckAppUpdateAvailableUseCase(repository), currentVersion)
+
+    private fun createInAppFlow() =
+        OtherListAppUpdateFlow(
+            CheckAppUpdateAvailableUseCase(repository),
+            "1.0.0",
+            DownloadAppUpdateUseCase(repository, downloader),
+            InstallAppUpdateUseCase(installer),
+        )
 }
