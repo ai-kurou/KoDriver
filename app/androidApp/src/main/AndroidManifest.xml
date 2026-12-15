@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" android:minSdkVersion="37" />
+    <!-- アプリ内更新で、ダウンロードした APK をこのアプリ自身へ上書きインストールするために必要。 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- 依存ライブラリ（dev.vicart.compose.material.symbols）の targetSdkVersion が古く、マージ時に暗黙追加されるため除外する。アプリはこれらの権限を使用していない。 -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
@@ -34,6 +36,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- アプリ内更新の PackageInstaller セッション結果の受信（OS だけが送る） -->
+        <receiver
+            android:name="kurou.kodriver.data.release.AppInstallResultReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
