@@ -16,6 +16,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -29,7 +30,6 @@ import java.io.IOException
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -39,6 +39,8 @@ class PackageInstallerAppInstallerTest {
     private val fakePackageManager: PackageManager = mockk()
     private val packageInstaller: PackageInstaller = mockk()
     private val session: PackageInstaller.Session = mockk(relaxUnitFun = true)
+    private val sessionParams = slot<PackageInstaller.SessionParams>()
+    private val commitSender = slot<IntentSender>()
     private val started = mutableListOf<Intent>()
     private var startActivityFailure: RuntimeException? = null
     private val context =
@@ -68,9 +70,23 @@ class PackageInstallerAppInstallerTest {
 
     private fun stubSession(output: ByteArrayOutputStream) {
         every { fakePackageManager.packageInstaller } returns packageInstaller
-        every { packageInstaller.createSession(any()) } returns SESSION_ID
+        every { packageInstaller.createSession(capture(sessionParams)) } returns SESSION_ID
         every { packageInstaller.openSession(SESSION_ID) } returns session
         every { session.openWrite("base.apk", 0, 3) } returns output
+        every { session.commit(capture(commitSender)) } returns Unit
+    }
+
+    private fun verifyCommitted(output: ByteArrayOutputStream) {
+        assertEquals(listOf<Byte>(1, 2, 3), output.toByteArray().toList())
+        verify(exactly = 1) { fakePackageManager.canRequestPackageInstalls() }
+        verify(exactly = 1) { fakePackageManager.packageInstaller }
+        verify(exactly = 1) { packageInstaller.createSession(sessionParams.captured) }
+        verify(exactly = 1) { packageInstaller.openSession(SESSION_ID) }
+        verify(exactly = 1) { session.openWrite("base.apk", 0, 3) }
+        verify(exactly = 1) { session.fsync(output) }
+        verify(exactly = 1) { session.commit(commitSender.captured) }
+        verify(exactly = 1) { session.close() }
+        confirmVerified(fakePackageManager, packageInstaller, session)
     }
 
     @Test
@@ -97,6 +113,8 @@ class PackageInstallerAppInstallerTest {
             assertFalse(PackageInstallerAppInstaller(context).install(apk.absolutePath))
 
             assertTrue(started.isEmpty())
+            verify(exactly = 1) { fakePackageManager.canRequestPackageInstalls() }
+            confirmVerified(fakePackageManager, packageInstaller, session)
         }
 
     @Test
@@ -105,22 +123,10 @@ class PackageInstallerAppInstallerTest {
             val output = ByteArrayOutputStream()
             allowInstall(true)
             stubSession(output)
-            val sender = slot<IntentSender>()
-            every { session.commit(capture(sender)) } returns Unit
 
             assertTrue(PackageInstallerAppInstaller(context).install(apk.absolutePath))
 
-            assertEquals(listOf<Byte>(1, 2, 3), output.toByteArray().toList())
-            assertNotNull(sender.captured)
-            verify(exactly = 1) { fakePackageManager.canRequestPackageInstalls() }
-            verify(exactly = 1) { fakePackageManager.packageInstaller }
-            verify(exactly = 1) { packageInstaller.createSession(any()) }
-            verify(exactly = 1) { packageInstaller.openSession(SESSION_ID) }
-            verify(exactly = 1) { session.openWrite("base.apk", 0, 3) }
-            verify(exactly = 1) { session.fsync(output) }
-            verify(exactly = 1) { session.commit(sender.captured) }
-            verify(exactly = 1) { session.close() }
-            confirmVerified(fakePackageManager, packageInstaller, session)
+            verifyCommitted(output)
         }
 
     @Test
@@ -129,11 +135,10 @@ class PackageInstallerAppInstallerTest {
             val output = ByteArrayOutputStream()
             allowInstall(true)
             stubSession(output)
-            every { session.commit(any()) } returns Unit
 
             assertTrue(PackageInstallerAppInstaller(context, sdkInt = Build.VERSION_CODES.R).install(apk.absolutePath))
 
-            verify(exactly = 1) { session.commit(any()) }
+            verifyCommitted(output)
         }
 
     @Test
@@ -141,15 +146,21 @@ class PackageInstallerAppInstallerTest {
         runTest {
             allowInstall(true)
             every { fakePackageManager.packageInstaller } returns packageInstaller
-            every { packageInstaller.createSession(any()) } returns SESSION_ID
+            every { packageInstaller.createSession(capture(sessionParams)) } returns SESSION_ID
             every { packageInstaller.openSession(SESSION_ID) } returns session
             every { session.openWrite("base.apk", 0, 3) } throws IOException("disk full")
             every { packageInstaller.abandonSession(SESSION_ID) } returns Unit
 
             assertFalse(PackageInstallerAppInstaller(context).install(apk.absolutePath))
 
+            verify(exactly = 1) { fakePackageManager.canRequestPackageInstalls() }
+            verify(exactly = 1) { fakePackageManager.packageInstaller }
+            verify(exactly = 1) { packageInstaller.createSession(sessionParams.captured) }
+            verify(exactly = 1) { packageInstaller.openSession(SESSION_ID) }
+            verify(exactly = 1) { session.openWrite("base.apk", 0, 3) }
             verify(exactly = 1) { packageInstaller.abandonSession(SESSION_ID) }
             verify(exactly = 1) { session.close() }
+            confirmVerified(fakePackageManager, packageInstaller, session)
         }
 
     @Test
@@ -157,12 +168,16 @@ class PackageInstallerAppInstallerTest {
         runTest {
             allowInstall(true)
             every { fakePackageManager.packageInstaller } returns packageInstaller
-            every { packageInstaller.createSession(any()) } throws kotlinx.coroutines.CancellationException("cancel")
-            every { packageInstaller.abandonSession(any()) } returns Unit
+            every { packageInstaller.createSession(capture(sessionParams)) } throws CancellationException("cancel")
 
-            assertFailsWith<kotlinx.coroutines.CancellationException> {
+            assertFailsWith<CancellationException> {
                 PackageInstallerAppInstaller(context).install(apk.absolutePath)
             }
+
+            verify(exactly = 1) { fakePackageManager.canRequestPackageInstalls() }
+            verify(exactly = 1) { fakePackageManager.packageInstaller }
+            verify(exactly = 1) { packageInstaller.createSession(sessionParams.captured) }
+            confirmVerified(fakePackageManager, packageInstaller, session)
         }
 
     private companion object {
