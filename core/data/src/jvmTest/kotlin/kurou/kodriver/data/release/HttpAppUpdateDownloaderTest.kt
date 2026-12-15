@@ -107,6 +107,16 @@ class HttpAppUpdateDownloaderTest {
             assertEquals(content.size.toLong(), progress.last().downloadedBytes)
             assertEquals(content.size.toLong(), progress.last().totalBytes)
             assertEquals(listOf("KoDriver-update.msi"), directory.list().orEmpty().toList())
+
+            val apkDownloader =
+                HttpAppUpdateDownloader(
+                    installerFileName = "KoDriver-update.apk",
+                    directory = { directory },
+                    isAllowedUri = { it.host == "127.0.0.1" },
+                )
+            val apk = assertIs<AppUpdateDownloadState.Completed>(apkDownloader.download(asset("/ok")).toList().last())
+            assertEquals(File(directory, "KoDriver-update.apk").absolutePath, apk.filePath)
+            assertEquals(listOf("KoDriver-update.apk", "KoDriver-update.msi"), directory.list().orEmpty().sorted())
         }
 
     @Test

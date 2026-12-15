@@ -97,7 +97,7 @@ public val otherListModule: Module =
         factory { OtherListTtsAvailabilityFlow(get()) }
         factory { OtherListDeviceVolumeFlow(get()) }
         // CheckAppUpdateAvailableUseCase は既存の mainModule の登録を使用する。
-        // アプリ内更新は Desktop のみ。AppUpdateDownloader / AppInstaller がないプラットフォーム（Android）では null にする。
+        // アプリ内更新は Desktop のみ。AppUpdateDownloader と AppInstaller の両方が登録されていないプラットフォーム（現状の Android は AppInstaller が未登録）では null にする。
         factory {
             val downloader = getOrNull<AppUpdateDownloader>()
             val installer = getOrNull<AppInstaller>()

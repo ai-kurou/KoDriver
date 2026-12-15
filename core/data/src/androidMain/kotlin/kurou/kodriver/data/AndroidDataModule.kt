@@ -48,6 +48,7 @@ import kurou.kodriver.data.preferences.createVoicePreferencesRepository
 import kurou.kodriver.data.preferences.createVoiceSpeedPreferencesRepository
 import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
+import kurou.kodriver.data.release.HttpAppUpdateDownloader
 import kurou.kodriver.data.release.HttpServerVersionRepository
 import kurou.kodriver.data.websocket.WebSocketSimulatorProcessRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
@@ -71,6 +72,7 @@ import kurou.kodriver.domain.overlay.repository.OverlayTextSizePreferencesReposi
 import kurou.kodriver.domain.overlay.repository.OverlayVisiblePreferencesRepository
 import kurou.kodriver.domain.overlay.repository.OverlayWindowBoundsPreferencesRepository
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
+import kurou.kodriver.domain.repository.AppUpdateDownloader
 import kurou.kodriver.domain.repository.AppUpdateRepository
 import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
@@ -102,6 +104,7 @@ import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import java.nio.file.Files
 
 private val Context.simulatorDataStore by preferencesDataStore(
     name = "simulator_preferences",
@@ -216,7 +219,15 @@ private fun androidDataModuleMisc(context: Context) =
         }
         // ネットワーク（KoDriver サーバーのバージョン取得 / GitHub リリース確認）
         single<ServerVersionRepository> { HttpServerVersionRepository() }
-        single<AppUpdateRepository> { GitHubAppReleaseRepository() }
+        single<AppUpdateRepository> { GitHubAppReleaseRepository(installerExtension = ".apk") }
+        // アプリ更新の APK のダウンロード・ハッシュ検証（アプリ専用のキャッシュ領域に保存する）。
+        // AppInstaller は未登録のため、アプリ内更新は従来どおり非対応のまま。
+        single<AppUpdateDownloader> {
+            HttpAppUpdateDownloader(
+                installerFileName = "KoDriver-update.apk",
+                directory = { Files.createTempDirectory(context.cacheDir.toPath(), "kodriver-update").toFile() },
+            )
+        }
     }
 
 /**

@@ -79,6 +79,21 @@ class GitHubAppReleaseRepositoryTest {
         }
 
     @Test
+    fun `拡張子にapkを指定したときAPKのassetをインストーラー情報として返す`() =
+        runTest {
+            val repository =
+                GitHubAppReleaseRepository(
+                    installerExtension = ".apk",
+                    fetch = { releaseJson(assets = listOf(msiAsset(), apkAsset())) },
+                )
+
+            assertEquals(
+                AppInstallerAsset(downloadUrl = "https://example.com/a.apk", sha256 = SHA256, sizeBytes = 10L),
+                repository.getLatestRelease()?.installer,
+            )
+        }
+
+    @Test
     fun `digestの大文字は小文字に正規化する`() =
         runTest {
             val repository =

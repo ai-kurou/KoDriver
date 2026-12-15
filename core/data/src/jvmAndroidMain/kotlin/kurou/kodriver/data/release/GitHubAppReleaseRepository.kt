@@ -23,6 +23,8 @@ private const val LATEST_RELEASE_URL =
     "https://api.github.com/repos/ai-kurou/KoDriver/releases/latest"
 
 internal class GitHubAppReleaseRepository(
+    /** `AppUpdate.installer` に載せる asset の拡張子（Desktop は MSI、Android は APK）。 */
+    private val installerExtension: String = DEFAULT_INSTALLER_EXTENSION,
     private val fetch: suspend () -> String? = { fetchLatestReleaseBody() },
 ) : AppUpdateRepository {
     private val json = Json { ignoreUnknownKeys = true }
@@ -33,7 +35,7 @@ internal class GitHubAppReleaseRepository(
                 val body = fetch() ?: return@withContext null
                 val release = json.parseToJsonElement(body).jsonObject
                 val tagName = release["tag_name"]?.jsonPrimitive?.contentOrNull
-                tagName?.let { AppUpdate(tagName = it, installer = parseInstaller(release)) }
+                tagName?.let { AppUpdate(tagName = it, installer = parseInstaller(release, installerExtension)) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -43,15 +45,19 @@ internal class GitHubAppReleaseRepository(
         }
 }
 
+internal const val DEFAULT_INSTALLER_EXTENSION = ".msi"
 private const val SHA256_DIGEST_PREFIX = "sha256:"
 private const val SHA256_HEX_LENGTH = 64
 
-/** リリースの assets から MSI を探し、公開されている SHA-256（`digest`）とともに返す。揃わない場合は null。 */
-private fun parseInstaller(release: JsonObject): AppInstallerAsset? {
+/** リリースの assets から [extension] のインストーラーを探し、公開されている SHA-256（`digest`）とともに返す。揃わない場合は null。 */
+private fun parseInstaller(
+    release: JsonObject,
+    extension: String,
+): AppInstallerAsset? {
     val asset =
         (release["assets"] as? JsonArray)
             ?.firstNotNullOfOrNull { element ->
-                (element as? JsonObject)?.takeIf { it.stringOrNull("name")?.endsWith(".msi") == true }
+                (element as? JsonObject)?.takeIf { it.stringOrNull("name")?.endsWith(extension) == true }
             } ?: return null
     val downloadUrl = asset.stringOrNull("browser_download_url") ?: return null
     val sha256 =
