@@ -24,7 +24,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
-private const val INSTALLER_FILE_NAME = "KoDriver-update.msi"
+private const val DEFAULT_INSTALLER_FILE_NAME = "KoDriver-update.msi"
 private const val PART_FILE_SUFFIX = ".part"
 private const val BUFFER_SIZE_BYTES = 64 * 1024
 private const val MAX_REDIRECTS = 5
@@ -42,10 +42,11 @@ private val REDIRECT_CODES =
     )
 
 /**
- * GitHub Releases のインストーラーを一時フォルダへダウンロードし、公開された SHA-256 と照合する。
+ * GitHub Releases のインストーラー（Desktop は MSI、Android は APK）を一時フォルダへダウンロードし、公開された SHA-256 と照合する。
  * リダイレクトは 1 回ごとに許可リストで検証する。一致した場合のみ最終ファイルを作り、それ以外は何も残さない。
  */
 internal class HttpAppUpdateDownloader(
+    private val installerFileName: String = DEFAULT_INSTALLER_FILE_NAME,
     private val directory: () -> File = { Files.createTempDirectory("kodriver-update").toFile() },
     private val openConnection: (URI) -> HttpURLConnection = { it.toURL().openConnection() as HttpURLConnection },
     private val isAllowedUri: (URI) -> Boolean = { it.isAllowedAppUpdateDownloadUri() },
@@ -53,8 +54,8 @@ internal class HttpAppUpdateDownloader(
     override fun download(installer: AppInstallerAsset): Flow<AppUpdateDownloadState> =
         channelFlow {
             val dir = directory()
-            val target = File(dir, INSTALLER_FILE_NAME)
-            val part = File(dir, INSTALLER_FILE_NAME + PART_FILE_SUFFIX)
+            val target = File(dir, installerFileName)
+            val part = File(dir, installerFileName + PART_FILE_SUFFIX)
             var completed = false
             try {
                 completed = downloadAndVerify(installer, target, part)

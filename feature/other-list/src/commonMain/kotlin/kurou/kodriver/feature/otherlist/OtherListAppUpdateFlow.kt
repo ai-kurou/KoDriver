@@ -12,7 +12,7 @@ import kurou.kodriver.domain.usecase.InstallAppUpdateUseCase
 
 /**
  * アプリ更新の確認と、アプリ内更新（ダウンロード・検証・インストーラー起動）の状態を管理する。
- * 実行のライフサイクルは呼び出し元に従う。アプリ内更新の UseCase が null のプラットフォーム（Android）では更新を実行しない。
+ * 実行のライフサイクルは呼び出し元に従う。アプリ内更新の UseCase が null のプラットフォームでは更新を実行しない。
  */
 internal class OtherListAppUpdateFlow(
     private val checkAppUpdateAvailable: CheckAppUpdateAvailableUseCase,
