@@ -47,9 +47,11 @@ import kurou.kodriver.data.preferences.createVoicePitchPreferencesRepository
 import kurou.kodriver.data.preferences.createVoicePreferencesRepository
 import kurou.kodriver.data.preferences.createVoiceSpeedPreferencesRepository
 import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
+import kurou.kodriver.data.release.APP_UPDATE_DIRECTORY_PREFIX
 import kurou.kodriver.data.release.GitHubAppReleaseRepository
 import kurou.kodriver.data.release.HttpAppUpdateDownloader
 import kurou.kodriver.data.release.HttpServerVersionRepository
+import kurou.kodriver.data.release.PackageInstallerAppInstaller
 import kurou.kodriver.data.websocket.WebSocketSimulatorProcessRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
@@ -72,6 +74,7 @@ import kurou.kodriver.domain.overlay.repository.OverlayTextSizePreferencesReposi
 import kurou.kodriver.domain.overlay.repository.OverlayVisiblePreferencesRepository
 import kurou.kodriver.domain.overlay.repository.OverlayWindowBoundsPreferencesRepository
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
+import kurou.kodriver.domain.repository.AppInstaller
 import kurou.kodriver.domain.repository.AppUpdateDownloader
 import kurou.kodriver.domain.repository.AppUpdateRepository
 import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
@@ -221,13 +224,21 @@ private fun androidDataModuleMisc(context: Context) =
         single<ServerVersionRepository> { HttpServerVersionRepository() }
         single<AppUpdateRepository> { GitHubAppReleaseRepository(installerExtension = ".apk") }
         // アプリ更新の APK のダウンロード・ハッシュ検証（アプリ専用のキャッシュ領域に保存する）。
-        // AppInstaller は未登録のため、アプリ内更新は従来どおり非対応のまま。
+        // 取り残しはアプリ起動時に cleanupStaleAppUpdateFiles で削除する。
         single<AppUpdateDownloader> {
             HttpAppUpdateDownloader(
                 installerFileName = "KoDriver-update.apk",
-                directory = { Files.createTempDirectory(context.cacheDir.toPath(), "kodriver-update").toFile() },
+                directory = {
+                    Files
+                        .createTempDirectory(
+                            context.cacheDir.toPath(),
+                            APP_UPDATE_DIRECTORY_PREFIX,
+                        ).toFile()
+                },
             )
         }
+        // アプリ内更新の APK を PackageInstaller でインストールする（登録するとその他タブの更新ボタンが有効になる）。
+        single<AppInstaller> { PackageInstallerAppInstaller(context) }
     }
 
 /**
