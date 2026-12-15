@@ -2,7 +2,7 @@ package kurou.kodriver.domain.model
 
 public data class AppUpdate(
     val tagName: String,
-    /** Windows 版インストーラー（MSI）。リリースに MSI またはそのハッシュが公開されていない場合は null。 */
+    /** 実行中のプラットフォーム向けインストーラー（Windows は MSI、Android は APK）。リリースに該当ファイルまたはそのハッシュが公開されていない場合は null。 */
     val installer: AppInstallerAsset? = null,
 )
 
