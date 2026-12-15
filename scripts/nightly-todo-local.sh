@@ -6,6 +6,9 @@ set -euo pipefail
 
 # launchdのPATHは最小限のため、claude CLI（~/.local/bin）を明示的に追加する。
 export PATH="${HOME}/.local/bin:${PATH}"
+# launchdは .zshrc を読まないため、Gradleが使う JDK を明示する（Android Studio 同梱の JBR）。
+export JAVA_HOME="${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
+export PATH="${JAVA_HOME}/bin:${PATH}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_ROOT}"

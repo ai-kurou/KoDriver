@@ -69,6 +69,8 @@ KoDriverの夜間バッチ・自動化フローでは、Claude Code自体が持�
 
 登録解除する場合は `launchctl bootout gui/$(id -u)/local.kodriver.nightly-implement` を実行し、plist ファイルを削除する。
 
+launchd は `.zshrc` を読まないため、Gradle を使う実行（火・水曜の夜間調査、夜間実装の `preSubmitChecks`）が Java を見つけられるよう、両スクリプトは `JAVA_HOME` が未設定なら Android Studio 同梱の JBR（`/Applications/Android Studio.app/Contents/jbr/Contents/Home`）を使う。JDK の場所が異なる場合は plist の `EnvironmentVariables` に `JAVA_HOME` を追加する。
+
 夜間調査バッチも同じ手順で登録する（plist は `scripts/launchd/local.kodriver.nightly-todo.plist`、ラベルは `local.kodriver.nightly-todo`、毎日 JST 4:03 に `scripts/nightly-todo-local.sh` を実行）。
 
 `scripts/nightly-implement-local.sh` は単独でも `./scripts/nightly-implement-local.sh` として手動実行できる（動作確認・デバッグ用途）。
