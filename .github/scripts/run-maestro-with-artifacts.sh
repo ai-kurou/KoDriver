@@ -27,6 +27,10 @@ dismiss_launcher_anr_dialog
 monitor_launcher_anr_dialog &
 monitor_pid=$!
 
+# 起動直後は後続処理（BOOT_COMPLETED の配信等）で adb 接続が切れ、maestro が "device offline" で失敗することがあるため、完了を待つ。
+# 待てなかった場合もテストは実行する。
+timeout 120 adb shell am wait-for-broadcast-idle || echo "wait-for-broadcast-idle did not complete; continuing"
+
 set +e
 maestro test .maestro/tap-bottom-tabs.yaml
 maestro_exit_code=$?
