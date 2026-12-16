@@ -4,7 +4,7 @@ Assetto Corsa EVO（ACE、Kunos Simulazioni）は、初代 Assetto Corsa / Asset
 
 本ドキュメントは、公式 Steam ガイド（#3707421508）を正典とする 2 つの OSS 実装 — [albertowd/live-telemetry-evo](https://github.com/albertowd/live-telemetry-evo) の `docs/SHARED_MEMORY.md`（実測検証付き）と [dSyncro/acevo-shared-memory](https://github.com/dSyncro/acevo-shared-memory) の `wrapper.hpp`（公式ヘッダの C++ 転記、`static_assert` によるサイズ検証付き）— を突き合わせて作成した。
 
-> **注意（早期アクセス）**: ACE は早期アクセス中であり、共有メモリのレイアウト・フィールド・列挙値は更新で変更される可能性がある。物理ブロックの先頭部（0〜415バイト）は初代 AC の `SPageFilePhysics` と互換だが、それ以降の領域や Graphics ブロックは ACE 独自。Static ブロックの `sm_version` でフォーマットバージョンを検証すること。確認済みの対象バージョン: ACE 0.6.3〜0.9.1（2026-11-25 時点で 0.9.1 が最新。0.10 は予告のみ。0.7 以降のパッチノートに共有メモリ構造の変更なし。構造体の最後の変更は 0.6.3 の `car_ids` 追加で、acevo-shared-memory・Simulator-Controller など他実装の定義も同じ）。公式 Steam ガイドの最終更新: 2026-04-17。
+> **注意（早期アクセス）**: ACE は早期アクセス中であり、共有メモリのレイアウト・フィールド・列挙値は更新で変更される可能性がある。物理ブロックの先頭部（0〜415バイト）は初代 AC の `SPageFilePhysics` と互換だが、それ以降の領域や Graphics ブロックは ACE 独自。Static ブロックの `sm_version` でフォーマットバージョンを検証すること。確認済みの対象バージョン: ACE 0.6.3〜0.10.1（2026-12-15 時点で 0.10.1 が最新。0.10 は 2026-12-09、0.10.1 は 2026-12-11 に公開。0.7 以降のパッチノートに共有メモリ構造の変更なし。0.10 の「SDK」欄は MOD 用 SDK エディタの更新で、共有メモリとは無関係。構造体の最後の変更は 0.6.3 の `car_ids` 追加で、acevo-shared-memory・Simulator-Controller など他実装の定義も同じ）。公式 Steam ガイドの最終更新: 2026-04-17（2026-12-15 時点でも変わっていない）。
 
 ---
 
@@ -355,7 +355,7 @@ ACE は `Local\` 名前空間に3つの名前付きファイルマッピング�
 
 | 型 | フィールド | 単位 |
 |---|---|---|
-| `float[60][3]` | `car_coordinates` | ワールド XYZ（最大60台、720 B。`active_cars` 超は0埋め） |
+| `float[60][3]` | `car_coordinates` | ワールド XYZ（最大60台、720 B。`active_cars` 超は0埋め）。0.10.1 で Free Roam サーバーが 24 人を超える人数（実験的に理論上最大 500 人）に対応したが、配列は60台分のままで、61台目以降の扱いは未確認 |
 | float | `gap_ahead` | s（前車とのギャップ、符号付き） |
 | float | `gap_behind` | s（後車とのギャップ） |
 | uint8 | `active_cars` | `car_coordinates` の有効エントリ数 |
@@ -683,4 +683,4 @@ acevo-shared-memory（公式ヘッダ転記）の定義。早期アクセスの�
 | [live-telemetry-evo `sources/ac_evo.py`](https://github.com/albertowd/live-telemetry-evo/blob/develop/src/live_telemetry_evo/sources/ac_evo.py) | Python | 上記リポジトリ内の ctypes 構造体定義（`_pack_=4`）。`docs/SHARED_MEMORY.md` より更新が新しく、オフセットを実行時に算出したい場合はこちらが実質の正 |
 | [dSyncro/acevo-shared-memory](https://github.com/dSyncro/acevo-shared-memory)（[crate](https://lib.rs/crates/acevo-shared-memory)） | OSS (Rust) | 公式ヘッダの C++ 転記（`src/bindings/source/wrapper.hpp`）。全サブ構造体・列挙値の定義と `static_assert` によるサイズ検証を含む |
 | [Live Telemetry Evo（OverTake.gg）](https://www.overtake.gg/downloads/live-telemetry-evo.84121/) | 配布 | 上記オーバーレイの配布ページ |
-| [ACE の Steam ニュース一覧](https://store.steampowered.com/news/app/3058630/) | 公式 | 各アップデートのパッチノート。共有メモリの変更は 0.6 / 0.6.2 / 0.6.3 のノートに記載された（0.7〜0.9.1 には記載なし）。早期アクセス中のため、仕様変更の有無はまずここで確認する |
+| [ACE の Steam ニュース一覧](https://store.steampowered.com/news/app/3058630/) | 公式 | 各アップデートのパッチノート。共有メモリの変更は 0.6 / 0.6.2 / 0.6.3 のノートに記載された（0.7〜0.10.1 には記載なし）。早期アクセス中のため、仕様変更の有無はまずここで確認する |
