@@ -17,6 +17,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.app_update_downloadi
 import kurou.kodriver.feature.otherlist.generated.resources.app_update_failed_download
 import kurou.kodriver.feature.otherlist.generated.resources.app_update_failed_hash_mismatch
 import kurou.kodriver.feature.otherlist.generated.resources.app_update_failed_install
+import kurou.kodriver.feature.otherlist.generated.resources.app_update_failed_install_permission
 import kurou.kodriver.feature.otherlist.generated.resources.app_update_failed_installer_not_published
 import kurou.kodriver.feature.otherlist.generated.resources.app_update_preparing
 import org.jetbrains.compose.resources.stringResource
@@ -76,4 +77,5 @@ private fun OtherListAppUpdateFailure.messageResource() =
         OtherListAppUpdateFailure.DownloadFailed -> Res.string.app_update_failed_download
         OtherListAppUpdateFailure.HashMismatch -> Res.string.app_update_failed_hash_mismatch
         OtherListAppUpdateFailure.InstallFailed -> Res.string.app_update_failed_install
+        OtherListAppUpdateFailure.InstallPermissionRequired -> Res.string.app_update_failed_install_permission
     }

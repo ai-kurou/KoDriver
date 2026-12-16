@@ -35,4 +35,7 @@ public enum class OtherListAppUpdateFailure {
 
     /** インストーラーを起動できなかった。 */
     InstallFailed,
+
+    /** インストールの権限が未許可のため、ダウンロードせずに許可画面を開いた。許可してから再試行する。 */
+    InstallPermissionRequired,
 }

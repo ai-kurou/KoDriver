@@ -147,6 +147,7 @@ class OtherListAppUpdateFlowTest {
                     AppUpdateDownloadState.Completed("C:/tmp/KoDriver-update.msi"),
                 )
             coEvery { installer.install("C:/tmp/KoDriver-update.msi") } returns true
+            coEvery { installer.isInstallPermitted() } returns true
             val flow = createInAppFlow()
             flow.checkUpdate()
 
@@ -156,6 +157,7 @@ class OtherListAppUpdateFlowTest {
             coVerify(exactly = 1) { installer.install("C:/tmp/KoDriver-update.msi") }
             verify(exactly = 1) { downloader.download(installerAsset) }
             coVerify(exactly = 2) { repository.getLatestRelease() }
+            coVerify(exactly = 1) { installer.isInstallPermitted() }
             confirmVerified(repository, downloader, installer)
         }
 
@@ -170,6 +172,7 @@ class OtherListAppUpdateFlowTest {
                     gate.await()
                     emit(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.DownloadFailed))
                 }
+            coEvery { installer.isInstallPermitted() } returns true
             val flow = createInAppFlow()
             flow.checkUpdate()
 
@@ -185,6 +188,7 @@ class OtherListAppUpdateFlowTest {
             job.join()
             verify(exactly = 1) { downloader.download(installerAsset) }
             coVerify(exactly = 2) { repository.getLatestRelease() }
+            coVerify(exactly = 1) { installer.isInstallPermitted() }
             confirmVerified(repository, downloader, installer)
         }
 
@@ -192,6 +196,7 @@ class OtherListAppUpdateFlowTest {
     fun `ダウンロードの失敗理由を表示用の失敗に変換しインストーラーを起動しない`() =
         runTest {
             coEvery { repository.getLatestRelease() } returns release()
+            coEvery { installer.isInstallPermitted() } returns true
             val flow = createInAppFlow()
             flow.checkUpdate()
 
@@ -209,6 +214,7 @@ class OtherListAppUpdateFlowTest {
             }
             verify(exactly = 3) { downloader.download(installerAsset) }
             coVerify(exactly = 4) { repository.getLatestRelease() }
+            coVerify(exactly = 3) { installer.isInstallPermitted() }
             confirmVerified(repository, downloader, installer)
         }
 
@@ -217,6 +223,7 @@ class OtherListAppUpdateFlowTest {
         runTest {
             coEvery { repository.getLatestRelease() } returns release()
             every { downloader.download(installerAsset) } returns emptyFlow()
+            coEvery { installer.isInstallPermitted() } returns true
             val flow = createInAppFlow()
             flow.checkUpdate()
 
@@ -228,6 +235,7 @@ class OtherListAppUpdateFlowTest {
             )
             verify(exactly = 1) { downloader.download(installerAsset) }
             coVerify(exactly = 2) { repository.getLatestRelease() }
+            coVerify(exactly = 1) { installer.isInstallPermitted() }
             confirmVerified(repository, downloader, installer)
         }
 
@@ -237,6 +245,7 @@ class OtherListAppUpdateFlowTest {
             coEvery { repository.getLatestRelease() } returns release()
             every { downloader.download(installerAsset) } returns flowOf(AppUpdateDownloadState.Completed("a.msi"))
             coEvery { installer.install("a.msi") } returns false
+            coEvery { installer.isInstallPermitted() } returns true
             val flow = createInAppFlow()
             flow.checkUpdate()
 
@@ -249,6 +258,7 @@ class OtherListAppUpdateFlowTest {
             coVerify(exactly = 1) { installer.install("a.msi") }
             verify(exactly = 1) { downloader.download(installerAsset) }
             coVerify(exactly = 2) { repository.getLatestRelease() }
+            coVerify(exactly = 1) { installer.isInstallPermitted() }
             confirmVerified(repository, downloader, installer)
         }
 
@@ -261,6 +271,7 @@ class OtherListAppUpdateFlowTest {
                 flowOf(AppUpdateDownloadState.Completed("a.msi")) andThen
                 flow { throw CancellationException("cancel") }
             coEvery { installer.install("a.msi") } throws IllegalStateException("install")
+            coEvery { installer.isInstallPermitted() } returns true
             val flow = createInAppFlow()
             flow.checkUpdate()
 
@@ -279,6 +290,38 @@ class OtherListAppUpdateFlowTest {
             coVerify(exactly = 1) { installer.install("a.msi") }
             verify(exactly = 3) { downloader.download(installerAsset) }
             coVerify(exactly = 4) { repository.getLatestRelease() }
+            coVerify(exactly = 3) { installer.isInstallPermitted() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
+    fun `インストールが未許可ならダウンロードせず許可画面を開いて失敗にする`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns release()
+            coEvery { installer.isInstallPermitted() } returnsMany listOf(false, true)
+            every { installer.requestInstallPermission() } returns Unit
+            every { downloader.download(installerAsset) } returns flowOf(AppUpdateDownloadState.Completed("a.apk"))
+            coEvery { installer.install("a.apk") } returns true
+            val flow = createInAppFlow()
+            flow.checkUpdate()
+
+            flow.startUpdate()
+
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.InstallPermissionRequired),
+                flow.uiState.value.install,
+            )
+            verify(exactly = 0) { downloader.download(installerAsset) }
+
+            // 許可してからの再試行では、ダウンロードは1回だけ行う
+            flow.startUpdate()
+
+            assertEquals(OtherListAppUpdateInstallState.Preparing, flow.uiState.value.install)
+            coVerify(exactly = 2) { installer.isInstallPermitted() }
+            verify(exactly = 1) { installer.requestInstallPermission() }
+            coVerify(exactly = 1) { installer.install("a.apk") }
+            verify(exactly = 1) { downloader.download(installerAsset) }
+            coVerify(exactly = 2) { repository.getLatestRelease() }
             confirmVerified(repository, downloader, installer)
         }
 

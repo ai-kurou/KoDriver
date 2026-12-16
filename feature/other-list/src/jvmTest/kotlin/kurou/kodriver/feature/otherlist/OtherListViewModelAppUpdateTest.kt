@@ -303,6 +303,7 @@ class OtherListViewModelAppUpdateTest : OtherListViewModelTestFixture() {
                 AppInstallerAsset(downloadUrl = "https://github.com/a.msi", sha256 = "0".repeat(64), sizeBytes = 1)
             coEvery { appUpdateRepository.getLatestRelease() } returns AppUpdate(tagName = "v9.9.9", installer = asset)
             every { appUpdateDownloader.download(asset) } returns flowOf(AppUpdateDownloadState.Completed("a.msi"))
+            coEvery { appInstaller.isInstallPermitted() } returns true
             coEvery { appInstaller.install("a.msi") } returns false
             val viewModel = createViewModel(currentVersion = "1.0.0", inAppUpdate = true)
 
@@ -318,6 +319,7 @@ class OtherListViewModelAppUpdateTest : OtherListViewModelTestFixture() {
             )
             coVerify(exactly = 2) { appUpdateRepository.getLatestRelease() }
             verify(exactly = 1) { appUpdateDownloader.download(asset) }
+            coVerify(exactly = 1) { appInstaller.isInstallPermitted() }
             coVerify(exactly = 1) { appInstaller.install("a.msi") }
             verify(exactly = 1) { keepScreenOnRepository.keepScreenOn() }
             verify(exactly = 1) { dynamicColorRepository.dynamicColorEnabled() }
