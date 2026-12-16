@@ -3,10 +3,11 @@ package kurou.kodriver.feature.otherlist
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import kurou.kodriver.core.designsystem.KoDriverSpacing
@@ -61,13 +62,39 @@ internal fun otherListAppUpdateSupportingContent(uiState: OtherListUiState): (@C
 @Composable
 internal fun OtherListAppUpdateButton(
     uiState: OtherListUiState,
+    isSelected: Boolean,
     onStartAppUpdate: () -> Unit,
 ) {
     if (!uiState.hasAppUpdate || !uiState.inAppUpdateSupported) return
     val failed = uiState.appUpdateInstall is OtherListAppUpdateInstallState.Failed
     if (uiState.appUpdateInstall !is OtherListAppUpdateInstallState.Idle && !failed) return
-    TextButton(onClick = onStartAppUpdate) {
-        Text(stringResource(if (failed) Res.string.app_update_button_retry else Res.string.app_update_button))
+    val colors = MaterialTheme.colorScheme
+    // 選択中の行は secondaryContainer 背景に溶けるため primary 塗りに、失敗時は error 塗りにする。
+    val buttonColors =
+        when {
+            failed -> {
+                ButtonDefaults.filledTonalButtonColors(
+                    containerColor = colors.errorContainer,
+                    contentColor = colors.onErrorContainer,
+                )
+            }
+
+            isSelected -> {
+                ButtonDefaults.filledTonalButtonColors(
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
+                )
+            }
+
+            else -> {
+                ButtonDefaults.filledTonalButtonColors()
+            }
+        }
+    FilledTonalButton(onClick = onStartAppUpdate, colors = buttonColors) {
+        Text(
+            text = stringResource(if (failed) Res.string.app_update_button_retry else Res.string.app_update_button),
+            maxLines = 1,
+        )
     }
 }
 

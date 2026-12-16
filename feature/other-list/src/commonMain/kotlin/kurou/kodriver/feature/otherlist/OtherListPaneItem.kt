@@ -370,7 +370,7 @@ internal fun OtherListItem(
         },
         trailingContent = {
             if (item == OtherListItemType.ReleasePage && uiState.hasAppUpdate && uiState.inAppUpdateSupported) {
-                OtherListAppUpdateButton(uiState, onStartAppUpdate)
+                OtherListAppUpdateButton(uiState, isSelected, onStartAppUpdate)
             } else if (switchBinding != null) {
                 KoDriverSwitch(
                     checked = switchBinding.checked,
