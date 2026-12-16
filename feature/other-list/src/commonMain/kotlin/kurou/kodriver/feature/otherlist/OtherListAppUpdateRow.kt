@@ -68,6 +68,16 @@ internal fun OtherListAppUpdateButton(
     if (!uiState.hasAppUpdate || !uiState.inAppUpdateSupported) return
     val failed = uiState.appUpdateInstall is OtherListAppUpdateInstallState.Failed
     if (uiState.appUpdateInstall !is OtherListAppUpdateInstallState.Idle && !failed) return
+    OtherListAppUpdateButtonContent(failed = failed, isSelected = isSelected, onClick = onStartAppUpdate)
+}
+
+/** 「アプリ内で更新」ボタン本体。通常・選択中・失敗（再試行）の3状態で色を切り替える。 */
+@Composable
+internal fun OtherListAppUpdateButtonContent(
+    failed: Boolean,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     // 選択中の行は secondaryContainer 背景に溶けるため primary 塗りに、失敗時は error 塗りにする。
     val buttonColors =
@@ -90,7 +100,7 @@ internal fun OtherListAppUpdateButton(
                 ButtonDefaults.filledTonalButtonColors()
             }
         }
-    FilledTonalButton(onClick = onStartAppUpdate, colors = buttonColors) {
+    FilledTonalButton(onClick = onClick, colors = buttonColors) {
         Text(
             text = stringResource(if (failed) Res.string.app_update_button_retry else Res.string.app_update_button),
             maxLines = 1,
