@@ -20,7 +20,8 @@ private const val APK_SESSION_ENTRY_NAME = "base.apk"
 /**
  * Android で、ダウンロード・検証済みの APK を [PackageInstaller] のセッションでこのアプリ自身へ上書きインストールする。
  *
- * 「提供元不明アプリのインストール」が未許可の場合は、その許可画面を開いて false を返す。
+ * 「提供元不明アプリのインストール」が未許可かどうかは [isInstallPermitted] で、ダウンロードの前に確認できる。
+ * 許可画面は [requestInstallPermission] で開く。[install] は、確認後に許可が外されていた場合に false を返す。
  * セッションをコミットできたら true を返す。以降の確認ダイアログの表示と後始末は [AppInstallResultReceiver] が行う。
  * 確認ダイアログは OS が出すため省略できない（Android 12 以降は条件を満たすと省略される）。
  */
@@ -28,11 +29,22 @@ internal class PackageInstallerAppInstaller(
     private val context: Context,
     private val sdkInt: Int = Build.VERSION.SDK_INT,
 ) : AppInstaller {
-    override suspend fun install(filePath: String): Boolean {
-        if (!context.packageManager.canRequestPackageInstalls()) {
-            openUnknownAppSourcesSettings()
-            return false
+    override suspend fun isInstallPermitted(): Boolean = context.packageManager.canRequestPackageInstalls()
+
+    override fun requestInstallPermission() {
+        val intent =
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            // 設定画面を開けない端末でも、案内の表示は続ける
+            captureError(e)
         }
+    }
+
+    override suspend fun install(filePath: String): Boolean {
+        if (!isInstallPermitted()) return false
         return withContext(Dispatchers.IO) {
             try {
                 commitSession(File(filePath))
@@ -89,16 +101,4 @@ internal class PackageInstallerAppInstaller(
             // OS が結果の extras を書き込むため、Android 12 以降は mutable を明示する
             PendingIntent.FLAG_UPDATE_CURRENT or if (sdkInt >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0,
         ).intentSender
-
-    private fun openUnknownAppSourcesSettings() {
-        val intent =
-            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            context.startActivity(intent)
-        } catch (e: Exception) {
-            // 設定画面を開けない端末でも、インストール未実行（false）として扱う
-            captureError(e)
-        }
-    }
 }

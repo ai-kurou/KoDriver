@@ -3,7 +3,9 @@ package kurou.kodriver.domain.usecase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.repository.AppInstaller
 import kotlin.test.Test
@@ -24,6 +26,21 @@ class InstallAppUpdateUseCaseTest {
 
             coVerify(exactly = 1) { installer.install("a.msi") }
             coVerify(exactly = 1) { installer.install("b.msi") }
+            confirmVerified(installer)
+        }
+
+    @Test
+    fun `ダウンロード前の権限確認と許可の要求をインストーラーへ委ねる`() =
+        runTest {
+            coEvery { installer.isInstallPermitted() } returns false
+            every { installer.requestInstallPermission() } returns Unit
+            val useCase = InstallAppUpdateUseCase(installer)
+
+            assertEquals(false, useCase.isPermitted())
+            useCase.requestPermission()
+
+            coVerify(exactly = 1) { installer.isInstallPermitted() }
+            verify(exactly = 1) { installer.requestInstallPermission() }
             confirmVerified(installer)
         }
 }

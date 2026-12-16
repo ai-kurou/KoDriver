@@ -62,6 +62,12 @@ internal class OtherListAppUpdateFlow(
         download: DownloadAppUpdateUseCase,
         install: InstallAppUpdateUseCase,
     ) {
+        // 未許可のままダウンロードすると、許可後の再試行でもう一度ダウンロードすることになるため、先に許可を求める
+        if (!install.isPermitted()) {
+            install.requestPermission()
+            setInstall(OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.InstallPermissionRequired))
+            return
+        }
         var filePath: String? = null
         download().collect { state ->
             when (state) {

@@ -90,25 +90,9 @@ class PackageInstallerAppInstallerTest {
     }
 
     @Test
-    fun `未許可のとき許可画面を開いてfalseを返しセッションを作らない`() =
+    fun `未許可のときinstallはfalseを返し許可画面を開かずセッションも作らない`() =
         runTest {
             allowInstall(false)
-
-            assertFalse(PackageInstallerAppInstaller(context).install(apk.absolutePath))
-
-            val intent = started.single()
-            assertEquals(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, intent.action)
-            assertEquals("package:${application.packageName}", intent.dataString)
-            assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
-            verify(exactly = 1) { fakePackageManager.canRequestPackageInstalls() }
-            confirmVerified(fakePackageManager, packageInstaller, session)
-        }
-
-    @Test
-    fun `未許可で許可画面を開けなくてもfalseを返す`() =
-        runTest {
-            allowInstall(false)
-            startActivityFailure = IllegalStateException("no settings")
 
             assertFalse(PackageInstallerAppInstaller(context).install(apk.absolutePath))
 
@@ -116,6 +100,40 @@ class PackageInstallerAppInstallerTest {
             verify(exactly = 1) { fakePackageManager.canRequestPackageInstalls() }
             confirmVerified(fakePackageManager, packageInstaller, session)
         }
+
+    @Test
+    fun `許可状態をそのまま返す`() =
+        runTest {
+            every { fakePackageManager.canRequestPackageInstalls() } returnsMany listOf(false, true)
+            val installer = PackageInstallerAppInstaller(context)
+
+            assertFalse(installer.isInstallPermitted())
+            assertTrue(installer.isInstallPermitted())
+
+            verify(exactly = 2) { fakePackageManager.canRequestPackageInstalls() }
+            confirmVerified(fakePackageManager, packageInstaller, session)
+        }
+
+    @Test
+    fun `許可の要求で提供元不明アプリの許可画面を開く`() {
+        PackageInstallerAppInstaller(context).requestInstallPermission()
+
+        val intent = started.single()
+        assertEquals(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, intent.action)
+        assertEquals("package:${application.packageName}", intent.dataString)
+        assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+        confirmVerified(fakePackageManager, packageInstaller, session)
+    }
+
+    @Test
+    fun `許可画面を開けなくても例外にしない`() {
+        startActivityFailure = IllegalStateException("no settings")
+
+        PackageInstallerAppInstaller(context).requestInstallPermission()
+
+        assertTrue(started.isEmpty())
+        confirmVerified(fakePackageManager, packageInstaller, session)
+    }
 
     @Test
     fun `許可済みのときAPKをセッションへ書き込みコミットしてtrueを返す`() =
