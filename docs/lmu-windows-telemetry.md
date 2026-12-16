@@ -2,7 +2,7 @@
 
 Le Mans Ultimate（LMU）は Studio 397 純正の共有メモリインターフェースを内蔵しており、共有メモリ名 **`LMU_Data`** で全データを単一セグメントとして公開する。構造体定義の正典はゲームインストールフォルダの `Support\SharedMemoryInterface` にあるヘッダファイル（`SharedMemoryInterface.hpp` / `InternalsPlugin.hpp`）であり、本ドキュメントはその Python 移植である [TinyPedal/pyLMUSharedMemory](https://github.com/TinyPedal/pyLMUSharedMemory) の `lmu_data.py` を基に、ctypes（`_pack_=4`）で算出した実オフセットを記載する。
 
-> **確認済みの対象バージョン**: LMU V1.3〜V1.4.3（2026-11-25 時点）。構造体に項目が追加されたのは V1.3（2026-03-31、「new telemetry parameters」）が最後で、本ドキュメントはその 1.3 仕様に基づく。以降のパッチノートで共有メモリに触れたのは V1.4.2（2026-09-22）の「Fixed some threading issues with shared memory」のみで、レイアウトの変更ではない。pyLMUSharedMemory の `lmu_data.py` も 1.3 対応以降はフィールドの名前・型・順序が変わっていない。公式ヘッダと照合した他実装（[irdashies](https://github.com/tariknz/irdashies) の `static_assert`、[SimMagicFix](https://github.com/SunNathan/SimMagicFix) の `docs/VALIDATION.md`、いずれも2026年10〜11月）の構造体サイズ・オフセットとも一致する。アップデート後は Steam ニュースのパッチノートと `lmu_data.py` の更新履歴を確認すること。
+> **確認済みの対象バージョン**: LMU V1.3〜V1.5（2026-12-15 時点）。構造体に項目が追加されたのは V1.3（2026-03-31、「new telemetry parameters」）が最後で、本ドキュメントはその 1.3 仕様に基づく。以降のパッチノートで共有メモリに触れたのは V1.4.2（2026-09-22）の「Fixed some threading issues with shared memory」のみで、レイアウトの変更ではない。V1.5（2026-12-08、Garage 56 の Chevrolet Camaro ZL1 を追加）のパッチノートにも共有メモリへの言及はなく、pyLMUSharedMemory の対応（2026-12-11）は `lmu_enum.py` の `mVehicleClass` に `Innovative`（0x07）を追加しただけである。pyLMUSharedMemory の `lmu_data.py` も 1.3 対応以降はフィールドの名前・型・順序が変わっていない。公式ヘッダと照合した他実装（[irdashies](https://github.com/tariknz/irdashies) の `static_assert`、[SimMagicFix](https://github.com/SunNathan/SimMagicFix) の `docs/VALIDATION.md`、いずれも2026年10〜11月）の構造体サイズ・オフセットとも一致する。アップデート後は Steam ニュースのパッチノートと `lmu_data.py` の更新履歴を確認すること。
 
 `LMU_Data` に含まれない情報（天候予報、Virtual Energy 消費履歴、ピットメニューの状態等）については、LMU が内蔵するローカル REST API を調査した [`docs/lmu-windows-rest-api.md`](lmu-windows-rest-api.md) を参照。
 
@@ -451,6 +451,7 @@ n 台目の車両先頭（`vehicleBase`）= `128464 + 4 + n × 1888`。
 | 0x04 | LMP3 |
 | 0x05 | GTE |
 | 0x06 | GT3 |
+| 0x07 | Innovative（V1.5 で追加。Garage 56 の Chevrolet Camaro ZL1 などの特別参戦枠と考えられる） |
 | 0x08 | PaceCar |
 | 0xFF | Unknown |
 
@@ -609,7 +610,7 @@ n 台目の車両先頭（`vehicleBase`）= `128464 + 4 + n × 1888`。
 |---|---|---|
 | ゲーム内 `Support\SharedMemoryInterface` | C++ | S397 純正ヘッダ。`LMU_Data` の構造体定義の正典 |
 | [TinyPedal/pyLMUSharedMemory](https://github.com/TinyPedal/pyLMUSharedMemory) | Python | 純正ヘッダの ctypes 移植（`lmu_data.py`）。本ドキュメントのオフセット算出元 |
-| [pyLMUSharedMemory `lmu_enum.py`](https://github.com/TinyPedal/pyLMUSharedMemory/blob/master/lmu_enum.py) | Python | 各 enum フィールドの値マッピング。LMU API 1.3 spec 対応（2026年3月）で追加された |
+| [pyLMUSharedMemory `lmu_enum.py`](https://github.com/TinyPedal/pyLMUSharedMemory/blob/master/lmu_enum.py) | Python | 各 enum フィールドの値マッピング。LMU API 1.3 spec 対応（2026年3月）で追加された。V1.5 対応（2026年12月）で `mVehicleClass` に `Innovative` が追加された |
 | [pyLMUSharedMemory `tests/read_lmu_api.py`](https://github.com/TinyPedal/pyLMUSharedMemory/blob/master/tests/read_lmu_api.py) | Python | 構造体サイズの照合（`compare_struct_size`）と全フィールドのダンプを行う検証スクリプト。Windows 実機でレイアウトの一致を確認する際に使う |
 | [TinyPedal/TinyPedal](https://github.com/TinyPedal/TinyPedal) | Python | 最も活発な LMU 対応オーバーレイ。フィールド利用例が豊富 |
 | [tariknz/irdashies `src/app/lmu/native/lmu_struct.h`](https://github.com/tariknz/irdashies/blob/main/src/app/lmu/native/lmu_struct.h) | C++ | 全構造体のサイズと主要オフセットを `static_assert` で固定した C++ 定義。レイアウト照合に使える |
