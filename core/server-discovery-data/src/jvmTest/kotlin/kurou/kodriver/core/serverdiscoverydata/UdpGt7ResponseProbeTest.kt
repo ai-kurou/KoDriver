@@ -51,7 +51,7 @@ class UdpGt7ResponseProbeTest {
                     ),
                 )
 
-            assertTrue(probe(socket).isResponding("192.168.1.20"))
+            assertTrue(probe(socket).isRunning("192.168.1.20"))
             assertContentEquals(GT7_PROBE_HEARTBEAT, socket.lastPayload)
             assertTrue(socket.closed)
         }
@@ -61,7 +61,7 @@ class UdpGt7ResponseProbeTest {
         runTest {
             val socket = FakeSocket(listOf(Gt7ProbeReply("192.168.1.30", 0x170)))
 
-            assertFalse(probe(socket).isResponding("192.168.1.20"))
+            assertFalse(probe(socket).isRunning("192.168.1.20"))
             // 0秒・1秒の2回、ハートビートを送る
             assertEquals(2, socket.sendCount)
             assertTrue(socket.closed)
@@ -70,10 +70,10 @@ class UdpGt7ResponseProbeTest {
     @Test
     fun `ソケットを開けない・送れない場合は応答なしとして扱う`() =
         runTest {
-            assertFalse(UdpGt7ResponseProbe({ throw IOException("no network") }) { now }.isResponding("192.168.1.20"))
+            assertFalse(UdpGt7ResponseProbe({ throw IOException("no network") }) { now }.isRunning("192.168.1.20"))
 
             val socket = FakeSocket(emptyList(), sendFailure = IOException("network unreachable"))
-            assertFalse(probe(socket).isResponding("192.168.1.20"))
+            assertFalse(probe(socket).isRunning("192.168.1.20"))
             assertTrue(socket.closed)
         }
 }

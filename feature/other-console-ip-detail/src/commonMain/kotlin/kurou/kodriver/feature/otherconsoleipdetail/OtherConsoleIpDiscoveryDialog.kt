@@ -14,6 +14,7 @@ import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.serverconnection.model.DiscoveredConsole
 import kurou.kodriver.domain.serverconnection.model.DiscoveredConsoleStatus
+import kurou.kodriver.domain.serverconnection.model.Ps5Game
 import kurou.kodriver.feature.otherconsoleipdetail.generated.resources.Res
 import kurou.kodriver.feature.otherconsoleipdetail.generated.resources.console_ip_discovery_dialog_cancel
 import kurou.kodriver.feature.otherconsoleipdetail.generated.resources.console_ip_discovery_dialog_confirm
@@ -21,6 +22,7 @@ import kurou.kodriver.feature.otherconsoleipdetail.generated.resources.console_i
 import kurou.kodriver.feature.otherconsoleipdetail.generated.resources.console_ip_discovery_gt7_running
 import kurou.kodriver.feature.otherconsoleipdetail.generated.resources.console_ip_discovery_status_ready
 import kurou.kodriver.feature.otherconsoleipdetail.generated.resources.console_ip_discovery_status_standby
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 // LAN 内で見つかった PS5 の一覧(数台程度)のため、ImmutableList化のコストに見合わない。
@@ -36,7 +38,7 @@ internal fun OtherConsoleIpDiscoveryDialog(
 ) {
     val readyLabel = stringResource(Res.string.console_ip_discovery_status_ready)
     val standbyLabel = stringResource(Res.string.console_ip_discovery_status_standby)
-    val gt7RunningLabel = stringResource(Res.string.console_ip_discovery_gt7_running)
+    val runningLabels = Ps5Game.entries.associateWith { stringResource(it.runningLabelRes()) }
     KoDriverAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.console_ip_discovery_dialog_title)) },
@@ -46,9 +48,14 @@ internal fun OtherConsoleIpDiscoveryDialog(
                 discoveredConsoles.forEach { console ->
                     val status =
                         when {
-                            console.status != DiscoveredConsoleStatus.Ready -> standbyLabel
-                            console.isGt7Running -> "$readyLabel · $gt7RunningLabel"
-                            else -> readyLabel
+                            console.status != DiscoveredConsoleStatus.Ready -> {
+                                standbyLabel
+                            }
+
+                            else -> {
+                                (listOf(readyLabel) + console.runningGames.sorted().map { runningLabels.getValue(it) })
+                                    .joinToString(" · ")
+                            }
                         }
                     KoDriverRadioRow(
                         selected = selectedDiscoveredConsole?.ipAddress == console.ipAddress,
@@ -82,7 +89,7 @@ private fun OtherConsoleIpDiscoveryDialogPreview() {
     KoDriverTheme {
         val consoles =
             listOf(
-                DiscoveredConsole("PS5-001", "192.168.1.20", DiscoveredConsoleStatus.Ready, isGt7Running = true),
+                DiscoveredConsole("PS5-001", "192.168.1.20", DiscoveredConsoleStatus.Ready, setOf(Ps5Game.Gt7)),
                 DiscoveredConsole("PS5-002", "192.168.1.21", DiscoveredConsoleStatus.Standby),
             )
         OtherConsoleIpDiscoveryDialog(
@@ -94,3 +101,9 @@ private fun OtherConsoleIpDiscoveryDialogPreview() {
         )
     }
 }
+
+/** ゲームごとの「起動中」ラベル。対応ゲームを増やすと、ここで文言の追加が必須になる。 */
+private fun Ps5Game.runningLabelRes(): StringResource =
+    when (this) {
+        Ps5Game.Gt7 -> Res.string.console_ip_discovery_gt7_running
+    }

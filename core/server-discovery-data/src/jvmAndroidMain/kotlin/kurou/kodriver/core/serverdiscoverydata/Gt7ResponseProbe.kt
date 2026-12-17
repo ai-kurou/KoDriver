@@ -2,6 +2,7 @@ package kurou.kodriver.core.serverdiscoverydata
 
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kurou.kodriver.domain.serverconnection.model.Ps5Game
 import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -30,11 +31,6 @@ internal val GT7_TELEMETRY_PACKET_SIZES: Set<Int> = setOf(0x128, 0x13C, 0x158, 0
 internal val GT7_PROBE_HEARTBEAT: ByteArray = "C".toByteArray(Charsets.UTF_8)
 
 private const val RECEIVE_BUFFER_SIZE = 1024
-
-/** PS5 で GT7 が動いていて、テレメトリを返すかを確認する。 */
-internal fun interface Gt7ResponseProbe {
-    suspend fun isResponding(ipAddress: String): Boolean
-}
 
 /** GT7 の確認で受け取った応答。[size] は UDP データの長さ。 */
 internal data class Gt7ProbeReply(
@@ -91,14 +87,16 @@ internal class UdpGt7ProbeSocket(
 private const val NANOS_PER_MILLI = 1_000_000L
 
 /**
- * ハートビートを送り、対象の PS5 から GT7 のテレメトリが返るかを確認する。
+ * ハートビートを送り、対象の PS5 から GT7 のテレメトリが返るかを確認する（PS5 で GT7 が動いているかの確認）。
  * ネットワークが使えない場合は、応答なしとして扱う。
  */
 internal class UdpGt7ResponseProbe(
     private val socketFactory: (String) -> Gt7ProbeSocket = { UdpGt7ProbeSocket(InetAddress.getByName(it)) },
     private val monotonicMillis: () -> Long = { System.nanoTime() / NANOS_PER_MILLI },
-) : Gt7ResponseProbe {
-    override suspend fun isResponding(ipAddress: String): Boolean =
+) : Ps5GameProbe {
+    override val game: Ps5Game = Ps5Game.Gt7
+
+    override suspend fun isRunning(ipAddress: String): Boolean =
         try {
             socketFactory(ipAddress).use { socket -> waitForTelemetry(socket, ipAddress) }
         } catch (_: IOException) {
