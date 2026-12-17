@@ -61,4 +61,26 @@ class OtherConsoleIpDiscoveryDialogScreenshotTest {
             }
             onNode(isDialog()).captureRoboImage()
         }
+
+    @Test
+    fun `GT7の応答を確認できた時`() =
+        composeScreenshotTest {
+            val checked = listOf(consoles.first().copy(isGt7Running = true), consoles.last())
+            setContent {
+                KoDriverTheme {
+                    Surface {
+                        Box(modifier = Modifier.requiredSize(480.dp, 320.dp)) {
+                            OtherConsoleIpDiscoveryDialog(
+                                discoveredConsoles = checked,
+                                selectedDiscoveredConsole = consoles.first(),
+                                onConsoleSelected = {},
+                                onConfirm = {},
+                                onDismiss = {},
+                            )
+                        }
+                    }
+                }
+            }
+            onNode(isDialog()).captureRoboImage()
+        }
 }

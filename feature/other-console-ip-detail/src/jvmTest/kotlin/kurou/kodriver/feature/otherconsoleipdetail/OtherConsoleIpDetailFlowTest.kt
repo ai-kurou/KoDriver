@@ -176,6 +176,11 @@ class OtherConsoleIpDetailFlowTest {
 
             mutableState.update { it.copy(selectedDiscoveredConsole = ps5Standby) }
             assertEquals(ps5Standby, flow.uiState.first().selectedDiscoveredConsole)
+
+            // GT7 の確認結果で一覧の中身が更新されても、同じ IPアドレスの PS5 を選択中のままにする
+            val standbyChecked = ps5Standby.copy(isGt7Running = true)
+            discovery.update { Ps5Discovery(listOf(ps5Ready, standbyChecked)) }
+            assertEquals(standbyChecked, flow.uiState.first().selectedDiscoveredConsole)
         }
 
     @Test
