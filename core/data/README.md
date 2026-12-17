@@ -1,6 +1,6 @@
 # data
 
-`:core:domain` および各シミュレーターのドメインモジュール（`:core:lmu-windows-domain` / `:core:ace-windows-domain` / `:core:gt7-ps5-domain`）で定義された Repository インターフェースの実装を提供するモジュール。JVM（デスクトップ）/ Android の両ターゲットを持つ `kotlinMultiplatform` モジュールで、プラットフォーム固有の実装は `androidMain` / `jvmMain` に、共通実装は `jvmAndroidMain` に置く。
+`:core:domain` および各シミュレーターのドメインモジュール（`:core:lmu-windows-domain` / `:core:ace-windows-domain` / `:core:acr-windows-domain` / `:core:gt7-ps5-domain`）で定義された Repository インターフェースの実装を提供するモジュール。JVM（デスクトップ）/ Android の両ターゲットを持つ `kotlinMultiplatform` モジュールで、プラットフォーム固有の実装は `androidMain` / `jvmMain` に、共通実装は `jvmAndroidMain` に置く。
 
 自動読み上げ詳細設定のファイル名にはシミュレーター接頭辞の直後に `auto_` を置き、共通の一覧設定は Desktop では `auto_readout_preferences.pb`、Android では `auto_readout_preferences.preferences_pb` に保存する。導入時はユーザー了承のもと設定を意図的に初期化し、旧ファイルの移行は行わない。開始音・ホットキーなどの共通設定ファイル名は維持する。
 
@@ -13,7 +13,7 @@
 Android は `androidDataModule(context)`、Desktop は `desktopDataModule(directory)` が共通の Repository を登録する。
 GT7 PS5 の DataStore 設定は `:core:gt7-ps5-data` の `gt7Ps5DataModule` で登録する。共通のカード順序・手動読み上げセットは本モジュールの DataModule が登録する。ACE Windows の設定と Android WebSocket 実装は `:core:ace-windows-data` の `desktopAceWindowsPreferencesDataModule(directory)`・`androidAceWindowsDataModule(context)` で登録する。LMU Windows の設定と Android WebSocket
 実装は `:core:lmu-windows-data` の `desktopLmuWindowsPreferencesDataModule(directory)`・
-`androidLmuWindowsDataModule(context)` で登録する。WebSocket 用 `HttpClient` は Android の共通モジュールで生成し、LMU・ACE の各モジュールの Android WebSocket リポジトリが Koin の `get()` で解決して共有する。
+`androidLmuWindowsDataModule(context)` で登録する。ACR Windows の設定と Android WebSocket 実装は `:core:acr-windows-data` の `desktopAcrWindowsPreferencesDataModule(directory)`・`androidAcrWindowsDataModule(context)` で登録する。WebSocket 用 `HttpClient` は Android の共通モジュールで生成し、LMU・ACE・ACR の各モジュールの Android WebSocket リポジトリが Koin の `get()` で解決して共有する。
 
 ## サブパッケージの責務
 
