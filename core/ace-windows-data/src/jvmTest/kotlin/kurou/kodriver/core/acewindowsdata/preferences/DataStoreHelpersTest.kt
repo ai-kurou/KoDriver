@@ -11,7 +11,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** :core:datastore への委譲（captureError の受け渡し）が動くことだけを確認する。共通実装の詳細は :core:datastore のテストで検証する。 */
+/**
+ * :core:datastore への委譲が動くこと（保存・読み取り・読み取り失敗時のフォールバック）だけを確認する。
+ * 共通実装の詳細は :core:datastore のテストで検証する。
+ * ラッパーが渡す captureError は Sentry の static 呼び出しで差し替え口がないため、呼び出し自体は検証しない。
+ */
 class DataStoreHelpersTest {
     @Serializable
     private data class FakePreferences(
