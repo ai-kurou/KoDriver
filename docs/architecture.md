@@ -26,6 +26,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:debug-domain` | デバッグ表示の読み上げ要求・カード順序のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-debug-domain.svg) |
 | `:core:data` | 共通 DataStore、HTTPクライアント、共通リポジトリ実装（JVM / Android） | [図](graphs/core-data.svg) |
 | `:core:websocket-client` | KoDriver サーバーへ接続する Android 向け WebSocket クライアントの共通部品（再接続付き `Flow`） | [図](graphs/core-websocket-client.svg) |
+| `:core:datastore` | Proto DataStore の共通実装（`DataStore` の組み立て・読み取り失敗時のフォールバック・ProtoBuf `Serializer`・プロパティ単位の購読/更新）。どのモジュールにも依存しない葉のモジュール | [図](graphs/core-datastore.svg) |
 | `:core:telemetry-log-data` | テレメトリログの Room データベースとリポジトリ実装（JVM / Android） | [図](graphs/core-telemetry-log-data.svg) |
 | `:core:feedback-data` | Sentry User Feedback へのフィードバック送信のリポジトリ実装（JVM / Android） | [図](graphs/core-feedback-data.svg) |
 | `:core:lmu-windows-data` | LMU Windows共有メモリ読み取り（JVM）、設定永続化（JVM / Android）、Android WebSocketクライアント | [図](graphs/core-lmu-windows-data.svg) |

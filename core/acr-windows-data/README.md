@@ -13,6 +13,8 @@ ACR（Assetto Corsa Rally）向けのデータ実装を提供する Kotlin Multi
 
 再接続付きの WebSocket クライアントは `:core:websocket-client` を使う。
 
+DataStore の共通実装は `:core:datastore` を使い、`captureError` を渡す薄いラッパーを `DataStoreHelpers.kt` に置く。
+
 自動読み上げの設定（ブレーキ温度の過熱警告、タイヤ空気圧の低下・上昇警告。それぞれ閾値・文言）は `jvmAndroidMain` で DataStore に保存する。Desktop は `desktopAcrWindowsPreferencesDataModule`、Android は `androidAcrWindowsDataModule` で登録し、「設定を初期化」の対象にする。
 
 共有メモリのフィールドは [`docs/acr-windows-telemetry.md`](../../docs/acr-windows-telemetry.md) を参照。
