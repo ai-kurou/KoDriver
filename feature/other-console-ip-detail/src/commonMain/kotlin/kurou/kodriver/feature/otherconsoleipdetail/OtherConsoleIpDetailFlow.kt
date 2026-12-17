@@ -43,8 +43,7 @@ internal class OtherConsoleIpDetailFlow(
                 discoveredConsoles = found.consoles,
                 isDiscoveryDialogVisible =
                     searchState == Ps5SearchState.Found && !m.isSaved && !m.isDiscoveryDialogDismissed,
-                selectedDiscoveredConsole =
-                    m.selectedDiscoveredConsole?.takeIf { it in found.consoles } ?: found.consoles.firstOrNull(),
+                selectedDiscoveredConsole = found.consoles.selected(m.selectedDiscoveredConsole),
             )
         }
 
@@ -64,3 +63,10 @@ internal class OtherConsoleIpDetailFlow(
 
 /** 画面状態と保存操作で共通のIP形式判定。空入力は保存不可とする。 */
 internal fun isValidConsoleIpAddress(ip: String): Boolean = parseIpv4Octets(ip) != null
+
+/**
+ * 選択中の PS5 を、今回の一覧にある同じ IPアドレスの PS5 として返す。一覧になければ先頭の PS5。
+ * GT7 の確認結果などで一覧の中身が更新されても、選択を保てるよう IPアドレスで照合する。
+ */
+internal fun List<DiscoveredConsole>.selected(selected: DiscoveredConsole?): DiscoveredConsole? =
+    firstOrNull { it.ipAddress == selected?.ipAddress } ?: firstOrNull()

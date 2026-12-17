@@ -46,7 +46,21 @@ class UdpPs5ConsoleDiscoveryRepositoryTest {
         hostType: String = "PS5",
     ) = Ps5DiscoveryReply(ip, "$statusLine\nhost-type:$hostType\nhost-name:PS5-$ip\n")
 
-    private fun repository(socket: Ps5DiscoverySocket) = UdpPs5ConsoleDiscoveryRepository({ socket }) { now }
+    private class RecordingProbe(
+        private val respondingIps: Set<String> = emptySet(),
+    ) : Gt7ResponseProbe {
+        val probedIps = mutableListOf<String>()
+
+        override suspend fun isResponding(ipAddress: String): Boolean {
+            probedIps += ipAddress
+            return ipAddress in respondingIps
+        }
+    }
+
+    private fun repository(
+        socket: Ps5DiscoverySocket,
+        probe: Gt7ResponseProbe = RecordingProbe(),
+    ) = UdpPs5ConsoleDiscoveryRepository({ socket }, probe) { now }
 
     @Test
     fun `見つかったPS5を重複なくまとめ、検索時間が過ぎたら完了してソケットを閉じる`() =
@@ -119,5 +133,29 @@ class UdpPs5ConsoleDiscoveryRepositoryTest {
                 repository(socket).discover().collect { throw IOException("collector failed") }
             }
             assertTrue(socket.closed)
+        }
+
+    @Test
+    fun `起動中のPS5だけGT7の応答を確認し、応答があれば一覧を更新する`() =
+        runTest {
+            val socket =
+                FakeSocket(
+                    listOf(
+                        reply("192.168.1.20"),
+                        reply("192.168.1.21", statusLine = "HTTP/1.1 620 Server Standby"),
+                        reply("192.168.1.22"),
+                        reply("192.168.1.20"),
+                    ),
+                )
+            val probe = RecordingProbe(respondingIps = setOf("192.168.1.20"))
+
+            val last = repository(socket, probe).discover().toList().last()
+
+            // 確認は起動中の PS5 を1回ずつだけ行い、スタンバイの PS5 は確認しない
+            assertEquals(listOf("192.168.1.20", "192.168.1.22"), probe.probedIps)
+            assertEquals(
+                mapOf("192.168.1.20" to true, "192.168.1.21" to false, "192.168.1.22" to false),
+                last.associate { it.ipAddress to it.isGt7Running },
+            )
         }
 }

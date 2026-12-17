@@ -4,7 +4,7 @@ LAN 内の Windows 版 KoDriver サーバー（`:server`）の検出と、接続
 
 - jvmMain: jmDNS で mDNS 広告（`MdnsConstants.KO_DRIVER_SERVICE_TYPE`）を検出する `JmdnsWindowsServerDiscoveryRepository`。`:server` と同じ基準で選んだすべての IPv4 アドレスで検出し、同じ名前のサーバーは1件にまとめる（アドレスの選び方は両モジュールの `MdnsAddresses.kt` にあるので、片方を変えたらもう片方も合わせる）。
 - androidMain: `NsdManager` で検出する `NsdWindowsServerDiscoveryRepository`。
-- jvmAndroidMain: UDP ブロードキャスト（PS5 の Remote Play 探索、ポート 9302）で LAN 内の PS5 を検出する `UdpPs5ConsoleDiscoveryRepository`（約5秒検索して Flow を完了する。PS4 など PS5 以外の応答は無視する）。
+- jvmAndroidMain: UDP ブロードキャスト（PS5 の Remote Play 探索、ポート 9302）で LAN 内の PS5 を検出する `UdpPs5ConsoleDiscoveryRepository`（約5秒検索して Flow を完了する。PS4 など PS5 以外の応答は無視する）。起動中の PS5 には GT7 のハートビート（ポート 33739）を送り、テレメトリのサイズの応答が返れば `DiscoveredConsole.isGt7Running` を true にして一覧を更新する（`Gt7ResponseProbe`。33740 番が使用中なら別のポートで待ち受ける。応答がなくても GT7 が動いていないとは限らない）。
 - jvmAndroidMain: 指定した IPv4 アドレスのサーバーポートへ TCP 接続して確認する `TcpServerConnectivityRepository`。IPv4 形式でない接続先には接続しません。
 
 いずれも `:core:server-connection-domain` の `WindowsServerDiscoveryRepository` / `Ps5ConsoleDiscoveryRepository` / `ServerConnectivityRepository` を実装し、`serverDiscoveryDataModule` でバインドします。

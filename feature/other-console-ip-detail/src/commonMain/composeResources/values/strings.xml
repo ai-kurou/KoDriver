@@ -21,5 +21,6 @@
     <string name="console_ip_discovery_dialog_confirm">OK</string>
     <string name="console_ip_discovery_dialog_cancel">キャンセル</string>
     <string name="console_ip_discovery_status_ready">起動中</string>
+    <string name="console_ip_discovery_gt7_running">GT7起動中</string>
     <string name="console_ip_discovery_status_standby">スタンバイ</string>
 </resources>

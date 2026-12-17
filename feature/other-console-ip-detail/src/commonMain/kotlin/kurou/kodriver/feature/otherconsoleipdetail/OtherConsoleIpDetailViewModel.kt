@@ -110,9 +110,7 @@ internal class OtherConsoleIpDetailViewModel(
     }
 
     fun onDiscoveryDialogConfirm() {
-        val consoles = discovery.value.consoles
-        val selected = _mutable.value.selectedDiscoveredConsole
-        val console = (if (selected in consoles) selected else consoles.firstOrNull()) ?: return
+        val console = discovery.value.consoles.selected(_mutable.value.selectedDiscoveredConsole) ?: return
         _mutable.update { it.copy(userInput = console.ipAddress, isDiscoveryDialogDismissed = true) }
     }
 

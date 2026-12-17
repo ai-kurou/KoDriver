@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -82,5 +83,22 @@ class OtherConsoleIpDiscoveryDialogTest {
             verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
             confirmVerified(haptic)
         }
+    }
+
+    @Test
+    fun `GT7の応答を確認できたPS5には起動中とGT7起動中を表示する`() {
+        rule.setContent {
+            KoDriverTheme {
+                OtherConsoleIpDiscoveryDialog(
+                    discoveredConsoles = consoles.map { it.copy(isGt7Running = true) }.take(1),
+                    selectedDiscoveredConsole = consoles.first(),
+                    onConsoleSelected = {},
+                    onConfirm = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        rule.onNodeWithText("PS5-001 (192.168.1.20) · 起動中 · GT7起動中").assertIsDisplayed()
     }
 }
