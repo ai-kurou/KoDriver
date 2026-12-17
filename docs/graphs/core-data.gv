@@ -7,6 +7,7 @@ digraph G {
   ":core:acr-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:auto-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=2.5]
+  ":core:datastore" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
   ":core:debug-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:feedback-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
@@ -25,6 +26,7 @@ digraph G {
   ":core:acr-windows-domain" -> ":core:domain"
   ":core:auto-readout-domain" -> ":core:domain"
   ":core:data" -> ":core:websocket-client"
+  ":core:data" -> ":core:datastore"
   ":core:data" -> ":core:gt7-ps5-domain"
   ":core:data" -> ":core:domain"
   ":core:data" -> ":core:ace-windows-domain"
