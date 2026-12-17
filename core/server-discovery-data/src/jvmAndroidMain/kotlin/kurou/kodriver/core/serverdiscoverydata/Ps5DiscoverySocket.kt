@@ -43,7 +43,7 @@ internal class UdpPs5DiscoverySocket(
         return try {
             socket.receive(packet)
             Ps5DiscoveryReply(
-                senderAddress = packet.address.hostAddress.orEmpty(),
+                senderAddress = packet.address.hostAddress!!,
                 text = String(packet.data, packet.offset, packet.length, Charsets.UTF_8),
             )
         } catch (e: SocketTimeoutException) {

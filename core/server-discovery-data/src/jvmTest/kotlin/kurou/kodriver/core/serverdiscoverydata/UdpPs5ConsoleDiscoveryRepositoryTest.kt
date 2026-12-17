@@ -8,6 +8,7 @@ import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class UdpPs5ConsoleDiscoveryRepositoryTest {
@@ -98,6 +99,25 @@ class UdpPs5ConsoleDiscoveryRepositoryTest {
             val socket = FakeSocket(emptyList(), sendFailure = IOException("network unreachable"))
 
             assertEquals(emptyList(), repository(socket).discover().toList())
+            assertTrue(socket.closed)
+        }
+
+    @Test
+    fun `IO例外以外の失敗は握りつぶさずに伝える`() =
+        runTest {
+            val repository = UdpPs5ConsoleDiscoveryRepository({ throw IllegalStateException("broken") }) { now }
+
+            assertFailsWith<IllegalStateException> { repository.discover().toList() }
+        }
+
+    @Test
+    fun `受信側が投げたIO例外は握りつぶさずに伝え、ソケットを閉じる`() =
+        runTest {
+            val socket = FakeSocket(listOf(reply("192.168.1.20")))
+
+            assertFailsWith<IOException> {
+                repository(socket).discover().collect { throw IOException("collector failed") }
+            }
             assertTrue(socket.closed)
         }
 }

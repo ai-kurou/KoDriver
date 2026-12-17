@@ -7,6 +7,7 @@ import kurou.kodriver.domain.serverconnection.model.DiscoveredConsoleStatus
 internal const val PS5_DISCOVERY_PORT: Int = 9302
 
 private const val PS5_DISCOVERY_PROTOCOL_VERSION = "00030010"
+private const val PS5_RESPONSE_PROTOCOL = "HTTP/1.1"
 private const val PS5_HOST_TYPE = "PS5"
 private const val STATUS_CODE_READY = 200
 private const val STATUS_CODE_STANDBY = 620
@@ -29,8 +30,10 @@ internal fun parsePs5DiscoveryResponse(
     senderAddress: String,
 ): DiscoveredConsole? {
     val lines = text.lines()
-    val statusLine = lines.firstOrNull().orEmpty().trim()
-    val statusCode = statusLine.split(' ').getOrNull(1)?.toIntOrNull()
+    // lines() は空文字列でも要素を1つ返すため、先頭行は必ず存在する
+    val statusTokens = lines.first().trim().split(' ')
+    val isHttpResponse = statusTokens.first() == PS5_RESPONSE_PROTOCOL
+    val statusCode = if (isHttpResponse) statusTokens.getOrNull(1)?.toIntOrNull() else null
     val status =
         when (statusCode) {
             STATUS_CODE_READY -> DiscoveredConsoleStatus.Ready

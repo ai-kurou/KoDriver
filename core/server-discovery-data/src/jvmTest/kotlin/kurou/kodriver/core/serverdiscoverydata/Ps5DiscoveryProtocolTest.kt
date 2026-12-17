@@ -55,6 +55,7 @@ class Ps5DiscoveryProtocolTest {
                 response("HTTP/1.1 500 Error"),
                 response("HTTP/1.1 abc"),
                 response("garbage"),
+                response("garbage 200"),
                 "SRCH * HTTP/1.1\n",
                 "",
             )
