@@ -18,6 +18,7 @@ import io.mockk.verify
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.serverconnection.model.DiscoveredConsole
 import kurou.kodriver.domain.serverconnection.model.DiscoveredConsoleStatus
+import kurou.kodriver.domain.serverconnection.model.Ps5Game
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -90,7 +91,7 @@ class OtherConsoleIpDiscoveryDialogTest {
         rule.setContent {
             KoDriverTheme {
                 OtherConsoleIpDiscoveryDialog(
-                    discoveredConsoles = consoles.map { it.copy(isGt7Running = true) },
+                    discoveredConsoles = consoles.map { it.copy(runningGames = setOf(Ps5Game.Gt7)) },
                     selectedDiscoveredConsole = consoles.first(),
                     onConsoleSelected = {},
                     onConfirm = {},

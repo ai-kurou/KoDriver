@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.serverconnection.model.DiscoveredConsole
 import kurou.kodriver.domain.serverconnection.model.DiscoveredConsoleStatus
+import kurou.kodriver.domain.serverconnection.model.Ps5Game
 import java.io.IOException
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
@@ -51,27 +52,35 @@ class UdpPs5ConsoleDiscoveryRepositoryTest {
         hostType: String = "PS5",
     ) = Ps5DiscoveryReply(ip, "$statusLine\nhost-type:$hostType\nhost-name:PS5-$ip\n")
 
+    /** 複数のプローブをまたいで、同時に確認が走った最大数を数える。 */
+    private class ProbeConcurrency {
+        val active = AtomicInteger(0)
+        val maxConcurrent = AtomicInteger(0)
+    }
+
     private class RecordingProbe(
         private val respondingIps: Set<String> = emptySet(),
-    ) : Gt7ResponseProbe {
+        private val concurrency: ProbeConcurrency = ProbeConcurrency(),
+    ) : Ps5GameProbe {
+        override val game = Ps5Game.Gt7
+
         // 確認は別のスレッドから呼ばれるため、スレッドセーフな集合で記録する
         val probedIps = ConcurrentLinkedQueue<String>()
-        private val active = AtomicInteger(0)
-        val maxConcurrent = AtomicInteger(0)
+        val maxConcurrent get() = concurrency.maxConcurrent
 
-        override suspend fun isResponding(ipAddress: String): Boolean {
+        override suspend fun isRunning(ipAddress: String): Boolean {
             probedIps += ipAddress
-            maxConcurrent.accumulateAndGet(active.incrementAndGet(), ::maxOf)
+            concurrency.maxConcurrent.accumulateAndGet(concurrency.active.incrementAndGet(), ::maxOf)
             delay(PROBE_DURATION_MS)
-            active.decrementAndGet()
+            concurrency.active.decrementAndGet()
             return ipAddress in respondingIps
         }
     }
 
     private fun repository(
         socket: Ps5DiscoverySocket,
-        probe: Gt7ResponseProbe = RecordingProbe(),
-    ) = UdpPs5ConsoleDiscoveryRepository({ socket }, probe) { now }
+        vararg probes: Ps5GameProbe = arrayOf(RecordingProbe()),
+    ) = UdpPs5ConsoleDiscoveryRepository({ socket }, probes.toList()) { now }
 
     @Test
     fun `見つかったPS5を重複なくまとめ、検索時間が過ぎたら完了してソケットを閉じる`() =
@@ -166,8 +175,26 @@ class UdpPs5ConsoleDiscoveryRepositoryTest {
             assertEquals(listOf("192.168.1.20", "192.168.1.22"), probe.probedIps.sorted())
             assertEquals(1, probe.maxConcurrent.get())
             assertEquals(
-                mapOf("192.168.1.20" to true, "192.168.1.21" to false, "192.168.1.22" to false),
-                last.associate { it.ipAddress to it.isGt7Running },
+                mapOf(
+                    "192.168.1.20" to setOf(Ps5Game.Gt7),
+                    "192.168.1.21" to emptySet(),
+                    "192.168.1.22" to emptySet(),
+                ),
+                last.associate { it.ipAddress to it.runningGames },
             )
+        }
+
+    @Test
+    fun `複数のゲームを確認するときも、確認は1件ずつ順に行う`() =
+        runTest {
+            val concurrency = ProbeConcurrency()
+            val first = RecordingProbe(setOf("192.168.1.20"), concurrency)
+            val second = RecordingProbe(emptySet(), concurrency)
+
+            repository(FakeSocket(listOf(reply("192.168.1.20"))), first, second).discover().toList()
+
+            assertEquals(listOf("192.168.1.20"), first.probedIps.toList())
+            assertEquals(listOf("192.168.1.20"), second.probedIps.toList())
+            assertEquals(1, concurrency.maxConcurrent.get())
         }
 }

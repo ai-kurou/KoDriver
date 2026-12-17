@@ -11,6 +11,7 @@ import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.serverconnection.model.DiscoveredConsole
 import kurou.kodriver.domain.serverconnection.model.DiscoveredConsoleStatus
+import kurou.kodriver.domain.serverconnection.model.Ps5Game
 import org.junit.Test
 
 class OtherConsoleIpDiscoveryDialogScreenshotTest {
@@ -65,7 +66,7 @@ class OtherConsoleIpDiscoveryDialogScreenshotTest {
     @Test
     fun `GT7の応答を確認できた時`() =
         composeScreenshotTest {
-            val checked = listOf(consoles.first().copy(isGt7Running = true), consoles.last())
+            val checked = listOf(consoles.first().copy(runningGames = setOf(Ps5Game.Gt7)), consoles.last())
             setContent {
                 KoDriverTheme {
                     Surface {
