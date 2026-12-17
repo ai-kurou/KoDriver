@@ -1,0 +1,35 @@
+package kurou.kodriver.core.gt7ps5data.preferences
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.Serializer
+import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.KSerializer
+import kurou.kodriver.domain.captureError
+import kurou.kodriver.core.datastore.fallbackOnReadError as commonFallbackOnReadError
+import kurou.kodriver.core.datastore.preferencesDataStore as commonPreferencesDataStore
+import kurou.kodriver.core.datastore.protoBufPreferencesSerializer as commonProtoBufPreferencesSerializer
+
+// 共通実装は :core:datastore。エラーの記録先（captureError）だけをこのモジュールで束ねる。
+
+/** [commonPreferencesDataStore] に [captureError] を渡す。 */
+internal fun <T> preferencesDataStore(
+    directory: String,
+    fileName: String,
+    serializer: Serializer<T>,
+): DataStore<T> =
+    commonPreferencesDataStore(
+        directory = directory,
+        fileName = fileName,
+        serializer = serializer,
+        onError = ::captureError,
+    )
+
+/** [commonProtoBufPreferencesSerializer] に [captureError] を渡す。 */
+internal fun <T> protoBufPreferencesSerializer(
+    defaultValue: T,
+    kSerializer: KSerializer<T>,
+): Serializer<T> = commonProtoBufPreferencesSerializer(defaultValue, kSerializer, ::captureError)
+
+/** [commonFallbackOnReadError] に [captureError] を渡す。 */
+internal fun <T> Flow<T>.fallbackOnReadError(defaultValue: T): Flow<T> =
+    commonFallbackOnReadError(defaultValue, ::captureError)

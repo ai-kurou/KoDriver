@@ -3,6 +3,8 @@ package kurou.kodriver.core.gt7ps5data.preferences
 import androidx.datastore.core.DataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kurou.kodriver.core.datastore.observeProperty
+import kurou.kodriver.core.datastore.saveProperty
 import kurou.kodriver.domain.gt7ps5.repository.Gt7Ps5TyreTemperaturePreferencesRepository
 import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.ReadoutItemKey
