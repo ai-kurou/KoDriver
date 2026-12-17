@@ -49,6 +49,8 @@ internal class UdpPs5ConsoleDiscoveryRepository(
         val book = FoundConsoles(this)
         // 確認を始めた PS5。検索のループだけが読み書きする
         val probed = mutableSetOf<String>()
+        // 確認は33740番を使うため、複数台でも1台ずつ順に行う
+        val probeLock = Mutex()
         val startedAt = monotonicMillis()
         var lastSentAt: Long? = null
         while (monotonicMillis() - startedAt < PS5_DISCOVERY_DURATION_MS) {
@@ -63,7 +65,11 @@ internal class UdpPs5ConsoleDiscoveryRepository(
             val console = parsePs5DiscoveryResponse(reply.text, reply.senderAddress) ?: continue
             book.record(console)
             if (console.status == DiscoveredConsoleStatus.Ready && probed.add(console.ipAddress)) {
-                launch { if (gt7Probe.isResponding(console.ipAddress)) book.markGt7Running(console.ipAddress) }
+                launch {
+                    if (probeLock.withLock { gt7Probe.isResponding(console.ipAddress) }) {
+                        book.markGt7Running(console.ipAddress)
+                    }
+                }
             }
         }
     }
