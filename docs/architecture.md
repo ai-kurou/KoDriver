@@ -35,7 +35,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:ace-windows-data` | Assetto Corsa EVO Windows共有メモリ読み取り・設定永続化・Android WebSocketクライアント（JVM / Android） | [図](graphs/core-ace-windows-data.svg) |
 | `:core:acr-windows-data` | ACR（Assetto Corsa Rally）向けのデータ実装（共有メモリの読み取り・Android WebSocketクライアント） | [図](graphs/core-acr-windows-data.svg) |
 | `:core:device-volume-data` | 端末（OS）のマスター音量取得・設定のリポジトリ実装 | [図](graphs/core-device-volume-data.svg) |
-| `:core:server-discovery-data` | LAN 内の Windows 版 KoDriver サーバーの検出（Desktop は jmDNS、Android は NsdManager）と TCP 疎通確認のリポジトリ実装 | [図](graphs/core-server-discovery-data.svg) |
+| `:core:server-discovery-data` | LAN 内の Windows 版 KoDriver サーバーの検出（Desktop は jmDNS、Android は NsdManager）・PS5 の検出（UDP ブロードキャスト）と TCP 疎通確認のリポジトリ実装 | [図](graphs/core-server-discovery-data.svg) |
 | `:core:speech-recognition-data` | マイク入力（Desktop は Java Sound）・音声認識（Android・Desktop とも Vosk）・マイク権限のリポジトリ実装 | [図](graphs/core-speech-recognition-data.svg) |
 | `:core:text-to-speech-data` | OS標準の音声合成（Windows SAPI / Android TextToSpeech）と音声設定の起動のリポジトリ実装 | [図](graphs/core-text-to-speech-data.svg) |
 | `:core:windows-startup-data` | OS起動時のKoDriver自動起動設定（Windowsレジストリ）のリポジトリ実装 | [図](graphs/core-windows-startup-data.svg) |
@@ -57,7 +57,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:other-list` | その他画面の一覧表示・選択状態管理 | [図](graphs/feature-other-list.svg) |
 | `:feature:other-readout-start-sound-detail` | その他画面の読み上げ開始音設定詳細 | [図](graphs/feature-other-readout-start-sound-detail.svg) |
 | `:feature:other-server-ip-detail` | その他画面のWindows版KoDriver接続先IP設定。LAN内サーバーの検出・選択、IPの手入力・疎通確認・保存 | [図](graphs/feature-other-server-ip-detail.svg) |
-| `:feature:other-console-ip-detail` | その他画面のPS5 / SimHub接続先IPとGT7 UDP受信ポートの設定 | [図](graphs/feature-other-console-ip-detail.svg) |
+| `:feature:other-console-ip-detail` | その他画面のPS5 / SimHub接続先IPとGT7 UDP受信ポートの設定（PS5直接接続のポートではLAN内のPS5を検索して選択可能） | [図](graphs/feature-other-console-ip-detail.svg) |
 | `:feature:other-theme-detail` | その他画面のテーマ設定詳細 | [図](graphs/feature-other-theme-detail.svg) |
 | `:feature:other-overlay-text-size-detail` | その他画面のオーバーレイ文字サイズ設定詳細 | [図](graphs/feature-other-overlay-text-size-detail.svg) |
 | `:feature:other-overlay-text-color-detail` | その他画面のオーバーレイ文字色設定詳細（8色のプリセット選択・既定色へのリセット・OKで保存） | [図](graphs/feature-other-overlay-text-color-detail.svg) |
