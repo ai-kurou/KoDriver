@@ -28,13 +28,14 @@ jobs:
     timeout-minutes: 10
     needs: module-graph-assert
     permissions:
-      contents: write
+      contents: read
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref }}
-          token: ${{ secrets.GH_PAT }}
+          # PR のコードで Gradle を実行するため、PAT を .git/config に残さない。push する手順だけに渡す
+          persist-credentials: false
 
       - uses: ./.github/actions/setup
 
@@ -45,6 +46,9 @@ jobs:
         run: ./gradlew generateModuleGraphImages
 
       - name: Commit and push if changed
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          TARGET_REF: ${{ github.head_ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -55,7 +59,7 @@ jobs:
             echo "No changes to commit"
           else
             git commit -m "chore: update module graph images"
-            git push
+            git -c "http.https://github.com/.extraheader=Authorization: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin "HEAD:$TARGET_REF"
           fi
 
   detekt-ktlint:
@@ -71,7 +75,7 @@ jobs:
 
   desktop-screenshot-test-verify:
     permissions:
-      contents: write
+      contents: read
     uses: ./.github/workflows/_screenshot-test-verify.yml
     with:
       taskSuffix: Jvm
@@ -81,7 +85,7 @@ jobs:
 
   android-screenshot-test-verify:
     permissions:
-      contents: write
+      contents: read
     uses: ./.github/workflows/_screenshot-test-verify.yml
     with:
       taskSuffix: AndroidHost
