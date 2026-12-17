@@ -103,6 +103,23 @@ class OtherConsoleIpDetailDiscoveryViewModelTest {
         }
 
     @Test
+    fun `再検索の結果に無い機器を選んでいても、一覧にある機器が選択・確定される`() =
+        runTest {
+            discoveryRepository.result = flowOf(listOf(ps5Ready, ps5Standby))
+            viewModel = buildViewModel()
+            viewModel.uiState.first()
+            viewModel.onDiscoveredConsoleSelected(ps5Standby)
+
+            discoveryRepository.result = flowOf(listOf(ps5Ready))
+            viewModel.onRetrySearch()
+
+            val retried = viewModel.uiState.first { it.discoveredConsoles == listOf(ps5Ready) }
+            assertEquals(ps5Ready, retried.selectedDiscoveredConsole)
+            viewModel.onDiscoveryDialogConfirm()
+            assertEquals("192.168.1.20", viewModel.uiState.first().inputAddress)
+        }
+
+    @Test
     fun `ダイアログを閉じても、選択ボタンで再表示できる`() =
         runTest {
             discoveryRepository.result = flowOf(listOf(ps5Ready))

@@ -43,7 +43,8 @@ internal class OtherConsoleIpDetailFlow(
                 discoveredConsoles = found.consoles,
                 isDiscoveryDialogVisible =
                     searchState == Ps5SearchState.Found && !m.isSaved && !m.isDiscoveryDialogDismissed,
-                selectedDiscoveredConsole = m.selectedDiscoveredConsole ?: found.consoles.firstOrNull(),
+                selectedDiscoveredConsole =
+                    m.selectedDiscoveredConsole?.takeIf { it in found.consoles } ?: found.consoles.firstOrNull(),
             )
         }
 

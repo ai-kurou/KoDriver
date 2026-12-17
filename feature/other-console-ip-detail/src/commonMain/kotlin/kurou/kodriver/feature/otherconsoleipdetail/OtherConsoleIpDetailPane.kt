@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.InlineTextContent
@@ -342,7 +343,7 @@ private fun Ps5DiscoveryButton(
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.height(BUTTON_CONTENT_HEIGHT),
+            modifier = Modifier.heightIn(min = BUTTON_CONTENT_HEIGHT),
         ) {
             DiscoveryButtonLabel(state = state)
         }

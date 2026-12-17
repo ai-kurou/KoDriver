@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -38,9 +39,13 @@ internal class OtherConsoleIpDetailViewModel(
         observeConsoleAddress()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
-    private val savedPort: StateFlow<Int> =
+    // 保存済みポートの読み込み前は null。読み込み前の既定値で PS5 検索を始めないために区別する
+    private val loadedSavedPort: StateFlow<Int?> =
         observeGt7Ps5UdpPort()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GT7_PS5_UDP_PORT_DEFAULT)
+            .map<Int, Int?> { it }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val savedPort: Flow<Int> = loadedSavedPort.map { it ?: GT7_PS5_UDP_PORT_DEFAULT }
 
     private val _mutable: MutableStateFlow<OtherConsoleIpDetailMutableState> =
         MutableStateFlow(OtherConsoleIpDetailMutableState())
@@ -52,11 +57,12 @@ internal class OtherConsoleIpDetailViewModel(
     // ポートの選び直しや「もう一度検索」で検索をやり直す
     private val discovery: StateFlow<Ps5Discovery> =
         combine(
-            savedPort,
+            loadedSavedPort,
             _mutable,
             accessLocalNetworkPermissionGranted,
         ) { saved, m, granted ->
-            val shouldSearch = granted && (m.userSelectedPort ?: saved) == GT7_PS5_UDP_PORT_DEFAULT
+            val port = m.userSelectedPort ?: saved
+            val shouldSearch = granted && port == GT7_PS5_UDP_PORT_DEFAULT
             shouldSearch to m.searchRequestCount
         }.distinctUntilChanged()
             .flatMapLatest { (shouldSearch, _) -> if (shouldSearch) searchPs5() else flowOf(Ps5Discovery()) }
@@ -104,7 +110,9 @@ internal class OtherConsoleIpDetailViewModel(
     }
 
     fun onDiscoveryDialogConfirm() {
-        val console = _mutable.value.selectedDiscoveredConsole ?: discovery.value.consoles.firstOrNull() ?: return
+        val consoles = discovery.value.consoles
+        val selected = _mutable.value.selectedDiscoveredConsole
+        val console = (if (selected in consoles) selected else consoles.firstOrNull()) ?: return
         _mutable.update { it.copy(userInput = console.ipAddress, isDiscoveryDialogDismissed = true) }
     }
 
@@ -124,7 +132,7 @@ internal class OtherConsoleIpDetailViewModel(
     fun onSave() {
         val address = _mutable.value.userInput ?: savedAddress.value.orEmpty()
         if (!isValidConsoleIpAddress(address)) return
-        val port = _mutable.value.userSelectedPort ?: savedPort.value
+        val port = _mutable.value.userSelectedPort ?: loadedSavedPort.value ?: GT7_PS5_UDP_PORT_DEFAULT
         viewModelScope.launch {
             val result =
                 runCapturingErrorsOrNull {
