@@ -32,7 +32,10 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -166,15 +169,22 @@ public fun OtherConsoleIpDetailPaneContent(
             onSaveWithHaptic()
         }
     }
-    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    // onDismiss は状態を初期化するため、ダイアログを閉じた記録も消えて表示条件が戻る。
+    // 画面が退場アニメーションで消えるまでの間にダイアログが一瞬出ないよう、離れる操作の後は出さない
+    var isLeaving by remember { mutableStateOf(false) }
+    val leave: () -> Unit = {
+        isLeaving = true
+        onDismiss()
+    }
+    val currentLeave by rememberUpdatedState(leave)
     val currentOnBack by rememberUpdatedState(onBack)
     SideEffect(uiState.isSaved) {
         if (uiState.isSaved) {
-            currentOnDismiss()
+            currentLeave()
             currentOnBack()
         }
     }
-    if (uiState.isDiscoveryDialogVisible) {
+    if (uiState.isDiscoveryDialogVisible && !isLeaving) {
         OtherConsoleIpDiscoveryDialog(
             discoveredConsoles = uiState.discoveredConsoles,
             selectedDiscoveredConsole = uiState.selectedDiscoveredConsole,
@@ -187,7 +197,7 @@ public fun OtherConsoleIpDetailPaneContent(
         title = stringResource(Res.string.console_ip_title),
         canNavigateBack = canNavigateBack,
         onBack = {
-            onDismiss()
+            leave()
             onBack()
         },
         modifier = modifier,
