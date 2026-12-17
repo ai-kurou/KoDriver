@@ -2,13 +2,23 @@ package kurou.kodriver.feature.otherconsoleipdetail
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_UDP_PORT_DEFAULT
+import kurou.kodriver.domain.serverconnection.model.DiscoveredConsole
 import kurou.kodriver.domain.serverconnection.model.parseIpv4Octets
 
-/** 保存済みIPとUDPポート、操作状態から画面状態を合成する冷たい Flow。 */
+/** PS5 検索の進行状況。[isSearching] が false なら、検索を終えている（見つかった一覧は [consoles]）。 */
+internal data class Ps5Discovery(
+    val consoles: List<DiscoveredConsole> = emptyList(),
+    val isSearching: Boolean = false,
+)
+
+/** 保存済みIPとUDPポート、操作状態、PS5 の検索結果から画面状態を合成する冷たい Flow。 */
 internal class OtherConsoleIpDetailFlow(
     savedAddress: Flow<String?>,
     savedPort: Flow<Int>,
     mutableState: Flow<OtherConsoleIpDetailMutableState>,
+    discovery: Flow<Ps5Discovery>,
+    accessLocalNetworkPermissionGranted: Flow<Boolean>,
 ) {
     val initialUiState = OtherConsoleIpDetailUiState()
 
@@ -17,15 +27,38 @@ internal class OtherConsoleIpDetailFlow(
             savedAddress,
             savedPort,
             mutableState,
-        ) { saved, port, m ->
+            discovery,
+            accessLocalNetworkPermissionGranted,
+        ) { saved, port, m, found, permissionGranted ->
             val current = (m.userInput ?: saved).orEmpty()
+            val selectedPort = m.userSelectedPort ?: port
+            val searchState = ps5SearchState(selectedPort, permissionGranted, found)
             OtherConsoleIpDetailUiState(
                 inputAddress = current,
                 isInputValid = current.isEmpty() || isValidConsoleIpAddress(current),
                 saveFailed = m.saveFailed,
                 isSaved = m.isSaved,
-                selectedPort = m.userSelectedPort ?: port,
+                selectedPort = selectedPort,
+                ps5SearchState = searchState,
+                discoveredConsoles = found.consoles,
+                isDiscoveryDialogVisible =
+                    searchState == Ps5SearchState.Found && !m.isSaved && !m.isDiscoveryDialogDismissed,
+                selectedDiscoveredConsole =
+                    m.selectedDiscoveredConsole?.takeIf { it in found.consoles } ?: found.consoles.firstOrNull(),
             )
+        }
+
+    private fun ps5SearchState(
+        selectedPort: Int,
+        permissionGranted: Boolean,
+        found: Ps5Discovery,
+    ): Ps5SearchState =
+        when {
+            selectedPort != GT7_PS5_UDP_PORT_DEFAULT -> Ps5SearchState.Hidden
+            !permissionGranted -> Ps5SearchState.PermissionRequired
+            found.consoles.isNotEmpty() -> Ps5SearchState.Found
+            found.isSearching -> Ps5SearchState.Searching
+            else -> Ps5SearchState.NotFound
         }
 }
 
