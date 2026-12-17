@@ -59,6 +59,7 @@ class OtherConsoleIpDetailUriHandlerTest {
             )
             assertNull(shadowActivity.nextStartedActivity)
             verify(exactly = 1) { viewModel.uiState }
+            verify(exactly = 1) { viewModel.onResumed() }
             confirmVerified(viewModel)
         } finally {
             stopKoin()
@@ -95,6 +96,7 @@ class OtherConsoleIpDetailUriHandlerTest {
             assertEquals("https://www.simhubdash.com/", startedIntent.data.toString())
             assertNull(shadowActivity.nextStartedActivity)
             verify(exactly = 1) { viewModel.uiState }
+            verify(exactly = 1) { viewModel.onResumed() }
             confirmVerified(viewModel)
         } finally {
             stopKoin()

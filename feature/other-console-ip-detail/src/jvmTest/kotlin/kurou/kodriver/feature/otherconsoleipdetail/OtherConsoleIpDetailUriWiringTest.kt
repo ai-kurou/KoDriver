@@ -55,6 +55,7 @@ class OtherConsoleIpDetailUriWiringTest {
     @Test
     fun `接続設定ガイドリンクをクリックすると接続設定ガイドのURLが開かれる`() {
         every { viewModel.uiState } returns MutableStateFlow(OtherConsoleIpDetailUiState())
+        every { viewModel.onResumed() } returns Unit
         every {
             uriHandler.openUri(
                 "https://github.com/ai-kurou/KoDriver/blob/main/docs/gt7-ps5-connection-setup.md",
@@ -77,6 +78,7 @@ class OtherConsoleIpDetailUriWiringTest {
                 )
             }
             verify(exactly = 1) { viewModel.uiState }
+            verify(exactly = 1) { viewModel.onResumed() }
             confirmVerified(viewModel, uriHandler)
         } finally {
             stopKoin()
@@ -86,6 +88,7 @@ class OtherConsoleIpDetailUriWiringTest {
     @Test
     fun `SimHubリンクをクリックするとSimHubのURLが開かれる`() {
         every { viewModel.uiState } returns MutableStateFlow(OtherConsoleIpDetailUiState())
+        every { viewModel.onResumed() } returns Unit
         every { uriHandler.openUri("https://www.simhubdash.com/") } returns Unit
         startKoin { modules(module { single { viewModel } }) }
         try {
@@ -112,6 +115,7 @@ class OtherConsoleIpDetailUriWiringTest {
 
             verify(exactly = 1) { uriHandler.openUri("https://www.simhubdash.com/") }
             verify(exactly = 1) { viewModel.uiState }
+            verify(exactly = 1) { viewModel.onResumed() }
             confirmVerified(viewModel, uriHandler)
         } finally {
             stopKoin()

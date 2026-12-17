@@ -12,6 +12,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -21,7 +22,11 @@ import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.gt7ps5.repository.Gt7Ps5UdpPortPreferencesRepository
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UdpPortUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5UdpPortUseCase
+import kurou.kodriver.domain.serverconnection.repository.AccessLocalNetworkPermissionRepository
 import kurou.kodriver.domain.serverconnection.repository.ConsoleAddressPreferencesRepository
+import kurou.kodriver.domain.serverconnection.repository.Ps5ConsoleDiscoveryRepository
+import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
+import kurou.kodriver.domain.serverconnection.usecase.DiscoverPs5ConsolesUseCase
 import kurou.kodriver.domain.serverconnection.usecase.ObserveConsoleAddressUseCase
 import kurou.kodriver.domain.serverconnection.usecase.SaveConsoleAddressUseCase
 import kotlin.test.AfterTest
@@ -59,6 +64,13 @@ class OtherConsoleIpDetailViewModelTest {
         saveConsoleAddress = SaveConsoleAddressUseCase(addrRepo),
         observeGt7Ps5UdpPort = ObserveGt7Ps5UdpPortUseCase(portRepo),
         saveGt7Ps5UdpPort = SaveGt7Ps5UdpPortUseCase(portRepo),
+        discoverPs5Consoles = DiscoverPs5ConsolesUseCase(Ps5ConsoleDiscoveryRepository { flowOf(emptyList()) }),
+        checkAccessLocalNetworkPermissionGranted =
+            CheckAccessLocalNetworkPermissionGrantedUseCase(
+                object : AccessLocalNetworkPermissionRepository {
+                    override fun isGranted(): Boolean = true
+                },
+            ),
     )
 
     @Test
@@ -68,6 +80,7 @@ class OtherConsoleIpDetailViewModelTest {
             assertEquals("192.168.1.1", state.inputAddress)
             assertTrue(state.isInputValid)
             assertEquals(33740, state.selectedPort)
+            assertEquals(Ps5SearchState.NotFound, state.ps5SearchState)
         }
 
     @Test
@@ -76,11 +89,12 @@ class OtherConsoleIpDetailViewModelTest {
             addressRepository = FakeConsoleAddressPreferencesRepository(initial = null)
             viewModel = buildViewModel()
 
-            assertEquals(OtherConsoleIpDetailUiState(), viewModel.uiState.first())
+            val empty = OtherConsoleIpDetailUiState(ps5SearchState = Ps5SearchState.NotFound)
+            assertEquals(empty, viewModel.uiState.first())
             viewModel.onSave()
 
             assertEquals(null, addressRepository.consoleAddress().first())
-            assertEquals(OtherConsoleIpDetailUiState(), viewModel.uiState.first())
+            assertEquals(empty, viewModel.uiState.first())
         }
 
     @Test

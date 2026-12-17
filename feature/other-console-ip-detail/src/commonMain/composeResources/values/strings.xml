@@ -13,4 +13,14 @@
     <string name="console_ip_port_label">接続ポート</string>
     <string name="console_ip_port_33740_label">33740（ゲーム機に直接接続）</string>
     <string name="console_ip_port_33741_label">33741（SimHub経由で接続）</string>
+    <string name="console_ip_discovery_show_button">見つかったPS5を選択</string>
+    <string name="console_ip_discovering">PS5を検索中…</string>
+    <string name="console_ip_discovery_not_found">PS5が見つかりません。もう一度検索</string>
+    <string name="console_ip_discovery_permission_required">検索にはローカルネットワークの許可が必要です</string>
+    <string name="console_ip_discovery_dialog_title">PS5を選択</string>
+    <string name="console_ip_discovery_dialog_confirm">OK</string>
+    <string name="console_ip_discovery_dialog_cancel">キャンセル</string>
+    <string name="console_ip_discovery_status_ready">起動中</string>
+    <string name="console_ip_discovery_gt7_running">GT7起動中</string>
+    <string name="console_ip_discovery_status_standby">スタンバイ</string>
 </resources>
