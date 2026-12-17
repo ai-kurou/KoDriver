@@ -86,11 +86,11 @@ class OtherConsoleIpDiscoveryDialogTest {
     }
 
     @Test
-    fun `GT7の応答を確認できたPS5には起動中とGT7起動中を表示する`() {
+    fun `GT7の応答を確認できた起動中のPS5にだけGT7起動中を表示し、スタンバイが新しければスタンバイを優先する`() {
         rule.setContent {
             KoDriverTheme {
                 OtherConsoleIpDiscoveryDialog(
-                    discoveredConsoles = consoles.map { it.copy(isGt7Running = true) }.take(1),
+                    discoveredConsoles = consoles.map { it.copy(isGt7Running = true) },
                     selectedDiscoveredConsole = consoles.first(),
                     onConsoleSelected = {},
                     onConfirm = {},
@@ -100,5 +100,6 @@ class OtherConsoleIpDiscoveryDialogTest {
         }
 
         rule.onNodeWithText("PS5-001 (192.168.1.20) · 起動中 · GT7起動中").assertIsDisplayed()
+        rule.onNodeWithText("PS5-002 (192.168.1.21) · スタンバイ").assertIsDisplayed()
     }
 }

@@ -46,9 +46,9 @@ internal fun OtherConsoleIpDiscoveryDialog(
                 discoveredConsoles.forEach { console ->
                     val status =
                         when {
+                            console.status != DiscoveredConsoleStatus.Ready -> standbyLabel
                             console.isGt7Running -> "$readyLabel · $gt7RunningLabel"
-                            console.status == DiscoveredConsoleStatus.Ready -> readyLabel
-                            else -> standbyLabel
+                            else -> readyLabel
                         }
                     KoDriverRadioRow(
                         selected = selectedDiscoveredConsole?.ipAddress == console.ipAddress,
