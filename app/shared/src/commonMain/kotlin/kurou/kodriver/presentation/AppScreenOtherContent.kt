@@ -12,6 +12,7 @@ import kurou.kodriver.feature.lmuwindowsdebugstatedetail.LmuWindowsDebugStateDet
 import kurou.kodriver.feature.otherandroidaudiousagedetail.OtherAndroidAudioUsageDetailPane
 import kurou.kodriver.feature.otherconsoleipdetail.OtherConsoleIpDetailPane
 import kurou.kodriver.feature.otherfeedbackdetail.OtherFeedbackDetailPane
+import kurou.kodriver.feature.otherhelpdetail.OtherHelpDetailPane
 import kurou.kodriver.feature.otherlicensedetail.OtherLicenseDetailPane
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlogdetail.TelemetryLogDetailContent
@@ -126,6 +127,7 @@ internal fun DefaultOtherContent(
     )
 }
 
+@Suppress("CyclomaticComplexMethod")
 @Composable
 internal fun DefaultOtherDetailContent(
     itemType: OtherListItemType,
@@ -163,6 +165,10 @@ internal fun DefaultOtherDetailContent(
 
         OtherListItemType.WakeWordHotkey -> {
             OtherWakeWordHotkeyDetailPane(canNavigateBack, onBack)
+        }
+
+        OtherListItemType.Help -> {
+            OtherHelpDetailPane(canNavigateBack, onBack)
         }
 
         OtherListItemType.Support -> {
@@ -212,7 +218,6 @@ internal fun DefaultOtherDetailContent(
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
         OtherListItemType.AutoSwitchSimulator,
-        OtherListItemType.Help,
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.AccessLocalNetworkPermission,

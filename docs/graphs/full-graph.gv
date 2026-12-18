@@ -25,7 +25,7 @@ digraph G {
   ":core:narrator" [label=":core:narrator", fillcolor="#FFF9C4", color="#F9A825"]
   ":core:websocket-client" [label=":core:websocket-client", fillcolor="#FFF9C4", color="#F9A825"]
   ":core:windows-shared-memory" [label=":core:windows-shared-memory", fillcolor="#FFF9C4", color="#F9A825"]
-  ":feature" [label=":feature\n29 modules", fillcolor="#C8E6C9", color="#43A047"]
+  ":feature" [label=":feature\n30 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":feature:ace-windows*" [label=":feature:ace-windows*\n10 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":feature:acr-windows*" [label=":feature:acr-windows*\n5 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":feature:gt7-ps5*" [label=":feature:gt7-ps5*\n6 modules", fillcolor="#C8E6C9", color="#43A047"]

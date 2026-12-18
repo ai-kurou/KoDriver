@@ -46,6 +46,7 @@ digraph G {
   ":feature:other-android-audio-usage-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-console-ip-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-feedback-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:other-help-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-license-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-log-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -87,6 +88,7 @@ digraph G {
   ":app:shared" -> ":feature:other-list"
   ":app:shared" -> ":feature:other-feedback-detail"
   ":app:shared" -> ":feature:other-support-detail"
+  ":app:shared" -> ":feature:other-help-detail"
   ":app:shared" -> ":feature:other-server-ip-detail"
   ":app:shared" -> ":feature:other-console-ip-detail"
   ":app:shared" -> ":feature:other-readout-start-sound-detail"
