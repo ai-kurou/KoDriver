@@ -212,6 +212,7 @@ internal fun DefaultOtherDetailContent(
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
         OtherListItemType.AutoSwitchSimulator,
+        OtherListItemType.Help,
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.AccessLocalNetworkPermission,

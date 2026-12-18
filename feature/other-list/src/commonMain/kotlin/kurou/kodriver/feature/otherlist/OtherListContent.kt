@@ -121,6 +121,7 @@ private fun handleOtherItemClick(
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
         OtherListItemType.AutoSwitchSimulator,
+        OtherListItemType.Help,
         OtherListItemType.Feedback,
         OtherListItemType.Support,
         OtherListItemType.License,

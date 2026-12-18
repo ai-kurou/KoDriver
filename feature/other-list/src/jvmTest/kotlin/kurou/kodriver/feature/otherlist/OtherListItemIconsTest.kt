@@ -18,6 +18,7 @@ class OtherListItemIconsTest {
                 OtherListItemType.DeleteAllLogs to MaterialSymbols.DELETE_SWEEP,
                 OtherListItemType.ResetAutoReadoutSettings to MaterialSymbols.RESTART_ALT,
                 OtherListItemType.ResetManualReadoutSettings to MaterialSymbols.RESTART_ALT,
+                OtherListItemType.Help to MaterialSymbols.HELP,
                 OtherListItemType.GitHubRepository to MaterialSymbols.STAR,
                 OtherListItemType.ReleasePage to MaterialSymbols.NEW_RELEASES,
                 OtherListItemType.Feedback to MaterialSymbols.FEEDBACK,

@@ -135,6 +135,7 @@ class OtherListViewModelSelectionTest : OtherListViewModelTestFixture() {
             val viewModel = createViewModel()
             val initialState = viewModel.uiState.first()
 
+            viewModel.onItemSelected(OtherListItemType.Help)
             viewModel.onItemSelected(OtherListItemType.GitHubRepository)
             viewModel.onItemSelected(OtherListItemType.ReleasePage)
             viewModel.onItemSelected(OtherListItemType.AccessLocalNetworkPermission)
