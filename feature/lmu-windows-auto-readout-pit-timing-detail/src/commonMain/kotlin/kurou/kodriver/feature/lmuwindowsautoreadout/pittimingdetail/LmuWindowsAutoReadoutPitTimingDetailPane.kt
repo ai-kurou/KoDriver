@@ -48,6 +48,7 @@ import kurou.kodriver.core.designsystem.VehicleClassTargetOption
 import kurou.kodriver.core.designsystem.formatSliderLabel
 import kurou.kodriver.core.designsystem.generated.resources.class_elms_lmp2
 import kurou.kodriver.core.designsystem.generated.resources.class_hypercar
+import kurou.kodriver.core.designsystem.generated.resources.class_innovative
 import kurou.kodriver.core.designsystem.generated.resources.class_lmgt3
 import kurou.kodriver.core.designsystem.generated.resources.class_lmgte
 import kurou.kodriver.core.designsystem.generated.resources.class_p2
@@ -384,6 +385,11 @@ private fun VehicleClassTargets(targetSource: LmuWindowsEnergySource) {
             Triple(LmuWindowsVehicleClassData.P3, DesignSystemRes.drawable.class_p3, "LMP3"),
             Triple(LmuWindowsVehicleClassData.Gte, DesignSystemRes.drawable.class_lmgte, "LMGTE"),
             Triple(LmuWindowsVehicleClassData.Gt3, DesignSystemRes.drawable.class_lmgt3, "LMGT3"),
+            Triple(
+                LmuWindowsVehicleClassData.Innovative,
+                DesignSystemRes.drawable.class_innovative,
+                "Innovative",
+            ),
         ).forEach { (vehicleClass, image, accessibleName) ->
             VehicleClassOption(
                 targetSource = targetSource,

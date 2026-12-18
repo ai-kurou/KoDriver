@@ -36,7 +36,7 @@ class LmuWindowsAutoReadoutRemainingVirtualEnergyDetailPaneTest {
     val rule = createComposeRule()
 
     @Test
-    fun `対象クラスの見出しと全6クラスの対象区分が表示される`() {
+    fun `対象クラスの見出しと全7クラスの対象区分が表示される`() {
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutRemainingVirtualEnergyDetailPaneContent()
@@ -51,6 +51,7 @@ class LmuWindowsAutoReadoutRemainingVirtualEnergyDetailPaneTest {
             "LMP3、対象外",
             "LMGTE、対象外",
             "LMGT3、対象",
+            "Innovative、対象外",
         ).forEach { contentDescription ->
             rule.onNodeWithContentDescription(contentDescription).performScrollTo().assertIsDisplayed()
         }
