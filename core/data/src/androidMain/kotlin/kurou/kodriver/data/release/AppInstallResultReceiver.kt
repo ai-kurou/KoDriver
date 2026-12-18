@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import androidx.core.content.IntentCompat
 import kurou.kodriver.domain.captureError
+import kurou.kodriver.domain.model.AppInstallFailure
 import java.io.File
 
 /**
@@ -30,6 +31,7 @@ internal class AppInstallResultReceiver : BroadcastReceiver() {
 
             else -> {
                 captureError(IllegalStateException("APK のインストールに失敗した（status=$status）"))
+                AppInstallFailureChannel.failures.trySend(status.toFailure())
                 deleteInstaller(context, intent)
             }
         }
@@ -56,4 +58,11 @@ internal class AppInstallResultReceiver : BroadcastReceiver() {
         val file = File(path).canonicalFile
         if (file.startsWith(context.cacheDir.canonicalFile)) file.delete()
     }
+
+    // 署名違いなど既存パッケージとの衝突は STATUS_FAILURE_CONFLICT で届く。INCOMPATIBLE は端末との不整合のため署名とは扱わない
+    private fun Int.toFailure(): AppInstallFailure =
+        when (this) {
+            PackageInstaller.STATUS_FAILURE_CONFLICT -> AppInstallFailure.SignatureMismatch
+            else -> AppInstallFailure.Other
+        }
 }

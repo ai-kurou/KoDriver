@@ -8,6 +8,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import androidx.test.core.app.ApplicationProvider
+import kurou.kodriver.domain.model.AppInstallFailure
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,6 +37,7 @@ class AppInstallResultReceiverTest {
 
     @After
     fun tearDown() {
+        AppInstallFailureChannel.failures.tryReceive()
         files.forEach { it.delete() }
     }
 
@@ -111,5 +113,26 @@ class AppInstallResultReceiverTest {
         receiver.onReceive(context, result(PackageInstaller.STATUS_SUCCESS))
 
         assertTrue(started.isEmpty())
+    }
+
+    @Test
+    fun `失敗は理由を分類して待機側へ通知する`() {
+        mapOf(
+            PackageInstaller.STATUS_FAILURE_CONFLICT to AppInstallFailure.SignatureMismatch,
+            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE to AppInstallFailure.Other,
+            PackageInstaller.STATUS_FAILURE_ABORTED to AppInstallFailure.Other,
+        ).forEach { (status, expected) ->
+            receiver.onReceive(context, result(status))
+
+            assertEquals(expected, AppInstallFailureChannel.failures.tryReceive().getOrNull(), "status=$status")
+        }
+    }
+
+    @Test
+    fun `成功と確認待ちでは失敗を通知しない`() {
+        receiver.onReceive(context, result(PackageInstaller.STATUS_SUCCESS))
+        receiver.onReceive(context, result(PackageInstaller.STATUS_PENDING_USER_ACTION))
+
+        assertTrue(AppInstallFailureChannel.failures.tryReceive().isFailure)
     }
 }

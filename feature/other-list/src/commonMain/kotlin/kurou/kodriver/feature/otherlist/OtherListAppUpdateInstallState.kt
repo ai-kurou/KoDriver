@@ -36,6 +36,9 @@ public enum class OtherListAppUpdateFailure {
     /** インストーラーを起動できなかった。 */
     InstallFailed,
 
+    /** インストーラーは起動したが、署名が異なるため OS が上書きインストールを拒否した。 */
+    InstallSignatureMismatch,
+
     /** インストールの権限が未許可のため、ダウンロードせずに許可画面を開いた。許可してから再試行する。 */
     InstallPermissionRequired,
 }

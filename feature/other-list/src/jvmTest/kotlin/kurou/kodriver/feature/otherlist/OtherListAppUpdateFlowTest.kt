@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.model.AppInstallFailure
 import kurou.kodriver.domain.model.AppInstallerAsset
 import kurou.kodriver.domain.model.AppUpdate
 import kurou.kodriver.domain.model.AppUpdateDownloadFailure
@@ -147,6 +148,7 @@ class OtherListAppUpdateFlowTest {
                     AppUpdateDownloadState.Completed("C:/tmp/KoDriver-update.msi"),
                 )
             coEvery { installer.install("C:/tmp/KoDriver-update.msi") } returns true
+            coEvery { installer.awaitInstallFailure() } returns null
             coEvery { installer.isInstallPermitted() } returns true
             val flow = createInAppFlow()
             flow.checkUpdate()
@@ -155,6 +157,7 @@ class OtherListAppUpdateFlowTest {
 
             assertEquals(OtherListAppUpdateInstallState.Preparing, flow.uiState.value.install)
             coVerify(exactly = 1) { installer.install("C:/tmp/KoDriver-update.msi") }
+            coVerify(exactly = 1) { installer.awaitInstallFailure() }
             verify(exactly = 1) { downloader.download(installerAsset) }
             coVerify(exactly = 2) { repository.getLatestRelease() }
             coVerify(exactly = 1) { installer.isInstallPermitted() }
@@ -240,6 +243,37 @@ class OtherListAppUpdateFlowTest {
         }
 
     @Test
+    fun `インストーラー起動後にOSが拒否したら理由に応じた失敗にして再試行できる`() =
+        runTest {
+            coEvery { repository.getLatestRelease() } returns release()
+            every { downloader.download(installerAsset) } returns flowOf(AppUpdateDownloadState.Completed("a.apk"))
+            coEvery { installer.install("a.apk") } returns true
+            coEvery { installer.isInstallPermitted() } returns true
+            coEvery { installer.awaitInstallFailure() } returnsMany
+                listOf(AppInstallFailure.SignatureMismatch, AppInstallFailure.Other)
+            val flow = createInAppFlow()
+            flow.checkUpdate()
+
+            flow.startUpdate()
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.InstallSignatureMismatch),
+                flow.uiState.value.install,
+            )
+            flow.startUpdate()
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.InstallFailed),
+                flow.uiState.value.install,
+            )
+
+            coVerify(exactly = 2) { installer.install("a.apk") }
+            coVerify(exactly = 2) { installer.awaitInstallFailure() }
+            verify(exactly = 2) { downloader.download(installerAsset) }
+            coVerify(exactly = 3) { repository.getLatestRelease() }
+            coVerify(exactly = 2) { installer.isInstallPermitted() }
+            confirmVerified(repository, downloader, installer)
+        }
+
+    @Test
     fun `インストーラーを起動できなかったら失敗にする`() =
         runTest {
             coEvery { repository.getLatestRelease() } returns release()
@@ -302,6 +336,7 @@ class OtherListAppUpdateFlowTest {
             every { installer.requestInstallPermission() } returns Unit
             every { downloader.download(installerAsset) } returns flowOf(AppUpdateDownloadState.Completed("a.apk"))
             coEvery { installer.install("a.apk") } returns true
+            coEvery { installer.awaitInstallFailure() } returns null
             val flow = createInAppFlow()
             flow.checkUpdate()
 
@@ -320,6 +355,7 @@ class OtherListAppUpdateFlowTest {
             coVerify(exactly = 2) { installer.isInstallPermitted() }
             verify(exactly = 1) { installer.requestInstallPermission() }
             coVerify(exactly = 1) { installer.install("a.apk") }
+            coVerify(exactly = 1) { installer.awaitInstallFailure() }
             verify(exactly = 1) { downloader.download(installerAsset) }
             coVerify(exactly = 2) { repository.getLatestRelease() }
             confirmVerified(repository, downloader, installer)

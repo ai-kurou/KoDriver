@@ -7,6 +7,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.model.AppInstallFailure
 import kurou.kodriver.domain.repository.AppInstaller
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,6 +42,17 @@ class InstallAppUpdateUseCaseTest {
 
             coVerify(exactly = 1) { installer.isInstallPermitted() }
             verify(exactly = 1) { installer.requestInstallPermission() }
+            confirmVerified(installer)
+        }
+
+    @Test
+    fun `起動後のインストール失敗の待機をインストーラーへ委ねる`() =
+        runTest {
+            coEvery { installer.awaitInstallFailure() } returns AppInstallFailure.SignatureMismatch
+
+            assertEquals(AppInstallFailure.SignatureMismatch, InstallAppUpdateUseCase(installer).awaitFailure())
+
+            coVerify(exactly = 1) { installer.awaitInstallFailure() }
             confirmVerified(installer)
         }
 }
