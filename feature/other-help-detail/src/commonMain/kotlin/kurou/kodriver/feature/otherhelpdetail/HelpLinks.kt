@@ -72,8 +72,6 @@ private val ALL_GROUPS =
         ),
     )
 
-/** [isDesktop] が false のとき、デスクトップ専用のリンクを除いたグループ一覧を返す。 */
+/** [isDesktop] が false のとき、デスクトップ専用のリンクを除いたグループ一覧を返す。各グループには Android でも1件以上のリンクが残る。 */
 internal fun helpGroups(isDesktop: Boolean): List<HelpGroupSpec> =
-    ALL_GROUPS
-        .map { group -> group.copy(links = group.links.filter { isDesktop || !it.desktopOnly }) }
-        .filter { it.links.isNotEmpty() }
+    ALL_GROUPS.map { group -> group.copy(links = group.links.filter { isDesktop || !it.desktopOnly }) }

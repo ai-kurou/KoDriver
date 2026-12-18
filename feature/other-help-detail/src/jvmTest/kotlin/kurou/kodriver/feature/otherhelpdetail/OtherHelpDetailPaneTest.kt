@@ -63,7 +63,7 @@ class OtherHelpDetailPaneTest {
     }
 
     @Test
-    fun `デスクトップ専用リンクだけのグループはAndroidで丸ごと除かれる`() {
+    fun `Androidではグループごとのデスクトップ専用リンクだけが除かれる`() {
         val groups = helpGroups(isDesktop = false)
 
         assertEquals(listOf(1, 1), groups.map { it.links.size })
