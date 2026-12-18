@@ -166,8 +166,6 @@ public class OtherListViewModel internal constructor(
             itemType == OtherListItemType.DeleteAllLogs ||
             itemType == OtherListItemType.ResetAutoReadoutSettings ||
             itemType == OtherListItemType.ResetManualReadoutSettings ||
-            // 設定方法・ヘルプは遷移先が未実装のため、タップしても何も起こさない。
-            itemType == OtherListItemType.Help ||
             itemType == OtherListItemType.GitHubRepository ||
             itemType == OtherListItemType.ReleasePage ||
             itemType == OtherListItemType.AccessLocalNetworkPermission ||
