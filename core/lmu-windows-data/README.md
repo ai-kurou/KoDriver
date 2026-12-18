@@ -16,7 +16,7 @@ DataStore の共通実装（`DataStore` の組み立て・読み取り失敗時�
 ## 車両クラス（mVehicleClass）の取りうる値
 
 Scoring セグメントの `mVehicleClass` (char[32]、オフセット +200) は人間可読なクラス名を返す。
-2026年8月時点で実機から確認できた値は以下の通り（今後のアップデートで追加・変更される可能性がある）。
+2026年12月時点で実機から確認できた値は以下の通り（今後のアップデートで追加・変更される可能性がある）。
 
 - `GT3`
 - `GTE`
@@ -24,10 +24,11 @@ Scoring セグメントの `mVehicleClass` (char[32]、オフセット +200) は
 - `LMP2`
 - `LMP2_ELMS`
 - `Hyper`
+- `Innovative`
 
 参照: `LmuWindowsMapper.readVehicleClassName`, `LmuWindowsVehicleClassData`
 
-Virtual Energy を使うのは Hypercar（`Hyper`）と GT3（`GT3`）のみで、それ以外のクラスと未知クラスは燃料を使う。判定には `lmuWindowsVehicleClassEnergySource` を使う。
+Virtual Energy を使うのは Hypercar（`Hyper`）と GT3（`GT3`）のみで、それ以外のクラス（`Innovative` を含む）と未知クラスは燃料を使う。判定には `lmuWindowsVehicleClassEnergySource` を使う。
 
 ## TimingData のラップタイム
 
@@ -72,7 +73,7 @@ LMUピットタイミングの燃料は `LmuWindowsReadoutItemKey.PitTiming.Fuel
 ProtoNumber 8〜10を追加する。既存フィールド1〜7は維持し、旧データでは燃料の既定値を使う。
 `ObserveLmuWindowsPitTimingEnabledStatesUseCase` の既定値は有効で、Narratorのマージ済み有効状態と
 `determinePitTimingFuel` が `PitTiming.Root`／`PitTiming.Fuel` を判定する。
-燃料警告は `energySource == LmuWindowsEnergySource.Fuel`（P2/P2Elms/P3/GTE/Unknown）でのみ発火し、
+燃料警告は `energySource == LmuWindowsEnergySource.Fuel`（P2/P2Elms/P3/GTE/Innovative/Unknown）でのみ発火し、
 VEクラス・無効設定でも燃料消費の追跡と評価周の更新を続ける。詳細の燃料設定はクラスに関わらず表示し、listPaneは変更しない。
 `pitTimingJob` が `exactPercent / 100.0` を一度だけ追跡し、手動の燃料残り周回数と `pitTimingFuel.trackingState` を共有する。
 VE・タイヤ・燃料の候補の最小周回数を選び、共通の `PitTimingLapGate` を通った候補だけ読み上げ履歴へ記録する。

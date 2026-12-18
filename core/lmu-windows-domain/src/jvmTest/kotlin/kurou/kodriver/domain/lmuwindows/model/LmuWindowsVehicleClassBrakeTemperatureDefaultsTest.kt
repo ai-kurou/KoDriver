@@ -31,6 +31,10 @@ class LmuWindowsVehicleClassBrakeTemperatureDefaultsTest {
             lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault(LmuWindowsVehicleClassData.Gt3),
         )
         assertEquals(
+            LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_INNOVATIVE_DEFAULT,
+            lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault(LmuWindowsVehicleClassData.Innovative),
+        )
+        assertEquals(
             LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_UNKNOWN_DEFAULT,
             lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault(
                 LmuWindowsVehicleClassData.Unknown("Formula2026"),

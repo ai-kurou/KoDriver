@@ -26,7 +26,7 @@ class LmuWindowsBrakeFailureThicknessDefaultsTest {
     }
 
     @Test
-    fun `GTEとGT3は30mm`() {
+    fun `GTE・GT3・Innovativeは30mm`() {
         assertEquals(
             BrakeThicknessMeters(0.030f),
             lmuWindowsVehicleClassBrakeFailureThicknessDefault(LmuWindowsVehicleClassData.Gte),
@@ -34,6 +34,10 @@ class LmuWindowsBrakeFailureThicknessDefaultsTest {
         assertEquals(
             BrakeThicknessMeters(0.030f),
             lmuWindowsVehicleClassBrakeFailureThicknessDefault(LmuWindowsVehicleClassData.Gt3),
+        )
+        assertEquals(
+            BrakeThicknessMeters(0.030f),
+            lmuWindowsVehicleClassBrakeFailureThicknessDefault(LmuWindowsVehicleClassData.Innovative),
         )
     }
 

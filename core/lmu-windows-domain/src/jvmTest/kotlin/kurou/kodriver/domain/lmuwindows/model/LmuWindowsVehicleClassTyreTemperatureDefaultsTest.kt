@@ -32,6 +32,10 @@ class LmuWindowsVehicleClassTyreTemperatureDefaultsTest {
             lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault(LmuWindowsVehicleClassData.Gt3),
         )
         assertEquals(
+            LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_INNOVATIVE_DEFAULT,
+            lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault(LmuWindowsVehicleClassData.Innovative),
+        )
+        assertEquals(
             LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_UNKNOWN_DEFAULT,
             lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault(
                 LmuWindowsVehicleClassData.Unknown("Formula2026"),
@@ -78,7 +82,7 @@ class LmuWindowsVehicleClassTyreTemperatureDefaultsTest {
     }
 
     @Test
-    fun `lmuWindowsAllVehicleClassesは既知の6クラスとUnknownの代表インスタンスを1件含む`() {
+    fun `lmuWindowsAllVehicleClassesは既知の7クラスとUnknownの代表インスタンスを1件含む`() {
         assertEquals(
             listOf(
                 LmuWindowsVehicleClassData.Hypercar,
@@ -87,6 +91,7 @@ class LmuWindowsVehicleClassTyreTemperatureDefaultsTest {
                 LmuWindowsVehicleClassData.P3,
                 LmuWindowsVehicleClassData.Gte,
                 LmuWindowsVehicleClassData.Gt3,
+                LmuWindowsVehicleClassData.Innovative,
                 LmuWindowsVehicleClassData.Unknown(LMU_WINDOWS_VEHICLE_CLASS_UNKNOWN_KEY),
             ),
             lmuWindowsAllVehicleClasses,

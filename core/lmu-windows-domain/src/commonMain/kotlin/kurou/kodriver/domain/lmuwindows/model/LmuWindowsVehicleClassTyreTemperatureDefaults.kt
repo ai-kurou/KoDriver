@@ -8,6 +8,7 @@ internal val LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_P
 internal val LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_P3_DEFAULT = Celsius(90)
 public val LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_GTE_DEFAULT: Celsius = Celsius(100)
 internal val LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_GT3_DEFAULT = Celsius(90)
+internal val LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_INNOVATIVE_DEFAULT = Celsius(90)
 internal val LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_UNKNOWN_DEFAULT = Celsius(90)
 
 /**
@@ -46,6 +47,10 @@ public fun lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault(
 
         LmuWindowsVehicleClassData.Gt3 -> {
             LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_GT3_DEFAULT
+        }
+
+        LmuWindowsVehicleClassData.Innovative -> {
+            LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_INNOVATIVE_DEFAULT
         }
 
         is LmuWindowsVehicleClassData.Unknown -> {
@@ -90,5 +95,6 @@ public val lmuWindowsAllVehicleClasses: List<LmuWindowsVehicleClassData> =
         LmuWindowsVehicleClassData.P3,
         LmuWindowsVehicleClassData.Gte,
         LmuWindowsVehicleClassData.Gt3,
+        LmuWindowsVehicleClassData.Innovative,
         LmuWindowsVehicleClassData.Unknown(LMU_WINDOWS_VEHICLE_CLASS_UNKNOWN_KEY),
     )

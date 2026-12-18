@@ -7,8 +7,8 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 /**
- * LMU 共有メモリの `rF2VehicleScoring.mVehicleClass` が返す人間可読なクラス名（2026年8月時点の実測値:
- * "GT3", "GTE", "LMP3", "LMP2", "LMP2_ELMS", "Hyper"）を表すクラス別閾値設定などに使う。
+ * LMU 共有メモリの `rF2VehicleScoring.mVehicleClass` が返す人間可読なクラス名（2026年12月時点の実測値:
+ * "GT3", "GTE", "LMP3", "LMP2", "LMP2_ELMS", "Hyper", "Innovative"）を表すクラス別閾値設定などに使う。
  * WebSocket 経由の JSON では従来と同じ `{"name": "..."}` の形で送受信される（[LmuWindowsVehicleClassDataSerializer]）。
  */
 @Serializable(with = LmuWindowsVehicleClassDataSerializer::class)
@@ -27,6 +27,8 @@ public sealed class LmuWindowsVehicleClassData(
 
     public data object Gt3 : LmuWindowsVehicleClassData("GT3")
 
+    public data object Innovative : LmuWindowsVehicleClassData("Innovative")
+
     /** 未知のクラス文字列、またはプレイヤー車両が見つからず空文字列だった場合。 */
     public data class Unknown(
         val raw: String,
@@ -41,6 +43,7 @@ public sealed class LmuWindowsVehicleClassData(
                 P3.name -> P3
                 Gte.name -> Gte
                 Gt3.name -> Gt3
+                Innovative.name -> Innovative
                 else -> Unknown(raw)
             }
     }
