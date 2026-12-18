@@ -119,7 +119,7 @@ class AppInstallResultReceiverTest {
     fun `失敗は理由を分類して待機側へ通知する`() {
         mapOf(
             PackageInstaller.STATUS_FAILURE_CONFLICT to AppInstallFailure.SignatureMismatch,
-            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE to AppInstallFailure.SignatureMismatch,
+            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE to AppInstallFailure.Other,
             PackageInstaller.STATUS_FAILURE_ABORTED to AppInstallFailure.Other,
         ).forEach { (status, expected) ->
             receiver.onReceive(context, result(status))

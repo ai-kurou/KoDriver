@@ -59,13 +59,10 @@ internal class AppInstallResultReceiver : BroadcastReceiver() {
         if (file.startsWith(context.cacheDir.canonicalFile)) file.delete()
     }
 
-    // 署名違いは STATUS_FAILURE_CONFLICT、パッケージ・SDK の不整合は STATUS_FAILURE_INCOMPATIBLE で届く
+    // 署名違いなど既存パッケージとの衝突は STATUS_FAILURE_CONFLICT で届く。INCOMPATIBLE は端末との不整合のため署名とは扱わない
     private fun Int.toFailure(): AppInstallFailure =
         when (this) {
-            PackageInstaller.STATUS_FAILURE_CONFLICT,
-            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,
-            -> AppInstallFailure.SignatureMismatch
-
+            PackageInstaller.STATUS_FAILURE_CONFLICT -> AppInstallFailure.SignatureMismatch
             else -> AppInstallFailure.Other
         }
 }
