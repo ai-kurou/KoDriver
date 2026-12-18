@@ -334,6 +334,7 @@ internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
         OtherListItemType.MicrophoneCutQuietSound,
         OtherListItemType.WakeWordHotkey,
         OtherListItemType.ShowLogs,
+        OtherListItemType.Help,
         OtherListItemType.Feedback,
         OtherListItemType.Support,
         OtherListItemType.License,
@@ -369,7 +370,6 @@ internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
         OtherListItemType.AutoSwitchSimulator,
         -> {}
 
-        OtherListItemType.Help,
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.AccessLocalNetworkPermission,
