@@ -4,7 +4,7 @@ LMU の燃料残量を読み上げる機能の詳細設定画面。燃料残量�
 
 UI 状態の合成は `LmuWindowsAutoReadoutRemainingFuelDetailFlow` が cold Flow として担う。共有・初期値・`viewModelScope` での実行は ViewModel が管理する。
 
-文言入力欄の前に「対象クラス」セクションを表示する。6クラスの画像タイルに対象・対象外を示し、LMP2・ELMS LMP2・LMP3・LMGTE が対象、Hypercar・LMGT3 は対象外となる。判定には domain のエネルギーソース判定を使い、タイルは選択操作のない表示専用とする。
+文言入力欄の前に「対象クラス」セクションを表示する。7クラスの画像タイルに対象・対象外を示し、LMP2・ELMS LMP2・LMP3・LMGTE・Innovative が対象、Hypercar・LMGT3 は対象外となる。判定には domain のエネルギーソース判定を使い、タイルは選択操作のない表示専用とする。
 
 文言入力欄の「デフォルトに戻す」ボタンで、読み上げ文言をデフォルトに戻せる（TTS利用不可、または既にデフォルトと同じ場合は無効）。
 

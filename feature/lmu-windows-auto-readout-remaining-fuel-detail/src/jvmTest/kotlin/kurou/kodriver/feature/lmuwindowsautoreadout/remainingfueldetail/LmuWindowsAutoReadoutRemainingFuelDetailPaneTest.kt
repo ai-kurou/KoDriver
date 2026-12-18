@@ -36,7 +36,7 @@ class LmuWindowsAutoReadoutRemainingFuelDetailPaneTest {
     val rule = createComposeRule()
 
     @Test
-    fun `対象クラスの見出しと燃料を使用する4クラスが対象として表示される`() {
+    fun `対象クラスの見出しと燃料を使用する5クラスが対象として表示される`() {
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutRemainingFuelDetailPaneContent()
@@ -51,6 +51,7 @@ class LmuWindowsAutoReadoutRemainingFuelDetailPaneTest {
             "LMP3、対象",
             "LMGTE、対象",
             "LMGT3、対象外",
+            "Innovative、対象",
         ).forEach { description ->
             rule.onNodeWithContentDescription(description).performScrollTo().assertIsDisplayed()
         }
