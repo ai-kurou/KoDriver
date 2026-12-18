@@ -257,6 +257,40 @@ class OtherListPaneScreenshotTest {
         }
 
     @Test
+    fun `インストールが署名違いで拒否されたら再インストールの案内と再試行を表示`() =
+        composeScreenshotTest {
+            setContent {
+                KoDriverTheme {
+                    Surface {
+                        Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
+                            OtherListPane(
+                                uiState =
+                                    OtherListUiState(
+                                        hasAppUpdate = true,
+                                        inAppUpdateSupported = true,
+                                        appUpdateInstall =
+                                            OtherListAppUpdateInstallState.Failed(
+                                                OtherListAppUpdateFailure.InstallSignatureMismatch,
+                                            ),
+                                    ),
+                                onItemClick = {},
+                                onOverlayVisibleChange = {},
+                                onKeepScreenOnChange = {},
+                                onDynamicColorEnabledChange = {},
+                                onHapticFeedbackEnabledChange = {},
+                                onStartupEnabledChange = {},
+                                onAutoSwitchSimulatorEnabledChange = {},
+                            )
+                        }
+                    }
+                }
+            }
+
+            onNode(hasScrollAction()).performScrollToNode(hasText("リリースページ"))
+            onRoot().captureRoboImage()
+        }
+
+    @Test
     fun `振動機能がない端末ではハプティックフィードバック項目が表示されない`() =
         composeScreenshotTest {
             // Desktop向けのbuildOtherListItems()は元々HapticFeedbackとAndroid専用TTS案内を含まないため、
