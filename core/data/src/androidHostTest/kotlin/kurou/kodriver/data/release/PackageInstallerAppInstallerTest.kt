@@ -18,6 +18,7 @@ import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.model.AppInstallFailure
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -88,6 +89,20 @@ class PackageInstallerAppInstallerTest {
         verify(exactly = 1) { session.close() }
         confirmVerified(fakePackageManager, packageInstaller, session)
     }
+
+    @Test
+    fun `installは前回の失敗を捨て今回の失敗だけを待機側へ渡す`() =
+        runTest {
+            allowInstall(true)
+            stubSession(ByteArrayOutputStream())
+            AppInstallFailureChannel.failures.trySend(AppInstallFailure.Other)
+            val installer = PackageInstallerAppInstaller(context)
+
+            assertTrue(installer.install(apk.absolutePath))
+            AppInstallFailureChannel.failures.trySend(AppInstallFailure.SignatureMismatch)
+
+            assertEquals(AppInstallFailure.SignatureMismatch, installer.awaitInstallFailure())
+        }
 
     @Test
     fun `未許可のときinstallはfalseを返し許可画面を開かずセッションも作らない`() =

@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kurou.kodriver.domain.model.AppInstallFailure
 import kurou.kodriver.domain.model.AppUpdateDownloadFailure
 import kurou.kodriver.domain.model.AppUpdateDownloadState
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
@@ -93,7 +94,10 @@ internal class OtherListAppUpdateFlow(
         setInstall(OtherListAppUpdateInstallState.Preparing)
         if (!install(path)) {
             setInstall(OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.InstallFailed))
+            return
         }
+        // 起動後に OS がインストールを拒否した場合、「準備しています」のまま止まらないよう失敗を表示する
+        install.awaitFailure()?.let { setInstall(OtherListAppUpdateInstallState.Failed(it.toUiFailure())) }
     }
 
     /** 更新があり、実行中でない場合だけ開始状態に進める。二重タップによる多重実行を防ぐ。 */
@@ -119,4 +123,10 @@ private fun AppUpdateDownloadFailure.toUiFailure(): OtherListAppUpdateFailure =
         AppUpdateDownloadFailure.InstallerNotPublished -> OtherListAppUpdateFailure.InstallerNotPublished
         AppUpdateDownloadFailure.DownloadFailed -> OtherListAppUpdateFailure.DownloadFailed
         AppUpdateDownloadFailure.HashMismatch -> OtherListAppUpdateFailure.HashMismatch
+    }
+
+private fun AppInstallFailure.toUiFailure(): OtherListAppUpdateFailure =
+    when (this) {
+        AppInstallFailure.SignatureMismatch -> OtherListAppUpdateFailure.InstallSignatureMismatch
+        AppInstallFailure.Other -> OtherListAppUpdateFailure.InstallFailed
     }

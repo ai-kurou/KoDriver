@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kurou.kodriver.domain.captureError
+import kurou.kodriver.domain.model.AppInstallFailure
 import kurou.kodriver.domain.repository.AppInstaller
 import java.io.File
 
@@ -45,6 +46,8 @@ internal class PackageInstallerAppInstaller(
 
     override suspend fun install(filePath: String): Boolean {
         if (!isInstallPermitted()) return false
+        // 前回の失敗を、今回の失敗として受け取らないようにする
+        AppInstallFailureChannel.failures.tryReceive()
         return withContext(Dispatchers.IO) {
             try {
                 commitSession(File(filePath))
@@ -58,6 +61,8 @@ internal class PackageInstallerAppInstaller(
             }
         }
     }
+
+    override suspend fun awaitInstallFailure(): AppInstallFailure? = AppInstallFailureChannel.failures.receive()
 
     private fun commitSession(file: File) {
         val packageInstaller = context.packageManager.packageInstaller
