@@ -104,7 +104,6 @@ class DefaultOtherDetailContentTest {
                 OtherListItemType.DynamicColor,
                 OtherListItemType.HapticFeedback,
                 OtherListItemType.Startup,
-                OtherListItemType.Help,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.AccessLocalNetworkPermission,
@@ -133,6 +132,24 @@ class DefaultOtherDetailContentTest {
             rule.onRoot().onChildren().assertCountEquals(0)
         }
         assertEquals(0, onBackCount)
+    }
+
+    @Test
+    fun `設定方法・ヘルプを選択するとドキュメントへのリンクを表示する`() {
+        rule.setContent {
+            MaterialTheme {
+                DefaultOtherDetailContent(
+                    itemType = OtherListItemType.Help,
+                    selectedSimulatorId = "",
+                    canNavigateBack = false,
+                    onBack = {},
+                    feedbackTelemetryLogId = null,
+                    feedbackAttachRequestId = 0L,
+                )
+            }
+        }
+
+        rule.onNodeWithText("GT7 (PS5) 接続設定").assertIsDisplayed()
     }
 
     @Test

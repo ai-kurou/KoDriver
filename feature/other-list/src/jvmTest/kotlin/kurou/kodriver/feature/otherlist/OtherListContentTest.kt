@@ -37,7 +37,6 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
@@ -516,12 +515,6 @@ class OtherListContentTest {
         assertTrue(overlayTextSizeDialogOpened)
         assertFalse(backEnabled)
 
-        // Help（未実装のため選択されず、詳細も開かない）
-        clickListItem("設定方法・ヘルプ")
-
-        assertNull(selectedItem)
-        assertFalse(backEnabled)
-
         // GitHubRepository
         clickListItem("GitHubリポジトリ")
 
@@ -533,6 +526,9 @@ class OtherListContentTest {
 
         assertTrue(releasePageOpened)
         assertFalse(backEnabled)
+
+        // Help（詳細あり）
+        navigateToDetailAndBack("設定方法・ヘルプ", "Detail: help")
 
         // Support（詳細あり）
         navigateToDetailAndBack("開発を支援", "Detail: support")
