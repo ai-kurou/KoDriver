@@ -294,6 +294,9 @@ class MainActivityTest {
         clickItem("キャンセル")
         clickScrollableItem("ログをすべて削除")
         clickItem("キャンセル")
+        clickScrollableItem("設定方法・ヘルプ")
+        waitUntilDisplayed("GT7 (PS5) 接続設定")
+        navigateBack()
         clickItemAndNavigateBack("フィードバックを送信")
         clickItemAndNavigateBack("ライセンス")
     }
