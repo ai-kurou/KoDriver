@@ -71,18 +71,20 @@ private class SlantedTagShape(
  * 選択中は背景に埋もれないよう、グラデーションを明るくする。
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
  * このモジュールは core:domain に依存しないため、型ではなく文字列IDを引数にとる。
+ * [text] は表示する文字列で、省略時は [simulatorShortName]（例: "LMU (Win)"）。幅が限られる場所では短い名前を渡す。
  */
 @Composable
 public fun SimulatorGameTag(
     simulatorId: String,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
+    text: String = simulatorShortName(simulatorId),
 ) {
     val base = gameTagColor(simulatorId)
     val start = if (isSelected) lerp(base, Color.White, 0.2f) else base
     val end = lerp(base, Color.White, if (isSelected) 0.65f else 0.4f)
     Text(
-        text = simulatorShortName(simulatorId),
+        text = text,
         style = koDriverTagTextStyle(),
         fontStyle = FontStyle.Italic,
         color = GameTagTextColor,

@@ -4,76 +4,33 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.text.TextLayoutResult
 import org.junit.Rule
 import org.junit.Test
-import kotlin.test.assertEquals
 
 class AppScreenPrimarySimulatorNavItemTest {
     @get:Rule
     val rule = createComposeRule()
 
     @Test
-    fun `NavigationBarのLMU (Win)はスペースで2行に折り返す`() {
-        rule.setContent {
-            AppScreenContent(
-                layoutType = NavigationSuiteType.NavigationBar,
-                selectedSimulatorId = "lmu_windows",
-            )
-        }
-
-        assertEquals(2, lineCountOf("LMU (Win)"))
-    }
-
-    @Test
-    fun `NavigationBarの単語1つのシミュレーター名は1行のまま`() {
-        rule.setContent {
-            AppScreenContent(
-                layoutType = NavigationSuiteType.NavigationBar,
-                selectedSimulatorId = "gt7_ps5",
-            )
-        }
-
-        assertEquals(1, lineCountOf("GT7"))
-    }
-
-    @Test
-    fun `NavigationRailのLMU (Win)とACE (Win)は「(Win)」の前で改行して2行になる`() {
+    fun `NavigationBarとNavigationRailのシミュレーター項目は括弧書きを除いたゲーム名のタグで表示される`() {
+        var layoutType by mutableStateOf(NavigationSuiteType.NavigationBar)
         var selectedSimulatorId by mutableStateOf("lmu_windows")
         rule.setContent {
             AppScreenContent(
-                layoutType = NavigationSuiteType.NavigationRail,
+                layoutType = layoutType,
                 selectedSimulatorId = selectedSimulatorId,
             )
         }
 
-        listOf("lmu_windows" to "LMU\n(Win)", "ace_windows" to "ACE\n(Win)").forEach { (simulatorId, label) ->
-            rule.runOnIdle { selectedSimulatorId = simulatorId }
-            assertEquals(2, lineCountOf(label), "simulatorId=$simulatorId")
+        listOf(NavigationSuiteType.NavigationBar, NavigationSuiteType.NavigationRail).forEach { type ->
+            rule.runOnIdle { layoutType = type }
+            listOf("lmu_windows" to "LMU", "gt7_ps5" to "GT7", "ace_windows" to "ACE", "acr_windows" to "ACR")
+                .forEach { (simulatorId, name) ->
+                    rule.runOnIdle { selectedSimulatorId = simulatorId }
+                    rule.onNode(hasText(name)).assertExists("type=$type simulatorId=$simulatorId")
+                }
         }
-    }
-
-    @Test
-    fun `NavigationRailの単語1つのシミュレーター名は1行のまま`() {
-        rule.setContent {
-            AppScreenContent(
-                layoutType = NavigationSuiteType.NavigationRail,
-                selectedSimulatorId = "gt7_ps5",
-            )
-        }
-
-        assertEquals(1, lineCountOf("GT7"))
-    }
-
-    private fun lineCountOf(label: String): Int {
-        val results = mutableListOf<TextLayoutResult>()
-        rule.onNode(hasText(label)).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action ->
-            action(results)
-        }
-        return results.single().lineCount
     }
 }

@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.main
 
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import org.junit.Rule
 import org.junit.Test
@@ -44,5 +45,15 @@ class AppScreenPrimarySimulatorItemTest {
         expectedBySimulatorId.forEach { (simulatorId, expectedLabel) ->
             assertEquals(expectedLabel, labels[simulatorId], "simulatorId=$simulatorId")
         }
+    }
+
+    @Test
+    fun `タグは括弧書きを除いたゲーム名で表示される`() {
+        rule.setContent {
+            AppScreenPrimarySimulatorTag(simulatorId = "lmu_windows")
+        }
+
+        rule.onNode(hasText("LMU")).assertExists()
+        rule.onNode(hasText("LMU (Win)")).assertDoesNotExist()
     }
 }

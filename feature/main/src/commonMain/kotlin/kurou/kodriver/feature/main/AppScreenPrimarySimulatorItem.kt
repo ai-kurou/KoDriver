@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import kurou.kodriver.core.designsystem.SimulatorGameTag
 import kurou.kodriver.core.designsystem.simulatorIcon
 import kurou.kodriver.core.designsystem.simulatorShortName
 import kurou.kodriver.feature.main.generated.resources.Res
@@ -33,3 +34,21 @@ public fun AppScreenPrimarySimulatorIcon(
  */
 @Composable
 public fun appScreenPrimarySimulatorLabel(simulatorId: String): String = simulatorShortName(simulatorId)
+
+/**
+ * NavigationRail / NavigationBar の先頭項目に表示する、現在選択中のシミュレーターのゲームタグ。
+ * 幅が限られるため、「LMU (Win)」の括弧書きを除いたゲーム名（「LMU」）を表示する。
+ * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
+ */
+@Composable
+public fun AppScreenPrimarySimulatorTag(
+    simulatorId: String,
+    modifier: Modifier = Modifier,
+) {
+    SimulatorGameTag(
+        simulatorId = simulatorId,
+        isSelected = false,
+        modifier = modifier,
+        text = appScreenPrimarySimulatorLabel(simulatorId).substringBefore(" ("),
+    )
+}

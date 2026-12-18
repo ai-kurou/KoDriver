@@ -352,7 +352,7 @@ class AppScreenContentTest {
             )
         }
 
-        rule.onNode(hasText("LMU (Win)")).assertExists()
+        rule.onNode(hasText("LMU")).assertExists()
     }
 
     @Test
@@ -364,7 +364,7 @@ class AppScreenContentTest {
             )
         }
 
-        rule.onNode(hasText("LMU (Win)")).performClick()
+        rule.onNode(hasText("LMU")).performClick()
         rule.waitForIdle()
 
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).assertExists()
@@ -382,7 +382,7 @@ class AppScreenContentTest {
             )
         }
 
-        rule.onNode(hasText("LMU (Win)")).performClick()
+        rule.onNode(hasText("LMU")).performClick()
         rule.waitForIdle()
         rule.mainClock.autoAdvance = false
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
@@ -407,14 +407,14 @@ class AppScreenContentTest {
             )
         }
 
-        rule.onNode(hasText("LMU (Win)")).performClick()
+        rule.onNode(hasText("LMU")).performClick()
         rule.waitForIdle()
-        rule.onNode(hasText("LMU (Win)")).assertDoesNotExist()
+        rule.onNode(hasText("LMU")).assertDoesNotExist()
         rule.runOnIdle { checkNotNull(onBack)() }
         rule.waitForIdle()
 
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).assertDoesNotExist()
-        rule.onNode(hasText("LMU (Win)")).assertExists()
+        rule.onNode(hasText("LMU")).assertExists()
         assertEquals(null, selectedId)
     }
 }
