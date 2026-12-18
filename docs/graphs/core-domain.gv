@@ -70,6 +70,7 @@ digraph G {
   ":feature:other-android-audio-usage-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-console-ip-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-feedback-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:other-help-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-license-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-log-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -300,6 +301,7 @@ digraph G {
   ":feature:other-feedback-detail" -> ":core:feedback-domain"
   ":feature:other-feedback-detail" -> ":core:telemetry-log-domain"
   ":feature:other-feedback-detail" -> ":core:lmu-windows-domain"
+  ":feature:other-help-detail" -> ":core:domain"
   ":feature:other-license-detail" -> ":core:domain"
   ":feature:other-list" -> ":core:domain"
   ":feature:other-list" -> ":core:auto-readout-domain"

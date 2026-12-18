@@ -122,6 +122,7 @@ private fun handleOtherItemClick(
         OtherListItemType.Startup,
         OtherListItemType.AutoSwitchSimulator,
         OtherListItemType.Feedback,
+        OtherListItemType.Help,
         OtherListItemType.Support,
         OtherListItemType.License,
         OtherListItemType.DebugState,

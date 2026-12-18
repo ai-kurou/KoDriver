@@ -12,6 +12,7 @@ internal fun otherListItemLeadingSymbol(itemType: OtherListItemType): SymbolIcon
         is OtherListItemType.MicrophoneSettings -> otherMicrophoneSettingsItemLeadingSymbol(itemType)
         is OtherListItemType.AppSettings -> otherAppSettingsItemLeadingSymbol(itemType)
         is OtherListItemType.DataLogSettings -> otherDataLogItemLeadingSymbol(itemType)
+        OtherListItemType.Help -> MaterialSymbols.HELP
         OtherListItemType.GitHubRepository -> MaterialSymbols.STAR
         OtherListItemType.ReleasePage -> MaterialSymbols.NEW_RELEASES
         OtherListItemType.Feedback -> MaterialSymbols.FEEDBACK

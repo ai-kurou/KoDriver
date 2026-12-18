@@ -32,6 +32,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_dynamic_color
 import kurou.kodriver.feature.otherlist.generated.resources.item_feedback
 import kurou.kodriver.feature.otherlist.generated.resources.item_github_repository
 import kurou.kodriver.feature.otherlist.generated.resources.item_haptic_feedback
+import kurou.kodriver.feature.otherlist.generated.resources.item_help
 import kurou.kodriver.feature.otherlist.generated.resources.item_keep_screen_on
 import kurou.kodriver.feature.otherlist.generated.resources.item_license
 import kurou.kodriver.feature.otherlist.generated.resources.item_microphone_cut_quiet_sound
@@ -134,6 +135,7 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.ResetManualReadoutSettings,
         -> OtherListSection.DataLog
 
+        OtherListItemType.Help,
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.Feedback,
@@ -174,6 +176,10 @@ internal fun otherItemDisplayName(itemType: OtherListItemType): String =
 
         is OtherListItemType.DataLogSettings -> {
             otherDataLogItemDisplayName(itemType)
+        }
+
+        OtherListItemType.Help -> {
+            stringResource(Res.string.item_help)
         }
 
         OtherListItemType.GitHubRepository -> {
@@ -328,6 +334,7 @@ internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
         OtherListItemType.MicrophoneCutQuietSound,
         OtherListItemType.WakeWordHotkey,
         OtherListItemType.ShowLogs,
+        OtherListItemType.Help,
         OtherListItemType.Feedback,
         OtherListItemType.Support,
         OtherListItemType.License,
