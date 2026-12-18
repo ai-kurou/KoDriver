@@ -47,6 +47,7 @@
     <string name="app_update_failed_hash_mismatch">ダウンロードした内容を検証できませんでした。再試行するか、リリースページから更新してください</string>
     <string name="app_update_failed_install">インストールを開始できませんでした。再試行するか、リリースページから更新してください</string>
     <string name="app_update_failed_install_permission">アプリのインストールが許可されていません。設定画面で許可してから「再試行」を押してください</string>
+    <string name="item_help">設定方法・ヘルプ</string>
     <string name="item_feedback">フィードバックを送信</string>
     <string name="item_support">開発を支援</string>
     <string name="item_license">ライセンス</string>

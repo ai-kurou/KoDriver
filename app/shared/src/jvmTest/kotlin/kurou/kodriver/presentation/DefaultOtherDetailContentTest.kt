@@ -104,6 +104,7 @@ class DefaultOtherDetailContentTest {
                 OtherListItemType.DynamicColor,
                 OtherListItemType.HapticFeedback,
                 OtherListItemType.Startup,
+                OtherListItemType.Help,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.AccessLocalNetworkPermission,

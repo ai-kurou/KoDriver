@@ -90,6 +90,9 @@ private fun handleOtherItemClick(
 
         OtherListItemType.OverlayTextSize -> onOpenOverlayTextSizeDialog()
 
+        // 設定方法・ヘルプは遷移先が未実装のため何もしない（選択も、フォーカス復元用キーの更新もしない）。
+        OtherListItemType.Help -> Unit
+
         OtherListItemType.GitHubRepository -> onOpenGitHubRepository()
 
         OtherListItemType.ReleasePage -> onOpenReleasePage()

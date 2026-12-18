@@ -81,6 +81,7 @@ internal fun OtherListSwitchCallbacks.bindingFor(
         OtherListItemType.DeleteAllLogs,
         OtherListItemType.ResetAutoReadoutSettings,
         OtherListItemType.ResetManualReadoutSettings,
+        OtherListItemType.Help,
         OtherListItemType.GitHubRepository,
         OtherListItemType.ReleasePage,
         OtherListItemType.Feedback,
