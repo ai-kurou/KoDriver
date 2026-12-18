@@ -21,10 +21,10 @@ import kurou.kodriver.core.designsystem.generated.resources.simulator_name_lmu_w
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val LMU_WINDOWS_ID = "lmu_windows"
-private const val GT7_PS5_ID = "gt7_ps5"
-private const val ACE_WINDOWS_ID = "ace_windows"
-private const val ACR_WINDOWS_ID = "acr_windows"
+internal const val LMU_WINDOWS_ID = "lmu_windows"
+internal const val GT7_PS5_ID = "gt7_ps5"
+internal const val ACE_WINDOWS_ID = "ace_windows"
+internal const val ACR_WINDOWS_ID = "acr_windows"
 
 /**
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
