@@ -111,7 +111,11 @@ private fun HelpLinkCard(link: HelpLinkSpec) {
                     horizontalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = title, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
                     link.badge?.let { PlatformBadge(it) }
                 }
                 Text(
