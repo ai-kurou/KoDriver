@@ -31,6 +31,10 @@ class LmuWindowsVehicleClassBrakeWearDefaultsTest {
             lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault(LmuWindowsVehicleClassData.Gt3),
         )
         assertEquals(
+            LMU_WINDOWS_VEHICLE_CLASS_BRAKE_WEAR_LOW_THRESHOLD_PERCENT_INNOVATIVE_DEFAULT,
+            lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault(LmuWindowsVehicleClassData.Innovative),
+        )
+        assertEquals(
             LMU_WINDOWS_VEHICLE_CLASS_BRAKE_WEAR_LOW_THRESHOLD_PERCENT_UNKNOWN_DEFAULT,
             lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault(
                 LmuWindowsVehicleClassData.Unknown("Formula2026"),

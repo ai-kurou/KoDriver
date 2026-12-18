@@ -14,6 +14,7 @@ public fun lmuWindowsVehicleClassEnergySource(vehicleClass: LmuWindowsVehicleCla
         LmuWindowsVehicleClassData.P2Elms,
         LmuWindowsVehicleClassData.P3,
         LmuWindowsVehicleClassData.Gte,
+        LmuWindowsVehicleClassData.Innovative,
         is LmuWindowsVehicleClassData.Unknown,
         -> LmuWindowsEnergySource.Fuel
     }

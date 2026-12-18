@@ -30,6 +30,10 @@ class LmuWindowsVehicleClassEnergySourceTest {
             LmuWindowsEnergySource.VirtualEnergy,
             lmuWindowsVehicleClassEnergySource(LmuWindowsVehicleClassData.Gt3),
         )
+        assertEquals(
+            LmuWindowsEnergySource.Fuel,
+            lmuWindowsVehicleClassEnergySource(LmuWindowsVehicleClassData.Innovative),
+        )
     }
 
     @Test
@@ -53,6 +57,7 @@ class LmuWindowsVehicleClassEnergySourceTest {
                 LmuWindowsVehicleClassData.P3 to LmuWindowsEnergySource.Fuel,
                 LmuWindowsVehicleClassData.Gte to LmuWindowsEnergySource.Fuel,
                 LmuWindowsVehicleClassData.Gt3 to LmuWindowsEnergySource.VirtualEnergy,
+                LmuWindowsVehicleClassData.Innovative to LmuWindowsEnergySource.Fuel,
                 unknownRepresentative to LmuWindowsEnergySource.Fuel,
             )
 

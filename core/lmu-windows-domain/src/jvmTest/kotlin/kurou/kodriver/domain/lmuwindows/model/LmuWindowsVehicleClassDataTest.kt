@@ -15,6 +15,7 @@ class LmuWindowsVehicleClassDataTest {
         assertEquals(LmuWindowsVehicleClassData.P3, LmuWindowsVehicleClassData.fromRawValue("LMP3"))
         assertEquals(LmuWindowsVehicleClassData.Gte, LmuWindowsVehicleClassData.fromRawValue("GTE"))
         assertEquals(LmuWindowsVehicleClassData.Gt3, LmuWindowsVehicleClassData.fromRawValue("GT3"))
+        assertEquals(LmuWindowsVehicleClassData.Innovative, LmuWindowsVehicleClassData.fromRawValue("Innovative"))
     }
 
     @Test
@@ -46,6 +47,14 @@ class LmuWindowsVehicleClassDataTest {
         val result = Json.decodeFromString<LmuWindowsVehicleClassData>("""{"name":"LMP3"}""")
 
         assertEquals(LmuWindowsVehicleClassData.P3, result)
+    }
+
+    @Test
+    fun `Innovativeはnameフィールドを持つJSONで往復できる`() {
+        val json = Json.encodeToString<LmuWindowsVehicleClassData>(LmuWindowsVehicleClassData.Innovative)
+
+        assertEquals("""{"name":"Innovative"}""", json)
+        assertEquals(LmuWindowsVehicleClassData.Innovative, Json.decodeFromString<LmuWindowsVehicleClassData>(json))
     }
 
     @Test
