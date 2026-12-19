@@ -44,6 +44,7 @@ private val debugStateCardStyles =
         LmuWindowsDebugStateCardKey.VIRTUAL_ENERGY to DebugStateCardStyle("⚡", DebugStateCardAccent.WARNING),
         LmuWindowsDebugStateCardKey.PIT_TIMING_REMAINING_LAPS to DebugStateCardStyle("⚒", DebugStateCardAccent.WARNING),
         LmuWindowsDebugStateCardKey.VEHICLE_DAMAGE to DebugStateCardStyle("💥", DebugStateCardAccent.ERROR),
+        LmuWindowsDebugStateCardKey.FFB_TORQUE to DebugStateCardStyle("☸", DebugStateCardAccent.WARNING),
     )
 
 internal fun debugStateCardSymbol(cardKey: LmuWindowsDebugStateCardKey): String =

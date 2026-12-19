@@ -228,6 +228,7 @@ internal class LmuWindowsDebugStateSource(
                         LmuWindowsDebugStateCardKey.FUEL_CONSUMPTION,
                         LmuWindowsDebugStateCardKey.VIRTUAL_ENERGY,
                         LmuWindowsDebugStateCardKey.PIT_TIMING_REMAINING_LAPS,
+                        LmuWindowsDebugStateCardKey.FFB_TORQUE,
                     ),
                 )
             }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)

@@ -2,6 +2,7 @@ package kurou.kodriver.core.lmuwindowsdata.mapper
 
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MAX_SCORING_VEHICLES
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEngineData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelUnit
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsInputsData
@@ -46,6 +47,8 @@ import kotlin.time.Clock
  *   mBestLapSector1            : +528
  *   mBestLapSector2            : +532
  *
+ * LMUGeneric: FFBTorque (float) : +68 (events 64 bytes + gameVersion 4 bytes。単位・範囲は実機未確認)
+ *
  * LMUTelemetryData オフセット (128464 から):
  *   [+0] activeVehicles (uint8)
  *   [+1] playerVehicleIdx (uint8)  ← プレイヤー車両インデックス
@@ -63,6 +66,7 @@ import kotlin.time.Clock
  *   mUnfilteredBrake     : +396
  *   mUnfilteredSteering  : +404
  *   mUnfilteredClutch    : +412
+ *   mSteeringShaftTorque : +452 (double、rF2 の TelemInfoV01 レイアウトからの算出値。実機未確認)
  *   mFuel                : +524
  *   mEngineMaxRPM        : +532
  *   mFuelCapacity        : +608
@@ -109,6 +113,8 @@ internal object LmuWindowsMapper {
     private const val OFF_LOCAL_VEL_Y = 192
     private const val OFF_LOCAL_VEL_Z = 200
     private const val OFF_GEAR = 352
+    private const val OFF_STEERING_SHAFT_TORQUE = 452
+    private const val OFF_GENERIC_FFB_TORQUE = 68
     private const val OFF_ENGINE_RPM = 356
     private const val OFF_ENGINE_MAX_RPM = 532
     private const val OFF_UNFILTERED_THROTTLE = 388
@@ -157,6 +163,11 @@ internal object LmuWindowsMapper {
                     positionX = buffer.getDouble(vehicleBase + OFF_POS_X),
                     positionY = buffer.getDouble(vehicleBase + OFF_POS_Y),
                     positionZ = buffer.getDouble(vehicleBase + OFF_POS_Z),
+                ),
+            ffb =
+                LmuWindowsFfbData(
+                    ffbTorque = buffer.getFloat(OFF_GENERIC_FFB_TORQUE),
+                    steeringShaftTorque = buffer.getDouble(vehicleBase + OFF_STEERING_SHAFT_TORQUE),
                 ),
         )
     }

@@ -22,6 +22,7 @@ import kurou.kodriver.feature.lmuwindowsdebugstatedetail.generated.resources.deb
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.generated.resources.debug_state_car_gap_title
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.generated.resources.debug_state_class_car_gap_title
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.generated.resources.debug_state_current_lap_title
+import kurou.kodriver.feature.lmuwindowsdebugstatedetail.generated.resources.debug_state_ffb_torque_title
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.generated.resources.debug_state_flag_info_title
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.generated.resources.debug_state_fuel_consumption_title
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.generated.resources.debug_state_game_phase_title
@@ -149,6 +150,7 @@ private val debugStateCardTitles: Map<LmuWindowsDebugStateCardKey, StringResourc
         LmuWindowsDebugStateCardKey.VIRTUAL_ENERGY to Res.string.debug_state_virtual_energy_title,
         LmuWindowsDebugStateCardKey.PIT_TIMING_REMAINING_LAPS to Res.string.debug_state_pit_timing_title,
         LmuWindowsDebugStateCardKey.VEHICLE_DAMAGE to Res.string.debug_state_vehicle_damage_title,
+        LmuWindowsDebugStateCardKey.FFB_TORQUE to Res.string.debug_state_ffb_torque_title,
     )
 
 private val debugStateCardContents:
@@ -226,6 +228,9 @@ private val debugStateCardContents:
         },
         LmuWindowsDebugStateCardKey.VEHICLE_DAMAGE to { uiState ->
             VehicleDamageContent(uiState.lmuWindows.vehicleDamage, uiState.lmuWindows.tyreDetached)
+        },
+        LmuWindowsDebugStateCardKey.FFB_TORQUE to { uiState ->
+            FfbTorqueContent(uiState.lmuWindows.telemetry?.ffb)
         },
     )
 

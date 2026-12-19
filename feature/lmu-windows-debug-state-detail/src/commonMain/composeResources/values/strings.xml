@@ -77,6 +77,13 @@
     <string name="debug_state_vehicle_location_pit_state_exiting">Exiting（ピットアウト中）</string>
     <string name="debug_state_vehicle_location_yes">はい</string>
     <string name="debug_state_vehicle_location_no">いいえ</string>
+    <string name="debug_state_ffb_torque_title">FFBトルク（正規化値とNmの2通りで表示）</string>
+    <string name="debug_state_ffb_torque_raw">FFBTorque 生値 %1$s</string>
+    <string name="debug_state_ffb_torque_normalized">正規化値（-1〜1）とみなす場合 %1$s（クリッピング: %2$s）</string>
+    <string name="debug_state_ffb_torque_newton_meter">Nmとみなす場合 %1$s N·m（クリッピング判定にはホイールベースの定格トルクが必要）</string>
+    <string name="debug_state_ffb_torque_shaft">ステアリングシャフトトルク %1$s N·m</string>
+    <string name="debug_state_ffb_torque_clipping_yes">あり</string>
+    <string name="debug_state_ffb_torque_clipping_no">なし</string>
     <string name="debug_state_vehicle_damage_title">車両故障（LMU (Win)のみ）</string>
     <string name="debug_state_vehicle_damage_overheating">オーバーヒート: %1$s</string>
     <string name="debug_state_vehicle_damage_part_detached">部品脱落: %1$s</string>

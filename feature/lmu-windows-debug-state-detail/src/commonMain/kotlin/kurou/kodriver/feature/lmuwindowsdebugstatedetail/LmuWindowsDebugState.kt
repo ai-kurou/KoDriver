@@ -57,4 +57,5 @@ internal val lmuWindowsSupportedCardKeys =
         LmuWindowsDebugStateCardKey.VIRTUAL_ENERGY,
         LmuWindowsDebugStateCardKey.PIT_TIMING_REMAINING_LAPS,
         LmuWindowsDebugStateCardKey.VEHICLE_DAMAGE,
+        LmuWindowsDebugStateCardKey.FFB_TORQUE,
     )

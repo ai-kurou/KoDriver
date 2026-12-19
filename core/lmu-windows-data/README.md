@@ -34,6 +34,10 @@ Virtual Energy を使うのは Hypercar（`Hyper`）と GT3（`GT3`）のみで�
 
 `LmuWindowsMapper` は Scoring セグメントのプレイヤー車両からラップタイム系フィールド（`currentLapTimeMs`, `lastLapTimeMs`, `bestLapTimeMs`, `sector1Ms`, `sector1And2Ms`）を取得する。Scoring のプレイヤー車両が見つからない場合は `0L` にフォールバックする。
 
+## FFB トルク
+
+`LmuWindowsMapper` は `LmuWindowsTelemetryData.ffb` に、generic セグメントの `FFBTorque`（+68、float）とプレイヤー車両の `mSteeringShaftTorque`（車両先頭 +452、double）を生値で格納する。いずれも単位・範囲は実機未確認で、DebugStateDetail の FFB トルクカードで確認する。
+
 ## 共有メモリのオフセット情報
 
 `LmuWindowsMapper.kt` のコメントに pyLMUSharedMemory の ctypes レイアウト（`_pack_=4`）を記載済み。
