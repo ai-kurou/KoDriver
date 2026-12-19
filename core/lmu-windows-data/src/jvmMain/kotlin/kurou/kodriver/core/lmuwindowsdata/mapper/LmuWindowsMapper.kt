@@ -2,6 +2,7 @@ package kurou.kodriver.core.lmuwindowsdata.mapper
 
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MAX_SCORING_VEHICLES
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEngineData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelUnit
@@ -171,6 +172,10 @@ internal object LmuWindowsMapper {
                 ),
         )
     }
+
+    /** generic セグメントの FFBTorque を読む。プレイヤー車両の有無に依存しない。 */
+    fun mapFfbClipping(buffer: ByteBuffer): LmuWindowsFfbClippingData =
+        LmuWindowsFfbClippingData(ffbTorque = buffer.getFloat(OFF_GENERIC_FFB_TORQUE))
 
     /**
      * playerHasVehicle / activeVehicles / playerVehicleIdx を検証したうえで、プレイヤー車両の telemInfo 先頭オフセットを返す。
