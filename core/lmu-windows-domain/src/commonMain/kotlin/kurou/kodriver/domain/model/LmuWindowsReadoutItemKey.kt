@@ -190,6 +190,15 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
         }
     }
 
+    public sealed interface FfbClipping : LmuWindowsReadoutItemKey {
+        public data object Root : FfbClipping, TopLevel {
+            override val value: String = "lmu_windows_auto_ffb_clipping"
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = false
+            override val queueEnabledDefault: Boolean? = false
+        }
+    }
+
     public sealed interface ClassCarGap : LmuWindowsReadoutItemKey {
         public data object Root : ClassCarGap {
             override val value: String = "lmu_windows_auto_class_car_gap"

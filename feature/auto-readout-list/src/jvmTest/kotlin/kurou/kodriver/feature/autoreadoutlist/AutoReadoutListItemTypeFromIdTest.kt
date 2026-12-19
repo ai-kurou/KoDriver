@@ -45,6 +45,11 @@ class AutoReadoutListItemTypeFromIdTest {
     }
 
     @Test
+    fun `lmu_windows のFFBクリッピングは詳細画面の追加までは項目種別を返さない`() {
+        assertNull(AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.FfbClipping.Root))
+    }
+
+    @Test
     fun `シミュレーターに属さないキーは null を返す`() {
         assertNull(AutoReadoutListItemType.fromId(Simulator.LmuWindows, Gt7Ps5ReadoutItemKey.MyBestLap.Root))
         assertNull(AutoReadoutListItemType.fromId(Simulator.LmuWindows, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root))
@@ -66,6 +71,7 @@ class AutoReadoutListItemTypeFromIdTest {
                 LmuWindowsReadoutItemKey.BrakeWear.Root,
                 LmuWindowsReadoutItemKey.VehicleDamage.Root,
                 LmuWindowsReadoutItemKey.MyBestLap.Root,
+                LmuWindowsReadoutItemKey.FfbClipping.Root,
             ),
             AutoReadoutListItemType.defaultOrder(Simulator.LmuWindows),
         )

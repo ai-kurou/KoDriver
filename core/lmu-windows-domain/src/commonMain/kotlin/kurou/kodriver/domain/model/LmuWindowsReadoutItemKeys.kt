@@ -39,6 +39,7 @@ public val LMU_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         LmuWindowsReadoutItemKey.BrakeWear.WarningReadout,
         LmuWindowsReadoutItemKey.MyBestLap.Root,
         LmuWindowsReadoutItemKey.MyBestLap.DetailEnabled,
+        LmuWindowsReadoutItemKey.FfbClipping.Root,
         LmuWindowsReadoutItemKey.ClassCarGap.Root,
     )
 

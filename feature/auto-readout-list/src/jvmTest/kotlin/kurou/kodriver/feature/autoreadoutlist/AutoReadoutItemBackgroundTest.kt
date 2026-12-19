@@ -51,7 +51,8 @@ class AutoReadoutItemBackgroundTest {
                     ),
                 ReadoutBackground.PIT_TIMING to listOf(LmuWindowsReadoutItemKey.PitTiming.Root),
                 ReadoutBackground.VEHICLE_FAILURE to listOf(LmuWindowsReadoutItemKey.VehicleDamage.Root),
-                ReadoutBackground.FFB to listOf(AceWindowsReadoutItemKey.FfbClipping.Root),
+                ReadoutBackground.FFB to
+                    listOf(LmuWindowsReadoutItemKey.FfbClipping.Root, AceWindowsReadoutItemKey.FfbClipping.Root),
                 ReadoutBackground.REMAINING_DISTANCE to listOf(AcrWindowsReadoutItemKey.RemainingDistance.Root),
                 null to listOf(LmuWindowsReadoutItemKey.ClassCarGap.Root),
             )
