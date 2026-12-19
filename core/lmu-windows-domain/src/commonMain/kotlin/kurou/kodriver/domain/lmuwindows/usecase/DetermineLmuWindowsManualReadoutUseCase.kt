@@ -11,6 +11,7 @@ import kurou.kodriver.domain.lmuwindows.model.formatClassCarGapSeconds
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearWarningReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsClassCarGapReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsFfbOutputReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsPitTimingReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
@@ -131,6 +132,10 @@ public class DetermineLmuWindowsManualReadoutUseCase {
                     manualRatioText(item, value.value)
                 }
 
+                is LmuWindowsManualReadoutValue.FfbOutputRatio -> {
+                    manualFfbOutputText(item, value.value)
+                }
+
                 is LmuWindowsManualReadoutValue.WheelRatio -> {
                     manualWheelRatioText(item, value)
                 }
@@ -160,6 +165,19 @@ public class DetermineLmuWindowsManualReadoutUseCase {
             }
         return text ?: manualReadoutNoDataText(lmuWindowsManualReadoutItemName(item.key))
     }
+
+    private fun manualFfbOutputText(
+        item: LmuWindowsManualReadoutItem,
+        ratio: Double,
+    ): String? =
+        ratio
+            .takeIf { it.isFinite() && item.key == LmuWindowsReadoutItemKey.FfbClipping.Root.value }
+            ?.let {
+                formatLmuWindowsFfbOutputReadoutText(
+                    item.textTemplate,
+                    (it * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt(),
+                )
+            }
 
     private fun manualLapTimeText(
         item: LmuWindowsManualReadoutItem,

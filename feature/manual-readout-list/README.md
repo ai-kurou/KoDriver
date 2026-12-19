@@ -58,6 +58,7 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 | LMU Windows | タイヤ摩耗の残り周回数 | `PitTiming.TyreWear` | `PitTiming.Root` |
 | LMU Windows | 燃料残り周回数 | `RemainingFuel.Laps` | `RemainingFuel.Root` |
 | LMU Windows | クラス内前後車とのギャップ | `ClassCarGap.Root` | `VehicleApproach.Root` |
+| LMU Windows | FFB出力 | `FfbClipping.Root` | `FfbClipping.Root` |
 | GT7 PS5 | 燃料残量 | `RemainingFuel.Root` | `RemainingFuel.Root` |
 | GT7 PS5 | 燃料残り周回数 | `RemainingFuelLaps.Root` | `RemainingFuel.Root` |
 | GT7 PS5 | タイヤ温度 | `TyreTemperature.Root` | `RemainingFuel.Root` |
