@@ -85,4 +85,27 @@ internal class LmuWindowsNarratorViewModelFfbClippingTest : LmuWindowsNarratorVi
             assertContains(log.telemetryJson, """"ffbClipping":{"ffbTorque":1.0}""")
             assertContains(log.telemetryJson, """"finalState":{""")
         }
+
+    @Test
+    fun `直前のFFB出力がNaNでもクリッピング発生時のログを保存する`() =
+        runTest(testDispatcher) {
+            val ffbClippingChannel = Channel<LmuWindowsFfbClippingData>(Channel.UNLIMITED)
+            val spokenTexts = mutableListOf<SpeechEvent>()
+            val logs = mutableListOf<TelemetryLog>()
+            val tts = mockTts(spokenTexts)
+            createViewModel(
+                ffbClippingChannel = ffbClippingChannel,
+                ttsEngine = tts,
+                enabledOverrides = mapOf(LmuWindowsReadoutItemKey.FfbClipping.Root to true),
+                orderOverride = listOf(LmuWindowsReadoutItemKey.FfbClipping.Root),
+                currentTimeMs = { 456L },
+            )
+            stubTelemetryLogSave(logs, createdAt = 456L, LmuWindowsReadoutItemKey.FfbClipping.Root)
+
+            ffbClippingChannel.send(LmuWindowsFfbClippingData(Float.NaN))
+            ffbClippingChannel.send(LmuWindowsFfbClippingData(1.0f))
+
+            assertEquals(1, spokenTexts.size)
+            assertContains(logs.single().telemetryJson, """"previousFfbClipping":{"ffbTorque":NaN}""")
+        }
 }

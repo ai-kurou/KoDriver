@@ -2,6 +2,7 @@ package kurou.kodriver.feature.lmuwindowsnarrator
 
 import kotlinx.serialization.encodeToString
 import kurou.kodriver.core.narrator.TelemetryLogJson
+import kurou.kodriver.core.narrator.TelemetryLogJsonAllowingSpecialFloatingPoint
 import kurou.kodriver.core.narrator.TelemetryLogJsonCurrentField
 import kurou.kodriver.core.narrator.TelemetryLogJsonPreviousField
 import kurou.kodriver.core.narrator.buildTelemetryLogJson
@@ -152,7 +153,10 @@ internal fun buildTelemetryLogJson(
         finalStateJson = TelemetryLogJson.encodeToString(finalState),
     )
 
-/** FFB クリッピング判定入力（[LmuWindowsFfbClippingData]）は判定ロジックと共有しているため、そのままシリアライズして記録する。 */
+/**
+ * FFB クリッピング判定入力（[LmuWindowsFfbClippingData]）は判定ロジックと共有しているため、そのままシリアライズして記録する。
+ * 共有メモリの生の `FFBTorque` は NaN・無限大になりうるため、[TelemetryLogJsonAllowingSpecialFloatingPoint] で記録する。
+ */
 internal fun buildTelemetryLogJson(
     state: LmuWindowsNarratorState,
     previous: LmuWindowsFfbClippingData?,
@@ -166,9 +170,13 @@ internal fun buildTelemetryLogJson(
         previous =
             TelemetryLogJsonPreviousField(
                 name = "previousFfbClipping",
-                json = previous?.let { TelemetryLogJson.encodeToString(it) },
+                json = previous?.let { TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(it) },
             ),
-        current = TelemetryLogJsonCurrentField(name = "ffbClipping", json = TelemetryLogJson.encodeToString(current)),
+        current =
+            TelemetryLogJsonCurrentField(
+                name = "ffbClipping",
+                json = TelemetryLogJsonAllowingSpecialFloatingPoint.encodeToString(current),
+            ),
         settingsJson = TelemetryLogJson.encodeToString(settings),
         observedAtMs = observedAtMs,
         finalStateJson = TelemetryLogJson.encodeToString(finalState),
