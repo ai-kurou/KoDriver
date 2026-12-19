@@ -25,14 +25,13 @@ internal fun FfbTorqueContent(ffb: LmuWindowsFfbData?) {
         DebugStateUnavailableContent()
         return
     }
+    // 非有限値は値の表示が `--` になるため、クリッピングの有無も判定せず `--` にする。
     val clipping =
-        stringResource(
-            if (isFfbNormalizedClipping(ffb.ffbTorque)) {
-                Res.string.debug_state_ffb_torque_clipping_yes
-            } else {
-                Res.string.debug_state_ffb_torque_clipping_no
-            },
-        )
+        when {
+            !ffb.ffbTorque.isFinite() -> "--"
+            isFfbNormalizedClipping(ffb.ffbTorque) -> stringResource(Res.string.debug_state_ffb_torque_clipping_yes)
+            else -> stringResource(Res.string.debug_state_ffb_torque_clipping_no)
+        }
     Column {
         Text(
             text = stringResource(Res.string.debug_state_ffb_torque_raw, formatFfbTorque(ffb.ffbTorque.toDouble())),

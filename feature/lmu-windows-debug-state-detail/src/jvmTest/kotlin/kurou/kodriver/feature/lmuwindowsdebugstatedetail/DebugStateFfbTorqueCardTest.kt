@@ -31,6 +31,13 @@ class DebugStateFfbTorqueCardTest {
     }
 
     @Test
+    fun `FFBTorqueが非有限値ならクリッピングの有無も欠損表示にする`() {
+        showFfbTorqueCard(LmuWindowsFfbData(ffbTorque = Float.NaN, steeringShaftTorque = 1.0))
+
+        rule.onNodeWithText("正規化値（-1〜1）とみなす場合 --（クリッピング: --）").assertIsDisplayed()
+    }
+
+    @Test
     fun `未受信の場合は未取得を表示する`() {
         showFfbTorqueCard(null)
 
