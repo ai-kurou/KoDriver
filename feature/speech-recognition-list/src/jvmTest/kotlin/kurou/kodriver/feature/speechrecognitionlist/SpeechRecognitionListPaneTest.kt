@@ -222,6 +222,29 @@ class SpeechRecognitionListPaneTest {
     }
 
     @Test
+    fun `FFBの見出しと項目名と語句を表示する`() {
+        rule.setContent {
+            KoDriverTheme {
+                SpeechRecognitionListPaneContent(
+                    SpeechRecognitionListUiState(
+                        groups =
+                            listOf(
+                                SpeechCommandGuideGroup(
+                                    ManualReadoutItemCategory.FORCE_FEEDBACK,
+                                    listOf(SpeechCommandGuideItem("ffb", "FFB出力", listOf("エフエフビー"))),
+                                ),
+                            ),
+                    ),
+                )
+            }
+        }
+
+        listOf("FFB", "FFB出力", "エフエフビー").forEach {
+            rule.onNodeWithText(it, useUnmergedTree = true).assertExists()
+        }
+    }
+
+    @Test
     fun `項目のカードに語句の数を表示する`() {
         rule.setContent {
             KoDriverTheme {

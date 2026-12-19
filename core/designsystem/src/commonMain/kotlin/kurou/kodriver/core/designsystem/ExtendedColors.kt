@@ -22,6 +22,7 @@ public data class ExtendedColorScheme(
     val categoryBrake: Color,
     val categoryTime: Color,
     val categoryDistance: Color,
+    val categoryForceFeedback: Color,
 )
 
 internal val LightExtendedColorScheme =
@@ -38,6 +39,7 @@ internal val LightExtendedColorScheme =
         categoryBrake = Color(0xFFB3261E),
         categoryTime = Color(0xFF6A4FC7),
         categoryDistance = Color(0xFF00796B),
+        categoryForceFeedback = Color(0xFFAD1F7A),
     )
 
 internal val DarkExtendedColorScheme =
@@ -54,6 +56,7 @@ internal val DarkExtendedColorScheme =
         categoryBrake = Color(0xFFFF9D94),
         categoryTime = Color(0xFFC3B2FF),
         categoryDistance = Color(0xFF7FD6CB),
+        categoryForceFeedback = Color(0xFFF2A0D2),
     )
 
 internal val LocalExtendedColorScheme = staticCompositionLocalOf { LightExtendedColorScheme }
