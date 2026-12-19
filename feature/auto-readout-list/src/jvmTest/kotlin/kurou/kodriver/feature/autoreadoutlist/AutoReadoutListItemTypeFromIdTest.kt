@@ -19,6 +19,7 @@ class AutoReadoutListItemTypeFromIdTest {
             LmuWindowsReadoutItemKey.Flag.Root to LmuWindowsAutoReadoutListItemType.Flag,
             LmuWindowsReadoutItemKey.VehicleDamage.Root to LmuWindowsAutoReadoutListItemType.VehicleDamage,
             LmuWindowsReadoutItemKey.MyBestLap.Root to LmuWindowsAutoReadoutListItemType.MyBestLap,
+            LmuWindowsReadoutItemKey.FfbClipping.Root to LmuWindowsAutoReadoutListItemType.FfbClipping,
             LmuWindowsReadoutItemKey.TyreTemperature.Root to LmuWindowsAutoReadoutListItemType.TyreTemperature,
             LmuWindowsReadoutItemKey.BrakeWear.Root to LmuWindowsAutoReadoutListItemType.BrakeWear,
             LmuWindowsReadoutItemKey.BrakeTemperature.Root to LmuWindowsAutoReadoutListItemType.BrakeTemperature,
@@ -42,11 +43,6 @@ class AutoReadoutListItemTypeFromIdTest {
         ).forEach { (key, expected) ->
             assertEquals(expected, AutoReadoutListItemType.fromId(Simulator.Gt7Ps5, key))
         }
-    }
-
-    @Test
-    fun `lmu_windows のFFBクリッピングは詳細画面の追加までは項目種別を返さない`() {
-        assertNull(AutoReadoutListItemType.fromId(Simulator.LmuWindows, LmuWindowsReadoutItemKey.FfbClipping.Root))
     }
 
     @Test

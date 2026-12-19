@@ -12,7 +12,7 @@ class LmuWindowsReadoutItemKeyTest {
 
     @Test
     fun `LMU keys retain legacy order and every key round trips`() {
-        assertEquals(34, LMU_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(35, LMU_WINDOWS_READOUT_ITEM_KEYS.size)
         val fuel = LmuWindowsReadoutItemKey.PitTiming.Fuel
         assertEquals("lmu_windows_auto_pit_timing_fuel", fuel.value)
         assertEquals(
@@ -30,9 +30,10 @@ class LmuWindowsReadoutItemKeyTest {
             listOf(
                 LmuWindowsReadoutItemKey.MyBestLap.DetailEnabled,
                 LmuWindowsReadoutItemKey.FfbClipping.Root,
+                LmuWindowsReadoutItemKey.FfbClipping.DetailEnabled,
                 LmuWindowsReadoutItemKey.ClassCarGap.Root,
             ),
-            LMU_WINDOWS_READOUT_ITEM_KEYS.takeLast(3),
+            LMU_WINDOWS_READOUT_ITEM_KEYS.takeLast(4),
         )
         assertEquals(
             LMU_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),

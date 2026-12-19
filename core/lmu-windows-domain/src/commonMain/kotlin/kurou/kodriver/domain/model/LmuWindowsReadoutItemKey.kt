@@ -197,6 +197,10 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
             override val startSoundEnabledDefault: Boolean = false
             override val queueEnabledDefault: Boolean? = false
         }
+
+        public data object DetailEnabled : FfbClipping {
+            override val value: String = "lmu_windows_auto_ffb_clipping_detail_enabled"
+        }
     }
 
     public sealed interface ClassCarGap : LmuWindowsReadoutItemKey {

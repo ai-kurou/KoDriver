@@ -33,12 +33,13 @@ public sealed class LmuWindowsAutoReadoutListItemType(
 
     public data object MyBestLap : LmuWindowsAutoReadoutListItemType(LmuWindowsReadoutItemKey.MyBestLap.Root)
 
+    public data object FfbClipping : LmuWindowsAutoReadoutListItemType(LmuWindowsReadoutItemKey.FfbClipping.Root)
+
     public companion object {
         public fun fromId(id: ReadoutItemKey): LmuWindowsAutoReadoutListItemType? =
             if (id is LmuWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
 
-        // FfbClipping は detailPane を別PRで追加するまで項目種別を持たない（null）。
-        private fun fromTopLevel(id: LmuWindowsReadoutItemKey.TopLevel): LmuWindowsAutoReadoutListItemType? =
+        private fun fromTopLevel(id: LmuWindowsReadoutItemKey.TopLevel): LmuWindowsAutoReadoutListItemType =
             when (id) {
                 LmuWindowsReadoutItemKey.VehicleApproach.Root -> VehicleApproach
                 LmuWindowsReadoutItemKey.Flag.Root -> Flag
@@ -51,7 +52,7 @@ public sealed class LmuWindowsAutoReadoutListItemType(
                 LmuWindowsReadoutItemKey.BrakeTemperature.Root -> BrakeTemperature
                 LmuWindowsReadoutItemKey.BrakeWear.Root -> BrakeWear
                 LmuWindowsReadoutItemKey.MyBestLap.Root -> MyBestLap
-                LmuWindowsReadoutItemKey.FfbClipping.Root -> null
+                LmuWindowsReadoutItemKey.FfbClipping.Root -> FfbClipping
             }
     }
 }
