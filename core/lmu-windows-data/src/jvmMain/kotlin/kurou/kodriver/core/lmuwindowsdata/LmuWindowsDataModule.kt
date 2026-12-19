@@ -8,6 +8,7 @@ import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySourc
 import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsBrakeTemperatureRepositoryImpl
 import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsCarGapRepositoryImpl
 import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsClassCarGapRepositoryImpl
+import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsFfbClippingRepositoryImpl
 import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsFlagRepositoryImpl
 import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsPitStatusRepositoryImpl
 import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsRepositoryImpl
@@ -21,6 +22,7 @@ import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsVirtualEnergyRepo
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsCarGapData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsNearbyVehiclesData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsPitStatusData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRaceFlagsData
@@ -34,6 +36,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVirtualEnergyData
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeTemperatureRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsPitStatusRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsRepository
@@ -102,6 +105,9 @@ public val lmuWindowsDataModule: Module =
         single<LmuWindowsTyreWearRepository> {
             if (isWindows) LmuWindowsTyreWearRepositoryImpl(source = get()) else NoOpTyreWearRepository()
         }
+        single<LmuWindowsFfbClippingRepository> {
+            if (isWindows) LmuWindowsFfbClippingRepositoryImpl(source = get()) else NoOpFfbClippingRepository()
+        }
         single<LmuWindowsTyreDetachedRepository> {
             if (isWindows) LmuWindowsTyreDetachedRepositoryImpl(source = get()) else NoOpTyreDetachedRepository()
         }
@@ -153,6 +159,10 @@ private class NoOpBrakeTemperatureRepository : LmuWindowsBrakeTemperatureReposit
 
 private class NoOpTyreWearRepository : LmuWindowsTyreWearRepository {
     override fun tyreWearStream(): Flow<LmuWindowsTyreWearData> = emptyFlow()
+}
+
+private class NoOpFfbClippingRepository : LmuWindowsFfbClippingRepository {
+    override fun ffbClippingStream(): Flow<LmuWindowsFfbClippingData> = emptyFlow()
 }
 
 private class NoOpTyreDetachedRepository : LmuWindowsTyreDetachedRepository {

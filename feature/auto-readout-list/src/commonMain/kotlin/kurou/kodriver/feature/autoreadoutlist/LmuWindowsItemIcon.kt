@@ -17,5 +17,6 @@ internal fun lmuWindowsItemIcon(itemId: LmuWindowsReadoutItemKey): SymbolIcon =
         is LmuWindowsReadoutItemKey.BrakeTemperature -> MaterialSymbols.DEVICE_THERMOSTAT
         is LmuWindowsReadoutItemKey.BrakeWear -> MaterialSymbols.ALBUM
         is LmuWindowsReadoutItemKey.MyBestLap -> MaterialSymbols.TIMER
+        is LmuWindowsReadoutItemKey.FfbClipping -> MaterialSymbols.VIBRATION
         is LmuWindowsReadoutItemKey.ClassCarGap -> MaterialSymbols.STRAIGHTEN
     }

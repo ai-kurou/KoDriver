@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.update
 import kurou.kodriver.core.narrator.SoundPlayer
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
@@ -25,6 +26,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsCarGapData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsNearbyVehiclesData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsPitStatusData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRaceFlagsData
@@ -43,6 +45,8 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeTemperatureRep
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeWearRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingPreferencesRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsMyBestLapPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsPitStatusRepository
@@ -111,6 +115,8 @@ val fakeLmuWindowsNarratorModule =
         single<LmuWindowsTyreWearRepository> { FakeLmuWindowsTyreWearRepository() }
         single<LmuWindowsTyreWearPreferencesRepository> { FakeLmuWindowsTyreWearPreferencesRepository() }
         single<LmuWindowsMyBestLapPreferencesRepository> { FakeLmuWindowsMyBestLapPreferencesRepository() }
+        single<LmuWindowsFfbClippingRepository> { FakeLmuWindowsFfbClippingRepository() }
+        single<LmuWindowsFfbClippingPreferencesRepository> { FakeLmuWindowsFfbClippingPreferencesRepository() }
         single<LmuWindowsVirtualEnergyRepository> { FakeLmuWindowsVirtualEnergyRepository() }
         single<LmuWindowsVehicleClassRepository> { FakeLmuWindowsVehicleClassRepository() }
         single<LmuWindowsPitStatusRepository> { FakeLmuWindowsPitStatusRepository() }
@@ -335,6 +341,22 @@ class FakeLmuWindowsMyBestLapPreferencesRepository : LmuWindowsMyBestLapPreferen
     override suspend fun resetToDefault() = Unit
 
     private val flow = MutableStateFlow(LMU_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT)
+
+    override fun observeReadoutText(): Flow<String> = flow
+
+    override suspend fun saveReadoutText(text: String) {
+        flow.update { text }
+    }
+}
+
+class FakeLmuWindowsFfbClippingRepository : LmuWindowsFfbClippingRepository {
+    override fun ffbClippingStream(): Flow<LmuWindowsFfbClippingData> = emptyFlow()
+}
+
+class FakeLmuWindowsFfbClippingPreferencesRepository : LmuWindowsFfbClippingPreferencesRepository {
+    override suspend fun resetToDefault() = Unit
+
+    private val flow = MutableStateFlow(LMU_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT)
 
     override fun observeReadoutText(): Flow<String> = flow
 

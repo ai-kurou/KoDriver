@@ -54,6 +54,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEngineData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelUnit
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsInputsData
@@ -85,6 +86,7 @@ import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeWearLow
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeTemperatureRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeWearRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsPitTimingPreferencesRepository
@@ -107,6 +109,7 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleDamagePrefer
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleDamageRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVirtualEnergyRepository
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsManualReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsMyBestLapReadoutUseCase
@@ -118,6 +121,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsVirtualEnergy
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearRemainingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsClassCarGapUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFuelUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingEnabledStatesUseCase
@@ -259,6 +263,8 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
 
     protected val classCarGapRepository: LmuWindowsClassCarGapRepository = mockk(relaxUnitFun = true)
 
+    protected val ffbClippingRepository: LmuWindowsFfbClippingRepository = mockk(relaxUnitFun = true)
+
     protected val vehicleClassBrakeWearPreferencesRepository:
         LmuWindowsVehicleClassBrakeWearPreferencesRepository = mockk(relaxUnitFun = true)
 
@@ -317,6 +323,7 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
         brakeTemperatureChannel: Channel<LmuWindowsBrakeTemperatureData>,
         brakeWearChannel: Channel<LmuWindowsBrakeWearData?>,
         classCarGapChannel: Channel<LmuWindowsClassCarGapData>,
+        ffbClippingChannel: Channel<LmuWindowsFfbClippingData>,
         remainingVirtualEnergyChannel: Channel<LmuWindowsVirtualEnergyData>,
         enabledOverrides: Map<ReadoutItemKey, Boolean>,
         flagEnabledOverrides: Map<ReadoutItemKey, Boolean>,
@@ -408,6 +415,7 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
             )
         every { brakeWearRepository.brakeWearStream() } returns brakeWearChannel.receiveAsFlow()
         every { classCarGapRepository.classCarGapStream() } returns classCarGapChannel.receiveAsFlow()
+        every { ffbClippingRepository.ffbClippingStream() } returns ffbClippingChannel.receiveAsFlow()
         every { vehicleClassBrakeWearPreferencesRepository.observeLowThresholdPercent() } returns
             MutableStateFlow(
                 lmuWindowsAllVehicleClasses.associateWith {
@@ -443,6 +451,7 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
         brakeTemperatureChannel: Channel<LmuWindowsBrakeTemperatureData> = Channel(Channel.UNLIMITED),
         brakeWearChannel: Channel<LmuWindowsBrakeWearData?> = Channel(Channel.UNLIMITED),
         classCarGapChannel: Channel<LmuWindowsClassCarGapData> = Channel(Channel.UNLIMITED),
+        ffbClippingChannel: Channel<LmuWindowsFfbClippingData> = Channel(Channel.UNLIMITED),
         remainingVirtualEnergyChannel: Channel<LmuWindowsVirtualEnergyData> = Channel(Channel.UNLIMITED),
         manualRequestChannel: Channel<ManualReadoutRequest> = Channel(Channel.UNLIMITED),
         manualItemRequestChannel: Channel<ManualReadoutItemRequest> = Channel(Channel.UNLIMITED),
@@ -498,6 +507,7 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
             brakeTemperatureChannel = brakeTemperatureChannel,
             brakeWearChannel = brakeWearChannel,
             classCarGapChannel = classCarGapChannel,
+            ffbClippingChannel = ffbClippingChannel,
             remainingVirtualEnergyChannel = remainingVirtualEnergyChannel,
             enabledOverrides = enabledOverrides,
             flagEnabledOverrides = flagEnabledOverrides,
@@ -654,6 +664,7 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
                     ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase(remainingFuelPreferencesRepository),
                 ),
             classCarGapUseCases = ClassCarGapUseCases(ObserveLmuWindowsClassCarGapUseCase(classCarGapRepository)),
+            ffbClippingUseCases = FfbClippingUseCases(ObserveLmuWindowsFfbClippingUseCase(ffbClippingRepository)),
             pitTimingUseCases =
                 PitTimingUseCases(
                     observeVirtualEnergyLapsThreshold =
@@ -719,6 +730,7 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
             narratorUseCases =
                 NarratorUseCases(
                     myBestLapReadout = DetermineLmuWindowsMyBestLapReadoutUseCase(),
+                    ffbClippingReadout = DetermineLmuWindowsFfbClippingReadoutUseCase(),
                     vehicleReadout = DetermineLmuWindowsVehicleReadoutUseCase(),
                     tyreReadout = DetermineLmuWindowsTyreReadoutUseCase(),
                     brakeReadout = DetermineLmuWindowsBrakeReadoutUseCase(),

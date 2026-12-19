@@ -14,6 +14,7 @@ class LmuWindowsItemIconTest {
             LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to MaterialSymbols.BOLT,
             LmuWindowsReadoutItemKey.RemainingFuel.Root to MaterialSymbols.LOCAL_GAS_STATION,
             LmuWindowsReadoutItemKey.BrakeWear.Root to MaterialSymbols.ALBUM,
+            LmuWindowsReadoutItemKey.FfbClipping.Root to MaterialSymbols.VIBRATION,
         ).forEach { (key, icon) ->
             assertEquals(icon, lmuWindowsItemIcon(key), "$key")
         }

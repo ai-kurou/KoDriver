@@ -105,6 +105,7 @@ class ObserveAutoReadoutEnabledStatesUseCaseTest {
                     LmuWindowsReadoutItemKey.BrakeTemperature.Root to false,
                     LmuWindowsReadoutItemKey.BrakeWear.Root to false,
                     LmuWindowsReadoutItemKey.MyBestLap.Root to false,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root to false,
                 ),
                 useCase("lmu_windows").first(),
             )
@@ -176,6 +177,7 @@ class ObserveAutoReadoutEnabledStatesUseCaseTest {
                     LmuWindowsReadoutItemKey.BrakeTemperature.Root to false,
                     LmuWindowsReadoutItemKey.BrakeWear.Root to false,
                     LmuWindowsReadoutItemKey.MyBestLap.Root to true,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root to false,
                 ),
                 useCase("lmu_windows").first(),
             )

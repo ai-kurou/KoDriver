@@ -3,6 +3,7 @@ package kurou.kodriver.domain.engine
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BLUE_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_FULL_COURSE_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_RED_FLAG_READOUT_TEXT_DEFAULT
@@ -285,6 +286,16 @@ public data class LmuWindowsRemainingFuelWarning(
         formatLmuWindowsRemainingFuelReadoutText(LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT, percentage)
 
     override fun withResolvedText(text: String): LmuWindowsRemainingFuelWarning = copy(resolvedText = text)
+}
+
+/** LMU の FFB クリッピング発生を知らせるイベント。文言は利用者が編集でき、未解決時の既定は [LMU_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT]。 */
+public data class LmuWindowsFfbClipping(
+    override val resolvedText: String? = null,
+) : LmuWindowsSpeechEvent {
+    override val readoutItemKey: LmuWindowsReadoutItemKey.FfbClipping.Root = LmuWindowsReadoutItemKey.FfbClipping.Root
+    override val narratedText: String = LMU_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT
+
+    override fun withResolvedText(text: String): LmuWindowsFfbClipping = copy(resolvedText = text)
 }
 
 public data class LmuWindowsMyBestLap(

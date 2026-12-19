@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kurou.kodriver.core.lmuwindowsdata.preferences.LmuWindowsPitTimingPreferencesRepositories
 import kurou.kodriver.core.lmuwindowsdata.preferences.LmuWindowsTyreTemperaturePreferencesRepositories
 import kurou.kodriver.core.lmuwindowsdata.preferences.LmuWindowsVehicleApproachPreferencesRepositories
+import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsFlagPreferencesRepository
 import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsMyBestLapPreferencesRepository
@@ -25,6 +26,7 @@ import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsBrakeTemp
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsBrakeWearRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsCarGapRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsClassCarGapRepository
+import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsFfbClippingRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsFlagRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsPitStatusRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsRepository
@@ -40,6 +42,8 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeTemperatureRep
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeWearRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingPreferencesRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagRepository
@@ -78,6 +82,7 @@ public fun androidLmuWindowsDataModule(context: Context): Module =
     module {
         single {
             LmuWindowsAutoReadoutSettingsResetter(
+                ffbClippingPreferencesRepository = get(),
                 flagPreferencesRepository = get(),
                 flagReadoutTextPreferencesRepository = get(),
                 myBestLapPreferencesRepository = get(),
@@ -126,6 +131,9 @@ public fun androidLmuWindowsDataModule(context: Context): Module =
         single<LmuWindowsVehicleClassRepository> {
             WebSocketLmuWindowsVehicleClassRepository(serverIpRepository = get(), client = get())
         }
+        single<LmuWindowsFfbClippingRepository> {
+            WebSocketLmuWindowsFfbClippingRepository(serverIpRepository = get(), client = get())
+        }
         single<LmuWindowsTyreWearRepository> {
             WebSocketLmuWindowsTyreWearRepository(serverIpRepository = get(), client = get())
         }
@@ -171,6 +179,9 @@ private fun androidLmuWindowsPreferencesDataModule(context: Context): Module =
         }
         single<LmuWindowsMyBestLapPreferencesRepository> {
             createLmuWindowsMyBestLapPreferencesRepository(context.filesDir.absolutePath)
+        }
+        single<LmuWindowsFfbClippingPreferencesRepository> {
+            createLmuWindowsFfbClippingPreferencesRepository(context.filesDir.absolutePath)
         }
         single<LmuWindowsFlagReadoutTextPreferencesRepository> {
             createLmuWindowsFlagReadoutTextPreferencesRepository(context.filesDir.absolutePath)

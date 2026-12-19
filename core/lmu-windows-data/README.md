@@ -36,7 +36,9 @@ Virtual Energy を使うのは Hypercar（`Hyper`）と GT3（`GT3`）のみで�
 
 ## FFB トルク
 
-`LmuWindowsMapper` は `LmuWindowsTelemetryData.ffb` に、generic セグメントの `FFBTorque`（+68、float）とプレイヤー車両の `mSteeringShaftTorque`（車両先頭 +452、double）を生値で格納する。いずれも単位・範囲は実機未確認で、DebugStateDetail の FFB トルクカードで確認する。
+`LmuWindowsMapper` は `LmuWindowsTelemetryData.ffb` に、generic セグメントの `FFBTorque`（+68、float）とプレイヤー車両の `mSteeringShaftTorque`（車両先頭 +452、double）を生値で格納する。`mSteeringShaftTorque` の単位・範囲は実機未確認で、DebugStateDetail の FFB トルクカードで確認する。
+
+`FFBTorque` は実機で、絶対値 1.0 以上のとき FFB がクリッピングしていることを確認済み。`LmuWindowsFfbClippingRepository`（実装: `LmuWindowsFfbClippingRepositoryImpl`）は telemetry・scoring のいずれかの更新ごと（`bufferFlow`）に `LmuWindowsMapper.mapFfbClipping` で `FFBTorque` だけを `LmuWindowsFfbClippingData` として配信する（プレイヤー車両がない間も、scoring の時刻が進めば配信する）。判定は `LmuWindowsFfbClippingData.isClipping`（絶対値 1.0 以上、非有限値は false）。Android 向けの WebSocket 実装とサーバー配信は未実装で、Android の Koin には未登録。
 
 ## 共有メモリのオフセット情報
 
@@ -58,6 +60,8 @@ server は `/ws/lmu_windows/car_gap` で同一値も継続配信する。Android
 クラス内順位も同じモデルの `classPosition` / `classVehicleCount` で返す。`VehicleScoringInfo.mPlace`（オフセット +199、unsigned byte）は 1 始まりの総合順位。`ScoringInfo.mNumVehicles`（Scoring 先頭 +104）を 0〜104 に制限して全車両を走査し、クラス名が自車と完全一致するガレージ外の車両に、自車を含めた台数を求める。自車はガレージ内でも含める。クラス内順位は「1 + 自車より `mPlace` が小さい該当他車の数」とする。自車の `mPlace` が 0（未設定）の場合は順位・台数とも null。対象の他車に `mPlace` が 0 の車両がある場合は順位のみ null（台数は維持）。ギャップ計算の可否には依存しない。`classPosition == 1` でトップ、両項目が非 null かつ `classPosition == classVehicleCount` で最後尾と判定できる。
 
 server は `/ws/lmu_windows/class_car_gap` で同一値も継続配信する。Android は `WebSocketLmuWindowsClassCarGapRepository` で受信し、`LmuWindowsClassCarGapData` として復元する。
+
+FFB クリッピング（`FFBTorque` の絶対値が 1.0 以上）は server が `/ws/lmu_windows/ffb_clipping` で配信し、Android は `WebSocketLmuWindowsFfbClippingRepository` で受信して `LmuWindowsFfbClippingData` として復元する。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

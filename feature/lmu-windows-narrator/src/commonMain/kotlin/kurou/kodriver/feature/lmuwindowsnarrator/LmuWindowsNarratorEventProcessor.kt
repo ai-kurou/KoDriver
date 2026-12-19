@@ -14,6 +14,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearRemainingData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRaceFlagsData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRemainingFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTelemetryData
@@ -68,6 +69,7 @@ internal class LmuWindowsNarratorEventProcessor(
     private var previousTyreDetached: LmuWindowsTyreDetachedData? = null
     private var previousRaceFlags: LmuWindowsRaceFlagsData? = null
     private var previousTyreWear: LmuWindowsTyreWearData? = null
+    private var previousFfbClipping: LmuWindowsFfbClippingData? = null
     private var previousRemainingVirtualEnergy: LmuWindowsVirtualEnergyData? = null
     private var previousRemainingFuel: LmuWindowsRemainingFuelData? = null
     private var previousBrakeTemperature: LmuWindowsBrakeTemperatureData? = null
@@ -201,6 +203,28 @@ internal class LmuWindowsNarratorEventProcessor(
             )
         }
         previousRaceFlags = raceFlags
+    }
+
+    suspend fun processFfbClipping(
+        ffbClipping: LmuWindowsFfbClippingData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+        logContext: LmuWindowsTelemetryLogContext,
+    ) {
+        val previous = previousFfbClipping
+        processEvents(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            buildTelemetryLogJson(
+                state = logContext.state,
+                previous = previous,
+                current = ffbClipping,
+                settings = logContext.settings,
+                observedAtMs = observedAtMs,
+                finalState = logContext.finalState,
+            )
+        }
+        previousFfbClipping = ffbClipping
     }
 
     suspend fun processTyreWear(

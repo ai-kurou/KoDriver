@@ -45,6 +45,8 @@ Koinモジュールは`ObserveVoiceSpeedUseCase`・`ObserveVoicePitchUseCase`を
 
 手動の「クラス内前後車とのギャップ」の仕様は [`core/lmu-windows-domain/README.md`](../../core/lmu-windows-domain/README.md) を参照。
 
+手動の「FFB出力」（`FfbClipping.Root`）は `ObserveLmuWindowsFfbClippingUseCase` の最新値を `LmuWindowsLatestTelemetry.ffbClipping` に保持し、受信から5秒以内の `ffbTorque` の絶対値を整数％で読む。自動のFFBクリッピング検出（`ffbClippingJob`）の状態は変更しない。
+
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
 

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsMyBestLapPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsPitTimingReadoutTextPreferencesRepository
@@ -225,6 +226,13 @@ class LmuWindowsObserveReadoutTextUseCasesTest {
             expected = "タイヤ脱落",
             observe = { observeTyreDetachedReadoutText() },
             useCase = { ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase(it)() },
+        )
+
+        assertObserves<LmuWindowsFfbClippingPreferencesRepository>(
+            useCaseName = "ObserveLmuWindowsFfbClippingReadoutTextUseCase",
+            expected = "FFBクリッピング",
+            observe = { observeReadoutText() },
+            useCase = { ObserveLmuWindowsFfbClippingReadoutTextUseCase(it)() },
         )
     }
 }

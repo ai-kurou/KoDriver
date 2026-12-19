@@ -33,7 +33,7 @@ private fun lmuWindowsItemCategory(itemId: LmuWindowsReadoutItemKey): ManualRead
         is LmuWindowsReadoutItemKey.MyBestLap -> ManualReadoutItemCategory.TIME
         is LmuWindowsReadoutItemKey.VehicleApproach, is LmuWindowsReadoutItemKey.Flag -> null
         is LmuWindowsReadoutItemKey.VehicleDamage, is LmuWindowsReadoutItemKey.PitTiming -> null
-        is LmuWindowsReadoutItemKey.ClassCarGap -> null
+        is LmuWindowsReadoutItemKey.FfbClipping, is LmuWindowsReadoutItemKey.ClassCarGap -> null
     }
 
 private fun gt7Ps5ItemCategory(itemId: Gt7Ps5ReadoutItemKey): ManualReadoutItemCategory =

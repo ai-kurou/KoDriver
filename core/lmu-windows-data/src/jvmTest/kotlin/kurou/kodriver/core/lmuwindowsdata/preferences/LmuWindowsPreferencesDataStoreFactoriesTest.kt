@@ -31,6 +31,10 @@ class LmuWindowsPreferencesDataStoreFactoriesTest {
                 val dataStore = createLmuWindowsFlagReadoutTextPreferencesDataStore(dir)
                 dataStore.updateData { it.copy(sectorYellowFlagText = "イエロー、注意") }
             }
+            assertWritesTo("lmu_windows_auto_ffb_clipping_preferences.pb") { dir ->
+                val dataStore = createLmuWindowsFfbClippingPreferencesDataStore(dir)
+                dataStore.updateData { it.copy(readoutText = "変更した文言") }
+            }
             assertWritesTo("lmu_windows_auto_my_best_lap_preferences.pb") { dir ->
                 val dataStore = createLmuWindowsMyBestLapPreferencesDataStore(dir)
                 dataStore.updateData { it.copy(lmuWindowsReadoutText = "更新{laptime}") }

@@ -14,6 +14,7 @@ import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.LmuWindowsBlueFlag
 import kurou.kodriver.domain.engine.LmuWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.LmuWindowsBrakeWearLow
+import kurou.kodriver.domain.engine.LmuWindowsFfbClipping
 import kurou.kodriver.domain.engine.LmuWindowsFullCourseYellow
 import kurou.kodriver.domain.engine.LmuWindowsManualReadoutText
 import kurou.kodriver.domain.engine.LmuWindowsMyBestLap
@@ -33,6 +34,7 @@ import kurou.kodriver.domain.lmuwindows.model.PitTimingSource
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsMyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingFuelImminentReadoutTextUseCase
@@ -106,6 +108,7 @@ class LmuWindowsReadoutTextSpeakerTest {
     private val observePartDetachedReadoutText: ObserveLmuWindowsVehicleDamagePartDetachedReadoutTextUseCase = mockk()
     private val observeTyreDetachedReadoutText: ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase = mockk()
     private val observeMyBestLapReadoutText: ObserveLmuWindowsMyBestLapReadoutTextUseCase = mockk()
+    private val observeFfbClippingReadoutText: ObserveLmuWindowsFfbClippingReadoutTextUseCase = mockk()
     private val checkTextToSpeechAvailable: CheckTextToSpeechAvailableUseCase = mockk()
     private val speakText: SpeakTextUseCase = mockk()
     private val speaker =
@@ -155,6 +158,7 @@ class LmuWindowsReadoutTextSpeakerTest {
                     remainingVirtualEnergy = observeRemainingText,
                     remainingFuel = observeRemainingFuelText,
                     myBestLap = observeMyBestLapReadoutText,
+                    ffbClipping = observeFfbClippingReadoutText,
                 ),
             checkTextToSpeechAvailable = checkTextToSpeechAvailable,
             speakText = speakText,
@@ -292,6 +296,13 @@ class LmuWindowsReadoutTextSpeakerTest {
                     stub = { every { observeMyBestLapReadoutText() } returns flowOf(it) },
                     verifyObserved = { verify(exactly = 2) { observeMyBestLapReadoutText() } },
                 ),
+                SpeakCase(
+                    event = LmuWindowsFfbClipping(),
+                    template = "クリッピング{literal}",
+                    expected = "クリッピング{literal}",
+                    stub = { every { observeFfbClippingReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeFfbClippingReadoutText() } },
+                ),
             )
         }
 
@@ -376,6 +387,7 @@ class LmuWindowsReadoutTextSpeakerTest {
             observePartDetachedReadoutText,
             observeTyreDetachedReadoutText,
             observeMyBestLapReadoutText,
+            observeFfbClippingReadoutText,
             checkTextToSpeechAvailable,
             speakText,
         )

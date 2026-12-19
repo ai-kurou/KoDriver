@@ -149,4 +149,24 @@ class LmuWindowsManualReadoutPhraseMatcherTest {
 
     private fun matchLmuWindowsManualReadoutItemKey(candidates: List<String>): String? =
         matchLmuWindowsManualReadoutPhrase(candidates)?.itemKey
+
+    @Test
+    fun `FFBは英字とカタカナの両方の言い方で項目を選び最も長い語句を決め手にする`() {
+        val ffb = LmuWindowsReadoutItemKey.FfbClipping.Root.value
+        listOf(
+            "FFBを教えて" to "FFB",
+            "ffb クリッピング" to "FFBクリッピング",
+            "FFB出力は" to "FFB出力",
+            "エフエフビーを教えて" to "エフエフビー",
+            "エフエフビーのクリッピング" to "エフエフビー",
+            "エフエフビークリッピング" to "エフエフビークリッピング",
+            "エフエフビー出力" to "エフエフビー出力",
+            "フォースフィードバック" to "フォースフィードバック",
+        ).forEach { (spoken, phrase) ->
+            val match = matchLmuWindowsManualReadoutPhrase(listOf(spoken))
+            assertEquals(ffb, match?.itemKey, spoken)
+            assertEquals(phrase, match?.phrase, spoken)
+        }
+        assertNull(matchLmuWindowsManualReadoutPhrase(listOf("effb")))
+    }
 }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import kurou.kodriver.feature.autoreadoutlist.LmuWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.LmuWindowsAutoReadoutBrakeTemperatureDetailPane
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.LmuWindowsAutoReadoutBrakeWearDetailPane
+import kurou.kodriver.feature.lmuwindowsautoreadout.ffbclippingdetail.LmuWindowsAutoReadoutFfbClippingDetailPane
 import kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail.LmuWindowsAutoReadoutFlagDetailPane
 import kurou.kodriver.feature.lmuwindowsautoreadout.mybestlapdetail.LmuWindowsAutoReadoutMyBestLapDetailPane
 import kurou.kodriver.feature.lmuwindowsautoreadout.pittimingdetail.LmuWindowsAutoReadoutPitTimingDetailPane
@@ -59,6 +60,10 @@ internal fun LmuWindowsAutoReadoutItemDetailContent(itemType: LmuWindowsAutoRead
 
         LmuWindowsAutoReadoutListItemType.MyBestLap -> {
             LmuWindowsAutoReadoutMyBestLapDetailPane()
+        }
+
+        LmuWindowsAutoReadoutListItemType.FfbClipping -> {
+            LmuWindowsAutoReadoutFfbClippingDetailPane()
         }
     }
 }

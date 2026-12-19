@@ -33,6 +33,8 @@ public sealed class LmuWindowsAutoReadoutListItemType(
 
     public data object MyBestLap : LmuWindowsAutoReadoutListItemType(LmuWindowsReadoutItemKey.MyBestLap.Root)
 
+    public data object FfbClipping : LmuWindowsAutoReadoutListItemType(LmuWindowsReadoutItemKey.FfbClipping.Root)
+
     public companion object {
         public fun fromId(id: ReadoutItemKey): LmuWindowsAutoReadoutListItemType? =
             if (id is LmuWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
@@ -50,6 +52,7 @@ public sealed class LmuWindowsAutoReadoutListItemType(
                 LmuWindowsReadoutItemKey.BrakeTemperature.Root -> BrakeTemperature
                 LmuWindowsReadoutItemKey.BrakeWear.Root -> BrakeWear
                 LmuWindowsReadoutItemKey.MyBestLap.Root -> MyBestLap
+                LmuWindowsReadoutItemKey.FfbClipping.Root -> FfbClipping
             }
     }
 }

@@ -5,6 +5,7 @@ import io.mockk.coVerify
 import io.mockk.confirmVerified
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsMyBestLapPreferencesRepository
@@ -24,6 +25,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 
 class LmuWindowsAutoReadoutSettingsResetterTest {
+    private val ffbClippingPreferencesRepository: LmuWindowsFfbClippingPreferencesRepository = mockk()
     private val flagPreferencesRepository: LmuWindowsFlagPreferencesRepository = mockk()
     private val flagReadoutTextPreferencesRepository: LmuWindowsFlagReadoutTextPreferencesRepository = mockk()
     private val myBestLapPreferencesRepository: LmuWindowsMyBestLapPreferencesRepository = mockk()
@@ -45,6 +47,7 @@ class LmuWindowsAutoReadoutSettingsResetterTest {
     private val vehicleDamagePreferencesRepository: LmuWindowsVehicleDamagePreferencesRepository = mockk()
     private val resetter =
         LmuWindowsAutoReadoutSettingsResetter(
+            ffbClippingPreferencesRepository = ffbClippingPreferencesRepository,
             flagPreferencesRepository = flagPreferencesRepository,
             flagReadoutTextPreferencesRepository = flagReadoutTextPreferencesRepository,
             myBestLapPreferencesRepository = myBestLapPreferencesRepository,
@@ -64,6 +67,7 @@ class LmuWindowsAutoReadoutSettingsResetterTest {
     @Test
     fun `対象のRepositoryをすべて一度ずつリセットする`() =
         runTest {
+            coEvery { ffbClippingPreferencesRepository.resetToDefault() } returns Unit
             coEvery { flagPreferencesRepository.resetToDefault() } returns Unit
             coEvery { flagReadoutTextPreferencesRepository.resetToDefault() } returns Unit
             coEvery { myBestLapPreferencesRepository.resetToDefault() } returns Unit
@@ -81,6 +85,7 @@ class LmuWindowsAutoReadoutSettingsResetterTest {
 
             resetter.resetToDefault()
 
+            coVerify(exactly = 1) { ffbClippingPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { flagPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { flagReadoutTextPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { myBestLapPreferencesRepository.resetToDefault() }
@@ -96,6 +101,7 @@ class LmuWindowsAutoReadoutSettingsResetterTest {
             coVerify(exactly = 1) { vehicleClassTyreTemperaturePreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { vehicleDamagePreferencesRepository.resetToDefault() }
             confirmVerified(
+                ffbClippingPreferencesRepository,
                 flagPreferencesRepository,
                 flagReadoutTextPreferencesRepository,
                 myBestLapPreferencesRepository,
@@ -117,11 +123,13 @@ class LmuWindowsAutoReadoutSettingsResetterTest {
     fun `途中で失敗したら例外を伝播し後続を実行しない`() =
         runTest {
             val failure = IllegalStateException("reset failed")
+            coEvery { ffbClippingPreferencesRepository.resetToDefault() } returns Unit
             coEvery { flagPreferencesRepository.resetToDefault() } returns Unit
             coEvery { flagReadoutTextPreferencesRepository.resetToDefault() } throws failure
 
             assertSame(failure, assertFailsWith<IllegalStateException> { resetter.resetToDefault() })
 
+            coVerify(exactly = 1) { ffbClippingPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { flagPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { flagReadoutTextPreferencesRepository.resetToDefault() }
             coVerify(exactly = 0) { myBestLapPreferencesRepository.resetToDefault() }
@@ -137,6 +145,7 @@ class LmuWindowsAutoReadoutSettingsResetterTest {
             coVerify(exactly = 0) { vehicleClassTyreTemperaturePreferencesRepository.resetToDefault() }
             coVerify(exactly = 0) { vehicleDamagePreferencesRepository.resetToDefault() }
             confirmVerified(
+                ffbClippingPreferencesRepository,
                 flagPreferencesRepository,
                 flagReadoutTextPreferencesRepository,
                 myBestLapPreferencesRepository,

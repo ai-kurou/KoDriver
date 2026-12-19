@@ -3,6 +3,7 @@ package kurou.kodriver.core.lmuwindowsdata
 import kurou.kodriver.core.lmuwindowsdata.preferences.LmuWindowsPitTimingPreferencesRepositories
 import kurou.kodriver.core.lmuwindowsdata.preferences.LmuWindowsTyreTemperaturePreferencesRepositories
 import kurou.kodriver.core.lmuwindowsdata.preferences.LmuWindowsVehicleApproachPreferencesRepositories
+import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsFlagPreferencesRepository
 import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsMyBestLapPreferencesRepository
@@ -18,6 +19,7 @@ import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsVehicleCla
 import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsVehicleClassTyreTemperaturePreferencesRepository
 import kurou.kodriver.core.lmuwindowsdata.preferences.createLmuWindowsVehicleDamagePreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsMyBestLapPreferencesRepository
@@ -46,6 +48,7 @@ public fun desktopLmuWindowsPreferencesDataModule(directory: String): Module =
     module {
         single {
             LmuWindowsAutoReadoutSettingsResetter(
+                ffbClippingPreferencesRepository = get(),
                 flagPreferencesRepository = get(),
                 flagReadoutTextPreferencesRepository = get(),
                 myBestLapPreferencesRepository = get(),
@@ -82,6 +85,9 @@ public fun desktopLmuWindowsPreferencesDataModule(directory: String): Module =
         }
         single<LmuWindowsMyBestLapPreferencesRepository> {
             createLmuWindowsMyBestLapPreferencesRepository(directory = directory)
+        }
+        single<LmuWindowsFfbClippingPreferencesRepository> {
+            createLmuWindowsFfbClippingPreferencesRepository(directory = directory)
         }
         single<LmuWindowsFlagReadoutTextPreferencesRepository> {
             createLmuWindowsFlagReadoutTextPreferencesRepository(directory = directory)
