@@ -5,4 +5,5 @@ public enum class AcrWindowsDebugStateCardKey {
     VEHICLE,
     BRAKE_TEMPERATURE,
     TYRE_PRESSURE,
+    STAGE_PROGRESS,
 }
