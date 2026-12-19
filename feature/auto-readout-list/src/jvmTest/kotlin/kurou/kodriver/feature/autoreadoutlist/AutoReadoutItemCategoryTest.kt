@@ -25,6 +25,7 @@ class AutoReadoutItemCategoryTest {
                 LmuWindowsReadoutItemKey.BrakeWear.Root to ManualReadoutItemCategory.BRAKE,
                 LmuWindowsReadoutItemKey.MyBestLap.Root to ManualReadoutItemCategory.TIME,
             )
+        assertNull(autoReadoutItemCategory(LmuWindowsReadoutItemKey.FfbClipping.Root))
         for ((key, category) in expected) {
             assertEquals(category, autoReadoutItemCategory(key), key.value)
         }

@@ -130,6 +130,7 @@ class AutoReadoutListViewModelTest {
                     LmuWindowsReadoutItemKey.BrakeWear.Root,
                     LmuWindowsReadoutItemKey.VehicleDamage.Root,
                     LmuWindowsReadoutItemKey.MyBestLap.Root,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root,
                 ),
                 state.items,
             )
@@ -163,6 +164,7 @@ class AutoReadoutListViewModelTest {
                     LmuWindowsReadoutItemKey.BrakeWear.Root,
                     LmuWindowsReadoutItemKey.VehicleDamage.Root,
                     LmuWindowsReadoutItemKey.MyBestLap.Root,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root,
                 )
             coEvery { readoutRepository.saveAutoReadoutOrder("lmu_windows", movedOrder) } returns Unit
             every { queueRepository.observeQueueEnabledStates() } returns MutableStateFlow(emptyMap())
@@ -186,6 +188,7 @@ class AutoReadoutListViewModelTest {
                     LmuWindowsReadoutItemKey.BrakeWear.Root,
                     LmuWindowsReadoutItemKey.VehicleDamage.Root,
                     LmuWindowsReadoutItemKey.MyBestLap.Root,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root,
                 ),
                 viewModel.uiState.first().items,
             )
@@ -204,6 +207,7 @@ class AutoReadoutListViewModelTest {
                         LmuWindowsReadoutItemKey.BrakeWear.Root,
                         LmuWindowsReadoutItemKey.VehicleDamage.Root,
                         LmuWindowsReadoutItemKey.MyBestLap.Root,
+                        LmuWindowsReadoutItemKey.FfbClipping.Root,
                     ),
                 )
             }
@@ -309,6 +313,7 @@ class AutoReadoutListViewModelTest {
                     LmuWindowsReadoutItemKey.BrakeWear.Root,
                     LmuWindowsReadoutItemKey.VehicleDamage.Root,
                     LmuWindowsReadoutItemKey.MyBestLap.Root,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root,
                 ),
                 viewModel.uiState.first().items,
             )
@@ -336,6 +341,7 @@ class AutoReadoutListViewModelTest {
                     LmuWindowsReadoutItemKey.BrakeWear.Root,
                     LmuWindowsReadoutItemKey.VehicleDamage.Root,
                     LmuWindowsReadoutItemKey.MyBestLap.Root,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root,
                 )
             coEvery { readoutRepository.saveAutoReadoutOrder("lmu_windows", movedOrder) } answers {
                 orderFlow.update { movedOrder }
@@ -361,6 +367,7 @@ class AutoReadoutListViewModelTest {
                     LmuWindowsReadoutItemKey.BrakeWear.Root,
                     LmuWindowsReadoutItemKey.VehicleDamage.Root,
                     LmuWindowsReadoutItemKey.MyBestLap.Root,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root,
                 ),
                 orderFlow.value,
             )
@@ -387,6 +394,7 @@ class AutoReadoutListViewModelTest {
                     LmuWindowsReadoutItemKey.BrakeWear.Root,
                     LmuWindowsReadoutItemKey.VehicleDamage.Root,
                     LmuWindowsReadoutItemKey.MyBestLap.Root,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root,
                 )
             val secondMovedOrder =
                 listOf(
@@ -401,6 +409,7 @@ class AutoReadoutListViewModelTest {
                     LmuWindowsReadoutItemKey.BrakeWear.Root,
                     LmuWindowsReadoutItemKey.VehicleDamage.Root,
                     LmuWindowsReadoutItemKey.MyBestLap.Root,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root,
                 )
             coEvery { readoutRepository.saveAutoReadoutOrder("lmu_windows", firstMovedOrder) } returns Unit
             coEvery { readoutRepository.saveAutoReadoutOrder("lmu_windows", secondMovedOrder) } returns Unit
@@ -426,6 +435,7 @@ class AutoReadoutListViewModelTest {
                     LmuWindowsReadoutItemKey.BrakeWear.Root,
                     LmuWindowsReadoutItemKey.VehicleDamage.Root,
                     LmuWindowsReadoutItemKey.MyBestLap.Root,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root,
                 ),
                 viewModel.uiState.first().items,
             )

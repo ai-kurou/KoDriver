@@ -48,6 +48,7 @@ class ObserveReadoutStartSoundEnabledStatesUseCaseTest {
                     LmuWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     LmuWindowsReadoutItemKey.BrakeWear.Root to true,
                     LmuWindowsReadoutItemKey.MyBestLap.Root to true,
+                    LmuWindowsReadoutItemKey.FfbClipping.Root to false,
                     Gt7Ps5ReadoutItemKey.MyBestLap.Root to true,
                     Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root to true,
                     Gt7Ps5ReadoutItemKey.RemainingFuel.Root to true,

@@ -23,7 +23,7 @@ LMU Windows 専用のデバッグ状態画面。テレメトリ、レース状�
 - `LmuWindowsDebugStateCards.kt` / `DebugState*Card.kt`: LMU 専用のカード表示。フレーム、未取得表示、温度・摩耗・ラップタイム等の整形ヘルパーも同梱する。
 - `LmuWindowsDebugStateDetailModule.kt` / `LmuWindowsDebugStateModule.kt`: ViewModel と UseCase の Koin 定義。利用側が必要な Repository を登録する。
 - `DebugStateCarGapCard.kt` / `CarGapFormatter.kt`: Scoring の位置関係から自前計算した全体の前後ギャップ2行と、実機確認の参考用の Telemetry 生 float 4行を秒で小数1桁表示する。符号・ゼロを保持し、車両なし（null）は `なし`、NaN・Infinity は `--`、データ未取得は `未取得` にする。
-- `DebugStateFfbTorqueCard.kt` (`FFB_TORQUE`): FFB トルクの単位・範囲を実機で確かめるためのデバッグ用カード。共有メモリの `FFBTorque`（generic、+68、float）を、正規化値（-1〜1）とみなす場合（絶対値 1.0 以上でクリッピング判定）と Nm とみなす場合（判定にはホイールベースの定格トルクが必要）の2通りで並べ、Telemetry の `mSteeringShaftTorque`（+452、double）も併記する。実機確認により、FFBTorque は絶対値 1.0 以上でクリッピングする正規化値と確定した（判定は domain の `LmuWindowsFfbData.isClipping` に集約している）。Nm とみなす行は確認用に残している。
+- `DebugStateFfbTorqueCard.kt` (`FFB_TORQUE`): 共有メモリの `FFBTorque`（generic、+68、float）を正規化値（-1〜1）として表示する。実機確認により、絶対値 1.0 以上でクリッピングありと確定した（判定は domain の `LmuWindowsFfbData.isClipping` に集約している）。Telemetry の `mSteeringShaftTorque`（+452、double、N·m）も併記する。
 - `DebugStateClassCarGapCard.kt` (`CLASS_CAR_GAP`): 先頭行にクラス内順位と同クラスの車両数（ガレージ内の他車を除く）を表示し、それぞれ null の場合は `--` を表示する。同クラス内の位置関係で周回補正した前後ギャップ。周回遅れ・周回先行も含む。対象車両なし・推定ラップタイム無効時の null は `なし`、非有限値は `--` を表示する。
 
 ## カード順序と未取得表示
