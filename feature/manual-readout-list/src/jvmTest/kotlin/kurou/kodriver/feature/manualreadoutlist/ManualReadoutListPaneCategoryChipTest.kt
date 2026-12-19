@@ -36,6 +36,7 @@ class ManualReadoutListPaneCategoryChipTest {
                                                 LmuWindowsReadoutItemKey.TyreWear.Root.value,
                                                 LmuWindowsReadoutItemKey.BrakeWear.Root.value,
                                                 LmuWindowsReadoutItemKey.MyBestLap.Root.value,
+                                                LmuWindowsReadoutItemKey.FfbClipping.Root.value,
                                                 "unknown",
                                             ),
                                     ),
@@ -48,7 +49,7 @@ class ManualReadoutListPaneCategoryChipTest {
                 )
             }
         }
-        listOf("バーチャルエネルギー 1", "燃料 1", "タイヤ 1", "ブレーキ 1", "タイム 1").forEach {
+        listOf("バーチャルエネルギー 1", "燃料 1", "タイヤ 1", "ブレーキ 1", "タイム 1", "FFB 1").forEach {
             rule.onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed()
         }
         rule.onNodeWithText("unknown", useUnmergedTree = true).assertDoesNotExist()
