@@ -49,6 +49,7 @@ class DebugStateCardOrderUseCasesTest {
             "FUEL_CONSUMPTION",
             "PIT_TIMING_REMAINING_LAPS",
             "VEHICLE_DAMAGE",
+            "FFB_TORQUE",
         )
 
     @Test

@@ -1323,6 +1323,7 @@ class LmuWindowsDebugStateDetailViewModelTest {
                     LmuWindowsDebugStateCardKey.FUEL_CONSUMPTION,
                     LmuWindowsDebugStateCardKey.PIT_TIMING_REMAINING_LAPS,
                     LmuWindowsDebugStateCardKey.VEHICLE_DAMAGE,
+                    LmuWindowsDebugStateCardKey.FFB_TORQUE,
                 ),
                 state.cardOrder,
             )
@@ -1408,6 +1409,7 @@ class LmuWindowsDebugStateDetailViewModelTest {
                     LmuWindowsDebugStateCardKey.VIRTUAL_ENERGY,
                     LmuWindowsDebugStateCardKey.PIT_TIMING_REMAINING_LAPS,
                     LmuWindowsDebugStateCardKey.VEHICLE_DAMAGE,
+                    LmuWindowsDebugStateCardKey.FFB_TORQUE,
                 ),
                 state.cardOrder,
             )
@@ -1493,6 +1495,7 @@ class LmuWindowsDebugStateDetailViewModelTest {
                     LmuWindowsDebugStateCardKey.FUEL_CONSUMPTION,
                     LmuWindowsDebugStateCardKey.PIT_TIMING_REMAINING_LAPS,
                     LmuWindowsDebugStateCardKey.VEHICLE_DAMAGE,
+                    LmuWindowsDebugStateCardKey.FFB_TORQUE,
                 )
             assertEquals(expectedCardOrder, state.cardOrder)
             verify(exactly = 1) { flagRepository.flagStream() }

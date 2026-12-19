@@ -22,4 +22,5 @@ public enum class LmuWindowsDebugStateCardKey {
     FUEL_CONSUMPTION,
     PIT_TIMING_REMAINING_LAPS,
     VEHICLE_DAMAGE,
+    FFB_TORQUE,
 }

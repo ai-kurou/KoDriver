@@ -26,6 +26,7 @@ internal val defaultDebugStateCardOrder =
         LmuWindowsDebugStateCardKey.FUEL_CONSUMPTION,
         LmuWindowsDebugStateCardKey.PIT_TIMING_REMAINING_LAPS,
         LmuWindowsDebugStateCardKey.VEHICLE_DAMAGE,
+        LmuWindowsDebugStateCardKey.FFB_TORQUE,
     )
 
 public data class LmuWindowsDebugStateDetailUiState(
