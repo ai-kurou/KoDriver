@@ -14,7 +14,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
+import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStageProgressRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
 import kurou.kodriver.domain.model.CelsiusReading
@@ -121,6 +123,33 @@ class AcrWindowsDebugStateDetailPaneTest {
         ).forEach { rule.onNodeWithText(it).assertExists() }
     }
 
+    @Test
+    fun `ステージ進捗の残り距離・走行距離・ステージ長を表示し、ステージ長が0なら未取得にする`() {
+        val state = mutableStateOf(stageUiState(distance = 4200f, length = 5000f))
+        rule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                    AcrWindowsDebugStateDetailPaneContent(uiState = state.value, canNavigateBack = false, onBack = {})
+                }
+            }
+        }
+
+        listOf("残り距離: 800.0 m", "走行距離: 4200.0 m", "ステージ長: 5000.0 m")
+            .forEach { rule.onNodeWithText(it).assertExists() }
+
+        state.value = stageUiState(distance = 100f, length = 0f)
+        rule.onNodeWithText("残り距離: -100.0 m").assertDoesNotExist()
+        rule.onNodeWithText("ステージ長: 0.0 m").assertDoesNotExist()
+    }
+
+    private fun stageUiState(
+        distance: Float,
+        length: Float,
+    ) = AcrWindowsDebugStateDetailUiState(
+        stageProgress = AcrWindowsStageProgressData(distance, length),
+        enabledCardKeys = AcrWindowsDebugStateCardKey.entries.toSet(),
+    )
+
     private val wheelUiState =
         AcrWindowsDebugStateDetailUiState(
             vehicle =
@@ -144,6 +173,7 @@ class AcrWindowsDebugStateDetailPaneTest {
     @Test
     fun `Koinモジュールから解決したViewModelで画面を表示する`() {
         val vehicleRepository = FakeAcrWindowsVehicleRepository()
+        val stageProgressRepository = FakeAcrWindowsStageProgressRepository()
         vehicleRepository.vehicle.tryEmit(
             AcrWindowsVehicleData(
                 isActive = true,
@@ -159,6 +189,7 @@ class AcrWindowsDebugStateDetailPaneTest {
                 acrWindowsDebugStateDetailModule,
                 module {
                     single<AcrWindowsVehicleRepository> { vehicleRepository }
+                    single<AcrWindowsStageProgressRepository> { stageProgressRepository }
                     single<DebugStateCardOrderPreferencesRepository>(named(Simulator.AcrWindows.id)) {
                         FakeCardOrderRepository()
                     }

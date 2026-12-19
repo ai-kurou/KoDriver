@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderFlow
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
@@ -18,6 +19,7 @@ import kurou.kodriver.domain.launchCapturingErrors
 
 internal class AcrWindowsDebugStateDetailViewModel(
     observeVehicle: ObserveAcrWindowsVehicleUseCase,
+    observeStageProgress: ObserveAcrWindowsStageProgressUseCase,
     private val cardOrderUseCases: DebugStateCardOrderUseCases<AcrWindowsDebugStateCardKey>,
 ) : ViewModel() {
     // ドラッグ操作中はローカルの並び順を即座に UI へ反映し、DataStore への保存は非同期で行う。
@@ -34,15 +36,18 @@ internal class AcrWindowsDebugStateDetailViewModel(
         combine(
             _cardOrder,
             observeVehicle().orNullUntilReceived(),
-        ) { cardOrder, vehicle ->
+            observeStageProgress().orNullUntilReceived(),
+        ) { cardOrder, vehicle, stageProgress ->
             AcrWindowsDebugStateDetailUiState(
                 vehicle = vehicle,
+                stageProgress = stageProgress,
                 enabledCardKeys =
                     setOfNotNull(
                         AcrWindowsDebugStateCardKey.SIMULATOR,
                         AcrWindowsDebugStateCardKey.VEHICLE.takeIf { vehicle != null },
                         AcrWindowsDebugStateCardKey.BRAKE_TEMPERATURE.takeIf { vehicle != null },
                         AcrWindowsDebugStateCardKey.TYRE_PRESSURE.takeIf { vehicle != null },
+                        AcrWindowsDebugStateCardKey.STAGE_PROGRESS.takeIf { stageProgress != null },
                     ),
                 cardOrder = cardOrder,
             )
@@ -57,6 +62,6 @@ internal class AcrWindowsDebugStateDetailViewModel(
         viewModelScope.launchCapturingErrors { cardOrderUseCases.saveKeys(newOrder) }
     }
 
-    // 車両の状態が届かなくても、並び順とシミュレーター情報は表示できるようにする。
+    // 車両の状態やステージ進捗が届かなくても、並び順とシミュレーター情報は表示できるようにする。
     private fun <T : Any> Flow<T>.orNullUntilReceived(): Flow<T?> = map<T, T?> { it }.onStart { emit(null) }
 }

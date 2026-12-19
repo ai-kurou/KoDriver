@@ -11,4 +11,8 @@
     <string name="debug_state_brake_temperature_value">%1$s %2$s℃</string>
     <string name="debug_state_tyre_pressure_title">タイヤ空気圧</string>
     <string name="debug_state_tyre_pressure_value">%1$s %2$s kPa</string>
+    <string name="debug_state_stage_progress_title">ステージ進捗</string>
+    <string name="debug_state_stage_progress_distance">走行距離: %1$s m</string>
+    <string name="debug_state_stage_progress_length">ステージ長: %1$s m</string>
+    <string name="debug_state_stage_progress_remaining">残り距離: %1$s m</string>
 </resources>
