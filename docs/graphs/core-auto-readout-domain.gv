@@ -22,6 +22,7 @@ digraph G {
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-wear-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:lmu-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-remaining-virtual-energy-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -67,6 +68,8 @@ digraph G {
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:auto-readout-domain"
   ":feature:lmu-windows-auto-readout-brake-wear-detail" -> ":core:domain"
   ":feature:lmu-windows-auto-readout-brake-wear-detail" -> ":core:auto-readout-domain"
+  ":feature:lmu-windows-auto-readout-ffb-clipping-detail" -> ":core:domain"
+  ":feature:lmu-windows-auto-readout-ffb-clipping-detail" -> ":core:auto-readout-domain"
   ":feature:lmu-windows-auto-readout-my-best-lap-detail" -> ":core:domain"
   ":feature:lmu-windows-auto-readout-my-best-lap-detail" -> ":core:auto-readout-domain"
   ":feature:lmu-windows-auto-readout-remaining-fuel-detail" -> ":core:domain"

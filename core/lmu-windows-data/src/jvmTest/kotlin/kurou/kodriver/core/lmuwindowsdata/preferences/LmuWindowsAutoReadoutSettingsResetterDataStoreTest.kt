@@ -20,6 +20,12 @@ import kotlin.test.assertNotEquals
 class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
     private val tempDir = Files.createTempDirectory("auto_readout_reset_test").toFile()
     private val dataStoreScope = CoroutineScope(UnconfinedTestDispatcher())
+    private val ffbClippingDataStore =
+        DataStoreFactory.create(
+            serializer = LmuWindowsFfbClippingPreferencesSerializer,
+            scope = dataStoreScope,
+            produceFile = { tempDir.resolve("ffbClipping.pb") },
+        )
     private val flagDataStore =
         DataStoreFactory.create(
             serializer = LmuWindowsFlagPreferencesSerializer,
@@ -106,6 +112,7 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
         )
     private val resetter =
         LmuWindowsAutoReadoutSettingsResetter(
+            ffbClippingPreferencesRepository = LmuWindowsFfbClippingPreferencesRepositoryImpl(ffbClippingDataStore),
             flagPreferencesRepository = LmuWindowsFlagPreferencesRepositoryImpl(flagDataStore),
             flagReadoutTextPreferencesRepository =
                 LmuWindowsFlagReadoutTextPreferencesRepositoryImpl(
@@ -161,6 +168,7 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
     @Test
     fun `全対象のDataStoreを既定値へ戻す`() =
         runTest {
+            changeFfbClippingSettings()
             changeFlagSettings()
             changeFlagReadoutTextSettings()
             changeMyBestLapSettings()
@@ -176,6 +184,7 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
             changeVehicleClassTyreTemperatureSettings()
             changeVehicleDamageSettings()
 
+            assertNotEquals(LmuWindowsFfbClippingPreferencesSerializer.defaultValue, ffbClippingDataStore.data.first())
             assertNotEquals(LmuWindowsFlagPreferencesSerializer.defaultValue, flagDataStore.data.first())
             assertNotEquals(FlagReadoutTextPreferencesSerializer.defaultValue, flagReadoutTextDataStore.data.first())
             assertNotEquals(MyBestLapPreferencesSerializer.defaultValue, myBestLapDataStore.data.first())
@@ -220,6 +229,7 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
 
             resetter.resetToDefault()
 
+            assertEquals(LmuWindowsFfbClippingPreferencesSerializer.defaultValue, ffbClippingDataStore.data.first())
             assertEquals(LmuWindowsFlagPreferencesSerializer.defaultValue, flagDataStore.data.first())
             assertEquals(FlagReadoutTextPreferencesSerializer.defaultValue, flagReadoutTextDataStore.data.first())
             assertEquals(MyBestLapPreferencesSerializer.defaultValue, myBestLapDataStore.data.first())
@@ -256,6 +266,10 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
             )
             assertEquals(LmuWindowsVehicleDamagePreferencesSerializer.defaultValue, vehicleDamageDataStore.data.first())
         }
+
+    private suspend fun changeFfbClippingSettings() {
+        ffbClippingDataStore.updateData { it.copy(readoutText = "変更した文言") }
+    }
 
     private suspend fun changeFlagSettings() {
         flagDataStore.updateData {

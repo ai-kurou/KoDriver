@@ -28,6 +28,7 @@ digraph G {
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-wear-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:lmu-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-pit-timing-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -110,6 +111,7 @@ digraph G {
   ":app:shared" -> ":feature:speech-recognition-list"
   ":app:shared" -> ":feature:lmu-windows-auto-readout-vehicle-approach-detail"
   ":app:shared" -> ":feature:lmu-windows-auto-readout-flag-detail"
+  ":app:shared" -> ":feature:lmu-windows-auto-readout-ffb-clipping-detail"
   ":app:shared" -> ":feature:lmu-windows-auto-readout-my-best-lap-detail"
   ":app:shared" -> ":feature:lmu-windows-auto-readout-vehicle-damage-detail"
   ":app:shared" -> ":feature:lmu-windows-auto-readout-tyre-temperature-detail"

@@ -24,6 +24,7 @@ import kurou.kodriver.feature.gt7ps5debugstatedetail.gt7Ps5DebugStateDetailModul
 import kurou.kodriver.feature.gt7ps5narrator.gt7Ps5NarratorModule
 import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.lmuWindowsAutoReadoutBrakeTemperatureDetailModule
 import kurou.kodriver.feature.lmuwindowsautoreadout.brakeweardetail.lmuWindowsAutoReadoutBrakeWearDetailModule
+import kurou.kodriver.feature.lmuwindowsautoreadout.ffbclippingdetail.lmuWindowsAutoReadoutFfbClippingDetailModule
 import kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail.lmuWindowsAutoReadoutFlagDetailModule
 import kurou.kodriver.feature.lmuwindowsautoreadout.mybestlapdetail.lmuWindowsAutoReadoutMyBestLapDetailModule
 import kurou.kodriver.feature.lmuwindowsautoreadout.pittimingdetail.lmuWindowsAutoReadoutPitTimingDetailModule
@@ -113,6 +114,7 @@ public val featureModules: List<Module> =
         telemetryLogDetailModule,
         lmuWindowsAutoReadoutVehicleApproachDetailModule,
         lmuWindowsAutoReadoutFlagDetailModule,
+        lmuWindowsAutoReadoutFfbClippingDetailModule,
         lmuWindowsAutoReadoutMyBestLapDetailModule,
         lmuWindowsAutoReadoutVehicleDamageDetailModule,
         lmuWindowsAutoReadoutTyreTemperatureDetailModule,
