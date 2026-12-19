@@ -9,9 +9,8 @@ class SpeechRecognitionWakeWordTest {
     fun `ウェイクワードを含む候補を検出する`() {
         val cases =
             listOf(
-                "ドライバー" to listOf("ドライバー"),
-                "表記ゆれのドライバ" to listOf("ドライバ"),
-                "表記ゆれのドライヴァー" to listOf("ドライヴァー"),
+                "表記ゆれのコドライバ" to listOf("コドライバ"),
+                "表記ゆれのコドライヴァー" to listOf("コドライヴァー"),
                 "コドライバー" to listOf("コドライバー"),
                 "このドライバー" to listOf("このドライバー"),
                 "後続の語が付いている" to listOf("コドライバー燃料"),
@@ -28,6 +27,8 @@ class SpeechRecognitionWakeWordTest {
         val cases =
             listOf(
                 "ウェイクワードを含まない候補" to listOf("燃料", "タイヤ"),
+                "コもこのも付かない単独のドライバー" to listOf("ドライバー", "ドライバ", "ドライヴァー"),
+                "他の語に付いたドライバー" to listOf("ゴルフドライバー"),
                 "候補が空" to emptyList(),
             )
         cases.forEach { (name, candidates) ->
