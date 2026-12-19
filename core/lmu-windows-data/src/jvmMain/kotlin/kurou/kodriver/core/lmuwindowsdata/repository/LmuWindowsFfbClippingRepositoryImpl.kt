@@ -11,6 +11,7 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingReposito
 internal class LmuWindowsFfbClippingRepositoryImpl(
     private val source: LmuWindowsSharedMemorySource,
 ) : LmuWindowsFfbClippingRepository {
+    // telemetryBufferFlow はプレイヤー車両の経過時間で重複を除くため、車両がない間は更新を落とす。FFBTorque は車両に依存しないので bufferFlow を使う。
     override fun ffbClippingStream(): Flow<LmuWindowsFfbClippingData> =
-        source.telemetryBufferFlow.map { LmuWindowsMapper.mapFfbClipping(it) }.convertOnDefaultDispatcher()
+        source.bufferFlow.map { LmuWindowsMapper.mapFfbClipping(it) }.convertOnDefaultDispatcher()
 }

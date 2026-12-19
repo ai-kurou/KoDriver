@@ -30,7 +30,7 @@ class LmuWindowsRepositoryDispatcherTest {
                 case("ClassCarGap", "bufferFlow") { LmuWindowsClassCarGapRepositoryImpl(it).classCarGapStream() },
                 case(
                     "FfbClipping",
-                    "telemetryBufferFlow",
+                    "bufferFlow",
                 ) { LmuWindowsFfbClippingRepositoryImpl(it).ffbClippingStream() },
                 case("Flag", "scoringBufferFlow") { LmuWindowsFlagRepositoryImpl(it).flagStream() },
                 case("PitStatus", "scoringBufferFlow") { LmuWindowsPitStatusRepositoryImpl(it).pitStatusStream() },
