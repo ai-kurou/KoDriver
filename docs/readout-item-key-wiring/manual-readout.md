@@ -40,6 +40,7 @@ Android は非対応実装を使い、キー未割り当て・非対応時は登
 | タイヤ摩耗の残り周回数 | `PitTiming.TyreWear.value`（`lmu_windows_auto_pit_timing_tyre_wear`） | 蓄積済みの `pitTimingTyreWear.trackingState` から同じ式で算出した残り周回数（周） | `LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_LAPS_TEXT_DEFAULT`（「タイヤは残り約{laps}周」）。0周は `LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_LAPS_EMPTY_TEXT_DEFAULT`（「タイヤは残り1周未満」） | 蓄積前、消費量が null・0以下・非有限、算出結果が負、最新タイヤ摩耗が未受信・鮮度切れ | 「タイヤ摩耗」(%) 項目とも、バーチャルエネルギーの残り周回数とも別項目。 |
 | 燃料残り周回数 | `RemainingFuel.Laps.value`（`lmu_windows_auto_remaining_fuel_laps`） | 蓄積済みの `pitTimingFuel.trackingState` から同じ式で算出した残り周回数（周） | `LMU_WINDOWS_MANUAL_READOUT_FUEL_LAPS_TEXT_DEFAULT`（「燃料は残り約{laps}周」）。0周は `LMU_WINDOWS_MANUAL_READOUT_FUEL_LAPS_EMPTY_TEXT_DEFAULT`（「燃料は残り1周未満」） | 蓄積前、消費量が null・0以下・非有限・算出不能、最新燃料が未受信・鮮度切れ | 自動側の燃料判定は変更しない。 |
 | クラス内前後車とのギャップ | `ClassCarGap.Root.value`（`lmu_windows_auto_class_car_gap`） | クラス内前方車・後方車との差（秒）。前方の後に後方を読む | `LMU_WINDOWS_MANUAL_READOUT_CLASS_CAR_GAP_TEXT_DEFAULT`（「前方{ahead}秒、後方{behind}秒」）。先頭は「クラス内先頭です」（`..._TOP_TEXT_DEFAULT`）、最後尾は「クラス内最後尾です」（`..._LAST_TEXT_DEFAULT`）に置き換える | 先頭・最後尾でない側のギャップが null・非有限・負 | 先頭キーは `VehicleApproach.Root`（下の補足）。空欄テンプレートは空文字。 |
+| FFB出力 | `FfbClipping.Root.value`（`lmu_windows_auto_ffb_clipping`） | `LmuWindowsFfbClippingData.ffbTorque` の絶対値を整数％（`LmuWindowsManualReadoutValue.FfbOutputRatio`）。100％以上がクリッピング | `LMU_WINDOWS_MANUAL_READOUT_FFB_CLIPPING_TEXT_DEFAULT`（「FFB出力は{percent}%」） | 未受信・鮮度切れ・非有限 | 自動の `FfbClipping.Root`・`DetailEnabled` スイッチ・クリッピング検出状態（`ffbClipping`）とは独立。 |
 
 LMU の補足は次のとおり。
 

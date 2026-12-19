@@ -1,6 +1,6 @@
 # manual-readout-detail
 
-手動読み上げセットの詳細・編集を担う feature モジュール。シミュレーター ID とセット ID を受け取り、セット名（未設定時は作成時に採番された固定番号）によるタイトルと保存済みの選択項目を表示する。LMU は「バーチャルエネルギー残量」「燃料残量」「タイヤ摩耗」「ブレーキ残量」「ブレーキ温度」「タイヤ温度」「自己ベストラップ」「バーチャルエネルギーの残り周回数」「タイヤ摩耗の残り周回数」「燃料残り周回数」「クラス内前後車とのギャップ」の11項目、GT7 は「燃料残量」「燃料残り周回数」「タイヤ温度」「自己ベストラップ」の4項目、ACE は「燃料残量」「燃料残り周回数」「自己ベストラップ」「タイヤ温度」「ブレーキ温度」「前後車とのギャップ」の6項目、ACR は「ブレーキ温度」「タイヤ空気圧」「残り距離」の3項目に対応する。「その他」詳細と同じ `DetailPaneScaffold` を使い、`canNavigateBack` が true の場合に戻るボタンを表示し、`onBack` を通知する。「読み上げる項目」カードには `selectedItemKeys` の順で選択済み項目のみを表示し、各行にドラッグハンドル・項目名・削除ボタンと既存の文言入力欄を置く。カテゴリ色の細いバーは、ドラッグハンドルの行から文言入力欄の下まで1本で通す。
+手動読み上げセットの詳細・編集を担う feature モジュール。シミュレーター ID とセット ID を受け取り、セット名（未設定時は作成時に採番された固定番号）によるタイトルと保存済みの選択項目を表示する。LMU は「バーチャルエネルギー残量」「燃料残量」「タイヤ摩耗」「ブレーキ残量」「ブレーキ温度」「タイヤ温度」「自己ベストラップ」「バーチャルエネルギーの残り周回数」「タイヤ摩耗の残り周回数」「燃料残り周回数」「クラス内前後車とのギャップ」「FFB出力」の12項目、GT7 は「燃料残量」「燃料残り周回数」「タイヤ温度」「自己ベストラップ」の4項目、ACE は「燃料残量」「燃料残り周回数」「自己ベストラップ」「タイヤ温度」「ブレーキ温度」「前後車とのギャップ」の6項目、ACR は「ブレーキ温度」「タイヤ空気圧」「残り距離」の3項目に対応する。「その他」詳細と同じ `DetailPaneScaffold` を使い、`canNavigateBack` が true の場合に戻るボタンを表示し、`onBack` を通知する。「読み上げる項目」カードには `selectedItemKeys` の順で選択済み項目のみを表示し、各行にドラッグハンドル・項目名・削除ボタンと既存の文言入力欄を置く。カテゴリ色の細いバーは、ドラッグハンドルの行から文言入力欄の下まで1本で通す。
 
 ## 項目カタログ
 
@@ -30,6 +30,7 @@
 | LMU Windows | タイヤ温度 | `TyreTemperature.Root`（`lmu_windows_auto_tyre_temperature`） | `LMU_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT`（「{wheel}のタイヤ温度は{celsius}℃」） | 「タイヤ温度はデータがありません」 | タイヤカテゴリ |
 | LMU Windows | 自己ベストラップ | `MyBestLap.Root`（`lmu_windows_auto_my_best_lap`） | `LMU_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`（「自己ベストラップ {laptime}」） | 「自己ベストラップはデータがありません」 | タイムカテゴリ |
 | LMU Windows | クラス内前後車とのギャップ | `ClassCarGap.Root.value`（`lmu_windows_auto_class_car_gap`） | `LMU_WINDOWS_MANUAL_READOUT_CLASS_CAR_GAP_TEXT_DEFAULT`（「前方{ahead}秒、後方{behind}秒」）。先頭は `LMU_WINDOWS_MANUAL_READOUT_CLASS_CAR_GAP_TOP_TEXT_DEFAULT`（「クラス内先頭です」）、最後尾は `LMU_WINDOWS_MANUAL_READOUT_CLASS_CAR_GAP_LAST_TEXT_DEFAULT`（「クラス内最後尾です」）に置き換える | 項目名付きのデータなし文言 | タイムカテゴリ |
+| LMU Windows | FFB出力 | `FfbClipping.Root.value`（`lmu_windows_auto_ffb_clipping`） | `LMU_WINDOWS_MANUAL_READOUT_FFB_CLIPPING_TEXT_DEFAULT`（「FFB出力は{percent}%」） | 「FFB出力はデータがありません」 | タイムカテゴリ。`{percent}` は出力値の絶対値（%）で、プレビューは100 |
 
 LMU のキーは `LmuWindowsReadoutItemKey.` の接頭辞を省略して記載している。上表の「項目名付きのデータなし文言」は、複数項目のとき「<項目名>はデータがありません」を連結する文言である。
 

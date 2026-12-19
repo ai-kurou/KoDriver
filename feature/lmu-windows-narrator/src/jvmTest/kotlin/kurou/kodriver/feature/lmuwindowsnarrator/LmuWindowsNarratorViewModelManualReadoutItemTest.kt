@@ -25,6 +25,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRaceFlagsData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTelemetryData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
@@ -182,6 +183,38 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 spoken.map { it.narratedText },
             )
             assertEquals(List(4) { root }, spoken.map { it.readoutItemKey })
+        }
+
+    @Test
+    fun `手動FFB出力は未受信と5秒超をデータ無しにし鮮度内は自動スイッチに関係なく出力値の絶対値を読む`() =
+        runTest(testDispatcher) {
+            val ffb = Channel<LmuWindowsFfbClippingData>(Channel.UNLIMITED)
+            val requests = Channel<ManualReadoutRequest>(Channel.UNLIMITED)
+            val spoken = mutableListOf<SpeechEvent>()
+            val key = LmuWindowsReadoutItemKey.FfbClipping.Root
+            var time = 0L
+            createViewModel(
+                ffbClippingChannel = ffb,
+                manualRequestChannel = requests,
+                manualSets = listOf(ManualReadoutSet("ffb", listOf(key.value))),
+                ttsEngine = mockTts(spoken),
+                enabledOverrides = mapOf(key to false),
+                queueEnabledOverrides = mapOf(key to false),
+                currentTimeMs = { time },
+            )
+            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "ffb")
+            requests.send(request)
+            ffb.send(LmuWindowsFfbClippingData(-0.456f))
+            requests.send(request)
+            time = 5_000L
+            requests.send(request)
+            time = 5_001L
+            requests.send(request)
+            assertEquals(
+                listOf("FFB出力はデータがありません", "FFB出力は46%", "FFB出力は46%", "FFB出力はデータがありません"),
+                spoken.map { it.narratedText },
+            )
+            assertEquals(List(4) { key }, spoken.map { it.readoutItemKey })
         }
 
     @Test

@@ -4,6 +4,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearRemainingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearWheelRemaining
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRemainingFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWearData
@@ -22,6 +23,7 @@ import kurou.kodriver.domain.model.NARRATOR_CURRENT_VALUE_MAX_AGE_MS
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.isLmuWindowsManualReadoutClassCarGapItem
 import kurou.kodriver.domain.model.isLmuWindowsManualReadoutTemperatureItem
+import kotlin.math.abs
 
 /** 受信した最新値と受信時刻。未受信は [value] が null。 */
 internal data class LmuWindowsReceivedValue<T : Any>(
@@ -43,6 +45,7 @@ internal data class LmuWindowsManualReadoutSnapshot(
     val brakeTemperature: LmuWindowsReceivedValue<LmuWindowsBrakeTemperatureData>,
     val tyreTemperature: LmuWindowsReceivedValue<LmuWindowsTyreCarcassTemperatureData>,
     val bestLapTimeMs: LmuWindowsReceivedValue<Long>,
+    val ffbClipping: LmuWindowsReceivedValue<LmuWindowsFfbClippingData>,
     val pitTimingUpdatedAtMs: Long,
 )
 
@@ -65,6 +68,7 @@ internal class LmuWindowsManualReadoutComposer(
         val brakeTemperature = snapshot.brakeTemperature.freshValue(observedAtMs)
         val tyreTemperature = snapshot.tyreTemperature.freshValue(observedAtMs)
         val bestLapTimeMs = snapshot.bestLapTimeMs.freshValue(observedAtMs)?.takeIf { it > 0 }
+        val ffbClipping = snapshot.ffbClipping.freshValue(observedAtMs)
         val pitTimingFresh = observedAtMs - snapshot.pitTimingUpdatedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS
         return set.itemKeys.filter { it in lmuWindowsManualReadoutItemKeys() }.map { key ->
             val ratio =
@@ -89,6 +93,9 @@ internal class LmuWindowsManualReadoutComposer(
                     ?: bestLapTimeMs
                         ?.takeIf { key == LmuWindowsReadoutItemKey.MyBestLap.Root.value }
                         ?.let { LmuWindowsManualReadoutValue.LapTimeMs(it) }
+                    ?: ffbClipping
+                        ?.takeIf { key == LmuWindowsReadoutItemKey.FfbClipping.Root.value }
+                        ?.let { LmuWindowsManualReadoutValue.FfbOutputRatio(abs(it.ffbTorque).toDouble()) }
                     ?: classCarGap
                         ?.takeIf { isLmuWindowsManualReadoutClassCarGapItem(key) }
                         ?.let { LmuWindowsManualReadoutValue.ClassCarGap(it) }
@@ -113,6 +120,7 @@ internal class LmuWindowsManualReadoutComposer(
                 key == LmuWindowsReadoutItemKey.BrakeWear.Root.value ||
                 key == LmuWindowsReadoutItemKey.RemainingFuel.Laps.value ||
                 key == LmuWindowsReadoutItemKey.MyBestLap.Root.value ||
+                key == LmuWindowsReadoutItemKey.FfbClipping.Root.value ||
                 isLmuWindowsManualReadoutClassCarGapItem(key) ||
                 isLmuWindowsManualReadoutTemperatureItem(key) -> {
                 null

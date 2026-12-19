@@ -307,8 +307,11 @@ internal class LmuWindowsNarratorViewModel(
 
     private val ffbClippingFlow =
         narratorFlow
-            .telemetry { ffbClippingUseCases.observeFfbClipping() }
-            .shareIn(viewModelScope, SharingStarted.Eagerly)
+            .telemetry {
+                ffbClippingUseCases.observeFfbClipping().onEach {
+                    latestTelemetry.ffbClipping = LmuWindowsReceivedValue(it, currentTimeMs())
+                }
+            }.shareIn(viewModelScope, SharingStarted.Eagerly)
 
     private val tyreWearFlow =
         narratorFlow

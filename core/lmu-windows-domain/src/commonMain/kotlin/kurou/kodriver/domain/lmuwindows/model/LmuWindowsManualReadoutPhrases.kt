@@ -40,6 +40,8 @@ internal val lmuWindowsManualReadoutItemPhrases: Map<String, List<String>> =
             listOf("ブレーキ温度", "ブレーキの温度", "ブレーキ熱"),
         LmuWindowsReadoutItemKey.TyreTemperature.Root.value to
             listOf("タイヤ温度", "タイヤの温度"),
+        LmuWindowsReadoutItemKey.FfbClipping.Root.value to
+            listOf("FFB", "FFBクリッピング", "FFB出力", "フォースフィードバック"),
         LmuWindowsReadoutItemKey.MyBestLap.Root.value to
             listOf("自己ベスト", "ベストラップ", "ベストタイム", "自己ベストラップ"),
         LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value to

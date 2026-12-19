@@ -4,6 +4,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearRemainingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearWheelRemaining
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRemainingFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWearData
@@ -36,6 +37,7 @@ class LmuWindowsManualReadoutComposerTest {
     private val tyreTemperatureKey = LmuWindowsReadoutItemKey.TyreTemperature.Root.value
     private val bestLapKey = LmuWindowsReadoutItemKey.MyBestLap.Root.value
     private val classCarGapKey = LmuWindowsReadoutItemKey.ClassCarGap.Root.value
+    private val ffbKey = LmuWindowsReadoutItemKey.FfbClipping.Root.value
     private val fuelLapsKey = LmuWindowsReadoutItemKey.RemainingFuel.Laps.value
     private val energyLapsKey = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
     private val tyreLapsKey = LmuWindowsReadoutItemKey.PitTiming.TyreWear.value
@@ -68,6 +70,7 @@ class LmuWindowsManualReadoutComposerTest {
             tyreTemperatureKey,
             bestLapKey,
             classCarGapKey,
+            ffbKey,
             fuelLapsKey,
             energyLapsKey,
             tyreLapsKey,
@@ -124,6 +127,7 @@ class LmuWindowsManualReadoutComposerTest {
                 receivedAtMs,
             ),
         bestLapTimeMs = received(bestLapTimeMs, receivedAtMs),
+        ffbClipping = received(LmuWindowsFfbClippingData(-1.0f), receivedAtMs),
         pitTimingUpdatedAtMs = pitTimingUpdatedAtMs,
     )
 
@@ -146,6 +150,7 @@ class LmuWindowsManualReadoutComposerTest {
                 LmuWindowsManualReadoutValue.WheelCelsius(95f, WheelIndex.REAR_LEFT),
                 LmuWindowsManualReadoutValue.LapTimeMs(90_000L),
                 LmuWindowsManualReadoutValue.ClassCarGap(classCarGap),
+                LmuWindowsManualReadoutValue.FfbOutputRatio(1.0),
                 LmuWindowsManualReadoutValue.RemainingLaps(5),
                 LmuWindowsManualReadoutValue.RemainingLaps(4),
                 LmuWindowsManualReadoutValue.RemainingLaps(3),
@@ -171,6 +176,7 @@ class LmuWindowsManualReadoutComposerTest {
                 brakeTemperature = received(null),
                 tyreTemperature = received(null),
                 bestLapTimeMs = received(null),
+                ffbClipping = received(null),
                 pitTimingUpdatedAtMs = 0L,
             )
 

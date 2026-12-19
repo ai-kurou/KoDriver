@@ -47,7 +47,7 @@ class LmuWindowsManualReadoutItemsTest {
     fun `定義はキー順に名前と既定文言を持ち未知キーは空文字`() {
         val definitions = lmuWindowsManualReadoutItemDefinitions
         assertEquals(definitions.keys.toList(), lmuWindowsManualReadoutItemKeys())
-        assertEquals(11, definitions.size)
+        assertEquals(12, definitions.size)
         assertEquals(
             listOf(
                 LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value,
@@ -65,7 +65,10 @@ class LmuWindowsManualReadoutItemsTest {
         assertEquals("クラス内前後車とのギャップ", gap.name)
         assertEquals("前方{ahead}秒、後方{behind}秒", gap.textDefault)
         assertEquals("前方{ahead}秒、後方{behind}秒", gap.placeholder)
-        assertEquals(listOf(laps.key, gap.key), definitions.keys.toList().takeLast(2))
+        val ffb = definitions.getValue(LmuWindowsReadoutItemKey.FfbClipping.Root.value)
+        assertEquals("FFB出力", ffb.name)
+        assertEquals("FFB出力は{percent}%", ffb.textDefault)
+        assertEquals(listOf(laps.key, gap.key, ffb.key), definitions.keys.toList().takeLast(3))
         val fuel = definitions.getValue(LmuWindowsReadoutItemKey.RemainingFuel.Root.value)
         assertEquals("燃料残量", fuel.name)
         assertEquals("燃料は残り{percent}%", fuel.textDefault)
@@ -110,6 +113,7 @@ class LmuWindowsManualReadoutItemsTest {
                 LmuWindowsReadoutItemKey.BrakeTemperature.Root to LmuWindowsReadoutItemKey.BrakeTemperature.Root,
                 LmuWindowsReadoutItemKey.MyBestLap.Root to LmuWindowsReadoutItemKey.MyBestLap.Root,
                 LmuWindowsReadoutItemKey.TyreTemperature.Root to LmuWindowsReadoutItemKey.TyreTemperature.Root,
+                LmuWindowsReadoutItemKey.FfbClipping.Root to LmuWindowsReadoutItemKey.FfbClipping.Root,
             ).mapKeys { it.key.value }
         assertEquals(expected.keys, lmuWindowsManualReadoutItemKeys().toSet())
         expected.forEach { (itemKey, eventKey) ->
