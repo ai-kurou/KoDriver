@@ -6,6 +6,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsCarGapData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsNearbyVehiclesData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsPitStatusData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRaceFlagsData
@@ -20,6 +21,7 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeTemperatureRep
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeWearRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsPitStatusRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsRepository
@@ -34,6 +36,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatur
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsCarGapUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsClassCarGapUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsNearbyVehiclesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitStatusUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRaceFlagsUseCase
@@ -62,6 +65,7 @@ internal data class LmuWindowsServerUseCases(
     val observeLmuWindowsTyreDetached: ObserveLmuWindowsTyreDetachedUseCase,
     val observeLmuWindowsCarGap: ObserveLmuWindowsCarGapUseCase,
     val observeLmuWindowsClassCarGap: ObserveLmuWindowsClassCarGapUseCase,
+    val observeLmuWindowsFfbClipping: ObserveLmuWindowsFfbClippingUseCase,
 )
 
 internal fun lmuWindowsServerUseCasesFrom(koin: Koin): LmuWindowsServerUseCases =
@@ -114,6 +118,10 @@ internal fun lmuWindowsServerUseCasesFrom(koin: Koin): LmuWindowsServerUseCases 
             ObserveLmuWindowsClassCarGapUseCase(
                 koin.get<LmuWindowsClassCarGapRepository>(),
             ),
+        observeLmuWindowsFfbClipping =
+            ObserveLmuWindowsFfbClippingUseCase(
+                koin.get<LmuWindowsFfbClippingRepository>(),
+            ),
     )
 
 internal fun emptyLmuWindowsServerUseCases(): LmuWindowsServerUseCases =
@@ -163,6 +171,7 @@ internal fun emptyLmuWindowsServerUseCases(): LmuWindowsServerUseCases =
             ObserveLmuWindowsClassCarGapUseCase(
                 EmptyLmuWindowsClassCarGapRepository,
             ),
+        observeLmuWindowsFfbClipping = ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
     )
 
 private object EmptyLmuWindowsFlagRepository : LmuWindowsFlagRepository {
@@ -223,4 +232,8 @@ private object EmptyLmuWindowsClassCarGapRepository : LmuWindowsClassCarGapRepos
 
 private object EmptyLmuWindowsBrakeWearRepository : LmuWindowsBrakeWearRepository {
     override fun brakeWearStream(): Flow<LmuWindowsBrakeWearData?> = emptyFlow()
+}
+
+private object EmptyLmuWindowsFfbClippingRepository : LmuWindowsFfbClippingRepository {
+    override fun ffbClippingStream(): Flow<LmuWindowsFfbClippingData> = emptyFlow()
 }

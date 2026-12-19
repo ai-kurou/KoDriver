@@ -79,6 +79,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorState
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsMyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingFuelImminentReadoutTextUseCase
@@ -157,6 +158,7 @@ class LmuWindowsNarratorEventProcessorTest {
     private val observePartDetachedReadoutText: ObserveLmuWindowsVehicleDamagePartDetachedReadoutTextUseCase = mockk()
     private val observeTyreDetachedReadoutText: ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase = mockk()
     private val observeMyBestLapReadoutText: ObserveLmuWindowsMyBestLapReadoutTextUseCase = mockk()
+    private val observeFfbClippingReadoutText: ObserveLmuWindowsFfbClippingReadoutTextUseCase = mockk()
     private val checkTextToSpeechAvailable: CheckTextToSpeechAvailableUseCase = mockk()
     private val speakText: SpeakTextUseCase = mockk()
     private val speaker =
@@ -206,6 +208,7 @@ class LmuWindowsNarratorEventProcessorTest {
                     remainingVirtualEnergy = observeRemainingText,
                     remainingFuel = observeRemainingFuelText,
                     myBestLap = observeMyBestLapReadoutText,
+                    ffbClipping = observeFfbClippingReadoutText,
                 ),
             checkTextToSpeechAvailable = checkTextToSpeechAvailable,
             speakText = speakText,
@@ -2137,6 +2140,7 @@ class LmuWindowsNarratorEventProcessorTest {
                 observePartDetachedReadoutText,
                 observeTyreDetachedReadoutText,
                 observeMyBestLapReadoutText,
+                observeFfbClippingReadoutText,
                 checkTextToSpeechAvailable,
                 speakText,
             )

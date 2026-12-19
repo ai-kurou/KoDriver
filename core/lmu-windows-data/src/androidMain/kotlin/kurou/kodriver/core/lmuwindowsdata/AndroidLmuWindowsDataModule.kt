@@ -26,6 +26,7 @@ import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsBrakeTemp
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsBrakeWearRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsCarGapRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsClassCarGapRepository
+import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsFfbClippingRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsFlagRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsPitStatusRepository
 import kurou.kodriver.core.lmuwindowsdata.websocket.WebSocketLmuWindowsRepository
@@ -42,6 +43,7 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeWearRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingPreferencesRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagRepository
@@ -128,6 +130,9 @@ public fun androidLmuWindowsDataModule(context: Context): Module =
         }
         single<LmuWindowsVehicleClassRepository> {
             WebSocketLmuWindowsVehicleClassRepository(serverIpRepository = get(), client = get())
+        }
+        single<LmuWindowsFfbClippingRepository> {
+            WebSocketLmuWindowsFfbClippingRepository(serverIpRepository = get(), client = get())
         }
         single<LmuWindowsTyreWearRepository> {
             WebSocketLmuWindowsTyreWearRepository(serverIpRepository = get(), client = get())

@@ -3,6 +3,7 @@ package kurou.kodriver.feature.lmuwindowsnarrator
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsMyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingFuelImminentReadoutTextUseCase
@@ -76,4 +77,5 @@ internal data class LmuWindowsReadoutTextUseCases(
     val remainingVirtualEnergy: ObserveLmuWindowsRemainingVirtualEnergyReadoutTextUseCase,
     val remainingFuel: ObserveLmuWindowsRemainingFuelReadoutTextUseCase,
     val myBestLap: ObserveLmuWindowsMyBestLapReadoutTextUseCase,
+    val ffbClipping: ObserveLmuWindowsFfbClippingReadoutTextUseCase,
 )
