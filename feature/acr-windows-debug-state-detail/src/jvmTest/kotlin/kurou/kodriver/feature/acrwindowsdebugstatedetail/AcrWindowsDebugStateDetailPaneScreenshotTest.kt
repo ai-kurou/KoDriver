@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import kurou.kodriver.buildlogic.screenshottest.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.model.CelsiusReading
 import kurou.kodriver.domain.model.PressureKpa
@@ -56,6 +57,7 @@ class AcrWindowsDebugStateDetailPaneScreenshotTest {
 
     private val filledUiState =
         AcrWindowsDebugStateDetailUiState(
+            stageProgress = AcrWindowsStageProgressData(distanceTraveledMeters = 4200f, stageLengthMeters = 5000f),
             vehicle =
                 AcrWindowsVehicleData(
                     isActive = true,

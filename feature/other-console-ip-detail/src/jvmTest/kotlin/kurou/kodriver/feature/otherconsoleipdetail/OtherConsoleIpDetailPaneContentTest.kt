@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -27,6 +28,8 @@ import androidx.compose.ui.text.TextLayoutResult
 import io.mockk.confirmVerified
 import io.mockk.mockk
 import io.mockk.verify
+import kurou.kodriver.domain.serverconnection.model.DiscoveredConsole
+import kurou.kodriver.domain.serverconnection.model.DiscoveredConsoleStatus
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -44,6 +47,8 @@ class OtherConsoleIpDetailPaneContentTest {
                 isInputValid = true,
             ),
         val onPortSelected: (Int) -> Unit = {},
+        val onShowDiscoveredConsoles: () -> Unit = {},
+        val onRetrySearch: () -> Unit = {},
         val onSave: () -> Unit = {},
         val onDismiss: () -> Unit = {},
         val onBack: () -> Unit = {},
@@ -57,6 +62,8 @@ class OtherConsoleIpDetailPaneContentTest {
                 OtherConsoleIpDetailPaneContent(
                     uiState = params.uiState,
                     onPortSelected = params.onPortSelected,
+                    onShowDiscoveredConsoles = params.onShowDiscoveredConsoles,
+                    onRetrySearch = params.onRetrySearch,
                     onSave = params.onSave,
                     onDismiss = params.onDismiss,
                     onBack = params.onBack,
@@ -329,5 +336,95 @@ class OtherConsoleIpDetailPaneContentTest {
         assertEquals(0, saveCount)
         verify(exactly = 0) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
         confirmVerified(haptic)
+    }
+
+    @Test
+    fun `PS5検索ボタンは検索状態ごとの文言と有効状態で表示される`() {
+        val cases =
+            listOf(
+                Triple(Ps5SearchState.PermissionRequired, "検索にはローカルネットワークの許可が必要です", false),
+                Triple(Ps5SearchState.Searching, "PS5を検索中…", false),
+                Triple(Ps5SearchState.Found, "見つかったPS5を選択", true),
+                Triple(Ps5SearchState.NotFound, "PS5が見つかりません。もう一度検索", true),
+            )
+        val state = mutableStateOf(Ps5SearchState.Hidden)
+        rule.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                OtherConsoleIpDetailPaneContent(
+                    uiState = OtherConsoleIpDetailUiState(inputAddress = "192.168.1.1", ps5SearchState = state.value),
+                )
+            }
+        }
+        for (label in cases.map { it.second }) {
+            rule.onNodeWithText(label).assertDoesNotExist()
+        }
+
+        for ((searchState, label, enabled) in cases) {
+            rule.runOnIdle { state.value = searchState }
+            rule.waitForIdle()
+            val node = rule.onNodeWithText(label).assertIsDisplayed()
+            if (enabled) node.assertIsEnabled() else node.assertIsNotEnabled()
+        }
+        rule.runOnIdle { state.value = Ps5SearchState.Hidden }
+        rule.waitForIdle()
+        for (label in cases.map { it.second }) {
+            rule.onNodeWithText(label).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `PS5検索ボタンは見つかっていれば選択ダイアログを、見つからなければ再検索を触覚の後に呼ぶ`() {
+        val calls = mutableListOf<String>()
+        val state = mutableStateOf(Ps5SearchState.Found)
+        rule.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                OtherConsoleIpDetailPaneContent(
+                    uiState = OtherConsoleIpDetailUiState(inputAddress = "192.168.1.1", ps5SearchState = state.value),
+                    onShowDiscoveredConsoles = { calls.add("show") },
+                    onRetrySearch = { calls.add("retry") },
+                )
+            }
+        }
+
+        rule.onNodeWithText("見つかったPS5を選択").performClick()
+        rule.runOnIdle { state.value = Ps5SearchState.NotFound }
+        rule.waitForIdle()
+        rule.onNodeWithText("PS5が見つかりません。もう一度検索").performClick()
+
+        assertEquals(listOf("show", "retry"), calls)
+        verify(exactly = 2) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
+        confirmVerified(haptic)
+    }
+
+    @Test
+    fun `選択ダイアログの表示状態に応じてPS5の一覧ダイアログを表示する`() {
+        val consoles =
+            listOf(
+                DiscoveredConsole("PS5-001", "192.168.1.20", DiscoveredConsoleStatus.Ready),
+                DiscoveredConsole("PS5-002", "192.168.1.21", DiscoveredConsoleStatus.Standby),
+            )
+        val visible = mutableStateOf(false)
+        rule.setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                OtherConsoleIpDetailPaneContent(
+                    uiState =
+                        OtherConsoleIpDetailUiState(
+                            inputAddress = "192.168.1.1",
+                            ps5SearchState = Ps5SearchState.Found,
+                            discoveredConsoles = consoles,
+                            isDiscoveryDialogVisible = visible.value,
+                            selectedDiscoveredConsole = consoles.first(),
+                        ),
+                )
+            }
+        }
+        rule.onNodeWithText("PS5を選択").assertDoesNotExist()
+
+        rule.runOnIdle { visible.value = true }
+        rule.waitForIdle()
+
+        rule.onNodeWithText("PS5を選択").assertIsDisplayed()
+        rule.onNodeWithText("PS5-001 (192.168.1.20) · 起動中").assertIsDisplayed()
+        rule.onNodeWithText("PS5-002 (192.168.1.21) · スタンバイ").assertIsDisplayed()
     }
 }

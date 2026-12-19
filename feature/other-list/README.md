@@ -26,6 +26,8 @@
 | 手動タブの設定を初期化 | 「データ・ログ」カテゴリで自動タブの次 | 記載なし | 確認後、LMU (Win)・ACE・ACR・GT7 の手動読み上げセットと再生ボタンのレイアウトを既定値へ一括で戻す |
 | ログを全て削除 | 「データ・ログ」カテゴリの末尾 | 記載なし | 確認後、全シミュレーターのログを削除。二重実行を防ぎ、成功・失敗をスナックバーで通知 |
 
+「情報」カテゴリの先頭に「設定方法・ヘルプ」項目（ヘルプアイコン・右端に右向きシェブロン）を表示する。タップすると詳細ペイン（`:feature:other-help-detail`）を開き、セットアップ手順ドキュメントへのリンクを表示する。
+
 「情報」カテゴリに「開発を支援」項目を表示する（フィードバックの次）。選択すると Ko-fi への導線を備えた詳細ペインへ遷移する。
 
 KoDriver バージョンの行は「情報」カテゴリの最下部に表示する。「データ・ログ」カテゴリは「情報」の後ろ（一覧の最下部）に表示する。このカテゴリのうち「ログを表示」を除く3項目は破壊的操作のため、タイトル文字色と先頭アイコン色を `MaterialTheme.colorScheme.error` にする（選択中は選択時の配色を優先し、副テキストは通常色）。上表の「記載なし」は本文に該当の記述がない項目である。
@@ -92,6 +94,8 @@ TTS利用可否の判定と一覧案内項目・警告表示への反映は `Oth
 接続先サーバーIP、ゲーム機アドレス、GT7 UDPポートの観測は `OtherListConnectionFlow` が専用UiStateへ集約する。Flowは冷たい状態Flowとして公開し、`OtherListFlow` が `uiState` の購読中に `OtherListUiState` へ合成する。サーバーIP項目がないプラットフォームでは server IP UseCase を渡さず、IPをnullとして扱う。
 
 一覧の最終的な `OtherListUiState` 合成は専用の冷たい `OtherListFlow` が担う。ViewModel が所有する mutable UI state と各設定・端末音量・TTS・初期化・自動起動・更新確認の Flow を入力として受け取り、TTS案内項目には `OtherListTtsAvailabilityFlow.applyGuidance` を適用する。`OtherListViewModel` は入力の配線、初期状態、`stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), _uiState.value)` による共有、およびユーザー操作とライフサイクルを管理する。購読解除後5秒で入力の収集を停止し、再購読時には最新の入力から再合成する。
+
+「リリースページ」項目は、更新がある場合だけ末尾に「アプリ内で更新」ボタン（`FilledTonalButton`。選択中の行は primary 塗り、失敗時は error 系の色）を表示する。ボタンを押すと `OtherListAppUpdateFlow.startUpdate` が最新リリースのインストーラー（Desktop は MSI、Android は APK）をダウンロードし、公開された SHA-256 と照合して、検証済みのファイルを `AppInstaller` で起動する。ダウンロード中は副テキストに進行バー、起動準備中は「インストーラーを準備しています」を表示し、実行中の再タップは無視する。ダウンロード失敗・インストーラー未公開・ハッシュ不一致・起動失敗・インストール権限の未許可のときは、副テキストに理由と「リリースページから更新してください」の案内を出し、ボタンは「再試行」になる。項目のタップでリリースページを開く操作は常に残す。アプリ内更新の UseCase は `AppUpdateDownloader` と `AppInstaller` の両方が Koin に登録されている Desktop・Android だけで有効になる。Android では OS の確認画面を省略できない場合がある。ダウンロードの前に `AppInstaller.isInstallPermitted` で「提供元不明のアプリ」の許可を確認し、未許可ならダウンロードせずに設定画面を開いて「アプリのインストールが許可されていません」を表示する（許可後の再試行でダウンロードが2回走らないようにするため）。`AppInstaller` の Windows 実装は、MSI を別プロセスの `msiexec /i <msi> /passive /norestart` で実行して KoDriver を再起動し、起動できたらアプリを終了する（`core/data/README.md` の `release` を参照）。起動できなければ終了せず「起動失敗」を表示する。Android ではインストーラーの起動後に OS がインストールを拒否することがあり（署名が異なるアプリの上書きなど）、`AppInstaller.awaitInstallFailure` で失敗を受け取って「準備しています」のまま止めずに理由を表示する。署名違いのときは「アンインストールしてリリースページの APK を入れ直してください」と案内する。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

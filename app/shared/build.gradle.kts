@@ -39,6 +39,7 @@ kotlin {
             implementation(project(":feature:other-list"))
             implementation(project(":feature:other-feedback-detail"))
             implementation(project(":feature:other-support-detail"))
+            implementation(project(":feature:other-help-detail"))
             implementation(project(":feature:other-server-ip-detail"))
             implementation(project(":feature:other-console-ip-detail"))
             implementation(project(":feature:other-readout-start-sound-detail"))

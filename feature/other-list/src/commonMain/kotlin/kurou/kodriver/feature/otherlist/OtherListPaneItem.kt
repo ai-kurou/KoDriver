@@ -319,6 +319,7 @@ internal fun OtherListItem(
     onItemClick: (OtherListItemType) -> Unit,
     rowFocusRequester: FocusRequester,
     modifier: Modifier = Modifier,
+    onStartAppUpdate: () -> Unit = {},
 ) {
     val haptic = LocalHapticFeedback.current
     val openTtsSettings = rememberOpenTtsSettings()
@@ -358,12 +359,19 @@ internal fun OtherListItem(
 
     CenteredListItem(
         headlineContent = { Text(otherItemDisplayName(item)) },
-        supportingContent = otherListItemSupportingContentWithGameTags(item, uiState, isSelected),
+        supportingContent =
+            if (item == OtherListItemType.ReleasePage) {
+                otherListAppUpdateSupportingContent(uiState)
+            } else {
+                otherListItemSupportingContentWithGameTags(item, uiState, isSelected)
+            },
         leadingContent = {
             OtherListItemLeadingIcon(item, uiState.hasAppUpdate, uiState.accessLocalNetworkPermissionGranted)
         },
         trailingContent = {
-            if (switchBinding != null) {
+            if (item == OtherListItemType.ReleasePage && uiState.hasAppUpdate && uiState.inAppUpdateSupported) {
+                OtherListAppUpdateButton(uiState, isSelected, onStartAppUpdate)
+            } else if (switchBinding != null) {
                 KoDriverSwitch(
                     checked = switchBinding.checked,
                     onCheckedChange = switchBinding.onCheckedChange,

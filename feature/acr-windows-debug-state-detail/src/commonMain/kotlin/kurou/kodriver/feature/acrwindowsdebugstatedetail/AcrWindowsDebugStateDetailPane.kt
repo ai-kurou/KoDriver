@@ -17,6 +17,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.Res
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_brake_temperature_title
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_simulator_info_title
+import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_stage_progress_title
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_title
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_tyre_pressure_title
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.debug_state_vehicle_title
@@ -90,6 +91,7 @@ private val debugStateCardTitles: Map<AcrWindowsDebugStateCardKey, StringResourc
         AcrWindowsDebugStateCardKey.VEHICLE to Res.string.debug_state_vehicle_title,
         AcrWindowsDebugStateCardKey.BRAKE_TEMPERATURE to Res.string.debug_state_brake_temperature_title,
         AcrWindowsDebugStateCardKey.TYRE_PRESSURE to Res.string.debug_state_tyre_pressure_title,
+        AcrWindowsDebugStateCardKey.STAGE_PROGRESS to Res.string.debug_state_stage_progress_title,
     )
 
 private val debugStateCardContents:
@@ -99,6 +101,7 @@ private val debugStateCardContents:
         AcrWindowsDebugStateCardKey.VEHICLE to { uiState -> VehicleContent(uiState.vehicle) },
         AcrWindowsDebugStateCardKey.BRAKE_TEMPERATURE to { uiState -> BrakeTemperatureContent(uiState.vehicle) },
         AcrWindowsDebugStateCardKey.TYRE_PRESSURE to { uiState -> TyrePressureContent(uiState.vehicle) },
+        AcrWindowsDebugStateCardKey.STAGE_PROGRESS to { uiState -> StageProgressContent(uiState.stageProgress) },
     )
 
 private val debugStateCardStyles =
@@ -107,6 +110,7 @@ private val debugStateCardStyles =
         AcrWindowsDebugStateCardKey.VEHICLE to DebugStateCardStyle("⌖", DebugStateCardAccent.PRIMARY),
         AcrWindowsDebugStateCardKey.BRAKE_TEMPERATURE to DebugStateCardStyle("♨", DebugStateCardAccent.TERTIARY),
         AcrWindowsDebugStateCardKey.TYRE_PRESSURE to DebugStateCardStyle("◎", DebugStateCardAccent.PRIMARY),
+        AcrWindowsDebugStateCardKey.STAGE_PROGRESS to DebugStateCardStyle("⚑", DebugStateCardAccent.PRIMARY),
     )
 
 @Preview(showBackground = true)

@@ -46,6 +46,7 @@ kotlin {
         }
         named("jvmAndroidMain") {
             dependencies {
+                implementation(project(":core:datastore"))
                 implementation(libs.androidx.datastore.core)
                 implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
                 implementation(libs.kotlinx.serialization.protobuf)

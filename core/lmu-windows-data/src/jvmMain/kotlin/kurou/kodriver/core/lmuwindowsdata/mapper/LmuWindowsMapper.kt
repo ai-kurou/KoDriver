@@ -2,6 +2,7 @@ package kurou.kodriver.core.lmuwindowsdata.mapper
 
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MAX_SCORING_VEHICLES
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEngineData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelUnit
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsInputsData
@@ -39,12 +40,14 @@ import kotlin.time.Clock
  *   mBestLapTime               : +144
  *   mLastLapTime               : +168
  *   mIsPlayer                  : +196
- *   mVehicleClass (char[32])   : +200 （人間可読なクラス名。2026年8月時点の実測値: "GT3", "GTE", "LMP3", "LMP2", "LMP2_ELMS", "Hyper"）
+ *   mVehicleClass (char[32])   : +200 （人間可読なクラス名。2026年12月時点の実測値: "GT3", "GTE", "LMP3", "LMP2", "LMP2_ELMS", "Hyper", "Innovative"）
  *   mLapStartET                : +256
  *   mPitState                  : +457 (uint8、0=なし,1=要求,2=入場中,3=停止中,4=出場中)
  *   mInGarageStall              : +507 (bool、正しいガレージストール内にいるか)
  *   mBestLapSector1            : +528
  *   mBestLapSector2            : +532
+ *
+ * LMUGeneric: FFBTorque (float) : +68 (events 64 bytes + gameVersion 4 bytes。単位・範囲は実機未確認)
  *
  * LMUTelemetryData オフセット (128464 から):
  *   [+0] activeVehicles (uint8)
@@ -63,6 +66,7 @@ import kotlin.time.Clock
  *   mUnfilteredBrake     : +396
  *   mUnfilteredSteering  : +404
  *   mUnfilteredClutch    : +412
+ *   mSteeringShaftTorque : +452 (double、rF2 の TelemInfoV01 レイアウトからの算出値。実機未確認)
  *   mFuel                : +524
  *   mEngineMaxRPM        : +532
  *   mFuelCapacity        : +608
@@ -109,6 +113,8 @@ internal object LmuWindowsMapper {
     private const val OFF_LOCAL_VEL_Y = 192
     private const val OFF_LOCAL_VEL_Z = 200
     private const val OFF_GEAR = 352
+    private const val OFF_STEERING_SHAFT_TORQUE = 452
+    private const val OFF_GENERIC_FFB_TORQUE = 68
     private const val OFF_ENGINE_RPM = 356
     private const val OFF_ENGINE_MAX_RPM = 532
     private const val OFF_UNFILTERED_THROTTLE = 388
@@ -157,6 +163,11 @@ internal object LmuWindowsMapper {
                     positionX = buffer.getDouble(vehicleBase + OFF_POS_X),
                     positionY = buffer.getDouble(vehicleBase + OFF_POS_Y),
                     positionZ = buffer.getDouble(vehicleBase + OFF_POS_Z),
+                ),
+            ffb =
+                LmuWindowsFfbData(
+                    ffbTorque = buffer.getFloat(OFF_GENERIC_FFB_TORQUE),
+                    steeringShaftTorque = buffer.getDouble(vehicleBase + OFF_STEERING_SHAFT_TORQUE),
                 ),
         )
     }

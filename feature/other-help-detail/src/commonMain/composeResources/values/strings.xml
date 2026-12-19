@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">設定方法・ヘルプ</string>
+    <string name="help_lead">セットアップ手順をブラウザで開きます（GitHub）。</string>
+    <string name="help_group_install">インストール</string>
+    <string name="help_group_connect">接続・操作</string>
+    <string name="help_badge_windows">Windows</string>
+    <string name="help_badge_android">Android</string>
+    <string name="help_windows_install_title">Windows 版のインストール</string>
+    <string name="help_windows_install_description">MSI の入手、アプリ内更新</string>
+    <string name="help_android_install_title">Android 版のインストール</string>
+    <string name="help_android_install_description">APK の入手、提供元不明アプリの許可</string>
+    <string name="help_gt7_title">GT7 (PS5) 接続設定</string>
+    <string name="help_gt7_description">直接接続／SimHub 経由、ローカルネットワーク許可</string>
+    <string name="help_hotkey_title">ステアリングのボタンでホットキー</string>
+    <string name="help_hotkey_description">SimHub Control mapper 連携</string>
+    <string name="help_open_in_browser">ブラウザで開く</string>
+</resources>

@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeoutMinutes }}
     permissions:
-      contents: write
+      contents: read
     # 再利用ワークフローのジョブIDは Desktop・Android とも verify になるため、taskSuffix ごとにキャッシュ枠を分ける。
     # PR は main が保存したキャッシュを復元するので、on-main-merge.yml のスクリーンショット verify と同じ値にする。
     env:
@@ -33,7 +33,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref }}
-          token: ${{ secrets.GH_PAT }}
+          # PR のコードで Gradle を実行するため、PAT を .git/config に残さない。push する手順だけに渡す
+          persist-credentials: false
 
       - uses: ./.github/actions/setup-screenshot
 
@@ -73,19 +74,21 @@ jobs:
       - name: Commit updated golden images
         if: steps.verify.outcome == 'failure'
         env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
           TARGET_REF: ${{ github.head_ref }}
           SNAPSHOT_PATH_GLOB: ${{ inputs.snapshotPathGlob }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          auth="Authorization: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           find . -path "$SNAPSHOT_PATH_GLOB" -not -path "*/build/*" -print0 | xargs -0 -r git add
           if git diff --staged --quiet; then
             echo "No golden image changes to commit"
           else
             git commit -m "chore: update golden images"
             for attempt in 1 2 3; do
-              git pull --rebase origin "$TARGET_REF"
-              git push origin "HEAD:$TARGET_REF" && break
+              git -c "http.https://github.com/.extraheader=$auth" pull --rebase origin "$TARGET_REF"
+              git -c "http.https://github.com/.extraheader=$auth" push origin "HEAD:$TARGET_REF" && break
               if [ "$attempt" = "3" ]; then
                 exit 1
               fi

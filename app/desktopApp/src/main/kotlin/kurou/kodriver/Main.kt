@@ -1,5 +1,7 @@
 package kurou.kodriver
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +39,7 @@ import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
 import kurou.kodriver.data.AnonymousUserId
 import kurou.kodriver.data.desktopDataModule
 import kurou.kodriver.data.registerReadoutItemKeys
+import kurou.kodriver.data.release.AppExitRequester
 import kurou.kodriver.generated.resources.Res
 import kurou.kodriver.generated.resources.launcher
 import kurou.kodriver.presentation.AppScreen
@@ -93,6 +96,17 @@ private fun desktopPreferencesModules(directory: String) =
     )
 
 /**
+ * アプリ内更新でインストーラーを起動した後、終了依頼を受けてアプリを終了する（MSI に上書きされるのを待たせない）。
+ */
+@Composable
+private fun ExitOnRequest(
+    exitRequester: AppExitRequester,
+    exit: () -> Unit,
+) {
+    LaunchedEffect(exitRequester) { exitRequester.requests.collect { exit() } }
+}
+
+/**
  * アプリケーションを起動するエントリーポイント。
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -122,6 +136,7 @@ public fun main() {
                     onRestored = { boundsRestored = true },
                 )
             }
+            if (koinReady) ExitOnRequest(requireNotNull(koin).get<AppExitRequester>()) { exitApplication() }
             if (splashFinished && boundsRestored) {
                 Window(
                     onCloseRequest = { exitApplication() },

@@ -18,4 +18,6 @@ public data class LmuWindowsTelemetryData(
     val fuel: LmuWindowsFuelData,
     val timing: LmuWindowsTimingData,
     val vehicle: LmuWindowsVehicleData,
+    /** FFB 関連のトルク値。旧サーバーのフレームには含まれないため null を許容する。 */
+    val ffb: LmuWindowsFfbData? = null,
 )

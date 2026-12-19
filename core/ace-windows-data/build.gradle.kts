@@ -25,6 +25,7 @@ kotlin {
     sourceSets {
         named("jvmAndroidMain") {
             dependencies {
+                implementation(project(":core:datastore"))
                 implementation(project(":core:domain"))
                 implementation(project(":core:ace-windows-domain"))
                 implementation(project(":core:auto-readout-domain"))

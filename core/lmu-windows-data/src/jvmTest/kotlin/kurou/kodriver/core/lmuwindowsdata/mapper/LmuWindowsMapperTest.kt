@@ -2,6 +2,7 @@
 
 package kurou.kodriver.core.lmuwindowsdata.mapper
 
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelUnit
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsPitState
 import kurou.kodriver.domain.model.WheelIndex
@@ -53,6 +54,8 @@ class LmuWindowsMapperTest {
         const val OFF_UNFILTERED_THROTTLE = 388
         const val OFF_UNFILTERED_BRAKE = 396
         const val OFF_UNFILTERED_STEERING = 404
+        const val OFF_STEERING_SHAFT_TORQUE = 452
+        const val OFF_GENERIC_FFB_TORQUE = 68
         const val OFF_UNFILTERED_CLUTCH = 412
         const val OFF_FUEL = 524
         const val OFF_FUEL_CAPACITY = 608
@@ -109,6 +112,18 @@ class LmuWindowsMapperTest {
         assertEquals(0.1, result.inputs.brake)
         assertEquals(0.0, result.inputs.clutch)
         assertEquals(-0.3, result.inputs.steering)
+    }
+
+    @Test
+    fun `FFBトルクがgenericのFFBTorqueとプレイヤー車両のシャフトトルクからパースされる`() {
+        val vb = vehicleBase()
+        val buf = emptyBuffer()
+        buf.putFloat(OFF_GENERIC_FFB_TORQUE, 0.75f)
+        buf.putDouble(vb + OFF_STEERING_SHAFT_TORQUE, -3.5)
+
+        val result = requireNotNull(LmuWindowsMapper.map(buf))
+
+        assertEquals(LmuWindowsFfbData(ffbTorque = 0.75f, steeringShaftTorque = -3.5), result.ffb)
     }
 
     @Test

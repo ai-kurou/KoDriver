@@ -81,6 +81,7 @@ internal fun OtherContent(
         onManualReadoutSettingsResetResultConsumed = viewModel::consumeManualReadoutSettingsResetResult,
         onOpenGitHubRepository = { uriHandler.openUri(GITHUB_REPOSITORY_URL) },
         onOpenReleasePage = { uriHandler.openUri(RELEASE_PAGE_URL) },
+        onStartAppUpdate = viewModel::startAppUpdate,
         onRequestAccessLocalNetworkPermission = {
             // 許可済みなら権限の設定画面を開き、未許可なら要求する（恒久拒否なら要求関数が設定画面を開く）
             if (uiState.accessLocalNetworkPermissionGranted) {

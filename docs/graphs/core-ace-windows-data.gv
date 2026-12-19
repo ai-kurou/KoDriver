@@ -6,6 +6,7 @@ digraph G {
   ":core:ace-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=2.5]
   ":core:ace-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:auto-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:datastore" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:server-connection-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:websocket-client" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
@@ -13,6 +14,7 @@ digraph G {
   ":app:androidApp" -> ":core:ace-windows-data"
   ":app:desktopApp" -> ":core:ace-windows-data"
   ":core:ace-windows-data" -> ":core:websocket-client"
+  ":core:ace-windows-data" -> ":core:datastore"
   ":core:ace-windows-data" -> ":core:domain"
   ":core:ace-windows-data" -> ":core:ace-windows-domain"
   ":core:ace-windows-data" -> ":core:auto-readout-domain"

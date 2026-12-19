@@ -26,6 +26,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:debug-domain` | デバッグ表示の読み上げ要求・カード順序のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-debug-domain.svg) |
 | `:core:data` | 共通 DataStore、HTTPクライアント、共通リポジトリ実装（JVM / Android） | [図](graphs/core-data.svg) |
 | `:core:websocket-client` | KoDriver サーバーへ接続する Android 向け WebSocket クライアントの共通部品（再接続付き `Flow`） | [図](graphs/core-websocket-client.svg) |
+| `:core:datastore` | Proto DataStore の共通実装（`DataStore` の組み立て・読み取り失敗時のフォールバック・ProtoBuf `Serializer`・プロパティ単位の購読/更新）。どのモジュールにも依存しない葉のモジュール | [図](graphs/core-datastore.svg) |
 | `:core:telemetry-log-data` | テレメトリログの Room データベースとリポジトリ実装（JVM / Android） | [図](graphs/core-telemetry-log-data.svg) |
 | `:core:feedback-data` | Sentry User Feedback へのフィードバック送信のリポジトリ実装（JVM / Android） | [図](graphs/core-feedback-data.svg) |
 | `:core:lmu-windows-data` | LMU Windows共有メモリ読み取り（JVM）、設定永続化（JVM / Android）、Android WebSocketクライアント | [図](graphs/core-lmu-windows-data.svg) |
@@ -34,7 +35,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:ace-windows-data` | Assetto Corsa EVO Windows共有メモリ読み取り・設定永続化・Android WebSocketクライアント（JVM / Android） | [図](graphs/core-ace-windows-data.svg) |
 | `:core:acr-windows-data` | ACR（Assetto Corsa Rally）向けのデータ実装（共有メモリの読み取り・Android WebSocketクライアント） | [図](graphs/core-acr-windows-data.svg) |
 | `:core:device-volume-data` | 端末（OS）のマスター音量取得・設定のリポジトリ実装 | [図](graphs/core-device-volume-data.svg) |
-| `:core:server-discovery-data` | LAN 内の Windows 版 KoDriver サーバーの検出（Desktop は jmDNS、Android は NsdManager）と TCP 疎通確認のリポジトリ実装 | [図](graphs/core-server-discovery-data.svg) |
+| `:core:server-discovery-data` | LAN 内の Windows 版 KoDriver サーバーの検出（Desktop は jmDNS、Android は NsdManager）・PS5 の検出（UDP ブロードキャスト）と TCP 疎通確認のリポジトリ実装 | [図](graphs/core-server-discovery-data.svg) |
 | `:core:speech-recognition-data` | マイク入力（Desktop は Java Sound）・音声認識（Android・Desktop とも Vosk）・マイク権限のリポジトリ実装 | [図](graphs/core-speech-recognition-data.svg) |
 | `:core:text-to-speech-data` | OS標準の音声合成（Windows SAPI / Android TextToSpeech）と音声設定の起動のリポジトリ実装 | [図](graphs/core-text-to-speech-data.svg) |
 | `:core:windows-startup-data` | OS起動時のKoDriver自動起動設定（Windowsレジストリ）のリポジトリ実装 | [図](graphs/core-windows-startup-data.svg) |
@@ -56,7 +57,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:other-list` | その他画面の一覧表示・選択状態管理 | [図](graphs/feature-other-list.svg) |
 | `:feature:other-readout-start-sound-detail` | その他画面の読み上げ開始音設定詳細 | [図](graphs/feature-other-readout-start-sound-detail.svg) |
 | `:feature:other-server-ip-detail` | その他画面のWindows版KoDriver接続先IP設定。LAN内サーバーの検出・選択、IPの手入力・疎通確認・保存 | [図](graphs/feature-other-server-ip-detail.svg) |
-| `:feature:other-console-ip-detail` | その他画面のPS5 / SimHub接続先IPとGT7 UDP受信ポートの設定 | [図](graphs/feature-other-console-ip-detail.svg) |
+| `:feature:other-console-ip-detail` | その他画面のPS5 / SimHub接続先IPとGT7 UDP受信ポートの設定（PS5直接接続のポートではLAN内のPS5を検索して選択可能） | [図](graphs/feature-other-console-ip-detail.svg) |
 | `:feature:other-theme-detail` | その他画面のテーマ設定詳細 | [図](graphs/feature-other-theme-detail.svg) |
 | `:feature:other-overlay-text-size-detail` | その他画面のオーバーレイ文字サイズ設定詳細 | [図](graphs/feature-other-overlay-text-size-detail.svg) |
 | `:feature:other-overlay-text-color-detail` | その他画面のオーバーレイ文字色設定詳細（8色のプリセット選択・既定色へのリセット・OKで保存） | [図](graphs/feature-other-overlay-text-color-detail.svg) |
@@ -68,6 +69,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:other-volume-detail` | その他画面の読み上げ音量設定詳細 | [図](graphs/feature-other-volume-detail.svg) |
 | `:feature:other-voice-detail` | その他画面の読み上げ音声設定詳細 | [図](graphs/feature-other-voice-detail.svg) |
 | `:feature:other-support-detail` | その他画面の開発支援（Ko-fi）詳細 | [図](graphs/feature-other-support-detail.svg) |
+| `:feature:other-help-detail` | その他画面の設定方法・ヘルプ詳細（セットアップ手順ドキュメントへのリンク） | [図](graphs/feature-other-help-detail.svg) |
 | `:feature:other-feedback-detail` | その他画面のフィードバック送信詳細 | [図](graphs/feature-other-feedback-detail.svg) |
 | `:feature:auto-readout-list` | アナウンス項目の一覧表示・有効/無効の切り替え・優先度のドラッグ&リオーダー | [図](graphs/feature-auto-readout-list.svg) |
 | `:feature:manual-readout-list` | 手動読み上げセット一覧・追加・読み上げ依頼と list/detail 切り替え（詳細はスロットで受け取る） | [図](graphs/feature-manual-readout-list.svg) |

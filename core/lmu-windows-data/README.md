@@ -9,14 +9,14 @@ Le Mans Ultimate 向けのデータ実装を提供する Kotlin Multiplatform �
 
 `LmuWindowsAutoReadoutSettingsResetter` は LMU の自動読み上げ設定・自由文言を端末ローカルで既定値に戻し、Desktop / Android で `AutoReadoutSettingsResetter` として登録します。PitTiming・TyreTemperature・VehicleApproach の設定と文言は共有 DataStore を設定側から一度だけリセットします。
 
-## DataStore helper の複製
+## DataStore の共通実装と proto の複製
 
-`:core:data` との依存は moduleGraphAssert により data 系モジュール間で禁止されているため、LMU が使う共通 DataStore helper を `internal` のままこのモジュールに複製しています。再接続付きの WebSocket クライアントは `:core:websocket-client` を使います。proto の `FlagReadoutTextPreferences` と `MyBestLapPreferences` もフィールド番号・既定値を維持して複製し、ACE は `:core:ace-windows-data`、GT7 は `:core:gt7-ps5-data` にそれぞれ自モジュールへ複製した定義を持ちます。LMU 固有コードは `kurou.kodriver.core.lmuwindowsdata.preferences` / `.websocket` パッケージに置き、同一クラス名の jar 間衝突を避けます。
+DataStore の共通実装（`DataStore` の組み立て・読み取り失敗時のフォールバック・ProtoBuf `Serializer`・プロパティ単位の購読/更新）は `:core:datastore` を使い、`captureError` を渡す薄いラッパーを `DataStoreHelpers.kt` に置いています。`:core:data` とは moduleGraphAssert によりデータモジュール間の依存が禁止されているため、proto の定義はこのモジュールへ複製します。再接続付きの WebSocket クライアントは `:core:websocket-client` を使います。proto の `FlagReadoutTextPreferences` と `MyBestLapPreferences` もフィールド番号・既定値を維持して複製し、ACE は `:core:ace-windows-data`、GT7 は `:core:gt7-ps5-data` にそれぞれ自モジュールへ複製した定義を持ちます。LMU 固有コードは `kurou.kodriver.core.lmuwindowsdata.preferences` / `.websocket` パッケージに置き、同一クラス名の jar 間衝突を避けます。
 
 ## 車両クラス（mVehicleClass）の取りうる値
 
 Scoring セグメントの `mVehicleClass` (char[32]、オフセット +200) は人間可読なクラス名を返す。
-2026年8月時点で実機から確認できた値は以下の通り（今後のアップデートで追加・変更される可能性がある）。
+2026年12月時点で実機から確認できた値は以下の通り（今後のアップデートで追加・変更される可能性がある）。
 
 - `GT3`
 - `GTE`
@@ -24,14 +24,19 @@ Scoring セグメントの `mVehicleClass` (char[32]、オフセット +200) は
 - `LMP2`
 - `LMP2_ELMS`
 - `Hyper`
+- `Innovative`
 
 参照: `LmuWindowsMapper.readVehicleClassName`, `LmuWindowsVehicleClassData`
 
-Virtual Energy を使うのは Hypercar（`Hyper`）と GT3（`GT3`）のみで、それ以外のクラスと未知クラスは燃料を使う。判定には `lmuWindowsVehicleClassEnergySource` を使う。
+Virtual Energy を使うのは Hypercar（`Hyper`）と GT3（`GT3`）のみで、それ以外のクラス（`Innovative` を含む）と未知クラスは燃料を使う。判定には `lmuWindowsVehicleClassEnergySource` を使う。
 
 ## TimingData のラップタイム
 
 `LmuWindowsMapper` は Scoring セグメントのプレイヤー車両からラップタイム系フィールド（`currentLapTimeMs`, `lastLapTimeMs`, `bestLapTimeMs`, `sector1Ms`, `sector1And2Ms`）を取得する。Scoring のプレイヤー車両が見つからない場合は `0L` にフォールバックする。
+
+## FFB トルク
+
+`LmuWindowsMapper` は `LmuWindowsTelemetryData.ffb` に、generic セグメントの `FFBTorque`（+68、float）とプレイヤー車両の `mSteeringShaftTorque`（車両先頭 +452、double）を生値で格納する。いずれも単位・範囲は実機未確認で、DebugStateDetail の FFB トルクカードで確認する。
 
 ## 共有メモリのオフセット情報
 
@@ -72,7 +77,7 @@ LMUピットタイミングの燃料は `LmuWindowsReadoutItemKey.PitTiming.Fuel
 ProtoNumber 8〜10を追加する。既存フィールド1〜7は維持し、旧データでは燃料の既定値を使う。
 `ObserveLmuWindowsPitTimingEnabledStatesUseCase` の既定値は有効で、Narratorのマージ済み有効状態と
 `determinePitTimingFuel` が `PitTiming.Root`／`PitTiming.Fuel` を判定する。
-燃料警告は `energySource == LmuWindowsEnergySource.Fuel`（P2/P2Elms/P3/GTE/Unknown）でのみ発火し、
+燃料警告は `energySource == LmuWindowsEnergySource.Fuel`（P2/P2Elms/P3/GTE/Innovative/Unknown）でのみ発火し、
 VEクラス・無効設定でも燃料消費の追跡と評価周の更新を続ける。詳細の燃料設定はクラスに関わらず表示し、listPaneは変更しない。
 `pitTimingJob` が `exactPercent / 100.0` を一度だけ追跡し、手動の燃料残り周回数と `pitTimingFuel.trackingState` を共有する。
 VE・タイヤ・燃料の候補の最小周回数を選び、共通の `PitTimingLapGate` を通った候補だけ読み上げ履歴へ記録する。

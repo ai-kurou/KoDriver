@@ -122,6 +122,7 @@ private fun handleOtherItemClick(
         OtherListItemType.Startup,
         OtherListItemType.AutoSwitchSimulator,
         OtherListItemType.Feedback,
+        OtherListItemType.Help,
         OtherListItemType.Support,
         OtherListItemType.License,
         OtherListItemType.DebugState,
@@ -163,6 +164,7 @@ public fun OtherListContent(
     onStartupEnabledChange: (Boolean) -> Unit = {},
     onAutoSwitchSimulatorEnabledChange: (Boolean) -> Unit = {},
     onAppVersionTapped: () -> Unit = {},
+    onStartAppUpdate: () -> Unit = {},
     onClearSelectedItem: () -> Unit,
     onFeedbackSelected: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -295,6 +297,7 @@ public fun OtherListContent(
                         onStartupEnabledChange = onStartupEnabledChange,
                         onAutoSwitchSimulatorEnabledChange = onAutoSwitchSimulatorEnabledChange,
                         onAppVersionTapped = onAppVersionTapped,
+                        onStartAppUpdate = onStartAppUpdate,
                         restoreFocusItemKey = lastOpenedItemKey.takeIf { uiState.selectedItem == null },
                         onFocusRestored = { lastOpenedItemKey = null },
                         onItemClick = { itemType ->

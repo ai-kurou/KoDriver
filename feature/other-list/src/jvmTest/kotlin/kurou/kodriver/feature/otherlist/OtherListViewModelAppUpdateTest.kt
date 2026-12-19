@@ -8,10 +8,14 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.model.AppInstallerAsset
 import kurou.kodriver.domain.model.AppUpdate
+import kurou.kodriver.domain.model.AppUpdateDownloadState
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -272,6 +276,60 @@ class OtherListViewModelAppUpdateTest : OtherListViewModelTestFixture() {
             verify(exactly = 1) { hapticFeedbackAvailabilityRepository.isHapticFeedbackAvailable() }
             confirmVerified(
                 appUpdateRepository,
+                overlayVisibleRepository,
+                keepScreenOnRepository,
+                dynamicColorRepository,
+                hapticFeedbackEnabledRepository,
+                hapticFeedbackAvailabilityRepository,
+            )
+        }
+
+    @Test
+    fun `startAppUpdateでダウンロードとインストーラー起動を実行する`() =
+        runTest {
+            every { keepScreenOnRepository.keepScreenOn() } returns keepScreenOnFlow
+            every { dynamicColorRepository.dynamicColorEnabled() } returns dynamicColorFlow
+            every { hapticFeedbackEnabledRepository.hapticFeedbackEnabled() } returns hapticFeedbackFlow
+            every { soundVolumeRepository.volume() } returns soundVolumeFlow
+            coEvery { deviceVolumeRepository.getVolume() } returns 60
+            every { readoutStartSoundRepository.observeType() } returns readoutStartSoundFlow
+            every { voiceRepository.voiceId() } returns voiceFlow
+            every { themeRepository.observeThemeMode() } returns themeModeFlow
+            every { serverIpRepository.serverIp() } returns serverIpFlow
+            every { consoleAddressRepository.consoleAddress() } returns consoleAddressFlow
+            every { consolePortRepository.port() } returns consolePortFlow
+            every { overlayVisibleRepository.observeOverlayVisible() } returns overlayVisibleFlow
+            val asset =
+                AppInstallerAsset(downloadUrl = "https://github.com/a.msi", sha256 = "0".repeat(64), sizeBytes = 1)
+            coEvery { appUpdateRepository.getLatestRelease() } returns AppUpdate(tagName = "v9.9.9", installer = asset)
+            every { appUpdateDownloader.download(asset) } returns flowOf(AppUpdateDownloadState.Completed("a.msi"))
+            coEvery { appInstaller.isInstallPermitted() } returns true
+            coEvery { appInstaller.install("a.msi") } returns false
+            val viewModel = createViewModel(currentVersion = "1.0.0", inAppUpdate = true)
+
+            viewModel.checkUpdate()
+            assertTrue(viewModel.uiState.first { it.hasAppUpdate }.inAppUpdateSupported)
+            viewModel.startAppUpdate()
+
+            assertEquals(
+                OtherListAppUpdateInstallState.Failed(OtherListAppUpdateFailure.InstallFailed),
+                viewModel.uiState
+                    .first { it.appUpdateInstall is OtherListAppUpdateInstallState.Failed }
+                    .appUpdateInstall,
+            )
+            coVerify(exactly = 2) { appUpdateRepository.getLatestRelease() }
+            verify(exactly = 1) { appUpdateDownloader.download(asset) }
+            coVerify(exactly = 1) { appInstaller.isInstallPermitted() }
+            coVerify(exactly = 1) { appInstaller.install("a.msi") }
+            verify(exactly = 1) { keepScreenOnRepository.keepScreenOn() }
+            verify(exactly = 1) { dynamicColorRepository.dynamicColorEnabled() }
+            verify(exactly = 1) { hapticFeedbackEnabledRepository.hapticFeedbackEnabled() }
+            verify(exactly = 1) { overlayVisibleRepository.observeOverlayVisible() }
+            verify(exactly = 1) { hapticFeedbackAvailabilityRepository.isHapticFeedbackAvailable() }
+            confirmVerified(
+                appUpdateRepository,
+                appUpdateDownloader,
+                appInstaller,
                 overlayVisibleRepository,
                 keepScreenOnRepository,
                 dynamicColorRepository,

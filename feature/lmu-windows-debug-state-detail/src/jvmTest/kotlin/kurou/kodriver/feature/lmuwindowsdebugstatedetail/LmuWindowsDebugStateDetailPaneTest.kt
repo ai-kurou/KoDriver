@@ -87,7 +87,7 @@ class LmuWindowsDebugStateDetailPaneTest {
             }
         }
 
-        rule.onAllNodesWithText("未取得").assertCountEquals(18)
+        rule.onAllNodesWithText("未取得").assertCountEquals(19)
     }
 
     @Test

@@ -298,7 +298,7 @@ class LmuWindowsAutoReadoutBrakeWearDetailPaneTest {
     }
 
     @Test
-    fun `全6クラスの画像タイルの選択を通知して選択状態を更新する`() {
+    fun `全7クラスの画像タイルの選択を通知して選択状態を更新する`() {
         every { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) } returns Unit
         val vehicleClasses =
             listOf(
@@ -308,6 +308,7 @@ class LmuWindowsAutoReadoutBrakeWearDetailPaneTest {
                 LmuWindowsVehicleClassData.P3 to "LMP3",
                 LmuWindowsVehicleClassData.Gte to "LMGTE",
                 LmuWindowsVehicleClassData.Gt3 to "LMGT3",
+                LmuWindowsVehicleClassData.Innovative to "Innovative",
             )
         val selections = mutableListOf<LmuWindowsVehicleClassData>()
         var selectedClass by mutableStateOf<LmuWindowsVehicleClassData>(LmuWindowsVehicleClassData.Hypercar)
@@ -342,12 +343,12 @@ class LmuWindowsAutoReadoutBrakeWearDetailPaneTest {
                 .assertIsSelected()
         }
         assertEquals(vehicleClasses.map { it.first }, selections)
-        verify(exactly = 6) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
+        verify(exactly = 7) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
         confirmVerified(haptic)
     }
 
     @Test
-    fun `警告OFFでは全6クラスの画像タイルを無効にして選択を通知しない`() {
+    fun `警告OFFでは全7クラスの画像タイルを無効にして選択を通知しない`() {
         every { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) } returns Unit
         val selected = mutableListOf<LmuWindowsVehicleClassData>()
         val vehicleClasses =
@@ -358,6 +359,7 @@ class LmuWindowsAutoReadoutBrakeWearDetailPaneTest {
                 LmuWindowsVehicleClassData.P3 to "LMP3",
                 LmuWindowsVehicleClassData.Gte to "LMGTE",
                 LmuWindowsVehicleClassData.Gt3 to "LMGT3",
+                LmuWindowsVehicleClassData.Innovative to "Innovative",
             )
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {

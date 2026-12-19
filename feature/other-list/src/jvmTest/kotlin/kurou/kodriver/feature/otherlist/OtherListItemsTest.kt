@@ -50,6 +50,7 @@ class OtherListItemsTest {
                 OtherListItemType.MicrophoneCutQuietSound,
                 OtherListItemType.WakeWordHotkey,
                 OtherListItemType.Startup,
+                OtherListItemType.Help,
                 OtherListItemType.GitHubRepository,
                 OtherListItemType.ReleasePage,
                 OtherListItemType.Feedback,

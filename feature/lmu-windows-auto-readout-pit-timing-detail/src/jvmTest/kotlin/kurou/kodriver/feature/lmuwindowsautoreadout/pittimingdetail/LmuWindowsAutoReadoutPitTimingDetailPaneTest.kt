@@ -57,7 +57,7 @@ class LmuWindowsAutoReadoutPitTimingDetailPaneTest {
     }
 
     @Test
-    fun `バーチャルエネルギーと燃料の両カードに対象クラスの見出しと全6クラスの対象区分が表示される`() {
+    fun `バーチャルエネルギーと燃料の両カードに対象クラスの見出しと全7クラスの対象区分が表示される`() {
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutPitTimingDetailPaneContent(modifier = Modifier.requiredSize(360.dp, 6000.dp))
@@ -72,6 +72,7 @@ class LmuWindowsAutoReadoutPitTimingDetailPaneTest {
             "LMP3、対象外" to "LMP3、対象",
             "LMGTE、対象外" to "LMGTE、対象",
             "LMGT3、対象" to "LMGT3、対象外",
+            "Innovative、対象外" to "Innovative、対象",
         ).forEach { (virtualEnergy, fuel) ->
             rule.onNodeWithContentDescription(virtualEnergy).assertExists()
             rule.onNodeWithContentDescription(fuel).assertExists()

@@ -137,6 +137,10 @@ public sealed interface OtherListItemType {
         override val id: String = "delete_all_logs"
     }
 
+    public data object Help : OtherListItemType {
+        override val id: String = "help"
+    }
+
     public data object GitHubRepository : OtherListItemType {
         override val id: String = "github_repository"
     }
@@ -190,6 +194,7 @@ public sealed interface OtherListItemType {
                 DynamicColor,
                 HapticFeedback,
                 Startup,
+                Help,
                 GitHubRepository,
                 ReleasePage,
                 Feedback,

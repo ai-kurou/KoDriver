@@ -8,7 +8,9 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kurou.kodriver.domain.acrwindows.model.AcrWindowsStageProgressData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
+import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
 import kurou.kodriver.domain.debug.usecase.ObserveDebugStateCardOrderUseCase
@@ -22,6 +24,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class AcrWindowsDebugStateDetailViewModelTest {
     private val vehicleRepository = FakeAcrWindowsVehicleRepository()
+    private val stageProgressRepository = FakeAcrWindowsStageProgressRepository()
     private val cardOrderRepository = FakeCardOrderRepository()
 
     @BeforeTest
@@ -49,6 +52,14 @@ class AcrWindowsDebugStateDetailViewModelTest {
             vehicleRepository.vehicle.emit(vehicle)
             assertEquals(vehicle, viewModel.uiState.value.vehicle)
             assertEquals(
+                AcrWindowsDebugStateCardKey.entries.toSet() - AcrWindowsDebugStateCardKey.STAGE_PROGRESS,
+                viewModel.uiState.value.enabledCardKeys,
+            )
+
+            val stageProgress = AcrWindowsStageProgressData(distanceTraveledMeters = 1200f, stageLengthMeters = 5000f)
+            stageProgressRepository.stageProgress.emit(stageProgress)
+            assertEquals(stageProgress, viewModel.uiState.value.stageProgress)
+            assertEquals(
                 AcrWindowsDebugStateCardKey.entries.toSet(),
                 viewModel.uiState.value.enabledCardKeys,
             )
@@ -68,6 +79,7 @@ class AcrWindowsDebugStateDetailViewModelTest {
                     AcrWindowsDebugStateCardKey.SIMULATOR,
                     AcrWindowsDebugStateCardKey.BRAKE_TEMPERATURE,
                     AcrWindowsDebugStateCardKey.TYRE_PRESSURE,
+                    AcrWindowsDebugStateCardKey.STAGE_PROGRESS,
                 )
             assertEquals(expected, viewModel.uiState.value.cardOrder)
             assertEquals(expected.map { it.name }, cardOrderRepository.order.value)
@@ -76,6 +88,7 @@ class AcrWindowsDebugStateDetailViewModelTest {
     private fun createViewModel() =
         AcrWindowsDebugStateDetailViewModel(
             ObserveAcrWindowsVehicleUseCase(vehicleRepository),
+            ObserveAcrWindowsStageProgressUseCase(stageProgressRepository),
             DebugStateCardOrderUseCases(
                 AcrWindowsDebugStateCardKey.entries,
                 ObserveDebugStateCardOrderUseCase(cardOrderRepository),
