@@ -4,6 +4,7 @@ import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.LmuWindowsManualReadoutItem
 import kurou.kodriver.domain.model.LmuWindowsManualReadoutValue
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
+import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.isLmuWindowsManualReadoutClassCarGapItem
 import kurou.kodriver.domain.model.isLmuWindowsManualReadoutTemperatureItem
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
@@ -67,6 +68,7 @@ class LmuWindowsManualReadoutItemsTest {
         assertEquals("前方{ahead}秒、後方{behind}秒", gap.placeholder)
         val ffb = definitions.getValue(LmuWindowsReadoutItemKey.FfbClipping.Root.value)
         assertEquals("FFB出力", ffb.name)
+        assertEquals(ManualReadoutItemCategory.FORCE_FEEDBACK, ffb.category)
         assertEquals("FFB出力は{percent}%", ffb.textDefault)
         assertEquals(listOf(laps.key, gap.key, ffb.key), definitions.keys.toList().takeLast(3))
         val fuel = definitions.getValue(LmuWindowsReadoutItemKey.RemainingFuel.Root.value)

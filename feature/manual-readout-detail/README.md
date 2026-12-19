@@ -30,7 +30,7 @@
 | LMU Windows | タイヤ温度 | `TyreTemperature.Root`（`lmu_windows_auto_tyre_temperature`） | `LMU_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT`（「{wheel}のタイヤ温度は{celsius}℃」） | 「タイヤ温度はデータがありません」 | タイヤカテゴリ |
 | LMU Windows | 自己ベストラップ | `MyBestLap.Root`（`lmu_windows_auto_my_best_lap`） | `LMU_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`（「自己ベストラップ {laptime}」） | 「自己ベストラップはデータがありません」 | タイムカテゴリ |
 | LMU Windows | クラス内前後車とのギャップ | `ClassCarGap.Root.value`（`lmu_windows_auto_class_car_gap`） | `LMU_WINDOWS_MANUAL_READOUT_CLASS_CAR_GAP_TEXT_DEFAULT`（「前方{ahead}秒、後方{behind}秒」）。先頭は `LMU_WINDOWS_MANUAL_READOUT_CLASS_CAR_GAP_TOP_TEXT_DEFAULT`（「クラス内先頭です」）、最後尾は `LMU_WINDOWS_MANUAL_READOUT_CLASS_CAR_GAP_LAST_TEXT_DEFAULT`（「クラス内最後尾です」）に置き換える | 項目名付きのデータなし文言 | タイムカテゴリ |
-| LMU Windows | FFB出力 | `FfbClipping.Root.value`（`lmu_windows_auto_ffb_clipping`） | `LMU_WINDOWS_MANUAL_READOUT_FFB_CLIPPING_TEXT_DEFAULT`（「FFB出力は{percent}%」） | 「FFB出力はデータがありません」 | タイムカテゴリ。`{percent}` は出力値の絶対値（%）で、プレビューは100 |
+| LMU Windows | FFB出力 | `FfbClipping.Root.value`（`lmu_windows_auto_ffb_clipping`） | `LMU_WINDOWS_MANUAL_READOUT_FFB_CLIPPING_TEXT_DEFAULT`（「FFB出力は{percent}%」） | 「FFB出力はデータがありません」 | FFBカテゴリ。`{percent}` は出力値の絶対値（%）で、プレビューは100 |
 
 LMU のキーは `LmuWindowsReadoutItemKey.` の接頭辞を省略して記載している。上表の「項目名付きのデータなし文言」は、複数項目のとき「<項目名>はデータがありません」を連結する文言である。
 

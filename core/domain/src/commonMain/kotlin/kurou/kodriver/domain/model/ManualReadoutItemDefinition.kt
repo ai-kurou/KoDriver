@@ -8,6 +8,7 @@ public enum class ManualReadoutItemCategory {
     BRAKE,
     TIME,
     DISTANCE,
+    FORCE_FEEDBACK,
 }
 
 /**
