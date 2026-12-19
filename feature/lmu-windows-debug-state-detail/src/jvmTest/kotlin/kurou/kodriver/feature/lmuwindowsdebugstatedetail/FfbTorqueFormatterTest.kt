@@ -11,13 +11,4 @@ class FfbTorqueFormatterTest {
         assertEquals("--", formatFfbTorque(Double.NaN))
         assertEquals("--", formatFfbTorque(Double.POSITIVE_INFINITY))
     }
-
-    @Test
-    fun `正規化値の絶対値が1以上のときだけクリッピングと判定する`() {
-        assertEquals(false, isFfbNormalizedClipping(0.99f))
-        assertEquals(true, isFfbNormalizedClipping(1.0f))
-        assertEquals(true, isFfbNormalizedClipping(-1.5f))
-        assertEquals(false, isFfbNormalizedClipping(Float.NaN))
-        assertEquals(false, isFfbNormalizedClipping(Float.POSITIVE_INFINITY))
-    }
 }

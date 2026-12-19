@@ -29,7 +29,7 @@ internal fun FfbTorqueContent(ffb: LmuWindowsFfbData?) {
     val clipping =
         when {
             !ffb.ffbTorque.isFinite() -> "--"
-            isFfbNormalizedClipping(ffb.ffbTorque) -> stringResource(Res.string.debug_state_ffb_torque_clipping_yes)
+            ffb.isClipping -> stringResource(Res.string.debug_state_ffb_torque_clipping_yes)
             else -> stringResource(Res.string.debug_state_ffb_torque_clipping_no)
         }
     Column {
