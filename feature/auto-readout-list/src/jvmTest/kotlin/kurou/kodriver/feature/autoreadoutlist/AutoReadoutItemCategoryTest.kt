@@ -25,7 +25,10 @@ class AutoReadoutItemCategoryTest {
                 LmuWindowsReadoutItemKey.BrakeWear.Root to ManualReadoutItemCategory.BRAKE,
                 LmuWindowsReadoutItemKey.MyBestLap.Root to ManualReadoutItemCategory.TIME,
             )
-        assertNull(autoReadoutItemCategory(LmuWindowsReadoutItemKey.FfbClipping.Root))
+        assertEquals(
+            ManualReadoutItemCategory.FORCE_FEEDBACK,
+            autoReadoutItemCategory(LmuWindowsReadoutItemKey.FfbClipping.Root),
+        )
         for ((key, category) in expected) {
             assertEquals(category, autoReadoutItemCategory(key), key.value)
         }
@@ -75,7 +78,10 @@ class AutoReadoutItemCategoryTest {
         }
         assertNull(autoReadoutItemCategory(AceWindowsReadoutItemKey.VehicleApproach.Root))
         assertNull(autoReadoutItemCategory(AceWindowsReadoutItemKey.Flag.Root))
-        assertNull(autoReadoutItemCategory(AceWindowsReadoutItemKey.FfbClipping.Root))
+        assertEquals(
+            ManualReadoutItemCategory.FORCE_FEEDBACK,
+            autoReadoutItemCategory(AceWindowsReadoutItemKey.FfbClipping.Root),
+        )
     }
 
     @Test
@@ -120,6 +126,7 @@ class AutoReadoutItemCategoryTest {
                 categoryBrake = Color(0xFF000004),
                 categoryTime = Color(0xFF000005),
                 categoryDistance = Color(0xFF000006),
+                categoryForceFeedback = Color(0xFF000007),
             )
 
         val expected =
@@ -130,6 +137,7 @@ class AutoReadoutItemCategoryTest {
                 ManualReadoutItemCategory.BRAKE to colors.categoryBrake,
                 ManualReadoutItemCategory.TIME to colors.categoryTime,
                 ManualReadoutItemCategory.DISTANCE to colors.categoryDistance,
+                ManualReadoutItemCategory.FORCE_FEEDBACK to colors.categoryForceFeedback,
             )
         for ((category, color) in expected) {
             assertEquals(color, autoReadoutCategoryColor(category, colors), category.name)

@@ -63,9 +63,11 @@ class ManualReadoutSetDetailPaneAddSheetTest {
                     "ブレーキ残量",
                     "ブレーキ温度",
                     "タイム",
-                    "3",
+                    "2",
                     "自己ベストラップ",
                     "クラス内前後車とのギャップ",
+                    "FFB",
+                    "1",
                     "FFB出力",
                 ),
         )

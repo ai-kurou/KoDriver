@@ -129,7 +129,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         ),
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.FfbClipping.Root,
-            ManualReadoutItemCategory.TIME,
+            ManualReadoutItemCategory.FORCE_FEEDBACK,
             "FFB出力",
             LMU_WINDOWS_MANUAL_READOUT_FFB_CLIPPING_TEXT_DEFAULT,
             LMU_WINDOWS_FFB_OUTPUT_PERCENT_PLACEHOLDER,

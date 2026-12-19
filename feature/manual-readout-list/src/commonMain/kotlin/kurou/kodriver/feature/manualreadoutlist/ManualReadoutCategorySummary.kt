@@ -30,4 +30,5 @@ internal fun manualReadoutCategoryBackground(category: ManualReadoutItemCategory
         ManualReadoutItemCategory.BRAKE -> ReadoutBackground.BRAKE
         ManualReadoutItemCategory.TIME -> ReadoutBackground.BEST_LAP
         ManualReadoutItemCategory.DISTANCE -> ReadoutBackground.REMAINING_DISTANCE
+        ManualReadoutItemCategory.FORCE_FEEDBACK -> ReadoutBackground.FFB
     }
