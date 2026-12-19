@@ -500,6 +500,8 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
         listOf(
             item to "FFB出力は46%",
             item.copy(value = LmuWindowsManualReadoutValue.FfbOutputRatio(1.0)) to "FFB出力は100%",
+            item.copy(value = LmuWindowsManualReadoutValue.FfbOutputRatio(0.999)) to "FFB出力は99%",
+            item.copy(value = LmuWindowsManualReadoutValue.FfbOutputRatio(1.2)) to "FFB出力は120%",
             item.copy(value = null) to "FFB出力はデータがありません",
         ).forEach { (target, text) ->
             val decision = manualUseCase.determineManualReadout(state, listOf(target))

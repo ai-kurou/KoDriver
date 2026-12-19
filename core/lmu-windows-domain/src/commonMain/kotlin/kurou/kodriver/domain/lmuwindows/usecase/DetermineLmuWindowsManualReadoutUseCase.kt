@@ -31,6 +31,7 @@ import kurou.kodriver.domain.model.manualReadoutNoDataText
 import kotlin.math.roundToInt
 
 private const val LMU_WINDOWS_PERCENTAGE_SCALE = 100.0
+private const val FFB_OUTPUT_PERCENT_BELOW_CLIPPING_MAX = 99
 
 public class DetermineLmuWindowsManualReadoutUseCase {
     /** 対応項目の現在値を保存順に連結し、警告済み状態を維持する。 */
@@ -173,10 +174,10 @@ public class DetermineLmuWindowsManualReadoutUseCase {
         ratio
             .takeIf { it.isFinite() && item.key == LmuWindowsReadoutItemKey.FfbClipping.Root.value }
             ?.let {
-                formatLmuWindowsFfbOutputReadoutText(
-                    item.textTemplate,
-                    (it * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt(),
-                )
+                val percent = (it * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt()
+                // クリッピング未満（1.0 未満）が四捨五入で100％になり、クリッピングと区別できなくならないようにする。
+                val capped = if (it < 1.0) percent.coerceAtMost(FFB_OUTPUT_PERCENT_BELOW_CLIPPING_MAX) else percent
+                formatLmuWindowsFfbOutputReadoutText(item.textTemplate, capped)
             }
 
     private fun manualLapTimeText(
