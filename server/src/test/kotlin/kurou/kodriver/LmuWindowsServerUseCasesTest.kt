@@ -11,6 +11,7 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeTemperatureRep
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeWearRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsPitStatusRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsRepository
@@ -42,6 +43,7 @@ class LmuWindowsServerUseCasesTest {
     private val lmuWindowsTyreDetachedRepository: LmuWindowsTyreDetachedRepository = mockk()
     private val lmuWindowsCarGapRepository: LmuWindowsCarGapRepository = mockk()
     private val lmuWindowsClassCarGapRepository: LmuWindowsClassCarGapRepository = mockk()
+    private val lmuWindowsFfbClippingRepository: LmuWindowsFfbClippingRepository = mockk()
 
     @Test
     fun `KoinのRepositoryから全UseCaseを組み立てる`() {
@@ -59,6 +61,7 @@ class LmuWindowsServerUseCasesTest {
         every { lmuWindowsTyreDetachedRepository.tyreDetachedStream() } returns emptyFlow()
         every { lmuWindowsCarGapRepository.carGapStream() } returns emptyFlow()
         every { lmuWindowsClassCarGapRepository.classCarGapStream() } returns emptyFlow()
+        every { lmuWindowsFfbClippingRepository.ffbClippingStream() } returns emptyFlow()
         val koin =
             startKoin {
                 modules(
@@ -79,6 +82,7 @@ class LmuWindowsServerUseCasesTest {
                         single<LmuWindowsTyreDetachedRepository> { lmuWindowsTyreDetachedRepository }
                         single<LmuWindowsCarGapRepository> { lmuWindowsCarGapRepository }
                         single<LmuWindowsClassCarGapRepository> { lmuWindowsClassCarGapRepository }
+                        single<LmuWindowsFfbClippingRepository> { lmuWindowsFfbClippingRepository }
                     },
                 )
             }.koin
@@ -98,6 +102,7 @@ class LmuWindowsServerUseCasesTest {
             useCases.observeLmuWindowsTyreDetached()
             useCases.observeLmuWindowsCarGap()
             useCases.observeLmuWindowsClassCarGap()
+            useCases.observeLmuWindowsFfbClipping()
             verify(exactly = 1) { lmuWindowsFlagRepository.flagStream() }
             verify(exactly = 1) { lmuWindowsVehicleApproachRepository.nearbyVehiclesStream() }
             verify(exactly = 1) { lmuWindowsVehicleDamageRepository.vehicleDamageStream() }
@@ -112,6 +117,7 @@ class LmuWindowsServerUseCasesTest {
             verify(exactly = 1) { lmuWindowsTyreDetachedRepository.tyreDetachedStream() }
             verify(exactly = 1) { lmuWindowsCarGapRepository.carGapStream() }
             verify(exactly = 1) { lmuWindowsClassCarGapRepository.classCarGapStream() }
+            verify(exactly = 1) { lmuWindowsFfbClippingRepository.ffbClippingStream() }
             confirmVerified(
                 lmuWindowsFlagRepository,
                 lmuWindowsVehicleApproachRepository,
@@ -127,6 +133,7 @@ class LmuWindowsServerUseCasesTest {
                 lmuWindowsTyreDetachedRepository,
                 lmuWindowsCarGapRepository,
                 lmuWindowsClassCarGapRepository,
+                lmuWindowsFfbClippingRepository,
             )
         } finally {
             stopKoin()
@@ -151,5 +158,6 @@ class LmuWindowsServerUseCasesTest {
             assertEquals(emptyList(), useCases.observeLmuWindowsTyreDetached().toList())
             assertEquals(emptyList(), useCases.observeLmuWindowsCarGap().toList())
             assertEquals(emptyList(), useCases.observeLmuWindowsClassCarGap().toList())
+            assertEquals(emptyList(), useCases.observeLmuWindowsFfbClipping().toList())
         }
 }

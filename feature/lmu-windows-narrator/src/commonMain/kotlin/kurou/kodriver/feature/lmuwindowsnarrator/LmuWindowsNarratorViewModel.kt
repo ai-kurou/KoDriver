@@ -44,6 +44,7 @@ internal class LmuWindowsNarratorViewModel(
     remainingFuelUseCases: RemainingFuelUseCases,
     pitTimingUseCases: PitTimingUseCases,
     classCarGapUseCases: ClassCarGapUseCases,
+    ffbClippingUseCases: FfbClippingUseCases,
     private val eventProcessor: LmuWindowsNarratorEventProcessor,
     private val narratorUseCases: NarratorUseCases,
     observeDebugReadoutRequest: ObserveDebugReadoutRequestUseCase,
@@ -304,6 +305,11 @@ internal class LmuWindowsNarratorViewModel(
                 )
             }.launchIn(viewModelScope)
 
+    private val ffbClippingFlow =
+        narratorFlow
+            .telemetry { ffbClippingUseCases.observeFfbClipping() }
+            .shareIn(viewModelScope, SharingStarted.Eagerly)
+
     private val tyreWearFlow =
         narratorFlow
             .telemetry {
@@ -446,6 +452,26 @@ internal class LmuWindowsNarratorViewModel(
                     }
                 if (dropped) {
                     narratorState = narratorState.copy(brakeWearWarned = false)
+                }
+            }.launchIn(viewModelScope)
+
+    @Suppress("UnusedPrivateProperty")
+    private val ffbClippingJob =
+        ffbClippingFlow
+            .onEachCapturingErrors { ffbClipping ->
+                runReadout(
+                    decide = { state, settings, _ ->
+                        narratorUseCases.ffbClippingReadout.determineFfbClipping(state, ffbClipping, settings)
+                    },
+                ) {
+                    eventProcessor.processFfbClipping(
+                        ffbClipping = ffbClipping,
+                        events = it.events,
+                        autoReadoutOrder = it.autoReadoutOrder,
+                        queueEnabledStates = it.queueEnabledStates,
+                        observedAtMs = it.observedAtMs,
+                        logContext = it.logContext,
+                    )
                 }
             }.launchIn(viewModelScope)
 

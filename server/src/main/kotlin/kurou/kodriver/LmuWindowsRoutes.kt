@@ -89,4 +89,7 @@ internal fun Route.lmuWindowsRoutes(useCases: KoDriverServerUseCases) {
     ) {
         useCases.lmuWindows.observeLmuWindowsClassCarGap()
     }
+    telemetryWebSocket(KoDriverServerFeature.FFB_CLIPPING, Simulator.LmuWindows) {
+        useCases.lmuWindows.observeLmuWindowsFfbClipping()
+    }
 }

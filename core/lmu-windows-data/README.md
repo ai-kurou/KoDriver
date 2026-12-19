@@ -61,6 +61,8 @@ server は `/ws/lmu_windows/car_gap` で同一値も継続配信する。Android
 
 server は `/ws/lmu_windows/class_car_gap` で同一値も継続配信する。Android は `WebSocketLmuWindowsClassCarGapRepository` で受信し、`LmuWindowsClassCarGapData` として復元する。
 
+FFB クリッピング（`FFBTorque` の絶対値が 1.0 以上）は server が `/ws/lmu_windows/ffb_clipping` で配信し、Android は `WebSocketLmuWindowsFfbClippingRepository` で受信して `LmuWindowsFfbClippingData` として復元する。
+
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
 

@@ -46,6 +46,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsRemainingVirtualEnergyWarning(50),
                 LmuWindowsManualReadoutText(LmuWindowsReadoutItemKey.TyreWear.Root, "連結本文"),
                 LmuWindowsMyBestLap(83_456L),
+                LmuWindowsFfbClipping(),
                 LmuWindowsPitTimingWarning(2, PitTimingSource.TyreWear),
             )
 
@@ -82,6 +83,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT),
                 LmuWindowsRemainingVirtualEnergyWarning(50),
                 LmuWindowsMyBestLap(83_456L),
+                LmuWindowsFfbClipping(),
                 LmuWindowsPitTimingWarning(2, PitTimingSource.TyreWear),
             )
 
@@ -105,6 +107,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsBrakeOverheat(700, WheelIndex.FRONT_LEFT, "判定時の本文"),
                 LmuWindowsRemainingVirtualEnergyWarning(50, "判定時の本文"),
                 LmuWindowsMyBestLap(83_456L, "判定時の本文"),
+                LmuWindowsFfbClipping("判定時の本文"),
                 LmuWindowsPitTimingWarning(2, PitTimingSource.TyreWear, "判定時の本文"),
             )
 
@@ -238,6 +241,12 @@ class LmuWindowsSpeechEventTest {
         assertEquals("タイヤ過熱 フロントレフト 100℃", overheat.copy(resolvedText = "過熱100℃").narratedText)
 
         assertEquals("タイヤ低温 フロントレフト 60℃", cold.copy(resolvedText = "低温60℃").narratedText)
+    }
+
+    @Test
+    fun `LMUのFFBクリッピングは既定文言とRootキーを返す`() {
+        assertEquals("FFBクリッピング", LmuWindowsFfbClipping().narratedText)
+        assertEquals(LmuWindowsReadoutItemKey.FfbClipping.Root, LmuWindowsFfbClipping().readoutItemKey)
     }
 
     @Test

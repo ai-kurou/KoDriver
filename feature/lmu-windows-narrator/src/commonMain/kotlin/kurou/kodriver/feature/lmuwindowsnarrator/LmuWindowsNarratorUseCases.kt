@@ -3,6 +3,7 @@ package kurou.kodriver.feature.lmuwindowsnarrator
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsManualReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsMyBestLapReadoutUseCase
@@ -14,6 +15,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsVirtualEnergy
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearRemainingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsClassCarGapUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFuelUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingEnabledStatesUseCase
@@ -130,8 +132,13 @@ internal data class ClassCarGapUseCases(
     val observeClassCarGap: ObserveLmuWindowsClassCarGapUseCase,
 )
 
+internal data class FfbClippingUseCases(
+    val observeFfbClipping: ObserveLmuWindowsFfbClippingUseCase,
+)
+
 internal data class NarratorUseCases(
     val myBestLapReadout: DetermineLmuWindowsMyBestLapReadoutUseCase,
+    val ffbClippingReadout: DetermineLmuWindowsFfbClippingReadoutUseCase,
     val vehicleReadout: DetermineLmuWindowsVehicleReadoutUseCase,
     val tyreReadout: DetermineLmuWindowsTyreReadoutUseCase,
     val brakeReadout: DetermineLmuWindowsBrakeReadoutUseCase,
