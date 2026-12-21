@@ -47,7 +47,7 @@ class OtherListResetFlowTest {
             coEvery { reset() } returns Unit
             resetFlow.onResetClick()
             resetFlow.onResetConfirm()
-            assertEquals(OtherListResetUiState(resetSucceeded = true), resetFlow.uiState.value)
+            assertEquals(OtherListResetUiState(status = ResetStatus.Succeeded), resetFlow.uiState.value)
             resetFlow.consumeResetResult()
             assertEquals(OtherListResetUiState(), resetFlow.uiState.value)
             coVerify(exactly = 1) { reset() }
@@ -69,7 +69,7 @@ class OtherListResetFlowTest {
             assertFalse(resetFlow.uiState.value.showResetConfirmDialog)
             completion.complete(Unit)
             job.join()
-            assertEquals(OtherListResetUiState(resetSucceeded = true), resetFlow.uiState.value)
+            assertEquals(OtherListResetUiState(status = ResetStatus.Succeeded), resetFlow.uiState.value)
             coVerify(exactly = 1) { reset() }
             confirmVerified(reset)
         }
@@ -85,7 +85,7 @@ class OtherListResetFlowTest {
                 coEvery { reset() } throws error
                 resetFlow.onResetClick()
                 resetFlow.onResetConfirm()
-                assertEquals(OtherListResetUiState(resetSucceeded = false), resetFlow.uiState.value)
+                assertEquals(OtherListResetUiState(status = ResetStatus.Failed), resetFlow.uiState.value)
                 val completion = CompletableDeferred<Unit>()
                 coEvery { reset() } coAnswers { completion.await() }
                 resetFlow.onResetClick()
@@ -94,7 +94,7 @@ class OtherListResetFlowTest {
                 assertNull(resetFlow.uiState.value.resetSucceeded)
                 completion.complete(Unit)
                 job.join()
-                assertEquals(OtherListResetUiState(resetSucceeded = true), resetFlow.uiState.value)
+                assertEquals(OtherListResetUiState(status = ResetStatus.Succeeded), resetFlow.uiState.value)
                 coVerify(exactly = 2) { reset() }
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(reset, errorCapture)

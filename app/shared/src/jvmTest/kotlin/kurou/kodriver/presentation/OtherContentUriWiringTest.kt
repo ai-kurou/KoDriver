@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.setMain
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListUiState
 import kurou.kodriver.feature.otherlist.OtherListViewModel
+import kurou.kodriver.feature.otherlist.ResetStatus
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -66,13 +67,13 @@ class OtherContentUriWiringTest {
         every { viewModel.consumeAutoReadoutSettingsResetResult() } returns Unit
         every { viewModel.consumeManualReadoutSettingsResetResult() } returns Unit
         every { viewModel.onResetClick() } answers {
-            state.update { it.copy(reset = it.reset.copy(showResetConfirmDialog = true)) }
+            state.update { it.copy(reset = it.reset.copy(status = ResetStatus.Confirming)) }
         }
         every { viewModel.onResetDismiss() } answers {
-            state.update { it.copy(reset = it.reset.copy(showResetConfirmDialog = false)) }
+            state.update { it.copy(reset = it.reset.copy(status = ResetStatus.Idle)) }
         }
         every { viewModel.onResetConfirm() } answers {
-            state.update { it.copy(reset = it.reset.copy(showResetConfirmDialog = false)) }
+            state.update { it.copy(reset = it.reset.copy(status = ResetStatus.Idle)) }
         }
         startKoin { modules(module { single { viewModel } }) }
         try {
@@ -110,17 +111,17 @@ class OtherContentUriWiringTest {
         every { viewModel.consumeResetResult() } returns Unit
         every { viewModel.onAutoReadoutSettingsResetClick() } answers {
             state.update {
-                it.copy(autoReadoutSettingsReset = it.autoReadoutSettingsReset.copy(showResetConfirmDialog = true))
+                it.copy(autoReadoutSettingsReset = it.autoReadoutSettingsReset.copy(status = ResetStatus.Confirming))
             }
         }
         every { viewModel.onAutoReadoutSettingsResetDismiss() } answers {
             state.update {
-                it.copy(autoReadoutSettingsReset = it.autoReadoutSettingsReset.copy(showResetConfirmDialog = false))
+                it.copy(autoReadoutSettingsReset = it.autoReadoutSettingsReset.copy(status = ResetStatus.Idle))
             }
         }
         every { viewModel.onAutoReadoutSettingsResetConfirm() } answers {
             state.update {
-                it.copy(autoReadoutSettingsReset = it.autoReadoutSettingsReset.copy(showResetConfirmDialog = false))
+                it.copy(autoReadoutSettingsReset = it.autoReadoutSettingsReset.copy(status = ResetStatus.Idle))
             }
         }
         startKoin { modules(module { single { viewModel } }) }
@@ -159,17 +160,19 @@ class OtherContentUriWiringTest {
         every { viewModel.consumeResetResult() } returns Unit
         every { viewModel.onManualReadoutSettingsResetClick() } answers {
             state.update {
-                it.copy(manualReadoutSettingsReset = it.manualReadoutSettingsReset.copy(showResetConfirmDialog = true))
+                it.copy(
+                    manualReadoutSettingsReset = it.manualReadoutSettingsReset.copy(status = ResetStatus.Confirming),
+                )
             }
         }
         every { viewModel.onManualReadoutSettingsResetDismiss() } answers {
             state.update {
-                it.copy(manualReadoutSettingsReset = it.manualReadoutSettingsReset.copy(showResetConfirmDialog = false))
+                it.copy(manualReadoutSettingsReset = it.manualReadoutSettingsReset.copy(status = ResetStatus.Idle))
             }
         }
         every { viewModel.onManualReadoutSettingsResetConfirm() } answers {
             state.update {
-                it.copy(manualReadoutSettingsReset = it.manualReadoutSettingsReset.copy(showResetConfirmDialog = false))
+                it.copy(manualReadoutSettingsReset = it.manualReadoutSettingsReset.copy(status = ResetStatus.Idle))
             }
         }
         startKoin { modules(module { single { viewModel } }) }

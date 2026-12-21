@@ -182,7 +182,7 @@ class TelemetryLogListPaneHostTest {
         var consumed = false
         rule.setContent {
             DetailPane(
-                uiState = previewTelemetryLogListUiState.copy(deleteSucceeded = true),
+                uiState = previewTelemetryLogListUiState.copy(deleteStatus = TelemetryLogDeleteStatus.Succeeded),
                 onDeleteResultConsumed = { consumed = true },
             )
         }
@@ -194,7 +194,7 @@ class TelemetryLogListPaneHostTest {
     @Test
     fun `削除失敗をスナックバーで通知する`() {
         rule.setContent {
-            DetailPane(uiState = previewTelemetryLogListUiState.copy(deleteSucceeded = false))
+            DetailPane(uiState = previewTelemetryLogListUiState.copy(deleteStatus = TelemetryLogDeleteStatus.Failed))
         }
 
         rule.onNodeWithText("ログの削除に失敗しました").assertExists()

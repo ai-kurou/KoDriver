@@ -135,7 +135,7 @@ class OtherListContentTest {
         rule.setContent {
             KoDriverTheme {
                 OtherListContent(
-                    uiState = OtherListUiState(reset = OtherListResetUiState(showResetConfirmDialog = true)),
+                    uiState = OtherListUiState(reset = OtherListResetUiState(status = ResetStatus.Confirming)),
                     onItemSelected = {},
                     onClearSelectedItem = {},
                     onResetConfirm = { confirmed++ },
@@ -157,7 +157,13 @@ class OtherListContentTest {
         rule.setContent {
             KoDriverTheme {
                 OtherListContent(
-                    uiState = OtherListUiState(reset = OtherListResetUiState(resetSucceeded = succeeded)),
+                    uiState =
+                        OtherListUiState(
+                            reset =
+                                OtherListResetUiState(
+                                    status = succeeded.toResetStatus(),
+                                ),
+                        ),
                     onItemSelected = {},
                     onClearSelectedItem = {},
                     onResetResultConsumed = { consumed++ },
@@ -179,7 +185,7 @@ class OtherListContentTest {
             KoDriverTheme {
                 if (visible) {
                     OtherListContent(
-                        uiState = OtherListUiState(reset = OtherListResetUiState(resetSucceeded = true)),
+                        uiState = OtherListUiState(reset = OtherListResetUiState(status = ResetStatus.Succeeded)),
                         onItemSelected = {},
                         onClearSelectedItem = {},
                         onResetResultConsumed = { consumed++ },
@@ -719,3 +725,10 @@ class OtherListContentTest {
         assertTrue(detailLeft >= 520f, "詳細ペインの左端: $detailLeft")
     }
 }
+
+private fun Boolean?.toResetStatus(): ResetStatus =
+    when (this) {
+        true -> ResetStatus.Succeeded
+        false -> ResetStatus.Failed
+        null -> ResetStatus.Idle
+    }
