@@ -376,6 +376,29 @@ class OtherListPaneTest {
     }
 
     @Test
+    fun `Windows側で自動起動が無効でも案内は自動起動の項目にだけ表示する`() {
+        rule.setContent {
+            OtherListPane(
+                uiState =
+                    OtherListUiState(
+                        items = listOf(OtherListItemType.Startup, OtherListItemType.AutoSwitchSimulator),
+                        startupEnabled = true,
+                        startupDisabledByOs = true,
+                    ),
+                onItemClick = {},
+                onOverlayVisibleChange = {},
+                onKeepScreenOnChange = {},
+                onDynamicColorEnabledChange = {},
+                onHapticFeedbackEnabledChange = {},
+                onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
+            )
+        }
+
+        rule.onAllNodes(hasText("Windowsの設定で無効になっています", substring = true)).assertCountEquals(1)
+    }
+
+    @Test
     fun `Windows側で自動起動が無効でない場合は案内を表示しない`() {
         rule.setContent {
             OtherListPane(
