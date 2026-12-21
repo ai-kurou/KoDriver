@@ -79,7 +79,7 @@ internal fun TelemetryLogListPaneHostContent(
     val snackbarHostState = remember { SnackbarHostState() }
     TelemetryLogResultSnackbarEffect(
         snackbarHostState = snackbarHostState,
-        succeeded = uiState.deleteSucceeded,
+        status = uiState.deleteStatus,
         successMessage = stringResource(Res.string.telemetry_log_delete_success),
         failureMessage = stringResource(Res.string.telemetry_log_delete_failure),
         onResultConsumed = onDeleteResultConsumed,
@@ -127,15 +127,20 @@ internal fun TelemetryLogListPaneHostContent(
 @Composable
 private fun TelemetryLogResultSnackbarEffect(
     snackbarHostState: SnackbarHostState,
-    succeeded: Boolean?,
+    status: TelemetryLogDeleteStatus,
     successMessage: String,
     failureMessage: String,
     onResultConsumed: () -> Unit,
 ) {
     val currentOnResultConsumed by rememberUpdatedState(onResultConsumed)
-    LaunchedEffect(succeeded) {
-        val result = succeeded ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(if (result) successMessage else failureMessage)
+    LaunchedEffect(status) {
+        val message =
+            when (status) {
+                TelemetryLogDeleteStatus.Succeeded -> successMessage
+                TelemetryLogDeleteStatus.Failed -> failureMessage
+                TelemetryLogDeleteStatus.Idle, TelemetryLogDeleteStatus.Deleting -> return@LaunchedEffect
+            }
+        snackbarHostState.showSnackbar(message)
         currentOnResultConsumed()
     }
 }
