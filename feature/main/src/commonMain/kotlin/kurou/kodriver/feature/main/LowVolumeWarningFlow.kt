@@ -17,12 +17,18 @@ internal class LowVolumeWarningFlow(
             .onEach { if (it == null) resetDismissal() }
             .combine(dismissed) { warning, isDismissed ->
                 if (warning == null || isDismissed) {
-                    LowVolumeWarningUiState()
+                    LowVolumeWarningUiState.Hidden
                 } else {
-                    LowVolumeWarningUiState(warning.deviceVolume, warning.soundVolume, warning.silentCause?.toReason())
+                    warning.toUiState()
                 }
             }
 }
+
+private fun LowVolumeWarning.toUiState(): LowVolumeWarningUiState =
+    when (this) {
+        is LowVolumeWarning.Silent -> LowVolumeWarningUiState.Silent(cause.toReason())
+        is LowVolumeWarning.LowVolume -> LowVolumeWarningUiState.LowVolume(deviceVolume, soundVolume)
+    }
 
 private fun SilentOutputCause.toReason(): SilentOutputReason =
     when (this) {

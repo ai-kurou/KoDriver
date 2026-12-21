@@ -37,33 +37,33 @@ class LowVolumeBannerTest {
 
     @Test
     fun `端末音量だけの警告文言を表示する`() {
-        show(LowVolumeWarningUiState(deviceVolume = 20))
+        show(LowVolumeWarningUiState.LowVolume(20, null))
         rule.onNodeWithText("端末の音量が低くなっています").assertIsDisplayed()
         rule.onNodeWithText("KoDriverの音量が低くなっています").assertDoesNotExist()
     }
 
     @Test
     fun `KoDriver音量だけの警告文言を表示する`() {
-        show(LowVolumeWarningUiState(soundVolume = 20))
+        show(LowVolumeWarningUiState.LowVolume(null, 20))
         rule.onNodeWithText("KoDriverの音量が低くなっています").assertIsDisplayed()
         rule.onNodeWithText("端末の音量が低くなっています").assertDoesNotExist()
     }
 
     @Test
     fun `両方の警告文言を表示する`() {
-        show(LowVolumeWarningUiState(deviceVolume = 20, soundVolume = 30))
+        show(LowVolumeWarningUiState.LowVolume(20, 30))
         rule.onNodeWithText("端末とKoDriverの音量が低くなっています").assertIsDisplayed()
     }
 
     @Test
     fun `出力先がない警告文言を表示する`() {
-        show(LowVolumeWarningUiState(silentReason = SilentOutputReason.NoOutputDevice))
+        show(LowVolumeWarningUiState.Silent(SilentOutputReason.NoOutputDevice))
         rule.onNodeWithText("音声の出力先がありません。スピーカーやイヤホンを接続してください").assertIsDisplayed()
     }
 
     @Test
     fun `ミュートの警告文言を音量値より優先して表示する`() {
-        show(LowVolumeWarningUiState(deviceVolume = 0, silentReason = SilentOutputReason.Muted))
+        show(LowVolumeWarningUiState.Silent(SilentOutputReason.Muted))
         rule.onNodeWithText("端末がミュートされています。読み上げが聞こえません").assertIsDisplayed()
         rule.onNodeWithText("端末の音量が低くなっています").assertDoesNotExist()
     }
@@ -76,7 +76,7 @@ class LowVolumeBannerTest {
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {
                 AppTheme {
-                    LowVolumeBanner(LowVolumeWarningUiState(deviceVolume = 20), onClick, onDismiss)
+                    LowVolumeBanner(LowVolumeWarningUiState.LowVolume(20, null), onClick, onDismiss)
                 }
             }
         }
@@ -96,7 +96,7 @@ class LowVolumeBannerTest {
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {
                 AppTheme {
-                    LowVolumeBanner(LowVolumeWarningUiState(soundVolume = 20), onClick, onDismiss)
+                    LowVolumeBanner(LowVolumeWarningUiState.LowVolume(null, 20), onClick, onDismiss)
                 }
             }
         }
@@ -111,7 +111,7 @@ class LowVolumeBannerTest {
 
     @Test
     fun `閉じる領域の右に本文があり本文の右にシェブロンがある`() {
-        show(LowVolumeWarningUiState(deviceVolume = 20, soundVolume = 30))
+        show(LowVolumeWarningUiState.LowVolume(20, 30))
 
         val closeBounds = unmergedBounds(rule.onNodeWithContentDescription("音量警告を閉じる", useUnmergedTree = true))
         val messageBounds = unmergedBounds(rule.onNodeWithTag("lowVolumeBannerMessage", useUnmergedTree = true))
@@ -123,14 +123,14 @@ class LowVolumeBannerTest {
 
     @Test
     fun `文字サイズを拡大するとバナーの高さが文言に追従して伸びる`() {
-        val uiState = LowVolumeWarningUiState(deviceVolume = 20, soundVolume = 30)
+        val uiState = LowVolumeWarningUiState.LowVolume(20, 30)
         var fontScale by mutableFloatStateOf(1f)
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 AppTheme {
                     LowVolumeBanner(
-                        LowVolumeWarningUiState(deviceVolume = 20, soundVolume = 30),
+                        LowVolumeWarningUiState.LowVolume(20, 30),
                         onClick,
                         onDismiss,
                     )

@@ -22,14 +22,14 @@ class LowVolumeWarningFlowTest {
     fun `警告の音量を表示状態へ反映する`() =
         runTest {
             listOf(
-                LowVolumeWarning(deviceVolume = 20, soundVolume = null),
-                LowVolumeWarning(deviceVolume = null, soundVolume = 30),
-                LowVolumeWarning(deviceVolume = 20, soundVolume = 30),
+                LowVolumeWarning.LowVolume(deviceVolume = 20, soundVolume = null),
+                LowVolumeWarning.LowVolume(deviceVolume = null, soundVolume = 30),
+                LowVolumeWarning.LowVolume(deviceVolume = 20, soundVolume = 30),
             ).forEach { warning ->
                 val flow = LowVolumeWarningFlow(flowOf(warning), flowOf(false)) { error("警告中はリセットしない") }
 
                 assertEquals(
-                    LowVolumeWarningUiState(warning.deviceVolume, warning.soundVolume),
+                    LowVolumeWarningUiState.LowVolume(warning.deviceVolume, warning.soundVolume),
                     flow.uiState.first(),
                 )
             }
@@ -42,12 +42,12 @@ class LowVolumeWarningFlowTest {
                 SilentOutputCause.NoOutputDevice to SilentOutputReason.NoOutputDevice,
                 SilentOutputCause.Muted to SilentOutputReason.Muted,
             ).forEach { (cause, reason) ->
-                val warning = flowOf(LowVolumeWarning(null, null, cause))
+                val warning = flowOf(LowVolumeWarning.Silent(cause))
                 val flow = LowVolumeWarningFlow(warning, flowOf(false)) { error("警告中はリセットしない") }
 
                 val state = flow.uiState.first()
 
-                assertEquals(LowVolumeWarningUiState(silentReason = reason), state)
+                assertEquals(LowVolumeWarningUiState.Silent(reason), state)
                 assertEquals(true, state.isVisible)
             }
         }
@@ -55,7 +55,7 @@ class LowVolumeWarningFlowTest {
     @Test
     fun `閉じた警告は音量が変化しても非表示を維持する`() =
         runTest {
-            val warnings = MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning(20, 30))
+            val warnings = MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning.LowVolume(20, 30))
             val dismissed = MutableStateFlow(false)
             val flow = LowVolumeWarningFlow(warnings, dismissed) { error("警告中はリセットしない") }
             val states = mutableListOf<LowVolumeWarningUiState>()
@@ -66,16 +66,16 @@ class LowVolumeWarningFlowTest {
 
             dismissed.update { true }
             runCurrent()
-            assertEquals(LowVolumeWarningUiState(), states.last())
-            warnings.update { LowVolumeWarning(10, 15) }
+            assertEquals(LowVolumeWarningUiState.Hidden, states.last())
+            warnings.update { LowVolumeWarning.LowVolume(10, 15) }
             runCurrent()
-            assertEquals(LowVolumeWarningUiState(), states.last())
+            assertEquals(LowVolumeWarningUiState.Hidden, states.last())
         }
 
     @Test
     fun `警告解消で閉じた状態をリセットし次の警告を表示する`() =
         runTest {
-            val warnings = MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning(20, null))
+            val warnings = MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning.LowVolume(20, null))
             val dismissed = MutableStateFlow(true)
             val flow = LowVolumeWarningFlow(warnings, dismissed) { dismissed.update { false } }
             val states = mutableListOf<LowVolumeWarningUiState>()
@@ -83,15 +83,15 @@ class LowVolumeWarningFlowTest {
                 flow.uiState.collect { states += it }
             }
             runCurrent()
-            assertEquals(LowVolumeWarningUiState(), states.last())
+            assertEquals(LowVolumeWarningUiState.Hidden, states.last())
 
             warnings.update { null }
             runCurrent()
             assertFalse(dismissed.value)
-            assertEquals(LowVolumeWarningUiState(), states.last())
-            warnings.update { LowVolumeWarning(25, null) }
+            assertEquals(LowVolumeWarningUiState.Hidden, states.last())
+            warnings.update { LowVolumeWarning.LowVolume(25, null) }
             runCurrent()
-            assertEquals(LowVolumeWarningUiState(deviceVolume = 25), states.last())
+            assertEquals(LowVolumeWarningUiState.LowVolume(25, null), states.last())
         }
 
     @Test
@@ -104,7 +104,7 @@ class LowVolumeWarningFlowTest {
             assertEquals(0, warnings.subscriptionCount.value)
 
             repeat(2) {
-                assertEquals(LowVolumeWarningUiState(), flow.uiState.first())
+                assertEquals(LowVolumeWarningUiState.Hidden, flow.uiState.first())
             }
             assertEquals(2, resets)
             assertEquals(0, warnings.subscriptionCount.value)

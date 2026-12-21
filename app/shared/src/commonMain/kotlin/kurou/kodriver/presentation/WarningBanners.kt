@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.feature.main.LowVolumeWarningUiState
+import kurou.kodriver.feature.main.isVisible
 import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
 
 // 接続バナーとTTS警告バナーの間に背景色の隙間として見せる1dp。

@@ -316,7 +316,7 @@ internal fun AppScreenContent(
     layoutType: NavigationSuiteType? = null,
     bannerUiState: ConnectionBannerUiState = ConnectionBannerUiState(),
     ttsUnavailableGuidance: TtsUnavailableGuidance? = null,
-    lowVolumeWarning: LowVolumeWarningUiState = LowVolumeWarningUiState(),
+    lowVolumeWarning: LowVolumeWarningUiState = LowVolumeWarningUiState.Hidden,
     onLowVolumeBannerClick: () -> Unit = {},
     onLowVolumeBannerDismiss: () -> Unit = {},
     onTtsAction: () -> Unit = {},

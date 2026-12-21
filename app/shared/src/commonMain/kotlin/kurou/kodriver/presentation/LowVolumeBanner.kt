@@ -48,12 +48,25 @@ internal fun LowVolumeBanner(
     val haptic = LocalHapticFeedback.current
     val contentColor = AppExtendedColors.current.onWarningContainer
     val message =
-        when {
-            uiState.silentReason == SilentOutputReason.NoOutputDevice -> Res.string.silent_output_no_device
-            uiState.silentReason == SilentOutputReason.Muted -> Res.string.silent_output_muted
-            uiState.deviceVolume != null && uiState.soundVolume != null -> Res.string.low_volume_both
-            uiState.deviceVolume != null -> Res.string.low_volume_device
-            else -> Res.string.low_volume_sound
+        when (uiState) {
+            LowVolumeWarningUiState.Hidden -> {
+                return
+            }
+
+            is LowVolumeWarningUiState.Silent -> {
+                when (uiState.reason) {
+                    SilentOutputReason.NoOutputDevice -> Res.string.silent_output_no_device
+                    SilentOutputReason.Muted -> Res.string.silent_output_muted
+                }
+            }
+
+            is LowVolumeWarningUiState.LowVolume -> {
+                when {
+                    uiState.deviceVolume != null && uiState.soundVolume != null -> Res.string.low_volume_both
+                    uiState.deviceVolume != null -> Res.string.low_volume_device
+                    else -> Res.string.low_volume_sound
+                }
+            }
         }
     Box(
         modifier =
@@ -106,7 +119,7 @@ internal fun LowVolumeBanner(
                 ) {
                     Crossfade(
                         targetState =
-                            if (uiState.deviceVolume != null && uiState.silentReason == null) {
+                            if (uiState is LowVolumeWarningUiState.LowVolume && uiState.deviceVolume != null) {
                                 MaterialSymbols.VOLUME_DOWN
                             } else {
                                 MaterialSymbols.VOLUME_OFF

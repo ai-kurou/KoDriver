@@ -24,9 +24,9 @@ class LowVolumeBannerScreenshotTest {
             AppTheme(darkTheme = darkTheme) {
                 Surface {
                     Column(modifier = Modifier.requiredWidth(360.dp)) {
-                        LowVolumeBanner(LowVolumeWarningUiState(deviceVolume = 20), {}, {})
-                        LowVolumeBanner(LowVolumeWarningUiState(soundVolume = 20), {}, {})
-                        LowVolumeBanner(LowVolumeWarningUiState(deviceVolume = 20, soundVolume = 20), {}, {})
+                        LowVolumeBanner(LowVolumeWarningUiState.LowVolume(20, null), {}, {})
+                        LowVolumeBanner(LowVolumeWarningUiState.LowVolume(null, 20), {}, {})
+                        LowVolumeBanner(LowVolumeWarningUiState.LowVolume(20, 20), {}, {})
                     }
                 }
             }
