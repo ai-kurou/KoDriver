@@ -17,6 +17,20 @@ internal data class ManualReadoutSetDetailUiState(
     val hotkeyConflict: ManualReadoutHotkeyConflict? = null,
     val isTextToSpeechAvailable: Boolean = false,
     val isPreviewing: Boolean = false,
-    val isLoading: Boolean = true,
-    val deleted: Boolean = false,
-)
+    val loadStatus: SetLoadStatus = SetLoadStatus.Loading,
+) {
+    val isLoading: Boolean get() = loadStatus == SetLoadStatus.Loading
+    val deleted: Boolean get() = loadStatus == SetLoadStatus.Deleted
+}
+
+/** セットの読み込みから削除までの状態。読み込み中のまま削除済みになる、のような矛盾を作れないようにする。 */
+internal enum class SetLoadStatus {
+    /** セットの読み込み前。 */
+    Loading,
+
+    /** 読み込み済み。セットが存在しない場合も含む。 */
+    Loaded,
+
+    /** このセットが削除された。 */
+    Deleted,
+}

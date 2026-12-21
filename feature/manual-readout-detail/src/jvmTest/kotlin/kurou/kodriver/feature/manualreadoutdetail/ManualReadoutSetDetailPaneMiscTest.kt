@@ -109,7 +109,11 @@ class ManualReadoutSetDetailPaneMiscTest {
     fun `未対応項目と見つからない状態を表示する`() {
         val state =
             mutableStateOf(
-                ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, setNumber = 1, isLoading = false),
+                ManualReadoutSetDetailUiState(
+                    simulatorId = Simulator.LmuWindows.id,
+                    setNumber = 1,
+                    loadStatus = SetLoadStatus.Loaded,
+                ),
             )
         rule.setContent {
             KoDriverTheme {
@@ -119,7 +123,7 @@ class ManualReadoutSetDetailPaneMiscTest {
         rule.onNodeWithText("このシミュレーターで選べる項目はまだありません").assertExists()
         rule.runOnIdle {
             state.value =
-                ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, isLoading = false)
+                ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, loadStatus = SetLoadStatus.Loaded)
         }
         rule.onNodeWithText("セットが見つかりません").assertExists()
         rule.onNodeWithContentDescription("セットを削除").assertDoesNotExist()
