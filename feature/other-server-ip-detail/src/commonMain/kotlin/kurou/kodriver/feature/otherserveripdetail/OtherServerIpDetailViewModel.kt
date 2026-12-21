@@ -87,22 +87,27 @@ internal class OtherServerIpDetailViewModel(
     }
 
     fun onSave() {
-        if (_mutable.value.saveStatus == ServerIpSaveStatus.Checking) return
-        val ip = (_mutable.value.userInput ?: savedIp.value).orEmpty()
-        viewModelScope.launchCapturingErrors {
-            _mutable.update { it.copy(saveStatus = ServerIpSaveStatus.Checking) }
-            try {
-                applySaveResult(saveServerIpWithConnectivityCheck(ip))
-            } finally {
-                _mutable.update { it.copy(saveStatus = it.saveStatus.finishChecking()) }
-            }
-        }
+        save(checkConnectivity = true)
     }
 
     fun onSaveAnyway() {
+        save(checkConnectivity = false)
+    }
+
+    private fun save(checkConnectivity: Boolean) {
+        // 確認中は二重実行を避ける。保存済みは画面遷移待ちなので、再保存で結果を上書きさせない
+        val current = _mutable.value.saveStatus
+        if (current == ServerIpSaveStatus.Checking || current == ServerIpSaveStatus.Saved) return
         val ip = (_mutable.value.userInput ?: savedIp.value).orEmpty()
+        // 接続警告を承知で保存した場合に失敗しても、警告（このまま保存）の選択肢を残す
+        val failureStatus = if (checkConnectivity) ServerIpSaveStatus.Failed else ServerIpSaveStatus.Unreachable
         viewModelScope.launchCapturingErrors {
-            applySaveResult(saveServerIpWithConnectivityCheck(ip, checkConnectivity = false))
+            _mutable.update { it.copy(saveStatus = ServerIpSaveStatus.Checking) }
+            try {
+                applySaveResult(saveServerIpWithConnectivityCheck(ip, checkConnectivity), failureStatus)
+            } finally {
+                _mutable.update { it.copy(saveStatus = it.saveStatus.finishChecking()) }
+            }
         }
     }
 
@@ -110,11 +115,14 @@ internal class OtherServerIpDetailViewModel(
         _mutable.update { OtherServerIpDetailMutableState() }
     }
 
-    private fun applySaveResult(result: SaveServerIpResult) {
+    private fun applySaveResult(
+        result: SaveServerIpResult,
+        failureStatus: ServerIpSaveStatus,
+    ) {
         when (result) {
             SaveServerIpResult.Saved -> _mutable.update { it.copy(saveStatus = ServerIpSaveStatus.Saved) }
             SaveServerIpResult.Unreachable -> _mutable.update { it.copy(saveStatus = ServerIpSaveStatus.Unreachable) }
-            SaveServerIpResult.SaveFailed -> _mutable.update { it.copy(saveStatus = ServerIpSaveStatus.Failed) }
+            SaveServerIpResult.SaveFailed -> _mutable.update { it.copy(saveStatus = failureStatus) }
             SaveServerIpResult.InvalidIp -> Unit
         }
     }
