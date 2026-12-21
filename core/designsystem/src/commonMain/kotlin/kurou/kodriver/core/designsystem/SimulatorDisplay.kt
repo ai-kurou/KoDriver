@@ -21,10 +21,25 @@ import kurou.kodriver.core.designsystem.generated.resources.simulator_name_lmu_w
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-internal const val LMU_WINDOWS_ID = "lmu_windows"
-internal const val GT7_PS5_ID = "gt7_ps5"
-internal const val ACE_WINDOWS_ID = "ace_windows"
-internal const val ACR_WINDOWS_ID = "acr_windows"
+/**
+ * このモジュールが画像・表示名を持つシミュレーター。[id] は `Simulator.id` と一致させる。
+ * 文字列IDを一度ここへ変換してから `when` で分岐することで、追加時の書き忘れをコンパイルエラーにする。
+ */
+internal enum class SimulatorUiId(
+    val id: String,
+) {
+    LmuWindows("lmu_windows"),
+    Gt7Ps5("gt7_ps5"),
+    AceWindows("ace_windows"),
+    AcrWindows("acr_windows"),
+    ;
+
+    companion object {
+        fun fromId(id: String): SimulatorUiId? = entries.firstOrNull { it.id == id }
+
+        fun require(id: String): SimulatorUiId = fromId(id) ?: error("未対応のsimulatorId: $id")
+    }
+}
 
 /**
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
@@ -32,23 +47,21 @@ internal const val ACR_WINDOWS_ID = "acr_windows"
  */
 @Composable
 public fun simulatorDisplayName(simulatorId: String): String =
-    when (simulatorId) {
-        LMU_WINDOWS_ID -> stringResource(Res.string.simulator_name_lmu_windows)
-        GT7_PS5_ID -> stringResource(Res.string.simulator_name_gt7_ps5)
-        ACE_WINDOWS_ID -> stringResource(Res.string.simulator_name_ace_windows)
-        ACR_WINDOWS_ID -> stringResource(Res.string.simulator_name_acr_windows)
-        else -> error("未対応のsimulatorId: $simulatorId")
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.LmuWindows -> stringResource(Res.string.simulator_name_lmu_windows)
+        SimulatorUiId.Gt7Ps5 -> stringResource(Res.string.simulator_name_gt7_ps5)
+        SimulatorUiId.AceWindows -> stringResource(Res.string.simulator_name_ace_windows)
+        SimulatorUiId.AcrWindows -> stringResource(Res.string.simulator_name_acr_windows)
     }
 
 /** [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。 */
 @Composable
 public fun simulatorIcon(simulatorId: String): Painter =
-    when (simulatorId) {
-        GT7_PS5_ID -> painterResource(Res.drawable.gt7)
-        LMU_WINDOWS_ID -> painterResource(Res.drawable.lmu)
-        ACE_WINDOWS_ID -> painterResource(Res.drawable.ace)
-        ACR_WINDOWS_ID -> painterResource(Res.drawable.acr)
-        else -> error("未対応のsimulatorId: $simulatorId")
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.Gt7Ps5 -> painterResource(Res.drawable.gt7)
+        SimulatorUiId.LmuWindows -> painterResource(Res.drawable.lmu)
+        SimulatorUiId.AceWindows -> painterResource(Res.drawable.ace)
+        SimulatorUiId.AcrWindows -> painterResource(Res.drawable.acr)
     }
 
 /**
@@ -57,12 +70,11 @@ public fun simulatorIcon(simulatorId: String): Painter =
  */
 @Composable
 public fun simulatorLargeImage(simulatorId: String): Painter =
-    when (simulatorId) {
-        GT7_PS5_ID -> painterResource(Res.drawable.gt7_large)
-        LMU_WINDOWS_ID -> painterResource(Res.drawable.lmu_large)
-        ACE_WINDOWS_ID -> painterResource(Res.drawable.ace_large)
-        ACR_WINDOWS_ID -> painterResource(Res.drawable.acr_large)
-        else -> error("未対応のsimulatorId: $simulatorId")
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.Gt7Ps5 -> painterResource(Res.drawable.gt7_large)
+        SimulatorUiId.LmuWindows -> painterResource(Res.drawable.lmu_large)
+        SimulatorUiId.AceWindows -> painterResource(Res.drawable.ace_large)
+        SimulatorUiId.AcrWindows -> painterResource(Res.drawable.acr_large)
     }
 
 /**
@@ -71,11 +83,10 @@ public fun simulatorLargeImage(simulatorId: String): Painter =
  */
 @Composable
 public fun simulatorLogoImage(simulatorId: String): Painter? =
-    when (simulatorId) {
-        GT7_PS5_ID -> painterResource(Res.drawable.gt7_logo)
-        LMU_WINDOWS_ID -> painterResource(Res.drawable.lmu_logo)
-        ACE_WINDOWS_ID, ACR_WINDOWS_ID -> null
-        else -> error("未対応のsimulatorId: $simulatorId")
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.Gt7Ps5 -> painterResource(Res.drawable.gt7_logo)
+        SimulatorUiId.LmuWindows -> painterResource(Res.drawable.lmu_logo)
+        SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows -> null
     }
 
 /**
@@ -84,10 +95,14 @@ public fun simulatorLogoImage(simulatorId: String): Painter? =
  */
 @Composable
 public fun simulatorPlatformLabel(simulatorId: String): String? =
-    when (simulatorId) {
-        LMU_WINDOWS_ID, ACE_WINDOWS_ID, ACR_WINDOWS_ID -> stringResource(Res.string.platform_label_windows)
-        GT7_PS5_ID -> null
-        else -> error("未対応のsimulatorId: $simulatorId")
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows -> {
+            stringResource(Res.string.platform_label_windows)
+        }
+
+        SimulatorUiId.Gt7Ps5 -> {
+            null
+        }
     }
 
 /**
@@ -96,10 +111,9 @@ public fun simulatorPlatformLabel(simulatorId: String): String? =
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
  */
 public fun simulatorShortName(simulatorId: String): String =
-    when (simulatorId) {
-        LMU_WINDOWS_ID -> "LMU (Win)"
-        GT7_PS5_ID -> "GT7"
-        ACE_WINDOWS_ID -> "ACE (Win)"
-        ACR_WINDOWS_ID -> "ACR (Win)"
-        else -> error("未対応のsimulatorId: $simulatorId")
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.LmuWindows -> "LMU (Win)"
+        SimulatorUiId.Gt7Ps5 -> "GT7"
+        SimulatorUiId.AceWindows -> "ACE (Win)"
+        SimulatorUiId.AcrWindows -> "ACR (Win)"
     }
