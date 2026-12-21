@@ -70,13 +70,14 @@ class OtherListViewModelAutoReadoutSettingsResetTest : OtherListViewModelTestFix
             viewModel.onAutoReadoutSettingsResetConfirm()
             val state =
                 viewModel.uiState.first {
-                    it.autoReadoutSettingsReset.resetSucceeded != null && !it.autoReadoutSettingsReset.isResetting
+                    it.autoReadoutSettingsReset.status == ResetStatus.Succeeded ||
+                        it.autoReadoutSettingsReset.status == ResetStatus.Failed
                 }
             assertEquals(selectedState.copy(autoReadoutSettingsReset = state.autoReadoutSettingsReset), state)
-            assertEquals(true, state.autoReadoutSettingsReset.resetSucceeded)
+            assertEquals(ResetStatus.Succeeded, state.autoReadoutSettingsReset.status)
             assertFalse(state.autoReadoutSettingsReset.showResetConfirmDialog)
             viewModel.consumeAutoReadoutSettingsResetResult()
-            val consumedState = viewModel.uiState.first { it.autoReadoutSettingsReset.resetSucceeded == null }
+            val consumedState = viewModel.uiState.first { it.autoReadoutSettingsReset.status == ResetStatus.Idle }
             assertEquals(selectedState, consumedState)
             coVerify(exactly = 1) { autoReadoutSettingsResetter.resetToDefault() }
             confirmVerified(autoReadoutSettingsResetter)
@@ -105,9 +106,10 @@ class OtherListViewModelAutoReadoutSettingsResetTest : OtherListViewModelTestFix
             viewModel.onAutoReadoutSettingsResetConfirm()
             val state =
                 viewModel.uiState.first {
-                    it.autoReadoutSettingsReset.resetSucceeded != null && !it.autoReadoutSettingsReset.isResetting
+                    it.autoReadoutSettingsReset.status == ResetStatus.Succeeded ||
+                        it.autoReadoutSettingsReset.status == ResetStatus.Failed
                 }
-            assertEquals(false, state.autoReadoutSettingsReset.resetSucceeded)
+            assertEquals(ResetStatus.Failed, state.autoReadoutSettingsReset.status)
             assertFalse(state.autoReadoutSettingsReset.showResetConfirmDialog)
             viewModel.onAutoReadoutSettingsResetClick()
             val shownState = viewModel.uiState.first { it.autoReadoutSettingsReset.showResetConfirmDialog }
@@ -148,9 +150,10 @@ class OtherListViewModelAutoReadoutSettingsResetTest : OtherListViewModelTestFix
             completion.complete(Unit)
             val resultState =
                 viewModel.uiState.first {
-                    it.autoReadoutSettingsReset.resetSucceeded != null && !it.autoReadoutSettingsReset.isResetting
+                    it.autoReadoutSettingsReset.status == ResetStatus.Succeeded ||
+                        it.autoReadoutSettingsReset.status == ResetStatus.Failed
                 }
-            assertEquals(true, resultState.autoReadoutSettingsReset.resetSucceeded)
+            assertEquals(ResetStatus.Succeeded, resultState.autoReadoutSettingsReset.status)
             coVerify(exactly = 1) { autoReadoutSettingsResetter.resetToDefault() }
             confirmVerified(autoReadoutSettingsResetter)
         }
