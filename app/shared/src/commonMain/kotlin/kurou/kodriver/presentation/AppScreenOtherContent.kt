@@ -74,38 +74,43 @@ internal fun DebugStateDetailPane(
     }
 }
 
+/** 「その他」タブで同時に開けるダイアログは1つだけなので、種別を1つの状態で持つ。 */
+internal enum class OtherDialog { ReadoutStartSound, Theme, OverlayTextColor, OverlayTextSize }
+
 @Composable
 internal fun DefaultOtherContent(
     selectedSimulatorId: String,
     backHandler: AppBackHandler,
     scrollToTopRequest: Int,
 ) {
-    var showReadoutStartSoundDialog by rememberSaveable { mutableStateOf(false) }
-    var showThemeDialog by rememberSaveable { mutableStateOf(false) }
-    var showOverlayTextColorDialog by rememberSaveable { mutableStateOf(false) }
-    var showOverlayTextSizeDialog by rememberSaveable { mutableStateOf(false) }
-    if (showReadoutStartSoundDialog) {
-        OtherReadoutStartSoundDetailDialog(
-            simulatorId = selectedSimulatorId,
-            onDismiss = { showReadoutStartSoundDialog = false },
-        )
-    }
-    if (showThemeDialog) {
-        OtherThemeDetailDialog(onDismiss = { showThemeDialog = false })
-    }
-    if (showOverlayTextColorDialog) {
-        OtherOverlayTextColorDetailDialog(onDismiss = { showOverlayTextColorDialog = false })
-    }
-    if (showOverlayTextSizeDialog) {
-        OtherOverlayTextSizeDetailDialog(onDismiss = { showOverlayTextSizeDialog = false })
+    var openDialog by rememberSaveable { mutableStateOf<OtherDialog?>(null) }
+    val dismissDialog = { openDialog = null }
+    when (openDialog) {
+        OtherDialog.ReadoutStartSound -> {
+            OtherReadoutStartSoundDetailDialog(simulatorId = selectedSimulatorId, onDismiss = dismissDialog)
+        }
+
+        OtherDialog.Theme -> {
+            OtherThemeDetailDialog(onDismiss = dismissDialog)
+        }
+
+        OtherDialog.OverlayTextColor -> {
+            OtherOverlayTextColorDetailDialog(onDismiss = dismissDialog)
+        }
+
+        OtherDialog.OverlayTextSize -> {
+            OtherOverlayTextSizeDetailDialog(onDismiss = dismissDialog)
+        }
+
+        null -> {}
     }
     OtherContent(
         backHandler = backHandler,
         scrollToTopRequest = scrollToTopRequest,
-        onOpenReadoutStartSoundDialog = { showReadoutStartSoundDialog = true },
-        onOpenThemeDialog = { showThemeDialog = true },
-        onOpenOverlayTextColorDialog = { showOverlayTextColorDialog = true },
-        onOpenOverlayTextSizeDialog = { showOverlayTextSizeDialog = true },
+        onOpenReadoutStartSoundDialog = { openDialog = OtherDialog.ReadoutStartSound },
+        onOpenThemeDialog = { openDialog = OtherDialog.Theme },
+        onOpenOverlayTextColorDialog = { openDialog = OtherDialog.OverlayTextColor },
+        onOpenOverlayTextSizeDialog = { openDialog = OtherDialog.OverlayTextSize },
         detailContent = {
             itemType,
             canNavigateBack,
