@@ -31,7 +31,7 @@
 
 - [ ] `core/designsystem` の `SimulatorDisplay.kt`: ID 定数と、各関数の分岐（表示名・画像・ロゴ・プラットフォーム名・短縮名）。漏れると実行時に `error()` になる。
 - [ ] `app/shared` の `AppScreenOtherContent.kt`: ID 定数と `DebugStateDetailType`。漏れるとデバッグ状態ペインが空になる。
-- [ ] `feature/main` の `ConnectionBannerUiState` と、`app/shared` の `ConnectionBanner.kt`（Android / Desktop）・`ConnectionBannerSnackbarMessage.kt`・`ConnectionBannerNavigation.kt`: `isGt7`・`isAceWindows` で分岐している。**漏れると LMU の接続・切断メッセージが出る。**
+- [ ] `feature/main` の `ConnectionBannerUiState` と、`app/shared` の `ConnectionBanner.kt`（Android / Desktop）・`ConnectionBannerSnackbarMessage.kt`・`ConnectionBannerNavigation.kt`: `ConnectionBannerSimulatorKind`（`ConnectionBannerUiState.simulatorKind` は `Simulator` への網羅的な `when`）で分岐している。シミュレーターを追加すると `simulatorKind` がコンパイルエラーになるので、enum の値を足し、`ConnectionBannerSnackbarMessage.kt` の `when` も更新する。
 
 ## 読み上げキー・項目の型で分岐している箇所
 
