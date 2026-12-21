@@ -158,7 +158,7 @@ private fun otherAppSettingsSupportingContent(
         { OtherThemeSummary(uiState.themeMode) }
     } else if (item == OtherListItemType.KeepScreenOn) {
         { Text(stringResource(Res.string.item_keep_screen_on_summary)) }
-    } else if (uiState.startupDisabledByOs) {
+    } else if (uiState.startupStatus == StartupStatus.BlockedByOs) {
         { OtherStartupDisabledByOsSummary() }
     } else {
         null

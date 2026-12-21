@@ -23,7 +23,7 @@ class OtherListSwitchCallbacksTest {
                 keepScreenOn = false,
                 dynamicColorEnabled = true,
                 hapticFeedbackEnabled = false,
-                startupEnabled = true,
+                startupStatus = StartupStatus.Enabled,
                 autoSwitchSimulatorEnabled = false,
             )
         val switchItems =

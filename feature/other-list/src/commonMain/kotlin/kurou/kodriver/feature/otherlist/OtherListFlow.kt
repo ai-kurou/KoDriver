@@ -65,8 +65,7 @@ internal class OtherListFlow(
             state.copy(manualReadoutSettingsReset = reset)
         }.combine(startupRegistration) { state, startupRegistration ->
             state.copy(
-                startupEnabled = startupRegistration.startupEnabled,
-                startupDisabledByOs = startupRegistration.startupDisabledByOs,
+                startupStatus = startupRegistration.status,
             )
         }.combine(appUpdate) { state, appUpdate ->
             state.copy(

@@ -61,10 +61,11 @@ public data class OtherListUiState(
     val consolePort: Int = GT7_PS5_UDP_PORT_DEFAULT,
     val themeMode: ThemeMode = THEME_MODE_DEFAULT,
     val ttsUnavailableGuidance: TtsUnavailableGuidance? = null,
-    val startupEnabled: Boolean = false,
-    val startupDisabledByOs: Boolean = false,
+    val startupStatus: StartupStatus = StartupStatus.Disabled,
     val autoSwitchSimulatorEnabled: Boolean = AUTO_SWITCH_SIMULATOR_ENABLED_DEFAULT,
     val appVersionLabel: String = "",
     val appVersion: String = "",
     val microphoneCutQuietSoundLevel: Int = MICROPHONE_CUT_QUIET_SOUND_LEVEL_DEFAULT,
-)
+) {
+    val startupEnabled: Boolean get() = startupStatus != StartupStatus.Disabled
+}
