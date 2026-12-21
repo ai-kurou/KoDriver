@@ -82,7 +82,6 @@ class ServerConnectionFlowTest {
             val expected =
                 ServerConnectionUiState(
                     connectionStatus = KoDriverServerConnectionStatus.CONNECTED,
-                    requiresKoDriverServer = false,
                     selectedSimulator = Simulator.Gt7Ps5,
                     serverVersion = "2.0.0",
                     appVersion = "1.0.0",

@@ -14,7 +14,6 @@ internal class ServerConnectionFlow(
         combine(connectionState, showVersionMismatchBottomSheet) { state, showBottomSheet ->
             ServerConnectionUiState(
                 connectionStatus = state.connectionStatus,
-                requiresKoDriverServer = state.requiresKoDriverServer,
                 selectedSimulator = state.selectedSimulator,
                 serverVersion = state.serverVersion,
                 showVersionMismatchBottomSheet = showBottomSheet,
