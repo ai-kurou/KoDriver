@@ -20,30 +20,26 @@ class ManualReadoutPreviewTest {
     @Test
     fun `各シミュレーターの全項目にプレースホルダー挿入と未知検出定義があり未知キーは空になる`() {
         Simulator.entries.forEach { simulator ->
-            manualReadoutItemKeys(simulator.id).forEach { key ->
-                val definition = requireNotNull(manualReadoutItemDefinition(simulator.id, key))
+            manualReadoutItemKeys(simulator).forEach { key ->
+                val definition = requireNotNull(manualReadoutItemDefinition(simulator, key))
                 assertTrue(definition.placeholder.isNotEmpty())
-                assertEquals(definition.placeholder, insertPlaceholder(simulator.id, key))
-                assertEquals(emptyList(), unknownPlaceholders(simulator.id, key, definition.placeholder))
+                assertEquals(definition.placeholder, insertPlaceholder(simulator, key))
+                assertEquals(emptyList(), unknownPlaceholders(simulator, key, definition.placeholder))
             }
         }
-        assertEquals("", insertPlaceholder("unknown", "unknown"))
-        assertEquals(emptyList(), unknownPlaceholders("unknown", "unknown", "{unknown}"))
         val aceKey = AceWindowsReadoutItemKey.MyBestLap.Root.value
-        assertEquals("", insertPlaceholder("", aceKey))
-        assertEquals(emptyList(), unknownPlaceholders("", aceKey, "{laptime}"))
     }
 
     @Test
     fun `同名項目キーの変換はシミュレーター別に分離される`() {
         val aceKey = AceWindowsReadoutItemKey.MyBestLap.Root.value
-        assertEquals(ACE_WINDOWS_MY_BEST_LAP_LAPTIME_PLACEHOLDER, insertPlaceholder(Simulator.AceWindows.id, aceKey))
-        assertEquals(emptyList(), unknownPlaceholders(Simulator.Gt7Ps5.id, aceKey, "{laptime}"))
+        assertEquals(ACE_WINDOWS_MY_BEST_LAP_LAPTIME_PLACEHOLDER, insertPlaceholder(Simulator.AceWindows, aceKey))
+        assertEquals(emptyList(), unknownPlaceholders(Simulator.Gt7Ps5, aceKey, "{laptime}"))
         assertEquals(
             "記録{laptime}",
             manualReadoutPreview(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.Gt7Ps5.id,
+                    simulator = Simulator.Gt7Ps5,
                     selectedItemKeys = listOf(aceKey),
                     itemTexts = mapOf(aceKey to "記録{laptime}"),
                 ),
@@ -53,7 +49,7 @@ class ManualReadoutPreviewTest {
 
     private data class PreviewCase(
         val name: String,
-        val simulatorId: String,
+        val simulator: Simulator,
         val key: String,
         val defaultText: String,
         val edits: List<Pair<String, String>> = emptyList(),
@@ -61,48 +57,48 @@ class ManualReadoutPreviewTest {
         val expectedWithAppended: String? = null,
     )
 
-    private val lmu = Simulator.LmuWindows.id
+    private val lmu = Simulator.LmuWindows
     private val tyre = LmuWindowsReadoutItemKey.TyreTemperature.Root.value
     private val previewCases =
         listOf(
             PreviewCase(
                 "ACEタイヤ温度",
-                Simulator.AceWindows.id,
+                Simulator.AceWindows,
                 AceWindowsReadoutItemKey.TyreTemperature.Root.value,
                 "フロントレフトのタイヤ温度は90℃",
                 listOf("温度{celsius} {other}" to "温度90 {other}"),
             ),
             PreviewCase(
                 "ACEブレーキ温度",
-                Simulator.AceWindows.id,
+                Simulator.AceWindows,
                 AceWindowsReadoutItemKey.BrakeTemperature.Root.value,
                 "フロントレフトのブレーキ温度は500℃",
                 listOf("温度{celsius} {other}" to "温度500 {other}"),
             ),
             PreviewCase(
                 "ACRブレーキ温度",
-                Simulator.AcrWindows.id,
+                Simulator.AcrWindows,
                 AcrWindowsReadoutItemKey.BrakeTemperature.Root.value,
                 "フロントレフトのブレーキ温度は500℃",
                 listOf("{wheel}温度{celsius} {other}" to "フロントレフト温度500 {other}"),
             ),
             PreviewCase(
                 "ACRタイヤ空気圧",
-                Simulator.AcrWindows.id,
+                Simulator.AcrWindows,
                 AcrWindowsReadoutItemKey.TyrePressure.Root.value,
                 "フロントレフトのタイヤ空気圧は190キロパスカル",
                 listOf("{wheel}空気圧{kpa} {other}" to "フロントレフト空気圧190 {other}"),
             ),
             PreviewCase(
                 "ACE前後車ギャップ",
-                Simulator.AceWindows.id,
+                Simulator.AceWindows,
                 AceWindowsReadoutItemKey.CarGap.Root.value,
                 "前方1.5秒、後方2.3秒",
                 listOf("{behind} {other}" to "2.3 {other}"),
             ),
             PreviewCase(
                 "ACE自己ベストラップ",
-                Simulator.AceWindows.id,
+                Simulator.AceWindows,
                 AceWindowsReadoutItemKey.MyBestLap.Root.value,
                 "自己ベストラップ 1分23秒456",
             ),
@@ -153,7 +149,7 @@ class ManualReadoutPreviewTest {
             ),
             PreviewCase(
                 "GT7自己ベスト",
-                Simulator.Gt7Ps5.id,
+                Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.MyBestLap.Root.value,
                 "自己ベストラップ 1分23秒456",
                 listOf("記録{laptime} {unknown}" to "記録1分23秒456 {unknown}"),
@@ -162,7 +158,7 @@ class ManualReadoutPreviewTest {
             ),
             PreviewCase(
                 "GT7タイヤ温度",
-                Simulator.Gt7Ps5.id,
+                Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value,
                 "フロントレフトのタイヤ温度は90℃",
                 listOf("{wheel}温度{celsius}℃ {unknown}" to "フロントレフト温度90℃ {unknown}"),
@@ -205,7 +201,7 @@ class ManualReadoutPreviewTest {
     fun `項目ごとの既定文言と編集文言はサンプル値に置換し空欄は読まず保存順に連結する`() {
         previewCases.forEach { case ->
             val state =
-                ManualReadoutSetDetailUiState(simulatorId = case.simulatorId, selectedItemKeys = listOf(case.key))
+                ManualReadoutSetDetailUiState(simulator = case.simulator, selectedItemKeys = listOf(case.key))
             assertEquals(case.defaultText, manualReadoutPreview(state), "${case.name} の既定文言")
             case.edits.forEach { (text, expected) ->
                 assertEquals(
@@ -233,12 +229,12 @@ class ManualReadoutPreviewTest {
     fun `燃料残量の既定文言と編集文言はサンプル値に置換する`() {
         val cases =
             listOf(
-                Triple(Simulator.LmuWindows.id, LmuWindowsReadoutItemKey.RemainingFuel.Root.value, "LMU"),
-                Triple(Simulator.AceWindows.id, AceWindowsReadoutItemKey.RemainingFuel.Root.value, "ACE"),
-                Triple(Simulator.Gt7Ps5.id, Gt7Ps5ReadoutItemKey.RemainingFuel.Root.value, "GT7"),
+                Triple(Simulator.LmuWindows, LmuWindowsReadoutItemKey.RemainingFuel.Root.value, "LMU"),
+                Triple(Simulator.AceWindows, AceWindowsReadoutItemKey.RemainingFuel.Root.value, "ACE"),
+                Triple(Simulator.Gt7Ps5, Gt7Ps5ReadoutItemKey.RemainingFuel.Root.value, "GT7"),
             )
-        cases.forEach { (simulatorId, key, label) ->
-            val state = ManualReadoutSetDetailUiState(simulatorId = simulatorId, selectedItemKeys = listOf(key))
+        cases.forEach { (simulator, key, label) ->
+            val state = ManualReadoutSetDetailUiState(simulator = simulator, selectedItemKeys = listOf(key))
             assertEquals("燃料は残り50%", manualReadoutPreview(state), "$label の既定文言")
             assertEquals(
                 "残り50% {unknown}",
@@ -253,30 +249,30 @@ class ManualReadoutPreviewTest {
     fun `燃料残り周回数の既定文言と編集文言はサンプル値に置換し空欄は読まない`() {
         val cases =
             listOf(
-                Triple(Simulator.AceWindows.id, AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value, "5"),
-                Triple(Simulator.Gt7Ps5.id, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value, "3"),
+                Triple(Simulator.AceWindows, AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value, "5"),
+                Triple(Simulator.Gt7Ps5, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value, "3"),
             )
-        cases.forEach { (simulatorId, key, laps) ->
-            val state = ManualReadoutSetDetailUiState(simulatorId = simulatorId, selectedItemKeys = listOf(key))
-            assertEquals("燃料は残り約${laps}周", manualReadoutPreview(state), "$simulatorId の既定文言")
+        cases.forEach { (simulator, key, laps) ->
+            val state = ManualReadoutSetDetailUiState(simulator = simulator, selectedItemKeys = listOf(key))
+            assertEquals("燃料は残り約${laps}周", manualReadoutPreview(state), "$simulator の既定文言")
             assertEquals(
                 "あと${laps}周",
                 manualReadoutPreview(state.copy(itemTexts = mapOf(key to "あと{laps}周"))),
-                "$simulatorId の編集文言",
+                "$simulator の編集文言",
             )
-            assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))), "$simulatorId の空欄")
+            assertEquals("", manualReadoutPreview(state.copy(itemTexts = mapOf(key to ""))), "$simulator の空欄")
         }
     }
 
     @Test
     fun `未選択と空欄はプレビューに含めない`() {
-        assertEquals("", manualReadoutPreview(ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id)))
+        assertEquals("", manualReadoutPreview(ManualReadoutSetDetailUiState(simulator = Simulator.LmuWindows)))
         val key = lmuWindowsManualReadoutItemKeys().first()
         assertEquals(
             "",
             manualReadoutPreview(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     selectedItemKeys = listOf(key),
                     itemTexts =
                         mapOf(key to "  "),
@@ -288,7 +284,7 @@ class ManualReadoutPreviewTest {
     @Test
     fun `既定文言と編集文言の残量はサンプル値に置換し未知トークンは保持する`() {
         val key = lmuWindowsManualReadoutItemKeys().first()
-        val state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, selectedItemKeys = listOf(key))
+        val state = ManualReadoutSetDetailUiState(simulator = Simulator.LmuWindows, selectedItemKeys = listOf(key))
         assertEquals("バーチャルエネルギーは残り50%", manualReadoutPreview(state))
         assertEquals(
             "残り50% {unknown}",
@@ -302,7 +298,7 @@ class ManualReadoutPreviewTest {
             "後、先",
             manualReadoutPreview(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     selectedItemKeys = listOf("second", "blank", "first", "missing"),
                     itemTexts = mapOf("first" to "先", "second" to "後", "blank" to ""),
                 ),

@@ -180,7 +180,7 @@ class AppScreenViewModelTest {
                 CheckAccessLocalNetworkPermissionGrantedUseCase(accessLocalNetworkPermissionRepository),
             manualReadoutHotkeyProblemFlow =
                 ManualReadoutHotkeyProblemFlow(
-                    simulatorIds = emptyList(),
+                    simulators = emptyList(),
                     sets = { flowOf(emptyList()) },
                     registrationState = { _, _ -> flowOf(HotkeyRegistrationState.Registered) },
                 ),

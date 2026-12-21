@@ -46,10 +46,11 @@ import kurou.kodriver.core.designsystem.predictiveBackDetailPane
 import kurou.kodriver.core.designsystem.shouldCollapseDetailPane
 import kurou.kodriver.core.designsystem.takeUnlessHinged
 import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
+import kurou.kodriver.domain.model.Simulator
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+/** [simulatorId] は app:shared が domain に依存しないための文字列で、未知の値のときは何も表示しない。 */
 @Composable
 public fun ManualReadoutContent(
     simulatorId: String,
@@ -59,8 +60,22 @@ public fun ManualReadoutContent(
     backHandler: AppBackHandler = { _, _, _ -> },
     detailContent: @Composable (setId: String, canNavigateBack: Boolean, onBack: () -> Unit) -> Unit,
 ) {
+    val simulator = Simulator.fromId(simulatorId) ?: return
+    ManualReadoutContent(simulator, simulatorName, modifier, tabReselectRequest, backHandler, detailContent)
+}
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+internal fun ManualReadoutContent(
+    simulator: Simulator,
+    simulatorName: String,
+    modifier: Modifier = Modifier,
+    tabReselectRequest: Int = 0,
+    backHandler: AppBackHandler = { _, _, _ -> },
+    detailContent: @Composable (setId: String, canNavigateBack: Boolean, onBack: () -> Unit) -> Unit,
+) {
     val viewModel: ManualReadoutListViewModel =
-        koinViewModel(key = simulatorId, parameters = { parametersOf(simulatorId) })
+        koinViewModel(key = simulator.id, parameters = { parametersOf(simulator.id) })
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var scrollToTopRequest by remember { mutableIntStateOf(0) }
     // 再タップ回数は AppScreen 側で保持され続けるため、タブ再表示時の初期値は再タップとして扱わない。
@@ -76,7 +91,7 @@ public fun ManualReadoutContent(
     }
     ManualReadoutContentScaffold(
         uiState = uiState,
-        simulatorId = simulatorId,
+        simulator = simulator,
         scrollToTopRequest = scrollToTopRequest,
         simulatorName = simulatorName,
         onAddSet = viewModel::addSet,
@@ -96,7 +111,7 @@ public fun ManualReadoutContent(
 @Composable
 internal fun ManualReadoutContentScaffold(
     uiState: ManualReadoutListUiState,
-    simulatorId: String,
+    simulator: Simulator,
     simulatorName: String,
     onAddSet: () -> Unit,
     onReadSet: (String) -> Unit,
@@ -196,7 +211,7 @@ internal fun ManualReadoutContentScaffold(
                 ) {
                     ManualReadoutListPaneContent(
                         uiState = uiState,
-                        simulatorId = simulatorId,
+                        simulator = simulator,
                         listState = listState,
                         gridState = gridState,
                         simulatorName = simulatorName,

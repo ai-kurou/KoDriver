@@ -3,17 +3,18 @@ package kurou.kodriver.domain.manualreadout.repository
 import kotlinx.coroutines.flow.Flow
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
 import kurou.kodriver.domain.model.HotkeyRegistrationState
+import kurou.kodriver.domain.model.Simulator
 
 public interface ManualReadoutHotkeyRepository {
     public fun pressStream(): Flow<ManualReadoutRequest>
 
     public fun registrationStateStream(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
     ): Flow<HotkeyRegistrationState>
 
     public suspend fun retryRegistration(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
     )
 }

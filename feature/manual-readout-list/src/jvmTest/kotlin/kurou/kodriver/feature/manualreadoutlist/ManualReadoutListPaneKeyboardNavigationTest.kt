@@ -14,6 +14,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 
@@ -39,7 +40,7 @@ class ManualReadoutListPaneKeyboardNavigationTest {
                                 canReadSets = true,
                                 sets = names.map { ManualReadoutSet(id = "id-$it", name = it) },
                             ),
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         onAddSet = {},
                         onReadSet = {},

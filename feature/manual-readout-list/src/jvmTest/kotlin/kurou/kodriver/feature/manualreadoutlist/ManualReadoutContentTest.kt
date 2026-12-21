@@ -38,6 +38,7 @@ import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -67,7 +68,7 @@ class ManualReadoutContentTest {
                                         sets = listOf(ManualReadoutSet("target")),
                                         selectedSetId = if (selected.value) "target" else null,
                                     ),
-                                simulatorId = "lmu_windows",
+                                simulator = Simulator.LmuWindows,
                                 simulatorName = "LMU",
                                 onAddSet = {},
                                 onReadSet = {},
@@ -113,7 +114,7 @@ class ManualReadoutContentTest {
                 Box(modifier = Modifier.requiredSize(360.dp, 640.dp)) {
                     ManualReadoutContentScaffold(
                         uiState = state.value,
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(360f, 640f),
                         onAddSet = {},
@@ -138,7 +139,7 @@ class ManualReadoutContentTest {
                 Box(modifier = Modifier.requiredSize(360.dp, 640.dp)) {
                     ManualReadoutContentScaffold(
                         uiState = state.value,
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(360f, 640f),
                         scaffoldDirective =
@@ -182,7 +183,7 @@ class ManualReadoutContentTest {
                 Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
                     ManualReadoutContentScaffold(
                         uiState = state.value,
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(840f, 640f),
                         onAddSet = {},
@@ -215,7 +216,7 @@ class ManualReadoutContentTest {
                 Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
                     ManualReadoutContentScaffold(
                         uiState = state.value,
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(840f, 640f),
                         onAddSet = {},
@@ -259,7 +260,7 @@ class ManualReadoutContentTest {
                 Box(modifier = Modifier.requiredSize(360.dp, 640.dp)) {
                     ManualReadoutContentScaffold(
                         uiState = ManualReadoutListUiState(sets = List(40) { ManualReadoutSet("set-$it") }),
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         onAddSet = {},
                         onReadSet = {},
@@ -302,7 +303,7 @@ class ManualReadoutContentTest {
                                 playButtonLayoutEnabled = true,
                                 sets = List(40) { ManualReadoutSet("set-$it") },
                             ),
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         onAddSet = {},
                         onReadSet = {},
@@ -357,7 +358,7 @@ class ManualReadoutContentTest {
                                     sets = listOf(ManualReadoutSet("target")),
                                     selectedSetId = "target",
                                 ),
-                            simulatorId = "lmu_windows",
+                            simulator = Simulator.LmuWindows,
                             simulatorName = "LMU",
                             onAddSet = {},
                             onReadSet = {},
@@ -415,7 +416,7 @@ class ManualReadoutContentTest {
                             sets = listOf(ManualReadoutSet("target")),
                             selectedSetId = selectedSetId,
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},

@@ -27,7 +27,7 @@ class ManualReadoutSetDetailPaneSetNameTest {
 
     @Test
     fun `名前なしから鉛筆で編集し確定とDoneと空欄を保存する`() {
-        val state = mutableStateOf(ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, setNumber = 2))
+        val state = mutableStateOf(ManualReadoutSetDetailUiState(simulator = Simulator.LmuWindows, setNumber = 2))
         val saved = mutableListOf<String>()
         rule.setContent {
             KoDriverTheme {
@@ -105,7 +105,7 @@ class ManualReadoutSetDetailPaneSetNameTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.LmuWindows.id,
+                            simulator = Simulator.LmuWindows,
                             setNumber = 1,
                             name = "予選用",
                         ),
@@ -130,9 +130,9 @@ class ManualReadoutSetDetailPaneSetNameTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.Gt7Ps5.id,
+                            simulator = Simulator.Gt7Ps5,
                             setNumber = 1,
-                            hotkeyConflict = ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5.id, 2, "燃料用"),
+                            hotkeyConflict = ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 2, "燃料用"),
                         ),
                     onAddItem = {},
                     onDelete = {},

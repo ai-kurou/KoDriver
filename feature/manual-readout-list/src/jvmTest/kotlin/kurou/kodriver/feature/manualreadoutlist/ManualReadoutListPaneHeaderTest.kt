@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -33,12 +34,12 @@ class ManualReadoutListPaneHeaderTest {
 
     @Test
     fun `正式リリース前のシミュレーターの選択時だけ最上部に正式リリース前の案内を表示する`() {
-        val simulatorId = mutableStateOf("ace_windows")
+        val simulator = mutableStateOf<Simulator>(Simulator.AceWindows)
         rule.setContent {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(),
-                    simulatorId = simulatorId.value,
+                    simulator = simulator.value,
                     simulatorName = "ACE",
                     onAddSet = {},
                     onReadSet = {},
@@ -50,12 +51,10 @@ class ManualReadoutListPaneHeaderTest {
                 "Assetto Corsa EVO（Windows版）は現在正式リリース前のため、シミュレーターとKoDriverのバージョンの組み合わせによっては正しく動作しない場合があります。",
             )
         notice.assertIsDisplayed()
-        simulatorId.value = "lmu_windows"
+        simulator.value = Simulator.LmuWindows
         notice.assertDoesNotExist()
-        simulatorId.value = "ace_windows"
+        simulator.value = Simulator.AceWindows
         notice.assertIsDisplayed()
-        simulatorId.value = "unknown_simulator"
-        notice.assertDoesNotExist()
     }
 
     @Test
@@ -66,7 +65,7 @@ class ManualReadoutListPaneHeaderTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(playButtonLayoutEnabled = playLayout.value),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -103,7 +102,7 @@ class ManualReadoutListPaneHeaderTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = state.value,
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -132,7 +131,7 @@ class ManualReadoutListPaneHeaderTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = state.value,
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -151,12 +150,12 @@ class ManualReadoutListPaneHeaderTest {
 
     @Test
     fun `GT7選択時（デスクトップ）だけ再生元の案内を表示する`() {
-        val simulatorId = mutableStateOf("gt7_ps5")
+        val simulator = mutableStateOf<Simulator>(Simulator.Gt7Ps5)
         rule.setContent {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(),
-                    simulatorId = simulatorId.value,
+                    simulator = simulator.value,
                     simulatorName = "GT7",
                     onAddSet = {},
                     onReadSet = {},
@@ -167,7 +166,7 @@ class ManualReadoutListPaneHeaderTest {
         val hint = "読み上げ音声はWindows PCから再生されます。PS5からは再生されません。"
         rule.onNodeWithText(hint).assertIsDisplayed()
 
-        rule.runOnIdle { simulatorId.value = "lmu_windows" }
+        rule.runOnIdle { simulator.value = Simulator.LmuWindows }
 
         rule.onNodeWithText(hint).assertDoesNotExist()
     }
@@ -184,7 +183,7 @@ class ManualReadoutListPaneHeaderTest {
                                 playButtonLayoutEnabled = playLayout.value,
                                 sets = List(40) { ManualReadoutSet("set-$it") },
                             ),
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         onAddSet = {},
                         onReadSet = {},
@@ -207,7 +206,7 @@ class ManualReadoutListPaneHeaderTest {
                 Box(modifier = Modifier.requiredSize(360.dp, 120.dp)) {
                     ManualReadoutListPaneContent(
                         uiState = ManualReadoutListUiState(),
-                        simulatorId = "ace_windows",
+                        simulator = Simulator.AceWindows,
                         simulatorName = "ACE",
                         onAddSet = {},
                         onReadSet = {},

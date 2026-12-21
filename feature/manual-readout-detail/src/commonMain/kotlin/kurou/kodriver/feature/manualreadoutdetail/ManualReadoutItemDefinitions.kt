@@ -2,25 +2,26 @@ package kurou.kodriver.feature.manualreadoutdetail
 
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
+import kurou.kodriver.domain.model.Simulator
 
 /** 登録済みの手動読み上げ対応シミュレーターごとの項目定義。 */
 internal val manualReadoutItemDefinitions: Map<String, Map<String, ManualReadoutItemDefinition>>
     get() = ReadoutItemKeyRegistry.manualReadoutSpecs.associate { (id, spec) -> id to spec.itemDefinitions }
 
-internal fun manualReadoutItemKeys(simulatorId: String): List<String> =
-    manualReadoutItemDefinitions[simulatorId]?.keys.orEmpty().toList()
+internal fun manualReadoutItemKeys(simulator: Simulator): List<String> =
+    manualReadoutItemDefinitions[simulator.id]?.keys.orEmpty().toList()
 
 internal fun manualReadoutItemDefinition(
-    simulatorId: String,
+    simulator: Simulator,
     itemKey: String,
-): ManualReadoutItemDefinition? = manualReadoutItemDefinitions[simulatorId]?.get(itemKey)
+): ManualReadoutItemDefinition? = manualReadoutItemDefinitions[simulator.id]?.get(itemKey)
 
 internal fun manualReadoutItemTextDefault(
-    simulatorId: String,
+    simulator: Simulator,
     itemKey: String,
-): String = manualReadoutItemDefinition(simulatorId, itemKey)?.textDefault.orEmpty()
+): String = manualReadoutItemDefinition(simulator, itemKey)?.textDefault.orEmpty()
 
 internal fun manualReadoutItemName(
-    simulatorId: String,
+    simulator: Simulator,
     itemKey: String,
-): String = manualReadoutItemDefinition(simulatorId, itemKey)?.name.orEmpty()
+): String = manualReadoutItemDefinition(simulator, itemKey)?.name.orEmpty()

@@ -30,6 +30,7 @@ import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -53,7 +54,7 @@ class ManualReadoutListPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(playButtonLayoutEnabled = false),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -74,7 +75,7 @@ class ManualReadoutListPaneTest {
                         ManualReadoutListUiState(
                             sets = listOf(ManualReadoutSet("named", name = "燃料用"), ManualReadoutSet("unnamed")),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -91,15 +92,15 @@ class ManualReadoutListPaneTest {
     @Test
     fun `名前なしセットは各シミュレーターのタイトルと既存番号を表示する`() {
         listOf(
-            "lmu_windows" to "LMU (Win)セット1",
-            "gt7_ps5" to "GT7セット1",
-            "ace_windows" to "ACE (Win)セット1",
-        ).forEach { (simulatorId, expectedTitle) ->
+            Simulator.LmuWindows to "LMU (Win)セット1",
+            Simulator.Gt7Ps5 to "GT7セット1",
+            Simulator.AceWindows to "ACE (Win)セット1",
+        ).forEach { (simulator, expectedTitle) ->
             rule.setContent {
                 KoDriverTheme {
                     ManualReadoutListPaneContent(
                         uiState = ManualReadoutListUiState(sets = listOf(ManualReadoutSet("unnamed"))),
-                        simulatorId = simulatorId,
+                        simulator = simulator,
                         simulatorName = "simulator",
                         onAddSet = {},
                         onReadSet = {},
@@ -148,7 +149,7 @@ class ManualReadoutListPaneTest {
                                     ManualReadoutSet(id = "unassigned"),
                                 ),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -174,7 +175,7 @@ class ManualReadoutListPaneTest {
                                     ManualReadoutSet(id = "filled-set", itemKeys = listOf("SESSION")),
                                 ),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = { requestedSets.add(it) },
@@ -207,7 +208,7 @@ class ManualReadoutListPaneTest {
                                     ),
                                 ),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -234,7 +235,7 @@ class ManualReadoutListPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = { addSetCount++ },
                     onReadSet = {},
@@ -256,7 +257,7 @@ class ManualReadoutListPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = simulatorName.value,
                     onAddSet = {},
                     onReadSet = {},
@@ -313,7 +314,7 @@ class ManualReadoutListPaneTest {
                 Box(modifier = Modifier.requiredSize(480.dp, 640.dp)) {
                     ManualReadoutListPaneContent(
                         uiState = ManualReadoutListUiState(),
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         onAddSet = {},
                         onReadSet = {},
@@ -379,7 +380,7 @@ class ManualReadoutListPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(canReadSets = true, sets = listOf(ManualReadoutSet("set-1"))),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = { requested.add(it) },
@@ -410,7 +411,7 @@ class ManualReadoutListPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = uiState.value,
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -453,7 +454,7 @@ class ManualReadoutListPaneTest {
                 Box(modifier = Modifier.requiredSize(360.dp, 640.dp)) {
                     ManualReadoutListPaneContent(
                         uiState = ManualReadoutListUiState(sets = listOf(ManualReadoutSet("set-1"))),
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         onAddSet = {},
                         onReadSet = {},
@@ -485,7 +486,7 @@ class ManualReadoutListPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(sets = listOf(ManualReadoutSet("set-1"))),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},

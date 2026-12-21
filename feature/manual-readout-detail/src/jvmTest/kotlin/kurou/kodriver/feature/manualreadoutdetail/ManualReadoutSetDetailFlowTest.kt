@@ -27,12 +27,12 @@ class ManualReadoutSetDetailFlowTest {
             val flow = createFlow(sets, deleted, conflict, registration, ttsAvailable, previewing)
 
             assertEquals(
-                ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, availableItemKeys = listOf("key")),
+                ManualReadoutSetDetailUiState(simulator = Simulator.LmuWindows, availableItemKeys = listOf("key")),
                 flow.initialUiState,
             )
             assertEquals(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 1,
                     availableItemKeys = listOf("key"),
                     hotkeyRegistrationState = HotkeyRegistrationState.Registered,
@@ -59,7 +59,7 @@ class ManualReadoutSetDetailFlowTest {
             previewing.update { true }
             assertEquals(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 7,
                     name = "読み上げ",
                     availableItemKeys = listOf("key"),
@@ -102,10 +102,10 @@ class ManualReadoutSetDetailFlowTest {
             val flow =
                 createFlow(
                     MutableStateFlow(listOf(ManualReadoutSet(id = "target", hotkeyVirtualKeyCode = 65))),
-                    conflict = MutableStateFlow(ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5.id, 2)),
+                    conflict = MutableStateFlow(ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 2)),
                 )
             assertEquals(
-                ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5.id, 2),
+                ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 2),
                 flow.uiState.first().hotkeyConflict,
             )
         }
@@ -137,7 +137,7 @@ class ManualReadoutSetDetailFlowTest {
         hotkeyRegistrationState = registration,
         textToSpeechAvailable = ttsAvailable,
         isPreviewing = previewing,
-        simulatorId = Simulator.LmuWindows.id,
+        simulator = Simulator.LmuWindows,
         setId = "target",
         availableItemKeys = listOf("key"),
     )

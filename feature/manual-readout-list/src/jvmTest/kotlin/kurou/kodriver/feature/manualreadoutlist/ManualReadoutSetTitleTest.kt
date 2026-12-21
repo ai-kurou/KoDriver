@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.manualreadoutlist
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -13,7 +14,7 @@ class ManualReadoutSetTitleTest {
     fun `ACRの未命名セットはACRの見出しを返す`() {
         var title = ""
         composeRule.setContent {
-            title = manualReadoutSetTitle("acr_windows", 1)
+            title = manualReadoutSetTitle(Simulator.AcrWindows, 1)
         }
 
         assertEquals("ACR (Win)セット1", title)

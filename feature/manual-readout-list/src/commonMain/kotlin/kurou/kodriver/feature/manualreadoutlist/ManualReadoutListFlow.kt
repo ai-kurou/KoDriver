@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
+import kurou.kodriver.domain.model.Simulator
 
 /** 手動読み上げセット一覧と画面内状態を合成する冷たい Flow。 */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -18,10 +19,10 @@ internal class ManualReadoutListFlow(
     selectedSetId: Flow<String?>,
     playButtonLayoutEnabled: Flow<Boolean>,
     startSoundEnabled: Flow<Boolean>,
-    simulatorId: String,
+    simulator: Simulator,
     hotkeyRegistrationState: (setId: String) -> Flow<HotkeyRegistrationState>,
 ) {
-    private val canReadSets = simulatorId.canReadManualReadoutSets()
+    private val canReadSets = simulator.canReadManualReadoutSets()
     val initialUiState = ManualReadoutListUiState(canReadSets = canReadSets)
 
     // 競合・失敗は OS 側の理由で起動後に分かるため、ホットキーを割り当てたセットだけ登録状態を購読する。
@@ -60,4 +61,4 @@ internal class ManualReadoutListFlow(
         }
 }
 
-internal fun String.canReadManualReadoutSets(): Boolean = ReadoutItemKeyRegistry.manualReadoutSpecOf(this) != null
+internal fun Simulator.canReadManualReadoutSets(): Boolean = ReadoutItemKeyRegistry.manualReadoutSpecOf(id) != null

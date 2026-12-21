@@ -21,6 +21,7 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -49,7 +50,7 @@ class ManualReadoutListPaneUriWiringTest {
                     KoDriverTheme {
                         ManualReadoutListPaneContent(
                             uiState = ManualReadoutListUiState(),
-                            simulatorId = "lmu_windows",
+                            simulator = Simulator.LmuWindows,
                             simulatorName = "LMU",
                             onAddSet = {},
                             onReadSet = {},
@@ -105,7 +106,7 @@ class ManualReadoutListPaneUriWiringTest {
                 KoDriverTheme {
                     ManualReadoutListPaneContent(
                         uiState = ManualReadoutListUiState(),
-                        simulatorId = "gt7_ps5",
+                        simulator = Simulator.Gt7Ps5,
                         simulatorName = "GT7",
                         onAddSet = {},
                         onReadSet = {},

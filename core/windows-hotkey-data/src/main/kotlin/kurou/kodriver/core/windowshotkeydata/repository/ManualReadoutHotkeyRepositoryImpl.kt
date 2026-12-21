@@ -113,11 +113,10 @@ internal class ManualReadoutHotkeyRepositoryImpl(
     override fun pressStream(): Flow<ManualReadoutRequest> = presses
 
     override fun registrationStateStream(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
-    ): Flow<HotkeyRegistrationState> {
-        val simulator = Simulator.fromId(simulatorId) ?: return flowOf(HotkeyRegistrationState.Unsupported)
-        return flow {
+    ): Flow<HotkeyRegistrationState> =
+        flow {
             coroutineScope {
                 // 登録状態だけを見る画面も WhileSubscribed の購読者とし、OS への登録処理を動かす。
                 launch { presses.collect { } }
@@ -128,13 +127,11 @@ internal class ManualReadoutHotkeyRepositoryImpl(
                 )
             }
         }
-    }
 
     override suspend fun retryRegistration(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
     ) {
-        val simulator = Simulator.fromId(simulatorId) ?: return
         val request = ManualReadoutRequest(simulator, setId)
         val state = states.value[request]
         if (state?.isProblem == true) {

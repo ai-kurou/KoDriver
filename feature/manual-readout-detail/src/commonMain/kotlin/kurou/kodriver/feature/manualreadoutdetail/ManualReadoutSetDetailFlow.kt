@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.combine
 import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.MANUAL_READOUT_HOTKEY_MODIFIERS_DEFAULT
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 
 /** 手動読み上げセット詳細と画面内状態を合成する冷たい Flow。 */
 @Suppress("LongParameterList")
@@ -15,12 +16,12 @@ internal class ManualReadoutSetDetailFlow(
     hotkeyRegistrationState: Flow<HotkeyRegistrationState>,
     textToSpeechAvailable: Flow<Boolean>,
     isPreviewing: Flow<Boolean>,
-    private val simulatorId: String,
+    private val simulator: Simulator,
     private val setId: String,
     private val availableItemKeys: List<String>,
 ) {
     val initialUiState =
-        ManualReadoutSetDetailUiState(simulatorId = simulatorId, availableItemKeys = availableItemKeys)
+        ManualReadoutSetDetailUiState(simulator = simulator, availableItemKeys = availableItemKeys)
 
     val uiState: Flow<ManualReadoutSetDetailUiState> =
         combine(sets, deleted, hotkeyConflict, hotkeyRegistrationState) {
@@ -34,7 +35,7 @@ internal class ManualReadoutSetDetailFlow(
             val hotkey = set?.hotkeyVirtualKeyCode
             val modifiers = set?.hotkeyModifiers ?: MANUAL_READOUT_HOTKEY_MODIFIERS_DEFAULT
             ManualReadoutSetDetailUiState(
-                simulatorId = simulatorId,
+                simulator = simulator,
                 setNumber = if (index >= 0) sets[index].number.takeIf { it > 0 } ?: (index + 1) else null,
                 name = set?.name.orEmpty(),
                 availableItemKeys = availableItemKeys,

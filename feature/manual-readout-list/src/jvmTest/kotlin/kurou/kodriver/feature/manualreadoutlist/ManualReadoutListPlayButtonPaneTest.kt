@@ -23,6 +23,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -87,7 +88,7 @@ class ManualReadoutListPlayButtonPaneTest {
                                     ManualReadoutSet("empty"),
                                 ),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = { onReadSet(it) },
@@ -125,7 +126,7 @@ class ManualReadoutListPlayButtonPaneTest {
                             canReadSets = true,
                             sets = listOf(ManualReadoutSet("set-1", itemKeys = listOf("SESSION"))),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = { onReadSet(it) },
@@ -162,7 +163,7 @@ class ManualReadoutListPlayButtonPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(playButtonLayoutEnabled = playLayout.value),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -187,7 +188,7 @@ class ManualReadoutListPlayButtonPaneTest {
                             canReadSets = true,
                             sets = listOf(ManualReadoutSet("set-1", itemKeys = listOf("SESSION"))),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -235,7 +236,7 @@ class ManualReadoutListPlayButtonPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = state.value,
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -298,7 +299,7 @@ class ManualReadoutListPlayButtonPaneTest {
                             canReadSets = true,
                             sets = sets,
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = { onAddSet() },
                     onReadSet = { onReadSet(it) },
@@ -314,7 +315,7 @@ class ManualReadoutListPlayButtonPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(playButtonLayoutEnabled = true),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -341,7 +342,7 @@ class ManualReadoutListPlayButtonPaneTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = ManualReadoutListUiState(playButtonLayoutEnabled = true, sets = sets.value),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -377,7 +378,7 @@ class ManualReadoutListPlayButtonPaneTest {
                                     ManualReadoutSet(id = "unassigned"),
                                 ),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},

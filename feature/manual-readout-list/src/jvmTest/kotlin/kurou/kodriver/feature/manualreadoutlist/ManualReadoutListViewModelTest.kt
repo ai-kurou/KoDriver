@@ -78,7 +78,7 @@ class ManualReadoutListViewModelTest {
             coEvery { layoutRepository.saveManualReadoutPlayButtonLayoutEnabled(true) } answers { enabled.value = true }
             val viewModel =
                 ManualReadoutListViewModel(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     requestManualReadout = RequestManualReadoutUseCase(requestRepository),
                     observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
                     addManualReadoutSet = AddManualReadoutSetUseCase(repository),
@@ -122,7 +122,7 @@ class ManualReadoutListViewModelTest {
             coEvery { startSoundRepository.saveManualReadoutStartSoundEnabled(true) } answers { enabled.value = true }
             val viewModel =
                 ManualReadoutListViewModel(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     requestManualReadout = RequestManualReadoutUseCase(requestRepository),
                     observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
                     addManualReadoutSet = AddManualReadoutSetUseCase(repository),
@@ -162,7 +162,7 @@ class ManualReadoutListViewModelTest {
             every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
             val viewModel =
                 ManualReadoutListViewModel(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     requestManualReadout = RequestManualReadoutUseCase(requestRepository),
                     observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
                     addManualReadoutSet = AddManualReadoutSetUseCase(repository),
@@ -199,7 +199,7 @@ class ManualReadoutListViewModelTest {
             every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
             val viewModel =
                 ManualReadoutListViewModel(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     requestManualReadout = RequestManualReadoutUseCase(requestRepository),
                     observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
                     addManualReadoutSet = AddManualReadoutSetUseCase(repository),
@@ -243,7 +243,7 @@ class ManualReadoutListViewModelTest {
             coEvery { repository.addSet(second) } returns Unit
             val viewModel =
                 ManualReadoutListViewModel(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     requestManualReadout = RequestManualReadoutUseCase(requestRepository),
                     observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
                     addManualReadoutSet = AddManualReadoutSetUseCase(repository),
@@ -291,7 +291,7 @@ class ManualReadoutListViewModelTest {
             coEvery { repository.addSet(second) } returns Unit
             val viewModel =
                 ManualReadoutListViewModel(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     requestManualReadout = RequestManualReadoutUseCase(requestRepository),
                     observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
                     addManualReadoutSet = AddManualReadoutSetUseCase(repository),
@@ -338,7 +338,7 @@ class ManualReadoutListViewModelTest {
                 coEvery { requestRepository.request(request) } returns Unit
                 val viewModel =
                     ManualReadoutListViewModel(
-                        simulatorId = simulator.id,
+                        simulator = simulator,
                         requestManualReadout = RequestManualReadoutUseCase(requestRepository),
                         observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
                         addManualReadoutSet = AddManualReadoutSetUseCase(repository),
@@ -374,18 +374,6 @@ class ManualReadoutListViewModelTest {
         }
 
     @Test
-    fun `未知のシミュレーターIDでは読み上げを依頼しない`() =
-        runTest(dispatcher) {
-            val viewModel = captureErrorViewModel(simulatorId = "unknown")
-            try {
-                viewModel.readSet("set-1")
-                confirmVerified(requestRepository)
-            } finally {
-                viewModel.viewModelScope.cancel()
-            }
-        }
-
-    @Test
     fun `選択と解除と対象セットの削除を一覧状態に反映する`() =
         runTest(dispatcher) {
             val sets =
@@ -398,7 +386,7 @@ class ManualReadoutListViewModelTest {
             coEvery { repository.deleteSet("target") } answers { sets.update { emptyList() } }
             val viewModel =
                 ManualReadoutListViewModel(
-                    Simulator.LmuWindows.id,
+                    Simulator.LmuWindows,
                     RequestManualReadoutUseCase(requestRepository),
                     ObserveManualReadoutSetsUseCase(repository),
                     AddManualReadoutSetUseCase(repository),
@@ -448,11 +436,11 @@ class ManualReadoutListViewModelTest {
             every { repository.observeSets() } returns
                 MutableStateFlow(listOf(ManualReadoutSet(id = "assigned", hotkeyVirtualKeyCode = 0x41)))
             every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
-            every { hotkeyRepository.registrationStateStream(Simulator.LmuWindows.id, "assigned") } returns
+            every { hotkeyRepository.registrationStateStream(Simulator.LmuWindows, "assigned") } returns
                 MutableStateFlow(HotkeyRegistrationState.Conflict)
             val viewModel =
                 ManualReadoutListViewModel(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     requestManualReadout = RequestManualReadoutUseCase(requestRepository),
                     observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
                     addManualReadoutSet = AddManualReadoutSetUseCase(repository),
@@ -479,7 +467,7 @@ class ManualReadoutListViewModelTest {
                     viewModel.uiState.first { it.hotkeyProblemSetIds.isNotEmpty() }.hotkeyProblemSetIds,
                 )
                 verify(exactly = 1) { repository.observeSets() }
-                verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.LmuWindows.id, "assigned") }
+                verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.LmuWindows, "assigned") }
                 confirmVerified(repository, hotkeyRepository)
             } finally {
                 collection.cancel()
@@ -488,13 +476,13 @@ class ManualReadoutListViewModelTest {
         }
 
     private fun captureErrorViewModel(
-        simulatorId: String = Simulator.LmuWindows.id,
+        simulator: Simulator = Simulator.LmuWindows,
         generateSetId: () -> String = { "generated" },
     ): ManualReadoutListViewModel {
         every { repository.observeSets() } returns MutableStateFlow(emptyList())
         every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
         return ManualReadoutListViewModel(
-            simulatorId = simulatorId,
+            simulator = simulator,
             requestManualReadout = RequestManualReadoutUseCase(requestRepository),
             observeManualReadoutSets = ObserveManualReadoutSetsUseCase(repository),
             addManualReadoutSet = AddManualReadoutSetUseCase(repository),

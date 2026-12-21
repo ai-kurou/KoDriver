@@ -118,16 +118,16 @@ class ManualReadoutSetDetailWiringTest {
         itemName: String,
     ) {
         coEvery { ttsRepository.isAvailable() } returns true
-        every { hotkeyRepository.registrationStateStream(targetSimulator.id, "target") } returns
+        every { hotkeyRepository.registrationStateStream(targetSimulator, "target") } returns
             MutableStateFlow(HotkeyRegistrationState.Unsupported)
-        val key = manualReadoutItemKeys(targetSimulator.id).first()
+        val key = manualReadoutItemKeys(targetSimulator).first()
         every { volumeRepository.volume() } returns MutableStateFlow(60)
         coEvery { playStartSound(ReadoutItemKey.fromValue(key)!!) } returns Unit
         coEvery { speakText("残量50%", volume = 60) } returns Unit
         val original = ManualReadoutSet("target")
         val selected = original.copy(itemKeys = listOf(key))
         val edited = selected.copy(itemTexts = mapOf(key to "残量{percent}%"))
-        val reset = edited.copy(itemTexts = mapOf(key to manualReadoutItemTextDefault(targetSimulator.id, key)))
+        val reset = edited.copy(itemTexts = mapOf(key to manualReadoutItemTextDefault(targetSimulator, key)))
         val removed = reset.copy(itemKeys = emptyList())
         val named = removed.copy(name = "レース用")
         val sets = MutableStateFlow(listOf(original))
@@ -168,7 +168,7 @@ class ManualReadoutSetDetailWiringTest {
                 CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
                     KoDriverTheme {
                         ManualReadoutSetDetailContent(
-                            simulatorId = targetSimulator.id,
+                            simulator = targetSimulator,
                             setId = "target",
                             onDeleted = { returned++ },
                             canNavigateBack = true,
@@ -190,7 +190,7 @@ class ManualReadoutSetDetailWiringTest {
             rule.waitForIdle()
             rule.onNodeWithContentDescription("文言をデフォルトに戻す").performClick()
             rule.waitForIdle()
-            rule.onNodeWithText(manualReadoutItemTextDefault(targetSimulator.id, key)).assertIsDisplayed()
+            rule.onNodeWithText(manualReadoutItemTextDefault(targetSimulator, key)).assertIsDisplayed()
             rule.onNodeWithContentDescription("${itemName}を削除").performClick()
             rule.onNode(hasSetTextAction()).assertDoesNotExist()
             renameSet("レース用")
@@ -219,8 +219,8 @@ class ManualReadoutSetDetailWiringTest {
     fun `Contentはホットキーの保存と解除を配線する`() {
         coEvery { ttsRepository.isAvailable() } returns true
         val registration = MutableStateFlow<HotkeyRegistrationState>(HotkeyRegistrationState.Conflict)
-        every { hotkeyRepository.registrationStateStream(Simulator.Gt7Ps5.id, "target") } returns registration
-        coEvery { hotkeyRepository.retryRegistration(Simulator.Gt7Ps5.id, "target") } answers {
+        every { hotkeyRepository.registrationStateStream(Simulator.Gt7Ps5, "target") } returns registration
+        coEvery { hotkeyRepository.retryRegistration(Simulator.Gt7Ps5, "target") } answers {
             registration.value = HotkeyRegistrationState.Registered
         }
         val original = ManualReadoutSet("target")
@@ -259,7 +259,7 @@ class ManualReadoutSetDetailWiringTest {
                 CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
                     KoDriverTheme {
                         ManualReadoutSetDetailContent(
-                            simulatorId = Simulator.Gt7Ps5.id,
+                            simulator = Simulator.Gt7Ps5,
                             setId = "target",
                             onDeleted = {},
                             canNavigateBack = false,
@@ -283,8 +283,8 @@ class ManualReadoutSetDetailWiringTest {
             verify(exactly = 3) { otherRepository.observeSets() }
             coVerify(exactly = 1) { repository.updateSet(assigned) }
             coVerify(exactly = 2) { repository.updateSet(modified) }
-            verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.Gt7Ps5.id, "target") }
-            coVerify(exactly = 1) { hotkeyRepository.retryRegistration(Simulator.Gt7Ps5.id, "target") }
+            verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.Gt7Ps5, "target") }
+            coVerify(exactly = 1) { hotkeyRepository.retryRegistration(Simulator.Gt7Ps5, "target") }
             confirmVerified(repository, otherRepository, hotkeyRepository)
         } finally {
             owner.viewModelStore.clear()

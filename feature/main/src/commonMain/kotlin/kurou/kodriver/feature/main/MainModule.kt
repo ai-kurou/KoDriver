@@ -11,6 +11,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
@@ -65,14 +66,14 @@ public val mainModule: Module =
         // 手動タブのバッジ用に、手動読み上げ対応シミュレーターのセットとホットキー登録状態を引けるようにする（集計は選択中のシミュレーターのみ）
         factory {
             val observeSets =
-                ReadoutItemKeyRegistry.manualReadoutSpecs.associate { (simulatorId, _) ->
-                    simulatorId to ObserveManualReadoutSetsUseCase(get(named(simulatorId)))
-                }
+                ReadoutItemKeyRegistry.manualReadoutSpecs
+                    .mapNotNull { (simulatorId, _) -> Simulator.fromId(simulatorId) }
+                    .associateWith { ObserveManualReadoutSetsUseCase(get(named(it.id))) }
             val observeRegistrationState = ObserveManualReadoutHotkeyRegistrationStateUseCase(get())
             ManualReadoutHotkeyProblemFlow(
-                simulatorIds = observeSets.keys.toList(),
-                sets = { simulatorId -> observeSets.getValue(simulatorId)() },
-                registrationState = { simulatorId, setId -> observeRegistrationState(simulatorId, setId) },
+                simulators = observeSets.keys.toList(),
+                sets = { simulator -> observeSets.getValue(simulator)() },
+                registrationState = { simulator, setId -> observeRegistrationState(simulator, setId) },
             )
         }
         // ドメイン UseCase（:core:domain。get() は :core:data の Repository を解決）

@@ -12,6 +12,7 @@ import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Test
 
 /** 再生ボタン表示のタイル背景画像を、画像の枚数（カテゴリ数）ごとと、ダークテーマ・不明なキーのみの場合で撮影する。 */
@@ -94,7 +95,7 @@ class ManualReadoutListPanePlayTileBackgroundScreenshotTest {
                                     canReadSets = true,
                                     sets = sets,
                                 ),
-                            simulatorId = "lmu_windows",
+                            simulator = Simulator.LmuWindows,
                             simulatorName = "LMU",
                             onAddSet = {},
                             onReadSet = {},

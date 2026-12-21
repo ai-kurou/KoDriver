@@ -82,14 +82,14 @@ internal fun manualReadoutPreview(uiState: ManualReadoutSetDetailUiState): Strin
         .mapNotNull { itemKey ->
             val text = uiState.itemTexts[itemKey] ?: manualReadoutItemText(uiState, itemKey)
             text.takeIf { it.isNotBlank() }?.let {
-                manualReadoutItemDefinition(uiState.simulatorId, itemKey)?.previewFormatter?.invoke(it) ?: it
+                manualReadoutItemDefinition(uiState.simulator, itemKey)?.previewFormatter?.invoke(it) ?: it
             }
         }.joinToString("、")
 
 private fun manualReadoutItemText(
     uiState: ManualReadoutSetDetailUiState,
     itemKey: String,
-): String = manualReadoutItemTextDefault(uiState.simulatorId, itemKey)
+): String = manualReadoutItemTextDefault(uiState.simulator, itemKey)
 
 @Composable
 internal fun ManualReadoutItemsCard(
@@ -182,9 +182,9 @@ private fun ReorderableListItemScope.ManualReadoutItemRow(
     onMoveItem: (Int, Int) -> Unit,
     onItemTextChanged: (String, String) -> Unit,
 ) {
-    val name = manualReadoutItemName(uiState.simulatorId, itemKey).ifEmpty { itemKey }
+    val name = manualReadoutItemName(uiState.simulator, itemKey).ifEmpty { itemKey }
     val moveActions = manualReadoutMoveActions(index, uiState.selectedItemKeys.size, onMoveItem)
-    val category = manualReadoutItemDefinition(uiState.simulatorId, itemKey)?.category
+    val category = manualReadoutItemDefinition(uiState.simulator, itemKey)?.category
     Row(Modifier.height(IntrinsicSize.Min)) {
         if (category != null) {
             ManualReadoutCategoryBar(category)
@@ -214,7 +214,7 @@ private fun ReorderableListItemScope.ManualReadoutItemRow(
                 defaultText = manualReadoutItemText(uiState, itemKey),
                 onTextChanged = { onItemTextChanged(itemKey, it) },
                 itemKey = itemKey,
-                simulatorId = uiState.simulatorId,
+                simulator = uiState.simulator,
             )
         }
     }

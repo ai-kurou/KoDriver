@@ -23,7 +23,7 @@ class ManualReadoutSetDetailPaneHotkeyTest {
 
     @Test
     fun `ホットキーの入力と解除と重複エラーと非表示を扱う`() {
-        val state = mutableStateOf(ManualReadoutSetDetailUiState(simulatorId = Simulator.Gt7Ps5.id, setNumber = 1))
+        val state = mutableStateOf(ManualReadoutSetDetailUiState(simulator = Simulator.Gt7Ps5, setNumber = 1))
         val showHotkey = mutableStateOf(true)
         val assigned = mutableListOf<Int>()
         var cleared = 0
@@ -60,7 +60,7 @@ class ManualReadoutSetDetailPaneHotkeyTest {
         rule.runOnIdle {
             assertEquals(1, cleared)
             state.value =
-                state.value.copy(hotkeyConflict = ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5.id, 2))
+                state.value.copy(hotkeyConflict = ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 2))
         }
         rule.onNodeWithText("Gran Turismo 7（PS5） のセット2で使用中のため割り当てできません").assertExists()
         rule.runOnIdle { state.value = state.value.copy(hotkeyConflict = ManualReadoutHotkeyConflict.WakeWord) }
@@ -74,7 +74,7 @@ class ManualReadoutSetDetailPaneHotkeyTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 1,
                     hotkeyVirtualKeyCode = 0x41,
                 ),
@@ -123,11 +123,11 @@ class ManualReadoutSetDetailPaneHotkeyTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.Gt7Ps5.id,
+                    simulator = Simulator.Gt7Ps5,
                     setNumber = 1,
                     hotkeyVirtualKeyCode = 0x41,
                     hotkeyRegistrationState = HotkeyRegistrationState.Conflict,
-                    hotkeyConflict = ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5.id, 2),
+                    hotkeyConflict = ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 2),
                 ),
             )
         rule.setContent {
