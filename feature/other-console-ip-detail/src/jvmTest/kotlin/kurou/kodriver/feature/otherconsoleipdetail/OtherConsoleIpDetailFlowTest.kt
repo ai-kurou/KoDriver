@@ -123,21 +123,14 @@ class OtherConsoleIpDetailFlowTest {
     fun `保存状態を反映しリセットすると保存値へ戻る`() =
         runTest {
             val flow = createFlow()
-            for (failed in listOf(false, true)) {
-                for (saved in listOf(false, true)) {
-                    mutableState.update {
-                        it.copy(userInput = "10.0.0.1", userSelectedPort = 33741, saveFailed = failed, isSaved = saved)
-                    }
-                    assertEquals(
-                        OtherConsoleIpDetailUiState(
-                            inputAddress = "10.0.0.1",
-                            selectedPort = 33741,
-                            saveFailed = failed,
-                            isSaved = saved,
-                        ),
-                        flow.uiState.first(),
-                    )
+            for (status in ConsoleIpSaveStatus.entries) {
+                mutableState.update {
+                    it.copy(userInput = "10.0.0.1", userSelectedPort = 33741, saveStatus = status)
                 }
+                assertEquals(
+                    OtherConsoleIpDetailUiState(inputAddress = "10.0.0.1", selectedPort = 33741, saveStatus = status),
+                    flow.uiState.first(),
+                )
             }
             mutableState.update { OtherConsoleIpDetailMutableState() }
             assertEquals(uiState(inputAddress = "192.168.1.1"), flow.uiState.first())
@@ -198,7 +191,12 @@ class OtherConsoleIpDetailFlowTest {
             for ((input, visible) in cases) {
                 val (found, dismissed, saved) = input
                 discovery.update { found }
-                mutableState.update { it.copy(isDiscoveryDialogDismissed = dismissed, isSaved = saved) }
+                mutableState.update {
+                    it.copy(
+                        isDiscoveryDialogDismissed = dismissed,
+                        saveStatus = if (saved) ConsoleIpSaveStatus.Saved else ConsoleIpSaveStatus.Idle,
+                    )
+                }
                 assertEquals(visible, flow.uiState.first().isDiscoveryDialogVisible, "$input")
             }
         }

@@ -422,7 +422,11 @@ private fun OtherConsoleIpDetailPaneInvalidPreview() {
 private fun OtherConsoleIpDetailPaneSaveFailedPreview() {
     KoDriverTheme {
         OtherConsoleIpDetailPaneContent(
-            uiState = OtherConsoleIpDetailUiState(inputAddress = "192.168.1.100", saveFailed = true),
+            uiState =
+                OtherConsoleIpDetailUiState(
+                    inputAddress = "192.168.1.100",
+                    saveStatus = ConsoleIpSaveStatus.Failed,
+                ),
         )
     }
 }

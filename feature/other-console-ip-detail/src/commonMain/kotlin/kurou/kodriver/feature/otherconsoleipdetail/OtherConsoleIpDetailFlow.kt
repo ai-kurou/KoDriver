@@ -33,16 +33,16 @@ internal class OtherConsoleIpDetailFlow(
             val current = (m.userInput ?: saved).orEmpty()
             val selectedPort = m.userSelectedPort ?: port
             val searchState = ps5SearchState(selectedPort, permissionGranted, found)
+            val isSaved = m.saveStatus == ConsoleIpSaveStatus.Saved
             OtherConsoleIpDetailUiState(
                 inputAddress = current,
                 isInputValid = current.isEmpty() || isValidConsoleIpAddress(current),
-                saveFailed = m.saveFailed,
-                isSaved = m.isSaved,
+                saveStatus = m.saveStatus,
                 selectedPort = selectedPort,
                 ps5SearchState = searchState,
                 discoveredConsoles = found.consoles,
                 isDiscoveryDialogVisible =
-                    searchState == Ps5SearchState.Found && !m.isSaved && !m.isDiscoveryDialogDismissed,
+                    searchState == Ps5SearchState.Found && !isSaved && !m.isDiscoveryDialogDismissed,
                 selectedDiscoveredConsole = found.consoles.selected(m.selectedDiscoveredConsole),
             )
         }

@@ -74,7 +74,7 @@ class OtherConsoleIpDetailPaneScreenshotTest {
                                 uiState =
                                     OtherConsoleIpDetailUiState(
                                         inputAddress = "192.168.1.100",
-                                        saveFailed = true,
+                                        saveStatus = ConsoleIpSaveStatus.Failed,
                                     ),
                             )
                         }

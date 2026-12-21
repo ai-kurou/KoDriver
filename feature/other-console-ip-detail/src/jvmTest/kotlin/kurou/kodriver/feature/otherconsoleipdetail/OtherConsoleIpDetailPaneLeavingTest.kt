@@ -47,7 +47,10 @@ class OtherConsoleIpDetailPaneLeavingTest {
                 discoveredConsoles = consoles,
                 selectedDiscoveredConsole = consoles.first(),
             )
-        val uiState = mutableStateOf(closed.copy(isSaved = isSaved))
+        val uiState =
+            mutableStateOf(
+                closed.copy(saveStatus = if (isSaved) ConsoleIpSaveStatus.Saved else ConsoleIpSaveStatus.Idle),
+            )
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {
                 OtherConsoleIpDetailPaneContent(

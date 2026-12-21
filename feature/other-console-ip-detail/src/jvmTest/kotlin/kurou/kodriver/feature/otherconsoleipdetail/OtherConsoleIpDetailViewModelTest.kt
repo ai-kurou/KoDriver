@@ -146,6 +146,18 @@ class OtherConsoleIpDetailViewModelTest {
         }
 
     @Test
+    fun `保存済みになった後の再保存は無視される`() =
+        runTest {
+            viewModel.onAddressChanged("10.0.0.2")
+            viewModel.onSave()
+            viewModel.onAddressChanged("10.0.0.9")
+            viewModel.onSave()
+
+            assertEquals("10.0.0.2", addressRepository.consoleAddress().first())
+            assertEquals(ConsoleIpSaveStatus.Saved, viewModel.uiState.first().saveStatus)
+        }
+
+    @Test
     fun `onDismissで状態がリセットされる`() =
         runTest {
             viewModel.onAddressChanged("10.0.0.99")
