@@ -76,7 +76,7 @@ class OtherConsoleIpDetailPaneContentTest {
 
     @Test
     fun `保存失敗時にエラーメッセージが表示される`() {
-        setContent(ContentParams(uiState = OtherConsoleIpDetailUiState(saveFailed = true)))
+        setContent(ContentParams(uiState = OtherConsoleIpDetailUiState(saveStatus = ConsoleIpSaveStatus.Failed)))
 
         rule.onNodeWithText("保存に失敗しました").assertIsDisplayed()
     }
@@ -147,7 +147,7 @@ class OtherConsoleIpDetailPaneContentTest {
         var backCount = 0
         setContent(
             ContentParams(
-                uiState = OtherConsoleIpDetailUiState(isSaved = true),
+                uiState = OtherConsoleIpDetailUiState(saveStatus = ConsoleIpSaveStatus.Saved),
                 onDismiss = { dismissCount++ },
                 onBack = { backCount++ },
             ),
