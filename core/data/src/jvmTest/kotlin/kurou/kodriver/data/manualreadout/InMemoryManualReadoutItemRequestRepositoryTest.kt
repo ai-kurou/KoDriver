@@ -15,7 +15,7 @@ class InMemoryManualReadoutItemRequestRepositoryTest {
     fun `連続した項目依頼を全購読者に順番通り配信し過去の依頼は再配信しない`() =
         runTest {
             val repository = InMemoryManualReadoutItemRequestRepository()
-            repository.request(ManualReadoutItemRequest(Simulator.LmuWindows.id, "before"))
+            repository.request(ManualReadoutItemRequest(Simulator.LmuWindows, "before"))
             val first = mutableListOf<ManualReadoutItemRequest>()
             val second = mutableListOf<ManualReadoutItemRequest>()
             backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -24,7 +24,7 @@ class InMemoryManualReadoutItemRequestRepositoryTest {
             backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 repository.observeRequests().collect { second.add(it) }
             }
-            val requests = (1..10).map { ManualReadoutItemRequest(Simulator.LmuWindows.id, "item-$it") }
+            val requests = (1..10).map { ManualReadoutItemRequest(Simulator.LmuWindows, "item-$it") }
             requests.forEach { repository.request(it) }
             testScheduler.runCurrent()
             assertEquals(requests, first)
@@ -45,7 +45,7 @@ class InMemoryManualReadoutItemRequestRepositoryTest {
             backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 repository.observeRequests().collect { received.add(it) }
             }
-            val requests = (1..200).map { ManualReadoutItemRequest(Simulator.LmuWindows.id, "item-$it") }
+            val requests = (1..200).map { ManualReadoutItemRequest(Simulator.LmuWindows, "item-$it") }
             // 購読側を動かさずに送り続けても request が中断しない。
             requests.forEach { repository.request(it) }
             testScheduler.runCurrent()

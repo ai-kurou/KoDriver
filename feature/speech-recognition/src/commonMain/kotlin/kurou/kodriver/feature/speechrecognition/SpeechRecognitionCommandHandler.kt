@@ -64,6 +64,6 @@ private suspend fun RequestManualReadoutItemUseCase.requestMatchedReadouts(
             Simulator.AceWindows -> matchAceWindowsManualReadoutPhrase(candidates)
             Simulator.AcrWindows -> matchAcrWindowsManualReadoutPhrase(candidates)
         } ?: return false
-    this(ManualReadoutItemRequest(selected.id, match.itemKey, playStartSound = false, matchedPhrase = match.phrase))
+    this(ManualReadoutItemRequest(selected, match.itemKey, playStartSound = false, matchedPhrase = match.phrase))
     return true
 }

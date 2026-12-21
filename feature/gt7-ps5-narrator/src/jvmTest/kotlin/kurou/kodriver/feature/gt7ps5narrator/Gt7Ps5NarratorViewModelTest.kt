@@ -242,8 +242,8 @@ class Gt7Ps5NarratorViewModelTest {
                 assertEquals(0, debugRequests.subscriptionCount.value)
                 channel.send(gt7Telemetry(bestLapTimeMs = 60_000))
                 channel.send(gt7Telemetry(bestLapTimeMs = 59_000))
-                manualRequests.emit(ManualReadoutRequest(Simulator.Gt7Ps5.id, "set-1"))
-                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.Gt7Ps5.id, "set-1"))
+                manualRequests.emit(ManualReadoutRequest(Simulator.Gt7Ps5, "set-1"))
+                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.Gt7Ps5, "set-1"))
                 debugRequests.emit(
                     DebugReadoutRequest(Simulator.Gt7Ps5, Gt7Ps5ReadoutItemKey.MyBestLap.Root, "テスト"),
                 )
@@ -503,7 +503,7 @@ class Gt7Ps5NarratorViewModelTest {
             telemetry?.let { channel.send(it) }
             runCurrent()
             now = 100L
-            val request = ManualReadoutRequest(Simulator.Gt7Ps5.id, "set-1")
+            val request = ManualReadoutRequest(Simulator.Gt7Ps5, "set-1")
             runCurrent()
             if (hotkey) {
                 manualHotkeyPresses.emit(request)
@@ -559,15 +559,15 @@ class Gt7Ps5NarratorViewModelTest {
             val viewModel = createViewModel(channel, ttsEngine)
             try {
                 runCurrent()
-                manualRequests.emit(ManualReadoutRequest(Simulator.LmuWindows.id, "set-1"))
-                manualRequests.emit(ManualReadoutRequest(Simulator.Gt7Ps5.id, "missing"))
+                manualRequests.emit(ManualReadoutRequest(Simulator.LmuWindows, "set-1"))
+                manualRequests.emit(ManualReadoutRequest(Simulator.Gt7Ps5, "missing"))
                 runCurrent()
                 selected.value = Simulator.LmuWindows
                 runCurrent()
-                manualRequests.emit(ManualReadoutRequest(Simulator.Gt7Ps5.id, "set-1"))
-                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.LmuWindows.id, "set-1"))
-                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.Gt7Ps5.id, "missing"))
-                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.Gt7Ps5.id, "set-1"))
+                manualRequests.emit(ManualReadoutRequest(Simulator.Gt7Ps5, "set-1"))
+                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.LmuWindows, "set-1"))
+                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.Gt7Ps5, "missing"))
+                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.Gt7Ps5, "set-1"))
                 runCurrent()
                 verify(exactly = 1) { manualRequestRepository.observeRequests() }
                 verify(exactly = 1) { manualHotkeyRepository.pressStream() }
@@ -618,7 +618,7 @@ class Gt7Ps5NarratorViewModelTest {
                 runCurrent()
                 channel.send(gt7Telemetry(bestLapTimeMs = 83_456))
                 runCurrent()
-                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.Gt7Ps5.id, itemKey.value))
+                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.Gt7Ps5, itemKey.value))
                 runCurrent()
                 verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
                 verify(exactly = 1) { ttsEngine.speak(event, false, true) }
@@ -675,7 +675,7 @@ class Gt7Ps5NarratorViewModelTest {
                 runCurrent()
                 val request =
                     ManualReadoutItemRequest(
-                        Simulator.Gt7Ps5.id,
+                        Simulator.Gt7Ps5,
                         itemKey.value,
                         playStartSound = false,
                         matchedPhrase = "自己ベスト",
@@ -715,7 +715,7 @@ class Gt7Ps5NarratorViewModelTest {
                 channel.send(gt7Telemetry(bestLapTimeMs = 83_456))
                 runCurrent()
                 manualItemRequests.emit(
-                    ManualReadoutItemRequest(Simulator.LmuWindows.id, Gt7Ps5ReadoutItemKey.MyBestLap.Root.value),
+                    ManualReadoutItemRequest(Simulator.LmuWindows, Gt7Ps5ReadoutItemKey.MyBestLap.Root.value),
                 )
                 runCurrent()
                 assertEquals(emptyList(), spoken)
@@ -765,11 +765,11 @@ class Gt7Ps5NarratorViewModelTest {
                 runCurrent()
                 channel.send(gt7Telemetry(bestLapTimeMs = 83_456))
                 runCurrent()
-                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.Gt7Ps5.id, itemKey.value))
+                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.Gt7Ps5, itemKey.value))
                 runCurrent()
                 assertTrue(captured.isCaptured)
                 failing = false
-                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.Gt7Ps5.id, itemKey.value))
+                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.Gt7Ps5, itemKey.value))
                 runCurrent()
                 verify(exactly = 2) { ttsEngine.currentReadoutItemKey }
                 verify(exactly = 2) { ttsEngine.speak(event, false, true) }
@@ -836,7 +836,7 @@ class Gt7Ps5NarratorViewModelTest {
                 runCurrent()
                 selected.value = Simulator.Gt7Ps5
                 runCurrent()
-                manualRequests.emit(ManualReadoutRequest(Simulator.Gt7Ps5.id, "set-1"))
+                manualRequests.emit(ManualReadoutRequest(Simulator.Gt7Ps5, "set-1"))
                 runCurrent()
                 verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
                 verify(exactly = 1) { ttsEngine.speak(event, false, true) }

@@ -24,8 +24,8 @@ class MergeManualReadoutRequestsTest {
                     mergeManualReadoutRequests(requests, hotkeys).collect { values += it }
                 }
             runCurrent()
-            val ace = ManualReadoutRequest(Simulator.AceWindows.id, "ace")
-            val other = ManualReadoutRequest(Simulator.LmuWindows.id, "lmu")
+            val ace = ManualReadoutRequest(Simulator.AceWindows, "ace")
+            val other = ManualReadoutRequest(Simulator.LmuWindows, "lmu")
             requests.emit(ace)
             runCurrent()
             hotkeys.emit(ace)

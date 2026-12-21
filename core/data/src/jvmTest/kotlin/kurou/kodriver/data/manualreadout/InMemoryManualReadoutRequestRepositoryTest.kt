@@ -14,7 +14,7 @@ class InMemoryManualReadoutRequestRepositoryTest {
     fun `連続した依頼を全購読者に順番通り配信し過去の依頼は再配信しない`() =
         runTest {
             val repository = InMemoryManualReadoutRequestRepository()
-            repository.request(ManualReadoutRequest(Simulator.LmuWindows.id, "購読前"))
+            repository.request(ManualReadoutRequest(Simulator.LmuWindows, "購読前"))
             val first = mutableListOf<ManualReadoutRequest>()
             val second = mutableListOf<ManualReadoutRequest>()
             backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -24,7 +24,7 @@ class InMemoryManualReadoutRequestRepositoryTest {
                 repository.observeRequests().collect { second.add(it) }
             }
             // バッファ容量を超えても emit の待機により順序を保って配信する。
-            val requests = (1..100).map { ManualReadoutRequest(Simulator.LmuWindows.id, "set-$it") }
+            val requests = (1..100).map { ManualReadoutRequest(Simulator.LmuWindows, "set-$it") }
             requests.forEach { repository.request(it) }
             testScheduler.runCurrent()
             assertEquals(requests, first)

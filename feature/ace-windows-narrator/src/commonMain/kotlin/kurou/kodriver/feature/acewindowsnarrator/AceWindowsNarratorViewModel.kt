@@ -286,7 +286,7 @@ internal class AceWindowsNarratorViewModel(
             manualReadoutUseCases.observeRequests(),
             manualReadoutUseCases.observeHotkeyPresses(),
         ).onEachCapturingErrors { request ->
-            if (request.simulatorId == Simulator.AceWindows.id) {
+            if (request.simulator == Simulator.AceWindows) {
                 val set = manualReadoutUseCases.observeSets().first().find { it.id == request.setId }
                 readManualReadout(set)
             }
@@ -298,7 +298,7 @@ internal class AceWindowsNarratorViewModel(
         manualReadoutUseCases
             .observeItemRequests()
             .onEachCapturingErrors { request ->
-                if (request.simulatorId == Simulator.AceWindows.id) {
+                if (request.simulator == Simulator.AceWindows) {
                     val spoken =
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),

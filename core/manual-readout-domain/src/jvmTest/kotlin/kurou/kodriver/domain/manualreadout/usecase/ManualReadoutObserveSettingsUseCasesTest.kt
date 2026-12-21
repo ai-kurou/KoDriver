@@ -41,7 +41,7 @@ class ManualReadoutObserveSettingsUseCasesTest {
         )
         assertObserves<ManualReadoutRequestRepository, ManualReadoutRequest>(
             "ObserveManualReadoutRequestsUseCase",
-            ManualReadoutRequest(Simulator.LmuWindows.id, "set-1"),
+            ManualReadoutRequest(Simulator.LmuWindows, "set-1"),
             observe = { observeRequests() },
             useCase = { ObserveManualReadoutRequestsUseCase(it)() },
         )

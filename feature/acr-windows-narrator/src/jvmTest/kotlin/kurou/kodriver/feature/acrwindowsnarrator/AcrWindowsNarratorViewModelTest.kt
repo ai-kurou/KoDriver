@@ -129,7 +129,7 @@ class AcrWindowsNarratorViewModelTest {
                     AcrWindowsReadoutItemKey.BrakeTemperature.Root,
                     resolvedText = "フロントレフトのブレーキ温度は500℃",
                 )
-            val stale = ManualReadoutItemRequest(Simulator.AcrWindows.id, root.value, playStartSound = false)
+            val stale = ManualReadoutItemRequest(Simulator.AcrWindows, root.value, playStartSound = false)
             val jsons = mutableListOf<String>()
             var nowMs = 1000L
             var text: String? = "フロントレフトのブレーキ温度は500℃"
@@ -170,7 +170,7 @@ class AcrWindowsNarratorViewModelTest {
             simulator.value = Simulator.AcrWindows
             vehicles.emit(vehicle(500f))
             // 他シミュレーター宛ては無視する。
-            itemRequests.emit(stale.copy(simulatorId = Simulator.LmuWindows.id))
+            itemRequests.emit(stale.copy(simulator = Simulator.LmuWindows))
             itemRequests.emit(stale)
             // 鮮度切れはデータ無しの文言になる。本文を解決できなければ読み上げ通知しない。
             nowMs = 7000L
@@ -213,7 +213,7 @@ class AcrWindowsNarratorViewModelTest {
     fun `残り距離の項目依頼には鮮度内のステージ進捗から残り距離を手動で読み上げ鮮度切れはデータ無しにする`() =
         runTest {
             val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
-            val request = ManualReadoutItemRequest(Simulator.AcrWindows.id, root.value, playStartSound = false)
+            val request = ManualReadoutItemRequest(Simulator.AcrWindows, root.value, playStartSound = false)
             val event = AcrWindowsManualReadoutText("残り距離は4キロです", root, resolvedText = "残り距離は4キロです")
             val jsons = mutableListOf<String>()
             var nowMs = 1000L
@@ -301,7 +301,7 @@ class AcrWindowsNarratorViewModelTest {
                     AcrWindowsReadoutItemKey.BrakeTemperature.Root,
                     resolvedText = "今500度",
                 )
-            val request = ManualReadoutRequest(Simulator.AcrWindows.id, "set")
+            val request = ManualReadoutRequest(Simulator.AcrWindows, "set")
             val json = mutableListOf<String>()
             stubPreferences()
             every { setRepository.observeSets() } returns flowOf(listOf(set))
@@ -325,7 +325,7 @@ class AcrWindowsNarratorViewModelTest {
             simulator.value = Simulator.AcrWindows
             vehicles.emit(vehicle(500f))
             // 他シミュレーター宛て・存在しないセットは無視する。
-            requests.emit(request.copy(simulatorId = Simulator.LmuWindows.id))
+            requests.emit(request.copy(simulator = Simulator.LmuWindows))
             requests.emit(request.copy(setId = "missing"))
             requests.emit(request)
             hotkeyPresses.emit(request)

@@ -126,9 +126,9 @@ class SpeechRecognitionListViewModelTest {
             val collector = launch(dispatcher) { viewModel.uiState.collect {} }
             try {
                 assertNull(viewModel.uiState.value.highlight)
-                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows.id, "fuel", matchedPhrase = "ガス"))
+                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows, "fuel", matchedPhrase = "ガス"))
                 assertEquals(SpeechPhraseHighlight("fuel", "ガス", 1), viewModel.uiState.value.highlight)
-                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows.id, "fuel", matchedPhrase = "ガス"))
+                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows, "fuel", matchedPhrase = "ガス"))
                 assertEquals(SpeechPhraseHighlight("fuel", "ガス", 2), viewModel.uiState.value.highlight)
             } finally {
                 collector.cancel()
@@ -145,13 +145,13 @@ class SpeechRecognitionListViewModelTest {
             val viewModel = createViewModel()
             val collector = launch(dispatcher) { viewModel.uiState.collect {} }
             try {
-                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows.id, "fuel", matchedPhrase = "ガス"))
+                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows, "fuel", matchedPhrase = "ガス"))
                 dispatcher.scheduler.advanceTimeBy(HIGHLIGHT_DURATION_MS - 1)
                 assertEquals(SpeechPhraseHighlight("fuel", "ガス", 1), viewModel.uiState.value.highlight)
                 dispatcher.scheduler.advanceTimeBy(1)
                 dispatcher.scheduler.runCurrent()
                 assertNull(viewModel.uiState.value.highlight)
-                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows.id, "fuel", matchedPhrase = "ガス"))
+                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows, "fuel", matchedPhrase = "ガス"))
                 assertEquals(SpeechPhraseHighlight("fuel", "ガス", 2), viewModel.uiState.value.highlight)
             } finally {
                 collector.cancel()
@@ -168,7 +168,7 @@ class SpeechRecognitionListViewModelTest {
             val viewModel = createViewModel()
             val collector = launch(dispatcher) { viewModel.uiState.collect {} }
             try {
-                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows.id, "fuel"))
+                spoken.emit(ManualReadoutItemRequest(Simulator.LmuWindows, "fuel"))
                 assertNull(viewModel.uiState.value.highlight)
             } finally {
                 collector.cancel()

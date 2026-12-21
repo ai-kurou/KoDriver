@@ -318,7 +318,7 @@ internal class Gt7Ps5NarratorViewModel(
             manualReadoutUseCases.observeRequests(),
             manualReadoutUseCases.observeHotkeyPresses(),
         ).onEachCapturingErrors { request ->
-            if (request.simulatorId == Simulator.Gt7Ps5.id) {
+            if (request.simulator == Simulator.Gt7Ps5) {
                 val set = manualReadoutUseCases.observeSets().first().find { it.id == request.setId }
                 readManualReadout(set)
             }
@@ -330,7 +330,7 @@ internal class Gt7Ps5NarratorViewModel(
         manualReadoutUseCases
             .observeItemRequests()
             .onEachCapturingErrors { request ->
-                if (request.simulatorId == Simulator.Gt7Ps5.id) {
+                if (request.simulator == Simulator.Gt7Ps5) {
                     val spoken =
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),
