@@ -13,30 +13,23 @@ import kurou.kodriver.app.shared.generated.resources.gt7_connected
 import kurou.kodriver.app.shared.generated.resources.gt7_disconnected
 import kurou.kodriver.app.shared.generated.resources.lmu_connected
 import kurou.kodriver.app.shared.generated.resources.lmu_disconnected
+import kurou.kodriver.feature.main.ConnectionBannerSimulatorKind
 import org.jetbrains.compose.resources.StringResource
 
-internal fun connectionBannerSnackbarConnectedMessageRes(
-    isGt7: Boolean,
-    isAceWindows: Boolean,
-    isAcrWindows: Boolean,
-): StringResource =
-    when {
-        isGt7 -> Res.string.gt7_connected
-        isAceWindows -> Res.string.ace_connected
-        isAcrWindows -> Res.string.acr_connected
-        else -> Res.string.lmu_connected
+internal fun connectionBannerSnackbarConnectedMessageRes(kind: ConnectionBannerSimulatorKind): StringResource =
+    when (kind) {
+        ConnectionBannerSimulatorKind.GT7 -> Res.string.gt7_connected
+        ConnectionBannerSimulatorKind.ACE -> Res.string.ace_connected
+        ConnectionBannerSimulatorKind.ACR -> Res.string.acr_connected
+        ConnectionBannerSimulatorKind.LMU -> Res.string.lmu_connected
     }
 
-internal fun connectionBannerSnackbarDisconnectedMessageRes(
-    isGt7: Boolean,
-    isAceWindows: Boolean,
-    isAcrWindows: Boolean,
-): StringResource =
-    when {
-        isGt7 -> Res.string.gt7_disconnected
-        isAceWindows -> Res.string.ace_disconnected
-        isAcrWindows -> Res.string.acr_disconnected
-        else -> Res.string.lmu_disconnected
+internal fun connectionBannerSnackbarDisconnectedMessageRes(kind: ConnectionBannerSimulatorKind): StringResource =
+    when (kind) {
+        ConnectionBannerSimulatorKind.GT7 -> Res.string.gt7_disconnected
+        ConnectionBannerSimulatorKind.ACE -> Res.string.ace_disconnected
+        ConnectionBannerSimulatorKind.ACR -> Res.string.acr_disconnected
+        ConnectionBannerSimulatorKind.LMU -> Res.string.lmu_disconnected
     }
 
 /** 自動切り替え先のシミュレーター ID に対応する、スナックバーの文言。 */
