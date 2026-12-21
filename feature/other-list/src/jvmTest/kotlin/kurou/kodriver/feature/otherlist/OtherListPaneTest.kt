@@ -309,7 +309,7 @@ class OtherListPaneTest {
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.Startup),
-                        startupEnabled = false,
+                        startupStatus = StartupStatus.Disabled,
                     ),
                 onItemClick = {},
                 onOverlayVisibleChange = {},
@@ -359,8 +359,7 @@ class OtherListPaneTest {
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.Startup),
-                        startupEnabled = true,
-                        startupDisabledByOs = true,
+                        startupStatus = StartupStatus.BlockedByOs,
                     ),
                 onItemClick = {},
                 onOverlayVisibleChange = {},
@@ -382,8 +381,7 @@ class OtherListPaneTest {
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.Startup, OtherListItemType.AutoSwitchSimulator),
-                        startupEnabled = true,
-                        startupDisabledByOs = true,
+                        startupStatus = StartupStatus.BlockedByOs,
                     ),
                 onItemClick = {},
                 onOverlayVisibleChange = {},
@@ -405,7 +403,7 @@ class OtherListPaneTest {
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.Startup),
-                        startupEnabled = true,
+                        startupStatus = StartupStatus.Enabled,
                     ),
                 onItemClick = {},
                 onOverlayVisibleChange = {},
@@ -520,7 +518,7 @@ class OtherListPaneTest {
                     uiState =
                         OtherListUiState(
                             items = listOf(OtherListItemType.Startup),
-                            startupEnabled = false,
+                            startupStatus = StartupStatus.Disabled,
                         ),
                     onItemClick = {},
                     onOverlayVisibleChange = {},
