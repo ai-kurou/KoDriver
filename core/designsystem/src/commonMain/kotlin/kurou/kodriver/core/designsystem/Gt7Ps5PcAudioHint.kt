@@ -15,7 +15,8 @@ import org.jetbrains.compose.resources.stringResource
  * [Gt7Ps5PcAudioHint] を表示するかどうか。デスクトップ版で GT7 を選択しているときだけ true。
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値。
  */
-public fun shouldShowGt7Ps5PcAudioHint(simulatorId: String): Boolean = simulatorId == "gt7_ps5" && isDesktopPlatform()
+public fun shouldShowGt7Ps5PcAudioHint(simulatorId: String): Boolean =
+    simulatorId == SimulatorUiId.Gt7Ps5.id && isDesktopPlatform()
 
 /**
  * GT7 の読み上げ音声が PS5 ではなく PC から再生されることを伝える案内。自動・手動・音声の各タブの最上部に置く。
