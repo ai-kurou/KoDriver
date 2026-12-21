@@ -286,6 +286,23 @@ class OtherServerIpDetailViewModelTest {
         }
 
     @Test
+    fun `保存失敗後にIPを編集すると失敗状態が解除される`() =
+        runTest {
+            every { repository.serverIp() } returns ipFlow
+            coEvery { repository.saveServerIp("10.0.0.1") } throws IOException("保存失敗")
+            val viewModel = createViewModel(reachable = true)
+
+            viewModel.onIpChanged("10.0.0.1")
+            viewModel.onSave()
+            viewModel.onIpChanged("10.0.0.2")
+
+            assertEquals(ServerIpSaveStatus.Idle, viewModel.uiState.first().saveStatus)
+            verify(exactly = 1) { repository.serverIp() }
+            coVerify(exactly = 1) { repository.saveServerIp("10.0.0.1") }
+            confirmVerified(repository)
+        }
+
+    @Test
     fun `保存失敗後に再度保存が成功するとsaveFailedがfalseにリセットされる`() =
         runTest {
             every { repository.serverIp() } returns ipFlow

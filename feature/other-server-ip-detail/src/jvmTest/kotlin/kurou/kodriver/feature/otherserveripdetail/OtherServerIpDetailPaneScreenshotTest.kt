@@ -79,7 +79,7 @@ class OtherServerIpDetailPaneScreenshotTest {
                                 uiState =
                                     OtherServerIpDetailUiState(
                                         inputIp = "192.168.1.100",
-                                        isCheckingConnectivity = true,
+                                        saveStatus = ServerIpSaveStatus.Checking,
                                     ),
                             )
                         }
@@ -101,7 +101,7 @@ class OtherServerIpDetailPaneScreenshotTest {
                                 uiState =
                                     OtherServerIpDetailUiState(
                                         inputIp = "192.168.1.100",
-                                        connectivityWarning = true,
+                                        saveStatus = ServerIpSaveStatus.Unreachable,
                                     ),
                             )
                         }

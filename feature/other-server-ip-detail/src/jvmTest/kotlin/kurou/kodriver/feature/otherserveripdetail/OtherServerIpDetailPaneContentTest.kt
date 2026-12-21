@@ -138,7 +138,7 @@ class OtherServerIpDetailPaneContentTest {
                 OtherServerIpDetailUiState(
                     inputIp = "192.168.1.1",
                     isInputValid = true,
-                    connectivityWarning = true,
+                    saveStatus = ServerIpSaveStatus.Unreachable,
                 ),
             calls = calls,
         )
@@ -163,7 +163,7 @@ class OtherServerIpDetailPaneContentTest {
         var dismissCount = 0
         var backCount = 0
         setContent(
-            uiState = OtherServerIpDetailUiState(isSaved = true),
+            uiState = OtherServerIpDetailUiState(saveStatus = ServerIpSaveStatus.Saved),
             onDismiss = { dismissCount++ },
             onBack = { backCount++ },
         )
@@ -178,7 +178,11 @@ class OtherServerIpDetailPaneContentTest {
     fun `接続確認中は保存ボタンにスピナーを表示し確認が終わると非表示にする`() {
         val uiState =
             mutableStateOf(
-                OtherServerIpDetailUiState(inputIp = "192.168.1.1", isInputValid = true, isCheckingConnectivity = true),
+                OtherServerIpDetailUiState(
+                    inputIp = "192.168.1.1",
+                    isInputValid = true,
+                    saveStatus = ServerIpSaveStatus.Checking,
+                ),
             )
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {
@@ -197,7 +201,11 @@ class OtherServerIpDetailPaneContentTest {
 
         rule.runOnIdle {
             uiState.value =
-                OtherServerIpDetailUiState(inputIp = "192.168.1.1", isInputValid = true, isCheckingConnectivity = false)
+                OtherServerIpDetailUiState(
+                    inputIp = "192.168.1.1",
+                    isInputValid = true,
+                    saveStatus = ServerIpSaveStatus.Idle,
+                )
         }
         rule.waitForIdle()
 
@@ -287,7 +295,7 @@ class OtherServerIpDetailPaneContentTest {
     fun `接続確認中では保存ボタンとIME保存でコールバックも触覚も発生しない`() {
         var saveCount = 0
         setContent(
-            uiState = OtherServerIpDetailUiState(inputIp = "192.168.1.1", isCheckingConnectivity = true),
+            uiState = OtherServerIpDetailUiState(inputIp = "192.168.1.1", saveStatus = ServerIpSaveStatus.Checking),
             onSave = { saveCount++ },
         )
 
