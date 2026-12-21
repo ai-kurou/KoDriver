@@ -31,20 +31,30 @@ import kurou.kodriver.feature.otherwakewordhotkeydetail.OtherWakeWordHotkeyDetai
  * `:core:domain` の `Simulator.LmuWindows.id` と一致させる、初期選択シミュレーターの ID。
  * app:shared は `:core:domain` に依存しないため、Preview / デフォルト値用にリテラルで保持する。
  */
-internal const val LMU_WINDOWS_SIMULATOR_ID = "lmu_windows"
-internal const val GT7_PS5_SIMULATOR_ID = "gt7_ps5"
-internal const val ACE_WINDOWS_SIMULATOR_ID = "ace_windows"
-internal const val ACR_WINDOWS_SIMULATOR_ID = "acr_windows"
+internal enum class AppSimulator(
+    val id: String,
+) {
+    LmuWindows("lmu_windows"),
+    Gt7Ps5("gt7_ps5"),
+    AceWindows("ace_windows"),
+    AcrWindows("acr_windows"),
+    ;
+
+    companion object {
+        /** 未知の ID は null を返す。 */
+        fun fromId(id: String): AppSimulator? = entries.firstOrNull { it.id == id }
+    }
+}
 
 internal enum class DebugStateDetailType { LMU_WINDOWS, GT7_PS5, ACE_WINDOWS, ACR_WINDOWS, UNKNOWN }
 
 internal fun debugStateDetailType(selectedSimulatorId: String): DebugStateDetailType =
-    when (selectedSimulatorId) {
-        LMU_WINDOWS_SIMULATOR_ID -> DebugStateDetailType.LMU_WINDOWS
-        GT7_PS5_SIMULATOR_ID -> DebugStateDetailType.GT7_PS5
-        ACE_WINDOWS_SIMULATOR_ID -> DebugStateDetailType.ACE_WINDOWS
-        ACR_WINDOWS_SIMULATOR_ID -> DebugStateDetailType.ACR_WINDOWS
-        else -> DebugStateDetailType.UNKNOWN
+    when (AppSimulator.fromId(selectedSimulatorId)) {
+        AppSimulator.LmuWindows -> DebugStateDetailType.LMU_WINDOWS
+        AppSimulator.Gt7Ps5 -> DebugStateDetailType.GT7_PS5
+        AppSimulator.AceWindows -> DebugStateDetailType.ACE_WINDOWS
+        AppSimulator.AcrWindows -> DebugStateDetailType.ACR_WINDOWS
+        null -> DebugStateDetailType.UNKNOWN
     }
 
 @Composable

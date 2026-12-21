@@ -34,9 +34,9 @@ internal fun connectionBannerSnackbarDisconnectedMessageRes(kind: ConnectionBann
 
 /** 自動切り替え先のシミュレーター ID に対応する、スナックバーの文言。 */
 internal fun autoSwitchedSnackbarMessageRes(simulatorId: String): StringResource =
-    when (simulatorId) {
-        "gt7_ps5" -> Res.string.auto_switched_gt7
-        "ace_windows" -> Res.string.auto_switched_ace
-        "acr_windows" -> Res.string.auto_switched_acr
-        else -> Res.string.auto_switched_lmu
+    when (AppSimulator.fromId(simulatorId)) {
+        AppSimulator.Gt7Ps5 -> Res.string.auto_switched_gt7
+        AppSimulator.AceWindows -> Res.string.auto_switched_ace
+        AppSimulator.AcrWindows -> Res.string.auto_switched_acr
+        AppSimulator.LmuWindows, null -> Res.string.auto_switched_lmu
     }

@@ -327,7 +327,7 @@ internal fun AppScreenContent(
     accessLocalNetworkPermissionGranted: Boolean = true,
     keepScreenOn: Boolean = false,
     hapticFeedbackEnabled: Boolean = true,
-    selectedSimulatorId: String = LMU_WINDOWS_SIMULATOR_ID,
+    selectedSimulatorId: String = AppSimulator.LmuWindows.id,
     onSimulatorSelected: (String) -> Unit = {},
     onBannerTap: (() -> Unit)? = null,
     onManualReadoutTabReselected: () -> Unit = {},
