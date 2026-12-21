@@ -46,10 +46,10 @@ class TelemetryLogListFlowTest {
             val selectedSimulator = MutableStateFlow<Simulator>(Simulator.LmuWindows)
             val flow = createFlow(logs, selectedLogId, deleteState, pendingDeleteLogId, selectedSimulator)
 
-            deleteState.update { TelemetryLogListDeleteState(isDeleting = true, deleteSucceeded = true) }
+            deleteState.update { TelemetryLogListDeleteState(status = TelemetryLogDeleteStatus.Succeeded) }
             pendingDeleteLogId.update { 1L }
             selectedSimulator.update { Simulator.AceWindows }
-            val updated = flow.uiState.first { it.isDeleting && it.deleteSucceeded == true }
+            val updated = flow.uiState.first { it.deleteSucceeded == true }
             assertEquals(1L, updated.pendingDeleteLogId)
             assertEquals(Simulator.AceWindows, updated.selectedSimulator)
 

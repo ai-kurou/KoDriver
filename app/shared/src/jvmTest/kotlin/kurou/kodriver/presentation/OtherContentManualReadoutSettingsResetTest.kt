@@ -17,6 +17,7 @@ import kurou.kodriver.feature.otherlist.OtherListContent
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.OtherListResetUiState
 import kurou.kodriver.feature.otherlist.OtherListUiState
+import kurou.kodriver.feature.otherlist.ResetStatus
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -49,7 +50,7 @@ class OtherContentManualReadoutSettingsResetTest {
                 OtherListContent(
                     uiState =
                         OtherListUiState(
-                            manualReadoutSettingsReset = OtherListResetUiState(showResetConfirmDialog = true),
+                            manualReadoutSettingsReset = OtherListResetUiState(status = ResetStatus.Confirming),
                         ),
                     onItemSelected = {},
                     onClearSelectedItem = {},
@@ -79,7 +80,15 @@ class OtherContentManualReadoutSettingsResetTest {
                 OtherListContent(
                     uiState =
                         OtherListUiState(
-                            manualReadoutSettingsReset = OtherListResetUiState(resetSucceeded = succeeded),
+                            manualReadoutSettingsReset =
+                                OtherListResetUiState(
+                                    status =
+                                        when (succeeded) {
+                                            true -> ResetStatus.Succeeded
+                                            false -> ResetStatus.Failed
+                                            null -> ResetStatus.Idle
+                                        },
+                                ),
                         ),
                     onItemSelected = {},
                     onClearSelectedItem = {},
@@ -103,7 +112,9 @@ class OtherContentManualReadoutSettingsResetTest {
                 if (visible) {
                     OtherListContent(
                         uiState =
-                            OtherListUiState(manualReadoutSettingsReset = OtherListResetUiState(resetSucceeded = true)),
+                            OtherListUiState(
+                                manualReadoutSettingsReset = OtherListResetUiState(status = ResetStatus.Succeeded),
+                            ),
                         onItemSelected = {},
                         onClearSelectedItem = {},
                         onManualReadoutSettingsResetResultConsumed = { consumed++ },

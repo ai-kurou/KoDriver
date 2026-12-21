@@ -72,18 +72,20 @@ internal class TelemetryLogListViewModel internal constructor(
     }
 
     fun consumeDeleteResult() {
-        _deleteState.update { it.copy(deleteSucceeded = null) }
+        _deleteState.update { it.copy(status = TelemetryLogDeleteStatus.Idle) }
     }
 
     private fun deleteLog(id: Long) {
         viewModelScope.launch {
-            _deleteState.update { it.copy(isDeleting = true, deleteSucceeded = null) }
+            _deleteState.update { it.copy(status = TelemetryLogDeleteStatus.Deleting) }
             val succeeded =
                 runCapturingErrorsOrNull {
                     deleteTelemetryLog(id)
                     true
                 } != null
-            _deleteState.update { it.copy(isDeleting = false, deleteSucceeded = succeeded) }
+            _deleteState.update {
+                it.copy(status = if (succeeded) TelemetryLogDeleteStatus.Succeeded else TelemetryLogDeleteStatus.Failed)
+            }
         }
     }
 }
