@@ -4,6 +4,7 @@ import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
+import kurou.kodriver.domain.model.ManualReadoutValueKind
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
@@ -19,6 +20,7 @@ public val gt7Ps5ManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefi
         manualReadoutItemDefinitionOf(
             Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
             ManualReadoutItemCategory.FUEL,
+            ManualReadoutValueKind.PERCENT,
             "燃料残量",
             GT7_PS5_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT,
             GT7_PS5_REMAINING_FUEL_PERCENT_PLACEHOLDER,
@@ -28,6 +30,7 @@ public val gt7Ps5ManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefi
         manualReadoutItemDefinitionOf(
             Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
             ManualReadoutItemCategory.FUEL,
+            ManualReadoutValueKind.LAPS_FUEL,
             "燃料残り周回数",
             GT7_PS5_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT,
             GT7_PS5_REMAINING_FUEL_LAPS_PLACEHOLDER,
@@ -38,6 +41,7 @@ public val gt7Ps5ManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefi
         manualReadoutItemDefinitionOf(
             Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
             ManualReadoutItemCategory.TYRE,
+            ManualReadoutValueKind.WHEEL_CELSIUS,
             "タイヤ温度",
             GT7_PS5_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT,
             GT7_PS5_TYRE_TEMPERATURE_CELSIUS_PLACEHOLDER,
@@ -47,6 +51,7 @@ public val gt7Ps5ManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefi
         manualReadoutItemDefinitionOf(
             Gt7Ps5ReadoutItemKey.MyBestLap.Root,
             ManualReadoutItemCategory.TIME,
+            ManualReadoutValueKind.LAP_TIME,
             "自己ベストラップ",
             GT7_PS5_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT,
             GT7_PS5_MY_BEST_LAP_LAPTIME_PLACEHOLDER,
