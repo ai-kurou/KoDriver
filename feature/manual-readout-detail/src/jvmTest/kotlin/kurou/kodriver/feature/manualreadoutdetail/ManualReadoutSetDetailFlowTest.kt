@@ -37,7 +37,7 @@ class ManualReadoutSetDetailFlowTest {
                     availableItemKeys = listOf("key"),
                     hotkeyRegistrationState = HotkeyRegistrationState.Registered,
                     isTextToSpeechAvailable = true,
-                    isLoading = false,
+                    loadStatus = SetLoadStatus.Loaded,
                 ),
                 flow.uiState.first(),
             )
@@ -70,8 +70,7 @@ class ManualReadoutSetDetailFlowTest {
                     hotkeyRegistrationState = HotkeyRegistrationState.Registered,
                     isTextToSpeechAvailable = true,
                     isPreviewing = true,
-                    isLoading = false,
-                    deleted = true,
+                    loadStatus = SetLoadStatus.Deleted,
                 ),
                 flow.uiState.first(),
             )
