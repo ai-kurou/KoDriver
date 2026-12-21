@@ -431,7 +431,7 @@ class AceWindowsNarratorViewModelTest {
                 runCurrent()
                 bestLapChannel.send(AceWindowsBestLapTimeData(83_456))
                 runCurrent()
-                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.AceWindows.id, itemKey.value))
+                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.AceWindows, itemKey.value))
                 runCurrent()
                 verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
                 verify(exactly = 1) { ttsEngine.speak(event, false, true) }
@@ -489,7 +489,7 @@ class AceWindowsNarratorViewModelTest {
                 runCurrent()
                 val request =
                     ManualReadoutItemRequest(
-                        Simulator.AceWindows.id,
+                        Simulator.AceWindows,
                         itemKey.value,
                         playStartSound = false,
                         matchedPhrase = "自己ベスト",
@@ -528,7 +528,7 @@ class AceWindowsNarratorViewModelTest {
                 bestLapChannel.send(AceWindowsBestLapTimeData(83_456))
                 runCurrent()
                 manualItemRequests.emit(
-                    ManualReadoutItemRequest(Simulator.LmuWindows.id, AceWindowsReadoutItemKey.MyBestLap.Root.value),
+                    ManualReadoutItemRequest(Simulator.LmuWindows, AceWindowsReadoutItemKey.MyBestLap.Root.value),
                 )
                 runCurrent()
                 confirmVerified(ttsEngine, telemetryLogRepository)
@@ -579,11 +579,11 @@ class AceWindowsNarratorViewModelTest {
                 runCurrent()
                 bestLapChannel.send(AceWindowsBestLapTimeData(83_456))
                 runCurrent()
-                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.AceWindows.id, itemKey.value))
+                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.AceWindows, itemKey.value))
                 runCurrent()
                 assertTrue(captured.isCaptured)
                 failing = false
-                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.AceWindows.id, itemKey.value))
+                manualItemRequests.emit(ManualReadoutItemRequest(Simulator.AceWindows, itemKey.value))
                 runCurrent()
                 verify(exactly = 2) { ttsEngine.currentReadoutItemKey }
                 verify(exactly = 2) { ttsEngine.speak(event, false, true) }
@@ -903,7 +903,7 @@ class AceWindowsNarratorViewModelTest {
                 currentTimeMs = { nowMs },
             )
         try {
-            val request = ManualReadoutRequest(Simulator.AceWindows.id, "set-1")
+            val request = ManualReadoutRequest(Simulator.AceWindows, "set-1")
             runCurrent()
             if (fuelAgeMs != null) {
                 fuelChannel.send(AceWindowsFuelData(FuelPercent(42.5)))
@@ -1018,15 +1018,15 @@ class AceWindowsNarratorViewModelTest {
             val viewModel = createViewModel(Channel(Channel.UNLIMITED), ttsEngine)
             try {
                 runCurrent()
-                manualRequests.emit(ManualReadoutRequest(Simulator.LmuWindows.id, "set-1"))
-                manualRequests.emit(ManualReadoutRequest(Simulator.AceWindows.id, "missing"))
+                manualRequests.emit(ManualReadoutRequest(Simulator.LmuWindows, "set-1"))
+                manualRequests.emit(ManualReadoutRequest(Simulator.AceWindows, "missing"))
                 runCurrent()
                 selected.value = Simulator.LmuWindows
                 runCurrent()
-                manualRequests.emit(ManualReadoutRequest(Simulator.AceWindows.id, "set-1"))
-                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.LmuWindows.id, "set-1"))
-                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.AceWindows.id, "missing"))
-                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.AceWindows.id, "set-1"))
+                manualRequests.emit(ManualReadoutRequest(Simulator.AceWindows, "set-1"))
+                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.LmuWindows, "set-1"))
+                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.AceWindows, "missing"))
+                manualHotkeyPresses.emit(ManualReadoutRequest(Simulator.AceWindows, "set-1"))
                 runCurrent()
                 verify(exactly = 1) { manualRequestRepository.observeRequests() }
                 verify(exactly = 1) { manualHotkeyRepository.pressStream() }

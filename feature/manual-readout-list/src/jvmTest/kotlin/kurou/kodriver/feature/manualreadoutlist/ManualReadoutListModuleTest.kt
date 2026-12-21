@@ -101,7 +101,7 @@ class ManualReadoutListModuleTest {
                         val state = viewModel.uiState.first { it.sets.isNotEmpty() }
                         assertEquals(listOf(ManualReadoutSet(id = simulator.id)), state.sets)
                         assertEquals(true, state.canReadSets)
-                        val request = ManualReadoutRequest(simulator.id, simulator.id)
+                        val request = ManualReadoutRequest(simulator, simulator.id)
                         coEvery { requestRepository.request(request) } returns Unit
                         viewModel.readSet(simulator.id)
                         coVerify(exactly = 1) { requestRepository.request(request) }

@@ -13,12 +13,12 @@ class InMemoryManualReadoutItemSpokenRepositoryTest {
     fun `読み上げた依頼を購読者へ届け購読前の通知は再配信しない`() =
         runTest {
             val repository = InMemoryManualReadoutItemSpokenRepository()
-            repository.notifySpoken(ManualReadoutItemRequest(Simulator.LmuWindows.id, "before"))
+            repository.notifySpoken(ManualReadoutItemRequest(Simulator.LmuWindows, "before"))
             val received = mutableListOf<ManualReadoutItemRequest>()
             backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 repository.observeSpoken().collect { received.add(it) }
             }
-            val request = ManualReadoutItemRequest(Simulator.LmuWindows.id, "item", matchedPhrase = "語句")
+            val request = ManualReadoutItemRequest(Simulator.LmuWindows, "item", matchedPhrase = "語句")
             repository.notifySpoken(request)
             testScheduler.runCurrent()
             assertEquals(listOf(request), received)
@@ -32,7 +32,7 @@ class InMemoryManualReadoutItemSpokenRepositoryTest {
             backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 repository.observeSpoken().collect { received.add(it) }
             }
-            val requests = (1..50).map { ManualReadoutItemRequest(Simulator.LmuWindows.id, "item-$it") }
+            val requests = (1..50).map { ManualReadoutItemRequest(Simulator.LmuWindows, "item-$it") }
             requests.forEach { repository.notifySpoken(it) }
             testScheduler.runCurrent()
             assertEquals(requests.last(), received.last())

@@ -536,7 +536,7 @@ internal class LmuWindowsNarratorViewModel(
             remainingVirtualEnergyUseCases.observeManualReadoutRequests(),
             remainingVirtualEnergyUseCases.observeManualReadoutHotkeyPresses(),
         ).onEachCapturingErrors { request ->
-            if (request.simulatorId == Simulator.LmuWindows.id) {
+            if (request.simulator == Simulator.LmuWindows) {
                 val set =
                     remainingVirtualEnergyUseCases
                         .observeManualReadoutSets()
@@ -554,7 +554,7 @@ internal class LmuWindowsNarratorViewModel(
         remainingVirtualEnergyUseCases
             .observeManualReadoutItemRequests()
             .onEachCapturingErrors { request ->
-                if (request.simulatorId == Simulator.LmuWindows.id) {
+                if (request.simulator == Simulator.LmuWindows) {
                     val spoken =
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),

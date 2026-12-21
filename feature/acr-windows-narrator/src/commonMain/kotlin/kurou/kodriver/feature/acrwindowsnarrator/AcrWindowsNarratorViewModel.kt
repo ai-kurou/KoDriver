@@ -267,7 +267,7 @@ internal class AcrWindowsNarratorViewModel(
             manualReadoutUseCases.observeRequests(),
             manualReadoutUseCases.observeHotkeyPresses(),
         ).onEachCapturingErrors { request ->
-            if (request.simulatorId == Simulator.AcrWindows.id) {
+            if (request.simulator == Simulator.AcrWindows) {
                 val set = manualReadoutUseCases.observeSets().first().find { it.id == request.setId }
                 if (set != null) readManualReadout(set)
             }
@@ -279,7 +279,7 @@ internal class AcrWindowsNarratorViewModel(
         manualReadoutUseCases
             .observeItemRequests()
             .onEachCapturingErrors { request ->
-                if (request.simulatorId == Simulator.AcrWindows.id) {
+                if (request.simulator == Simulator.AcrWindows) {
                     val spoken =
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),

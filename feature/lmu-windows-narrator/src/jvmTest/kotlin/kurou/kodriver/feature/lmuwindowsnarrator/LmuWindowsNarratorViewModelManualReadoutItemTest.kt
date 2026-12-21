@@ -72,7 +72,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 currentTimeMs = { currentTime },
             )
             stubTelemetryLogSave(logs, createdAt = 0L, root)
-            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "laps")
+            val request = ManualReadoutRequest(Simulator.LmuWindows, "laps")
             requests.send(request)
             tyres.send(tyreWear())
             energy.send(remainingVirtualEnergy(remainingRatio = 1.0))
@@ -131,7 +131,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             energy.send(remainingVirtualEnergy(remainingRatio = 0.8))
             telemetry.send(fakeTelemetryData(currentLap = 2, bestLapTimeMs = 90_000L))
             energy.send(remainingVirtualEnergy(remainingRatio = 0.5))
-            requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "laps"))
+            requests.send(ManualReadoutRequest(Simulator.LmuWindows, "laps"))
             currentTime = 60_000L
             energy.send(remainingVirtualEnergy(remainingRatio = 0.5))
             assertEquals(
@@ -158,7 +158,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 queueEnabledOverrides = mapOf(root to false),
                 currentTimeMs = { time },
             )
-            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "gap")
+            val request = ManualReadoutRequest(Simulator.LmuWindows, "gap")
             requests.send(request)
             gaps.send(
                 LmuWindowsClassCarGapData(
@@ -202,7 +202,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 queueEnabledOverrides = mapOf(key to false),
                 currentTimeMs = { time },
             )
-            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "ffb")
+            val request = ManualReadoutRequest(Simulator.LmuWindows, "ffb")
             requests.send(request)
             ffb.send(LmuWindowsFfbClippingData(-0.456f))
             requests.send(request)
@@ -232,7 +232,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 selectedSimulatorFlow = selected,
                 ttsEngine = mockTts(spoken),
             )
-            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "gap")
+            val request = ManualReadoutRequest(Simulator.LmuWindows, "gap")
             gaps.send(LmuWindowsClassCarGapData(null, null, classPosition = 1, classVehicleCount = 1))
             requests.send(request)
             selected.update { Simulator.Gt7Ps5 }
@@ -265,7 +265,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 currentTimeMs = { currentTime },
             )
             stubTelemetryLogSave(logs, createdAt = currentTime, root)
-            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "fuel-laps")
+            val request = ManualReadoutRequest(Simulator.LmuWindows, "fuel-laps")
             requests.send(request)
             telemetry.send(fakeTelemetryData(currentLap = 2, fuelCurrentLiters = 80.0, fuelCapacityLiters = 100.0))
             requests.send(request)
@@ -321,7 +321,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 currentTimeMs = { currentTime },
             )
             stubTelemetryLogSave(logs, createdAt = 0L, root)
-            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "laps")
+            val request = ManualReadoutRequest(Simulator.LmuWindows, "laps")
             requests.send(request)
             energy.send(remainingVirtualEnergy(remainingRatio = 1.0))
             tyres.send(tyreWear(fl = 1.0))
@@ -381,7 +381,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             tyres.send(tyreWear(fl = 0.8))
             telemetry.send(fakeTelemetryData(currentLap = 2, bestLapTimeMs = 90_000L))
             tyres.send(tyreWear(fl = 0.5))
-            requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "laps"))
+            requests.send(ManualReadoutRequest(Simulator.LmuWindows, "laps"))
             currentTime = 60_000L
             tyres.send(tyreWear(fl = 0.5))
             assertEquals(
@@ -410,7 +410,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 ttsEngine = mockTts(spoken),
                 currentTimeMs = { time },
             )
-            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "temperature")
+            val request = ManualReadoutRequest(Simulator.LmuWindows, "temperature")
             flags.send(clearFlags(gamePhase = SessionPhase.GREEN_FLAG))
             temperature.send(tyreTemperature(fl = 95.0))
             requests.send(request)
@@ -449,7 +449,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 queueEnabledOverrides = mapOf(key to false),
             )
             telemetry.send(fakeTelemetryData(bestLapTimeMs = 83_456L))
-            itemRequests.send(ManualReadoutItemRequest(Simulator.LmuWindows.id, key.value))
+            itemRequests.send(ManualReadoutItemRequest(Simulator.LmuWindows, key.value))
             assertEquals(
                 listOf(lmuWindowsManualReadoutItemTextDefault(key.value).replace("{laptime}", "1分23秒456")),
                 spoken.map { it.narratedText },
@@ -491,7 +491,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             telemetry.send(fakeTelemetryData(bestLapTimeMs = 83_456L))
             val request =
                 ManualReadoutItemRequest(
-                    Simulator.LmuWindows.id,
+                    Simulator.LmuWindows,
                     key.value,
                     playStartSound = false,
                     matchedPhrase = "自己ベスト",
@@ -532,7 +532,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 ttsEngine = mockTts(spoken),
             )
             telemetry.send(fakeTelemetryData(bestLapTimeMs = 83_456L))
-            itemRequests.send(ManualReadoutItemRequest(Simulator.AceWindows.id, key.value))
+            itemRequests.send(ManualReadoutItemRequest(Simulator.AceWindows, key.value))
             assertEquals(emptyList(), spoken)
             assertEquals(emptyList(), notifiedSpoken)
         }
@@ -567,11 +567,11 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             every { captureError(capture(captured)) } returns Unit
             try {
                 energy.send(remainingVirtualEnergy(remainingRatio = 0.8))
-                itemRequests.send(ManualReadoutItemRequest(Simulator.LmuWindows.id, key.value))
+                itemRequests.send(ManualReadoutItemRequest(Simulator.LmuWindows, key.value))
                 assertTrue(captured.isCaptured)
                 assertEquals(emptyList(), spoken)
                 failSpeak = false
-                itemRequests.send(ManualReadoutItemRequest(Simulator.LmuWindows.id, key.value))
+                itemRequests.send(ManualReadoutItemRequest(Simulator.LmuWindows, key.value))
                 assertEquals(
                     listOf(lmuWindowsManualReadoutItemTextDefault(key.value).replace("{percent}", "80")),
                     spoken.map { it.narratedText },
@@ -618,7 +618,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             telemetry.send(fakeTelemetryData(bestLapTimeMs = 83_456L))
             energy.send(remainingVirtualEnergy(remainingRatio = 0.8))
             wear.send(tyreWear(fl = 0.7))
-            requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "mixed"))
+            requests.send(ManualReadoutRequest(Simulator.LmuWindows, "mixed"))
             assertEquals(
                 listOf("記録1分23秒456、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
                 spoken.map { it.narratedText },
@@ -659,7 +659,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             temperature.send(tyreTemperature(fl = 80.0, fr = 90.5, rl = 85.0, rr = 75.0))
             energy.send(remainingVirtualEnergy(remainingRatio = 0.8))
             wear.send(tyreWear(fl = 0.7))
-            requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "mixed"))
+            requests.send(ManualReadoutRequest(Simulator.LmuWindows, "mixed"))
             assertEquals(
                 listOf("温度91℃、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
                 spoken.map { it.narratedText },
@@ -700,7 +700,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             brake.send(brakeTemperature(fl = 400.0, fr = 500.5, rl = 450.0, rr = 350.0))
             energy.send(remainingVirtualEnergy(remainingRatio = 0.8))
             wear.send(tyreWear(fl = 0.7))
-            requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "mixed"))
+            requests.send(ManualReadoutRequest(Simulator.LmuWindows, "mixed"))
             assertEquals(
                 listOf("温度501℃、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
                 spoken.map { it.narratedText },
@@ -742,7 +742,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             brake.send(brakeWearData(thickness = 0.03f))
             energy.send(remainingVirtualEnergy(remainingRatio = 0.8))
             wear.send(tyreWear(fl = 0.7))
-            requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "mixed"))
+            requests.send(ManualReadoutRequest(Simulator.LmuWindows, "mixed"))
             assertEquals(
                 listOf("フロントレフトのブレーキ50%、バーチャルエネルギーは残り80%、フロントレフトのタイヤは残り70%"),
                 spoken.map { it.narratedText },
@@ -770,7 +770,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
                 queueEnabledOverrides = mapOf(energyKey to false, tyreKey to false),
                 currentTimeMs = { time },
             )
-            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "both")
+            val request = ManualReadoutRequest(Simulator.LmuWindows, "both")
             requests.send(request)
             energy.send(remainingVirtualEnergy(remainingRatio = 0.5))
             requests.send(request)

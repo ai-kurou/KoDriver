@@ -17,6 +17,7 @@ import kurou.kodriver.domain.manualreadout.usecase.RequestManualReadoutUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -80,7 +81,8 @@ internal class ManualReadoutListViewModel(
     }
 
     fun readSet(setId: String) {
-        viewModelScope.launchCapturingErrors { requestManualReadout(ManualReadoutRequest(simulatorId, setId)) }
+        val simulator = Simulator.fromId(simulatorId) ?: return
+        viewModelScope.launchCapturingErrors { requestManualReadout(ManualReadoutRequest(simulator, setId)) }
     }
 
     fun deleteSet(setId: String) {
