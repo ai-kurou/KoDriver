@@ -9,6 +9,7 @@ import kurou.kodriver.domain.engine.LmuWindowsCarLeft
 import kurou.kodriver.domain.engine.LmuWindowsCarLeftSustained
 import kurou.kodriver.domain.engine.LmuWindowsCarRight
 import kurou.kodriver.domain.engine.LmuWindowsCarRightSustained
+import kurou.kodriver.domain.engine.LmuWindowsFfbClipping
 import kurou.kodriver.domain.engine.LmuWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.LmuWindowsFullCourseYellow
 import kurou.kodriver.domain.engine.LmuWindowsManualReadoutText
@@ -51,6 +52,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  *
  * 対象イベントと文言の対応:
  * - [LmuWindowsMyBestLap] : 自己ベストラップ更新（`{laptime}` は更新後のタイム）
+ * - [LmuWindowsFfbClipping] : FFBクリッピング発生
  * - [LmuWindowsTyreOverheat] : タイヤ過熱警告（`{wheel}` は最も高温の輪名、`{celsius}` はその輪の判定時カーカス温度）
  * - [LmuWindowsTyreCold] : タイヤ低温警告（`{wheel}` は最も低温の輪名、`{celsius}` はその輪の判定時カーカス温度）
  * - [LmuWindowsYellowFlag] : セクターイエロー
@@ -105,6 +107,7 @@ internal class LmuWindowsReadoutTextSpeaker(
             is LmuWindowsVehicleDamageSpeechEvent -> vehicleDamageText(event)
             is LmuWindowsThresholdWarningSpeechEvent -> thresholdWarningText(event)
             is LmuWindowsMyBestLap -> myBestLapText(event)
+            is LmuWindowsFfbClipping -> readoutTexts.ffbClipping().first()
             is LmuWindowsManualReadoutText -> event.narratedText
             is LmuWindowsPitTimingWarning -> pitTimingText(event)
         }

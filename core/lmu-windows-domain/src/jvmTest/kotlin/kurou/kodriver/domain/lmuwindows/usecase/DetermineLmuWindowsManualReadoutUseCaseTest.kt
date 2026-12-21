@@ -454,6 +454,7 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
                 LmuWindowsReadoutItemKey.BrakeTemperature.Root.value to LmuWindowsReadoutItemKey.BrakeTemperature.Root,
                 LmuWindowsReadoutItemKey.MyBestLap.Root.value to LmuWindowsReadoutItemKey.MyBestLap.Root,
                 LmuWindowsReadoutItemKey.TyreTemperature.Root.value to LmuWindowsReadoutItemKey.TyreTemperature.Root,
+                LmuWindowsReadoutItemKey.FfbClipping.Root.value to LmuWindowsReadoutItemKey.FfbClipping.Root,
             )
         assertEquals(lmuWindowsManualReadoutItemKeys().toSet(), expected.keys)
         expected.forEach { (key, eventKey) ->
@@ -487,6 +488,30 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
     }
 
     @Test
+    fun `手動FFB出力は出力値の絶対値を整数パーセントで読みクリッピング相当は100を読む`() {
+        val key = LmuWindowsReadoutItemKey.FfbClipping.Root
+        val state = LmuWindowsNarratorState(ffbClipping = true)
+        val item =
+            LmuWindowsManualReadoutItem(
+                key.value,
+                "FFB出力は{percent}%",
+                LmuWindowsManualReadoutValue.FfbOutputRatio(0.456),
+            )
+        listOf(
+            item to "FFB出力は46%",
+            item.copy(value = LmuWindowsManualReadoutValue.FfbOutputRatio(1.0)) to "FFB出力は100%",
+            item.copy(value = LmuWindowsManualReadoutValue.FfbOutputRatio(0.999)) to "FFB出力は99%",
+            item.copy(value = LmuWindowsManualReadoutValue.FfbOutputRatio(1.2)) to "FFB出力は120%",
+            item.copy(value = null) to "FFB出力はデータがありません",
+        ).forEach { (target, text) ->
+            val decision = manualUseCase.determineManualReadout(state, listOf(target))
+            assertEquals(state, decision.state)
+            assertEquals(key, decision.events.single().readoutItemKey)
+            assertEquals(text, decision.events.single().narratedText)
+        }
+    }
+
+    @Test
     fun `項目キーに対応しない種別の値はデータなしとして読む`() {
         val state = LmuWindowsNarratorState()
         val gap = LmuWindowsClassCarGapData(1.0, 2.0)
@@ -506,6 +531,9 @@ class DetermineLmuWindowsManualReadoutUseCaseTest {
                 LmuWindowsReadoutItemKey.TyreWear.Root to RemainingLaps(3),
                 LmuWindowsReadoutItemKey.TyreWear.Root to ClassCarGap(gap),
                 LmuWindowsReadoutItemKey.BrakeWear.Root to ClassCarGap(gap),
+                LmuWindowsReadoutItemKey.FfbClipping.Root to Ratio(0.5),
+                LmuWindowsReadoutItemKey.TyreWear.Root to LmuWindowsManualReadoutValue.FfbOutputRatio(1.0),
+                LmuWindowsReadoutItemKey.FfbClipping.Root to LmuWindowsManualReadoutValue.FfbOutputRatio(Double.NaN),
             )
         cases.forEach { (key, value) ->
             val decision =

@@ -2,6 +2,7 @@
 
 package kurou.kodriver.core.lmuwindowsdata.mapper
 
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelUnit
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsPitState
@@ -124,6 +125,18 @@ class LmuWindowsMapperTest {
         val result = requireNotNull(LmuWindowsMapper.map(buf))
 
         assertEquals(LmuWindowsFfbData(ffbTorque = 0.75f, steeringShaftTorque = -3.5), result.ffb)
+    }
+
+    @Test
+    fun `FFBクリッピングはFFBTorqueのオフセットから取得し隣接フィールドは読まない`() {
+        listOf(0.0f, 0.5f, -1.0f, 1.0f).forEach { torque ->
+            val buf = emptyBuffer()
+            buf.putFloat(OFF_GENERIC_FFB_TORQUE - 4, 0.3f)
+            buf.putFloat(OFF_GENERIC_FFB_TORQUE, torque)
+            buf.putFloat(OFF_GENERIC_FFB_TORQUE + 4, 0.7f)
+
+            assertEquals(LmuWindowsFfbClippingData(torque), LmuWindowsMapper.mapFfbClipping(buf))
+        }
     }
 
     @Test

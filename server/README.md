@@ -24,6 +24,7 @@ WebSocket エンドポイントは `/ws/<Simulator.id>/<feature>` のパター�
 | `/ws/lmu_windows/tyre_detached` | `ObserveLmuWindowsTyreDetachedUseCase`（`LmuWindowsTyreDetachedRepository`） | `LmuWindowsTyreDetachedData` |
 | `/ws/lmu_windows/car_gap` | `ObserveLmuWindowsCarGapUseCase`（`LmuWindowsCarGapRepository`） | `LmuWindowsCarGapData`（同一値も継続配信） |
 | `/ws/lmu_windows/class_car_gap` | `ObserveLmuWindowsClassCarGapUseCase`（`LmuWindowsClassCarGapRepository`） | `LmuWindowsClassCarGapData`（同クラスの前後秒差と `classPosition` / `classVehicleCount`。順位・台数は算出不可時 null。同一値も継続配信） |
+| `/ws/lmu_windows/ffb_clipping` | `ObserveLmuWindowsFfbClippingUseCase`（`LmuWindowsFfbClippingRepository`） | `LmuWindowsFfbClippingData`（`ffbTorque`。絶対値1.0以上でクリッピング。同一値は重複排除） |
 
 Android の `WebSocketLmuWindowsRepository` は `/ws/lmu_windows/telemetry` から全フィールドを復元する。燃料の `receivedAtMs` は通信に含めず Android の受信時刻を設定し、5秒間受信がなければ燃料を失効させる。既存の個別エンドポイントも継続して提供する。
 

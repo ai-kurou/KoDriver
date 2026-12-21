@@ -16,6 +16,11 @@ public sealed interface LmuWindowsManualReadoutValue {
         val value: Double,
     ) : LmuWindowsManualReadoutValue
 
+    /** FFB 出力値の絶対値（1.0 でクリッピング）。 */
+    public data class FfbOutputRatio(
+        val value: Double,
+    ) : LmuWindowsManualReadoutValue
+
     /** 最も摩耗した輪（タイヤ・ブレーキ）とその残存率（0〜1）。 */
     public data class WheelRatio(
         val value: Double,

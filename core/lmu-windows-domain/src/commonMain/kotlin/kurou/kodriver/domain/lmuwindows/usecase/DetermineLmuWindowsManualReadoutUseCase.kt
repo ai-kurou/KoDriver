@@ -11,6 +11,7 @@ import kurou.kodriver.domain.lmuwindows.model.formatClassCarGapSeconds
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearWarningReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsClassCarGapReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsFfbOutputReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsPitTimingReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
@@ -30,6 +31,7 @@ import kurou.kodriver.domain.model.manualReadoutNoDataText
 import kotlin.math.roundToInt
 
 private const val LMU_WINDOWS_PERCENTAGE_SCALE = 100.0
+private const val FFB_OUTPUT_PERCENT_BELOW_CLIPPING_MAX = 99
 
 public class DetermineLmuWindowsManualReadoutUseCase {
     /** 対応項目の現在値を保存順に連結し、警告済み状態を維持する。 */
@@ -131,6 +133,10 @@ public class DetermineLmuWindowsManualReadoutUseCase {
                     manualRatioText(item, value.value)
                 }
 
+                is LmuWindowsManualReadoutValue.FfbOutputRatio -> {
+                    manualFfbOutputText(item, value.value)
+                }
+
                 is LmuWindowsManualReadoutValue.WheelRatio -> {
                     manualWheelRatioText(item, value)
                 }
@@ -160,6 +166,19 @@ public class DetermineLmuWindowsManualReadoutUseCase {
             }
         return text ?: manualReadoutNoDataText(lmuWindowsManualReadoutItemName(item.key))
     }
+
+    private fun manualFfbOutputText(
+        item: LmuWindowsManualReadoutItem,
+        ratio: Double,
+    ): String? =
+        ratio
+            .takeIf { it.isFinite() && item.key == LmuWindowsReadoutItemKey.FfbClipping.Root.value }
+            ?.let {
+                val percent = (it * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt()
+                // クリッピング未満（1.0 未満）が四捨五入で100％になり、クリッピングと区別できなくならないようにする。
+                val capped = if (it < 1.0) percent.coerceAtMost(FFB_OUTPUT_PERCENT_BELOW_CLIPPING_MAX) else percent
+                formatLmuWindowsFfbOutputReadoutText(item.textTemplate, capped)
+            }
 
     private fun manualLapTimeText(
         item: LmuWindowsManualReadoutItem,

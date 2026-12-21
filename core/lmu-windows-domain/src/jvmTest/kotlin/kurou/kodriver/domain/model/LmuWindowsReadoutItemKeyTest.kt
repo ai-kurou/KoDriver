@@ -12,7 +12,7 @@ class LmuWindowsReadoutItemKeyTest {
 
     @Test
     fun `LMU keys retain legacy order and every key round trips`() {
-        assertEquals(33, LMU_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(35, LMU_WINDOWS_READOUT_ITEM_KEYS.size)
         val fuel = LmuWindowsReadoutItemKey.PitTiming.Fuel
         assertEquals("lmu_windows_auto_pit_timing_fuel", fuel.value)
         assertEquals(
@@ -29,9 +29,11 @@ class LmuWindowsReadoutItemKeyTest {
         assertEquals(
             listOf(
                 LmuWindowsReadoutItemKey.MyBestLap.DetailEnabled,
+                LmuWindowsReadoutItemKey.FfbClipping.Root,
+                LmuWindowsReadoutItemKey.FfbClipping.DetailEnabled,
                 LmuWindowsReadoutItemKey.ClassCarGap.Root,
             ),
-            LMU_WINDOWS_READOUT_ITEM_KEYS.takeLast(2),
+            LMU_WINDOWS_READOUT_ITEM_KEYS.takeLast(4),
         )
         assertEquals(
             LMU_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
@@ -56,6 +58,7 @@ class LmuWindowsReadoutItemKeyTest {
                 LmuWindowsReadoutItemKey.BrakeWear.Root to Triple(false, true, true),
                 LmuWindowsReadoutItemKey.VehicleDamage.Root to Triple(false, true, false),
                 LmuWindowsReadoutItemKey.MyBestLap.Root to Triple(false, true, false),
+                LmuWindowsReadoutItemKey.FfbClipping.Root to Triple(false, false, false),
             ),
             LMU_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>().associateWith { key ->
                 Triple(key.autoReadoutEnabledDefault, key.startSoundEnabledDefault, key.queueEnabledDefault)
@@ -75,6 +78,7 @@ class LmuWindowsReadoutItemKeyTest {
                 LmuWindowsReadoutItemKey.BrakeWear.Root,
                 LmuWindowsReadoutItemKey.VehicleDamage.Root,
                 LmuWindowsReadoutItemKey.MyBestLap.Root,
+                LmuWindowsReadoutItemKey.FfbClipping.Root,
             ),
             lmuWindowsReadoutSpec.defaultAutoReadoutOrder,
         )

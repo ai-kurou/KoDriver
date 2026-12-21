@@ -3,28 +3,22 @@ package kurou.kodriver.feature.main
 import kurou.kodriver.domain.model.Simulator
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class ConnectionBannerUiStateTest {
     @Test
-    fun `全シミュレーターで各判定プロパティの期待値を返す`() {
-        for (simulator in Simulator.entries) {
+    fun `全シミュレーターで対応するシミュレーター種別を返す`() {
+        val expected =
+            mapOf(
+                Simulator.LmuWindows to ConnectionBannerSimulatorKind.LMU,
+                Simulator.Gt7Ps5 to ConnectionBannerSimulatorKind.GT7,
+                Simulator.AceWindows to ConnectionBannerSimulatorKind.ACE,
+                Simulator.AcrWindows to ConnectionBannerSimulatorKind.ACR,
+            )
+
+        assertEquals(Simulator.entries.toSet(), expected.keys)
+        for ((simulator, kind) in expected) {
             val state = ConnectionBannerVmUiState(selectedSimulator = simulator)
-
-            if (simulator == Simulator.Gt7Ps5) {
-                assertTrue(state.isGt7Ps5)
-            } else {
-                assertFalse(state.isGt7Ps5, "simulator=$simulator のとき isGt7Ps5 は false であるべき")
-            }
-
-            if (simulator == Simulator.AceWindows) {
-                assertTrue(state.isAceWindows)
-            } else {
-                assertFalse(state.isAceWindows, "simulator=$simulator のとき isAceWindows は false であるべき")
-            }
-
-            assertEquals(simulator == Simulator.AcrWindows, state.isAcrWindows, "simulator=$simulator")
+            assertEquals(kind, state.simulatorKind, "simulator=$simulator")
         }
     }
 }

@@ -12,7 +12,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsRepository
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelReadoutTextUseCase
@@ -131,6 +133,29 @@ class LmuWindowsNarratorModuleTest {
                 assertEquals(listOf(gap), useCases.observeClassCarGap().toList())
                 verify(exactly = 1) { classCarGapRepository.classCarGapStream() }
                 confirmVerified(classCarGapRepository)
+            } finally {
+                application.close()
+            }
+        }
+
+    @Test
+    fun `FFBクリッピングのUseCase群はRepositoryのストリームを解決する`() =
+        runTest {
+            val data = LmuWindowsFfbClippingData(1.0f)
+            val ffbClippingRepository: LmuWindowsFfbClippingRepository = mockk()
+            every { ffbClippingRepository.ffbClippingStream() } returns flowOf(data)
+            val application =
+                koinApplication {
+                    modules(
+                        lmuWindowsNarratorModule,
+                        module { single<LmuWindowsFfbClippingRepository> { ffbClippingRepository } },
+                    )
+                }
+            try {
+                val useCases = application.koin.get<FfbClippingUseCases>()
+                assertEquals(listOf(data), useCases.observeFfbClipping().toList())
+                verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
+                confirmVerified(ffbClippingRepository)
             } finally {
                 application.close()
             }

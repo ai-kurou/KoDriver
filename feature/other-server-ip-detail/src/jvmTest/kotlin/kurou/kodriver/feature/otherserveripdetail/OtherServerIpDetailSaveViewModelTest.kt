@@ -26,6 +26,7 @@ import kurou.kodriver.domain.serverconnection.usecase.CheckServerConnectivityUse
 import kurou.kodriver.domain.serverconnection.usecase.DiscoverWindowsServersUseCase
 import kurou.kodriver.domain.serverconnection.usecase.ObserveServerIpUseCase
 import kurou.kodriver.domain.serverconnection.usecase.SaveServerIpUseCase
+import java.io.IOException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -144,6 +145,51 @@ class OtherServerIpDetailSaveViewModelTest {
             assertTrue(viewModel.uiState.value.isSaved)
             verify(exactly = 1) { repository.serverIp() }
             coVerify(exactly = 1) { repository.saveServerIp("10.0.0.2") }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `保存済みになった後の再保存は無視され結果を上書きしない`() =
+        runTest {
+            every { repository.serverIp() } returns ipFlow
+            coEvery { repository.saveServerIp("10.0.0.1") } returns Unit
+            val viewModel = createViewModel(reachable = true)
+            viewModel.uiState.launchIn(backgroundScope)
+            runCurrent()
+
+            viewModel.onIpChanged("10.0.0.1")
+            viewModel.onSave()
+            runCurrent()
+            viewModel.onSaveAnyway()
+            viewModel.onSave()
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.isSaved)
+            verify(exactly = 1) { repository.serverIp() }
+            coVerify(exactly = 1) { repository.saveServerIp("10.0.0.1") }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `このまま保存が失敗しても接続警告は残り再度このまま保存できる`() =
+        runTest {
+            every { repository.serverIp() } returns ipFlow
+            coEvery { repository.saveServerIp("10.0.0.1") } throws IOException("保存失敗")
+            val viewModel = createViewModel(reachable = false)
+            viewModel.uiState.launchIn(backgroundScope)
+            runCurrent()
+
+            viewModel.onIpChanged("10.0.0.1")
+            viewModel.onSave()
+            runCurrent()
+            assertTrue(viewModel.uiState.value.connectivityWarning)
+            viewModel.onSaveAnyway()
+            runCurrent()
+
+            assertTrue(viewModel.uiState.value.connectivityWarning)
+            assertFalse(viewModel.uiState.value.isCheckingConnectivity)
+            verify(exactly = 1) { repository.serverIp() }
+            coVerify(exactly = 1) { repository.saveServerIp("10.0.0.1") }
             confirmVerified(repository)
         }
 }

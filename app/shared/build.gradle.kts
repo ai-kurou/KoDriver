@@ -61,6 +61,7 @@ kotlin {
             implementation(project(":feature:speech-recognition-list"))
             implementation(project(":feature:lmu-windows-auto-readout-vehicle-approach-detail"))
             implementation(project(":feature:lmu-windows-auto-readout-flag-detail"))
+            implementation(project(":feature:lmu-windows-auto-readout-ffb-clipping-detail"))
             implementation(project(":feature:lmu-windows-auto-readout-my-best-lap-detail"))
             implementation(project(":feature:lmu-windows-auto-readout-vehicle-damage-detail"))
             implementation(project(":feature:lmu-windows-auto-readout-tyre-temperature-detail"))

@@ -3,6 +3,7 @@ package kurou.kodriver.feature.lmuwindowsnarrator
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearRemainingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRemainingFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWearData
@@ -21,6 +22,7 @@ internal class LmuWindowsLatestTelemetry {
     var brakeTemperature = LmuWindowsReceivedValue<LmuWindowsBrakeTemperatureData>(null, 0L)
     var tyreTemperature = LmuWindowsReceivedValue<LmuWindowsTyreCarcassTemperatureData>(null, 0L)
     var bestLapTimeMs = LmuWindowsReceivedValue<Long>(null, 0L)
+    var ffbClipping = LmuWindowsReceivedValue<LmuWindowsFfbClippingData>(null, 0L)
 
     /** ピットタイミングを最後に評価した時刻。[reset] では破棄しない。 */
     var pitTimingUpdatedAtMs: Long = 0L
@@ -35,6 +37,7 @@ internal class LmuWindowsLatestTelemetry {
         brakeTemperature = LmuWindowsReceivedValue(null, 0L)
         tyreTemperature = LmuWindowsReceivedValue(null, 0L)
         bestLapTimeMs = LmuWindowsReceivedValue(null, 0L)
+        ffbClipping = LmuWindowsReceivedValue(null, 0L)
     }
 
     fun snapshot(): LmuWindowsManualReadoutSnapshot =
@@ -47,6 +50,7 @@ internal class LmuWindowsLatestTelemetry {
             brakeTemperature = brakeTemperature,
             tyreTemperature = tyreTemperature,
             bestLapTimeMs = bestLapTimeMs,
+            ffbClipping = ffbClipping,
             pitTimingUpdatedAtMs = pitTimingUpdatedAtMs,
         )
 }

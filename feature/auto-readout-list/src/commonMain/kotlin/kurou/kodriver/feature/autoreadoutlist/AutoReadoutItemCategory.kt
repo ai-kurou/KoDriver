@@ -33,6 +33,7 @@ private fun lmuWindowsItemCategory(itemId: LmuWindowsReadoutItemKey): ManualRead
         is LmuWindowsReadoutItemKey.MyBestLap -> ManualReadoutItemCategory.TIME
         is LmuWindowsReadoutItemKey.VehicleApproach, is LmuWindowsReadoutItemKey.Flag -> null
         is LmuWindowsReadoutItemKey.VehicleDamage, is LmuWindowsReadoutItemKey.PitTiming -> null
+        is LmuWindowsReadoutItemKey.FfbClipping -> ManualReadoutItemCategory.FORCE_FEEDBACK
         is LmuWindowsReadoutItemKey.ClassCarGap -> null
     }
 
@@ -59,8 +60,9 @@ private fun aceWindowsItemCategory(itemId: AceWindowsReadoutItemKey): ManualRead
         is AceWindowsReadoutItemKey.VehicleApproach,
         is AceWindowsReadoutItemKey.Flag,
         is AceWindowsReadoutItemKey.CarGap,
-        is AceWindowsReadoutItemKey.FfbClipping,
         -> null
+
+        is AceWindowsReadoutItemKey.FfbClipping -> ManualReadoutItemCategory.FORCE_FEEDBACK
     }
 
 private fun acrWindowsItemCategory(itemId: AcrWindowsReadoutItemKey): ManualReadoutItemCategory? =
@@ -82,4 +84,5 @@ internal fun autoReadoutCategoryColor(
         ManualReadoutItemCategory.BRAKE -> colors.categoryBrake
         ManualReadoutItemCategory.TIME -> colors.categoryTime
         ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
+        ManualReadoutItemCategory.FORCE_FEEDBACK -> colors.categoryForceFeedback
     }

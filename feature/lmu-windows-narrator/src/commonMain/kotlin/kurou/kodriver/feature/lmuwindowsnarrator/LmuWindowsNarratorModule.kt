@@ -13,6 +13,7 @@ import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsManualReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsMyBestLapReadoutUseCase
@@ -27,6 +28,8 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatur
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearRemainingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsClassCarGapUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFuelUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
@@ -144,6 +147,7 @@ public val lmuWindowsNarratorModule: Module =
                 get(),
                 get(),
                 get(),
+                get(),
                 observeDebugReadoutRequest = get(),
             )
         }
@@ -152,7 +156,7 @@ public val lmuWindowsNarratorModule: Module =
         factory { ObserveVoiceUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveVoiceSpeedUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveVoicePitchUseCase(get()) }
-        factory { NarratorUseCases(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        factory { NarratorUseCases(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         factory { FlagUseCases(get(), get()) }
         factory { VehicleApproachUseCases(get(), get(), get(), get(), get()) }
         factory { VehicleDamageUseCases(get(), get()) }
@@ -177,6 +181,7 @@ public val lmuWindowsNarratorModule: Module =
         factory { RemainingFuelUseCases(ObserveLmuWindowsFuelUseCase(get()), get()) }
         factory { PitTimingUseCases(get(), get(), get(), get()) }
         factory { ClassCarGapUseCases(ObserveLmuWindowsClassCarGapUseCase(get())) }
+        factory { FfbClippingUseCases(ObserveLmuWindowsFfbClippingUseCase(get())) }
         factory {
             LmuWindowsNarratorEventProcessor(
                 get(named(Simulator.LmuWindows.id)),
@@ -187,6 +192,7 @@ public val lmuWindowsNarratorModule: Module =
 
         // ドメイン UseCase（:core:domain。get() は :core:lmu-windows-data / :core:data の Repository を解決）
         factory { DetermineLmuWindowsMyBestLapReadoutUseCase() }
+        factory { DetermineLmuWindowsFfbClippingReadoutUseCase() }
         factory { DetermineLmuWindowsVehicleReadoutUseCase() }
         factory { DetermineLmuWindowsTyreReadoutUseCase() }
         factory { DetermineLmuWindowsBrakeReadoutUseCase() }
@@ -201,6 +207,7 @@ public val lmuWindowsNarratorModule: Module =
         factory { SaveTelemetryLogUseCase(get()) }
         factory { ObserveLmuWindowsFlagEnabledStatesUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsMyBestLapReadoutTextUseCase(get()) }
+        factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsFfbClippingReadoutTextUseCase(get()) }
         factory { ObserveLmuWindowsUseCase(get()) }
         factory { ObserveLmuWindowsVehicleApproachUseCase(get(), get()) }
         factory { ObserveLmuWindowsRaceFlagsUseCase(get()) }
@@ -329,6 +336,7 @@ public val lmuWindowsNarratorModule: Module =
                         remainingVirtualEnergy = get(named(Simulator.LmuWindows.id)),
                         remainingFuel = get(named(Simulator.LmuWindows.id)),
                         myBestLap = get(named(Simulator.LmuWindows.id)),
+                        ffbClipping = get(named(Simulator.LmuWindows.id)),
                     ),
                 checkTextToSpeechAvailable = get(),
                 speakText = get(named(Simulator.LmuWindows.id)),

@@ -29,6 +29,7 @@ public data class LmuWindowsNarratorState(
     val personalBestMs: Long = Long.MAX_VALUE,
     val previousBestLapTimeMs: Long? = null,
     val previousLapCount: Int? = null,
+    val ffbClipping: Boolean = false,
     val tyreOverheating: Boolean = false,
     val tyreWearWarned: Boolean = false,
     val brakeOverheating: Boolean = false,

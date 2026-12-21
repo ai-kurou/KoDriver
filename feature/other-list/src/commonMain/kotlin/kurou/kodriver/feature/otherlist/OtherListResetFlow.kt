@@ -16,30 +16,32 @@ internal class OtherListResetFlow(
         field = MutableStateFlow(OtherListResetUiState())
 
     public fun onResetClick() {
-        if (uiState.value.isResetting) return
-        uiState.update { it.copy(showResetConfirmDialog = true) }
+        if (uiState.value.status == ResetStatus.Resetting) return
+        uiState.update { it.copy(status = ResetStatus.Confirming) }
     }
 
     public fun onResetDismiss() {
-        uiState.update { it.copy(showResetConfirmDialog = false) }
+        uiState.update { if (it.status == ResetStatus.Confirming) it.copy(status = ResetStatus.Idle) else it }
     }
 
     public suspend fun onResetConfirm() {
-        if (!uiState.value.showResetConfirmDialog || uiState.value.isResetting) return
-        uiState.update { it.copy(showResetConfirmDialog = false, isResetting = true, resetSucceeded = null) }
+        if (uiState.value.status != ResetStatus.Confirming) return
+        uiState.update { it.copy(status = ResetStatus.Resetting) }
         try {
             val succeeded =
                 runCapturingErrorsOrNull {
                     reset()
                     true
                 } != null
-            uiState.update { it.copy(resetSucceeded = succeeded) }
+            uiState.update { it.copy(status = if (succeeded) ResetStatus.Succeeded else ResetStatus.Failed) }
         } finally {
-            uiState.update { it.copy(isResetting = false) }
+            uiState.update { if (it.status == ResetStatus.Resetting) it.copy(status = ResetStatus.Idle) else it }
         }
     }
 
     public fun consumeResetResult() {
-        uiState.update { it.copy(resetSucceeded = null) }
+        uiState.update {
+            if (it.resetSucceeded != null) it.copy(status = ResetStatus.Idle) else it
+        }
     }
 }

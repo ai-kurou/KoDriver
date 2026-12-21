@@ -66,6 +66,9 @@ class ManualReadoutSetDetailPaneAddSheetTest {
                     "2",
                     "自己ベストラップ",
                     "クラス内前後車とのギャップ",
+                    "FFB",
+                    "1",
+                    "FFB出力",
                 ),
         )
     }
@@ -222,6 +225,7 @@ class ManualReadoutSetDetailPaneAddSheetTest {
         rule.onNodeWithText("タイヤ摩耗の残り周回数").assertExists()
         rule.onNodeWithText("燃料残り周回数").assertExists()
         rule.onNodeWithText("クラス内前後車とのギャップ").assertExists()
+        rule.onNodeWithText("FFB出力").assertExists()
         rule.onNodeWithText("ブレーキ残量").assertExists()
         rule.onNodeWithText("ブレーキ温度").assertExists()
         rule.onNodeWithText("タイヤ温度").assertExists()

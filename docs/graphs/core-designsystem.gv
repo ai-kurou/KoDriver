@@ -23,6 +23,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-wear-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:lmu-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-pit-timing-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -82,6 +83,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-brake-wear-detail" -> ":core:designsystem"
+  ":feature:lmu-windows-auto-readout-ffb-clipping-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-flag-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-my-best-lap-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-pit-timing-detail" -> ":core:designsystem"

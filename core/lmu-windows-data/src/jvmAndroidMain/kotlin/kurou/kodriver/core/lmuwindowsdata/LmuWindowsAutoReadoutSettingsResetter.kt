@@ -1,6 +1,7 @@
 package kurou.kodriver.core.lmuwindowsdata
 
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsMyBestLapPreferencesRepository
@@ -19,6 +20,7 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleDamagePrefer
 // 自動読み上げ設定の各 DataStore を明示的に列挙する。
 @Suppress("LongParameterList")
 internal class LmuWindowsAutoReadoutSettingsResetter(
+    private val ffbClippingPreferencesRepository: LmuWindowsFfbClippingPreferencesRepository,
     private val flagPreferencesRepository: LmuWindowsFlagPreferencesRepository,
     private val flagReadoutTextPreferencesRepository: LmuWindowsFlagReadoutTextPreferencesRepository,
     private val myBestLapPreferencesRepository: LmuWindowsMyBestLapPreferencesRepository,
@@ -38,6 +40,7 @@ internal class LmuWindowsAutoReadoutSettingsResetter(
     private val vehicleDamagePreferencesRepository: LmuWindowsVehicleDamagePreferencesRepository,
 ) : AutoReadoutSettingsResetter {
     override suspend fun resetToDefault() {
+        ffbClippingPreferencesRepository.resetToDefault()
         flagPreferencesRepository.resetToDefault()
         flagReadoutTextPreferencesRepository.resetToDefault()
         myBestLapPreferencesRepository.resetToDefault()

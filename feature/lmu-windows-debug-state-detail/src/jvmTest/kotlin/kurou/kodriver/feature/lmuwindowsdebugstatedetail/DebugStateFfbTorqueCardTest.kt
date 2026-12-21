@@ -13,12 +13,10 @@ class DebugStateFfbTorqueCardTest {
     val rule = createComposeRule()
 
     @Test
-    fun `正規化値とNmの2通りと生値とシャフトトルクを表示する`() {
+    fun `正規化値とシャフトトルクを表示する`() {
         showFfbTorqueCard(LmuWindowsFfbData(ffbTorque = 0.5f, steeringShaftTorque = -12.3456))
 
-        rule.onNodeWithText("FFBTorque 生値 0.5").assertIsDisplayed()
-        rule.onNodeWithText("正規化値（-1〜1）とみなす場合 0.5（クリッピング: なし）").assertIsDisplayed()
-        rule.onNodeWithText("Nmとみなす場合 0.5 N·m（クリッピング判定にはホイールベースの定格トルクが必要）").assertIsDisplayed()
+        rule.onNodeWithText("FFBTorque（正規化値 -1〜1） 0.5（クリッピング: なし）").assertIsDisplayed()
         rule.onNodeWithText("ステアリングシャフトトルク -12.346 N·m").assertIsDisplayed()
     }
 
@@ -26,7 +24,7 @@ class DebugStateFfbTorqueCardTest {
     fun `絶対値が1以上なら正規化値としてクリッピングありと表示する`() {
         showFfbTorqueCard(LmuWindowsFfbData(ffbTorque = -1.0f, steeringShaftTorque = Double.NaN))
 
-        rule.onNodeWithText("正規化値（-1〜1）とみなす場合 -1.0（クリッピング: あり）").assertIsDisplayed()
+        rule.onNodeWithText("FFBTorque（正規化値 -1〜1） -1.0（クリッピング: あり）").assertIsDisplayed()
         rule.onNodeWithText("ステアリングシャフトトルク -- N·m").assertIsDisplayed()
     }
 
@@ -34,7 +32,7 @@ class DebugStateFfbTorqueCardTest {
     fun `FFBTorqueが非有限値ならクリッピングの有無も欠損表示にする`() {
         showFfbTorqueCard(LmuWindowsFfbData(ffbTorque = Float.NaN, steeringShaftTorque = 1.0))
 
-        rule.onNodeWithText("正規化値（-1〜1）とみなす場合 --（クリッピング: --）").assertIsDisplayed()
+        rule.onNodeWithText("FFBTorque（正規化値 -1〜1） --（クリッピング: --）").assertIsDisplayed()
     }
 
     @Test

@@ -130,6 +130,7 @@ internal class OtherConsoleIpDetailViewModel(
     fun onSave() {
         val address = _mutable.value.userInput ?: savedAddress.value.orEmpty()
         if (!isValidConsoleIpAddress(address)) return
+        if (_mutable.value.saveStatus == ConsoleIpSaveStatus.Saved) return
         val port = _mutable.value.userSelectedPort ?: loadedSavedPort.value ?: GT7_PS5_UDP_PORT_DEFAULT
         viewModelScope.launch {
             val result =
@@ -138,11 +139,13 @@ internal class OtherConsoleIpDetailViewModel(
                     saveGt7Ps5UdpPort(port)
                     true
                 }
-            val saved = result != null
-            if (saved) {
-                _mutable.update { it.copy(saveFailed = false, isSaved = true) }
-            } else {
-                _mutable.update { it.copy(saveFailed = true) }
+            _mutable.update {
+                // 保存済みの結果は、重なって走った別の保存の失敗で上書きしない
+                if (it.saveStatus == ConsoleIpSaveStatus.Saved) {
+                    it
+                } else {
+                    it.copy(saveStatus = if (result != null) ConsoleIpSaveStatus.Saved else ConsoleIpSaveStatus.Failed)
+                }
             }
         }
     }
@@ -154,8 +157,7 @@ internal class OtherConsoleIpDetailViewModel(
 
 internal data class OtherConsoleIpDetailMutableState(
     val userInput: String? = null,
-    val saveFailed: Boolean = false,
-    val isSaved: Boolean = false,
+    val saveStatus: ConsoleIpSaveStatus = ConsoleIpSaveStatus.Idle,
     val userSelectedPort: Int? = null,
     val isDiscoveryDialogDismissed: Boolean = false,
     val selectedDiscoveredConsole: DiscoveredConsole? = null,

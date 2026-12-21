@@ -77,6 +77,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:speech-recognition-list` | 音声タブの一覧表示（読み上げ項目ごとの語句の一覧） | [図](graphs/feature-speech-recognition-list.svg) |
 | `:feature:lmu-windows-auto-readout-flag-detail` | フラッグアナウンスの詳細設定 UI | [図](graphs/feature-lmu-windows-auto-readout-flag-detail.svg) |
 | `:feature:lmu-windows-auto-readout-my-best-lap-detail` | LMU 自己ベストラップアナウンスの詳細設定 UI | [図](graphs/feature-lmu-windows-auto-readout-my-best-lap-detail.svg) |
+| `:feature:lmu-windows-auto-readout-ffb-clipping-detail` | LMU FFBクリッピングアナウンスの詳細ペイン（説明文と読み上げ文言の編集） | [図](graphs/feature-lmu-windows-auto-readout-ffb-clipping-detail.svg) |
 | `:feature:lmu-windows-auto-readout-vehicle-approach-detail` | 車両接近アナウンスの詳細設定 UI | [図](graphs/feature-lmu-windows-auto-readout-vehicle-approach-detail.svg) |
 | `:feature:lmu-windows-auto-readout-vehicle-damage-detail` | 車両故障アナウンスの詳細設定 UI | [図](graphs/feature-lmu-windows-auto-readout-vehicle-damage-detail.svg) |
 | `:feature:lmu-windows-auto-readout-tyre-temperature-detail` | タイヤ温度アナウンスの詳細設定 UI | [図](graphs/feature-lmu-windows-auto-readout-tyre-temperature-detail.svg) |

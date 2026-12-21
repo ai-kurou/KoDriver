@@ -44,8 +44,7 @@ internal class ManualReadoutSetDetailFlow(
                 hotkeyModifiers = modifiers,
                 hotkeyRegistrationState = registration,
                 hotkeyConflict = conflict,
-                isLoading = false,
-                deleted = isDeleted,
+                loadStatus = if (isDeleted) SetLoadStatus.Deleted else SetLoadStatus.Loaded,
             )
         }.combine(textToSpeechAvailable) { state, available ->
             state.copy(isTextToSpeechAvailable = available)

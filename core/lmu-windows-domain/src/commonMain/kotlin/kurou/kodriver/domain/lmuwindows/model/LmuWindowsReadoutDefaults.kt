@@ -24,4 +24,5 @@ private fun lmuWindowsOrderIndex(key: LmuWindowsReadoutItemKey.TopLevel): Int =
         LmuWindowsReadoutItemKey.BrakeWear.Root -> 8
         LmuWindowsReadoutItemKey.VehicleDamage.Root -> 9
         LmuWindowsReadoutItemKey.MyBestLap.Root -> 10
+        LmuWindowsReadoutItemKey.FfbClipping.Root -> 11
     }

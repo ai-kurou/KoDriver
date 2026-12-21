@@ -19,6 +19,7 @@ class AutoReadoutListItemTypeFromIdTest {
             LmuWindowsReadoutItemKey.Flag.Root to LmuWindowsAutoReadoutListItemType.Flag,
             LmuWindowsReadoutItemKey.VehicleDamage.Root to LmuWindowsAutoReadoutListItemType.VehicleDamage,
             LmuWindowsReadoutItemKey.MyBestLap.Root to LmuWindowsAutoReadoutListItemType.MyBestLap,
+            LmuWindowsReadoutItemKey.FfbClipping.Root to LmuWindowsAutoReadoutListItemType.FfbClipping,
             LmuWindowsReadoutItemKey.TyreTemperature.Root to LmuWindowsAutoReadoutListItemType.TyreTemperature,
             LmuWindowsReadoutItemKey.BrakeWear.Root to LmuWindowsAutoReadoutListItemType.BrakeWear,
             LmuWindowsReadoutItemKey.BrakeTemperature.Root to LmuWindowsAutoReadoutListItemType.BrakeTemperature,
@@ -66,6 +67,7 @@ class AutoReadoutListItemTypeFromIdTest {
                 LmuWindowsReadoutItemKey.BrakeWear.Root,
                 LmuWindowsReadoutItemKey.VehicleDamage.Root,
                 LmuWindowsReadoutItemKey.MyBestLap.Root,
+                LmuWindowsReadoutItemKey.FfbClipping.Root,
             ),
             AutoReadoutListItemType.defaultOrder(Simulator.LmuWindows),
         )

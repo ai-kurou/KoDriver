@@ -16,7 +16,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
  * 車両接近（LMU・ACE）は接近する車両の画像を使う。
  * ピットタイミング（LMU）はピットの画像を使う。
  * 車両故障（LMU）は故障した車両の画像を使う。
- * FFBクリッピング（ACE）はホイールベースの画像を使う。
+ * FFBクリッピング（LMU・ACE）はホイールベースの画像を使う。
  * ステージ残り距離（ACR）はサーキットの画像を使う。
  */
 internal fun autoReadoutBackground(item: ReadoutItemKey): ReadoutBackground? =
@@ -28,6 +28,7 @@ internal fun autoReadoutBackground(item: ReadoutItemKey): ReadoutBackground? =
         is AceWindowsReadoutItemKey.VehicleApproach -> ReadoutBackground.VEHICLE_APPROACH
         is LmuWindowsReadoutItemKey.PitTiming -> ReadoutBackground.PIT_TIMING
         is LmuWindowsReadoutItemKey.VehicleDamage -> ReadoutBackground.VEHICLE_FAILURE
+        is LmuWindowsReadoutItemKey.FfbClipping -> ReadoutBackground.FFB
         is AceWindowsReadoutItemKey.FfbClipping -> ReadoutBackground.FFB
         is AcrWindowsReadoutItemKey.RemainingDistance -> ReadoutBackground.REMAINING_DISTANCE
         else -> categoryBackground(item)

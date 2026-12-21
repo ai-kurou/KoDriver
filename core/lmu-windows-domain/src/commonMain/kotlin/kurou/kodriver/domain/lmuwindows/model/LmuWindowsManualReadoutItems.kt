@@ -17,6 +17,7 @@ private const val PREVIEW_BRAKE_TEMPERATURE_CELSIUS = 500
 private const val PREVIEW_BRAKE_WEAR_PERCENT = 50
 private const val PREVIEW_TYRE_WEAR_PERCENT = 50
 private const val PREVIEW_ENERGY_PERCENT = 50
+private const val PREVIEW_FFB_OUTPUT_PERCENT = 100
 
 public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefinition> =
     manualReadoutItemDefinitionMapOf(
@@ -125,6 +126,15 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
             ::findUnknownLmuWindowsClassCarGapReadoutPlaceholders,
             { formatLmuWindowsClassCarGapPreviewText(it, PREVIEW_CLASS_CAR_GAP_SECONDS) },
             LmuWindowsReadoutItemKey.VehicleApproach.Root,
+        ),
+        manualReadoutItemDefinitionOf(
+            LmuWindowsReadoutItemKey.FfbClipping.Root,
+            ManualReadoutItemCategory.FORCE_FEEDBACK,
+            "FFB出力",
+            LMU_WINDOWS_MANUAL_READOUT_FFB_CLIPPING_TEXT_DEFAULT,
+            LMU_WINDOWS_FFB_OUTPUT_PERCENT_PLACEHOLDER,
+            ::findUnknownLmuWindowsFfbOutputReadoutPlaceholders,
+            { formatLmuWindowsFfbOutputReadoutText(it, PREVIEW_FFB_OUTPUT_PERCENT) },
         ),
     )
 

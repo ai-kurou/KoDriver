@@ -184,11 +184,13 @@ private fun lmuStandaloneDisplayName(readoutItemKeyValue: String): String? =
         }
     }
 
-/** ACE 固有の項目。 */
+/** ACE・LMU で共有する FFB 関連の項目。 */
 @Composable
 private fun aceWindowsStandaloneDisplayName(readoutItemKeyValue: String): String? =
     when (readoutItemKeyValue) {
-        "ace_windows_auto_ffb_clipping" -> {
+        "ace_windows_auto_ffb_clipping",
+        "lmu_windows_auto_ffb_clipping",
+        -> {
             stringResource(Res.string.readout_item_ffb_clipping)
         }
 

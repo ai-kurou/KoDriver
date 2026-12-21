@@ -6,8 +6,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 
 internal data class TelemetryLogListDeleteState(
-    val isDeleting: Boolean = false,
-    val deleteSucceeded: Boolean? = null,
+    val status: TelemetryLogDeleteStatus = TelemetryLogDeleteStatus.Idle,
 )
 
 /** テレメトリログ一覧と画面内状態を合成する冷たい Flow。 */
@@ -31,8 +30,7 @@ internal class TelemetryLogListFlow(
                 selectedLogId = selectedLogId?.takeIf { selectedId -> logs.any { it.id == selectedId } },
                 selectedSimulator = selectedSimulator,
                 pendingDeleteLogId = pendingDeleteLogId,
-                isDeleting = deleteState.isDeleting,
-                deleteSucceeded = deleteState.deleteSucceeded,
+                deleteStatus = deleteState.status,
             )
         }
 }

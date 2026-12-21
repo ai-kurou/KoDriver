@@ -7,6 +7,7 @@ import kurou.kodriver.app.shared.generated.resources.Res
 import kurou.kodriver.app.shared.generated.resources.banner_console_ip_not_configured
 import kurou.kodriver.app.shared.generated.resources.banner_simulator_connected
 import kurou.kodriver.app.shared.generated.resources.banner_simulator_disconnected
+import kurou.kodriver.feature.main.ConnectionBannerSimulatorKind
 import kurou.kodriver.feature.main.ConnectionBannerViewModel
 import kurou.kodriver.feature.main.ConnectionBannerVmStatus
 import org.jetbrains.compose.resources.stringResource
@@ -20,19 +21,18 @@ internal actual fun rememberConnectionBannerUiState(): ConnectionBannerUiState {
     val viewModel: ConnectionBannerViewModel = koinViewModel()
     val uiState by viewModel.uiState.collectAsState()
 
-    val isGt7 = uiState.isGt7Ps5
-    val isAceWindows = uiState.isAceWindows
-    val isAcrWindows = uiState.isAcrWindows
+    val simulatorKind = uiState.simulatorKind
+    val isGt7 = simulatorKind == ConnectionBannerSimulatorKind.GT7
     val connectedMessage = stringResource(Res.string.banner_simulator_connected)
     val disconnectedMessage = stringResource(Res.string.banner_simulator_disconnected)
     val consoleIpNotConfiguredMessage = stringResource(Res.string.banner_console_ip_not_configured)
     val snackbarConnectedMessage =
         stringResource(
-            connectionBannerSnackbarConnectedMessageRes(isGt7, isAceWindows, isAcrWindows),
+            connectionBannerSnackbarConnectedMessageRes(simulatorKind),
         )
     val snackbarDisconnectedMessage =
         stringResource(
-            connectionBannerSnackbarDisconnectedMessageRes(isGt7, isAceWindows, isAcrWindows),
+            connectionBannerSnackbarDisconnectedMessageRes(simulatorKind),
         )
     val status =
         when (uiState.connectionStatus) {

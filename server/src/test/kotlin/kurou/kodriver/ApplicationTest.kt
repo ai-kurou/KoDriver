@@ -61,6 +61,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsCarGapData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsClassCarGapData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEngineData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelUnit
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsInputsData
@@ -90,6 +91,7 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeTemperatureRep
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeWearRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
+import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsPitStatusRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsRepository
@@ -104,6 +106,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatur
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsCarGapUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsClassCarGapUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsNearbyVehiclesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitStatusUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRaceFlagsUseCase
@@ -190,6 +193,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -257,6 +262,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -322,6 +329,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -399,6 +408,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -472,6 +483,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -549,6 +562,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -629,6 +644,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -712,6 +729,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -799,6 +818,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -883,6 +904,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -967,6 +990,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1044,6 +1069,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1125,6 +1152,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1207,6 +1236,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(repository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1287,6 +1318,8 @@ class ApplicationTest {
                                     ),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(repository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                                 observeLmuWindowsCarGap =
                                     ObserveLmuWindowsCarGapUseCase(
                                         EmptyLmuWindowsCarGapRepository,
@@ -1316,6 +1349,88 @@ class ApplicationTest {
                     assertEquals(CLASS_CAR_GAP_JSON_1, first)
                     assertEquals(CLASS_CAR_GAP_JSON_1, second)
                     assertEquals(CLASS_CAR_GAP_JSON_2, third)
+                }
+        }
+
+    @Test
+    fun `LMUのFFBクリッピングをJSONでWebSocketへ送信し、同一値は重複して送信されない`() =
+        testApplication {
+            val repository = FakeLmuWindowsFfbClippingRepository()
+            application {
+                module(
+                    KoDriverServerUseCases(
+                        lmuWindows =
+                            LmuWindowsServerUseCases(
+                                observeLmuWindowsRaceFlags =
+                                    ObserveLmuWindowsRaceFlagsUseCase(
+                                        FakeLmuWindowsFlagRepository(),
+                                    ),
+                                observeLmuWindowsNearbyVehicles =
+                                    ObserveLmuWindowsNearbyVehiclesUseCase(
+                                        EmptyLmuWindowsVehicleApproachRepository,
+                                    ),
+                                observeLmuWindowsVehicleDamage =
+                                    ObserveLmuWindowsVehicleDamageUseCase(
+                                        EmptyLmuWindowsVehicleDamageRepository,
+                                    ),
+                                observeLmuWindowsTyreCarcassTemperature =
+                                    ObserveLmuWindowsTyreCarcassTemperatureUseCase(
+                                        EmptyLmuWindowsTyreCarcassTemperatureRepository,
+                                    ),
+                                observeLmuWindowsBrakeTemperature =
+                                    ObserveLmuWindowsBrakeTemperatureUseCase(
+                                        EmptyLmuWindowsBrakeTemperatureRepository,
+                                    ),
+                                observeLmuWindowsVehicleClass =
+                                    ObserveLmuWindowsVehicleClassUseCase(
+                                        EmptyLmuWindowsVehicleClassRepository,
+                                    ),
+                                observeLmuWindowsTyreWear =
+                                    ObserveLmuWindowsTyreWearUseCase(
+                                        EmptyLmuWindowsTyreWearRepository,
+                                    ),
+                                observeLmuWindows = ObserveLmuWindowsUseCase(EmptyLmuWindowsRepository),
+                                observeLmuWindowsVirtualEnergy =
+                                    ObserveLmuWindowsVirtualEnergyUseCase(EmptyLmuWindowsVirtualEnergyRepository),
+                                observeLmuWindowsPitStatus =
+                                    ObserveLmuWindowsPitStatusUseCase(
+                                        EmptyLmuWindowsPitStatusRepository,
+                                    ),
+                                observeLmuWindowsBrakeWear =
+                                    ObserveLmuWindowsBrakeWearUseCase(EmptyLmuWindowsBrakeWearRepository),
+                                observeLmuWindowsTyreDetached =
+                                    ObserveLmuWindowsTyreDetachedUseCase(
+                                        EmptyLmuWindowsTyreDetachedRepository,
+                                    ),
+                                observeLmuWindowsClassCarGap =
+                                    ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(repository),
+                                observeLmuWindowsCarGap =
+                                    ObserveLmuWindowsCarGapUseCase(
+                                        EmptyLmuWindowsCarGapRepository,
+                                    ),
+                            ),
+                        acrWindows = emptyAcrWindowsServerUseCases(),
+                        aceWindows =
+                            emptyAceWindowsServerUseCases(),
+                    ),
+                )
+            }
+
+            client
+                .config {
+                    install(WebSockets)
+                }.webSocket("/ws/lmu_windows/ffb_clipping") {
+                    repository.emit(lmuFfbClippingData)
+                    repository.emit(lmuFfbClippingData)
+                    repository.emit(LmuWindowsFfbClippingData(ffbTorque = 0.5f))
+
+                    val message = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    val next = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+
+                    assertEquals(LMU_FFB_CLIPPING_JSON, message)
+                    assertEquals("""{"ffbTorque":0.5}""", next)
                 }
         }
 
@@ -1375,6 +1490,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1459,6 +1576,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1541,6 +1660,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1625,6 +1746,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1703,6 +1826,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1781,6 +1906,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1865,6 +1992,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -1946,6 +2075,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -2027,6 +2158,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -2106,6 +2239,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -2183,6 +2318,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -2261,6 +2398,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -2341,6 +2480,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -2423,6 +2564,8 @@ class ApplicationTest {
                                     ObserveLmuWindowsCarGapUseCase(EmptyLmuWindowsCarGapRepository),
                                 observeLmuWindowsClassCarGap =
                                     ObserveLmuWindowsClassCarGapUseCase(EmptyLmuWindowsClassCarGapRepository),
+                                observeLmuWindowsFfbClipping =
+                                    ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
                         aceWindows =
@@ -2521,6 +2664,7 @@ class ApplicationTest {
                         single<LmuWindowsTyreDetachedRepository> { EmptyLmuWindowsTyreDetachedRepository }
                         single<LmuWindowsCarGapRepository> { EmptyLmuWindowsCarGapRepository }
                         single<LmuWindowsClassCarGapRepository> { EmptyLmuWindowsClassCarGapRepository }
+                        single<LmuWindowsFfbClippingRepository> { EmptyLmuWindowsFfbClippingRepository }
                         single<AcrWindowsVehicleRepository> { mockk() }
                         single<AcrWindowsStatusRepository> { mockk() }
                         single<AcrWindowsStageProgressRepository> { mockk() }
@@ -3129,6 +3273,20 @@ private object EmptyLmuWindowsClassCarGapRepository : LmuWindowsClassCarGapRepos
     override fun classCarGapStream(): Flow<LmuWindowsClassCarGapData> = emptyFlow()
 }
 
+private object EmptyLmuWindowsFfbClippingRepository : LmuWindowsFfbClippingRepository {
+    override fun ffbClippingStream(): Flow<LmuWindowsFfbClippingData> = emptyFlow()
+}
+
+private class FakeLmuWindowsFfbClippingRepository : LmuWindowsFfbClippingRepository {
+    private val channel = Channel<LmuWindowsFfbClippingData>(capacity = Channel.UNLIMITED)
+
+    override fun ffbClippingStream(): Flow<LmuWindowsFfbClippingData> = channel.receiveAsFlow()
+
+    fun emit(data: LmuWindowsFfbClippingData) {
+        channel.trySend(data).getOrThrow()
+    }
+}
+
 private class FakeLmuWindowsClassCarGapRepository : LmuWindowsClassCarGapRepository {
     private val channel = Channel<LmuWindowsClassCarGapData>(capacity = Channel.UNLIMITED)
 
@@ -3200,4 +3358,6 @@ private const val ACE_OVERALL_POSITION_JSON = """{"position":2,"totalDrivers":20
 
 private val aceFfbClippingData = AceWindowsFfbClippingData(ffbStrength = 1.0f)
 
+private val lmuFfbClippingData = LmuWindowsFfbClippingData(ffbTorque = 1.0f)
+private const val LMU_FFB_CLIPPING_JSON = """{"ffbTorque":1.0}"""
 private const val ACE_FFB_CLIPPING_JSON = """{"ffbStrength":1.0}"""
