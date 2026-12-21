@@ -22,16 +22,14 @@ internal class OtherServerIpDetailFlow(
             accessLocalNetworkPermissionGranted,
         ) { saved, m, discovered, permissionGranted ->
             val current = (m.userInput ?: saved).orEmpty()
+            val isSaved = m.saveStatus == ServerIpSaveStatus.Saved
             OtherServerIpDetailUiState(
                 inputIp = current,
                 isInputValid = current.isEmpty() || validateServerIpAddress(current),
-                saveFailed = m.saveFailed,
-                isCheckingConnectivity = m.isCheckingConnectivity,
-                connectivityWarning = m.connectivityWarning,
-                isSaved = m.isSaved,
+                saveStatus = m.saveStatus,
                 discoveredServers = discovered,
                 accessLocalNetworkPermissionGranted = permissionGranted,
-                isDiscoveryDialogVisible = !m.isSaved && discovered.isNotEmpty() && !m.isDiscoveryDialogDismissed,
+                isDiscoveryDialogVisible = !isSaved && discovered.isNotEmpty() && !m.isDiscoveryDialogDismissed,
                 selectedDiscoveredServer = m.selectedDiscoveredServer ?: discovered.firstOrNull(),
             )
         }

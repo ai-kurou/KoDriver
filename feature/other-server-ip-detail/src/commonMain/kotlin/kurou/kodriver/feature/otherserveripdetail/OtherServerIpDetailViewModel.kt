@@ -60,7 +60,7 @@ internal class OtherServerIpDetailViewModel(
 
     fun onIpChanged(ip: String) {
         // 数字入力向けキーボードは、IME や地域設定によって区切りが `,` になるため `.` として扱う
-        _mutable.update { it.copy(userInput = ip.replace(',', '.'), connectivityWarning = false) }
+        _mutable.update { it.copy(userInput = ip.replace(',', '.'), saveStatus = it.saveStatus.resetWarning()) }
     }
 
     fun onDiscoveredServerSelected(server: DiscoveredServer) {
@@ -70,7 +70,11 @@ internal class OtherServerIpDetailViewModel(
     fun onDiscoveryDialogConfirm() {
         val server = _mutable.value.selectedDiscoveredServer ?: discoveredServers.value.firstOrNull() ?: return
         _mutable.update {
-            it.copy(userInput = server.ipAddress, isDiscoveryDialogDismissed = true, connectivityWarning = false)
+            it.copy(
+                userInput = server.ipAddress,
+                isDiscoveryDialogDismissed = true,
+                saveStatus = it.saveStatus.resetWarning(),
+            )
         }
     }
 
@@ -83,14 +87,14 @@ internal class OtherServerIpDetailViewModel(
     }
 
     fun onSave() {
-        if (_mutable.value.isCheckingConnectivity) return
+        if (_mutable.value.saveStatus == ServerIpSaveStatus.Checking) return
         val ip = (_mutable.value.userInput ?: savedIp.value).orEmpty()
         viewModelScope.launchCapturingErrors {
-            _mutable.update { it.copy(isCheckingConnectivity = true, connectivityWarning = false) }
+            _mutable.update { it.copy(saveStatus = ServerIpSaveStatus.Checking) }
             try {
                 applySaveResult(saveServerIpWithConnectivityCheck(ip))
             } finally {
-                _mutable.update { it.copy(isCheckingConnectivity = false) }
+                _mutable.update { it.copy(saveStatus = it.saveStatus.finishChecking()) }
             }
         }
     }
@@ -108,9 +112,9 @@ internal class OtherServerIpDetailViewModel(
 
     private fun applySaveResult(result: SaveServerIpResult) {
         when (result) {
-            SaveServerIpResult.Saved -> _mutable.update { it.copy(saveFailed = false, isSaved = true) }
-            SaveServerIpResult.Unreachable -> _mutable.update { it.copy(connectivityWarning = true) }
-            SaveServerIpResult.SaveFailed -> _mutable.update { it.copy(saveFailed = true) }
+            SaveServerIpResult.Saved -> _mutable.update { it.copy(saveStatus = ServerIpSaveStatus.Saved) }
+            SaveServerIpResult.Unreachable -> _mutable.update { it.copy(saveStatus = ServerIpSaveStatus.Unreachable) }
+            SaveServerIpResult.SaveFailed -> _mutable.update { it.copy(saveStatus = ServerIpSaveStatus.Failed) }
             SaveServerIpResult.InvalidIp -> Unit
         }
     }
@@ -118,10 +122,18 @@ internal class OtherServerIpDetailViewModel(
 
 internal data class OtherServerIpDetailMutableState(
     val userInput: String? = null,
-    val saveFailed: Boolean = false,
-    val isCheckingConnectivity: Boolean = false,
-    val connectivityWarning: Boolean = false,
-    val isSaved: Boolean = false,
+    val saveStatus: ServerIpSaveStatus = ServerIpSaveStatus.Idle,
     val isDiscoveryDialogDismissed: Boolean = false,
     val selectedDiscoveredServer: DiscoveredServer? = null,
 )
+
+/** 入力が変わったら、未保存のまま残る警告・失敗の表示だけを消す。確認中・保存済みは維持する。 */
+private fun ServerIpSaveStatus.resetWarning(): ServerIpSaveStatus =
+    when (this) {
+        ServerIpSaveStatus.Unreachable, ServerIpSaveStatus.Failed -> ServerIpSaveStatus.Idle
+        else -> this
+    }
+
+/** 確認中のまま終わった場合（結果が反映されなかった場合）だけ待機状態へ戻す。 */
+private fun ServerIpSaveStatus.finishChecking(): ServerIpSaveStatus =
+    if (this == ServerIpSaveStatus.Checking) ServerIpSaveStatus.Idle else this

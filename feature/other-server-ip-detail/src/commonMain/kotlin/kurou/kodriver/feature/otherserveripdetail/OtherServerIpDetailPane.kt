@@ -283,7 +283,11 @@ private fun OtherServerIpDetailPaneInvalidPreview() {
 private fun OtherServerIpDetailPaneConnectivityWarningPreview() {
     KoDriverTheme {
         OtherServerIpDetailPaneContent(
-            uiState = OtherServerIpDetailUiState(inputIp = "192.168.1.100", connectivityWarning = true),
+            uiState =
+                OtherServerIpDetailUiState(
+                    inputIp = "192.168.1.100",
+                    saveStatus = ServerIpSaveStatus.Unreachable,
+                ),
         )
     }
 }
@@ -293,7 +297,11 @@ private fun OtherServerIpDetailPaneConnectivityWarningPreview() {
 private fun OtherServerIpDetailPaneCheckingConnectivityPreview() {
     KoDriverTheme {
         OtherServerIpDetailPaneContent(
-            uiState = OtherServerIpDetailUiState(inputIp = "192.168.1.100", isCheckingConnectivity = true),
+            uiState =
+                OtherServerIpDetailUiState(
+                    inputIp = "192.168.1.100",
+                    saveStatus = ServerIpSaveStatus.Checking,
+                ),
         )
     }
 }

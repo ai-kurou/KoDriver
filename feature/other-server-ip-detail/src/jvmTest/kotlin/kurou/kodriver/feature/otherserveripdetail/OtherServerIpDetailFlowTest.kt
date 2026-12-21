@@ -116,10 +116,11 @@ class OtherServerIpDetailFlowTest {
     fun `検出結果と保存済みとダイアログ終了状態から表示を判定する`() =
         runTest {
             val flow = createFlow()
-            for (saved in listOf(false, true)) {
+            val statuses = mapOf(false to ServerIpSaveStatus.Idle, true to ServerIpSaveStatus.Saved)
+            for ((saved, status) in statuses) {
                 for (dismissed in listOf(false, true)) {
                     for (servers in listOf(emptyList(), listOf(serverA))) {
-                        mutableState.update { it.copy(isSaved = saved, isDiscoveryDialogDismissed = dismissed) }
+                        mutableState.update { it.copy(saveStatus = status, isDiscoveryDialogDismissed = dismissed) }
                         discoveredServers.update { servers }
                         val state = flow.uiState.first()
                         assertEquals(!saved && !dismissed && servers.isNotEmpty(), state.isDiscoveryDialogVisible)
@@ -139,17 +140,13 @@ class OtherServerIpDetailFlowTest {
             mutableState.update {
                 it.copy(
                     userInput = "10.0.0.1",
-                    saveFailed = true,
-                    isCheckingConnectivity = true,
-                    connectivityWarning = true,
+                    saveStatus = ServerIpSaveStatus.Checking,
                 )
             }
             assertEquals(
                 OtherServerIpDetailUiState(
                     inputIp = "10.0.0.1",
-                    saveFailed = true,
-                    isCheckingConnectivity = true,
-                    connectivityWarning = true,
+                    saveStatus = ServerIpSaveStatus.Checking,
                 ),
                 flow.uiState.first(),
             )
