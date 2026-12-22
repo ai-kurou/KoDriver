@@ -13,6 +13,8 @@ digraph G {
   ":core:feedback-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:gt7-ps5-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:gt7-ps5-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:iracing-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
+  ":core:iracing-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:lmu-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:lmu-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:lmu-windows-rest-api-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
@@ -50,6 +52,8 @@ digraph G {
   ":feature:gt7-ps5-auto-readout-tyre-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-wear-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -131,6 +135,9 @@ digraph G {
   ":core:gt7-ps5-data" -> ":core:auto-readout-domain"
   ":core:gt7-ps5-data" -> ":core:server-connection-domain"
   ":core:gt7-ps5-domain" -> ":core:domain"
+  ":core:iracing-windows-data" -> ":core:domain"
+  ":core:iracing-windows-data" -> ":core:iracing-windows-domain"
+  ":core:iracing-windows-domain" -> ":core:domain"
   ":core:lmu-windows-data" -> ":core:domain"
   ":core:lmu-windows-data" -> ":core:lmu-windows-domain"
   ":core:lmu-windows-data" -> ":core:auto-readout-domain"
@@ -230,6 +237,10 @@ digraph G {
   ":feature:gt7-ps5-narrator" -> ":core:gt7-ps5-domain"
   ":feature:gt7-ps5-narrator" -> ":core:debug-domain"
   ":feature:gt7-ps5-narrator" -> ":core:manual-readout-domain"
+  ":feature:iracing-windows-debug-state-detail" -> ":core:domain"
+  ":feature:iracing-windows-debug-state-detail" -> ":core:iracing-windows-domain"
+  ":feature:iracing-windows-narrator" -> ":core:domain"
+  ":feature:iracing-windows-narrator" -> ":core:iracing-windows-domain"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:domain"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:auto-readout-domain"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:lmu-windows-domain"

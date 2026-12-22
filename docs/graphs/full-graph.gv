@@ -19,6 +19,8 @@ digraph G {
   ":core:domain" [label=":core:domain", fillcolor="#E1BEE7", color="#8E24AA"]
   ":core:gt7-ps5-data" [label=":core:gt7-ps5-data", fillcolor="#BBDEFB", color="#1E88E5"]
   ":core:gt7-ps5-domain" [label=":core:gt7-ps5-domain", fillcolor="#E1BEE7", color="#8E24AA"]
+  ":core:iracing-windows-data" [label=":core:iracing-windows-data", fillcolor="#BBDEFB", color="#1E88E5"]
+  ":core:iracing-windows-domain" [label=":core:iracing-windows-domain", fillcolor="#E1BEE7", color="#8E24AA"]
   ":core:lmu-windows-data" [label=":core:lmu-windows-data", fillcolor="#BBDEFB", color="#1E88E5"]
   ":core:lmu-windows-domain" [label=":core:lmu-windows-domain", fillcolor="#E1BEE7", color="#8E24AA"]
   ":core:lmu-windows-rest-api-data" [label=":core:lmu-windows-rest-api-data", fillcolor="#BBDEFB", color="#1E88E5"]
@@ -29,6 +31,7 @@ digraph G {
   ":feature:ace-windows*" [label=":feature:ace-windows*\n10 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":feature:acr-windows*" [label=":feature:acr-windows*\n5 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":feature:gt7-ps5*" [label=":feature:gt7-ps5*\n6 modules", fillcolor="#C8E6C9", color="#43A047"]
+  ":feature:iracing-windows*" [label=":feature:iracing-windows*\n2 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":feature:lmu-windows*" [label=":feature:lmu-windows*\n14 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":server" [label=":server", fillcolor="#F8BBD0", color="#D81B60"]
   ":app:androidApp" -> ":app:androidBenchmark" [color="#FB8C0080"]
@@ -88,6 +91,10 @@ digraph G {
   ":core:gt7-ps5-data" -> ":core:domain" [color="#1E88E580"]
   ":core:gt7-ps5-data" -> ":core:gt7-ps5-domain" [color="#1E88E580"]
   ":core:gt7-ps5-domain" -> ":core:domain" [color="#8E24AA80"]
+  ":core:iracing-windows-data" -> ":core:domain" [color="#1E88E580"]
+  ":core:iracing-windows-data" -> ":core:iracing-windows-domain" [color="#1E88E580"]
+  ":core:iracing-windows-data" -> ":core:windows-shared-memory" [color="#1E88E580"]
+  ":core:iracing-windows-domain" -> ":core:domain" [color="#8E24AA80"]
   ":core:lmu-windows-data" -> ":core:*-domain" [color="#1E88E580"]
   ":core:lmu-windows-data" -> ":core:datastore" [color="#1E88E580"]
   ":core:lmu-windows-data" -> ":core:domain" [color="#1E88E580"]
@@ -119,6 +126,10 @@ digraph G {
   ":feature:gt7-ps5*" -> ":core:domain" [color="#43A04780"]
   ":feature:gt7-ps5*" -> ":core:gt7-ps5-domain" [color="#43A04780"]
   ":feature:gt7-ps5*" -> ":core:narrator" [color="#43A04780"]
+  ":feature:iracing-windows*" -> ":core:designsystem" [color="#43A04780"]
+  ":feature:iracing-windows*" -> ":core:domain" [color="#43A04780"]
+  ":feature:iracing-windows*" -> ":core:iracing-windows-domain" [color="#43A04780"]
+  ":feature:iracing-windows*" -> ":core:narrator" [color="#43A04780"]
   ":feature:lmu-windows*" -> ":core:*-domain" [color="#43A04780"]
   ":feature:lmu-windows*" -> ":core:designsystem" [color="#43A04780"]
   ":feature:lmu-windows*" -> ":core:domain" [color="#43A04780"]
@@ -130,14 +141,14 @@ digraph G {
   ":server" -> ":core:lmu-windows-domain" [color="#D81B6080"]
   { rank=same; ":app:androidApp"; ":app:desktopApp"; }
   { rank=same; ":app:shared"; ":server"; }
-  { rank=same; ":feature"; ":feature:ace-windows*"; ":feature:acr-windows*"; ":feature:lmu-windows*"; ":feature:gt7-ps5*"; ":core:data"; ":core:ace-windows-data"; ":core:acr-windows-data"; ":core:lmu-windows-data"; ":core:gt7-ps5-data"; ":core:lmu-windows-rest-api-data"; ":core:*-data"; }
+  { rank=same; ":feature"; ":feature:ace-windows*"; ":feature:acr-windows*"; ":feature:iracing-windows*"; ":feature:lmu-windows*"; ":feature:gt7-ps5*"; ":core:data"; ":core:ace-windows-data"; ":core:acr-windows-data"; ":core:iracing-windows-data"; ":core:lmu-windows-data"; ":core:gt7-ps5-data"; ":core:lmu-windows-rest-api-data"; ":core:*-data"; }
   { rank=same; ":core:narrator"; ":core:designsystem"; ":core:windows-shared-memory"; }
-  { rank=same; ":core:lmu-windows-domain"; ":core:ace-windows-domain"; ":core:acr-windows-domain"; ":core:gt7-ps5-domain"; ":core:*-domain"; }
+  { rank=same; ":core:lmu-windows-domain"; ":core:ace-windows-domain"; ":core:acr-windows-domain"; ":core:iracing-windows-domain"; ":core:gt7-ps5-domain"; ":core:*-domain"; }
   { rank=same; ":core:domain"; }
   ":app:androidApp" -> ":app:shared" [style=invis]
   ":app:shared" -> ":feature" [style=invis]
   ":feature" -> ":core:narrator" [style=invis]
   ":core:narrator" -> ":core:lmu-windows-domain" [style=invis]
   ":core:lmu-windows-domain" -> ":core:domain" [style=invis]
-  ":feature" -> ":feature:ace-windows*" -> ":feature:acr-windows*" -> ":feature:lmu-windows*" -> ":feature:gt7-ps5*" -> ":core:data" -> ":core:ace-windows-data" -> ":core:acr-windows-data" -> ":core:lmu-windows-data" -> ":core:gt7-ps5-data" -> ":core:lmu-windows-rest-api-data" -> ":core:*-data" [style=invis]
+  ":feature" -> ":feature:ace-windows*" -> ":feature:acr-windows*" -> ":feature:iracing-windows*" -> ":feature:lmu-windows*" -> ":feature:gt7-ps5*" -> ":core:data" -> ":core:ace-windows-data" -> ":core:acr-windows-data" -> ":core:iracing-windows-data" -> ":core:lmu-windows-data" -> ":core:gt7-ps5-data" -> ":core:lmu-windows-rest-api-data" -> ":core:*-data" [style=invis]
 }
