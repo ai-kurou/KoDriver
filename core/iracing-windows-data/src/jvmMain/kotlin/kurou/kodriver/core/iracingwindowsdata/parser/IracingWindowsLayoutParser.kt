@@ -33,14 +33,14 @@ internal class IracingWindowsLayoutParser {
     }
 
     private fun readHeader(buffer: ByteBuffer): IracingWindowsHeader? {
-        if (buffer.capacity() < HEADER_SIZE_BYTES) return null
+        if (buffer.limit() < HEADER_SIZE_BYTES) return null
         val numBuf = buffer.getInt(HEADER_OFFSET_NUM_BUF)
         val numVars = buffer.getInt(HEADER_OFFSET_NUM_VARS)
         val varHeaderOffset = buffer.getInt(HEADER_OFFSET_VAR_HEADER_OFFSET)
         val bufLen = buffer.getInt(HEADER_OFFSET_BUF_LEN)
         if (numBuf !in 1..MAX_VAR_BUFS || numVars < 0 || varHeaderOffset < 0 || bufLen < 0) return null
         val varHeadersEnd = varHeaderOffset.toLong() + numVars.toLong() * VAR_HEADER_SIZE_BYTES
-        if (varHeadersEnd > buffer.capacity()) return null
+        if (varHeadersEnd > buffer.limit()) return null
         val header =
             IracingWindowsHeader(
                 status = buffer.getInt(HEADER_OFFSET_STATUS),
@@ -59,7 +59,7 @@ internal class IracingWindowsLayoutParser {
             )
         val latest = header.latestVarBuf
         val latestEnd = latest.offset.toLong() + bufLen
-        return header.takeIf { latest.offset >= 0 && latestEnd <= buffer.capacity() }
+        return header.takeIf { latest.offset >= 0 && latestEnd <= buffer.limit() }
     }
 
     private fun readVariables(

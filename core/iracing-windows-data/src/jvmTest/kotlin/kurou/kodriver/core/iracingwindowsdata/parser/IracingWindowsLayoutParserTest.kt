@@ -191,6 +191,24 @@ class IracingWindowsLayoutParserTest {
     }
 
     @Test
+    fun `limitより後ろに及ぶ共有メモリは例外にせずnullになる`() {
+        val parser = IracingWindowsLayoutParser()
+        val memory = iracingMemory(variables)
+        val tableEnd = TEST_VAR_HEADER_OFFSET + variables.size * VAR_HEADER_SIZE_BYTES
+        val latestEnd = memory.bufferStart(3) + TEST_BUF_LEN
+
+        // 全体が limit に収まる場合は読める。
+        assertNotNull(parser.parse(memory.duplicate().limit(latestEnd)))
+        mapOf(
+            "ヘッダーが limit の外" to HEADER_SIZE_BYTES - 1,
+            "変数ヘッダーが limit の外" to tableEnd - 1,
+            "最新バッファが limit の外" to latestEnd - 1,
+        ).forEach { (label, limit) ->
+            assertNull(parser.parse(memory.duplicate().limit(limit)), label)
+        }
+    }
+
+    @Test
     fun `バイトオーダーがビッグエンディアンの場合もリトルエンディアンで読み取る`() {
         val memory = iracingMemory(variables, byteOrder = ByteOrder.LITTLE_ENDIAN)
         memory.putFloat(memory.bufferStart(3), 12.5f)
