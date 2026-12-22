@@ -38,6 +38,7 @@ internal enum class AppSimulator(
     Gt7Ps5("gt7_ps5"),
     AceWindows("ace_windows"),
     AcrWindows("acr_windows"),
+    IracingWindows("iracing_windows"),
     ;
 
     companion object {
@@ -46,7 +47,7 @@ internal enum class AppSimulator(
     }
 }
 
-internal enum class DebugStateDetailType { LMU_WINDOWS, GT7_PS5, ACE_WINDOWS, ACR_WINDOWS, UNKNOWN }
+internal enum class DebugStateDetailType { LMU_WINDOWS, GT7_PS5, ACE_WINDOWS, ACR_WINDOWS, IRACING_WINDOWS, UNKNOWN }
 
 internal fun debugStateDetailType(selectedSimulatorId: String): DebugStateDetailType =
     when (AppSimulator.fromId(selectedSimulatorId)) {
@@ -54,6 +55,7 @@ internal fun debugStateDetailType(selectedSimulatorId: String): DebugStateDetail
         AppSimulator.Gt7Ps5 -> DebugStateDetailType.GT7_PS5
         AppSimulator.AceWindows -> DebugStateDetailType.ACE_WINDOWS
         AppSimulator.AcrWindows -> DebugStateDetailType.ACR_WINDOWS
+        AppSimulator.IracingWindows -> DebugStateDetailType.IRACING_WINDOWS
         null -> DebugStateDetailType.UNKNOWN
     }
 
@@ -77,10 +79,15 @@ internal fun DebugStateDetailPane(
 ) {
     when (debugStateDetailType(selectedSimulatorId)) {
         DebugStateDetailType.LMU_WINDOWS -> lmuWindowsPane(canNavigateBack, onBack)
+
         DebugStateDetailType.GT7_PS5 -> gt7Ps5Pane(canNavigateBack, onBack)
+
         DebugStateDetailType.ACE_WINDOWS -> aceWindowsPane(canNavigateBack, onBack)
+
         DebugStateDetailType.ACR_WINDOWS -> acrWindowsPane(canNavigateBack, onBack)
-        DebugStateDetailType.UNKNOWN -> Unit
+
+        // iRacing のデバッグ状態ペインは後続の PR で実装する。それまでは何も表示しない。
+        DebugStateDetailType.IRACING_WINDOWS, DebugStateDetailType.UNKNOWN -> Unit
     }
 }
 

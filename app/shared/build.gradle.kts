@@ -29,6 +29,7 @@ kotlin {
             implementation(project(":feature:gt7-ps5-narrator"))
             implementation(project(":feature:ace-windows-narrator"))
             implementation(project(":feature:acr-windows-narrator"))
+            implementation(project(":feature:iracing-windows-narrator"))
             implementation(project(":feature:narrator-overlay"))
             implementation(project(":feature:lmu-windows-debug-state-detail"))
             implementation(project(":feature:gt7-ps5-debug-state-detail"))

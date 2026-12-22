@@ -18,6 +18,7 @@ public data class ConnectionBannerVmUiState(
                 Simulator.Gt7Ps5 -> ConnectionBannerSimulatorKind.GT7
                 Simulator.AceWindows -> ConnectionBannerSimulatorKind.ACE
                 Simulator.AcrWindows -> ConnectionBannerSimulatorKind.ACR
+                Simulator.IracingWindows -> ConnectionBannerSimulatorKind.IRACING
             }
 }
 
@@ -29,6 +30,7 @@ public enum class ConnectionBannerSimulatorKind {
     GT7,
     ACE,
     ACR,
+    IRACING,
 }
 
 /**

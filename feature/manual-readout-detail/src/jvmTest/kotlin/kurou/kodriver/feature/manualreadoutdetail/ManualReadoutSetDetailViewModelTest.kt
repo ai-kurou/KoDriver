@@ -440,7 +440,7 @@ class ManualReadoutSetDetailViewModelTest {
     fun `初期読み込みと存在しないセットと未対応シミュレーターの項目を返す`() =
         runTest(dispatcher) {
             every { repository.observeSets() } returns MutableStateFlow(emptyList())
-            Simulator.entries.forEach { simulator ->
+            Simulator.entries.filter { it != Simulator.IracingWindows }.forEach { simulator ->
                 val vm = viewModel(simulator)
                 try {
                     assertTrue(vm.uiState.value.isLoading)

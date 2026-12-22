@@ -5,6 +5,8 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
@@ -15,6 +17,7 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTelemetryData
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.model.Simulator
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
 class TelemetryStreamSelectorTest {
@@ -57,4 +60,20 @@ class TelemetryStreamSelectorTest {
         verify(exactly = 1) { observeAcrWindowsStatus() }
         confirmVerified(observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus, observeAcrWindowsStatus)
     }
+
+    @Test
+    fun `iRacingは何も流さず他のUseCaseを購読しない`() =
+        runTest {
+            val actual =
+                selectTelemetryStream(
+                    Simulator.IracingWindows,
+                    observeLmuWindows,
+                    observeGt7Ps5,
+                    observeAceWindowsStatus,
+                    observeAcrWindowsStatus,
+                )
+
+            assertEquals(emptyList<Any?>(), actual.toList())
+            confirmVerified(observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus, observeAcrWindowsStatus)
+        }
 }

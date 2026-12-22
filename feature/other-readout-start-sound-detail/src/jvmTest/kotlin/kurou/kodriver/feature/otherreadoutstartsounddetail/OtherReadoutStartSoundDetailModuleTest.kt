@@ -31,6 +31,7 @@ class OtherReadoutStartSoundDetailModuleTest {
     private val gt7Engine: TextToSpeechEngine = mockk()
     private val aceEngine: TextToSpeechEngine = mockk()
     private val acrEngine: TextToSpeechEngine = mockk()
+    private val iracingEngine: TextToSpeechEngine = mockk()
 
     @BeforeTest
     fun setUp() {
@@ -49,12 +50,14 @@ class OtherReadoutStartSoundDetailModuleTest {
         every { gt7Engine.previewStartSound(ReadoutStartSoundType.ELECTRONIC_NOISE) } returns Unit
         every { aceEngine.previewStartSound(ReadoutStartSoundType.ELECTRONIC_NOISE) } returns Unit
         every { acrEngine.previewStartSound(ReadoutStartSoundType.ELECTRONIC_NOISE) } returns Unit
+        every { iracingEngine.previewStartSound(ReadoutStartSoundType.ELECTRONIC_NOISE) } returns Unit
         val engines =
             mapOf(
                 Simulator.LmuWindows.id to lmuEngine,
                 Simulator.Gt7Ps5.id to gt7Engine,
                 Simulator.AceWindows.id to aceEngine,
                 Simulator.AcrWindows.id to acrEngine,
+                Simulator.IracingWindows.id to iracingEngine,
             )
         val koin =
             koinApplication {
@@ -87,8 +90,8 @@ class OtherReadoutStartSoundDetailModuleTest {
                     viewModel.viewModelScope.cancel()
                 }
             }
-            verify(exactly = 4) { repository.observeType() }
-            confirmVerified(repository, lmuEngine, gt7Engine, aceEngine, acrEngine)
+            verify(exactly = 5) { repository.observeType() }
+            confirmVerified(repository, lmuEngine, gt7Engine, aceEngine, acrEngine, iracingEngine)
         } finally {
             koin.close()
         }
