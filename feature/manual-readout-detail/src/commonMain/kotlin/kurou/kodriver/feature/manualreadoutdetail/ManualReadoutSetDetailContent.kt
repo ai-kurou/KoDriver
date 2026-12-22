@@ -286,8 +286,7 @@ internal fun insertPlaceholder(
 private fun valueKindOf(
     simulator: Simulator,
     itemKey: String,
-): ManualReadoutValueKind =
-    manualReadoutItemDefinition(simulator, itemKey)?.valueKind ?: ManualReadoutValueKind.PERCENT
+): ManualReadoutValueKind = manualReadoutItemDefinition(simulator, itemKey)?.valueKind ?: ManualReadoutValueKind.PERCENT
 
 /** 輪名プレースホルダー（ACE のタイヤ・ブレーキ温度の定義と同じ文字列）。 */
 private const val WHEEL_PLACEHOLDER = "{wheel}"

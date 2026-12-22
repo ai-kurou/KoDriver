@@ -274,7 +274,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
         return listOf(
             ItemTextEditCase(
-                simulatorId = Simulator.AcrWindows.id,
+                simulator = Simulator.AcrWindows,
                 itemKey = AcrWindowsReadoutItemKey.RemainingDistance.Root.value,
                 itemLabel = "残り距離",
                 defaultText = "残り距離は{distance}です",
@@ -285,7 +285,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "残り距離を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 itemKey = LmuWindowsReadoutItemKey.FfbClipping.Root.value,
                 itemLabel = "FFB出力",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(LmuWindowsReadoutItemKey.FfbClipping.Root.value),
