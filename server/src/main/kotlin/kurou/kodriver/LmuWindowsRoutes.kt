@@ -6,7 +6,7 @@ import kurou.kodriver.domain.model.Simulator
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * 共有メモリのフレーム更新（最大で毎秒40回）のたびに同一値も送るエンドポイントの、送信間隔の下限。
+ * 共有メモリのフレーム更新（最大で毎秒10回）のたびに同一値も送るエンドポイントの、送信間隔の下限。
  * 1接続・1エンドポイントあたり毎秒10回までに抑える。
  */
 private val LMU_CONTINUOUS_TELEMETRY_MIN_SEND_INTERVAL = 100.milliseconds
