@@ -17,16 +17,16 @@ internal data class TelemetryLogListUiState(
 }
 
 /** ログ削除の実行から結果通知までの進行状態。同時に成り立たない状態を排他的に表す。 */
-internal sealed interface TelemetryLogDeleteStatus {
+internal enum class TelemetryLogDeleteStatus {
     /** 削除していない。 */
-    data object Idle : TelemetryLogDeleteStatus
+    Idle,
 
     /** 削除の実行中。 */
-    data object Deleting : TelemetryLogDeleteStatus
+    Deleting,
 
     /** 削除に成功した。結果は未通知。 */
-    data object Succeeded : TelemetryLogDeleteStatus
+    Succeeded,
 
     /** 削除に失敗した。結果は未通知。 */
-    data object Failed : TelemetryLogDeleteStatus
+    Failed,
 }
