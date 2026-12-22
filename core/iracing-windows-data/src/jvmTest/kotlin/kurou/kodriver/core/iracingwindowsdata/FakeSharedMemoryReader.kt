@@ -29,7 +29,7 @@ internal class FakeSharedMemoryReader(
     }
 }
 
-/** Mapper が読む変数をすべて持つ共有メモリ。最新バッファ（`tickCount` が最大の3番目）に値を入れる。 */
+/** Mapper が読む変数をすべて持つ共有メモリ。最新バッファ（`tickCount` が最大の4番目）に値を入れる。 */
 internal fun iracingTelemetryMemory(
     status: Int = 1,
     tickCounts: List<Int> = listOf(1, 2, 3, 4),

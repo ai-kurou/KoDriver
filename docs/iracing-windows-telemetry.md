@@ -18,7 +18,7 @@ iRacing は公式の **iRacing SDK（irsdk）** として、Windows の名前付
 >
 > アップデート後は、iRacing のリリースノート（[サポートサイト](https://support.iracing.com/) / [Steam のお知らせ](https://steamcommunity.com/app/266410/announcements/)）の「Telemetry」節を確認すること。
 
-**KoDriver は現時点で iRacing に未対応**であり、本ドキュメントは対応を検討するための事前調査資料である。
+KoDriver は iRacing の状態とテレメトリの一部（最小限の変数）を読み取り、KoDriver サーバーから配信している（→ 末尾の「KoDriver が配信する値」）。ほかの変数は、対応を検討するための事前調査資料である。
 
 ---
 
@@ -726,7 +726,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 ## KoDriver で対応する場合の候補
 
-現時点で未実装。LMU / ACE の既存機能に対応する変数の候補を挙げる。モジュール構成は [`docs/architecture.md`](architecture.md) を正とし、実装時の配置はそちらに従う。
+LMU / ACE の既存機能に対応する変数の候補を挙げる（配信済みのものは次節）。モジュール構成は [`docs/architecture.md`](architecture.md) を正とし、実装時の配置はそちらに従う。
 
 | KoDriver の機能 | iRacing の変数 | 備考 |
 |---|---|---|
@@ -752,6 +752,44 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | ダメージ | `EngineWarnings` の `mandRepNeeded` / `optRepNeeded`、`PitRepairLeft` | 部位別のダメージ量はない |
 | インシデント | `PlayerCarMyIncidentCount`、`PlayerIncidents` | iRacing 固有 |
 | 天候・路面 | `TrackWetness`、`Precipitation`、`WeatherDeclaredWet`、`AirTemp`、`TrackTempCrew` | |
+
+---
+
+## KoDriver が配信する値
+
+KoDriver サーバーは、共有メモリから次の2つを読み取って WebSocket で配信する（`/ws/iracing_windows/status`・`/ws/iracing_windows/telemetry`。接続ごとに送信間隔を100ms以上空け、同一値も継続して送る）。変数が共有メモリにない、または型が違う場合は、型ごとの初期値（false・0）になる。
+
+### status（`IracingWindowsStatusData`）
+
+| JSON のキー | 元の値 | 備考 |
+|---|---|---|
+| `isConnected` | ヘッダーの `status` の接続ビット（`irsdk_stConnected`） | |
+| `tickCount` | 最新バッファの `tickCount` | iRacing が動いている間は進む。一定時間（3秒）進まなければ切断とみなす（実機未確認） |
+| `sessionState` | `SessionState`（`irsdk_SessionState`） | `INVALID`・`GET_IN_CAR`・`WARMUP`・`PARADE_LAPS`・`RACING`・`CHECKERED`・`COOL_DOWN`。未定義の値は `UNKNOWN` |
+| `isOnTrack` | `IsOnTrack` | |
+| `isInGarage` | `IsInGarage` | |
+| `onPitRoad` | `OnPitRoad` | |
+| `sessionFlags` | `SessionFlags`（`irsdk_Flags`） | ビット値そのまま |
+
+### telemetry（`IracingWindowsTelemetryData`）
+
+| JSON のキー | 元の変数 | 単位 |
+|---|---|---|
+| `speedMetersPerSecond` | `Speed` | m/s |
+| `rpm` | `RPM` | rpm |
+| `gear` | `Gear` | -1=リバース、0=ニュートラル、1以上=前進 |
+| `lap` | `Lap` | 現在走行中の周回番号 |
+| `lapCompleted` | `LapCompleted` | 完了した周回数 |
+| `lastLapTimeSeconds` | `LapLastLapTime` | 秒。計測前は負の値のまま |
+| `bestLapTimeSeconds` | `LapBestLapTime` | 秒。計測前は負の値のまま |
+| `fuelLevelLiters` | `FuelLevel` | L |
+| `fuelLevelPercent` | `FuelLevelPct` | 0〜1 |
+
+JSON の例（`/ws/iracing_windows/telemetry`）:
+
+```json
+{"speedMetersPerSecond":50.0,"rpm":6500.0,"gear":3,"lap":4,"lapCompleted":3,"lastLapTimeSeconds":92.5,"bestLapTimeSeconds":91.5,"fuelLevelLiters":42.5,"fuelLevelPercent":0.425}
+```
 
 ---
 
