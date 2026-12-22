@@ -8,6 +8,7 @@ import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
+import kurou.kodriver.core.iracingwindowsdata.iracingWindowsDataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
 import kurou.kodriver.core.lmuwindowsrestapidata.lmuWindowsRestApiDataModule
 import kurou.kodriver.core.serverdiscoverydata.serverDiscoveryDataModule
@@ -366,6 +367,7 @@ class DesktopKoinModuleGraphTest {
                 windowsStartupDataModule,
                 lmuWindowsRestApiDataModule,
                 acrWindowsDataModule,
+                iracingWindowsDataModule,
             ) +
                 featureModules +
                 listOf(

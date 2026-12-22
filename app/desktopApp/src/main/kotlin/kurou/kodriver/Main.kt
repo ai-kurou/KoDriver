@@ -27,6 +27,7 @@ import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
+import kurou.kodriver.core.iracingwindowsdata.iracingWindowsDataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
 import kurou.kodriver.core.lmuwindowsdata.lmuWindowsDataModule
 import kurou.kodriver.core.lmuwindowsrestapidata.lmuWindowsRestApiDataModule
@@ -184,6 +185,7 @@ public fun main() {
                                                     gt7Ps5DataModule,
                                                     aceWindowsDataModule,
                                                     acrWindowsDataModule,
+                                                    iracingWindowsDataModule,
                                                     deviceVolumeDataModule,
                                                     serverDiscoveryDataModule,
                                                     speechRecognitionDataModule,

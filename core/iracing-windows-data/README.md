@@ -4,9 +4,11 @@ iRacing（Windows）向けのデータ実装を提供する Kotlin Multiplatform
 
 iRacing の共有メモリ（`Local\IRSDKMemMapFileName`）は、ヘッダーに変数の定義（名前・型・オフセット）が並ぶ可変レイアウトで、値はリングバッファのうち `tickCount` が最大の1つから読む。LMU / ACE / ACR のような固定オフセットの Mapper は流用できないため、`parser` パッケージの純粋なパーサで読む。
 
-現時点の実装は JVM 側の共有メモリ読み取り（`internal`）で、Koin への登録と接続バナーへの配線（PR 5）、Android の WebSocket 受信は後続の PR で実装する。
+現時点の実装は JVM 側の共有メモリ読み取りで、Android の WebSocket 受信は後続の PR で実装する。
 
 ## 共有メモリ読み取り（JVM）
+
+- `iracingWindowsDataModule`（Koin）: 状態・テレメトリの Repository を登録する。両者は同じ `IracingWindowsSharedMemorySource` を共有し、共有メモリの読み取りを重複させない。Desktop の `Main.kt` で登録する。
 
 - `IracingWindowsSharedMemorySource`: `Local\IRSDKMemMapFileName` を `SharedMemoryPollingSource` でポーリングし、最新バッファの `tickCount` が変わるたびにバッファを配信する（変化判定は `IracingWindowsHeaderReader.latestTickCount`）。`sharedMappedFlow` で、変換を購読の数によらず1回にまとめる。
 - 接続判定（`isConnected()`）: `SharedMemoryConnectionMonitor` に最新バッファの `tickCount` を読ませ、`IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS` 以上変化しなければ切断とみなす。さらにヘッダーの `status` の接続ビットが立っていることを条件にする。共有メモリが開けない場合（Windows 以外を含む）は false になる。

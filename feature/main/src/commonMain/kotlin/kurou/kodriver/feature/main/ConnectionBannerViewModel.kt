@@ -16,6 +16,7 @@ public class ConnectionBannerViewModel internal constructor(
     checkLmuConnection: LmuBannerConnectionChecker,
     checkAceConnection: AceBannerConnectionChecker,
     checkAcrConnection: AcrBannerConnectionChecker,
+    checkIracingConnection: IracingBannerConnectionChecker,
     checkGt7Ps5Connection: CheckGt7Ps5ConnectionUseCase,
     observeConsoleAddress: ObserveConsoleAddressUseCase,
     observeSelectedSimulator: ObserveSelectedSimulatorUseCase,
@@ -27,6 +28,7 @@ public class ConnectionBannerViewModel internal constructor(
             checkLmuConnection = checkLmuConnection,
             checkAceConnection = checkAceConnection,
             checkAcrConnection = checkAcrConnection,
+            checkIracingConnection = checkIracingConnection,
             checkGt7Ps5Connection = { checkGt7Ps5Connection() },
         ).uiState.stateIn(
             scope = viewModelScope,
