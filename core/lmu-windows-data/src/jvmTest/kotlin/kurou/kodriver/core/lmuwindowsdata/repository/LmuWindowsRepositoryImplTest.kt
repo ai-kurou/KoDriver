@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 class LmuWindowsRepositoryImplTest {
     private fun makeSource(
         reader: FakeWindowsSharedMemoryReader,
-        pollingIntervalMs: Long = 25L,
+        pollingIntervalMs: Long = 100L,
         reconnectIntervalMs: Long = 1_000L,
     ) = LmuWindowsSharedMemorySource(
         pollingIntervalMs = pollingIntervalMs,

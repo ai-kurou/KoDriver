@@ -15,7 +15,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_ET_STALE_THRESHOLD_MIL
 import java.nio.ByteBuffer
 
 internal class LmuWindowsSharedMemorySource(
-    pollingIntervalMs: Long = 25L,
+    pollingIntervalMs: Long = 100L,
     reconnectIntervalMs: Long = 1_000L,
     internal val reader: SharedMemoryReader =
         WindowsSharedMemoryReader(
