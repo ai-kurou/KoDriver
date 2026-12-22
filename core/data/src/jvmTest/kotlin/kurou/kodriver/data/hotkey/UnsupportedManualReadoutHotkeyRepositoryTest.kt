@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.model.HotkeyRegistrationState
+import kurou.kodriver.domain.model.Simulator
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -13,10 +14,10 @@ class UnsupportedManualReadoutHotkeyRepositoryTest {
         runTest {
             val repository = UnsupportedManualReadoutHotkeyRepository()
             assertEquals(emptyList(), repository.pressStream().toList())
-            repository.retryRegistration("lmu_windows", "set-1")
+            repository.retryRegistration(Simulator.LmuWindows, "set-1")
             assertEquals(
                 HotkeyRegistrationState.Unsupported,
-                repository.registrationStateStream("lmu_windows", "set-1").first(),
+                repository.registrationStateStream(Simulator.LmuWindows, "set-1").first(),
             )
         }
 }

@@ -75,13 +75,13 @@ private fun manualReadoutHotkeyConflictText(conflict: ManualReadoutHotkeyConflic
             if (conflict.name.isBlank()) {
                 stringResource(
                     Res.string.manual_readout_hotkey_other_set,
-                    simulatorDisplayName(conflict.simulatorId),
+                    simulatorDisplayName(conflict.simulator.id),
                     conflict.setNumber,
                 )
             } else {
                 stringResource(
                     Res.string.manual_readout_hotkey_other_set_named,
-                    simulatorDisplayName(conflict.simulatorId),
+                    simulatorDisplayName(conflict.simulator.id),
                     conflict.name,
                 )
             }

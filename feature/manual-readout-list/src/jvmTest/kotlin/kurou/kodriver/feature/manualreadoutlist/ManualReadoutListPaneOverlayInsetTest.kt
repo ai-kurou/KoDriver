@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -28,7 +29,7 @@ class ManualReadoutListPaneOverlayInsetTest {
                 KoDriverTheme {
                     ManualReadoutListPaneContent(
                         uiState = ManualReadoutListUiState(playButtonLayoutEnabled = false),
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         onAddSet = {},
                         onReadSet = {},

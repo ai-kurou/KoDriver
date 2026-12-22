@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -44,7 +45,7 @@ class ManualReadoutListPaneEntryAnimationTest {
                 Box(Modifier.requiredSize(360.dp, 640.dp)) {
                     ManualReadoutListPaneContent(
                         uiState = state.value,
-                        simulatorId = "lmu_windows",
+                        simulator = Simulator.LmuWindows,
                         simulatorName = "LMU",
                         onAddSet = {
                             state.value =

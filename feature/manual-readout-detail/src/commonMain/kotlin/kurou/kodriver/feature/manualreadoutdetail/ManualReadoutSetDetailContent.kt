@@ -43,6 +43,7 @@ import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
 import kurou.kodriver.domain.model.ManualReadoutValueKind
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_cancel
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_car_gap_hint
@@ -86,6 +87,7 @@ import org.koin.core.parameter.parametersOf
 private const val SIMHUB_HOTKEY_SETUP_URL =
     "https://github.com/ai-kurou/KoDriver/blob/main/docs/simhub-hotkey-setup.md"
 
+/** [simulatorId] は app:shared が domain に依存しないための文字列で、未知の値のときは何も表示しない。 */
 @Composable
 public fun ManualReadoutSetDetailContent(
     simulatorId: String,
@@ -95,10 +97,24 @@ public fun ManualReadoutSetDetailContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     showHotkey: Boolean = isManualReadoutHotkeySupported(),
-    showSimHubGuideLink: Boolean = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulatorId),
+) {
+    val simulator = Simulator.fromId(simulatorId) ?: return
+    ManualReadoutSetDetailContent(simulator, setId, onDeleted, canNavigateBack, onBack, modifier, showHotkey)
+}
+
+@Composable
+internal fun ManualReadoutSetDetailContent(
+    simulator: Simulator,
+    setId: String,
+    onDeleted: () -> Unit,
+    canNavigateBack: Boolean,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    showHotkey: Boolean = isManualReadoutHotkeySupported(),
+    showSimHubGuideLink: Boolean = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulator.id),
 ) {
     val viewModel: ManualReadoutSetDetailViewModel =
-        koinViewModel(key = "$simulatorId:$setId", parameters = { parametersOf(simulatorId, setId) })
+        koinViewModel(key = "${simulator.id}:$setId", parameters = { parametersOf(simulator.id, setId) })
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     DisposableEffect(viewModel) {
         onDispose { viewModel.onPreviewStopped() }
@@ -256,22 +272,21 @@ internal fun ManualReadoutSetDeleteConfirmDialog(
 }
 
 internal fun unknownPlaceholders(
-    simulatorId: String,
+    simulator: Simulator,
     itemKey: String,
     text: String,
-): List<String> = manualReadoutItemDefinition(simulatorId, itemKey)?.findUnknownPlaceholders?.invoke(text).orEmpty()
+): List<String> = manualReadoutItemDefinition(simulator, itemKey)?.findUnknownPlaceholders?.invoke(text).orEmpty()
 
 internal fun insertPlaceholder(
-    simulatorId: String,
+    simulator: Simulator,
     itemKey: String,
-): String = manualReadoutItemDefinition(simulatorId, itemKey)?.placeholder.orEmpty()
+): String = manualReadoutItemDefinition(simulator, itemKey)?.placeholder.orEmpty()
 
 /** 項目の値の種類。定義がない項目は残量（%）として扱う。 */
 private fun valueKindOf(
-    simulatorId: String,
+    simulator: Simulator,
     itemKey: String,
-): ManualReadoutValueKind =
-    manualReadoutItemDefinition(simulatorId, itemKey)?.valueKind ?: ManualReadoutValueKind.PERCENT
+): ManualReadoutValueKind = manualReadoutItemDefinition(simulator, itemKey)?.valueKind ?: ManualReadoutValueKind.PERCENT
 
 /** 輪名プレースホルダー（ACE のタイヤ・ブレーキ温度の定義と同じ文字列）。 */
 private const val WHEEL_PLACEHOLDER = "{wheel}"
@@ -343,7 +358,7 @@ internal fun ManualReadoutItemTextField(
     defaultText: String,
     onTextChanged: (String) -> Unit,
     itemKey: String,
-    simulatorId: String,
+    simulator: Simulator,
 ) {
     val haptic = LocalHapticFeedback.current
     val textState = rememberPendingText(text, READOUT_CUSTOM_TEXT_MAX_LENGTH)
@@ -353,8 +368,8 @@ internal fun ManualReadoutItemTextField(
         textState.change(it)
         onTextChanged(it)
     }
-    val valueKind = valueKindOf(simulatorId, itemKey)
-    val unknown = unknownPlaceholders(simulatorId, itemKey, currentText).joinToString("、")
+    val valueKind = valueKindOf(simulator, itemKey)
+    val unknown = unknownPlaceholders(simulator, itemKey, currentText).joinToString("、")
     Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
         DetailPaneLabeledTextField(
             label = stringResource(Res.string.manual_readout_text_label),
@@ -394,7 +409,7 @@ internal fun ManualReadoutItemTextField(
                 AssistChip(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        insertState.insert(insertPlaceholder(simulatorId, itemKey))
+                        insertState.insert(insertPlaceholder(simulator, itemKey))
                     },
                     label = {
                         Text(

@@ -17,17 +17,14 @@ class ManualReadoutItemDefinitionsTest {
             manualReadoutItemDefinitions.keys.toList(),
         )
         manualReadoutItemDefinitions.forEach { (simulatorId, definitions) ->
-            assertEquals(definitions.keys.toList(), manualReadoutItemKeys(simulatorId))
+            val simulator = requireNotNull(Simulator.fromId(simulatorId))
+            assertEquals(definitions.keys.toList(), manualReadoutItemKeys(simulator))
             definitions.values.forEach { definition ->
-                assertEquals(definition, manualReadoutItemDefinition(simulatorId, definition.key))
-                assertEquals(definition.name, manualReadoutItemName(simulatorId, definition.key))
-                assertEquals(definition.textDefault, manualReadoutItemTextDefault(simulatorId, definition.key))
+                assertEquals(definition, manualReadoutItemDefinition(simulator, definition.key))
+                assertEquals(definition.name, manualReadoutItemName(simulator, definition.key))
+                assertEquals(definition.textDefault, manualReadoutItemTextDefault(simulator, definition.key))
             }
         }
-        assertEquals(emptyList(), manualReadoutItemKeys("unknown"))
-        assertEquals(null, manualReadoutItemDefinition("unknown", "unknown"))
-        assertEquals("", manualReadoutItemName("unknown", "unknown"))
-        assertEquals("", manualReadoutItemTextDefault("unknown", "unknown"))
     }
 
     @Test
@@ -35,8 +32,9 @@ class ManualReadoutItemDefinitionsTest {
         val definitionKeys = manualReadoutItemDefinitions.values.flatMap { it.keys }
         assertEquals(definitionKeys.size, definitionKeys.toSet().size)
         manualReadoutItemDefinitions.forEach { (simulatorId, definitions) ->
+            val simulator = requireNotNull(Simulator.fromId(simulatorId))
             definitions.keys.forEach { key ->
-                assertTrue(manualReadoutItemName(simulatorId, key).isNotBlank(), "$simulatorId/$key")
+                assertTrue(manualReadoutItemName(simulator, key).isNotBlank(), "${simulator.id}/$key")
             }
         }
     }

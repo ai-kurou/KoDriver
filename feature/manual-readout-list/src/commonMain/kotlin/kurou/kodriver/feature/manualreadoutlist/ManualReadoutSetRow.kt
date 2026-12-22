@@ -61,6 +61,7 @@ import kurou.kodriver.core.designsystem.animateListRowSelectionStyle
 import kurou.kodriver.core.designsystem.listRowSelection
 import kurou.kodriver.core.designsystem.rightAlignedBackgroundImages
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_cancel
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_delete
@@ -77,7 +78,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ManualReadoutSetRow(
     setNumber: Int,
-    simulatorId: String,
+    simulator: Simulator,
     set: ManualReadoutSet,
     isSelected: Boolean,
     showHotkeyChip: Boolean,
@@ -154,7 +155,7 @@ internal fun ManualReadoutSetRow(
                 verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small),
             ) {
                 Text(
-                    text = set.name.ifBlank { manualReadoutSetTitle(simulatorId, setNumber) },
+                    text = set.name.ifBlank { manualReadoutSetTitle(simulator, setNumber) },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )

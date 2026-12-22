@@ -74,7 +74,7 @@ class ManualReadoutSetDetailModuleTest {
                 every { repository.observeSets() } returns flowOf(listOf(ManualReadoutSet(id = id)))
             }
             Simulator.entries.forEach { simulator ->
-                every { hotkeyRepository.registrationStateStream(simulator.id, simulator.id) } returns
+                every { hotkeyRepository.registrationStateStream(simulator, simulator.id) } returns
                     MutableStateFlow(HotkeyRegistrationState.Unsupported)
             }
             val application =
@@ -110,7 +110,7 @@ class ManualReadoutSetDetailModuleTest {
                         val state = viewModel.uiState.first { !it.isLoading }
                         assertEquals(1, state.setNumber)
                         assertEquals(emptyList(), state.selectedItemKeys)
-                        assertEquals(manualReadoutItemKeys(simulator.id), state.availableItemKeys)
+                        assertEquals(manualReadoutItemKeys(simulator), state.availableItemKeys)
                         viewModel.deleteSet()
                         assertEquals(true, viewModel.uiState.first { it.deleted }.deleted)
                         coVerify(exactly = 1) { repository.deleteSet(simulator.id) }

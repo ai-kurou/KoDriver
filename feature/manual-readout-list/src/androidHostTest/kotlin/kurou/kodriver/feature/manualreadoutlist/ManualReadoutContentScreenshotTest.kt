@@ -19,6 +19,7 @@ import kurou.kodriver.buildlogic.screenshottest.rememberNonFlatVerticalHingePost
 import kurou.kodriver.buildlogic.screenshottest.rememberTabletopPosture
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,7 +52,7 @@ class ManualReadoutContentScreenshotTest {
                                     canReadSets = true,
                                     playButtonLayoutEnabled = true,
                                 ),
-                            simulatorId = "lmu_windows",
+                            simulator = Simulator.LmuWindows,
                             simulatorName = "LMU",
                             onAddSet = {},
                             onReadSet = {},
@@ -77,7 +78,7 @@ class ManualReadoutContentScreenshotTest {
                                 ManualReadoutListUiState(
                                     sets = sets,
                                 ),
-                            simulatorId = "lmu_windows",
+                            simulator = Simulator.LmuWindows,
                             simulatorName = "LMU",
                             onAddSet = {},
                             onReadSet = {},
@@ -106,7 +107,7 @@ class ManualReadoutContentScreenshotTest {
                                     sets = sets,
                                     selectedSetId = selectedSetId,
                                 ),
-                            simulatorId = "lmu_windows",
+                            simulator = Simulator.LmuWindows,
                             simulatorName = "LMU",
                             onAddSet = {},
                             onReadSet = {},

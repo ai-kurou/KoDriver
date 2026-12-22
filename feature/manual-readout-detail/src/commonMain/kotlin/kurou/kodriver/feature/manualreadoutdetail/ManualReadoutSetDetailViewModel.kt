@@ -19,6 +19,7 @@ import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.isHotkeyVirtualKeyCode
 import kurou.kodriver.domain.model.normalizeReadoutCustomText
 import kurou.kodriver.domain.model.takeManualReadoutSetName
@@ -31,12 +32,12 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
 @Suppress("LongParameterList")
 internal class ManualReadoutSetDetailViewModel(
-    private val simulatorId: String,
+    private val simulator: Simulator,
     private val setId: String,
     private val observeSets: ObserveManualReadoutSetsUseCase,
     private val updateSet: UpdateManualReadoutSetUseCase,
     private val deleteSet: DeleteManualReadoutSetUseCase,
-    private val observeOtherSimulatorSets: Map<String, ObserveManualReadoutSetsUseCase>,
+    private val observeOtherSimulatorSets: Map<Simulator, ObserveManualReadoutSetsUseCase>,
     private val observeWakeWordHotkey: ObserveWakeWordHotkeyUseCase,
     observeHotkeyRegistrationState: ObserveManualReadoutHotkeyRegistrationStateUseCase,
     private val retryHotkeyRegistration: RetryManualReadoutHotkeyRegistrationUseCase,
@@ -54,7 +55,7 @@ internal class ManualReadoutSetDetailViewModel(
             speakText,
         )
 
-    private val availableItemKeys = manualReadoutItemKeys(simulatorId)
+    private val availableItemKeys = manualReadoutItemKeys(simulator)
     private val deleted = MutableStateFlow(false)
     private val hotkeyConflict = MutableStateFlow<ManualReadoutHotkeyConflict?>(null)
 
@@ -66,10 +67,10 @@ internal class ManualReadoutSetDetailViewModel(
             sets = observeSets(),
             deleted = deleted,
             hotkeyConflict = hotkeyConflict,
-            hotkeyRegistrationState = observeHotkeyRegistrationState(simulatorId, setId),
+            hotkeyRegistrationState = observeHotkeyRegistrationState(simulator, setId),
             textToSpeechAvailable = preview.textToSpeechAvailable,
             isPreviewing = preview.isPreviewing,
-            simulatorId = simulatorId,
+            simulator = simulator,
             setId = setId,
             availableItemKeys = availableItemKeys,
         )
@@ -87,7 +88,7 @@ internal class ManualReadoutSetDetailViewModel(
         val state = uiState.value
         val key =
             state.selectedItemKeys.firstOrNull()?.let {
-                manualReadoutItemDefinitions[simulatorId]?.get(it)?.eventKey ?: ReadoutItemKey.fromValue(it)
+                manualReadoutItemDefinitions[simulator.id]?.get(it)?.eventKey ?: ReadoutItemKey.fromValue(it)
             } ?: return
         preview.onPreviewClicked(manualReadoutPreview(state), key)
     }
@@ -213,12 +214,12 @@ internal class ManualReadoutSetDetailViewModel(
             }
         if (ownIndex >= 0) {
             return ManualReadoutHotkeyConflict.OtherSet(
-                simulatorId,
+                simulator,
                 sets[ownIndex].number.takeIf { it > 0 } ?: (ownIndex + 1),
                 sets[ownIndex].name,
             )
         }
-        observeOtherSimulatorSets.forEach { (otherSimulatorId, observeOtherSets) ->
+        observeOtherSimulatorSets.forEach { (otherSimulator, observeOtherSets) ->
             val otherSets = observeOtherSets().first()
             val index =
                 otherSets.indexOfFirst {
@@ -226,7 +227,7 @@ internal class ManualReadoutSetDetailViewModel(
                 }
             if (index >= 0) {
                 return ManualReadoutHotkeyConflict.OtherSet(
-                    otherSimulatorId,
+                    otherSimulator,
                     otherSets[index].number.takeIf { it > 0 } ?: (index + 1),
                     otherSets[index].name,
                 )
@@ -236,7 +237,7 @@ internal class ManualReadoutSetDetailViewModel(
     }
 
     fun onRetryHotkeyRegistration() {
-        viewModelScope.launchCapturingErrors { retryHotkeyRegistration(simulatorId, setId) }
+        viewModelScope.launchCapturingErrors { retryHotkeyRegistration(simulator, setId) }
     }
 
     fun clearHotkey() {

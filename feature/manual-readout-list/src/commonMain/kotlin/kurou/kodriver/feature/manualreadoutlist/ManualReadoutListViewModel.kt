@@ -35,7 +35,7 @@ internal data class StartSoundUseCases(
 @Suppress("LongParameterList")
 @OptIn(ExperimentalUuidApi::class)
 internal class ManualReadoutListViewModel(
-    private val simulatorId: String,
+    private val simulator: Simulator,
     private val requestManualReadout: RequestManualReadoutUseCase,
     observeManualReadoutSets: ObserveManualReadoutSetsUseCase,
     private val addManualReadoutSet: AddManualReadoutSetUseCase,
@@ -53,8 +53,8 @@ internal class ManualReadoutListViewModel(
             selectedSetId = selectedSetId,
             playButtonLayoutEnabled = playButtonLayoutUseCases.observe(),
             startSoundEnabled = startSoundUseCases.observe(),
-            simulatorId = simulatorId,
-            hotkeyRegistrationState = { setId -> observeHotkeyRegistrationState(simulatorId, setId) },
+            simulator = simulator,
+            hotkeyRegistrationState = { setId -> observeHotkeyRegistrationState(simulator, setId) },
         )
 
     val uiState =
@@ -81,7 +81,6 @@ internal class ManualReadoutListViewModel(
     }
 
     fun readSet(setId: String) {
-        val simulator = Simulator.fromId(simulatorId) ?: return
         viewModelScope.launchCapturingErrors { requestManualReadout(ManualReadoutRequest(simulator, setId)) }
     }
 

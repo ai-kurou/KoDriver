@@ -23,23 +23,24 @@ import org.koin.dsl.module
 public val manualReadoutSetDetailModule: Module =
     module {
         viewModel { (simulatorId: String, setId: String) ->
+            val simulator = requireNotNull(Simulator.fromId(simulatorId)) { "未対応のsimulatorId: $simulatorId" }
             ManualReadoutSetDetailViewModel(
-                simulatorId = simulatorId,
+                simulator = simulator,
                 setId = setId,
                 checkTextToSpeechAvailable = CheckTextToSpeechAvailableUseCase(get()),
                 observeSoundVolume = ObserveSoundVolumeUseCase(get()),
-                playStartSoundForKey = get(named(simulatorId)),
-                speakText = get(named(simulatorId)),
-                observeSets = ObserveManualReadoutSetsUseCase(get(named(simulatorId))),
-                updateSet = UpdateManualReadoutSetUseCase(get(named(simulatorId))),
+                playStartSoundForKey = get(named(simulator.id)),
+                speakText = get(named(simulator.id)),
+                observeSets = ObserveManualReadoutSetsUseCase(get(named(simulator.id))),
+                updateSet = UpdateManualReadoutSetUseCase(get(named(simulator.id))),
                 observeHotkeyRegistrationState = ObserveManualReadoutHotkeyRegistrationStateUseCase(get()),
                 retryHotkeyRegistration = RetryManualReadoutHotkeyRegistrationUseCase(get()),
                 observeWakeWordHotkey = ObserveWakeWordHotkeyUseCase(get()),
-                deleteSet = DeleteManualReadoutSetUseCase(get(named(simulatorId))),
+                deleteSet = DeleteManualReadoutSetUseCase(get(named(simulator.id))),
                 observeOtherSimulatorSets =
                     Simulator.entries
-                        .filter { it.id != simulatorId }
-                        .associate { it.id to ObserveManualReadoutSetsUseCase(get(named(it.id))) },
+                        .filter { it.id != simulator.id }
+                        .associateWith { ObserveManualReadoutSetsUseCase(get(named(it.id))) },
             )
         }
     }

@@ -450,12 +450,12 @@ class FakeManualReadoutHotkeyRepository : ManualReadoutHotkeyRepository {
     override fun pressStream(): Flow<ManualReadoutRequest> = emptyFlow()
 
     override fun registrationStateStream(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
     ): Flow<HotkeyRegistrationState> = flowOf(HotkeyRegistrationState.Unsupported)
 
     override suspend fun retryRegistration(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
     ) = Unit
 }

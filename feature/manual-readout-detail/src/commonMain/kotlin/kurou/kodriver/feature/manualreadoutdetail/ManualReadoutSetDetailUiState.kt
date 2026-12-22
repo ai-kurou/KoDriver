@@ -3,9 +3,10 @@ package kurou.kodriver.feature.manualreadoutdetail
 import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.MANUAL_READOUT_HOTKEY_MODIFIERS_DEFAULT
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
+import kurou.kodriver.domain.model.Simulator
 
 internal data class ManualReadoutSetDetailUiState(
-    val simulatorId: String,
+    val simulator: Simulator,
     val setNumber: Int? = null,
     val name: String = "",
     val availableItemKeys: List<String> = emptyList(),

@@ -48,7 +48,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
             cases.map {
                 mutableStateOf(
                     ManualReadoutSetDetailUiState(
-                        simulatorId = it.simulatorId,
+                        simulator = it.simulator,
                         setNumber = 1,
                         availableItemKeys = listOf(it.itemKey),
                     ),
@@ -133,7 +133,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val aceTyre = AceWindowsReadoutItemKey.TyreTemperature.Root.value
         return listOf(
             ItemTextEditCase(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 itemKey = virtualEnergy,
                 itemLabel = "バーチャルエネルギーの残り周回数",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(virtualEnergy),
@@ -144,7 +144,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "バーチャルエネルギーの残り周回数を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 itemKey = tyreWear,
                 itemLabel = "タイヤ摩耗の残り周回数",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(tyreWear),
@@ -155,7 +155,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "タイヤ摩耗の残り周回数を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 itemKey = lmuFuelLaps,
                 itemLabel = "燃料残り周回数",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(lmuFuelLaps),
@@ -166,7 +166,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "燃料残り周回数を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.Gt7Ps5.id,
+                simulator = Simulator.Gt7Ps5,
                 itemKey = gt7FuelLaps,
                 itemLabel = "燃料残り周回数",
                 defaultText = gt7Ps5ManualReadoutItemTextDefault(gt7FuelLaps),
@@ -177,7 +177,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "燃料残り周回数を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.AceWindows.id,
+                simulator = Simulator.AceWindows,
                 itemKey = aceTyre,
                 itemLabel = "タイヤ温度",
                 defaultText = aceWindowsManualReadoutItemTextDefault(aceTyre),
@@ -202,7 +202,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val gt7Best = Gt7Ps5ReadoutItemKey.MyBestLap.Root.value
         return listOf(
             ItemTextEditCase(
-                simulatorId = Simulator.Gt7Ps5.id,
+                simulator = Simulator.Gt7Ps5,
                 itemKey = gt7Tyre,
                 itemLabel = "タイヤ温度",
                 defaultText = gt7Ps5ManualReadoutItemTextDefault(gt7Tyre),
@@ -213,7 +213,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "タイヤ温度を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 itemKey = lmuTyre,
                 itemLabel = "タイヤ温度",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(lmuTyre),
@@ -224,7 +224,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "タイヤ温度を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 itemKey = lmuTyreWear,
                 itemLabel = "タイヤ摩耗",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(lmuTyreWear),
@@ -235,7 +235,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "タイヤ摩耗を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 itemKey = lmuBrake,
                 itemLabel = "ブレーキ温度",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(lmuBrake),
@@ -246,7 +246,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "ブレーキ温度を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 itemKey = lmuBest,
                 itemLabel = "自己ベストラップ",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(lmuBest),
@@ -257,7 +257,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "自己ベストラップを削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.Gt7Ps5.id,
+                simulator = Simulator.Gt7Ps5,
                 itemKey = gt7Best,
                 itemLabel = "自己ベストラップ",
                 defaultText = gt7Ps5ManualReadoutItemTextDefault(gt7Best),
@@ -274,7 +274,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
         return listOf(
             ItemTextEditCase(
-                simulatorId = Simulator.AcrWindows.id,
+                simulator = Simulator.AcrWindows,
                 itemKey = AcrWindowsReadoutItemKey.RemainingDistance.Root.value,
                 itemLabel = "残り距離",
                 defaultText = "残り距離は{distance}です",
@@ -285,7 +285,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 deleteDescription = "残り距離を削除",
             ),
             ItemTextEditCase(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 itemKey = LmuWindowsReadoutItemKey.FfbClipping.Root.value,
                 itemLabel = "FFB出力",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(LmuWindowsReadoutItemKey.FfbClipping.Root.value),
@@ -305,7 +305,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 1,
                     availableItemKeys = listOf(key),
                 ),
@@ -370,7 +370,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.AceWindows.id,
+                    simulator = Simulator.AceWindows,
                     setNumber = 1,
                     availableItemKeys = listOf(key),
                 ),
@@ -432,7 +432,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 1,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                 ),
@@ -473,7 +473,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.AceWindows.id,
+                    simulator = Simulator.AceWindows,
                     setNumber = 1,
                     availableItemKeys = aceWindowsManualReadoutItemDefinitions.keys.toList(),
                 ),
@@ -514,7 +514,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.Gt7Ps5.id,
+                    simulator = Simulator.Gt7Ps5,
                     setNumber = 1,
                     availableItemKeys = gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
                 ),
@@ -550,7 +550,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 1,
                     availableItemKeys = listOf(key),
                 ),
@@ -617,7 +617,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                     "既定",
                     { text.value = it },
                     LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value,
-                    Simulator.LmuWindows.id,
+                    Simulator.LmuWindows,
                 )
             }
         }
@@ -647,7 +647,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                     "既定",
                     { text.value = it },
                     LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value,
-                    Simulator.LmuWindows.id,
+                    Simulator.LmuWindows,
                 )
             }
         }
@@ -660,7 +660,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
 }
 
 private data class ItemTextEditCase(
-    val simulatorId: String,
+    val simulator: Simulator,
     val itemKey: String,
     val itemLabel: String,
     val defaultText: String,

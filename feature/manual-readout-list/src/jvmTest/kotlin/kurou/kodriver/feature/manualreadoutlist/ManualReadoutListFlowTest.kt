@@ -40,7 +40,7 @@ class ManualReadoutListFlowTest {
                     selectedSetId,
                     playButtonLayoutEnabled,
                     startSoundEnabled,
-                    Simulator.LmuWindows.id,
+                    Simulator.LmuWindows,
                     unsupportedRegistrationState,
                 )
 
@@ -80,23 +80,12 @@ class ManualReadoutListFlowTest {
                         selectedSetId = MutableStateFlow(null),
                         playButtonLayoutEnabled = MutableStateFlow(false),
                         startSoundEnabled = MutableStateFlow(false),
-                        simulatorId = simulator.id,
+                        simulator = simulator,
                         hotkeyRegistrationState = unsupportedRegistrationState,
                     )
 
                 assertEquals(true, flow.uiState.first().canReadSets)
             }
-
-            val unknownSimulatorFlow =
-                ManualReadoutListFlow(
-                    sets = MutableStateFlow(emptyList()),
-                    selectedSetId = MutableStateFlow(null),
-                    playButtonLayoutEnabled = MutableStateFlow(false),
-                    startSoundEnabled = MutableStateFlow(false),
-                    simulatorId = "unknown",
-                    hotkeyRegistrationState = unsupportedRegistrationState,
-                )
-            assertEquals(false, unknownSimulatorFlow.uiState.first().canReadSets)
         }
 
     @Test
@@ -123,7 +112,7 @@ class ManualReadoutListFlowTest {
                     selectedSetId = MutableStateFlow(null),
                     playButtonLayoutEnabled = MutableStateFlow(false),
                     startSoundEnabled = MutableStateFlow(false),
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     hotkeyRegistrationState = { states.getValue(it) },
                 )
 

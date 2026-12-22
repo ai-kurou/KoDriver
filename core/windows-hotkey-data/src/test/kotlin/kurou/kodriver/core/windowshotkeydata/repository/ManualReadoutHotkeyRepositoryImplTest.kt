@@ -49,7 +49,7 @@ class ManualReadoutHotkeyRepositoryImplTest {
             val states = mutableListOf<HotkeyRegistrationState>()
             val stateCollector =
                 backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                    repository.registrationStateStream(Simulator.LmuWindows.id, "same-id").collect { states.add(it) }
+                    repository.registrationStateStream(Simulator.LmuWindows, "same-id").collect { states.add(it) }
                 }
             val pressCollector =
                 backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -60,7 +60,7 @@ class ManualReadoutHotkeyRepositoryImplTest {
             assertEquals(HotkeyRegistrationState.Registered, states.last())
             assertEquals(
                 HotkeyRegistrationState.Unsupported,
-                repository.registrationStateStream(Simulator.LmuWindows.id, "unassigned").first(),
+                repository.registrationStateStream(Simulator.LmuWindows, "unassigned").first(),
             )
             source.events.emit(0x41 to GlobalHotkeyEvent.Pressed)
             source.events.emit(0x42 to GlobalHotkeyEvent.Pressed)
@@ -129,21 +129,21 @@ class ManualReadoutHotkeyRepositoryImplTest {
                     ManualReadoutHotkeyRepositoryImpl(source, mapOf(Simulator.LmuWindows to lmu), backgroundScope)
                 val collector =
                     backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                        repository.registrationStateStream(Simulator.LmuWindows.id, "a").collect { }
+                        repository.registrationStateStream(Simulator.LmuWindows, "a").collect { }
                     }
                 testScheduler.runCurrent()
-                assertEquals(failure, repository.registrationStateStream(Simulator.LmuWindows.id, "a").first())
+                assertEquals(failure, repository.registrationStateStream(Simulator.LmuWindows, "a").first())
                 source.state = HotkeyRegistrationState.Registered
-                repository.retryRegistration(Simulator.LmuWindows.id, "a")
+                repository.retryRegistration(Simulator.LmuWindows, "a")
                 testScheduler.runCurrent()
                 assertEquals(listOf(0x41, 0x42, 0x41), source.requested)
                 assertEquals(listOf(0x41), source.released)
                 assertEquals(
                     HotkeyRegistrationState.Registered,
-                    repository.registrationStateStream(Simulator.LmuWindows.id, "a").first(),
+                    repository.registrationStateStream(Simulator.LmuWindows, "a").first(),
                 )
-                repository.retryRegistration(Simulator.LmuWindows.id, "a")
-                repository.retryRegistration(Simulator.LmuWindows.id, "missing")
+                repository.retryRegistration(Simulator.LmuWindows, "a")
+                repository.retryRegistration(Simulator.LmuWindows, "missing")
                 testScheduler.runCurrent()
                 assertEquals(3, source.requested.size)
                 collector.cancel()
@@ -151,7 +151,7 @@ class ManualReadoutHotkeyRepositoryImplTest {
                 assertEquals(3, source.released.size)
                 assertEquals(
                     HotkeyRegistrationState.Unsupported,
-                    repository.registrationStateStream(Simulator.LmuWindows.id, "a").first(),
+                    repository.registrationStateStream(Simulator.LmuWindows, "a").first(),
                 )
                 testScheduler.runCurrent()
             }
@@ -176,7 +176,7 @@ class ManualReadoutHotkeyRepositoryImplTest {
             val states = mutableListOf<HotkeyRegistrationState>()
             val second =
                 backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                    repository.registrationStateStream(Simulator.LmuWindows.id, "a").collect { states.add(it) }
+                    repository.registrationStateStream(Simulator.LmuWindows, "a").collect { states.add(it) }
                 }
             assertEquals(HotkeyRegistrationState.Unsupported, states.first())
             testScheduler.runCurrent()
@@ -206,7 +206,7 @@ class ManualReadoutHotkeyRepositoryImplTest {
                         repository.pressStream().collect { }
                     }
                 testScheduler.runCurrent()
-                repository.retryRegistration(Simulator.LmuWindows.id, "a")
+                repository.retryRegistration(Simulator.LmuWindows, "a")
                 testScheduler.runCurrent()
                 assertEquals(listOf(0x41, 0x41), source.requested)
                 collector.cancel()
@@ -216,16 +216,10 @@ class ManualReadoutHotkeyRepositoryImplTest {
             val empty = ManualReadoutHotkeyRepositoryImpl(source, emptyMap(), backgroundScope)
             assertEquals(
                 HotkeyRegistrationState.Unsupported,
-                empty.registrationStateStream(Simulator.LmuWindows.id, "missing").first(),
+                empty.registrationStateStream(Simulator.LmuWindows, "missing").first(),
             )
             testScheduler.runCurrent()
             assertTrue(source.requested.isEmpty())
-            // 未知のシミュレーターIDは、登録なし扱いで何も起こさない。
-            assertEquals(
-                HotkeyRegistrationState.Unsupported,
-                empty.registrationStateStream("unknown", "missing").first(),
-            )
-            empty.retryRegistration("unknown", "missing")
         }
 }
 

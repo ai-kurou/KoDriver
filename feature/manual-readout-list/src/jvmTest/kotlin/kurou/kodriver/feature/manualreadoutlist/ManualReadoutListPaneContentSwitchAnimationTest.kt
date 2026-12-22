@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 
@@ -56,12 +57,12 @@ class ManualReadoutListPaneContentSwitchAnimationTest {
     fun `シミュレーターが変わると前のシミュレーターの一覧は退場中も残らない`() {
         val uiState =
             mutableStateOf(ManualReadoutListUiState(sets = listOf(ManualReadoutSet("existing", name = "既存セット"))))
-        val simulatorId = mutableStateOf("lmu_windows")
+        val simulator = mutableStateOf<Simulator>(Simulator.LmuWindows)
         rule.setContent {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = uiState.value,
-                    simulatorId = simulatorId.value,
+                    simulator = simulator.value,
                     simulatorName = "ACE",
                     onAddSet = {},
                     onReadSet = {},
@@ -75,7 +76,7 @@ class ManualReadoutListPaneContentSwitchAnimationTest {
 
         rule.mainClock.autoAdvance = false
         rule.runOnIdle {
-            simulatorId.value = "ace_windows"
+            simulator.value = Simulator.AceWindows
             uiState.value = uiState.value.copy(sets = emptyList())
         }
         rule.mainClock.advanceTimeBy(100)
@@ -88,7 +89,7 @@ class ManualReadoutListPaneContentSwitchAnimationTest {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
                     uiState = uiState.value,
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},

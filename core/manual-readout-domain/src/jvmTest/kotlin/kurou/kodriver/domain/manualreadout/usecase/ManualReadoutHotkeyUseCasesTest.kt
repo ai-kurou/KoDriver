@@ -26,17 +26,17 @@ class ManualReadoutHotkeyUseCasesTest {
             val request = ManualReadoutRequest(Simulator.LmuWindows, "set-1")
             val states = listOf(HotkeyRegistrationState.Registering, HotkeyRegistrationState.Failed(5))
             every { repository.pressStream() } returns flowOf(request)
-            every { repository.registrationStateStream("lmu_windows", "set-1") } returns states.asFlow()
-            coEvery { repository.retryRegistration("lmu_windows", "set-1") } returns Unit
+            every { repository.registrationStateStream(Simulator.LmuWindows, "set-1") } returns states.asFlow()
+            coEvery { repository.retryRegistration(Simulator.LmuWindows, "set-1") } returns Unit
             assertEquals(listOf(request), ObserveManualReadoutHotkeyPressesUseCase(repository)().toList())
             assertEquals(
                 states,
-                ObserveManualReadoutHotkeyRegistrationStateUseCase(repository)("lmu_windows", "set-1").toList(),
+                ObserveManualReadoutHotkeyRegistrationStateUseCase(repository)(Simulator.LmuWindows, "set-1").toList(),
             )
-            RetryManualReadoutHotkeyRegistrationUseCase(repository)("lmu_windows", "set-1")
+            RetryManualReadoutHotkeyRegistrationUseCase(repository)(Simulator.LmuWindows, "set-1")
             verify(exactly = 1) { repository.pressStream() }
-            verify(exactly = 1) { repository.registrationStateStream("lmu_windows", "set-1") }
-            coVerify(exactly = 1) { repository.retryRegistration("lmu_windows", "set-1") }
+            verify(exactly = 1) { repository.registrationStateStream(Simulator.LmuWindows, "set-1") }
+            coVerify(exactly = 1) { repository.retryRegistration(Simulator.LmuWindows, "set-1") }
             confirmVerified(repository)
         }
 }

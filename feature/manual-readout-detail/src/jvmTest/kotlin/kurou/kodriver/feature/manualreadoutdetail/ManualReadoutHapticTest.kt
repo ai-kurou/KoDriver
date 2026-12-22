@@ -62,7 +62,7 @@ class ManualReadoutHapticTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = listOf(key),
                     selectedItemKeys = listOf(key),
                     isTextToSpeechAvailable = true,
@@ -97,7 +97,7 @@ class ManualReadoutHapticTest {
             HapticContent {
                 ManualReadoutItemsCard(
                     ManualReadoutSetDetailUiState(
-                        simulatorId = Simulator.LmuWindows.id,
+                        simulator = Simulator.LmuWindows,
                         availableItemKeys = listOf(key),
                         selectedItemKeys = listOf(key),
                         isTextToSpeechAvailable = true,
@@ -202,7 +202,7 @@ class ManualReadoutHapticTest {
                     defaultText = "既定",
                     onTextChanged = { text.value = it },
                     itemKey = key,
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                 )
             }
         }
@@ -219,7 +219,7 @@ class ManualReadoutHapticTest {
     @Test
     fun `ホットキーの有効入力と解除と再試行と修飾キー操作で通知する`() {
         every { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) } returns Unit
-        val state = mutableStateOf(ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id))
+        val state = mutableStateOf(ManualReadoutSetDetailUiState(simulator = Simulator.LmuWindows))
         val assigned = mutableListOf<Int>()
         val modifiers = mutableListOf<ManualReadoutHotkeyModifiers>()
         var cleared = 0
@@ -266,7 +266,7 @@ class ManualReadoutHapticTest {
         every { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) } returns Unit
         val state =
             ManualReadoutSetDetailUiState(
-                simulatorId = Simulator.LmuWindows.id,
+                simulator = Simulator.LmuWindows,
                 hotkeyVirtualKeyCode = 0x41,
                 hotkeyRegistrationState = HotkeyRegistrationState.Failed(5),
             )

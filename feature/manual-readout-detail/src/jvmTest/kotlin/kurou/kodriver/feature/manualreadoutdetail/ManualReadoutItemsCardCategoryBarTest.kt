@@ -26,7 +26,7 @@ class ManualReadoutItemsCardCategoryBarTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = listOf(key),
                     selectedItemKeys = listOf(key),
                 ),
@@ -46,7 +46,7 @@ class ManualReadoutItemsCardCategoryBarTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = listOf(key),
                     selectedItemKeys = listOf(key),
                 ),
@@ -66,7 +66,7 @@ class ManualReadoutItemsCardCategoryBarTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = listOf(key),
                     selectedItemKeys = listOf(key),
                 ),

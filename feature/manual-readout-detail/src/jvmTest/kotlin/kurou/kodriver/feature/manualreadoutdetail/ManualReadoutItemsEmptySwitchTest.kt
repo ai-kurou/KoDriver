@@ -55,7 +55,7 @@ class ManualReadoutItemsEmptySwitchTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.LmuWindows.id,
+                            simulator = Simulator.LmuWindows,
                             setNumber = 1,
                             availableItemKeys = available.value,
                             selectedItemKeys = emptyList(),
