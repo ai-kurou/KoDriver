@@ -202,7 +202,7 @@ internal class AceWindowsNarratorViewModel(
     private val resetLatestTelemetryJob =
         selectedSimulator
             .onEachCapturingErrors { simulator ->
-                if (simulator !is Simulator.AceWindows) {
+                if (simulator != Simulator.AceWindows) {
                     resetLatestTelemetry()
                 }
             }.launchIn(viewModelScope)
@@ -315,7 +315,7 @@ internal class AceWindowsNarratorViewModel(
         playStartSound: Boolean = true,
         narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
-        if (set == null || selectedSimulator.value !is Simulator.AceWindows) return false
+        if (set == null || selectedSimulator.value != Simulator.AceWindows) return false
         val observedAtMs = currentTimeMs()
         val state = narratorState
         val settings = currentSettings

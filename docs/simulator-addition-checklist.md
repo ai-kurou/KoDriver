@@ -4,14 +4,14 @@
 
 次の2種類は載せていない。
 
-- `Simulator` などの sealed class に対する網羅的な `when`（追加漏れはコンパイルエラーになる）
+- `Simulator` などの enum に対する網羅的な `when`（追加漏れはコンパイルエラーになる）
 - `Simulator.entries` や `ReadoutItemKeyRegistry` を回していて、自動で追随する箇所
 
 モジュールの配置と依存関係は [`architecture.md`](architecture.md) を正とする。既存の似たシミュレーター（Windows 共有メモリなら LMU / ACE、コンソールの UDP なら GT7）のファイル名で検索すると、対応箇所を追いやすい。
 
 ## 起点
 
-- [ ] `core/domain` の `Simulator.kt`: `data object` を追加し、**`Simulator.entries` にも追加する**。`entries` は手書きのリストで、漏れると `entries` を回すすべての箇所から抜ける。`requiresKoDriverServer`・`isPreRelease` の値も決める。
+- [ ] `core/domain` の `Simulator.kt`: enum エントリを追加する。`entries` は enum の組み込みのため追加作業は不要。`requiresKoDriverServer`・`isPreRelease` の値も決める。
 
 ## 登録（呼ばないと機能しない）
 

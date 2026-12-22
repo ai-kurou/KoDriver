@@ -32,7 +32,7 @@ internal class Gt7Ps5NarratorFlow(
 
     fun telemetry(observeGt7Ps5: () -> Flow<Gt7Ps5TelemetryData>): Flow<Gt7Ps5TelemetryData> =
         selectedSimulator.flatMapLatest { simulator ->
-            if (simulator !is Simulator.Gt7Ps5) {
+            if (simulator != Simulator.Gt7Ps5) {
                 emptyFlow()
             } else {
                 observeGt7Ps5()

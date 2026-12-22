@@ -196,23 +196,23 @@ class AppScreenViewModelTest {
         isTelemetryReceiving: Boolean,
     ) {
         when (selectedSimulator) {
-            is Simulator.LmuWindows -> {
+            Simulator.LmuWindows -> {
                 every { lmuWindowsRepository.telemetryStream() } returns
                     if (isTelemetryReceiving) flowOf(FAKE_LMU_WINDOWS_TELEMETRY_DATA) else emptyFlow()
             }
 
-            is Simulator.Gt7Ps5 -> {
+            Simulator.Gt7Ps5 -> {
                 every { gt7Ps5Repository.telemetryStream() } returns
                     if (isTelemetryReceiving) flowOf(FAKE_GT7_PS5_TELEMETRY_DATA) else emptyFlow()
             }
 
-            is Simulator.AceWindows -> {
+            Simulator.AceWindows -> {
                 every { aceWindowsStatusRepository.statusStream() } returns
                     if (isTelemetryReceiving) flowOf(FAKE_ACE_WINDOWS_STATUS_DATA) else emptyFlow()
             }
 
             // ACR はテレメトリの読み取りが未実装で、スタブする Repository がない。
-            is Simulator.AcrWindows -> {
+            Simulator.AcrWindows -> {
                 every { acrWindowsStatusRepository.statusStream() } returns
                     if (isTelemetryReceiving) {
                         flowOf(AcrWindowsStatusData(AcrWindowsStatusType.LIVE))
