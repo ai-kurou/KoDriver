@@ -35,7 +35,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:gt7-ps5-data` | GT7 PS5 UDP テレメトリ読み取り・設定永続化・リポジトリ実装（JVM / Android） | [図](graphs/core-gt7-ps5-data.svg) |
 | `:core:ace-windows-data` | Assetto Corsa EVO Windows共有メモリ読み取り・設定永続化・Android WebSocketクライアント（JVM / Android） | [図](graphs/core-ace-windows-data.svg) |
 | `:core:acr-windows-data` | ACR（Assetto Corsa Rally）向けのデータ実装（共有メモリの読み取り・Android WebSocketクライアント） | [図](graphs/core-acr-windows-data.svg) |
-| `:core:iracing-windows-data` | iRacing（Windows）向けのデータ実装（現時点では枠のみ） | [図](graphs/core-iracing-windows-data.svg) |
+| `:core:iracing-windows-data` | iRacing（Windows）向けのデータ実装（共有メモリの読み取り。Android の受信は未実装） | [図](graphs/core-iracing-windows-data.svg) |
 | `:core:device-volume-data` | 端末（OS）のマスター音量取得・設定のリポジトリ実装 | [図](graphs/core-device-volume-data.svg) |
 | `:core:server-discovery-data` | LAN 内の Windows 版 KoDriver サーバーの検出（Desktop は jmDNS、Android は NsdManager）・PS5 の検出（UDP ブロードキャスト）と TCP 疎通確認のリポジトリ実装 | [図](graphs/core-server-discovery-data.svg) |
 | `:core:speech-recognition-data` | マイク入力（Desktop は Java Sound）・音声認識（Android・Desktop とも Vosk）・マイク権限のリポジトリ実装 | [図](graphs/core-speech-recognition-data.svg) |

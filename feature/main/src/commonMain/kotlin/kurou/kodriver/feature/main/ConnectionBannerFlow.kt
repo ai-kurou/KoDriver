@@ -18,6 +18,7 @@ internal class ConnectionBannerFlow(
     private val checkLmuConnection: LmuBannerConnectionChecker,
     private val checkAceConnection: AceBannerConnectionChecker,
     private val checkAcrConnection: AcrBannerConnectionChecker,
+    private val checkIracingConnection: IracingBannerConnectionChecker,
     private val checkGt7Ps5Connection: suspend () -> Boolean,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -48,8 +49,9 @@ internal class ConnectionBannerFlow(
                     }
 
                     Simulator.IracingWindows -> {
-                        // 接続判定は後続の PR で実装する。それまでは未確認のまま表示する。
-                        flowOf(ConnectionBannerVmUiState(ConnectionBannerVmStatus.UNCHECKED, simulator))
+                        checkIracingConnection
+                            .statusFlow()
+                            .map { ConnectionBannerVmUiState(it, simulator) }
                     }
                 }
             }

@@ -29,6 +29,7 @@ class ConnectionBannerFlowTest {
     private val lmuChecker: LmuBannerConnectionChecker = mockk()
     private val aceChecker: AceBannerConnectionChecker = mockk()
     private val acrChecker: AcrBannerConnectionChecker = mockk()
+    private val iracingChecker: IracingBannerConnectionChecker = mockk()
 
     @Test
     fun `購読時だけ選択中のステータスを監視し切り替え時に旧購読を解除する`() =
@@ -240,15 +241,17 @@ class ConnectionBannerFlowTest {
         }
 
     @Test
-    fun `iRacingは接続判定を行わず未確認のまま表示する`() =
+    fun `iRacingはiRacingのチェッカーの状態を表示し他のチェッカーを購読しない`() =
         runTest {
+            every { iracingChecker.statusFlow() } returns MutableStateFlow(ConnectionBannerVmStatus.CONNECTED)
             val flow = createFlow(MutableStateFlow(Simulator.IracingWindows))
 
             assertEquals(
-                ConnectionBannerVmUiState(ConnectionBannerVmStatus.UNCHECKED, Simulator.IracingWindows),
+                ConnectionBannerVmUiState(ConnectionBannerVmStatus.CONNECTED, Simulator.IracingWindows),
                 flow.uiState.first(),
             )
-            confirmVerified(lmuChecker, aceChecker, acrChecker)
+            verify(exactly = 1) { iracingChecker.statusFlow() }
+            confirmVerified(lmuChecker, aceChecker, acrChecker, iracingChecker)
         }
 
     private fun createFlow(
@@ -261,6 +264,7 @@ class ConnectionBannerFlowTest {
         checkLmuConnection = lmuChecker,
         checkAceConnection = aceChecker,
         checkAcrConnection = acrChecker,
+        checkIracingConnection = iracingChecker,
         checkGt7Ps5Connection = checkGt7Ps5Connection,
     )
 }

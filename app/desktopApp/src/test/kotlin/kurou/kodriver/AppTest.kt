@@ -28,6 +28,7 @@ import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
 import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
+import kurou.kodriver.core.iracingwindowsdata.iracingWindowsDataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
 import kurou.kodriver.core.speechrecognitiondata.speechRecognitionDataModule
 import kurou.kodriver.core.telemetrylogdata.telemetryLogDataModule
@@ -98,6 +99,7 @@ class AppTest {
                         desktopLmuWindowsPreferencesDataModule(directory),
                         aceWindowsDataModule,
                         acrWindowsDataModule,
+                        iracingWindowsDataModule,
                         textToSpeechDataModule,
                         speechRecognitionDataModule,
                     ) +
