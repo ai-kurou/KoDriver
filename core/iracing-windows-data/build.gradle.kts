@@ -30,5 +30,9 @@ kotlin {
         jvmMain {
             dependencies { implementation(project(":core:windows-shared-memory")) }
         }
+        jvmTest.dependencies {
+            implementation(libs.kotlin.testJunit)
+            implementation(libs.junit)
+        }
     }
 }
