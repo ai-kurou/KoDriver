@@ -3,6 +3,7 @@ package kurou.kodriver.domain.acewindows.model
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
+import kurou.kodriver.domain.model.ManualReadoutValueKind
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
@@ -21,6 +22,7 @@ public val aceWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             AceWindowsReadoutItemKey.RemainingFuel.Root,
             ManualReadoutItemCategory.FUEL,
+            ManualReadoutValueKind.PERCENT,
             "燃料残量",
             ACE_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT,
             ACE_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER,
@@ -30,6 +32,7 @@ public val aceWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
             ManualReadoutItemCategory.FUEL,
+            ManualReadoutValueKind.LAPS_FUEL,
             "燃料残り周回数",
             ACE_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT,
             ACE_WINDOWS_REMAINING_FUEL_LAPS_PLACEHOLDER,
@@ -39,6 +42,7 @@ public val aceWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             AceWindowsReadoutItemKey.MyBestLap.Root,
             ManualReadoutItemCategory.TIME,
+            ManualReadoutValueKind.LAP_TIME,
             "自己ベストラップ",
             ACE_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT,
             ACE_WINDOWS_MY_BEST_LAP_LAPTIME_PLACEHOLDER,
@@ -48,6 +52,7 @@ public val aceWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             AceWindowsReadoutItemKey.TyreTemperature.Root,
             ManualReadoutItemCategory.TYRE,
+            ManualReadoutValueKind.WHEEL_CELSIUS,
             "タイヤ温度",
             ACE_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT,
             ACE_WINDOWS_TYRE_TEMPERATURE_CELSIUS_PLACEHOLDER,
@@ -57,6 +62,7 @@ public val aceWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             AceWindowsReadoutItemKey.BrakeTemperature.Root,
             ManualReadoutItemCategory.BRAKE,
+            ManualReadoutValueKind.WHEEL_CELSIUS,
             "ブレーキ温度",
             ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT,
             ACE_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER,
@@ -66,6 +72,7 @@ public val aceWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             AceWindowsReadoutItemKey.CarGap.Root,
             ManualReadoutItemCategory.TIME,
+            ManualReadoutValueKind.CAR_GAP,
             "前後車とのギャップ",
             ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT,
             ACE_WINDOWS_CAR_GAP_PLACEHOLDERS,

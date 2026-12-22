@@ -3,6 +3,7 @@ package kurou.kodriver.domain.acrwindows.model
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
+import kurou.kodriver.domain.model.ManualReadoutValueKind
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
@@ -17,6 +18,7 @@ internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutIt
         manualReadoutItemDefinitionOf(
             AcrWindowsReadoutItemKey.BrakeTemperature.Root,
             ManualReadoutItemCategory.BRAKE,
+            ManualReadoutValueKind.WHEEL_CELSIUS,
             "ブレーキ温度",
             ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT,
             ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER,
@@ -26,6 +28,7 @@ internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutIt
         manualReadoutItemDefinitionOf(
             AcrWindowsReadoutItemKey.TyrePressure.Root,
             ManualReadoutItemCategory.TYRE,
+            ManualReadoutValueKind.WHEEL_KPA,
             "タイヤ空気圧",
             ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT,
             ACR_WINDOWS_TYRE_PRESSURE_KPA_PLACEHOLDER,
@@ -35,6 +38,7 @@ internal val acrWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutIt
         manualReadoutItemDefinitionOf(
             AcrWindowsReadoutItemKey.RemainingDistance.Root,
             ManualReadoutItemCategory.DISTANCE,
+            ManualReadoutValueKind.DISTANCE,
             "残り距離",
             ACR_WINDOWS_MANUAL_READOUT_REMAINING_DISTANCE_TEXT_DEFAULT,
             ACR_WINDOWS_REMAINING_DISTANCE_PLACEHOLDER,

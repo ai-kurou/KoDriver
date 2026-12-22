@@ -39,21 +39,15 @@ import kurou.kodriver.core.designsystem.KoDriverSymbolStyle
 import kurou.kodriver.core.designsystem.rememberPendingText
 import kurou.kodriver.core.designsystem.rememberTextInsertState
 import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
-import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
-import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
-import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
-import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
+import kurou.kodriver.domain.model.ManualReadoutValueKind
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.model.Simulator
-import kurou.kodriver.domain.model.isLmuWindowsManualReadoutClassCarGapItem
-import kurou.kodriver.domain.model.isLmuWindowsManualReadoutTemperatureItem
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_cancel
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_car_gap_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_car_gap_insert
-import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_celsius_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_celsius_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_class_car_gap_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_class_car_gap_insert
@@ -61,9 +55,11 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_body
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_confirm
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_title
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_distance_hint
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_distance_insert
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_ffb_output_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_fuel_laps_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_kpa_insert
-import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laps_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laps_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laptime_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laptime_insert
@@ -281,87 +277,80 @@ internal fun unknownPlaceholders(
     text: String,
 ): List<String> = manualReadoutItemDefinition(simulator, itemKey)?.findUnknownPlaceholders?.invoke(text).orEmpty()
 
-private fun isLmuWindowsManualReadoutLapsItem(itemKey: String): Boolean =
-    itemKey == LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value ||
-        itemKey == LmuWindowsReadoutItemKey.PitTiming.TyreWear.value ||
-        itemKey == LmuWindowsReadoutItemKey.RemainingFuel.Laps.value
-
 internal fun insertPlaceholder(
     simulator: Simulator,
     itemKey: String,
 ): String = manualReadoutItemDefinition(simulator, itemKey)?.placeholder.orEmpty()
 
-/** 手動読み上げの周回数項目に対応するヒント文言のリソースを返す。 */
-private fun lapsHintResource(itemKey: String): StringResource =
-    when (itemKey) {
-        LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value -> Res.string.manual_readout_virtual_energy_laps_hint
-        LmuWindowsReadoutItemKey.RemainingFuel.Laps.value -> Res.string.manual_readout_fuel_laps_hint
-        LmuWindowsReadoutItemKey.PitTiming.TyreWear.value -> Res.string.manual_readout_tyre_wear_laps_hint
-        else -> Res.string.manual_readout_laps_hint
-    }
-
-private fun isManualReadoutLapTimeItem(itemKey: String): Boolean =
-    itemKey == LmuWindowsReadoutItemKey.MyBestLap.Root.value ||
-        itemKey == Gt7Ps5ReadoutItemKey.MyBestLap.Root.value ||
-        itemKey == AceWindowsReadoutItemKey.MyBestLap.Root.value
-
-private fun isManualReadoutLapsItem(itemKey: String): Boolean =
-    itemKey == Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value ||
-        itemKey == AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value ||
-        isLmuWindowsManualReadoutLapsItem(itemKey)
-
-private fun isManualReadoutTemperatureItem(itemKey: String): Boolean =
-    itemKey == AceWindowsReadoutItemKey.TyreTemperature.Root.value ||
-        itemKey == AceWindowsReadoutItemKey.BrakeTemperature.Root.value ||
-        itemKey == AcrWindowsReadoutItemKey.BrakeTemperature.Root.value ||
-        itemKey == Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value ||
-        isLmuWindowsManualReadoutTemperatureItem(itemKey)
+/** 項目の値の種類。定義がない項目は残量（%）として扱う。 */
+private fun valueKindOf(
+    simulator: Simulator,
+    itemKey: String,
+): ManualReadoutValueKind =
+    manualReadoutItemDefinition(simulator, itemKey)?.valueKind ?: ManualReadoutValueKind.PERCENT
 
 /** 輪名プレースホルダー（ACE のタイヤ・ブレーキ温度の定義と同じ文字列）。 */
 private const val WHEEL_PLACEHOLDER = "{wheel}"
 
-/** 最も摩耗した輪名と残量を読む LMU の項目（タイヤ摩耗・ブレーキ残量）。 */
-private fun isManualReadoutWheelWearItem(itemKey: String): Boolean =
-    itemKey == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
-        itemKey == LmuWindowsReadoutItemKey.BrakeWear.Root.value
+/** 輪名を読む種類（温度・摩耗・空気圧）。 */
+private fun ManualReadoutValueKind.readsWheel(): Boolean =
+    when (this) {
+        ManualReadoutValueKind.WHEEL_PERCENT,
+        ManualReadoutValueKind.WHEEL_CELSIUS,
+        ManualReadoutValueKind.WHEEL_KPA,
+        -> true
 
-/** 輪名を読む項目（ACE・ACR のブレーキ温度、ACE・GT7・LMU のタイヤ温度、LMU のブレーキ温度・タイヤ摩耗・ブレーキ残量、ACR のタイヤ空気圧）。 */
-private fun isManualReadoutWheelItem(itemKey: String): Boolean =
-    itemKey == Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value ||
-        itemKey == LmuWindowsReadoutItemKey.TyreTemperature.Root.value ||
-        itemKey == LmuWindowsReadoutItemKey.BrakeTemperature.Root.value ||
-        itemKey == LmuWindowsReadoutItemKey.TyreWear.Root.value ||
-        itemKey == LmuWindowsReadoutItemKey.BrakeWear.Root.value ||
-        itemKey == AceWindowsReadoutItemKey.TyreTemperature.Root.value ||
-        itemKey == AceWindowsReadoutItemKey.BrakeTemperature.Root.value ||
-        itemKey == AcrWindowsReadoutItemKey.BrakeTemperature.Root.value ||
-        itemKey == AcrWindowsReadoutItemKey.TyrePressure.Root.value
-
-private fun isManualReadoutPressureItem(itemKey: String): Boolean =
-    itemKey == AcrWindowsReadoutItemKey.TyrePressure.Root.value
-
-private fun insertLabelResource(itemKey: String): StringResource =
-    when {
-        isManualReadoutPressureItem(itemKey) -> Res.string.manual_readout_kpa_insert
-        itemKey == AceWindowsReadoutItemKey.CarGap.Root.value -> Res.string.manual_readout_car_gap_insert
-        isLmuWindowsManualReadoutClassCarGapItem(itemKey) -> Res.string.manual_readout_class_car_gap_insert
-        isManualReadoutLapTimeItem(itemKey) -> Res.string.manual_readout_laptime_insert
-        isManualReadoutLapsItem(itemKey) -> Res.string.manual_readout_laps_insert
-        isManualReadoutTemperatureItem(itemKey) -> Res.string.manual_readout_celsius_insert
-        else -> Res.string.manual_readout_percent_insert
+        ManualReadoutValueKind.PERCENT,
+        ManualReadoutValueKind.LAP_TIME,
+        ManualReadoutValueKind.LAPS_FUEL,
+        ManualReadoutValueKind.LAPS_VIRTUAL_ENERGY,
+        ManualReadoutValueKind.LAPS_TYRE_WEAR,
+        ManualReadoutValueKind.CAR_GAP,
+        ManualReadoutValueKind.CLASS_CAR_GAP,
+        ManualReadoutValueKind.DISTANCE,
+        ManualReadoutValueKind.FFB_OUTPUT,
+        -> false
     }
 
-private fun hintResource(itemKey: String): StringResource =
-    when {
-        isManualReadoutPressureItem(itemKey) -> Res.string.manual_readout_wheel_kpa_hint
-        itemKey == AceWindowsReadoutItemKey.CarGap.Root.value -> Res.string.manual_readout_car_gap_hint
-        isLmuWindowsManualReadoutClassCarGapItem(itemKey) -> Res.string.manual_readout_class_car_gap_hint
-        isManualReadoutLapTimeItem(itemKey) -> Res.string.manual_readout_laptime_hint
-        isManualReadoutLapsItem(itemKey) -> lapsHintResource(itemKey)
-        isManualReadoutWheelWearItem(itemKey) -> Res.string.manual_readout_wheel_percent_hint
-        isManualReadoutWheelItem(itemKey) -> Res.string.manual_readout_wheel_celsius_hint
-        isManualReadoutTemperatureItem(itemKey) -> Res.string.manual_readout_celsius_hint
-        else -> Res.string.manual_readout_percent_hint
+private fun ManualReadoutValueKind.insertLabelResource(): StringResource =
+    when (this) {
+        ManualReadoutValueKind.PERCENT,
+        ManualReadoutValueKind.WHEEL_PERCENT,
+        ManualReadoutValueKind.FFB_OUTPUT,
+        -> Res.string.manual_readout_percent_insert
+
+        ManualReadoutValueKind.WHEEL_CELSIUS -> Res.string.manual_readout_celsius_insert
+
+        ManualReadoutValueKind.WHEEL_KPA -> Res.string.manual_readout_kpa_insert
+
+        ManualReadoutValueKind.LAP_TIME -> Res.string.manual_readout_laptime_insert
+
+        ManualReadoutValueKind.LAPS_FUEL,
+        ManualReadoutValueKind.LAPS_VIRTUAL_ENERGY,
+        ManualReadoutValueKind.LAPS_TYRE_WEAR,
+        -> Res.string.manual_readout_laps_insert
+
+        ManualReadoutValueKind.CAR_GAP -> Res.string.manual_readout_car_gap_insert
+
+        ManualReadoutValueKind.CLASS_CAR_GAP -> Res.string.manual_readout_class_car_gap_insert
+
+        ManualReadoutValueKind.DISTANCE -> Res.string.manual_readout_distance_insert
+    }
+
+private fun ManualReadoutValueKind.hintResource(): StringResource =
+    when (this) {
+        ManualReadoutValueKind.PERCENT -> Res.string.manual_readout_percent_hint
+        ManualReadoutValueKind.WHEEL_PERCENT -> Res.string.manual_readout_wheel_percent_hint
+        ManualReadoutValueKind.WHEEL_CELSIUS -> Res.string.manual_readout_wheel_celsius_hint
+        ManualReadoutValueKind.WHEEL_KPA -> Res.string.manual_readout_wheel_kpa_hint
+        ManualReadoutValueKind.LAP_TIME -> Res.string.manual_readout_laptime_hint
+        ManualReadoutValueKind.LAPS_FUEL -> Res.string.manual_readout_fuel_laps_hint
+        ManualReadoutValueKind.LAPS_VIRTUAL_ENERGY -> Res.string.manual_readout_virtual_energy_laps_hint
+        ManualReadoutValueKind.LAPS_TYRE_WEAR -> Res.string.manual_readout_tyre_wear_laps_hint
+        ManualReadoutValueKind.CAR_GAP -> Res.string.manual_readout_car_gap_hint
+        ManualReadoutValueKind.CLASS_CAR_GAP -> Res.string.manual_readout_class_car_gap_hint
+        ManualReadoutValueKind.DISTANCE -> Res.string.manual_readout_distance_hint
+        ManualReadoutValueKind.FFB_OUTPUT -> Res.string.manual_readout_ffb_output_hint
     }
 
 @Composable
@@ -380,6 +369,7 @@ internal fun ManualReadoutItemTextField(
         textState.change(it)
         onTextChanged(it)
     }
+    val valueKind = valueKindOf(simulator, itemKey)
     val unknown = unknownPlaceholders(simulator, itemKey, currentText).joinToString("、")
     Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
         DetailPaneLabeledTextField(
@@ -407,7 +397,7 @@ internal fun ManualReadoutItemTextField(
                         gap(row = KoDriverSpacing.extraSmall, column = KoDriverSpacing.small)
                     },
             ) {
-                if (isManualReadoutWheelItem(itemKey)) {
+                if (valueKind.readsWheel()) {
                     AssistChip(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -424,7 +414,7 @@ internal fun ManualReadoutItemTextField(
                     },
                     label = {
                         Text(
-                            stringResource(insertLabelResource(itemKey)),
+                            stringResource(valueKind.insertLabelResource()),
                         )
                     },
                     // 押下で入力欄のフォーカスが外れると選択範囲が解除されるため、チップはフォーカスを取らない。
@@ -433,7 +423,7 @@ internal fun ManualReadoutItemTextField(
             }
             Text(
                 text =
-                    stringResource(hintResource(itemKey)),
+                    stringResource(valueKind.hintResource()),
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -10,6 +10,7 @@ class ManualReadoutItemDefinitionTest {
             manualReadoutItemDefinitionOf(
                 LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
                 ManualReadoutItemCategory.VIRTUAL_ENERGY,
+                ManualReadoutValueKind.PERCENT,
                 "first",
                 "text",
                 "{first}",
@@ -20,6 +21,7 @@ class ManualReadoutItemDefinitionTest {
             manualReadoutItemDefinitionOf(
                 LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy,
                 ManualReadoutItemCategory.VIRTUAL_ENERGY,
+                ManualReadoutValueKind.PERCENT,
                 "second",
                 "text2",
                 "{second}",
@@ -45,6 +47,7 @@ class ManualReadoutItemDefinitionTest {
             manualReadoutItemDefinitionOf(
                 LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy,
                 ManualReadoutItemCategory.VIRTUAL_ENERGY,
+                ManualReadoutValueKind.PERCENT,
                 "name",
                 "text",
                 "{p}",
@@ -55,6 +58,7 @@ class ManualReadoutItemDefinitionTest {
             manualReadoutItemDefinitionOf(
                 LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy,
                 ManualReadoutItemCategory.VIRTUAL_ENERGY,
+                ManualReadoutValueKind.PERCENT,
                 "name",
                 "text",
                 "{p}",

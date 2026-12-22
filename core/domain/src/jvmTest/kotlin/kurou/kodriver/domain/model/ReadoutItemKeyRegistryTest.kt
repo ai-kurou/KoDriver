@@ -106,6 +106,7 @@ class ReadoutItemKeyRegistryTest {
             ManualReadoutItemDefinition(
                 "key",
                 ManualReadoutItemCategory.FUEL,
+                ManualReadoutValueKind.PERCENT,
                 "名",
                 "既定",
                 "{p}",
@@ -151,6 +152,7 @@ class ReadoutItemKeyRegistryTest {
             ManualReadoutItemDefinition(
                 "key",
                 ManualReadoutItemCategory.FUEL,
+                ManualReadoutValueKind.PERCENT,
                 "名",
                 "既定",
                 "{p}",
@@ -182,6 +184,7 @@ class ReadoutItemKeyRegistryTest {
             ManualReadoutItemDefinition(
                 "key",
                 ManualReadoutItemCategory.FUEL,
+                ManualReadoutValueKind.PERCENT,
                 "名",
                 "既定",
                 "{p}",
@@ -222,6 +225,7 @@ class ReadoutItemKeyRegistryTest {
             ManualReadoutItemDefinition(
                 "key",
                 ManualReadoutItemCategory.FUEL,
+                ManualReadoutValueKind.PERCENT,
                 "名",
                 "既定",
                 "{p}",

@@ -41,7 +41,13 @@ internal class OtherListResetFlow(
 
     public fun consumeResetResult() {
         uiState.update {
-            if (it.resetSucceeded != null) it.copy(status = ResetStatus.Idle) else it
+            if (it.status == ResetStatus.Succeeded ||
+                it.status == ResetStatus.Failed
+            ) {
+                it.copy(status = ResetStatus.Idle)
+            } else {
+                it
+            }
         }
     }
 }

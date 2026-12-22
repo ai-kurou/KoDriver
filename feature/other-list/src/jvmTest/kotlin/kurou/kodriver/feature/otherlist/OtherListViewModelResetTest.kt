@@ -73,12 +73,16 @@ class OtherListViewModelResetTest : OtherListViewModelTestFixture() {
             val selectedState = viewModel.uiState.first { it.selectedFeedbackTelemetryLogId == 42L }
             viewModel.onResetClick()
             viewModel.onResetConfirm()
-            val state = viewModel.uiState.first { it.reset.resetSucceeded != null && !it.reset.isResetting }
+            val state =
+                viewModel.uiState.first {
+                    it.reset.status == ResetStatus.Succeeded ||
+                        it.reset.status == ResetStatus.Failed
+                }
             assertEquals(selectedState.copy(reset = state.reset), state)
-            assertEquals(true, state.reset.resetSucceeded)
+            assertEquals(ResetStatus.Succeeded, state.reset.status)
             assertFalse(state.reset.showResetConfirmDialog)
             viewModel.consumeResetResult()
-            val consumedState = viewModel.uiState.first { it.reset.resetSucceeded == null }
+            val consumedState = viewModel.uiState.first { it.reset.status == ResetStatus.Idle }
             assertEquals(selectedState, consumedState)
             Simulator.entries.forEach { simulator ->
                 coVerify(exactly = 1) { telemetryLogRepository.deleteTelemetryLogsBySimulator(simulator) }
@@ -108,8 +112,12 @@ class OtherListViewModelResetTest : OtherListViewModelTestFixture() {
 
             viewModel.onResetClick()
             viewModel.onResetConfirm()
-            val state = viewModel.uiState.first { it.reset.resetSucceeded != null && !it.reset.isResetting }
-            assertEquals(false, state.reset.resetSucceeded)
+            val state =
+                viewModel.uiState.first {
+                    it.reset.status == ResetStatus.Succeeded ||
+                        it.reset.status == ResetStatus.Failed
+                }
+            assertEquals(ResetStatus.Failed, state.reset.status)
             assertFalse(state.reset.showResetConfirmDialog)
             viewModel.onResetClick()
             val shownState = viewModel.uiState.first { it.reset.showResetConfirmDialog }
@@ -150,8 +158,12 @@ class OtherListViewModelResetTest : OtherListViewModelTestFixture() {
             val stateWhileResetting = viewModel.uiState.first()
             assertFalse(stateWhileResetting.reset.showResetConfirmDialog)
             completion.complete(Unit)
-            val resultState = viewModel.uiState.first { it.reset.resetSucceeded != null && !it.reset.isResetting }
-            assertEquals(true, resultState.reset.resetSucceeded)
+            val resultState =
+                viewModel.uiState.first {
+                    it.reset.status == ResetStatus.Succeeded ||
+                        it.reset.status == ResetStatus.Failed
+                }
+            assertEquals(ResetStatus.Succeeded, resultState.reset.status)
             Simulator.entries.forEach { simulator ->
                 coVerify(exactly = 1) { telemetryLogRepository.deleteTelemetryLogsBySimulator(simulator) }
             }

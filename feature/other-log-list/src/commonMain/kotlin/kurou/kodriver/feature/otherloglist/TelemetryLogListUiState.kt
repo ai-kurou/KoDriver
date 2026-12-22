@@ -14,15 +14,6 @@ internal data class TelemetryLogListUiState(
     val deleteStatus: TelemetryLogDeleteStatus = TelemetryLogDeleteStatus.Idle,
 ) {
     val isDeleting: Boolean get() = deleteStatus == TelemetryLogDeleteStatus.Deleting
-
-    /** 結果が未通知のときだけ、成功なら true・失敗なら false。それ以外は null。 */
-    val deleteSucceeded: Boolean?
-        get() =
-            when (deleteStatus) {
-                TelemetryLogDeleteStatus.Succeeded -> true
-                TelemetryLogDeleteStatus.Failed -> false
-                else -> null
-            }
 }
 
 /** ログ削除の実行から結果通知までの進行状態。同時に成り立たない状態を排他的に表す。 */

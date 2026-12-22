@@ -20,13 +20,13 @@ public class ObserveLowVolumeWarningUseCase(
             observeEnabled(),
         ) { deviceVolume, soundVolume, silentCause, enabled ->
             if (!enabled) return@combine null
-            if (silentCause != null) return@combine LowVolumeWarning(null, null, silentCause)
+            if (silentCause != null) return@combine LowVolumeWarning.Silent(silentCause)
             val warningDeviceVolume = deviceVolume.takeIf { it < DEVICE_VOLUME_WARNING_THRESHOLD_DEFAULT }
             val warningSoundVolume = soundVolume.takeIf { it < SOUND_VOLUME_WARNING_THRESHOLD_DEFAULT }
             if (warningDeviceVolume == null && warningSoundVolume == null) {
                 null
             } else {
-                LowVolumeWarning(warningDeviceVolume, warningSoundVolume)
+                LowVolumeWarning.LowVolume(warningDeviceVolume, warningSoundVolume)
             }
         }
 }

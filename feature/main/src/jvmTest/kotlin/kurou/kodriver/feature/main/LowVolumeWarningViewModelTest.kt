@@ -44,11 +44,12 @@ class LowVolumeWarningViewModelTest {
     @Test
     fun `購読前は警告があっても初期状態を返す`() =
         runTest(dispatcher) {
-            val warnings = MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning(deviceVolume = 20, soundVolume = null))
+            val warnings =
+                MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning.LowVolume(deviceVolume = 20, soundVolume = null))
             every { observeWarning() } returns warnings
             val viewModel = LowVolumeWarningViewModel(observeWarning)
 
-            assertEquals(LowVolumeWarningUiState(), viewModel.uiState.first())
+            assertEquals(LowVolumeWarningUiState.Hidden, viewModel.uiState.first())
             assertEquals(0, warnings.subscriptionCount.value)
             verify(exactly = 1) { observeWarning() }
             confirmVerified(observeWarning)
@@ -71,7 +72,8 @@ class LowVolumeWarningViewModelTest {
     @Test
     fun `端末音量・KoDriver音量・両方の警告をマッピングする`() =
         runTest(dispatcher) {
-            val warnings = MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning(deviceVolume = 20, soundVolume = null))
+            val warnings =
+                MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning.LowVolume(deviceVolume = 20, soundVolume = null))
             every { observeWarning() } returns warnings
             val viewModel = LowVolumeWarningViewModel(observeWarning)
             val job = launch { viewModel.uiState.collect() }
@@ -81,18 +83,18 @@ class LowVolumeWarningViewModelTest {
                 listOf(
                     "端末音量だけ" to
                         (
-                            LowVolumeWarning(deviceVolume = 20, soundVolume = null) to
-                                LowVolumeWarningUiState(deviceVolume = 20)
+                            LowVolumeWarning.LowVolume(deviceVolume = 20, soundVolume = null) to
+                                LowVolumeWarningUiState.LowVolume(20, null)
                         ),
                     "KoDriver音量だけ" to
                         (
-                            LowVolumeWarning(deviceVolume = null, soundVolume = 20) to
-                                LowVolumeWarningUiState(soundVolume = 20)
+                            LowVolumeWarning.LowVolume(deviceVolume = null, soundVolume = 20) to
+                                LowVolumeWarningUiState.LowVolume(null, 20)
                         ),
                     "両方" to
                         (
-                            LowVolumeWarning(deviceVolume = 20, soundVolume = 30) to
-                                LowVolumeWarningUiState(deviceVolume = 20, soundVolume = 30)
+                            LowVolumeWarning.LowVolume(deviceVolume = 20, soundVolume = 30) to
+                                LowVolumeWarningUiState.LowVolume(20, 30)
                         ),
                 )
             cases.forEach { (name, case) ->
@@ -110,7 +112,8 @@ class LowVolumeWarningViewModelTest {
     @Test
     fun `dismissすると警告が続く間は非表示のままにする`() =
         runTest(dispatcher) {
-            val warnings = MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning(deviceVolume = 20, soundVolume = null))
+            val warnings =
+                MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning.LowVolume(deviceVolume = 20, soundVolume = null))
             every { observeWarning() } returns warnings
             val viewModel = LowVolumeWarningViewModel(observeWarning)
             val job = launch { viewModel.uiState.collect() }
@@ -119,7 +122,7 @@ class LowVolumeWarningViewModelTest {
             viewModel.dismiss()
             advanceUntilIdle()
             assertFalse(viewModel.uiState.value.isVisible)
-            warnings.update { LowVolumeWarning(deviceVolume = 10, soundVolume = null) }
+            warnings.update { LowVolumeWarning.LowVolume(deviceVolume = 10, soundVolume = null) }
             advanceUntilIdle()
             assertFalse(viewModel.uiState.value.isVisible)
 
@@ -131,7 +134,8 @@ class LowVolumeWarningViewModelTest {
     @Test
     fun `警告が解消した後の再低下では再表示する`() =
         runTest(dispatcher) {
-            val warnings = MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning(deviceVolume = 20, soundVolume = null))
+            val warnings =
+                MutableStateFlow<LowVolumeWarning?>(LowVolumeWarning.LowVolume(deviceVolume = 20, soundVolume = null))
             every { observeWarning() } returns warnings
             val viewModel = LowVolumeWarningViewModel(observeWarning)
             val job = launch { viewModel.uiState.collect() }
@@ -140,10 +144,10 @@ class LowVolumeWarningViewModelTest {
             viewModel.dismiss()
             warnings.update { null }
             advanceUntilIdle()
-            warnings.update { LowVolumeWarning(deviceVolume = 25, soundVolume = null) }
+            warnings.update { LowVolumeWarning.LowVolume(deviceVolume = 25, soundVolume = null) }
             advanceUntilIdle()
 
-            assertEquals(LowVolumeWarningUiState(deviceVolume = 25), viewModel.uiState.value)
+            assertEquals(LowVolumeWarningUiState.LowVolume(25, null), viewModel.uiState.value)
             job.cancelAndJoin()
             verify(exactly = 1) { observeWarning() }
             confirmVerified(observeWarning)
@@ -159,7 +163,7 @@ class LowVolumeWarningViewModelTest {
             advanceUntilIdle()
 
             viewModel.dismiss()
-            warnings.update { LowVolumeWarning(deviceVolume = 20, soundVolume = null) }
+            warnings.update { LowVolumeWarning.LowVolume(deviceVolume = 20, soundVolume = null) }
             advanceUntilIdle()
 
             assertTrue(viewModel.uiState.value.isVisible)

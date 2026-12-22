@@ -25,7 +25,7 @@ class AppScreenLowVolumeBannerTest {
         rule.setContent {
             AppScreenContent(
                 layoutType = NavigationSuiteType.NavigationBar,
-                lowVolumeWarning = LowVolumeWarningUiState(deviceVolume = 20),
+                lowVolumeWarning = LowVolumeWarningUiState.LowVolume(20, null),
                 ttsUnavailableGuidance = guidance.value,
             )
         }
@@ -42,7 +42,7 @@ class AppScreenLowVolumeBannerTest {
         rule.setContent {
             AppScreenContent(
                 layoutType = NavigationSuiteType.NavigationBar,
-                lowVolumeWarning = LowVolumeWarningUiState(soundVolume = 20),
+                lowVolumeWarning = LowVolumeWarningUiState.LowVolume(null, 20),
                 onLowVolumeBannerClick = { selectionCount++ },
                 otherContent = { _, _ -> Text("Other detail") },
             )
@@ -61,7 +61,7 @@ class AppScreenLowVolumeBannerTest {
         rule.setContent {
             AppScreenContent(
                 layoutType = NavigationSuiteType.NavigationBar,
-                lowVolumeWarning = LowVolumeWarningUiState(deviceVolume = 20),
+                lowVolumeWarning = LowVolumeWarningUiState.LowVolume(20, null),
                 onLowVolumeBannerDismiss = { dismissCount++ },
             )
         }
@@ -77,7 +77,7 @@ class AppScreenLowVolumeBannerTest {
             AppScreenContent(
                 layoutType = NavigationSuiteType.NavigationBar,
                 bannerUiState = ConnectionBannerUiState(isVisible = true),
-                lowVolumeWarning = LowVolumeWarningUiState(deviceVolume = 20),
+                lowVolumeWarning = LowVolumeWarningUiState.LowVolume(20, null),
             )
         }
 

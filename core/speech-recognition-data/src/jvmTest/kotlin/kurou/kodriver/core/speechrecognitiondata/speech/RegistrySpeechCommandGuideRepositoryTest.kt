@@ -3,6 +3,7 @@ package kurou.kodriver.core.speechrecognitiondata.speech
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
 import kurou.kodriver.domain.model.ManualReadoutSimulatorSpec
+import kurou.kodriver.domain.model.ManualReadoutValueKind
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.model.Simulator
@@ -21,7 +22,9 @@ class RegistrySpeechCommandGuideRepositoryTest {
         key: String,
         category: ManualReadoutItemCategory,
         name: String,
-    ) = ManualReadoutItemDefinition(key, category, name, "既定", "{p}", { emptyList() }, { it }, TestKey(key))
+    ) = ManualReadoutItemDefinition(key, category, ManualReadoutValueKind.PERCENT, name, "既定", "{p}", {
+        emptyList()
+    }, { it }, TestKey(key))
 
     private fun register(
         simulator: Simulator,

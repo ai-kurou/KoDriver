@@ -31,23 +31,23 @@ class ObserveLowVolumeWarningUseCaseTest {
     fun `音量・無音の原因・有効設定の組み合わせごとに警告を決める`() =
         runTest {
             listOf(
-                WarningCase("端末音量が閾値未満の場合に警告する", 19, 70, LowVolumeWarning(19, null)),
-                WarningCase("アプリ音量だけが低い場合に警告する", 20, 69, LowVolumeWarning(null, 69)),
+                WarningCase("端末音量が閾値未満の場合に警告する", 19, 70, LowVolumeWarning.LowVolume(19, null)),
+                WarningCase("アプリ音量だけが低い場合に警告する", 20, 69, LowVolumeWarning.LowVolume(null, 69)),
                 WarningCase("閾値ちょうどなら警告しない", 20, 70, null),
-                WarningCase("両方低い場合に両方の値を警告する", 19, 69, LowVolumeWarning(19, 69)),
+                WarningCase("両方低い場合に両方の値を警告する", 19, 69, LowVolumeWarning.LowVolume(19, 69)),
                 WarningCase("どちらも閾値以上なら警告しない", 21, 71, null),
                 WarningCase(
                     "出力先がない場合は音量が十分でも警告する",
                     100,
                     100,
-                    LowVolumeWarning(null, null, SilentOutputCause.NoOutputDevice),
+                    LowVolumeWarning.Silent(SilentOutputCause.NoOutputDevice),
                     silentCause = SilentOutputCause.NoOutputDevice,
                 ),
                 WarningCase(
                     "ミュート中は音量値より無音の原因を優先する",
                     0,
                     10,
-                    LowVolumeWarning(null, null, SilentOutputCause.Muted),
+                    LowVolumeWarning.Silent(SilentOutputCause.Muted),
                     silentCause = SilentOutputCause.Muted,
                 ),
                 WarningCase(
@@ -85,7 +85,7 @@ class ObserveLowVolumeWarningUseCaseTest {
             runCurrent()
             enabled.value = true
             runCurrent()
-            assertEquals(listOf(null, LowVolumeWarning(19, null)), result)
+            assertEquals(listOf<LowVolumeWarning?>(null, LowVolumeWarning.LowVolume(19, null)), result)
             job.cancel()
             verify(exactly = 1) { deviceRepository.observeVolume() }
             verify(exactly = 1) { soundRepository.volume() }
