@@ -20,7 +20,7 @@ class SimulatorDisplayTest {
                 "gt7_ps5" to "Gran Turismo 7（PS5）",
                 "ace_windows" to "Assetto Corsa EVO（Windows版）",
                 "acr_windows" to "Assetto Corsa Rally（Windows版）",
-                "iracing_windows" to "iRacing（Windows版）",
+                "iracing_windows" to "iRacing",
             )
         var names: List<String?> = emptyList()
         composeRule.setContent {
@@ -93,7 +93,7 @@ class SimulatorDisplayTest {
                 "gt7_ps5" to "GT7",
                 "ace_windows" to "ACE (Win)",
                 "acr_windows" to "ACR (Win)",
-                "iracing_windows" to "iRacing (Win)",
+                "iracing_windows" to "iRacing",
             )
 
         cases.forEach { (simulatorId, expected) ->

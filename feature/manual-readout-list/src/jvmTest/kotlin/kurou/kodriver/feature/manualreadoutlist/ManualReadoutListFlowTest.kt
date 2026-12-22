@@ -73,7 +73,7 @@ class ManualReadoutListFlowTest {
     @Test
     fun `読み上げ可能なシミュレーターだけcanReadSetsを有効にする`() =
         runTest {
-            Simulator.entries.filter { it != Simulator.IracingWindows }.forEach { simulator ->
+            Simulator.entries.forEach { simulator ->
                 val flow =
                     ManualReadoutListFlow(
                         sets = MutableStateFlow(emptyList()),
@@ -84,7 +84,8 @@ class ManualReadoutListFlowTest {
                         hotkeyRegistrationState = unsupportedRegistrationState,
                     )
 
-                assertEquals(true, flow.uiState.first().canReadSets)
+                // iRacing は手動読み上げ非対応のため、読み上げ項目キーを登録していない。
+                assertEquals(simulator != Simulator.IracingWindows, flow.uiState.first().canReadSets)
             }
         }
 

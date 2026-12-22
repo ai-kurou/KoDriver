@@ -103,17 +103,17 @@ public fun simulatorLogoImage(simulatorId: String): Painter? =
 @Composable
 public fun simulatorPlatformLabel(simulatorId: String): String? =
     when (SimulatorUiId.require(simulatorId)) {
-        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows, SimulatorUiId.IracingWindows -> {
+        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows -> {
             stringResource(Res.string.platform_label_windows)
         }
 
-        SimulatorUiId.Gt7Ps5 -> {
+        SimulatorUiId.Gt7Ps5, SimulatorUiId.IracingWindows -> {
             null
         }
     }
 
 /**
- * ナビゲーション項目など表示幅が限られる場所向けの短縮名（"LMU (Win)"・"GT7"・"ACE (Win)"・"ACR (Win)"・"iRacing (Win)"）を返す。
+ * ナビゲーション項目など表示幅が限られる場所向けの短縮名（"LMU (Win)"・"GT7"・"ACE (Win)"・"ACR (Win)"・"iRacing"）を返す。
  * これらは略称であり翻訳対象ではないため文字列リソース化しない。
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
  */
@@ -123,5 +123,5 @@ public fun simulatorShortName(simulatorId: String): String =
         SimulatorUiId.Gt7Ps5 -> "GT7"
         SimulatorUiId.AceWindows -> "ACE (Win)"
         SimulatorUiId.AcrWindows -> "ACR (Win)"
-        SimulatorUiId.IracingWindows -> "iRacing (Win)"
+        SimulatorUiId.IracingWindows -> "iRacing"
     }

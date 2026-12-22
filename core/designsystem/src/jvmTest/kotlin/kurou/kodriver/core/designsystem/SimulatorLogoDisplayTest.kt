@@ -48,21 +48,20 @@ class SimulatorLogoDisplayTest {
                     "lmu_windows",
                     "ace_windows",
                     "acr_windows",
-                    "iracing_windows",
                 ).map { simulatorPlatformLabel(it) }
         }
 
-        assertEquals(listOf<String?>("Windows版", "Windows版", "Windows版", "Windows版"), labels)
+        assertEquals(listOf<String?>("Windows版", "Windows版", "Windows版"), labels)
     }
 
     @Test
-    fun `gt7_ps5はプラットフォーム名を返さない`() {
-        var gt7 by mutableStateOf<String?>("初期値")
+    fun `gt7_ps5とiracing_windowsはプラットフォーム名を返さない`() {
+        var labels: List<String?> = listOf("初期値")
         composeRule.setContent {
-            gt7 = simulatorPlatformLabel("gt7_ps5")
+            labels = listOf("gt7_ps5", "iracing_windows").map { simulatorPlatformLabel(it) }
         }
 
-        assertNull(gt7)
+        assertEquals(listOf<String?>(null, null), labels)
     }
 
     @Test

@@ -27,6 +27,6 @@ class ManualReadoutSetTitleTest {
             title = manualReadoutSetTitle(Simulator.IracingWindows, 1)
         }
 
-        assertEquals("iRacing (Win)セット1", title)
+        assertEquals("iRacingセット1", title)
     }
 }
