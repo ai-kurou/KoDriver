@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 class LmuWindowsRepositoryImplTest {
     private fun makeSource(
         reader: FakeWindowsSharedMemoryReader,
-        pollingIntervalMs: Long = 25L,
+        pollingIntervalMs: Long = 100L,
         reconnectIntervalMs: Long = 1_000L,
     ) = LmuWindowsSharedMemorySource(
         pollingIntervalMs = pollingIntervalMs,
@@ -76,7 +76,9 @@ class LmuWindowsRepositoryImplTest {
     fun `disconnect は reader の close を呼ぶ`() =
         runBlocking {
             val fake = FakeWindowsSharedMemoryReader(bufferSize = 135_000)
-            val repo = LmuWindowsRepositoryImpl(source = makeSource(fake))
+            // 間隔は本番の既定値で生成する。
+            val source = LmuWindowsSharedMemorySource(reader = fake, scope = CoroutineScope(SupervisorJob()))
+            val repo = LmuWindowsRepositoryImpl(source = source)
 
             repo.disconnect()
 
