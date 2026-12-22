@@ -370,9 +370,14 @@ private fun OtherResetEffects(
     DisposableEffect(Unit) {
         onDispose { currentOnResetResultConsumed() }
     }
-    LaunchedEffect(uiState.reset.resetSucceeded) {
-        val succeeded = uiState.reset.resetSucceeded ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(if (succeeded) successMessage else failureMessage)
+    LaunchedEffect(uiState.reset.status) {
+        val message =
+            when (uiState.reset.status) {
+                ResetStatus.Succeeded -> successMessage
+                ResetStatus.Failed -> failureMessage
+                ResetStatus.Idle, ResetStatus.Confirming, ResetStatus.Resetting -> return@LaunchedEffect
+            }
+        snackbarHostState.showSnackbar(message)
         currentOnResetResultConsumed()
     }
     if (uiState.reset.showResetConfirmDialog) {
@@ -395,9 +400,14 @@ private fun OtherAutoReadoutSettingsResetEffects(
     DisposableEffect(Unit) {
         onDispose { currentOnResetResultConsumed() }
     }
-    LaunchedEffect(uiState.autoReadoutSettingsReset.resetSucceeded) {
-        val succeeded = uiState.autoReadoutSettingsReset.resetSucceeded ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(if (succeeded) successMessage else failureMessage)
+    LaunchedEffect(uiState.autoReadoutSettingsReset.status) {
+        val message =
+            when (uiState.autoReadoutSettingsReset.status) {
+                ResetStatus.Succeeded -> successMessage
+                ResetStatus.Failed -> failureMessage
+                ResetStatus.Idle, ResetStatus.Confirming, ResetStatus.Resetting -> return@LaunchedEffect
+            }
+        snackbarHostState.showSnackbar(message)
         currentOnResetResultConsumed()
     }
     if (uiState.autoReadoutSettingsReset.showResetConfirmDialog) {
@@ -423,9 +433,14 @@ private fun OtherManualReadoutSettingsResetEffects(
     DisposableEffect(Unit) {
         onDispose { currentOnResetResultConsumed() }
     }
-    LaunchedEffect(uiState.manualReadoutSettingsReset.resetSucceeded) {
-        val succeeded = uiState.manualReadoutSettingsReset.resetSucceeded ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(if (succeeded) successMessage else failureMessage)
+    LaunchedEffect(uiState.manualReadoutSettingsReset.status) {
+        val message =
+            when (uiState.manualReadoutSettingsReset.status) {
+                ResetStatus.Succeeded -> successMessage
+                ResetStatus.Failed -> failureMessage
+                ResetStatus.Idle, ResetStatus.Confirming, ResetStatus.Resetting -> return@LaunchedEffect
+            }
+        snackbarHostState.showSnackbar(message)
         currentOnResetResultConsumed()
     }
     if (uiState.manualReadoutSettingsReset.showResetConfirmDialog) {

@@ -6,15 +6,6 @@ public data class OtherListResetUiState(
 ) {
     val showResetConfirmDialog: Boolean get() = status == ResetStatus.Confirming
     val isResetting: Boolean get() = status == ResetStatus.Resetting
-
-    /** 結果が未通知のときだけ、成功なら true・失敗なら false。それ以外は null。 */
-    val resetSucceeded: Boolean?
-        get() =
-            when (status) {
-                ResetStatus.Succeeded -> true
-                ResetStatus.Failed -> false
-                else -> null
-            }
 }
 
 /** 確認 → 実行 → 結果通知という初期化操作の進行状態。同時に成り立たない状態を排他的に表す。 */

@@ -49,7 +49,7 @@ class TelemetryLogListFlowTest {
             deleteState.update { TelemetryLogListDeleteState(status = TelemetryLogDeleteStatus.Succeeded) }
             pendingDeleteLogId.update { 1L }
             selectedSimulator.update { Simulator.AceWindows }
-            val updated = flow.uiState.first { it.deleteSucceeded == true }
+            val updated = flow.uiState.first { it.deleteStatus == TelemetryLogDeleteStatus.Succeeded }
             assertEquals(1L, updated.pendingDeleteLogId)
             assertEquals(Simulator.AceWindows, updated.selectedSimulator)
 
