@@ -1,0 +1,12 @@
+digraph G {
+  rankdir=TB
+  node [shape=box, style="rounded,filled"]
+  ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:iracing-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=2.5]
+  ":core:iracing-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:windows-shared-memory" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
+  ":core:iracing-windows-data" -> ":core:domain"
+  ":core:iracing-windows-data" -> ":core:iracing-windows-domain"
+  ":core:iracing-windows-data" -> ":core:windows-shared-memory"
+  ":core:iracing-windows-domain" -> ":core:domain"
+}

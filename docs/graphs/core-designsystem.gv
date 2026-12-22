@@ -21,6 +21,7 @@ digraph G {
   ":feature:gt7-ps5-auto-readout-remaining-fuel-laps-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-auto-readout-tyre-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-wear-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -81,6 +82,7 @@ digraph G {
   ":feature:gt7-ps5-auto-readout-remaining-fuel-laps-detail" -> ":core:designsystem"
   ":feature:gt7-ps5-auto-readout-tyre-temperature-detail" -> ":core:designsystem"
   ":feature:gt7-ps5-debug-state-detail" -> ":core:designsystem"
+  ":feature:iracing-windows-debug-state-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-brake-wear-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-ffb-clipping-detail" -> ":core:designsystem"
