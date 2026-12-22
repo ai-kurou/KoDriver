@@ -32,13 +32,12 @@ internal data class ConnectionBannerUiState(
 /**
  * ConnectionBanner の遷移先を表す。
  */
-internal sealed interface ConnectionBannerNavigationTarget {
-    public data object ConsoleIp : ConnectionBannerNavigationTarget
-
-    public data object ServerIp : ConnectionBannerNavigationTarget
+internal enum class ConnectionBannerNavigationTarget {
+    ConsoleIp,
+    ServerIp,
 
     /** ローカルネットワークの権限が未許可のとき。遷移ではなく権限の要求（拒否済みなら設定画面）を行う。 */
-    public data object AccessLocalNetworkPermission : ConnectionBannerNavigationTarget
+    AccessLocalNetworkPermission,
 }
 
 /**
