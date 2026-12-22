@@ -333,7 +333,7 @@ class ManualReadoutListViewModelTest {
         runTest(dispatcher) {
             every { repository.observeSets() } returns MutableStateFlow(emptyList())
             every { layoutRepository.observeManualReadoutPlayButtonLayoutEnabled() } returns MutableStateFlow(false)
-            Simulator.entries.forEach { simulator ->
+            Simulator.entries.filter { it != Simulator.IracingWindows }.forEach { simulator ->
                 val request = ManualReadoutRequest(simulator, "set-1")
                 coEvery { requestRepository.request(request) } returns Unit
                 val viewModel =

@@ -220,6 +220,11 @@ class AppScreenViewModelTest {
                         emptyFlow()
                     }
             }
+
+            // iRacing はテレメトリの読み取りが未実装で、スタブする Repository がない。
+            Simulator.IracingWindows -> {
+                // 何もスタブしない。
+            }
         }
     }
 

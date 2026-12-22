@@ -73,7 +73,7 @@ class ManualReadoutListFlowTest {
     @Test
     fun `読み上げ可能なシミュレーターだけcanReadSetsを有効にする`() =
         runTest {
-            Simulator.entries.forEach { simulator ->
+            Simulator.entries.filter { it != Simulator.IracingWindows }.forEach { simulator ->
                 val flow =
                     ManualReadoutListFlow(
                         sets = MutableStateFlow(emptyList()),

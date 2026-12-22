@@ -151,6 +151,17 @@ class SpeechRecognitionViewModelManualReadoutTest {
     }
 
     @Test
+    fun `iRacingを選択中なら語句に一致しても依頼しない`() {
+        simulatorRepository.selected.value = Simulator.IracingWindows
+        val viewModel = createListeningViewModel()
+
+        events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("ブレーキ温度を教えて")))
+
+        assertEquals(emptyList(), itemRequestRepository.requests)
+        assertEquals(SpeechRecognitionStatus.CommandWaiting, viewModel.uiState.value.status)
+    }
+
+    @Test
     fun `選択中でないシミュレーターの語句だけに一致したときは依頼せずコマンド待ちを続ける`() {
         simulatorRepository.selected.value = Simulator.Gt7Ps5
         val viewModel = createListeningViewModel()

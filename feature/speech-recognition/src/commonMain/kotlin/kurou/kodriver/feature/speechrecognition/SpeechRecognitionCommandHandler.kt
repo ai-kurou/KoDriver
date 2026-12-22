@@ -60,9 +60,15 @@ private suspend fun RequestManualReadoutItemUseCase.requestMatchedReadouts(
     val match =
         when (selected) {
             Simulator.LmuWindows -> matchLmuWindowsManualReadoutPhrase(candidates)
+
             Simulator.Gt7Ps5 -> matchGt7Ps5ManualReadoutPhrase(candidates)
+
             Simulator.AceWindows -> matchAceWindowsManualReadoutPhrase(candidates)
+
             Simulator.AcrWindows -> matchAcrWindowsManualReadoutPhrase(candidates)
+
+            // 手動読み上げ・音声コマンドは iRacing では未対応。
+            Simulator.IracingWindows -> null
         } ?: return false
     this(ManualReadoutItemRequest(selected, match.itemKey, playStartSound = false, matchedPhrase = match.phrase))
     return true

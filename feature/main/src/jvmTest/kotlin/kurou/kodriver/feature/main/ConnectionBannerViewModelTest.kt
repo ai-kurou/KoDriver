@@ -223,9 +223,15 @@ private class BannerFakes(
     fun setConnected(simulator: Simulator) {
         when (simulator) {
             Simulator.LmuWindows -> lmu.isConnected = true
+
             Simulator.AceWindows -> ace.isConnected = true
+
             Simulator.Gt7Ps5 -> gt7.isConnected = true
+
             Simulator.AcrWindows -> acr.isConnected = true
+
+            // iRacing の接続判定は未実装のため、設定する対象がない。
+            Simulator.IracingWindows -> Unit
         }
     }
 }

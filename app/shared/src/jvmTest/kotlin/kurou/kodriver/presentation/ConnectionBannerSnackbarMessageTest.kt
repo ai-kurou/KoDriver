@@ -8,9 +8,12 @@ import kurou.kodriver.app.shared.generated.resources.acr_disconnected
 import kurou.kodriver.app.shared.generated.resources.auto_switched_ace
 import kurou.kodriver.app.shared.generated.resources.auto_switched_acr
 import kurou.kodriver.app.shared.generated.resources.auto_switched_gt7
+import kurou.kodriver.app.shared.generated.resources.auto_switched_iracing
 import kurou.kodriver.app.shared.generated.resources.auto_switched_lmu
 import kurou.kodriver.app.shared.generated.resources.gt7_connected
 import kurou.kodriver.app.shared.generated.resources.gt7_disconnected
+import kurou.kodriver.app.shared.generated.resources.iracing_connected
+import kurou.kodriver.app.shared.generated.resources.iracing_disconnected
 import kurou.kodriver.app.shared.generated.resources.lmu_connected
 import kurou.kodriver.app.shared.generated.resources.lmu_disconnected
 import kurou.kodriver.feature.main.ConnectionBannerSimulatorKind
@@ -24,6 +27,7 @@ class ConnectionBannerSnackbarMessageTest {
             ConnectionBannerSimulatorKind.GT7 to (Res.string.gt7_connected to Res.string.gt7_disconnected),
             ConnectionBannerSimulatorKind.ACE to (Res.string.ace_connected to Res.string.ace_disconnected),
             ConnectionBannerSimulatorKind.ACR to (Res.string.acr_connected to Res.string.acr_disconnected),
+            ConnectionBannerSimulatorKind.IRACING to (Res.string.iracing_connected to Res.string.iracing_disconnected),
             ConnectionBannerSimulatorKind.LMU to (Res.string.lmu_connected to Res.string.lmu_disconnected),
         ).forEach { (kind, expected) ->
             assertEquals(expected.first, connectionBannerSnackbarConnectedMessageRes(kind), "$kind の接続文言")
@@ -37,6 +41,7 @@ class ConnectionBannerSnackbarMessageTest {
             "gt7_ps5" to Res.string.auto_switched_gt7,
             "ace_windows" to Res.string.auto_switched_ace,
             "acr_windows" to Res.string.auto_switched_acr,
+            "iracing_windows" to Res.string.auto_switched_iracing,
             "lmu_windows" to Res.string.auto_switched_lmu,
         ).forEach { (id, expected) ->
             assertEquals(expected, autoSwitchedSnackbarMessageRes(id), id)

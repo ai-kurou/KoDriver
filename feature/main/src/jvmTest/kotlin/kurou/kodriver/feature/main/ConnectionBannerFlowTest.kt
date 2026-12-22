@@ -239,6 +239,18 @@ class ConnectionBannerFlowTest {
             assertEquals(2, checks)
         }
 
+    @Test
+    fun `iRacingは接続判定を行わず未確認のまま表示する`() =
+        runTest {
+            val flow = createFlow(MutableStateFlow(Simulator.IracingWindows))
+
+            assertEquals(
+                ConnectionBannerVmUiState(ConnectionBannerVmStatus.UNCHECKED, Simulator.IracingWindows),
+                flow.uiState.first(),
+            )
+            confirmVerified(lmuChecker, aceChecker, acrChecker)
+        }
+
     private fun createFlow(
         selectedSimulator: Flow<Simulator>,
         consoleAddress: Flow<String?> = flow { error("GT7以外では購読しない") },

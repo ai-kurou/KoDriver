@@ -46,6 +46,11 @@ internal class ConnectionBannerFlow(
                             .statusFlow()
                             .map { ConnectionBannerVmUiState(it, simulator) }
                     }
+
+                    Simulator.IracingWindows -> {
+                        // 接続判定は後続の PR で実装する。それまでは未確認のまま表示する。
+                        flowOf(ConnectionBannerVmUiState(ConnectionBannerVmStatus.UNCHECKED, simulator))
+                    }
                 }
             }
 

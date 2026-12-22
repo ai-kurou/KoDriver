@@ -81,6 +81,7 @@ import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_reado
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_ace
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_acr
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_gt7
+import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_iracing
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_lmu
 import org.jetbrains.compose.resources.stringResource
 
@@ -463,6 +464,7 @@ internal fun manualReadoutSetTitle(
         Simulator.Gt7Ps5 -> stringResource(Res.string.manual_readout_list_set_title_gt7, setNumber)
         Simulator.AceWindows -> stringResource(Res.string.manual_readout_list_set_title_ace, setNumber)
         Simulator.AcrWindows -> stringResource(Res.string.manual_readout_list_set_title_acr, setNumber)
+        Simulator.IracingWindows -> stringResource(Res.string.manual_readout_list_set_title_iracing, setNumber)
     }
 
 /** 詳細を開いている行の再タップは詳細を閉じ、それ以外の行のタップは詳細を開く。 */

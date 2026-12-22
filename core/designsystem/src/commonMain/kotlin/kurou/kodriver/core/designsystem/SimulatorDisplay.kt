@@ -10,6 +10,8 @@ import kurou.kodriver.core.designsystem.generated.resources.acr_large
 import kurou.kodriver.core.designsystem.generated.resources.gt7
 import kurou.kodriver.core.designsystem.generated.resources.gt7_large
 import kurou.kodriver.core.designsystem.generated.resources.gt7_logo
+import kurou.kodriver.core.designsystem.generated.resources.iracing
+import kurou.kodriver.core.designsystem.generated.resources.iracing_large
 import kurou.kodriver.core.designsystem.generated.resources.lmu
 import kurou.kodriver.core.designsystem.generated.resources.lmu_large
 import kurou.kodriver.core.designsystem.generated.resources.lmu_logo
@@ -17,6 +19,7 @@ import kurou.kodriver.core.designsystem.generated.resources.platform_label_windo
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_ace_windows
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_acr_windows
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_gt7_ps5
+import kurou.kodriver.core.designsystem.generated.resources.simulator_name_iracing_windows
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_lmu_windows
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -32,6 +35,7 @@ internal enum class SimulatorUiId(
     Gt7Ps5("gt7_ps5"),
     AceWindows("ace_windows"),
     AcrWindows("acr_windows"),
+    IracingWindows("iracing_windows"),
     ;
 
     companion object {
@@ -52,6 +56,7 @@ public fun simulatorDisplayName(simulatorId: String): String =
         SimulatorUiId.Gt7Ps5 -> stringResource(Res.string.simulator_name_gt7_ps5)
         SimulatorUiId.AceWindows -> stringResource(Res.string.simulator_name_ace_windows)
         SimulatorUiId.AcrWindows -> stringResource(Res.string.simulator_name_acr_windows)
+        SimulatorUiId.IracingWindows -> stringResource(Res.string.simulator_name_iracing_windows)
     }
 
 /** [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。 */
@@ -62,6 +67,7 @@ public fun simulatorIcon(simulatorId: String): Painter =
         SimulatorUiId.LmuWindows -> painterResource(Res.drawable.lmu)
         SimulatorUiId.AceWindows -> painterResource(Res.drawable.ace)
         SimulatorUiId.AcrWindows -> painterResource(Res.drawable.acr)
+        SimulatorUiId.IracingWindows -> painterResource(Res.drawable.iracing)
     }
 
 /**
@@ -75,6 +81,7 @@ public fun simulatorLargeImage(simulatorId: String): Painter =
         SimulatorUiId.LmuWindows -> painterResource(Res.drawable.lmu_large)
         SimulatorUiId.AceWindows -> painterResource(Res.drawable.ace_large)
         SimulatorUiId.AcrWindows -> painterResource(Res.drawable.acr_large)
+        SimulatorUiId.IracingWindows -> painterResource(Res.drawable.iracing_large)
     }
 
 /**
@@ -86,7 +93,7 @@ public fun simulatorLogoImage(simulatorId: String): Painter? =
     when (SimulatorUiId.require(simulatorId)) {
         SimulatorUiId.Gt7Ps5 -> painterResource(Res.drawable.gt7_logo)
         SimulatorUiId.LmuWindows -> painterResource(Res.drawable.lmu_logo)
-        SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows -> null
+        SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows, SimulatorUiId.IracingWindows -> null
     }
 
 /**
@@ -96,7 +103,7 @@ public fun simulatorLogoImage(simulatorId: String): Painter? =
 @Composable
 public fun simulatorPlatformLabel(simulatorId: String): String? =
     when (SimulatorUiId.require(simulatorId)) {
-        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows -> {
+        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows, SimulatorUiId.IracingWindows -> {
             stringResource(Res.string.platform_label_windows)
         }
 
@@ -106,7 +113,7 @@ public fun simulatorPlatformLabel(simulatorId: String): String? =
     }
 
 /**
- * ナビゲーション項目など表示幅が限られる場所向けの短縮名（"LMU (Win)"・"GT7"・"ACE (Win)"・"ACR (Win)"）を返す。
+ * ナビゲーション項目など表示幅が限られる場所向けの短縮名（"LMU (Win)"・"GT7"・"ACE (Win)"・"ACR (Win)"・"iRacing (Win)"）を返す。
  * これらは略称であり翻訳対象ではないため文字列リソース化しない。
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
  */
@@ -116,4 +123,5 @@ public fun simulatorShortName(simulatorId: String): String =
         SimulatorUiId.Gt7Ps5 -> "GT7"
         SimulatorUiId.AceWindows -> "ACE (Win)"
         SimulatorUiId.AcrWindows -> "ACR (Win)"
+        SimulatorUiId.IracingWindows -> "iRacing (Win)"
     }

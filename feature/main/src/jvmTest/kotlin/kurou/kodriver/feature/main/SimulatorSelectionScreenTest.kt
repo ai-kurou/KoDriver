@@ -34,6 +34,7 @@ class SimulatorSelectionScreenTest {
             "Gran Turismo 7（PS5）",
             "Assetto Corsa EVO（Windows版）",
             "Assetto Corsa Rally（Windows版）",
+            "iRacing（Windows版）",
         ).forEach { name ->
             rule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(hasContentDescription(name))
             rule.onNode(hasContentDescription(name)).assertExists()
@@ -70,7 +71,7 @@ class SimulatorSelectionScreenTest {
             SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
         }
 
-        rule.onAllNodes(hasText("Windows版")).assertCountEquals(3)
+        rule.onAllNodes(hasText("Windows版")).assertCountEquals(4)
     }
 
     @Test

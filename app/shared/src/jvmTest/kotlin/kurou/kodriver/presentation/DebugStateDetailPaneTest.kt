@@ -65,9 +65,13 @@ class DebugStateDetailPaneTest {
     }
 
     @Test
-    fun `未知のシミュレーターIDではどのペインも表示しない`() {
-        rule.setContent { TestDebugStateDetailPane("unknown") }
-        ALL_TEXTS.forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+    fun `未知のシミュレーターIDとiRacingではどのペインも表示しない`() {
+        var simulatorId by mutableStateOf("unknown")
+        rule.setContent { TestDebugStateDetailPane(simulatorId) }
+        listOf("unknown", "iracing_windows").forEach { id ->
+            rule.runOnIdle { simulatorId = id }
+            ALL_TEXTS.forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+        }
     }
 
     @Test

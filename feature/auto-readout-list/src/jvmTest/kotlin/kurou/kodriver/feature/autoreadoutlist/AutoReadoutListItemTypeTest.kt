@@ -25,4 +25,9 @@ class AutoReadoutListItemTypeTest {
     fun `読み上げ項目が未実装のACRはfromIdがnullを返す`() {
         assertNull(AutoReadoutListItemType.fromId(Simulator.AcrWindows, LmuWindowsReadoutItemKey.Flag.Root))
     }
+
+    @Test
+    fun `読み上げ項目が未実装のiRacingはfromIdがnullを返す`() {
+        assertNull(AutoReadoutListItemType.fromId(Simulator.IracingWindows, LmuWindowsReadoutItemKey.Flag.Root))
+    }
 }
