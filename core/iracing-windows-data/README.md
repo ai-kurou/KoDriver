@@ -4,7 +4,16 @@ iRacing（Windows）向けのデータ実装を提供する Kotlin Multiplatform
 
 iRacing の共有メモリ（`Local\IRSDKMemMapFileName`）は、ヘッダーに変数の定義（名前・型・オフセット）が並ぶ可変レイアウトで、値はリングバッファのうち `tickCount` が最大の1つから読む。LMU / ACE / ACR のような固定オフセットの Mapper は流用できないため、`parser` パッケージの純粋なパーサで読む。
 
-現時点の実装は JVM 側のパーサ（`internal`）だけで、Repository・Source・Mapper、Android の WebSocket 受信は後続の PR で実装する。
+現時点の実装は JVM 側の共有メモリ読み取り（`internal`）で、Koin への登録と接続バナーへの配線（PR 5）、Android の WebSocket 受信は後続の PR で実装する。
+
+## 共有メモリ読み取り（JVM）
+
+- `IracingWindowsSharedMemorySource`: `Local\IRSDKMemMapFileName` を `SharedMemoryPollingSource` でポーリングし、最新バッファの `tickCount` が変わるたびにバッファを配信する（変化判定は `IracingWindowsHeaderReader.latestTickCount`）。`sharedMappedFlow` で、変換を購読の数によらず1回にまとめる。
+- 接続判定（`isConnected()`）: `SharedMemoryConnectionMonitor` に最新バッファの `tickCount` を読ませ、`IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS` 以上変化しなければ切断とみなす。さらにヘッダーの `status` の接続ビットが立っていることを条件にする。共有メモリが開けない場合（Windows 以外を含む）は false になる。
+- `IracingWindowsMapper`: パーサの `IracingWindowsFrame` を `IracingWindowsStatusData` / `IracingWindowsTelemetryData` に変換する。変数が見つからない・型が違う場合は初期値（false・0）にする。
+- `IracingWindowsStatusRepositoryImpl` / `IracingWindowsTelemetryRepositoryImpl`: それぞれ専用のパーサ（変数表のキャッシュを持つ）で変換する。
+- セッション情報（YAML の `sessionInfo`）は読まない。
+- 1ティックごとに共有メモリ全体（約1.1MiB）をヒープへコピーする。iRacing は 60Hz で更新され、既存のポーリング間隔（25ms）では毎秒最大40回、約45MiB/s になる。負荷が問題になった場合は、最新バッファだけをコピーする reader を別PRで検討する。
 
 ## パーサ（`parser` パッケージ）
 
