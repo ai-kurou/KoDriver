@@ -5,16 +5,19 @@ import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.model.Simulator
 
 /** 登録済みの手動読み上げ対応シミュレーターごとの項目定義。 */
-internal val manualReadoutItemDefinitions: Map<String, Map<String, ManualReadoutItemDefinition>>
-    get() = ReadoutItemKeyRegistry.manualReadoutSpecs.associate { (id, spec) -> id to spec.itemDefinitions }
+internal val manualReadoutItemDefinitions: Map<Simulator, Map<String, ManualReadoutItemDefinition>>
+    get() =
+        ReadoutItemKeyRegistry.manualReadoutSpecs
+            .mapNotNull { (id, spec) -> Simulator.fromId(id)?.let { it to spec.itemDefinitions } }
+            .toMap()
 
 internal fun manualReadoutItemKeys(simulator: Simulator): List<String> =
-    manualReadoutItemDefinitions[simulator.id]?.keys.orEmpty().toList()
+    manualReadoutItemDefinitions[simulator]?.keys.orEmpty().toList()
 
 internal fun manualReadoutItemDefinition(
     simulator: Simulator,
     itemKey: String,
-): ManualReadoutItemDefinition? = manualReadoutItemDefinitions[simulator.id]?.get(itemKey)
+): ManualReadoutItemDefinition? = manualReadoutItemDefinitions[simulator]?.get(itemKey)
 
 internal fun manualReadoutItemTextDefault(
     simulator: Simulator,

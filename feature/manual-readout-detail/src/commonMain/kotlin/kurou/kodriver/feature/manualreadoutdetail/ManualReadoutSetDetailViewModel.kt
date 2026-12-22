@@ -88,7 +88,7 @@ internal class ManualReadoutSetDetailViewModel(
         val state = uiState.value
         val key =
             state.selectedItemKeys.firstOrNull()?.let {
-                manualReadoutItemDefinitions[simulator.id]?.get(it)?.eventKey ?: ReadoutItemKey.fromValue(it)
+                manualReadoutItemDefinitions[simulator]?.get(it)?.eventKey ?: ReadoutItemKey.fromValue(it)
             } ?: return
         preview.onPreviewClicked(manualReadoutPreview(state), key)
     }
