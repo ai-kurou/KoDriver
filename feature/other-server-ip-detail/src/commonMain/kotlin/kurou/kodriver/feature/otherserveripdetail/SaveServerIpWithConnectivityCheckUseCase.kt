@@ -4,14 +4,11 @@ import kurou.kodriver.domain.runCapturingErrorsOrNull
 import kurou.kodriver.domain.serverconnection.usecase.CheckServerConnectivityUseCase
 import kurou.kodriver.domain.serverconnection.usecase.SaveServerIpUseCase
 
-internal sealed interface SaveServerIpResult {
-    data object Saved : SaveServerIpResult
-
-    data object InvalidIp : SaveServerIpResult
-
-    data object Unreachable : SaveServerIpResult
-
-    data object SaveFailed : SaveServerIpResult
+internal enum class SaveServerIpResult {
+    Saved,
+    InvalidIp,
+    Unreachable,
+    SaveFailed,
 }
 
 internal class SaveServerIpWithConnectivityCheckUseCase(
