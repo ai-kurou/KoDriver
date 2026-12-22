@@ -7,14 +7,11 @@ private val EMAIL_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
 
 internal fun isValidEmail(email: String): Boolean = EMAIL_REGEX.matches(email)
 
-public sealed interface FeedbackSendStatus {
-    public data object Idle : FeedbackSendStatus
-
-    public data object Sending : FeedbackSendStatus
-
-    public data object Sent : FeedbackSendStatus
-
-    public data object Failed : FeedbackSendStatus
+public enum class FeedbackSendStatus {
+    Idle,
+    Sending,
+    Sent,
+    Failed,
 }
 
 public data class OtherFeedbackDetailUiState(

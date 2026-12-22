@@ -9,19 +9,19 @@ public data class OtherListResetUiState(
 }
 
 /** 確認 → 実行 → 結果通知という初期化操作の進行状態。同時に成り立たない状態を排他的に表す。 */
-public sealed interface ResetStatus {
+public enum class ResetStatus {
     /** 操作をしていない。 */
-    public data object Idle : ResetStatus
+    Idle,
 
     /** 確認ダイアログを表示している。 */
-    public data object Confirming : ResetStatus
+    Confirming,
 
     /** 実行中。 */
-    public data object Resetting : ResetStatus
+    Resetting,
 
     /** 成功した。結果は未通知。 */
-    public data object Succeeded : ResetStatus
+    Succeeded,
 
     /** 失敗した。結果は未通知。 */
-    public data object Failed : ResetStatus
+    Failed,
 }

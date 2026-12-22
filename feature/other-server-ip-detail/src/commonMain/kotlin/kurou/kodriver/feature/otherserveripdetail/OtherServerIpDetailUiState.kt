@@ -21,19 +21,19 @@ public data class OtherServerIpDetailUiState(
 }
 
 /** サーバーIPの保存操作の進行状態。同時に成り立たない状態を1つの型で排他的に表す。 */
-public sealed interface ServerIpSaveStatus {
+public enum class ServerIpSaveStatus {
     /** 保存操作をしていない。 */
-    public data object Idle : ServerIpSaveStatus
+    Idle,
 
     /** 疎通確認中。 */
-    public data object Checking : ServerIpSaveStatus
+    Checking,
 
     /** 疎通確認でサーバーに届かなかった。確認のうえ、そのまま保存できる。 */
-    public data object Unreachable : ServerIpSaveStatus
+    Unreachable,
 
     /** 保存に失敗した。 */
-    public data object Failed : ServerIpSaveStatus
+    Failed,
 
     /** 保存が完了した。 */
-    public data object Saved : ServerIpSaveStatus
+    Saved,
 }
