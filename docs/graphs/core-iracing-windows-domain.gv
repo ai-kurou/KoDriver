@@ -6,6 +6,7 @@ digraph G {
   ":core:iracing-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=2.5]
   ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:main" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":core:iracing-windows-data" -> ":core:domain"
   ":core:iracing-windows-data" -> ":core:iracing-windows-domain"
   ":core:iracing-windows-domain" -> ":core:domain"
@@ -13,4 +14,6 @@ digraph G {
   ":feature:iracing-windows-debug-state-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-narrator" -> ":core:domain"
   ":feature:iracing-windows-narrator" -> ":core:iracing-windows-domain"
+  ":feature:main" -> ":core:domain"
+  ":feature:main" -> ":core:iracing-windows-domain"
 }
