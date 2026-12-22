@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import kurou.kodriver.feature.acewindowsdebugstatedetail.AceWindowsDebugStateDetailPane
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.AcrWindowsDebugStateDetailPane
 import kurou.kodriver.feature.gt7ps5debugstatedetail.Gt7Ps5DebugStateDetailPane
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.IracingWindowsDebugStateDetailPane
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.LmuWindowsDebugStateDetailPane
 import kurou.kodriver.feature.otherandroidaudiousagedetail.OtherAndroidAudioUsageDetailPane
 import kurou.kodriver.feature.otherconsoleipdetail.OtherConsoleIpDetailPane
@@ -76,18 +77,17 @@ internal fun DebugStateDetailPane(
     acrWindowsPane: @Composable (canNavigateBack: Boolean, onBack: () -> Unit) -> Unit = { canBack, back ->
         AcrWindowsDebugStateDetailPane(canBack, back)
     },
+    iracingWindowsPane: @Composable (canNavigateBack: Boolean, onBack: () -> Unit) -> Unit = { canBack, back ->
+        IracingWindowsDebugStateDetailPane(canBack, back)
+    },
 ) {
     when (debugStateDetailType(selectedSimulatorId)) {
         DebugStateDetailType.LMU_WINDOWS -> lmuWindowsPane(canNavigateBack, onBack)
-
         DebugStateDetailType.GT7_PS5 -> gt7Ps5Pane(canNavigateBack, onBack)
-
         DebugStateDetailType.ACE_WINDOWS -> aceWindowsPane(canNavigateBack, onBack)
-
         DebugStateDetailType.ACR_WINDOWS -> acrWindowsPane(canNavigateBack, onBack)
-
-        // iRacing のデバッグ状態ペインは後続の PR で実装する。それまでは何も表示しない。
-        DebugStateDetailType.IRACING_WINDOWS, DebugStateDetailType.UNKNOWN -> Unit
+        DebugStateDetailType.IRACING_WINDOWS -> iracingWindowsPane(canNavigateBack, onBack)
+        DebugStateDetailType.UNKNOWN -> Unit
     }
 }
 

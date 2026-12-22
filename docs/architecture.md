@@ -35,7 +35,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:gt7-ps5-data` | GT7 PS5 UDP テレメトリ読み取り・設定永続化・リポジトリ実装（JVM / Android） | [図](graphs/core-gt7-ps5-data.svg) |
 | `:core:ace-windows-data` | Assetto Corsa EVO Windows共有メモリ読み取り・設定永続化・Android WebSocketクライアント（JVM / Android） | [図](graphs/core-ace-windows-data.svg) |
 | `:core:acr-windows-data` | ACR（Assetto Corsa Rally）向けのデータ実装（共有メモリの読み取り・Android WebSocketクライアント） | [図](graphs/core-acr-windows-data.svg) |
-| `:core:iracing-windows-data` | iRacing（Windows）向けのデータ実装（共有メモリの読み取り。Android の受信は未実装） | [図](graphs/core-iracing-windows-data.svg) |
+| `:core:iracing-windows-data` | iRacing（Windows）向けのデータ実装（共有メモリの読み取り。Android は受信が未実装で、No-Op を登録） | [図](graphs/core-iracing-windows-data.svg) |
 | `:core:device-volume-data` | 端末（OS）のマスター音量取得・設定のリポジトリ実装 | [図](graphs/core-device-volume-data.svg) |
 | `:core:server-discovery-data` | LAN 内の Windows 版 KoDriver サーバーの検出（Desktop は jmDNS、Android は NsdManager）・PS5 の検出（UDP ブロードキャスト）と TCP 疎通確認のリポジトリ実装 | [図](graphs/core-server-discovery-data.svg) |
 | `:core:speech-recognition-data` | マイク入力（Desktop は Java Sound）・音声認識（Android・Desktop とも Vosk）・マイク権限のリポジトリ実装 | [図](graphs/core-speech-recognition-data.svg) |
@@ -50,7 +50,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:gt7-ps5-debug-state-detail` | GT7（PS5）専用のデバッグ状態表示（6枚のカード・状態集約・カード順序保存。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-gt7-ps5-debug-state-detail.svg) |
 | `:feature:ace-windows-debug-state-detail` | ACEのデバッグ状態表示（9枚のカード・状態集約・カード順序保存を備える専用モジュール。「その他」タブのバージョンを5回タップすると選択中のシミュレーターのペインを表示） | [図](graphs/feature-ace-windows-debug-state-detail.svg) |
 | `:feature:acr-windows-debug-state-detail` | ACR（Assetto Corsa Rally）専用のデバッグ状態表示 | [図](graphs/feature-acr-windows-debug-state-detail.svg) |
-| `:feature:iracing-windows-debug-state-detail` | iRacing（Windows）専用のデバッグ状態表示（現時点では枠のみ） | [図](graphs/feature-iracing-windows-debug-state-detail.svg) |
+| `:feature:iracing-windows-debug-state-detail` | iRacing（Windows）専用のデバッグ状態表示 | [図](graphs/feature-iracing-windows-debug-state-detail.svg) |
 | `:feature:main` | アプリ全体のメイン画面状態管理（接続バナー・音量警告・シミュレーター切り替え・ウィンドウ位置・手動タブのホットキー警告バッジ） | [図](graphs/feature-main.svg) |
 | `:feature:speech-recognition` | 音声認識（ウェイクワード方式）の状態管理・チップ・状態カード・コマンド照合・入力デバイス選択 | [図](graphs/feature-speech-recognition.svg) |
 | `:feature:server-connection` | KoDriver サーバー（Ktor）への接続状態確認を担当する | [図](graphs/feature-server-connection.svg) |
