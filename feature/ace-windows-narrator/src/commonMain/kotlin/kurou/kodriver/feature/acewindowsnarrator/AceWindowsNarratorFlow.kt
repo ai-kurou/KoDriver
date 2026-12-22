@@ -42,6 +42,6 @@ internal class AceWindowsNarratorFlow(
     /** ACE 非選択時は値を補完せず、購読中のテレメトリをキャンセルする。 */
     fun <T> telemetry(observeTelemetry: () -> Flow<T>): Flow<T> =
         selectedSimulator.flatMapLatest { simulator ->
-            if (simulator !is Simulator.AceWindows) emptyFlow() else observeTelemetry()
+            if (simulator != Simulator.AceWindows) emptyFlow() else observeTelemetry()
         }
 }

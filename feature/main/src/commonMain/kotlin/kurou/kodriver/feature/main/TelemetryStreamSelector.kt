@@ -15,8 +15,8 @@ internal fun selectTelemetryStream(
     observeAcrWindowsStatus: ObserveAcrWindowsStatusUseCase,
 ): Flow<*> =
     when (simulator) {
-        is Simulator.LmuWindows -> observeLmuWindows()
-        is Simulator.Gt7Ps5 -> observeGt7Ps5()
-        is Simulator.AceWindows -> observeAceWindowsStatus()
-        is Simulator.AcrWindows -> observeAcrWindowsStatus()
+        Simulator.LmuWindows -> observeLmuWindows()
+        Simulator.Gt7Ps5 -> observeGt7Ps5()
+        Simulator.AceWindows -> observeAceWindowsStatus()
+        Simulator.AcrWindows -> observeAcrWindowsStatus()
     }

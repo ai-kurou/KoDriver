@@ -187,7 +187,7 @@ internal class AcrWindowsNarratorViewModel(
         selectedSimulator
             .flatMapLatest { simulator ->
                 latestVehicle = null
-                if (simulator !is Simulator.AcrWindows) emptyFlow() else brakeTemperatureUseCases.observeVehicle()
+                if (simulator != Simulator.AcrWindows) emptyFlow() else brakeTemperatureUseCases.observeVehicle()
             }.onEachCapturingErrors { vehicle ->
                 val state = narratorState
                 val settings = currentSettings()
@@ -226,7 +226,7 @@ internal class AcrWindowsNarratorViewModel(
                     )
                 eventProcessor.resetStageProgress()
                 latestStageProgress = null
-                if (simulator !is Simulator.AcrWindows) {
+                if (simulator != Simulator.AcrWindows) {
                     emptyFlow()
                 } else {
                     remainingDistanceUseCases.observeStageProgress().onEachCapturingErrors { progress ->
@@ -296,7 +296,7 @@ internal class AcrWindowsNarratorViewModel(
         playStartSound: Boolean = true,
         narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
-        if (selectedSimulator.value !is Simulator.AcrWindows) return false
+        if (selectedSimulator.value != Simulator.AcrWindows) return false
         val observedAtMs = currentTimeMs()
         val vehicle =
             latestVehicle

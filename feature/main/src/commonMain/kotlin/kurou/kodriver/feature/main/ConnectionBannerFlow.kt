@@ -25,23 +25,23 @@ internal class ConnectionBannerFlow(
         selectedSimulator
             .flatMapLatest { simulator ->
                 when (simulator) {
-                    is Simulator.LmuWindows -> {
+                    Simulator.LmuWindows -> {
                         checkLmuConnection
                             .statusFlow()
                             .map { ConnectionBannerVmUiState(it, simulator) }
                     }
 
-                    is Simulator.Gt7Ps5 -> {
+                    Simulator.Gt7Ps5 -> {
                         gt7ConnectionFlow(simulator)
                     }
 
-                    is Simulator.AceWindows -> {
+                    Simulator.AceWindows -> {
                         checkAceConnection
                             .statusFlow()
                             .map { ConnectionBannerVmUiState(it, simulator) }
                     }
 
-                    is Simulator.AcrWindows -> {
+                    Simulator.AcrWindows -> {
                         checkAcrConnection
                             .statusFlow()
                             .map { ConnectionBannerVmUiState(it, simulator) }
