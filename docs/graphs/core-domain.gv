@@ -241,6 +241,7 @@ digraph G {
   ":feature:iracing-windows-debug-state-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-narrator" -> ":core:domain"
   ":feature:iracing-windows-narrator" -> ":core:iracing-windows-domain"
+  ":feature:iracing-windows-narrator" -> ":core:manual-readout-domain"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:domain"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:auto-readout-domain"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:lmu-windows-domain"
