@@ -22,6 +22,7 @@ import kurou.kodriver.domain.gt7ps5.model.gt7Ps5ManualReadoutItemTextDefault
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemKeys
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemTextDefault
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
@@ -118,7 +119,8 @@ class ManualReadoutSetDetailPaneTextEditTest {
             testCase.itemKey to "あ".repeat(READOUT_CUSTOM_TEXT_MAX_LENGTH),
         )
 
-    private fun itemTextEditCases(): List<ItemTextEditCase> = lapsItemTextEditCases() + temperatureItemTextEditCases()
+    private fun itemTextEditCases(): List<ItemTextEditCase> =
+        lapsItemTextEditCases() + temperatureItemTextEditCases() + distanceAndFfbItemTextEditCases()
 
     private fun lapsItemTextEditCases(): List<ItemTextEditCase> {
         val lapsHintFuel = "{laps}は残り燃料で走れる周回数に置き換わります。"
@@ -264,6 +266,34 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 invalidInput = "記録{percent}",
                 invalidWarning = percentWarning,
                 deleteDescription = "自己ベストラップを削除",
+            ),
+        )
+    }
+
+    private fun distanceAndFfbItemTextEditCases(): List<ItemTextEditCase> {
+        val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
+        return listOf(
+            ItemTextEditCase(
+                simulatorId = Simulator.AcrWindows.id,
+                itemKey = AcrWindowsReadoutItemKey.RemainingDistance.Root.value,
+                itemLabel = "残り距離",
+                defaultText = "残り距離は{distance}です",
+                hint = "{distance} は残りのステージ距離に置き換わります（例「2.3キロ」）",
+                placeholder = "{distance}",
+                invalidInput = "残り{other}",
+                invalidWarning = otherWarning,
+                deleteDescription = "残り距離を削除",
+            ),
+            ItemTextEditCase(
+                simulatorId = Simulator.LmuWindows.id,
+                itemKey = LmuWindowsReadoutItemKey.FfbClipping.Root.value,
+                itemLabel = "FFB出力",
+                defaultText = lmuWindowsManualReadoutItemTextDefault(LmuWindowsReadoutItemKey.FfbClipping.Root.value),
+                hint = "{percent} は現在のFFB出力（%）に置き換わります",
+                placeholder = "{percent}",
+                invalidInput = "出力{other}",
+                invalidWarning = otherWarning,
+                deleteDescription = "FFB出力を削除",
             ),
         )
     }

@@ -4,6 +4,7 @@ import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
+import kurou.kodriver.domain.model.ManualReadoutValueKind
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
@@ -24,6 +25,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
             ManualReadoutItemCategory.VIRTUAL_ENERGY,
+            ManualReadoutValueKind.PERCENT,
             "バーチャルエネルギー残量",
             LMU_WINDOWS_MANUAL_READOUT_REMAINING_VIRTUAL_ENERGY_TEXT_DEFAULT,
             LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_PERCENT_PLACEHOLDER,
@@ -33,6 +35,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.RemainingFuel.Root,
             ManualReadoutItemCategory.FUEL,
+            ManualReadoutValueKind.PERCENT,
             "燃料残量",
             LMU_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT,
             LMU_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER,
@@ -42,6 +45,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.TyreWear.Root,
             ManualReadoutItemCategory.TYRE,
+            ManualReadoutValueKind.WHEEL_PERCENT,
             "タイヤ摩耗",
             LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_TEXT_DEFAULT,
             LMU_WINDOWS_TYRE_WEAR_PERCENT_PLACEHOLDER,
@@ -51,6 +55,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.BrakeWear.Root,
             ManualReadoutItemCategory.BRAKE,
+            ManualReadoutValueKind.WHEEL_PERCENT,
             "ブレーキ残量",
             LMU_WINDOWS_MANUAL_READOUT_BRAKE_WEAR_TEXT_DEFAULT,
             LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_PERCENT_PLACEHOLDER,
@@ -60,6 +65,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.BrakeTemperature.Root,
             ManualReadoutItemCategory.BRAKE,
+            ManualReadoutValueKind.WHEEL_CELSIUS,
             "ブレーキ温度",
             LMU_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT,
             LMU_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER,
@@ -69,6 +75,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.TyreTemperature.Root,
             ManualReadoutItemCategory.TYRE,
+            ManualReadoutValueKind.WHEEL_CELSIUS,
             "タイヤ温度",
             LMU_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT,
             LMU_WINDOWS_TYRE_TEMPERATURE_CELSIUS_PLACEHOLDER,
@@ -78,6 +85,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.MyBestLap.Root,
             ManualReadoutItemCategory.TIME,
+            ManualReadoutValueKind.LAP_TIME,
             "自己ベストラップ",
             LMU_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT,
             LMU_WINDOWS_MY_BEST_LAP_LAPTIME_PLACEHOLDER,
@@ -87,6 +95,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy,
             ManualReadoutItemCategory.VIRTUAL_ENERGY,
+            ManualReadoutValueKind.LAPS_VIRTUAL_ENERGY,
             "バーチャルエネルギーの残り周回数",
             LMU_WINDOWS_MANUAL_READOUT_VIRTUAL_ENERGY_LAPS_TEXT_DEFAULT,
             LMU_WINDOWS_PIT_TIMING_LAPS_PLACEHOLDER,
@@ -98,6 +107,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.PitTiming.TyreWear,
             ManualReadoutItemCategory.TYRE,
+            ManualReadoutValueKind.LAPS_TYRE_WEAR,
             "タイヤ摩耗の残り周回数",
             LMU_WINDOWS_MANUAL_READOUT_TYRE_WEAR_LAPS_TEXT_DEFAULT,
             LMU_WINDOWS_PIT_TIMING_LAPS_PLACEHOLDER,
@@ -109,6 +119,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.RemainingFuel.Laps,
             ManualReadoutItemCategory.FUEL,
+            ManualReadoutValueKind.LAPS_FUEL,
             "燃料残り周回数",
             LMU_WINDOWS_MANUAL_READOUT_FUEL_LAPS_TEXT_DEFAULT,
             LMU_WINDOWS_PIT_TIMING_LAPS_PLACEHOLDER,
@@ -120,6 +131,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.ClassCarGap.Root,
             ManualReadoutItemCategory.TIME,
+            ManualReadoutValueKind.CLASS_CAR_GAP,
             "クラス内前後車とのギャップ",
             LMU_WINDOWS_MANUAL_READOUT_CLASS_CAR_GAP_TEXT_DEFAULT,
             LMU_WINDOWS_CLASS_CAR_GAP_PLACEHOLDERS,
@@ -130,6 +142,7 @@ public val lmuWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
         manualReadoutItemDefinitionOf(
             LmuWindowsReadoutItemKey.FfbClipping.Root,
             ManualReadoutItemCategory.FORCE_FEEDBACK,
+            ManualReadoutValueKind.FFB_OUTPUT,
             "FFB出力",
             LMU_WINDOWS_MANUAL_READOUT_FFB_CLIPPING_TEXT_DEFAULT,
             LMU_WINDOWS_FFB_OUTPUT_PERCENT_PLACEHOLDER,
