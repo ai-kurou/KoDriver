@@ -6,9 +6,10 @@ import kotlin.test.assertTrue
 
 class LowVolumeWarningUiStateTest {
     @Test
-    fun `端末音量またはKoDriver音量がある場合だけ表示`() {
-        assertTrue(LowVolumeWarningUiState(deviceVolume = 20).isVisible)
-        assertTrue(LowVolumeWarningUiState(soundVolume = 20).isVisible)
-        assertFalse(LowVolumeWarningUiState().isVisible)
+    fun `非表示以外は表示`() {
+        assertTrue(LowVolumeWarningUiState.Silent(SilentOutputReason.Muted).isVisible)
+        assertTrue(LowVolumeWarningUiState.LowVolume(20, null).isVisible)
+        assertTrue(LowVolumeWarningUiState.LowVolume(null, 20).isVisible)
+        assertFalse(LowVolumeWarningUiState.Hidden.isVisible)
     }
 }

@@ -23,7 +23,7 @@ class WarningBannersTest {
         rule.setContent {
             AppTheme {
                 Column {
-                    WarningBanners(true, reason.value, {}, LowVolumeWarningUiState(), {}, {})
+                    WarningBanners(true, reason.value, {}, LowVolumeWarningUiState.Hidden, {}, {})
                 }
             }
         }
@@ -46,7 +46,7 @@ class WarningBannersTest {
 
     @Test
     fun `音量警告は登場し解消後も退場中は直近の警告と隙間を保持する`() {
-        val warning = mutableStateOf(LowVolumeWarningUiState())
+        val warning = mutableStateOf<LowVolumeWarningUiState>(LowVolumeWarningUiState.Hidden)
         rule.setContent {
             AppTheme {
                 Column {
@@ -56,13 +56,13 @@ class WarningBannersTest {
         }
         rule.onNodeWithTag("connectionTtsBannerGap").assertDoesNotExist()
         rule.mainClock.autoAdvance = false
-        rule.runOnIdle { warning.value = LowVolumeWarningUiState(deviceVolume = 20) }
+        rule.runOnIdle { warning.value = LowVolumeWarningUiState.LowVolume(20, null) }
         rule.mainClock.advanceTimeBy(400)
         rule.onNodeWithText("端末の音量が低くなっています").assertIsDisplayed()
-        rule.runOnIdle { warning.value = LowVolumeWarningUiState(soundVolume = 20) }
+        rule.runOnIdle { warning.value = LowVolumeWarningUiState.LowVolume(null, 20) }
         rule.mainClock.advanceTimeByFrame()
         rule.onNodeWithText("KoDriverの音量が低くなっています").assertIsDisplayed()
-        rule.runOnIdle { warning.value = LowVolumeWarningUiState() }
+        rule.runOnIdle { warning.value = LowVolumeWarningUiState.Hidden }
         rule.mainClock.advanceTimeBy(100)
         rule.onNodeWithText("KoDriverの音量が低くなっています").assertExists()
         rule.onNodeWithTag("connectionTtsBannerGap").assertExists()
@@ -74,7 +74,7 @@ class WarningBannersTest {
     @Test
     fun `TTS警告の間の音量変更は退場中の音量警告に反映せずTTS解消後に反映する`() {
         val reason = mutableStateOf<TtsUnavailableGuidance?>(null)
-        val warning = mutableStateOf(LowVolumeWarningUiState(deviceVolume = 20))
+        val warning = mutableStateOf<LowVolumeWarningUiState>(LowVolumeWarningUiState.LowVolume(20, null))
         rule.setContent {
             AppTheme {
                 Column {
@@ -86,7 +86,7 @@ class WarningBannersTest {
         rule.mainClock.autoAdvance = false
         rule.runOnIdle {
             reason.value = TtsUnavailableGuidance.EngineMissing
-            warning.value = LowVolumeWarningUiState(soundVolume = 20)
+            warning.value = LowVolumeWarningUiState.LowVolume(null, 20)
         }
         rule.mainClock.advanceTimeBy(100)
         rule.onNodeWithText("端末の音量が低くなっています").assertExists()
@@ -107,7 +107,7 @@ class WarningBannersTest {
         rule.setContent {
             AppTheme {
                 Column {
-                    WarningBanners(false, reason.value, {}, LowVolumeWarningUiState(), {}, {})
+                    WarningBanners(false, reason.value, {}, LowVolumeWarningUiState.Hidden, {}, {})
                     Text("下の内容")
                 }
             }

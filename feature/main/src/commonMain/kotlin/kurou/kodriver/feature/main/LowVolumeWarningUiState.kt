@@ -6,11 +6,21 @@ public enum class SilentOutputReason {
     Muted,
 }
 
-/** app:shared に渡す音量警告の表示状態。[silentReason]があるときは音量値より優先して表示する。 */
-public data class LowVolumeWarningUiState(
-    val deviceVolume: Int? = null,
-    val soundVolume: Int? = null,
-    val silentReason: SilentOutputReason? = null,
-) {
-    val isVisible: Boolean get() = deviceVolume != null || soundVolume != null || silentReason != null
+/** app:shared に渡す音量警告の表示状態。 */
+public sealed interface LowVolumeWarningUiState {
+    /** 警告を表示しない（警告なし、または閉じた状態）。 */
+    public data object Hidden : LowVolumeWarningUiState
+
+    /** 端末側の無音の原因を表示する。 */
+    public data class Silent(
+        val reason: SilentOutputReason,
+    ) : LowVolumeWarningUiState
+
+    /** 低い音量を表示する。nullでない音量が警告対象で、少なくとも一方はnullでない。 */
+    public data class LowVolume(
+        val deviceVolume: Int?,
+        val soundVolume: Int?,
+    ) : LowVolumeWarningUiState
 }
+
+public val LowVolumeWarningUiState.isVisible: Boolean get() = this !is LowVolumeWarningUiState.Hidden
