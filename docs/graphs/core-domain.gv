@@ -238,6 +238,7 @@ digraph G {
   ":feature:gt7-ps5-narrator" -> ":core:debug-domain"
   ":feature:gt7-ps5-narrator" -> ":core:manual-readout-domain"
   ":feature:iracing-windows-debug-state-detail" -> ":core:domain"
+  ":feature:iracing-windows-debug-state-detail" -> ":core:debug-domain"
   ":feature:iracing-windows-debug-state-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-narrator" -> ":core:domain"
   ":feature:iracing-windows-narrator" -> ":core:iracing-windows-domain"

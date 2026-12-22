@@ -35,6 +35,7 @@ kotlin {
             implementation(project(":feature:gt7-ps5-debug-state-detail"))
             implementation(project(":feature:ace-windows-debug-state-detail"))
             implementation(project(":feature:acr-windows-debug-state-detail"))
+            implementation(project(":feature:iracing-windows-debug-state-detail"))
             implementation(project(":feature:other-license-detail"))
             implementation(project(":feature:other-android-audio-usage-detail"))
             implementation(project(":feature:other-list"))

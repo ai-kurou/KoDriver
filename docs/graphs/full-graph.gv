@@ -41,6 +41,7 @@ digraph G {
   ":app:androidApp" -> ":core:acr-windows-data" [color="#FB8C0080"]
   ":app:androidApp" -> ":core:data" [color="#FB8C0080"]
   ":app:androidApp" -> ":core:gt7-ps5-data" [color="#FB8C0080"]
+  ":app:androidApp" -> ":core:iracing-windows-data" [color="#FB8C0080"]
   ":app:androidApp" -> ":core:lmu-windows-data" [color="#FB8C0080"]
   ":app:androidBenchmark" -> ":app:androidApp" [color="#FB8C0080"]
   ":app:desktopApp" -> ":app:shared" [color="#FB8C0080"]

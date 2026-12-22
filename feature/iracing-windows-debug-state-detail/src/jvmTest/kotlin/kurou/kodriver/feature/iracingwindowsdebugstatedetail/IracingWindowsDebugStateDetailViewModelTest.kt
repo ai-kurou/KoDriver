@@ -1,0 +1,91 @@
+package kurou.kodriver.feature.iracingwindowsdebugstatedetail
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
+import kurou.kodriver.domain.debug.usecase.ObserveDebugStateCardOrderUseCase
+import kurou.kodriver.domain.debug.usecase.ResolveDebugStateCardOrderUseCase
+import kurou.kodriver.domain.debug.usecase.SaveDebugStateCardOrderUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class IracingWindowsDebugStateDetailViewModelTest {
+    private val statusRepository = FakeIracingWindowsStatusRepository()
+    private val telemetryRepository = FakeIracingWindowsTelemetryRepository()
+    private val cardOrderRepository = FakeCardOrderRepository()
+
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `状態とテレメトリを受信したら対応するカードを有効にして値を反映する`() =
+        runTest {
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            assertEquals(IracingWindowsDebugStateDetailUiState(), viewModel.uiState.value)
+
+            val status = status()
+            statusRepository.status.emit(status)
+            assertEquals(status, viewModel.uiState.value.status)
+            assertEquals(
+                setOf(
+                    IracingWindowsDebugStateCardKey.SIMULATOR,
+                    IracingWindowsDebugStateCardKey.CONNECTION_SESSION,
+                    IracingWindowsDebugStateCardKey.TRACK_STATE,
+                ),
+                viewModel.uiState.value.enabledCardKeys,
+            )
+
+            val telemetry = telemetry()
+            telemetryRepository.telemetry.emit(telemetry)
+            assertEquals(telemetry, viewModel.uiState.value.telemetry)
+            assertEquals(IracingWindowsDebugStateCardKey.entries.toSet(), viewModel.uiState.value.enabledCardKeys)
+        }
+
+    @Test
+    fun `カードを移動すると並び順を反映して保存する`() =
+        runTest {
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+
+            viewModel.moveCard(0, 1)
+
+            val expected =
+                listOf(
+                    IracingWindowsDebugStateCardKey.CONNECTION_SESSION,
+                    IracingWindowsDebugStateCardKey.SIMULATOR,
+                    IracingWindowsDebugStateCardKey.VEHICLE,
+                    IracingWindowsDebugStateCardKey.LAP,
+                    IracingWindowsDebugStateCardKey.FUEL,
+                    IracingWindowsDebugStateCardKey.TRACK_STATE,
+                )
+            assertEquals(expected, viewModel.uiState.value.cardOrder)
+            assertEquals(expected.map { it.name }, cardOrderRepository.order.value)
+        }
+
+    private fun createViewModel() =
+        IracingWindowsDebugStateDetailViewModel(
+            ObserveIracingWindowsStatusUseCase(statusRepository),
+            ObserveIracingWindowsTelemetryUseCase(telemetryRepository),
+            DebugStateCardOrderUseCases(
+                IracingWindowsDebugStateCardKey.entries,
+                ObserveDebugStateCardOrderUseCase(cardOrderRepository),
+                ResolveDebugStateCardOrderUseCase(),
+                SaveDebugStateCardOrderUseCase(cardOrderRepository),
+            ),
+        )
+}
