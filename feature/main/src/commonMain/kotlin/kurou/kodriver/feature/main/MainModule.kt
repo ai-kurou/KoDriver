@@ -6,11 +6,13 @@ import kurou.kodriver.domain.acrwindows.usecase.CheckAcrWindowsConnectionUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.CheckGt7Ps5ConnectionUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.CheckLmuWindowsConnectionUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
+import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.serverconnection.usecase.CheckAccessLocalNetworkPermissionGrantedUseCase
 import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyRegistrationStateUseCase
 import kurou.kodriver.domain.usecase.CheckAppUpdateAvailableUseCase
@@ -65,14 +67,14 @@ public val mainModule: Module =
         // 手動タブのバッジ用に、手動読み上げ対応シミュレーターのセットとホットキー登録状態を引けるようにする（集計は選択中のシミュレーターのみ）
         factory {
             val observeSets =
-                ReadoutItemKeyRegistry.manualReadoutSpecs.associate { (simulatorId, _) ->
-                    simulatorId to ObserveManualReadoutSetsUseCase(get(named(simulatorId)))
-                }
+                ReadoutItemKeyRegistry.manualReadoutSpecs
+                    .mapNotNull { (simulatorId, _) -> Simulator.fromId(simulatorId) }
+                    .associateWith { ObserveManualReadoutSetsUseCase(get(named(it.id))) }
             val observeRegistrationState = ObserveManualReadoutHotkeyRegistrationStateUseCase(get())
             ManualReadoutHotkeyProblemFlow(
-                simulatorIds = observeSets.keys.toList(),
-                sets = { simulatorId -> observeSets.getValue(simulatorId)() },
-                registrationState = { simulatorId, setId -> observeRegistrationState(simulatorId, setId) },
+                simulators = observeSets.keys.toList(),
+                sets = { simulator -> observeSets.getValue(simulator)() },
+                registrationState = { simulator, setId -> observeRegistrationState(simulator, setId) },
             )
         }
         // ドメイン UseCase（:core:domain。get() は :core:data の Repository を解決）
@@ -98,6 +100,7 @@ public val mainModule: Module =
         factory { ObserveGt7Ps5UseCase(get()) }
         factory { ObserveAceWindowsStatusUseCase(get()) }
         factory { ObserveAcrWindowsStatusUseCase(get()) }
+        factory { ObserveIracingWindowsStatusUseCase(get()) }
         factory { ObserveDeviceVolumeUseCase(get()) }
         factory { ObserveSoundVolumeUseCase(get()) }
         factory { ObserveSilentOutputCauseUseCase(get()) }
@@ -107,6 +110,7 @@ public val mainModule: Module =
             val observeGt7Ps5: ObserveGt7Ps5UseCase = get()
             val observeAceWindowsStatus: ObserveAceWindowsStatusUseCase = get()
             val observeAcrWindowsStatus: ObserveAcrWindowsStatusUseCase = get()
+            val observeIracingWindowsStatus: ObserveIracingWindowsStatusUseCase = get()
             ObserveTelemetryReceivingUseCase(get()) { simulator ->
                 selectTelemetryStream(
                     simulator,
@@ -114,6 +118,7 @@ public val mainModule: Module =
                     observeGt7Ps5,
                     observeAceWindowsStatus,
                     observeAcrWindowsStatus,
+                    observeIracingWindowsStatus,
                 )
             }
         }

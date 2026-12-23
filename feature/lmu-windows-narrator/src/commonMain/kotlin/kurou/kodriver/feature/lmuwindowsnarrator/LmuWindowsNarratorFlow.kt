@@ -35,7 +35,7 @@ internal class LmuWindowsNarratorFlow(
     // ソースの生成も選択後に行い、選択解除で購読をキャンセルする。
     fun <T> telemetry(observe: () -> Flow<T>): Flow<T> =
         selectedSimulator.flatMapLatest { simulator ->
-            if (simulator !is Simulator.LmuWindows) emptyFlow() else observe()
+            if (simulator != Simulator.LmuWindows) emptyFlow() else observe()
         }
 
     /**
@@ -46,7 +46,7 @@ internal class LmuWindowsNarratorFlow(
         selectedSimulator.flatMapLatest { simulator ->
             flow {
                 emit(null)
-                if (simulator is Simulator.LmuWindows) {
+                if (simulator == Simulator.LmuWindows) {
                     emitAll(observe().filterNot { it is LmuWindowsVehicleClassData.Unknown && it.name.isEmpty() })
                 }
             }

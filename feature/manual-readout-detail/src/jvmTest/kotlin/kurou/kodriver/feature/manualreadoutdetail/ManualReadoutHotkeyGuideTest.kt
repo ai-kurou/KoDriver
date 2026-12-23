@@ -40,7 +40,7 @@ class ManualReadoutHotkeyGuideTest {
                     ManualReadoutSetDetailPane(
                         uiState =
                             ManualReadoutSetDetailUiState(
-                                simulatorId = Simulator.LmuWindows.id,
+                                simulator = Simulator.LmuWindows,
                                 setNumber = 1,
                             ),
                         onAddItem = {},
@@ -69,7 +69,7 @@ class ManualReadoutHotkeyGuideTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.LmuWindows.id,
+                            simulator = Simulator.LmuWindows,
                             setNumber = 1,
                         ),
                     onAddItem = {},
@@ -91,7 +91,7 @@ class ManualReadoutHotkeyGuideTest {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {
                 KoDriverTheme {
                     ManualReadoutHotkeyCard(
-                        state = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id),
+                        state = ManualReadoutSetDetailUiState(simulator = Simulator.LmuWindows),
                         onAssign = {},
                         onClear = {},
                         onRetry = {},
@@ -117,7 +117,7 @@ class ManualReadoutHotkeyGuideTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.Gt7Ps5.id,
+                            simulator = Simulator.Gt7Ps5,
                             setNumber = 1,
                         ),
                     onAddItem = {},

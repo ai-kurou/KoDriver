@@ -52,11 +52,11 @@ class LmuWindowsNarratorModuleTest {
     @Test
     fun `仮想エネルギーのUseCase群は手動依頼とLMUのセットRepositoryも解決する`() =
         runTest {
-            val request = ManualReadoutRequest(Simulator.LmuWindows.id, "set-1")
+            val request = ManualReadoutRequest(Simulator.LmuWindows, "set-1")
             val sets = listOf(ManualReadoutSet("set-1"))
             every { manualHotkeyRepository.pressStream() } returns flowOf(request)
             every { requestRepository.observeRequests() } returns flowOf(request)
-            val itemRequest = ManualReadoutItemRequest(Simulator.LmuWindows.id, "item-1")
+            val itemRequest = ManualReadoutItemRequest(Simulator.LmuWindows, "item-1")
             every { itemRequestRepository.observeRequests() } returns flowOf(itemRequest)
             coEvery { itemSpokenRepository.notifySpoken(itemRequest) } just Runs
             every { setRepository.observeSets() } returns flowOf(sets)

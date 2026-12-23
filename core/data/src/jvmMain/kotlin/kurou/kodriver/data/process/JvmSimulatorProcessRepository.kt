@@ -44,6 +44,7 @@ internal class JvmSimulatorProcessRepository(
                 Simulator.LmuWindows to setOf("le mans ultimate.exe"),
                 Simulator.AceWindows to setOf("assettocorsaevo.exe"),
                 Simulator.AcrWindows to setOf("assettocorsarally.exe"),
+                Simulator.IracingWindows to setOf("iracingsim64dx11.exe"),
             )
     }
 }

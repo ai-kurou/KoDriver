@@ -186,11 +186,11 @@ moduleGraphAssert {
         // core:data 系 → core:domain（.*data にマッチ: core:data, core:*-data。core:designsystem は除外される）
         ":core:.*data -> :core:domain",
         // KoDriver サーバーの WebSocket へ接続する data モジュール → core:websocket-client（再接続付きクライアントの共通基盤）
-        ":core:(lmu-windows-|ace-windows-|acr-windows-)?data -> :core:websocket-client",
+        ":core:(lmu-windows-|ace-windows-|acr-windows-|iracing-windows-)?data -> :core:websocket-client",
         // data モジュール → core:datastore（Proto DataStore の共通実装。プロジェクト内のどのモジュールにも依存しない葉）
         ":core:(lmu-windows-|ace-windows-|acr-windows-|gt7-ps5-)?data -> :core:datastore",
-        // LMU / ACE / ACR の Windows 共有メモリ系データモジュール → core:windows-shared-memory（Windows共有メモリI/Oの共通基盤）
-        ":core:(lmu|ace|acr)-windows-data -> :core:windows-shared-memory",
+        // LMU / ACE / ACR / iRacing の Windows 共有メモリ系データモジュール → core:windows-shared-memory（Windows共有メモリI/Oの共通基盤）
+        ":core:(lmu|ace|acr|iracing)-windows-data -> :core:windows-shared-memory",
         // narrator系featureモジュール → core:narrator（開始音のWAV再生・TTS読み上げ制御・SoundPlayer・NarratorEngineの共通基盤。
         // core:narrator自体はcore:domainに依存させず、SpeechEvent等はfeature側が型パラメータとして渡す）
         ":feature:.*narrator -> :core:narrator",
@@ -200,24 +200,26 @@ moduleGraphAssert {
         // シミュレーター固有ドメインを参照できるモジュール（他シミュレーターのドメインへの依存は restricted で禁止）
         ":feature:.* -> :core:.+-domain",
         ":core:.*data -> :core:.+-domain",
-        // server は WebSocket 配信対象の LMU / ACE / ACR のみ（GT7 は参照しない）
-        ":server -> :core:(lmu|ace|acr)-windows-domain",
+        // server は WebSocket 配信対象の LMU / ACE / ACR / iRacing のみ（GT7 は参照しない）
+        ":server -> :core:(lmu|ace|acr|iracing)-windows-domain",
     )
     // restricted は allowed に含まれない依存を禁止するための補助ルール。
     // allowed がホワイトリストで、上記以外の依存は allowed に合致せず失敗する。
     // restricted は allowed の `.+-domain` が広いため、シミュレーター間の参照（cross-sim）だけを追加で禁止する。
     restricted = arrayOf(
         // シミュレーター固有の data は、他シミュレーターのドメインに依存しない
-        ":core:lmu-windows-.*data -X> :core:(ace-windows|acr-windows|gt7-ps5)-domain",
-        ":core:ace-windows-.*data -X> :core:(lmu-windows|acr-windows|gt7-ps5)-domain",
-        ":core:acr-windows-.*data -X> :core:(lmu-windows|ace-windows|gt7-ps5)-domain",
-        ":core:gt7-ps5-.*data -X> :core:(lmu-windows|ace-windows|acr-windows)-domain",
+        ":core:lmu-windows-.*data -X> :core:(ace-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
+        ":core:ace-windows-.*data -X> :core:(lmu-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
+        ":core:acr-windows-.*data -X> :core:(lmu-windows|ace-windows|iracing-windows|gt7-ps5)-domain",
+        ":core:iracing-windows-.*data -X> :core:(lmu-windows|ace-windows|acr-windows|gt7-ps5)-domain",
+        ":core:gt7-ps5-.*data -X> :core:(lmu-windows|ace-windows|acr-windows|iracing-windows)-domain",
         // シミュレーター固有の feature は、他シミュレーターのドメインに依存しない
         // （feature:main や feature:other-* のように複数シミュレーターを扱うモジュールは対象外）
-        ":feature:lmu-windows-.* -X> :core:(ace-windows|acr-windows|gt7-ps5)-domain",
-        ":feature:ace-windows-.* -X> :core:(lmu-windows|acr-windows|gt7-ps5)-domain",
-        ":feature:acr-windows-.* -X> :core:(lmu-windows|ace-windows|gt7-ps5)-domain",
-        ":feature:gt7-ps5-.* -X> :core:(lmu-windows|ace-windows|acr-windows)-domain",
+        ":feature:lmu-windows-.* -X> :core:(ace-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
+        ":feature:ace-windows-.* -X> :core:(lmu-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
+        ":feature:acr-windows-.* -X> :core:(lmu-windows|ace-windows|iracing-windows|gt7-ps5)-domain",
+        ":feature:iracing-windows-.* -X> :core:(lmu-windows|ace-windows|acr-windows|gt7-ps5)-domain",
+        ":feature:gt7-ps5-.* -X> :core:(lmu-windows|ace-windows|acr-windows|iracing-windows)-domain",
     )
 }
 
@@ -347,6 +349,7 @@ tasks.register("generateModuleGraphImages") {
             ":feature:lmu-windows" to ":feature:lmu-windows*",
             ":feature:ace-windows" to ":feature:ace-windows*",
             ":feature:acr-windows" to ":feature:acr-windows*",
+            ":feature:iracing-windows" to ":feature:iracing-windows*",
             ":feature:gt7-ps5" to ":feature:gt7-ps5*",
         )
 
@@ -357,6 +360,7 @@ tasks.register("generateModuleGraphImages") {
             ":core:lmu-windows-domain",
             ":core:ace-windows-domain",
             ":core:acr-windows-domain",
+            ":core:iracing-windows-domain",
             ":core:gt7-ps5-domain",
         )
 
@@ -368,6 +372,7 @@ tasks.register("generateModuleGraphImages") {
             ":core:lmu-windows-rest-api-data",
             ":core:ace-windows-data",
             ":core:acr-windows-data",
+            ":core:iracing-windows-data",
             ":core:gt7-ps5-data",
         )
 
@@ -431,7 +436,13 @@ tasks.register("generateModuleGraphImages") {
                     buildList {
                         add(featureGroup)
                         addAll(
-                            listOf(":feature:ace-windows", ":feature:acr-windows", ":feature:lmu-windows", ":feature:gt7-ps5")
+                            listOf(
+                                ":feature:ace-windows",
+                                ":feature:acr-windows",
+                                ":feature:iracing-windows",
+                                ":feature:lmu-windows",
+                                ":feature:gt7-ps5",
+                            )
                                 .map { prefix -> simulatorFeatureGroups.first { it.first == prefix }.second },
                         )
                         addAll(
@@ -439,6 +450,7 @@ tasks.register("generateModuleGraphImages") {
                                 ":core:data",
                                 ":core:ace-windows-data",
                                 ":core:acr-windows-data",
+                                ":core:iracing-windows-data",
                                 ":core:lmu-windows-data",
                                 ":core:gt7-ps5-data",
                                 ":core:lmu-windows-rest-api-data",
@@ -451,6 +463,7 @@ tasks.register("generateModuleGraphImages") {
                         ":core:lmu-windows-domain",
                         ":core:ace-windows-domain",
                         ":core:acr-windows-domain",
+                        ":core:iracing-windows-domain",
                         ":core:gt7-ps5-domain",
                         domainGroup,
                     ),

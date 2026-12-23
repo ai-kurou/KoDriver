@@ -81,6 +81,7 @@ import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_reado
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_ace
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_acr
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_gt7
+import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_iracing
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_set_title_lmu
 import org.jetbrains.compose.resources.stringResource
 
@@ -92,7 +93,7 @@ internal const val REQUEST_FEEDBACK_MS = 1_500L
 @Composable
 internal fun ManualReadoutListPaneContent(
     uiState: ManualReadoutListUiState,
-    simulatorId: String,
+    simulator: Simulator,
     simulatorName: String,
     onAddSet: () -> Unit,
     onReadSet: (String) -> Unit,
@@ -110,8 +111,8 @@ internal fun ManualReadoutListPaneContent(
 ) {
     val haptic = LocalHapticFeedback.current
     val bottomEndOverlayInset = LocalBottomEndOverlayInset.current
-    var additionBaseline by remember(simulatorId) { mutableStateOf<Set<String>?>(null) }
-    val rowFocusState = remember(simulatorId) { ListRowFocusState() }
+    var additionBaseline by remember(simulator) { mutableStateOf<Set<String>?>(null) }
+    val rowFocusState = remember(simulator) { ListRowFocusState() }
     val itemKeys = remember(uiState.sets) { uiState.sets.map { it.id } }
     // 一覧とグリッドのスクロール位置は呼び出し側が保持しているため、スクロールせずに行へフォーカスを戻す
     FocusFirstRowOnEntry(
@@ -127,9 +128,9 @@ internal fun ManualReadoutListPaneContent(
     // 再生ボタン表示のグリッドでは、末尾の「セットを追加」タイルも矢印キーの移動先にする。
     val gridItemKeys = remember(itemKeys) { itemKeys + ADD_SET_TILE_KEY }
     val coroutineScope = rememberCoroutineScope()
-    val enteredSetIds = remember(simulatorId) { mutableSetOf<String>() }
+    val enteredSetIds = remember(simulator) { mutableSetOf<String>() }
     val addSet =
-        remember(simulatorId, itemKeys, onAddSet) {
+        remember(simulator, itemKeys, onAddSet) {
             {
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                 additionBaseline = itemKeys.toSet()
@@ -137,7 +138,7 @@ internal fun ManualReadoutListPaneContent(
             }
         }
     // 退場アニメーション中も一覧が空にならないよう、最後に空でなかったセットを保持する。シミュレーターが変わったら捨てる
-    var lastSets by remember(simulatorId) { mutableStateOf(uiState.sets) }
+    var lastSets by remember(simulator) { mutableStateOf(uiState.sets) }
     lastSets = uiState.sets.ifEmpty { lastSets }
     val listContent = listContentOf(uiState)
     KoDriverListEntrance(modifier = modifier.fillMaxSize()) {
@@ -145,7 +146,7 @@ internal fun ManualReadoutListPaneContent(
             // 上部の案内と操作部は、一覧・グリッド・空状態の先頭に置いて一緒にスクロールする
             val header: @Composable (Modifier) -> Unit = { headerModifier ->
                 ManualReadoutListHeader(
-                    simulatorId = simulatorId,
+                    simulator = simulator,
                     setCount = uiState.sets.size,
                     playButtonLayoutEnabled = uiState.playButtonLayoutEnabled,
                     onTogglePlayButtonLayout = onTogglePlayButtonLayout,
@@ -209,7 +210,7 @@ internal fun ManualReadoutListPaneContent(
                                 ) {
                                     ManualReadoutSetPlayButton(
                                         set = set,
-                                        title = set.name.ifBlank { manualReadoutSetTitle(simulatorId, setNumber) },
+                                        title = set.name.ifBlank { manualReadoutSetTitle(simulator, setNumber) },
                                         setNumber = setNumber,
                                         canReadSet = uiState.canReadSets && set.itemKeys.isNotEmpty(),
                                         showHotkeyChip = showHotkeyChip,
@@ -322,7 +323,7 @@ internal fun ManualReadoutListPaneContent(
                                     ) {
                                         ManualReadoutSetRow(
                                             setNumber = set.number.takeIf { it > 0 } ?: (index + 1),
-                                            simulatorId = simulatorId,
+                                            simulator = simulator,
                                             set = set,
                                             isSelected = set.id == uiState.selectedSetId,
                                             showHotkeyChip = showHotkeyChip,
@@ -407,7 +408,7 @@ private const val HEADER_ITEM_COUNT = 1
 /** 正式リリース前の案内、PC 音声の案内、説明見出し行をまとめて表示する。 */
 @Composable
 private fun ManualReadoutListHeader(
-    simulatorId: String,
+    simulator: Simulator,
     setCount: Int,
     playButtonLayoutEnabled: Boolean,
     onTogglePlayButtonLayout: () -> Unit,
@@ -416,13 +417,13 @@ private fun ManualReadoutListHeader(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        ManualReadoutPreReleaseNotice(simulatorId)
-        if (shouldShowGt7Ps5PcAudioHint(simulatorId)) {
+        ManualReadoutPreReleaseNotice(simulator)
+        if (shouldShowGt7Ps5PcAudioHint(simulator.id)) {
             Gt7Ps5PcAudioHint()
         }
         ManualReadoutHintRow(
             setCount = setCount,
-            showSimHubGuideLink = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulatorId),
+            showSimHubGuideLink = ReadoutItemKeyRegistry.showsManualReadoutSimHubGuideLink(simulator.id),
             playButtonLayoutEnabled = playButtonLayoutEnabled,
             onTogglePlayButtonLayout = onTogglePlayButtonLayout,
             startSoundEnabled = startSoundEnabled,
@@ -455,14 +456,15 @@ private fun ManualReadoutSetEntry(
 
 @Composable
 internal fun manualReadoutSetTitle(
-    simulatorId: String,
+    simulator: Simulator,
     setNumber: Int,
 ): String =
-    when (Simulator.fromId(simulatorId) ?: error("未対応のsimulatorId: $simulatorId")) {
+    when (simulator) {
         Simulator.LmuWindows -> stringResource(Res.string.manual_readout_list_set_title_lmu, setNumber)
         Simulator.Gt7Ps5 -> stringResource(Res.string.manual_readout_list_set_title_gt7, setNumber)
         Simulator.AceWindows -> stringResource(Res.string.manual_readout_list_set_title_ace, setNumber)
         Simulator.AcrWindows -> stringResource(Res.string.manual_readout_list_set_title_acr, setNumber)
+        Simulator.IracingWindows -> stringResource(Res.string.manual_readout_list_set_title_iracing, setNumber)
     }
 
 /** 詳細を開いている行の再タップは詳細を閉じ、それ以外の行のタップは詳細を開く。 */
@@ -483,8 +485,8 @@ private fun focusesFirstRowOnEntry(
 
 /** 正式リリース前のシミュレーターを選択しているときだけ、正式リリース前の案内を最上部に表示する。 */
 @Composable
-private fun ManualReadoutPreReleaseNotice(simulatorId: String) {
-    if (Simulator.fromId(simulatorId)?.isPreRelease == true) {
-        PreReleaseNotice(simulatorId = simulatorId)
+private fun ManualReadoutPreReleaseNotice(simulator: Simulator) {
+    if (simulator.isPreRelease) {
+        PreReleaseNotice(simulatorId = simulator.id)
     }
 }

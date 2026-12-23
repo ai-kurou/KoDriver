@@ -33,7 +33,7 @@ class ManualReadoutItemTextFieldLayoutTest {
                     defaultText = defaultText,
                     onTextChanged = {},
                     itemKey = key,
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                 )
             }
         }

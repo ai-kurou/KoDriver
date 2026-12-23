@@ -7,6 +7,7 @@ import kurou.kodriver.core.acrwindowsdata.androidAcrWindowsDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
+import kurou.kodriver.core.iracingwindowsdata.androidIracingWindowsDataModule
 import kurou.kodriver.core.lmuwindowsdata.androidLmuWindowsDataModule
 import kurou.kodriver.core.serverdiscoverydata.serverDiscoveryDataModule
 import kurou.kodriver.core.speechrecognitiondata.speechRecognitionDataModule
@@ -56,6 +57,7 @@ class AndroidKoinModuleGraphTest {
                 androidLmuWindowsDataModule(context),
                 androidAceWindowsDataModule(context),
                 androidAcrWindowsDataModule(context),
+                androidIracingWindowsDataModule,
                 gt7Ps5DataModule,
                 deviceVolumeDataModule,
                 serverDiscoveryDataModule,

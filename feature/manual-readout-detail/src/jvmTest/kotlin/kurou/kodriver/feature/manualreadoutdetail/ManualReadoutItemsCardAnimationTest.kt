@@ -69,7 +69,7 @@ class ManualReadoutItemsCardAnimationTest {
 
     private fun uiState(selected: List<String>) =
         ManualReadoutSetDetailUiState(
-            simulatorId = Simulator.LmuWindows.id,
+            simulator = Simulator.LmuWindows,
             setNumber = 1,
             availableItemKeys = keys,
             selectedItemKeys = selected,

@@ -92,7 +92,7 @@ class ManualReadoutListModuleTest {
                     )
                 }
             try {
-                Simulator.entries.forEach { simulator ->
+                Simulator.entries.filter { it != Simulator.IracingWindows }.forEach { simulator ->
                     val viewModel = application.koin.get<ManualReadoutListViewModel> { parametersOf(simulator.id) }
                     val addedSet = slot<ManualReadoutSet>()
                     val repository = repositories.getValue(simulator.id)
@@ -101,7 +101,7 @@ class ManualReadoutListModuleTest {
                         val state = viewModel.uiState.first { it.sets.isNotEmpty() }
                         assertEquals(listOf(ManualReadoutSet(id = simulator.id)), state.sets)
                         assertEquals(true, state.canReadSets)
-                        val request = ManualReadoutRequest(simulator.id, simulator.id)
+                        val request = ManualReadoutRequest(simulator, simulator.id)
                         coEvery { requestRepository.request(request) } returns Unit
                         viewModel.readSet(simulator.id)
                         coVerify(exactly = 1) { requestRepository.request(request) }

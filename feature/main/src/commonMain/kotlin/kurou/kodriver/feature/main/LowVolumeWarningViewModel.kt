@@ -23,7 +23,7 @@ public class LowVolumeWarningViewModel(
         ).uiState.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = LowVolumeWarningUiState(),
+            initialValue = LowVolumeWarningUiState.Hidden,
         )
 
     public fun dismiss() {

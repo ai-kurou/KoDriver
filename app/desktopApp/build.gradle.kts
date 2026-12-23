@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":core:gt7-ps5-data"))
     implementation(project(":core:ace-windows-data"))
     implementation(project(":core:acr-windows-data"))
+    implementation(project(":core:iracing-windows-data"))
     implementation(project(":core:device-volume-data"))
     implementation(project(":core:server-discovery-data"))
     implementation(project(":core:speech-recognition-data"))

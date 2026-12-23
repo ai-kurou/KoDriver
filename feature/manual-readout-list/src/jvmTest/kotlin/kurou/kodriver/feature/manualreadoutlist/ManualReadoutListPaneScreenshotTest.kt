@@ -17,6 +17,7 @@ import kurou.kodriver.buildlogic.screenshottest.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Test
 
 class ManualReadoutListPaneScreenshotTest {
@@ -36,7 +37,7 @@ class ManualReadoutListPaneScreenshotTest {
                                     ManualReadoutListUiState(
                                         sets = listOf(ManualReadoutSet(id = "set-1", name = "Fuel & Tyres")),
                                     ),
-                                simulatorId = "lmu_windows",
+                                simulator = Simulator.LmuWindows,
                                 simulatorName = "LMU",
                                 onAddSet = {},
                                 onReadSet = {},
@@ -69,7 +70,7 @@ class ManualReadoutListPaneScreenshotTest {
                                             ),
                                         selectedSetId = "set-1",
                                     ),
-                                simulatorId = "lmu_windows",
+                                simulator = Simulator.LmuWindows,
                                 simulatorName = "LMU",
                                 onAddSet = {},
                                 onReadSet = {},

@@ -22,6 +22,7 @@ import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
 import org.junit.Test
+import kurou.kodriver.domain.model.Simulator as DomainSimulator
 
 /**
  * 手動読み上げ一覧を、シミュレーター3種 × セットなし/あり × 標準表示/再生ボタン表示の12通りで撮影する。
@@ -187,7 +188,7 @@ class ManualReadoutListPaneLayoutScreenshotTest {
                                     canReadSets = true,
                                     sets = sets,
                                 ),
-                            simulatorId = simulator.id,
+                            simulator = simulator.domain,
                             simulatorName = simulator.displayName,
                             onAddSet = {},
                             onReadSet = {},
@@ -201,11 +202,11 @@ class ManualReadoutListPaneLayoutScreenshotTest {
     }
 
     private enum class Simulator(
-        val id: String,
+        val domain: DomainSimulator,
         val displayName: String,
     ) {
-        LMU("lmu_windows", "LMU"),
-        GT7("gt7_ps5", "GT7"),
-        ACE("ace_windows", "ACE"),
+        LMU(DomainSimulator.LmuWindows, "LMU"),
+        GT7(DomainSimulator.Gt7Ps5, "GT7"),
+        ACE(DomainSimulator.AceWindows, "ACE"),
     }
 }

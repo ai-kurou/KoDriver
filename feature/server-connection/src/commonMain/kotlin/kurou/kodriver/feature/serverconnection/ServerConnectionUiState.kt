@@ -9,12 +9,12 @@ import kurou.kodriver.domain.serverconnection.usecase.KoDriverServerConnectionSt
  */
 public data class ServerConnectionUiState(
     val connectionStatus: KoDriverServerConnectionStatus = KoDriverServerConnectionStatus.NOT_CONFIGURED,
-    val requiresKoDriverServer: Boolean = SELECTED_SIMULATOR_DEFAULT.requiresKoDriverServer,
     val selectedSimulator: Simulator = SELECTED_SIMULATOR_DEFAULT,
     val serverVersion: String? = null,
     val showVersionMismatchBottomSheet: Boolean = false,
     val appVersion: String = "",
 ) {
+    val requiresKoDriverServer: Boolean get() = selectedSimulator.requiresKoDriverServer
     val isConnected: Boolean get() = connectionStatus == KoDriverServerConnectionStatus.CONNECTED
     val isConnectionChecked: Boolean
         get() =

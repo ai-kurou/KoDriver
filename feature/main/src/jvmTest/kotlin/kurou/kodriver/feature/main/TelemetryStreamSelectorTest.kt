@@ -11,6 +11,8 @@ import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5TelemetryData
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTelemetryData
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.model.Simulator
@@ -22,6 +24,7 @@ class TelemetryStreamSelectorTest {
     private val observeGt7Ps5: ObserveGt7Ps5UseCase = mockk()
     private val observeAceWindowsStatus: ObserveAceWindowsStatusUseCase = mockk()
     private val observeAcrWindowsStatus: ObserveAcrWindowsStatusUseCase = mockk()
+    private val observeIracingWindowsStatus: ObserveIracingWindowsStatusUseCase = mockk()
 
     @Test
     fun `選択中シミュレーターのUseCaseだけを購読する`() {
@@ -34,12 +37,15 @@ class TelemetryStreamSelectorTest {
         every { observeAceWindowsStatus() } returns ace
         val acr = flow<AcrWindowsStatusData> {}
         every { observeAcrWindowsStatus() } returns acr
+        val iracing = flow<IracingWindowsStatusData> {}
+        every { observeIracingWindowsStatus() } returns iracing
 
         listOf(
             Simulator.LmuWindows to lmu,
             Simulator.Gt7Ps5 to gt7,
             Simulator.AceWindows to ace,
             Simulator.AcrWindows to acr,
+            Simulator.IracingWindows to iracing,
         ).forEach { (simulator, expected) ->
             val actual =
                 selectTelemetryStream(
@@ -48,6 +54,7 @@ class TelemetryStreamSelectorTest {
                     observeGt7Ps5,
                     observeAceWindowsStatus,
                     observeAcrWindowsStatus,
+                    observeIracingWindowsStatus,
                 )
             assertSame(expected, actual, "simulator=$simulator")
         }
@@ -55,6 +62,13 @@ class TelemetryStreamSelectorTest {
         verify(exactly = 1) { observeGt7Ps5() }
         verify(exactly = 1) { observeAceWindowsStatus() }
         verify(exactly = 1) { observeAcrWindowsStatus() }
-        confirmVerified(observeLmuWindows, observeGt7Ps5, observeAceWindowsStatus, observeAcrWindowsStatus)
+        verify(exactly = 1) { observeIracingWindowsStatus() }
+        confirmVerified(
+            observeLmuWindows,
+            observeGt7Ps5,
+            observeAceWindowsStatus,
+            observeAcrWindowsStatus,
+            observeIracingWindowsStatus,
+        )
     }
 }

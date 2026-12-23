@@ -18,7 +18,7 @@ import java.nio.ByteBuffer
  * 余裕を持たせた [GRAPHICS_SEGMENT_SIZE_BYTES] でマッピングする。
  */
 internal class AceWindowsGraphicsSharedMemorySource(
-    pollingIntervalMs: Long = 25L,
+    pollingIntervalMs: Long = 100L,
     reconnectIntervalMs: Long = 1_000L,
     readerFactory: (segmentName: String, sizeBytes: Int) -> SharedMemoryReader =
         { segmentName, sizeBytes ->

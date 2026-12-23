@@ -119,9 +119,13 @@ class TelemetryLogListViewModelDeleteTest {
 
             viewModel.onDeleteConfirm()
 
-            val state = viewModel.uiState.first { it.deleteSucceeded != null }
+            val state =
+                viewModel.uiState.first {
+                    it.deleteStatus == TelemetryLogDeleteStatus.Succeeded ||
+                        it.deleteStatus == TelemetryLogDeleteStatus.Failed
+                }
             assertNull(state.pendingDeleteLogId)
-            assertEquals(true, state.deleteSucceeded)
+            assertEquals(TelemetryLogDeleteStatus.Succeeded, state.deleteStatus)
             verify(exactly = 1) { repository.observeTelemetryLogs() }
             coVerify(exactly = 1) { repository.deleteTelemetryLog(1L) }
             confirmVerified(repository)
@@ -145,16 +149,20 @@ class TelemetryLogListViewModelDeleteTest {
 
             viewModel.onDeleteConfirm()
 
-            val state = viewModel.uiState.first { it.deleteSucceeded != null }
+            val state =
+                viewModel.uiState.first {
+                    it.deleteStatus == TelemetryLogDeleteStatus.Succeeded ||
+                        it.deleteStatus == TelemetryLogDeleteStatus.Failed
+                }
             assertNull(state.pendingDeleteLogId)
-            assertEquals(true, state.deleteSucceeded)
+            assertEquals(TelemetryLogDeleteStatus.Succeeded, state.deleteStatus)
             verify(exactly = 1) { repository.observeTelemetryLogs() }
             coVerify(exactly = 1) { repository.deleteTelemetryLog(1L) }
             confirmVerified(repository)
         }
 
     @Test
-    fun `deleteTelemetryLogが失敗するとdeleteSucceededがfalseになりcaptureErrorへ記録される`() =
+    fun `deleteTelemetryLogが失敗するとdeleteStatusがfalseになりcaptureErrorへ記録される`() =
         runTest(dispatcher) {
             val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
             val error = IllegalStateException("削除に失敗しました")
@@ -170,8 +178,12 @@ class TelemetryLogListViewModelDeleteTest {
                 viewModel.uiState.first { it.pendingDeleteLogId == 1L }
                 viewModel.onDeleteConfirm()
 
-                val state = viewModel.uiState.first { it.deleteSucceeded != null }
-                assertEquals(false, state.deleteSucceeded)
+                val state =
+                    viewModel.uiState.first {
+                        it.deleteStatus == TelemetryLogDeleteStatus.Succeeded ||
+                            it.deleteStatus == TelemetryLogDeleteStatus.Failed
+                    }
+                assertEquals(TelemetryLogDeleteStatus.Failed, state.deleteStatus)
                 assertFalse(state.isDeleting)
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture)
@@ -202,7 +214,7 @@ class TelemetryLogListViewModelDeleteTest {
 
                 val state = viewModel.uiState.first()
                 assertTrue(state.isDeleting)
-                assertNull(state.deleteSucceeded)
+                assertEquals(TelemetryLogDeleteStatus.Deleting, state.deleteStatus)
                 verify(exactly = 0) { captureError(cancellation) }
                 confirmVerified(errorCapture)
             } finally {
@@ -228,7 +240,7 @@ class TelemetryLogListViewModelDeleteTest {
         }
 
     @Test
-    fun `consumeDeleteResultでdeleteSucceededをnullに戻す`() =
+    fun `consumeDeleteResultでdeleteStatusをnullに戻す`() =
         runTest(dispatcher) {
             every { repository.observeTelemetryLogs() } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
@@ -237,11 +249,21 @@ class TelemetryLogListViewModelDeleteTest {
 
             viewModel.onDeleteClick(1L)
             viewModel.onDeleteConfirm()
-            viewModel.uiState.first { it.deleteSucceeded != null }
+            viewModel.uiState.first {
+                it.deleteStatus == TelemetryLogDeleteStatus.Succeeded ||
+                    it.deleteStatus == TelemetryLogDeleteStatus.Failed
+            }
 
             viewModel.consumeDeleteResult()
 
-            assertNull(viewModel.uiState.first { it.deleteSucceeded == null && !it.isDeleting }.deleteSucceeded)
+            assertEquals(
+                TelemetryLogDeleteStatus.Idle,
+                viewModel.uiState
+                    .first {
+                        it.deleteStatus ==
+                            TelemetryLogDeleteStatus.Idle
+                    }.deleteStatus,
+            )
             verify(exactly = 1) { repository.observeTelemetryLogs() }
             coVerify(exactly = 1) { repository.deleteTelemetryLog(1L) }
             confirmVerified(repository)

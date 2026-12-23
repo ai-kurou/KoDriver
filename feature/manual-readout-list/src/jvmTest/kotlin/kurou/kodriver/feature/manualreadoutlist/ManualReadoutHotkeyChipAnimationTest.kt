@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 
@@ -63,7 +64,7 @@ class ManualReadoutHotkeyChipAnimationTest {
                                     ),
                                 ),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},

@@ -36,7 +36,7 @@ class ManualReadoutSetDetailPaneMiscTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 1,
                     availableItemKeys = listOf(key),
                     selectedItemKeys = listOf(key),
@@ -68,7 +68,7 @@ class ManualReadoutSetDetailPaneMiscTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.LmuWindows.id,
+                            simulator = Simulator.LmuWindows,
                             setNumber = 1,
                             availableItemKeys = listOf(key),
                         ),
@@ -90,7 +90,7 @@ class ManualReadoutSetDetailPaneMiscTest {
         rule.setContent {
             KoDriverTheme {
                 ManualReadoutSetDetailPane(
-                    uiState = ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, setNumber = 1),
+                    uiState = ManualReadoutSetDetailUiState(simulator = Simulator.LmuWindows, setNumber = 1),
                     onAddItem = {},
                     onDelete = {},
                     showHotkey = false,
@@ -110,7 +110,7 @@ class ManualReadoutSetDetailPaneMiscTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 1,
                     loadStatus = SetLoadStatus.Loaded,
                 ),
@@ -123,7 +123,7 @@ class ManualReadoutSetDetailPaneMiscTest {
         rule.onNodeWithText("このシミュレーターで選べる項目はまだありません").assertExists()
         rule.runOnIdle {
             state.value =
-                ManualReadoutSetDetailUiState(simulatorId = Simulator.LmuWindows.id, loadStatus = SetLoadStatus.Loaded)
+                ManualReadoutSetDetailUiState(simulator = Simulator.LmuWindows, loadStatus = SetLoadStatus.Loaded)
         }
         rule.onNodeWithText("セットが見つかりません").assertExists()
         rule.onNodeWithContentDescription("セットを削除").assertDoesNotExist()
@@ -135,7 +135,7 @@ class ManualReadoutSetDetailPaneMiscTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 1,
                     availableItemKeys = listOf(key),
                     selectedItemKeys = listOf(key),
@@ -175,7 +175,7 @@ class ManualReadoutSetDetailPaneMiscTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.LmuWindows.id,
+                            simulator = Simulator.LmuWindows,
                             setNumber = 1,
                             availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                             selectedItemKeys = keys,
@@ -242,7 +242,7 @@ class ManualReadoutSetDetailPaneMiscTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.LmuWindows.id,
+                            simulator = Simulator.LmuWindows,
                             setNumber = 1,
                             availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                             selectedItemKeys = keys.value,

@@ -77,8 +77,7 @@ class OtherListFlowTest {
                     reset = OtherListResetUiState(status = ResetStatus.Confirming),
                     autoReadoutSettingsReset = OtherListResetUiState(status = ResetStatus.Failed),
                     manualReadoutSettingsReset = OtherListResetUiState(status = ResetStatus.Confirming),
-                    startupEnabled = true,
-                    startupDisabledByOs = true,
+                    startupStatus = StartupStatus.BlockedByOs,
                     hasAppUpdate = true,
                     wakeWordHotkeyProblem = true,
                 )
@@ -133,7 +132,7 @@ class OtherListFlowTest {
             autoReadoutSettingsReset.update { expected.autoReadoutSettingsReset }
             manualReadoutSettingsReset.update { expected.manualReadoutSettingsReset }
             startupRegistration.update {
-                OtherListStartupRegistrationUiState(startupEnabled = true, startupDisabledByOs = true)
+                OtherListStartupRegistrationUiState(StartupStatus.BlockedByOs)
             }
             appUpdate.update { OtherListAppUpdateUiState(true) }
             wakeWordHotkeyProblem.update { true }

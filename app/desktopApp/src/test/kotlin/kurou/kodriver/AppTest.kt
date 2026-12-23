@@ -28,6 +28,7 @@ import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
 import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
+import kurou.kodriver.core.iracingwindowsdata.iracingWindowsDataModule
 import kurou.kodriver.core.lmuwindowsdata.desktopLmuWindowsPreferencesDataModule
 import kurou.kodriver.core.speechrecognitiondata.speechRecognitionDataModule
 import kurou.kodriver.core.telemetrylogdata.telemetryLogDataModule
@@ -98,6 +99,7 @@ class AppTest {
                         desktopLmuWindowsPreferencesDataModule(directory),
                         aceWindowsDataModule,
                         acrWindowsDataModule,
+                        iracingWindowsDataModule,
                         textToSpeechDataModule,
                         speechRecognitionDataModule,
                     ) +
@@ -362,6 +364,16 @@ class AppTest {
     }
 
     @Test
+    fun `iRacing選択時に接続状況バナーが表示される`() {
+        setContent()
+
+        selectSimulator("iRacing")
+        waitUntilDisplayed("シミュレーター接続待機中")
+        rule.onNodeWithText("シミュレーター接続待機中").assertHasNoClickAction()
+        // Desktop ではサーバーIP設定への導線がないため、バナー表示のみ確認する。
+    }
+
+    @Test
     fun `GT7選択時に接続状況バナーをタップして戻る`() {
         setContent()
 
@@ -454,6 +466,11 @@ class AppTest {
     }
 
     @Test
+    fun `iRacing選択時にアプリバージョンを5回連続タップするとiRacingのデバッグ状態画面へ遷移する`() {
+        assertDebugStateScreen("iRacing", "コース上の状態")
+    }
+
+    @Test
     fun `GT7選択時にアプリバージョンを5回連続タップするとGT7のデバッグ状態画面へ遷移する`() {
         assertDebugStateScreen("Gran Turismo 7（PS5）", "車両クラス")
     }
@@ -495,6 +512,11 @@ class AppTest {
     }
 
     @Test
+    fun `iRacingの手動タブにセットがない場合は空状態を表示する`() {
+        assertManualReadoutEmptyState("iRacing", "iRacing")
+    }
+
+    @Test
     fun `LMUの手動タブでセットを追加するとセットが一覧に表示される`() {
         assertManualReadoutAddSet("Le Mans Ultimate（Windows版）", "LMU (Win)", "燃料残量")
     }
@@ -532,6 +554,11 @@ class AppTest {
     @Test
     fun `ACR選択時に音声タブを開くと呼びかけの案内を表示する`() {
         assertSpeechRecognitionGuide("Assetto Corsa Rally（Windows版）")
+    }
+
+    @Test
+    fun `iRacing選択時に音声タブを開くと呼びかけの案内を表示する`() {
+        assertSpeechRecognitionGuide("iRacing")
     }
 
     private fun assertSpeechRecognitionGuide(simulatorDisplayName: String) {

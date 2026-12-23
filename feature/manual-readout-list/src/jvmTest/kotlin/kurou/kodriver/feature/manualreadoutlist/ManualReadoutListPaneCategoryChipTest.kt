@@ -7,6 +7,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 
@@ -42,7 +43,7 @@ class ManualReadoutListPaneCategoryChipTest {
                                     ),
                                 ),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},
@@ -70,7 +71,7 @@ class ManualReadoutListPaneCategoryChipTest {
                                     ),
                                 ),
                         ),
-                    simulatorId = "gt7_ps5",
+                    simulator = Simulator.Gt7Ps5,
                     simulatorName = "GT7",
                     onAddSet = {},
                     onReadSet = {},
@@ -92,7 +93,7 @@ class ManualReadoutListPaneCategoryChipTest {
                                     ManualReadoutSet("unknown-only", itemKeys = listOf("unknown-1", "unknown-2")),
                                 ),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = {},

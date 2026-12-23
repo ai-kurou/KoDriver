@@ -40,6 +40,7 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:ace-windows-domain"))
     implementation(project(":core:acr-windows-domain"))
+    implementation(project(":core:iracing-windows-domain"))
     implementation(project(":core:lmu-windows-domain"))
     implementation(libs.logback)
     implementation(platform(libs.koin.bom))

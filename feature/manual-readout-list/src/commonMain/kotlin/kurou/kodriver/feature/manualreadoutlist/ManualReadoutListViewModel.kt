@@ -17,6 +17,7 @@ import kurou.kodriver.domain.manualreadout.usecase.RequestManualReadoutUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutPlayButtonLayoutEnabledUseCase
 import kurou.kodriver.domain.manualreadout.usecase.SaveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -34,7 +35,7 @@ internal data class StartSoundUseCases(
 @Suppress("LongParameterList")
 @OptIn(ExperimentalUuidApi::class)
 internal class ManualReadoutListViewModel(
-    private val simulatorId: String,
+    private val simulator: Simulator,
     private val requestManualReadout: RequestManualReadoutUseCase,
     observeManualReadoutSets: ObserveManualReadoutSetsUseCase,
     private val addManualReadoutSet: AddManualReadoutSetUseCase,
@@ -52,8 +53,8 @@ internal class ManualReadoutListViewModel(
             selectedSetId = selectedSetId,
             playButtonLayoutEnabled = playButtonLayoutUseCases.observe(),
             startSoundEnabled = startSoundUseCases.observe(),
-            simulatorId = simulatorId,
-            hotkeyRegistrationState = { setId -> observeHotkeyRegistrationState(simulatorId, setId) },
+            simulator = simulator,
+            hotkeyRegistrationState = { setId -> observeHotkeyRegistrationState(simulator, setId) },
         )
 
     val uiState =
@@ -80,7 +81,7 @@ internal class ManualReadoutListViewModel(
     }
 
     fun readSet(setId: String) {
-        viewModelScope.launchCapturingErrors { requestManualReadout(ManualReadoutRequest(simulatorId, setId)) }
+        viewModelScope.launchCapturingErrors { requestManualReadout(ManualReadoutRequest(simulator, setId)) }
     }
 
     fun deleteSet(setId: String) {

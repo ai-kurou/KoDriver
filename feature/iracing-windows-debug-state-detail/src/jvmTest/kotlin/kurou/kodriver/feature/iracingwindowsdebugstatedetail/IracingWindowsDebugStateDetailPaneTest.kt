@@ -1,0 +1,178 @@
+package kurou.kodriver.feature.iracingwindowsdebugstatedetail
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsStatusRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsTelemetryRepository
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
+import kurou.kodriver.domain.model.Simulator
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class IracingWindowsDebugStateDetailPaneTest {
+    private val rule = createComposeRule()
+
+    @get:Rule
+    val rules: TestRule =
+        RuleChain
+            .outerRule(
+                object : ExternalResource() {
+                    override fun before() {
+                        Dispatchers.setMain(UnconfinedTestDispatcher())
+                    }
+
+                    override fun after() {
+                        Dispatchers.resetMain()
+                    }
+                },
+            ).around(rule)
+
+    @Test
+    fun `未取得のときは各カードを未取得表示にする`() {
+        rule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                    IracingWindowsDebugStateDetailPaneContent(
+                        uiState =
+                            IracingWindowsDebugStateDetailUiState(
+                                enabledCardKeys = IracingWindowsDebugStateCardKey.entries.toSet(),
+                            ),
+                        canNavigateBack = false,
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithText("速度・RPM・ギア").assertExists()
+        rule.onNodeWithText("速度: 180.0 km/h").assertDoesNotExist()
+    }
+
+    @Test
+    fun `状態とテレメトリの値を表示しギアとラップタイムとセッション状態を切り替える`() {
+        val state = mutableStateOf(filledUiState())
+        rule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                    IracingWindowsDebugStateDetailPaneContent(
+                        uiState = state.value,
+                        canNavigateBack = false,
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        listOf(
+            "接続中",
+            "tickCount: 1234",
+            "セッション状態: レース中",
+            "速度: 180.0 km/h",
+            "回転数: 6500.0 rpm",
+            "ギア: 3",
+            "周回: 4",
+            "完了周回数: 3",
+            "直前: 1:32.345",
+            "ベスト: 1:31.500",
+            "残量: 42.5 L",
+            "残量: 42.5 %",
+            "コース上: はい",
+            "ガレージ: いいえ",
+            "ピットロード: いいえ",
+            "フラグ: 0xFFFFFFFF",
+        ).forEach { rule.onNodeWithText(it).assertExists() }
+
+        listOf(-1 to "R", 0 to "N").forEach { (gear, label) ->
+            state.value = filledUiState(telemetry = telemetry(gear = gear))
+            rule.onNodeWithText("ギア: $label").assertExists()
+        }
+
+        state.value =
+            filledUiState(
+                status = status(isConnected = false, isOnTrack = false, isInGarage = true, onPitRoad = true),
+                telemetry = telemetry(lastLapTimeSeconds = -1f, bestLapTimeSeconds = 0f),
+            )
+        rule.onNodeWithText("未接続").assertExists()
+        rule.onNodeWithText("直前: -").assertExists()
+        rule.onNodeWithText("ベスト: -").assertExists()
+        rule.onNodeWithText("ガレージ: はい").assertExists()
+        rule.onNodeWithText("ピットロード: はい").assertExists()
+
+        listOf(
+            IracingWindowsSessionState.INVALID to "無効",
+            IracingWindowsSessionState.GET_IN_CAR to "乗車待ち",
+            IracingWindowsSessionState.WARMUP to "ウォームアップ",
+            IracingWindowsSessionState.PARADE_LAPS to "パレードラップ",
+            IracingWindowsSessionState.CHECKERED to "チェッカー",
+            IracingWindowsSessionState.COOL_DOWN to "クールダウン",
+            IracingWindowsSessionState.UNKNOWN to "不明",
+        ).forEach { (sessionState, label) ->
+            state.value = filledUiState(status = status(sessionState = sessionState))
+            rule.onNodeWithText("セッション状態: $label").assertExists()
+        }
+    }
+
+    @Test
+    fun `Koinモジュールから解決したViewModelで画面を表示する`() {
+        val statusRepository = FakeIracingWindowsStatusRepository()
+        val telemetryRepository = FakeIracingWindowsTelemetryRepository()
+        telemetryRepository.telemetry.tryEmit(telemetry())
+        startKoin {
+            modules(
+                iracingWindowsDebugStateDetailModule,
+                module {
+                    single<IracingWindowsStatusRepository> { statusRepository }
+                    single<IracingWindowsTelemetryRepository> { telemetryRepository }
+                    factory { ObserveIracingWindowsStatusUseCase(get()) }
+                    single<DebugStateCardOrderPreferencesRepository>(named(Simulator.IracingWindows.id)) {
+                        FakeCardOrderRepository()
+                    }
+                },
+            )
+        }
+        try {
+            rule.setContent {
+                MaterialTheme {
+                    IracingWindowsDebugStateDetailPane(canNavigateBack = false, onBack = {})
+                }
+            }
+
+            rule.onNodeWithText("回転数: 6500.0 rpm").assertIsDisplayed()
+        } finally {
+            stopKoin()
+        }
+    }
+
+    private fun filledUiState(
+        status: IracingWindowsStatusData = status(sessionFlags = -1),
+        telemetry: IracingWindowsTelemetryData = telemetry(),
+    ) = IracingWindowsDebugStateDetailUiState(
+        status = status,
+        telemetry = telemetry,
+        enabledCardKeys = IracingWindowsDebugStateCardKey.entries.toSet(),
+    )
+}

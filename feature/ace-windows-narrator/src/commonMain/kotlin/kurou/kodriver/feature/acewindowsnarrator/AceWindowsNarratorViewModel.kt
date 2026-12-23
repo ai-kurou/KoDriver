@@ -202,7 +202,7 @@ internal class AceWindowsNarratorViewModel(
     private val resetLatestTelemetryJob =
         selectedSimulator
             .onEachCapturingErrors { simulator ->
-                if (simulator !is Simulator.AceWindows) {
+                if (simulator != Simulator.AceWindows) {
                     resetLatestTelemetry()
                 }
             }.launchIn(viewModelScope)
@@ -286,7 +286,7 @@ internal class AceWindowsNarratorViewModel(
             manualReadoutUseCases.observeRequests(),
             manualReadoutUseCases.observeHotkeyPresses(),
         ).onEachCapturingErrors { request ->
-            if (request.simulatorId == Simulator.AceWindows.id) {
+            if (request.simulator == Simulator.AceWindows) {
                 val set = manualReadoutUseCases.observeSets().first().find { it.id == request.setId }
                 readManualReadout(set)
             }
@@ -298,7 +298,7 @@ internal class AceWindowsNarratorViewModel(
         manualReadoutUseCases
             .observeItemRequests()
             .onEachCapturingErrors { request ->
-                if (request.simulatorId == Simulator.AceWindows.id) {
+                if (request.simulator == Simulator.AceWindows) {
                     val spoken =
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),
@@ -315,7 +315,7 @@ internal class AceWindowsNarratorViewModel(
         playStartSound: Boolean = true,
         narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
-        if (set == null || selectedSimulator.value !is Simulator.AceWindows) return false
+        if (set == null || selectedSimulator.value != Simulator.AceWindows) return false
         val observedAtMs = currentTimeMs()
         val state = narratorState
         val settings = currentSettings

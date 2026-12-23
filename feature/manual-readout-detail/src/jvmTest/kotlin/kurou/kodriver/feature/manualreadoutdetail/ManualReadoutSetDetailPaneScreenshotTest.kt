@@ -48,7 +48,7 @@ class ManualReadoutSetDetailPaneScreenshotTest {
                         ManualReadoutSetDetailPane(
                             uiState =
                                 ManualReadoutSetDetailUiState(
-                                    simulatorId = Simulator.LmuWindows.id,
+                                    simulator = Simulator.LmuWindows,
                                     setNumber = 1,
                                     name = "決勝用",
                                 ),
@@ -184,7 +184,7 @@ class ManualReadoutSetDetailPaneScreenshotTest {
         screenshot(
             emptyList(),
             hotkey =
-                0x30 to ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5.id, 2),
+                0x30 to ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 2),
         )
 
     @Test
@@ -207,7 +207,7 @@ class ManualReadoutHotkeyMenuScreenshotTest {
                             ManualReadoutSetDetailPane(
                                 uiState =
                                     ManualReadoutSetDetailUiState(
-                                        simulatorId = Simulator.LmuWindows.id,
+                                        simulator = Simulator.LmuWindows,
                                         setNumber = 1,
                                         hotkeyVirtualKeyCode = 0x41,
                                     ),
@@ -305,7 +305,7 @@ private fun screenshot(
     registration: HotkeyRegistrationState = HotkeyRegistrationState.Unsupported,
     scrollToBottom: Boolean = false,
 ) = composeScreenshotTest {
-    val showSimHubGuideLink = simulatorIdForKeys(keys) != Simulator.Gt7Ps5.id
+    val showSimHubGuideLink = simulatorForKeys(keys) != Simulator.Gt7Ps5
     setContent {
         KoDriverTheme {
             Surface {
@@ -313,7 +313,7 @@ private fun screenshot(
                     ManualReadoutSetDetailPane(
                         uiState =
                             ManualReadoutSetDetailUiState(
-                                simulatorId = simulatorIdForKeys(keys),
+                                simulator = simulatorForKeys(keys),
                                 setNumber = 1,
                                 availableItemKeys = keys,
                                 selectedItemKeys =
@@ -348,12 +348,12 @@ private fun SemanticsNodeInteractionsProvider.scrollToBottomIf(enabled: Boolean)
     ).onFirst().performTouchInput { repeat(SCROLL_TO_BOTTOM_SWIPE_COUNT) { swipeUp() } }
 }
 
-private fun simulatorIdForKeys(keys: List<String>): String =
+private fun simulatorForKeys(keys: List<String>): Simulator =
     when {
-        keys.any { it in gt7Ps5ManualReadoutItemDefinitions.keys.toList() } -> Simulator.Gt7Ps5.id
-        keys.any { it in aceWindowsManualReadoutItemDefinitions.keys.toList() } -> Simulator.AceWindows.id
-        AcrWindowsReadoutItemKey.BrakeTemperature.Root.value in keys -> Simulator.AcrWindows.id
-        else -> Simulator.LmuWindows.id
+        keys.any { it in gt7Ps5ManualReadoutItemDefinitions.keys.toList() } -> Simulator.Gt7Ps5
+        keys.any { it in aceWindowsManualReadoutItemDefinitions.keys.toList() } -> Simulator.AceWindows
+        AcrWindowsReadoutItemKey.BrakeTemperature.Root.value in keys -> Simulator.AcrWindows
+        else -> Simulator.LmuWindows
     }
 
 private const val SCROLL_TO_BOTTOM_SWIPE_COUNT = 5

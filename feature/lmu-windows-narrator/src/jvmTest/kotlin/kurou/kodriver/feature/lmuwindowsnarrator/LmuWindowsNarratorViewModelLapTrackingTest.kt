@@ -206,7 +206,7 @@ internal class LmuWindowsNarratorViewModelLapTrackingTest : LmuWindowsNarratorVi
             energy.send(remainingVirtualEnergy(remainingRatio = 0.6))
             debugRequests.emit(request)
             assertEquals(null, trackingFromLastLog().lastValidLapConsumption)
-            requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "laps"))
+            requests.send(ManualReadoutRequest(Simulator.LmuWindows, "laps"))
             assertEquals("バーチャルエネルギーの残り周回数はデータがありません", spoken.last().narratedText)
         }
 
@@ -287,7 +287,7 @@ internal class LmuWindowsNarratorViewModelLapTrackingTest : LmuWindowsNarratorVi
             tyres.send(tyreWear(fl = 0.6))
             debugRequests.emit(request)
             assertEquals(null, trackingFromLastLog().lastValidLapConsumption)
-            requests.send(ManualReadoutRequest(Simulator.LmuWindows.id, "laps"))
+            requests.send(ManualReadoutRequest(Simulator.LmuWindows, "laps"))
             assertEquals("タイヤ摩耗の残り周回数はデータがありません", spoken.last().narratedText)
         }
 }

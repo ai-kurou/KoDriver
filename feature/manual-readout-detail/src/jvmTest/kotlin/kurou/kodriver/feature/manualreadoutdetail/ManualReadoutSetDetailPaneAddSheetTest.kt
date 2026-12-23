@@ -149,7 +149,7 @@ class ManualReadoutSetDetailPaneAddSheetTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.Gt7Ps5.id,
+                            simulator = Simulator.Gt7Ps5,
                             setNumber = 1,
                             availableItemKeys = keys,
                             selectedItemKeys = keys.take(2),
@@ -173,7 +173,7 @@ class ManualReadoutSetDetailPaneAddSheetTest {
                 ManualReadoutSetDetailPane(
                     uiState =
                         ManualReadoutSetDetailUiState(
-                            simulatorId = Simulator.LmuWindows.id,
+                            simulator = Simulator.LmuWindows,
                             setNumber = 1,
                             availableItemKeys = keys + "extra",
                             selectedItemKeys = keys,
@@ -197,7 +197,7 @@ class ManualReadoutSetDetailPaneAddSheetTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 2,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                 ),

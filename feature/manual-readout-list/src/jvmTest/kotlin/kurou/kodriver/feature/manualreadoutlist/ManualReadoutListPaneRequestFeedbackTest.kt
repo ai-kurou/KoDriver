@@ -13,6 +13,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -139,7 +140,7 @@ class ManualReadoutListPaneRequestFeedbackTest {
                             canReadSets = canReadSets,
                             sets = listOf(ManualReadoutSet("set-1", itemKeys = itemKeys)),
                         ),
-                    simulatorId = "lmu_windows",
+                    simulator = Simulator.LmuWindows,
                     simulatorName = "LMU",
                     onAddSet = {},
                     onReadSet = onReadSet,

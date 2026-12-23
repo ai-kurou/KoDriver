@@ -6,17 +6,18 @@ import kotlinx.coroutines.flow.flowOf
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutHotkeyRepository
 import kurou.kodriver.domain.model.HotkeyRegistrationState
+import kurou.kodriver.domain.model.Simulator
 
 internal class UnsupportedManualReadoutHotkeyRepository : ManualReadoutHotkeyRepository {
     override fun pressStream(): Flow<ManualReadoutRequest> = emptyFlow()
 
     override fun registrationStateStream(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
     ): Flow<HotkeyRegistrationState> = flowOf(HotkeyRegistrationState.Unsupported)
 
     override suspend fun retryRegistration(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
     ) = Unit
 }

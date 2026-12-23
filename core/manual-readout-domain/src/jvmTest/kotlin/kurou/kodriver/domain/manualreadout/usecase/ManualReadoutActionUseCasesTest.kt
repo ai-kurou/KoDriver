@@ -40,11 +40,11 @@ class ManualReadoutActionUseCasesTest {
             )
             assertDelegatesSuspend<ManualReadoutRequestRepository>(
                 useCaseName = "RequestManualReadoutUseCase",
-                call = { request(ManualReadoutRequest(Simulator.LmuWindows.id, "set-1")) },
+                call = { request(ManualReadoutRequest(Simulator.LmuWindows, "set-1")) },
                 useCase = {
                     RequestManualReadoutUseCase(
                         it,
-                    )(ManualReadoutRequest(Simulator.LmuWindows.id, "set-1"))
+                    )(ManualReadoutRequest(Simulator.LmuWindows, "set-1"))
                 },
             )
         }

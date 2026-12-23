@@ -187,7 +187,7 @@ internal class AcrWindowsNarratorViewModel(
         selectedSimulator
             .flatMapLatest { simulator ->
                 latestVehicle = null
-                if (simulator !is Simulator.AcrWindows) emptyFlow() else brakeTemperatureUseCases.observeVehicle()
+                if (simulator != Simulator.AcrWindows) emptyFlow() else brakeTemperatureUseCases.observeVehicle()
             }.onEachCapturingErrors { vehicle ->
                 val state = narratorState
                 val settings = currentSettings()
@@ -226,7 +226,7 @@ internal class AcrWindowsNarratorViewModel(
                     )
                 eventProcessor.resetStageProgress()
                 latestStageProgress = null
-                if (simulator !is Simulator.AcrWindows) {
+                if (simulator != Simulator.AcrWindows) {
                     emptyFlow()
                 } else {
                     remainingDistanceUseCases.observeStageProgress().onEachCapturingErrors { progress ->
@@ -267,7 +267,7 @@ internal class AcrWindowsNarratorViewModel(
             manualReadoutUseCases.observeRequests(),
             manualReadoutUseCases.observeHotkeyPresses(),
         ).onEachCapturingErrors { request ->
-            if (request.simulatorId == Simulator.AcrWindows.id) {
+            if (request.simulator == Simulator.AcrWindows) {
                 val set = manualReadoutUseCases.observeSets().first().find { it.id == request.setId }
                 if (set != null) readManualReadout(set)
             }
@@ -279,7 +279,7 @@ internal class AcrWindowsNarratorViewModel(
         manualReadoutUseCases
             .observeItemRequests()
             .onEachCapturingErrors { request ->
-                if (request.simulatorId == Simulator.AcrWindows.id) {
+                if (request.simulator == Simulator.AcrWindows) {
                     val spoken =
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),
@@ -296,7 +296,7 @@ internal class AcrWindowsNarratorViewModel(
         playStartSound: Boolean = true,
         narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
-        if (selectedSimulator.value !is Simulator.AcrWindows) return false
+        if (selectedSimulator.value != Simulator.AcrWindows) return false
         val observedAtMs = currentTimeMs()
         val vehicle =
             latestVehicle

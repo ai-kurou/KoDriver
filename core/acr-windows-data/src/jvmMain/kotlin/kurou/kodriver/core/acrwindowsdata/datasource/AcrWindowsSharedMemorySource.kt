@@ -43,7 +43,7 @@ private const val STATIC_BLOCK_SIZE_BYTES = 528
 internal class AcrWindowsSharedMemorySource(
     block: AcrWindowsSharedMemoryBlock,
     scope: CoroutineScope,
-    pollingIntervalMs: Long = 25L,
+    pollingIntervalMs: Long = 100L,
     reconnectIntervalMs: Long = 1_000L,
     readerFactory: (segmentName: String, sizeBytes: Int) -> SharedMemoryReader =
         { segmentName, sizeBytes ->

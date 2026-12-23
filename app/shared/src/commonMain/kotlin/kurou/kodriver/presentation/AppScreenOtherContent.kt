@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import kurou.kodriver.feature.acewindowsdebugstatedetail.AceWindowsDebugStateDetailPane
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.AcrWindowsDebugStateDetailPane
 import kurou.kodriver.feature.gt7ps5debugstatedetail.Gt7Ps5DebugStateDetailPane
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.IracingWindowsDebugStateDetailPane
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.LmuWindowsDebugStateDetailPane
 import kurou.kodriver.feature.otherandroidaudiousagedetail.OtherAndroidAudioUsageDetailPane
 import kurou.kodriver.feature.otherconsoleipdetail.OtherConsoleIpDetailPane
@@ -31,20 +32,32 @@ import kurou.kodriver.feature.otherwakewordhotkeydetail.OtherWakeWordHotkeyDetai
  * `:core:domain` の `Simulator.LmuWindows.id` と一致させる、初期選択シミュレーターの ID。
  * app:shared は `:core:domain` に依存しないため、Preview / デフォルト値用にリテラルで保持する。
  */
-internal const val LMU_WINDOWS_SIMULATOR_ID = "lmu_windows"
-internal const val GT7_PS5_SIMULATOR_ID = "gt7_ps5"
-internal const val ACE_WINDOWS_SIMULATOR_ID = "ace_windows"
-internal const val ACR_WINDOWS_SIMULATOR_ID = "acr_windows"
+internal enum class AppSimulator(
+    val id: String,
+) {
+    LmuWindows("lmu_windows"),
+    Gt7Ps5("gt7_ps5"),
+    AceWindows("ace_windows"),
+    AcrWindows("acr_windows"),
+    IracingWindows("iracing_windows"),
+    ;
 
-internal enum class DebugStateDetailType { LMU_WINDOWS, GT7_PS5, ACE_WINDOWS, ACR_WINDOWS, UNKNOWN }
+    companion object {
+        /** 未知の ID は null を返す。 */
+        fun fromId(id: String): AppSimulator? = entries.firstOrNull { it.id == id }
+    }
+}
+
+internal enum class DebugStateDetailType { LMU_WINDOWS, GT7_PS5, ACE_WINDOWS, ACR_WINDOWS, IRACING_WINDOWS, UNKNOWN }
 
 internal fun debugStateDetailType(selectedSimulatorId: String): DebugStateDetailType =
-    when (selectedSimulatorId) {
-        LMU_WINDOWS_SIMULATOR_ID -> DebugStateDetailType.LMU_WINDOWS
-        GT7_PS5_SIMULATOR_ID -> DebugStateDetailType.GT7_PS5
-        ACE_WINDOWS_SIMULATOR_ID -> DebugStateDetailType.ACE_WINDOWS
-        ACR_WINDOWS_SIMULATOR_ID -> DebugStateDetailType.ACR_WINDOWS
-        else -> DebugStateDetailType.UNKNOWN
+    when (AppSimulator.fromId(selectedSimulatorId)) {
+        AppSimulator.LmuWindows -> DebugStateDetailType.LMU_WINDOWS
+        AppSimulator.Gt7Ps5 -> DebugStateDetailType.GT7_PS5
+        AppSimulator.AceWindows -> DebugStateDetailType.ACE_WINDOWS
+        AppSimulator.AcrWindows -> DebugStateDetailType.ACR_WINDOWS
+        AppSimulator.IracingWindows -> DebugStateDetailType.IRACING_WINDOWS
+        null -> DebugStateDetailType.UNKNOWN
     }
 
 @Composable
@@ -64,15 +77,22 @@ internal fun DebugStateDetailPane(
     acrWindowsPane: @Composable (canNavigateBack: Boolean, onBack: () -> Unit) -> Unit = { canBack, back ->
         AcrWindowsDebugStateDetailPane(canBack, back)
     },
+    iracingWindowsPane: @Composable (canNavigateBack: Boolean, onBack: () -> Unit) -> Unit = { canBack, back ->
+        IracingWindowsDebugStateDetailPane(canBack, back)
+    },
 ) {
     when (debugStateDetailType(selectedSimulatorId)) {
         DebugStateDetailType.LMU_WINDOWS -> lmuWindowsPane(canNavigateBack, onBack)
         DebugStateDetailType.GT7_PS5 -> gt7Ps5Pane(canNavigateBack, onBack)
         DebugStateDetailType.ACE_WINDOWS -> aceWindowsPane(canNavigateBack, onBack)
         DebugStateDetailType.ACR_WINDOWS -> acrWindowsPane(canNavigateBack, onBack)
+        DebugStateDetailType.IRACING_WINDOWS -> iracingWindowsPane(canNavigateBack, onBack)
         DebugStateDetailType.UNKNOWN -> Unit
     }
 }
+
+/** 「その他」タブで同時に開けるダイアログは1つだけなので、種別を1つの状態で持つ。 */
+internal enum class OtherDialog { ReadoutStartSound, Theme, OverlayTextColor, OverlayTextSize }
 
 @Composable
 internal fun DefaultOtherContent(
@@ -80,32 +100,34 @@ internal fun DefaultOtherContent(
     backHandler: AppBackHandler,
     scrollToTopRequest: Int,
 ) {
-    var showReadoutStartSoundDialog by rememberSaveable { mutableStateOf(false) }
-    var showThemeDialog by rememberSaveable { mutableStateOf(false) }
-    var showOverlayTextColorDialog by rememberSaveable { mutableStateOf(false) }
-    var showOverlayTextSizeDialog by rememberSaveable { mutableStateOf(false) }
-    if (showReadoutStartSoundDialog) {
-        OtherReadoutStartSoundDetailDialog(
-            simulatorId = selectedSimulatorId,
-            onDismiss = { showReadoutStartSoundDialog = false },
-        )
-    }
-    if (showThemeDialog) {
-        OtherThemeDetailDialog(onDismiss = { showThemeDialog = false })
-    }
-    if (showOverlayTextColorDialog) {
-        OtherOverlayTextColorDetailDialog(onDismiss = { showOverlayTextColorDialog = false })
-    }
-    if (showOverlayTextSizeDialog) {
-        OtherOverlayTextSizeDetailDialog(onDismiss = { showOverlayTextSizeDialog = false })
+    var openDialog by rememberSaveable { mutableStateOf<OtherDialog?>(null) }
+    val dismissDialog = { openDialog = null }
+    when (openDialog) {
+        OtherDialog.ReadoutStartSound -> {
+            OtherReadoutStartSoundDetailDialog(simulatorId = selectedSimulatorId, onDismiss = dismissDialog)
+        }
+
+        OtherDialog.Theme -> {
+            OtherThemeDetailDialog(onDismiss = dismissDialog)
+        }
+
+        OtherDialog.OverlayTextColor -> {
+            OtherOverlayTextColorDetailDialog(onDismiss = dismissDialog)
+        }
+
+        OtherDialog.OverlayTextSize -> {
+            OtherOverlayTextSizeDetailDialog(onDismiss = dismissDialog)
+        }
+
+        null -> {}
     }
     OtherContent(
         backHandler = backHandler,
         scrollToTopRequest = scrollToTopRequest,
-        onOpenReadoutStartSoundDialog = { showReadoutStartSoundDialog = true },
-        onOpenThemeDialog = { showThemeDialog = true },
-        onOpenOverlayTextColorDialog = { showOverlayTextColorDialog = true },
-        onOpenOverlayTextSizeDialog = { showOverlayTextSizeDialog = true },
+        onOpenReadoutStartSoundDialog = { openDialog = OtherDialog.ReadoutStartSound },
+        onOpenThemeDialog = { openDialog = OtherDialog.Theme },
+        onOpenOverlayTextColorDialog = { openDialog = OtherDialog.OverlayTextColor },
+        onOpenOverlayTextSizeDialog = { openDialog = OtherDialog.OverlayTextSize },
         detailContent = {
             itemType,
             canNavigateBack,

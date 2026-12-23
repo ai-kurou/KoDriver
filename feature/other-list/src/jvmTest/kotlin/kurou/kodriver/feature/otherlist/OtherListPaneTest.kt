@@ -309,7 +309,7 @@ class OtherListPaneTest {
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.Startup),
-                        startupEnabled = false,
+                        startupStatus = StartupStatus.Disabled,
                     ),
                 onItemClick = {},
                 onOverlayVisibleChange = {},
@@ -359,8 +359,7 @@ class OtherListPaneTest {
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.Startup),
-                        startupEnabled = true,
-                        startupDisabledByOs = true,
+                        startupStatus = StartupStatus.BlockedByOs,
                     ),
                 onItemClick = {},
                 onOverlayVisibleChange = {},
@@ -376,13 +375,35 @@ class OtherListPaneTest {
     }
 
     @Test
+    fun `Windows側で自動起動が無効でも案内は自動起動の項目にだけ表示する`() {
+        rule.setContent {
+            OtherListPane(
+                uiState =
+                    OtherListUiState(
+                        items = listOf(OtherListItemType.Startup, OtherListItemType.AutoSwitchSimulator),
+                        startupStatus = StartupStatus.BlockedByOs,
+                    ),
+                onItemClick = {},
+                onOverlayVisibleChange = {},
+                onKeepScreenOnChange = {},
+                onDynamicColorEnabledChange = {},
+                onHapticFeedbackEnabledChange = {},
+                onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
+            )
+        }
+
+        rule.onAllNodes(hasText("Windowsの設定で無効になっています", substring = true)).assertCountEquals(1)
+    }
+
+    @Test
     fun `Windows側で自動起動が無効でない場合は案内を表示しない`() {
         rule.setContent {
             OtherListPane(
                 uiState =
                     OtherListUiState(
                         items = listOf(OtherListItemType.Startup),
-                        startupEnabled = true,
+                        startupStatus = StartupStatus.Enabled,
                     ),
                 onItemClick = {},
                 onOverlayVisibleChange = {},
@@ -497,7 +518,7 @@ class OtherListPaneTest {
                     uiState =
                         OtherListUiState(
                             items = listOf(OtherListItemType.Startup),
-                            startupEnabled = false,
+                            startupStatus = StartupStatus.Disabled,
                         ),
                     onItemClick = {},
                     onOverlayVisibleChange = {},

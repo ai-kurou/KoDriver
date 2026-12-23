@@ -29,6 +29,7 @@ class ConnectionBannerFlowTest {
     private val lmuChecker: LmuBannerConnectionChecker = mockk()
     private val aceChecker: AceBannerConnectionChecker = mockk()
     private val acrChecker: AcrBannerConnectionChecker = mockk()
+    private val iracingChecker: IracingBannerConnectionChecker = mockk()
 
     @Test
     fun `購読時だけ選択中のステータスを監視し切り替え時に旧購読を解除する`() =
@@ -239,6 +240,20 @@ class ConnectionBannerFlowTest {
             assertEquals(2, checks)
         }
 
+    @Test
+    fun `iRacingはiRacingのチェッカーの状態を表示し他のチェッカーを購読しない`() =
+        runTest {
+            every { iracingChecker.statusFlow() } returns MutableStateFlow(ConnectionBannerVmStatus.CONNECTED)
+            val flow = createFlow(MutableStateFlow(Simulator.IracingWindows))
+
+            assertEquals(
+                ConnectionBannerVmUiState(ConnectionBannerVmStatus.CONNECTED, Simulator.IracingWindows),
+                flow.uiState.first(),
+            )
+            verify(exactly = 1) { iracingChecker.statusFlow() }
+            confirmVerified(lmuChecker, aceChecker, acrChecker, iracingChecker)
+        }
+
     private fun createFlow(
         selectedSimulator: Flow<Simulator>,
         consoleAddress: Flow<String?> = flow { error("GT7以外では購読しない") },
@@ -249,6 +264,7 @@ class ConnectionBannerFlowTest {
         checkLmuConnection = lmuChecker,
         checkAceConnection = aceChecker,
         checkAcrConnection = acrChecker,
+        checkIracingConnection = iracingChecker,
         checkGt7Ps5Connection = checkGt7Ps5Connection,
     )
 }

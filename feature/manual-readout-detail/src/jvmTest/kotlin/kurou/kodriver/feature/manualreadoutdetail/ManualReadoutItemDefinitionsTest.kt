@@ -13,30 +13,26 @@ class ManualReadoutItemDefinitionsTest {
     @Test
     fun `simulator別定義をレジストリ登録済みのSimulator順に集約し未知IDを空で扱う`() {
         assertEquals(
-            Simulator.entries.map { it.id },
+            Simulator.entries.filter { it != Simulator.IracingWindows },
             manualReadoutItemDefinitions.keys.toList(),
         )
-        manualReadoutItemDefinitions.forEach { (simulatorId, definitions) ->
-            assertEquals(definitions.keys.toList(), manualReadoutItemKeys(simulatorId))
+        manualReadoutItemDefinitions.forEach { (simulator, definitions) ->
+            assertEquals(definitions.keys.toList(), manualReadoutItemKeys(simulator))
             definitions.values.forEach { definition ->
-                assertEquals(definition, manualReadoutItemDefinition(simulatorId, definition.key))
-                assertEquals(definition.name, manualReadoutItemName(simulatorId, definition.key))
-                assertEquals(definition.textDefault, manualReadoutItemTextDefault(simulatorId, definition.key))
+                assertEquals(definition, manualReadoutItemDefinition(simulator, definition.key))
+                assertEquals(definition.name, manualReadoutItemName(simulator, definition.key))
+                assertEquals(definition.textDefault, manualReadoutItemTextDefault(simulator, definition.key))
             }
         }
-        assertEquals(emptyList(), manualReadoutItemKeys("unknown"))
-        assertEquals(null, manualReadoutItemDefinition("unknown", "unknown"))
-        assertEquals("", manualReadoutItemName("unknown", "unknown"))
-        assertEquals("", manualReadoutItemTextDefault("unknown", "unknown"))
     }
 
     @Test
     fun `全simulatorの項目キーは重複せず表示名が空でない`() {
         val definitionKeys = manualReadoutItemDefinitions.values.flatMap { it.keys }
         assertEquals(definitionKeys.size, definitionKeys.toSet().size)
-        manualReadoutItemDefinitions.forEach { (simulatorId, definitions) ->
+        manualReadoutItemDefinitions.forEach { (simulator, definitions) ->
             definitions.keys.forEach { key ->
-                assertTrue(manualReadoutItemName(simulatorId, key).isNotBlank(), "$simulatorId/$key")
+                assertTrue(manualReadoutItemName(simulator, key).isNotBlank(), "${simulator.id}/$key")
             }
         }
     }

@@ -147,7 +147,7 @@ internal class Gt7Ps5NarratorViewModel(
     private val resetLatestTelemetryJob =
         selectedSimulator
             .onEachCapturingErrors { simulator ->
-                if (simulator !is Simulator.Gt7Ps5) {
+                if (simulator != Simulator.Gt7Ps5) {
                     resetLatestTelemetry()
                 }
             }.launchIn(viewModelScope)
@@ -318,7 +318,7 @@ internal class Gt7Ps5NarratorViewModel(
             manualReadoutUseCases.observeRequests(),
             manualReadoutUseCases.observeHotkeyPresses(),
         ).onEachCapturingErrors { request ->
-            if (request.simulatorId == Simulator.Gt7Ps5.id) {
+            if (request.simulator == Simulator.Gt7Ps5) {
                 val set = manualReadoutUseCases.observeSets().first().find { it.id == request.setId }
                 readManualReadout(set)
             }
@@ -330,7 +330,7 @@ internal class Gt7Ps5NarratorViewModel(
         manualReadoutUseCases
             .observeItemRequests()
             .onEachCapturingErrors { request ->
-                if (request.simulatorId == Simulator.Gt7Ps5.id) {
+                if (request.simulator == Simulator.Gt7Ps5) {
                     val spoken =
                         readManualReadout(
                             ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),
@@ -378,7 +378,7 @@ internal class Gt7Ps5NarratorViewModel(
         playStartSound: Boolean = true,
         narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
-        if (set == null || selectedSimulator.value !is Simulator.Gt7Ps5) return false
+        if (set == null || selectedSimulator.value != Simulator.Gt7Ps5) return false
         val observedAtMs = currentTimeMs()
         val state = narratorState
         val settings = currentSettings

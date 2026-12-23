@@ -18,6 +18,7 @@ internal class ConnectionBannerFlow(
     private val checkLmuConnection: LmuBannerConnectionChecker,
     private val checkAceConnection: AceBannerConnectionChecker,
     private val checkAcrConnection: AcrBannerConnectionChecker,
+    private val checkIracingConnection: IracingBannerConnectionChecker,
     private val checkGt7Ps5Connection: suspend () -> Boolean,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -25,24 +26,30 @@ internal class ConnectionBannerFlow(
         selectedSimulator
             .flatMapLatest { simulator ->
                 when (simulator) {
-                    is Simulator.LmuWindows -> {
+                    Simulator.LmuWindows -> {
                         checkLmuConnection
                             .statusFlow()
                             .map { ConnectionBannerVmUiState(it, simulator) }
                     }
 
-                    is Simulator.Gt7Ps5 -> {
+                    Simulator.Gt7Ps5 -> {
                         gt7ConnectionFlow(simulator)
                     }
 
-                    is Simulator.AceWindows -> {
+                    Simulator.AceWindows -> {
                         checkAceConnection
                             .statusFlow()
                             .map { ConnectionBannerVmUiState(it, simulator) }
                     }
 
-                    is Simulator.AcrWindows -> {
+                    Simulator.AcrWindows -> {
                         checkAcrConnection
+                            .statusFlow()
+                            .map { ConnectionBannerVmUiState(it, simulator) }
+                    }
+
+                    Simulator.IracingWindows -> {
+                        checkIracingConnection
                             .statusFlow()
                             .map { ConnectionBannerVmUiState(it, simulator) }
                     }

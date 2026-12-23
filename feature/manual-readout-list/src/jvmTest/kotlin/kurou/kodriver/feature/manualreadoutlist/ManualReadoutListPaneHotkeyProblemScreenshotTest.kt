@@ -12,6 +12,7 @@ import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.Simulator
 import org.junit.Test
 
 /**
@@ -61,7 +62,7 @@ class ManualReadoutListPaneHotkeyProblemScreenshotTest {
                                             ),
                                         hotkeyProblemSetIds = setOf("conflict"),
                                     ),
-                                simulatorId = "lmu_windows",
+                                simulator = Simulator.LmuWindows,
                                 simulatorName = "LMU",
                                 onAddSet = {},
                                 onReadSet = {},

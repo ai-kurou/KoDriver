@@ -5,14 +5,17 @@ digraph G {
   ":core:ace-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:acr-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:iracing-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:lmu-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":server" [fillcolor="#F8BBD0", color="#D81B60", penwidth=2.5]
   ":server" -> ":core:domain"
   ":server" -> ":core:ace-windows-domain"
   ":server" -> ":core:acr-windows-domain"
+  ":server" -> ":core:iracing-windows-domain"
   ":server" -> ":core:lmu-windows-domain"
   ":app:desktopApp" -> ":server"
   ":core:ace-windows-domain" -> ":core:domain"
   ":core:acr-windows-domain" -> ":core:domain"
+  ":core:iracing-windows-domain" -> ":core:domain"
   ":core:lmu-windows-domain" -> ":core:domain"
 }

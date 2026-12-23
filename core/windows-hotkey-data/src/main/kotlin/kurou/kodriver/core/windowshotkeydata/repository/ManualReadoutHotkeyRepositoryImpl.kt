@@ -29,10 +29,11 @@ import kurou.kodriver.domain.manualreadout.repository.ManualReadoutHotkeyReposit
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
 import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
+import kurou.kodriver.domain.model.Simulator
 
 internal class ManualReadoutHotkeyRepositoryImpl(
     private val source: GlobalHotkeySource,
-    setRepositories: Map<String, ManualReadoutSetPreferencesRepository>,
+    setRepositories: Map<Simulator, ManualReadoutSetPreferencesRepository>,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) : ManualReadoutHotkeyRepository {
     private data class Registration(
@@ -45,12 +46,12 @@ internal class ManualReadoutHotkeyRepositoryImpl(
     private val retries = MutableStateFlow<Map<ManualReadoutRequest, Int>>(emptyMap())
     private val assignments =
         setRepositories
-            .map { (simulatorId, repository) ->
+            .map { (simulator, repository) ->
                 repository.observeSets().map { sets ->
                     sets
                         .mapNotNull { set ->
                             set.hotkeyVirtualKeyCode?.let {
-                                ManualReadoutRequest(simulatorId, set.id) to (it to set.hotkeyModifiers)
+                                ManualReadoutRequest(simulator, set.id) to (it to set.hotkeyModifiers)
                             }
                         }.toMap()
                 }
@@ -112,7 +113,7 @@ internal class ManualReadoutHotkeyRepositoryImpl(
     override fun pressStream(): Flow<ManualReadoutRequest> = presses
 
     override fun registrationStateStream(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
     ): Flow<HotkeyRegistrationState> =
         flow {
@@ -121,17 +122,17 @@ internal class ManualReadoutHotkeyRepositoryImpl(
                 launch { presses.collect { } }
                 emitAll(
                     states
-                        .map { it[ManualReadoutRequest(simulatorId, setId)] ?: HotkeyRegistrationState.Unsupported }
+                        .map { it[ManualReadoutRequest(simulator, setId)] ?: HotkeyRegistrationState.Unsupported }
                         .distinctUntilChanged(),
                 )
             }
         }
 
     override suspend fun retryRegistration(
-        simulatorId: String,
+        simulator: Simulator,
         setId: String,
     ) {
-        val request = ManualReadoutRequest(simulatorId, setId)
+        val request = ManualReadoutRequest(simulator, setId)
         val state = states.value[request]
         if (state?.isProblem == true) {
             retries.update { it + (request to ((it[request] ?: 0) + 1)) }

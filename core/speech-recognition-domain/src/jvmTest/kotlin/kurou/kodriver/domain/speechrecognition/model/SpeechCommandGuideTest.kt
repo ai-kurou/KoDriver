@@ -4,6 +4,7 @@ import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
 import kurou.kodriver.domain.model.ManualReadoutSimulatorSpec
+import kurou.kodriver.domain.model.ManualReadoutValueKind
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,6 +22,7 @@ class SpeechCommandGuideTest {
     ) = ManualReadoutItemDefinition(
         key = key,
         category = category,
+        valueKind = ManualReadoutValueKind.PERCENT,
         name = name,
         textDefault = "既定",
         placeholder = "{p}",

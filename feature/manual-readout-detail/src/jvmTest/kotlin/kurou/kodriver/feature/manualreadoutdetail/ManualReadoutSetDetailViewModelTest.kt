@@ -97,20 +97,20 @@ class ManualReadoutSetDetailViewModelTest {
     }
 
     private fun viewModel(
-        simulatorId: String = Simulator.LmuWindows.id,
+        simulator: Simulator = Simulator.LmuWindows,
         available: Boolean = false,
         registration: MutableStateFlow<HotkeyRegistrationState> = MutableStateFlow(HotkeyRegistrationState.Unsupported),
     ): ManualReadoutSetDetailViewModel {
         coEvery { checkTts() } returns available
-        every { hotkeyRepository.registrationStateStream(simulatorId, "target") } returns
+        every { hotkeyRepository.registrationStateStream(simulator, "target") } returns
             registration
         return ManualReadoutSetDetailViewModel(
-            simulatorId,
+            simulator,
             "target",
             ObserveManualReadoutSetsUseCase(repository),
             UpdateManualReadoutSetUseCase(repository),
             DeleteManualReadoutSetUseCase(repository),
-            mapOf(Simulator.Gt7Ps5.id to ObserveManualReadoutSetsUseCase(otherRepository)),
+            mapOf(Simulator.Gt7Ps5 to ObserveManualReadoutSetsUseCase(otherRepository)),
             ObserveWakeWordHotkeyUseCase(wakeWordRepository),
             ObserveManualReadoutHotkeyRegistrationStateUseCase(hotkeyRepository),
             RetryManualReadoutHotkeyRegistrationUseCase(hotkeyRepository),
@@ -122,7 +122,7 @@ class ManualReadoutSetDetailViewModelTest {
     }
 
     private data class AddItemCase(
-        val simulatorId: String,
+        val simulator: Simulator,
         val key: String,
         val editedText: String,
         val availableKeys: List<String>,
@@ -131,73 +131,73 @@ class ManualReadoutSetDetailViewModelTest {
     private fun addItemCases(): List<AddItemCase> =
         listOf(
             AddItemCase(
-                Simulator.LmuWindows.id,
+                Simulator.LmuWindows,
                 LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value,
                 "あと{laps}",
                 lmuWindowsManualReadoutItemKeys(),
             ),
             AddItemCase(
-                Simulator.LmuWindows.id,
+                Simulator.LmuWindows,
                 LmuWindowsReadoutItemKey.PitTiming.TyreWear.value,
                 "あと{laps}",
                 lmuWindowsManualReadoutItemKeys(),
             ),
             AddItemCase(
-                Simulator.LmuWindows.id,
+                Simulator.LmuWindows,
                 LmuWindowsReadoutItemKey.RemainingFuel.Laps.value,
                 "あと{laps}",
                 lmuWindowsManualReadoutItemKeys(),
             ),
             AddItemCase(
-                Simulator.LmuWindows.id,
+                Simulator.LmuWindows,
                 LmuWindowsReadoutItemKey.ClassCarGap.Root.value,
                 "後ろ{behind}",
                 lmuWindowsManualReadoutItemKeys(),
             ),
             AddItemCase(
-                Simulator.LmuWindows.id,
+                Simulator.LmuWindows,
                 LmuWindowsReadoutItemKey.MyBestLap.Root.value,
                 "記録{laptime}",
                 lmuWindowsManualReadoutItemKeys(),
             ),
             AddItemCase(
-                Simulator.LmuWindows.id,
+                Simulator.LmuWindows,
                 LmuWindowsReadoutItemKey.RemainingFuel.Root.value,
                 "残り{percent}%",
                 lmuWindowsManualReadoutItemKeys(),
             ),
             AddItemCase(
-                Simulator.Gt7Ps5.id,
+                Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.MyBestLap.Root.value,
                 "記録{laptime}",
                 gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
             ),
             AddItemCase(
-                Simulator.Gt7Ps5.id,
+                Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.TyreTemperature.Root.value,
                 "温度{celsius}℃",
                 gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
             ),
             AddItemCase(
-                Simulator.Gt7Ps5.id,
+                Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value,
                 "残り{laps}周",
                 gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
             ),
             AddItemCase(
-                Simulator.Gt7Ps5.id,
+                Simulator.Gt7Ps5,
                 Gt7Ps5ReadoutItemKey.RemainingFuel.Root.value,
                 "残り{percent}%",
                 gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
             ),
             AddItemCase(
-                Simulator.AceWindows.id,
+                Simulator.AceWindows,
                 AceWindowsReadoutItemKey.TyreTemperature.Root.value,
                 "温度{celsius}℃",
                 aceWindowsManualReadoutItemDefinitions.keys.toList(),
             ),
             AddItemCase(
-                Simulator.AceWindows.id,
+                Simulator.AceWindows,
                 AceWindowsReadoutItemKey.RemainingFuel.Root.value,
                 "残り{percent}%",
                 aceWindowsManualReadoutItemDefinitions.keys.toList(),
@@ -217,7 +217,7 @@ class ManualReadoutSetDetailViewModelTest {
                 every { repository.observeSets() } returns sets
                 coEvery { repository.updateSet(added) } answers { sets.update { listOf(added) } }
                 coEvery { repository.updateSet(edited) } answers { sets.update { listOf(edited) } }
-                val vm = viewModel(case.simulatorId)
+                val vm = viewModel(case.simulator)
                 val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
                 try {
                     assertEquals(
@@ -440,13 +440,13 @@ class ManualReadoutSetDetailViewModelTest {
     fun `初期読み込みと存在しないセットと未対応シミュレーターの項目を返す`() =
         runTest(dispatcher) {
             every { repository.observeSets() } returns MutableStateFlow(emptyList())
-            Simulator.entries.forEach { simulator ->
-                val vm = viewModel(simulator.id)
+            Simulator.entries.filter { it != Simulator.IracingWindows }.forEach { simulator ->
+                val vm = viewModel(simulator)
                 try {
                     assertTrue(vm.uiState.value.isLoading)
                     val state = vm.uiState.first { !it.isLoading }
                     assertEquals(null, state.setNumber)
-                    assertEquals(manualReadoutItemKeys(simulator.id), state.availableItemKeys)
+                    assertEquals(manualReadoutItemKeys(simulator), state.availableItemKeys)
                     assertFalse(state.deleted)
                     vm.addItem(lmuWindowsManualReadoutItemKeys().first())
                 } finally {
@@ -586,7 +586,7 @@ class ManualReadoutSetDetailViewModelTest {
                 vm.assignHotkey(0x70)
                 vm.assignHotkey(0x41)
                 assertEquals(
-                    ManualReadoutHotkeyConflict.OtherSet(Simulator.LmuWindows.id, 4, "他セット"),
+                    ManualReadoutHotkeyConflict.OtherSet(Simulator.LmuWindows, 4, "他セット"),
                     vm.uiState.first().hotkeyConflict,
                 )
                 vm.assignHotkey(0x30)
@@ -753,7 +753,7 @@ class ManualReadoutSetDetailViewModelTest {
             try {
                 vm.assignHotkey(0x41)
                 assertEquals(
-                    ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5.id, 5, "GT7用"),
+                    ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 5, "GT7用"),
                     vm.uiState.first().hotkeyConflict,
                 )
                 assertEquals(null, vm.uiState.first().hotkeyVirtualKeyCode)
@@ -787,13 +787,13 @@ class ManualReadoutSetDetailViewModelTest {
                 assertEquals(null, vm.uiState.first().hotkeyConflict)
                 vm.selectHotkeyModifiers(ManualReadoutHotkeyModifiers.CTRL_ALT)
                 assertEquals(
-                    ManualReadoutHotkeyConflict.OtherSet(Simulator.LmuWindows.id, 2, "他セット"),
+                    ManualReadoutHotkeyConflict.OtherSet(Simulator.LmuWindows, 2, "他セット"),
                     vm.uiState.first().hotkeyConflict,
                 )
                 sets.value = listOf(assigned)
                 vm.selectHotkeyModifiers(ManualReadoutHotkeyModifiers.CTRL_ALT)
                 assertEquals(
-                    ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5.id, 1, "他セット"),
+                    ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 1, "他セット"),
                     vm.uiState.first().hotkeyConflict,
                 )
                 vm.selectHotkeyModifiers(ManualReadoutHotkeyModifiers.CTRL_SHIFT)
@@ -839,7 +839,7 @@ class ManualReadoutSetDetailViewModelTest {
                 MutableStateFlow(listOf(ManualReadoutSet("target", hotkeyVirtualKeyCode = 0x41)))
             val registration = MutableStateFlow<HotkeyRegistrationState>(HotkeyRegistrationState.Conflict)
             val target = viewModel(registration = registration)
-            coEvery { hotkeyRepository.retryRegistration(Simulator.LmuWindows.id, "target") } returns Unit
+            coEvery { hotkeyRepository.retryRegistration(Simulator.LmuWindows, "target") } returns Unit
             val collection = backgroundScope.launch(dispatcher) { target.uiState.collect {} }
             try {
                 assertEquals(
@@ -849,8 +849,8 @@ class ManualReadoutSetDetailViewModelTest {
                 target.onRetryHotkeyRegistration()
                 registration.value = HotkeyRegistrationState.Registered
                 assertEquals(HotkeyRegistrationState.Registered, target.uiState.first().hotkeyRegistrationState)
-                verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.LmuWindows.id, "target") }
-                coVerify(exactly = 1) { hotkeyRepository.retryRegistration(Simulator.LmuWindows.id, "target") }
+                verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.LmuWindows, "target") }
+                coVerify(exactly = 1) { hotkeyRepository.retryRegistration(Simulator.LmuWindows, "target") }
                 confirmVerified(hotkeyRepository)
             } finally {
                 collection.cancel()
@@ -1108,12 +1108,12 @@ class ManualReadoutSetDetailViewModelTest {
             mockkStatic(errorCapture)
             try {
                 captureErrorStub(error)
-                coEvery { hotkeyRepository.retryRegistration(Simulator.LmuWindows.id, "target") } throws error
+                coEvery { hotkeyRepository.retryRegistration(Simulator.LmuWindows, "target") } throws error
                 val vm = viewModel()
                 vm.onRetryHotkeyRegistration()
                 verify(exactly = 1) { repository.observeSets() }
-                verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.LmuWindows.id, "target") }
-                coVerify(exactly = 1) { hotkeyRepository.retryRegistration(Simulator.LmuWindows.id, "target") }
+                verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.LmuWindows, "target") }
+                coVerify(exactly = 1) { hotkeyRepository.retryRegistration(Simulator.LmuWindows, "target") }
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture, hotkeyRepository, repository)
             } finally {

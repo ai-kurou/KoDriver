@@ -1,0 +1,37 @@
+<resources>
+    <string name="debug_state_title">デバッグ状態</string>
+    <string name="debug_state_simulator_info_title">選択中のシミュレーター</string>
+    <string name="debug_state_connection_session_title">接続・セッション状態</string>
+    <string name="debug_state_connected">接続中</string>
+    <string name="debug_state_disconnected">未接続</string>
+    <string name="debug_state_tick_count">tickCount: %1$s</string>
+    <string name="debug_state_session_state">セッション状態: %1$s</string>
+    <string name="debug_state_session_state_invalid">無効</string>
+    <string name="debug_state_session_state_get_in_car">乗車待ち</string>
+    <string name="debug_state_session_state_warmup">ウォームアップ</string>
+    <string name="debug_state_session_state_parade_laps">パレードラップ</string>
+    <string name="debug_state_session_state_racing">レース中</string>
+    <string name="debug_state_session_state_checkered">チェッカー</string>
+    <string name="debug_state_session_state_cool_down">クールダウン</string>
+    <string name="debug_state_session_state_unknown">不明</string>
+    <string name="debug_state_vehicle_title">速度・RPM・ギア</string>
+    <string name="debug_state_vehicle_speed">速度: %1$s km/h</string>
+    <string name="debug_state_vehicle_rpm">回転数: %1$s rpm</string>
+    <string name="debug_state_vehicle_gear">ギア: %1$s</string>
+    <string name="debug_state_lap_title">周回・ラップタイム</string>
+    <string name="debug_state_lap_current">周回: %1$s</string>
+    <string name="debug_state_lap_completed">完了周回数: %1$s</string>
+    <string name="debug_state_lap_last">直前: %1$s</string>
+    <string name="debug_state_lap_best">ベスト: %1$s</string>
+    <string name="debug_state_lap_time_unmeasured">-</string>
+    <string name="debug_state_fuel_title">燃料</string>
+    <string name="debug_state_fuel_level">残量: %1$s L</string>
+    <string name="debug_state_fuel_percent">残量: %1$s %</string>
+    <string name="debug_state_track_state_title">コース上の状態</string>
+    <string name="debug_state_on_track">コース上: %1$s</string>
+    <string name="debug_state_in_garage">ガレージ: %1$s</string>
+    <string name="debug_state_on_pit_road">ピットロード: %1$s</string>
+    <string name="debug_state_session_flags">フラグ: 0x%1$s</string>
+    <string name="debug_state_yes">はい</string>
+    <string name="debug_state_no">いいえ</string>
+</resources>

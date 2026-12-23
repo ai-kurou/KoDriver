@@ -23,7 +23,12 @@ internal class OtherListStartupRegistrationFlow(
 
     // 自動起動がOFFのときはOS側の状態に意味がないため確認しない。
     private suspend fun update(enabled: Boolean) {
-        val disabledByOs = enabled && startupRegistration.isDisabledByOs()
-        uiState.update { it.copy(startupEnabled = enabled, startupDisabledByOs = disabledByOs) }
+        val status =
+            when {
+                !enabled -> StartupStatus.Disabled
+                startupRegistration.isDisabledByOs() -> StartupStatus.BlockedByOs
+                else -> StartupStatus.Enabled
+            }
+        uiState.value = OtherListStartupRegistrationUiState(status)
     }
 }

@@ -35,55 +35,55 @@ class ManualReadoutSetDetailPaneItemAddTest {
             listOf(
                 AddItemCase(
                     itemLabel = "バーチャルエネルギーの残り周回数",
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                     expectedPreview = "バーチャルエネルギーは残り約3周",
                 ),
                 AddItemCase(
                     itemLabel = "タイヤ摩耗の残り周回数",
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                     expectedPreview = "タイヤは残り約3周",
                 ),
                 AddItemCase(
                     itemLabel = "燃料残り周回数",
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                     expectedPreview = "燃料は残り約3周",
                 ),
                 AddItemCase(
                     itemLabel = "自己ベストラップ",
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                     expectedPreview = "自己ベストラップ 1分23秒456",
                 ),
                 AddItemCase(
                     itemLabel = "タイヤ温度",
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                     expectedPreview = "フロントレフトのタイヤ温度は90℃",
                 ),
                 AddItemCase(
                     itemLabel = "ブレーキ温度",
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                     expectedPreview = "フロントレフトのブレーキ温度は500℃",
                 ),
                 AddItemCase(
                     itemLabel = "ブレーキ残量",
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     availableItemKeys = lmuWindowsManualReadoutItemKeys(),
                     expectedPreview = "フロントレフトのブレーキは残り50%",
                 ),
                 AddItemCase(
                     itemLabel = "タイヤ温度",
-                    simulatorId = Simulator.AceWindows.id,
+                    simulator = Simulator.AceWindows,
                     availableItemKeys = aceWindowsManualReadoutItemDefinitions.keys.toList(),
                     expectedPreview = "フロントレフトのタイヤ温度は90℃",
                 ),
                 AddItemCase(
                     itemLabel = "自己ベストラップ",
-                    simulatorId = Simulator.Gt7Ps5.id,
+                    simulator = Simulator.Gt7Ps5,
                     availableItemKeys = gt7Ps5ManualReadoutItemDefinitions.keys.toList(),
                     expectedPreview = "自己ベストラップ 1分23秒456",
                 ),
@@ -115,7 +115,7 @@ class ManualReadoutSetDetailPaneItemAddTest {
                     .fetchSemanticsNode()
                     .config[SemanticsProperties.Text]
                     .joinToString(separator = "") { it.text }
-            assertEquals(case.expectedPreview, actualPreview, "${case.itemLabel}（${case.simulatorId}）のプレビュー")
+            assertEquals(case.expectedPreview, actualPreview, "${case.itemLabel}（${case.simulator}）のプレビュー")
         }
     }
 
@@ -124,7 +124,7 @@ class ManualReadoutSetDetailPaneItemAddTest {
         fun uiState(
             simulator: Simulator,
             key: String,
-        ) = ManualReadoutSetDetailUiState(simulatorId = simulator.id, setNumber = 1, availableItemKeys = listOf(key))
+        ) = ManualReadoutSetDetailUiState(simulator = simulator, setNumber = 1, availableItemKeys = listOf(key))
 
         val aceHint = "{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります"
         val cases =
@@ -165,7 +165,7 @@ class ManualReadoutSetDetailPaneItemAddTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.AcrWindows.id,
+                    simulator = Simulator.AcrWindows,
                     setNumber = 1,
                     availableItemKeys = listOf(AcrWindowsReadoutItemKey.TyrePressure.Root.value),
                 ),
@@ -192,7 +192,7 @@ class ManualReadoutSetDetailPaneItemAddTest {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
-                    simulatorId = Simulator.LmuWindows.id,
+                    simulator = Simulator.LmuWindows,
                     setNumber = 1,
                     availableItemKeys = listOf(LmuWindowsReadoutItemKey.ClassCarGap.Root.value),
                 ),
@@ -213,13 +213,13 @@ class ManualReadoutSetDetailPaneItemAddTest {
 
     private data class AddItemCase(
         val itemLabel: String,
-        val simulatorId: String,
+        val simulator: Simulator,
         val availableItemKeys: List<String>,
         val expectedPreview: String,
     ) {
         fun toUiState(): ManualReadoutSetDetailUiState =
             ManualReadoutSetDetailUiState(
-                simulatorId = simulatorId,
+                simulator = simulator,
                 setNumber = 1,
                 availableItemKeys = availableItemKeys,
             )

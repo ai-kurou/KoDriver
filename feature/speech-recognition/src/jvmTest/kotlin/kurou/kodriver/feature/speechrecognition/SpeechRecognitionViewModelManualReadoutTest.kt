@@ -100,8 +100,8 @@ class SpeechRecognitionViewModelManualReadoutTest {
 
         assertEquals(
             listOf(
-                voiceRequest(Simulator.LmuWindows.id, LmuWindowsReadoutItemKey.RemainingFuel.Laps.value, "燃料周回"),
-                voiceRequest(Simulator.LmuWindows.id, LmuWindowsReadoutItemKey.MyBestLap.Root.value, "自己ベスト"),
+                voiceRequest(Simulator.LmuWindows, LmuWindowsReadoutItemKey.RemainingFuel.Laps.value, "燃料周回"),
+                voiceRequest(Simulator.LmuWindows, LmuWindowsReadoutItemKey.MyBestLap.Root.value, "自己ベスト"),
             ),
             itemRequestRepository.requests,
         )
@@ -115,7 +115,7 @@ class SpeechRecognitionViewModelManualReadoutTest {
         events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("燃料周回を教えて")))
 
         assertEquals(
-            listOf(voiceRequest(Simulator.Gt7Ps5.id, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value, "燃料周回")),
+            listOf(voiceRequest(Simulator.Gt7Ps5, Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value, "燃料周回")),
             itemRequestRepository.requests,
         )
     }
@@ -129,7 +129,7 @@ class SpeechRecognitionViewModelManualReadoutTest {
 
         assertEquals(
             listOf(
-                voiceRequest(Simulator.AceWindows.id, AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value, "燃料周回"),
+                voiceRequest(Simulator.AceWindows, AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value, "燃料周回"),
             ),
             itemRequestRepository.requests,
         )
@@ -144,10 +144,21 @@ class SpeechRecognitionViewModelManualReadoutTest {
 
         assertEquals(
             listOf(
-                voiceRequest(Simulator.AcrWindows.id, AcrWindowsReadoutItemKey.BrakeTemperature.Root.value, "ブレーキ温度"),
+                voiceRequest(Simulator.AcrWindows, AcrWindowsReadoutItemKey.BrakeTemperature.Root.value, "ブレーキ温度"),
             ),
             itemRequestRepository.requests,
         )
+    }
+
+    @Test
+    fun `iRacingを選択中なら語句に一致しても依頼しない`() {
+        simulatorRepository.selected.value = Simulator.IracingWindows
+        val viewModel = createListeningViewModel()
+
+        events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("ブレーキ温度を教えて")))
+
+        assertEquals(emptyList(), itemRequestRepository.requests)
+        assertEquals(SpeechRecognitionStatus.CommandWaiting, viewModel.uiState.value.status)
     }
 
     @Test
@@ -210,14 +221,14 @@ class SpeechRecognitionViewModelManualReadoutTest {
         events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("燃料周回を教えて")))
 
         assertEquals(
-            listOf(voiceRequest(Simulator.LmuWindows.id, LmuWindowsReadoutItemKey.RemainingFuel.Laps.value, "燃料周回")),
+            listOf(voiceRequest(Simulator.LmuWindows, LmuWindowsReadoutItemKey.RemainingFuel.Laps.value, "燃料周回")),
             itemRequestRepository.requests,
         )
     }
 
     private fun voiceRequest(
-        simulatorId: String,
+        simulator: Simulator,
         itemKey: String,
         phrase: String,
-    ) = ManualReadoutItemRequest(simulatorId, itemKey, playStartSound = false, matchedPhrase = phrase)
+    ) = ManualReadoutItemRequest(simulator, itemKey, playStartSound = false, matchedPhrase = phrase)
 }
