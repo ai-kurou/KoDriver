@@ -50,6 +50,31 @@ class ObserveIracingWindowsFlagUseCaseTest {
         }
 
     @Test
+    fun `各フラッグは irsdk_Flags のビット値に対応する`() {
+        val expected =
+            mapOf(
+                0x0001 to IracingWindowsFlagType.CHECKERED,
+                0x0002 to IracingWindowsFlagType.WHITE,
+                0x0004 to IracingWindowsFlagType.GREEN,
+                0x0008 to IracingWindowsFlagType.YELLOW,
+                0x0010 to IracingWindowsFlagType.RED,
+                0x0020 to IracingWindowsFlagType.BLUE,
+                0x0040 to IracingWindowsFlagType.DEBRIS,
+                0x0100 to IracingWindowsFlagType.YELLOW_WAVING,
+                0x4000 to IracingWindowsFlagType.CAUTION,
+                0x8000 to IracingWindowsFlagType.CAUTION_WAVING,
+                0x010000 to IracingWindowsFlagType.BLACK,
+                0x020000 to IracingWindowsFlagType.DISQUALIFY,
+                0x100000 to IracingWindowsFlagType.REPAIR,
+            )
+
+        assertEquals(IracingWindowsFlagType.entries.toSet(), expected.values.toSet())
+        expected.forEach { (bit, flag) ->
+            assertEquals(setOf(flag), IracingWindowsFlagData.fromSessionFlags(bit).activeFlags)
+        }
+    }
+
+    @Test
     fun `全フラッグのビットを取り出し、未定義のビットは無視する`() {
         val all = IracingWindowsFlagType.entries.fold(0) { acc, f -> acc or f.bit }
 
