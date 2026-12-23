@@ -2,15 +2,21 @@ digraph G {
   rankdir=TB
   node [shape=box, style="rounded,filled"]
   ":app:shared" [fillcolor="#FFE0B2", color="#FB8C00", penwidth=1]
+  ":core:auto-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:iracing-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:manual-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:narrator" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
+  ":core:telemetry-log-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=2.5]
   ":app:shared" -> ":feature:iracing-windows-narrator"
+  ":core:auto-readout-domain" -> ":core:domain"
   ":core:iracing-windows-domain" -> ":core:domain"
   ":core:manual-readout-domain" -> ":core:domain"
+  ":core:telemetry-log-domain" -> ":core:domain"
   ":feature:iracing-windows-narrator" -> ":core:domain"
+  ":feature:iracing-windows-narrator" -> ":core:auto-readout-domain"
+  ":feature:iracing-windows-narrator" -> ":core:telemetry-log-domain"
   ":feature:iracing-windows-narrator" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-narrator" -> ":core:narrator"
   ":feature:iracing-windows-narrator" -> ":core:manual-readout-domain"

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kurou.kodriver.core.narrator.SoundPlayer
 import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
@@ -64,6 +65,7 @@ class IracingWindowsNarratorModuleTest {
                         single<VoicePreferencesRepository> { mockk() }
                         single<VoiceSpeedPreferencesRepository> { mockk() }
                         single<VoicePitchPreferencesRepository> { mockk() }
+                        single<IracingWindowsFlagReadoutTextPreferencesRepository> { mockk() }
                     },
                 )
             }
@@ -83,6 +85,7 @@ class IracingWindowsNarratorModuleTest {
             assertNotNull(application.koin.get<PlayStartSoundForKeyUseCase>(iracing))
             assertNotNull(application.koin.get<SpeakTextUseCase>(iracing))
             assertNotNull(application.koin.get<CheckTextToSpeechAvailableUseCase>(iracing))
+            assertNotNull(application.koin.get<IracingWindowsReadoutTextSpeaker>())
             verify(exactly = 1) { volume.volume() }
             verify(exactly = 1) { startSound.observeType() }
             verify(exactly = 1) { startSoundEnabled.observeStartSoundEnabledStates() }

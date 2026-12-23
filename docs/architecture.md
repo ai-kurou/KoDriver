@@ -13,7 +13,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:domain` | ドメインモデル・リポジトリ抽象・ユースケース | [図](graphs/core-domain.svg) |
 | `:core:ace-windows-domain` | ACE固有のドメインモデル・シミュレーター固有の sealed `ReadoutItemKey` subtype・registry spec と読み上げ既定値、リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-ace-windows-domain.svg) |
 | `:core:acr-windows-domain` | ACR（Assetto Corsa Rally）固有のドメイン層（車両状態・`AC_STATUS` のモデル・Repository・UseCase） | [図](graphs/core-acr-windows-domain.svg) |
-| `:core:iracing-windows-domain` | iRacing（Windows）固有のドメイン層（現時点では枠のみ） | [図](graphs/core-iracing-windows-domain.svg) |
+| `:core:iracing-windows-domain` | iRacing（Windows）固有のドメイン層 | [図](graphs/core-iracing-windows-domain.svg) |
 | `:core:gt7-ps5-domain` | GT7固有のドメインモデル・シミュレーター固有の sealed `ReadoutItemKey` subtype・registry spec と読み上げ既定値、リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-gt7-ps5-domain.svg) |
 | `:core:lmu-windows-domain` | LMU固有のドメインモデル・シミュレーター固有の sealed `ReadoutItemKey` subtype・registry spec と読み上げ既定値、リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-lmu-windows-domain.svg) |
 | `:core:auto-readout-domain` | 自動読み上げの有効状態・順序・設定リセットのリポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-auto-readout-domain.svg) |
@@ -97,7 +97,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:gt7-ps5-narrator` | GT7 PS5 向け WAV開始音・OS標準TTS本文の音声再生とアナウンス制御を担当する | [図](graphs/feature-gt7-ps5-narrator.svg) |
 | `:feature:ace-windows-narrator` | ACE (Assetto Corsa EVO) 向け WAV開始音・OS標準TTS本文の音声再生とアナウンス制御を担当する | [図](graphs/feature-ace-windows-narrator.svg) |
 | `:feature:acr-windows-narrator` | ACR（Assetto Corsa Rally）向けの読み上げ判定とアナウンス制御（現時点ではブレーキ過熱のみ） | [図](graphs/feature-acr-windows-narrator.svg) |
-| `:feature:iracing-windows-narrator` | iRacing（Windows）向けの読み上げ判定とアナウンス制御（現時点では枠のみ） | [図](graphs/feature-iracing-windows-narrator.svg) |
+| `:feature:iracing-windows-narrator` | iRacing（Windows）向けの読み上げ判定とアナウンス制御（現時点ではフラッグのみ） | [図](graphs/feature-iracing-windows-narrator.svg) |
 | `:feature:ace-windows-auto-readout-remaining-fuel-detail` | ACE 燃料残量アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-remaining-fuel-detail.svg) |
 | `:feature:ace-windows-auto-readout-flag-detail` | ACE フラッグアナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-flag-detail.svg) |
 | `:feature:iracing-windows-auto-readout-flag-detail` | iRacing フラッグアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-flag-detail.svg) |

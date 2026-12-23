@@ -24,6 +24,12 @@
 | 燃料残り周回数 | `RemainingFuelLaps.Root` | `RemainingFuelLaps.DetailEnabled` | 閾値判定と有効判定は従来どおり | `ACE_WINDOWS_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT`（「燃料は残り約{laps}周」）。0周以下は `ACE_WINDOWS_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT`（「燃料は残り1周未満」） | 閾値は `ACE_WINDOWS_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT`。保存は `AceWindowsRemainingFuelLapsPreferences` のフィールド2・3。旧データは閾値を維持して既定文言を使用 |
 | 自己ベストラップ | `MyBestLap.Root` | `MyBestLap.DetailEnabled` | 更新判定と `Root` / `DetailEnabled` の有効判定 | `ACE_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT`（「自己ベストラップ更新 {laptime}」） | `{laptime}` は「1分23秒456」形式。保存は`:core:ace-windows-data` の `MyBestLapPreferences` の `aceWindowsReadoutText`（ProtoNumber 4） |
 
+## 項目表（iRacing Windows）
+
+| 項目 | listPane キー | detailPane キー | Narrator の判定 | 既定文言（定数名） | 補足 |
+| --- | --- | --- | --- | --- | --- |
+| フラッグ（全11種） | `Flag.Root` | 種別ごとの `Flag.CheckeredFlag`・`WhiteFlag`・`GreenFlag`・`YellowFlag`・`RedFlag`・`BlueFlag`・`DebrisFlag`・`CautionFlag`・`BlackFlag`・`DisqualifyFlag`・`RepairFlag` | `DetermineIracingWindowsFlagReadoutUseCase.determineFlag`（`IracingWindowsNarratorViewModel`）。`Flag.Root` と種別キーの有効状態。前回より新しく立ったフラッグだけを読み上げ、初回は読み上げない | 種別ごとの `IRACING_WINDOWS_*_FLAG_READOUT_TEXT_DEFAULT`（例: `IRACING_WINDOWS_CHECKERED_FLAG_READOUT_TEXT_DEFAULT`） | 黄旗の点灯・振動は `YellowFlag`、コーションの点灯・振動は `CautionFlag` に統合（点灯から振動への切り替えでは読み上げない）。保存文言をOS標準TTSのみで読み上げ（WAVなし）。開始音・優先度・キュー・試聴は `Flag.Root`。保存先は `iracing_windows_auto_flag_preferences.pb`（有効状態）と `iracing_windows_auto_flag_readout_text_preferences.pb`（文言） |
+
 ACE の補足（各項目の動作詳細は下の段落を参照）:
 
 - 全項目で判定時に解決した本文を `resolvedText` に保持し、キュー待機中に設定が変わっても発話とログを一致させる。空白文言・TTS利用不可では本文も開始音も要求せず、ログに `narratedText` 空文字と `narrationOutcome=SKIPPED` を記録する。WAVへのフォールバックは行わない。

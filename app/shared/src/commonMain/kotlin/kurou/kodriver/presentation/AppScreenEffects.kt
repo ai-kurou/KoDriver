@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kurou.kodriver.feature.acewindowsnarrator.AceWindowsNarratorEffect
 import kurou.kodriver.feature.acrwindowsnarrator.AcrWindowsNarratorEffect
 import kurou.kodriver.feature.gt7ps5narrator.Gt7Ps5NarratorEffect
+import kurou.kodriver.feature.iracingwindowsnarrator.IracingWindowsNarratorEffect
 import kurou.kodriver.feature.lmuwindowsnarrator.LmuWindowsNarratorEffect
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
@@ -118,6 +119,7 @@ internal fun AppNarratorEffects(hapticFeedbackEnabled: Boolean) {
     Gt7Ps5NarratorEffect()
     AceWindowsNarratorEffect()
     AcrWindowsNarratorEffect()
+    IracingWindowsNarratorEffect()
     VersionMismatchBottomSheetEffect(hapticFeedbackEnabled)
 }
 

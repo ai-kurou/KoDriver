@@ -1,0 +1,106 @@
+package kurou.kodriver.feature.iracingwindowsnarrator
+
+import io.mockk.Runs
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.SpeechEvent
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
+import kurou.kodriver.domain.usecase.SpeakTextUseCase
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class IracingWindowsReadoutTextSpeakerTest {
+    private val observeFlagText: ObserveIracingWindowsFlagReadoutTextUseCase = mockk()
+    private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
+    private val speakText: SpeakTextUseCase = mockk()
+    private val speaker = IracingWindowsReadoutTextSpeaker(observeFlagText, checkAvailable, speakText)
+    private val green = IracingWindowsFlagSpeechEvent(IracingWindowsFlagReadoutTextKey.GREEN)
+
+    private object OtherEvent : SpeechEvent {
+        override val readoutItemKey: ReadoutItemKey = IracingWindowsReadoutItemKey.Flag.Root
+        override val narratedText: String = "other"
+    }
+
+    @Test
+    fun `保存済みの文言を音量つきで読み上げる`() =
+        runTest {
+            every { observeFlagText(IracingWindowsFlagReadoutTextKey.GREEN) } returns flowOf("発進")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("発進", volume = 70) } just Runs
+
+            speaker(green, 70)
+
+            verify(exactly = 1) { observeFlagText(IracingWindowsFlagReadoutTextKey.GREEN) }
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("発進", volume = 70) }
+            confirmVerified(observeFlagText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `判定時に解決済みの文言は利用可否を再確認せず読み上げる`() =
+        runTest {
+            coEvery { speakText("停止", volume = 50) } just Runs
+
+            speaker(green.withResolvedText("停止"), 50)
+
+            coVerify(exactly = 1) { speakText("停止", volume = 50) }
+            confirmVerified(observeFlagText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `空白文言とTTS利用不可と対象外イベントは読み上げない`() =
+        runTest {
+            every { observeFlagText(IracingWindowsFlagReadoutTextKey.GREEN) } returns flowOf("   ")
+            speaker(green, 70)
+
+            every { observeFlagText(IracingWindowsFlagReadoutTextKey.GREEN) } returns flowOf("発進")
+            coEvery { checkAvailable() } returns false
+            speaker(green, 70)
+
+            speaker(OtherEvent, 70)
+
+            verify(exactly = 2) { observeFlagText(IracingWindowsFlagReadoutTextKey.GREEN) }
+            coVerify(exactly = 1) { checkAvailable() }
+            confirmVerified(observeFlagText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `読み上げ文言は利用可能で空白でないときだけ返す`() =
+        runTest {
+            every { observeFlagText(IracingWindowsFlagReadoutTextKey.GREEN) } returnsMany
+                listOf(flowOf("発進"), flowOf("発進"), flowOf(""))
+            // 空白文言は利用可否を確認しないため、確認は発進・利用不可・解決済みの停止の3回だけ。
+            coEvery { checkAvailable() } returnsMany listOf(true, false, true)
+
+            assertEquals("発進", speaker.readoutText(green))
+            assertNull(speaker.readoutText(green))
+            assertNull(speaker.readoutText(green))
+            assertEquals("停止", speaker.readoutText(green.withResolvedText("停止")))
+            assertNull(speaker.readoutText(OtherEvent))
+
+            verify(exactly = 3) { observeFlagText(IracingWindowsFlagReadoutTextKey.GREEN) }
+            coVerify(exactly = 3) { checkAvailable() }
+            confirmVerified(observeFlagText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `自由文言の対象はフラッグイベントだけ`() {
+        assertTrue(isIracingWindowsCustomSpeakEvent(green))
+        assertFalse(isIracingWindowsCustomSpeakEvent(OtherEvent))
+    }
+}
