@@ -56,6 +56,8 @@ import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsVehicleApproach
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStageProgressRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStatusRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsStatusRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsTelemetryRepository
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeTemperatureData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsBrakeWearData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsCarGapData
@@ -197,6 +199,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -266,6 +269,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -333,6 +337,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -412,6 +417,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -487,6 +493,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -566,6 +573,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -648,6 +656,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsBrakeTemperature =
@@ -733,6 +742,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsTyreCarcassTemperature =
@@ -822,6 +832,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -908,6 +919,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -994,6 +1006,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1073,6 +1086,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1156,6 +1170,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1240,6 +1255,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1326,6 +1342,7 @@ class ApplicationTest {
                                     ),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1412,6 +1429,7 @@ class ApplicationTest {
                                     ),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -1494,6 +1512,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsFuel = ObserveAceWindowsFuelUseCase(repository),
@@ -1580,6 +1599,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsFlag = ObserveAceWindowsFlagUseCase(repository),
@@ -1664,6 +1684,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsStatus = ObserveAceWindowsStatusUseCase(repository),
@@ -1750,6 +1771,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsVehicleApproach = ObserveAceWindowsVehicleApproachUseCase(repository),
@@ -1830,6 +1852,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsBestLapTime = ObserveAceWindowsBestLapTimeUseCase(repository),
@@ -1910,6 +1933,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsRemainingFuelLaps =
@@ -1996,6 +2020,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsGap = ObserveAceWindowsGapUseCase(repository),
@@ -2079,6 +2104,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsOverallPosition = ObserveAceWindowsOverallPositionUseCase(repository),
@@ -2162,6 +2188,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
                                 observeAceWindowsFfbClipping = ObserveAceWindowsFfbClippingUseCase(repository),
@@ -2243,6 +2270,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2322,6 +2350,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2402,6 +2431,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2484,6 +2514,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2568,6 +2599,7 @@ class ApplicationTest {
                                     ObserveLmuWindowsFfbClippingUseCase(EmptyLmuWindowsFfbClippingRepository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases(),
                     ),
@@ -2596,6 +2628,7 @@ class ApplicationTest {
                                 observeLmuWindows = ObserveLmuWindowsUseCase(repository),
                             ),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows = emptyAceWindowsServerUseCases(),
                     ),
                 )
@@ -2667,6 +2700,8 @@ class ApplicationTest {
                         single<LmuWindowsFfbClippingRepository> { EmptyLmuWindowsFfbClippingRepository }
                         single<AcrWindowsVehicleRepository> { mockk() }
                         single<AcrWindowsStatusRepository> { mockk() }
+                        single<IracingWindowsStatusRepository> { mockk() }
+                        single<IracingWindowsTelemetryRepository> { mockk() }
                         single<AcrWindowsStageProgressRepository> { mockk() }
                     },
                 )

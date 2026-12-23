@@ -82,6 +82,7 @@ class AcrWindowsRoutesTest {
                                 ObserveAcrWindowsStatusUseCase(statusRepository),
                                 ObserveAcrWindowsStageProgressUseCase(stageProgressRepository),
                             ),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                     ),
                 )
             }

@@ -101,6 +101,7 @@ digraph G {
   ":server" -> ":core:domain"
   ":server" -> ":core:ace-windows-domain"
   ":server" -> ":core:acr-windows-domain"
+  ":server" -> ":core:iracing-windows-domain"
   ":server" -> ":core:lmu-windows-domain"
   ":core:ace-windows-data" -> ":core:domain"
   ":core:ace-windows-data" -> ":core:ace-windows-domain"

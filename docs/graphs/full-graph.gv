@@ -143,6 +143,7 @@ digraph G {
   ":server" -> ":core:ace-windows-domain" [color="#D81B6080"]
   ":server" -> ":core:acr-windows-domain" [color="#D81B6080"]
   ":server" -> ":core:domain" [color="#D81B6080"]
+  ":server" -> ":core:iracing-windows-domain" [color="#D81B6080"]
   ":server" -> ":core:lmu-windows-domain" [color="#D81B6080"]
   { rank=same; ":app:androidApp"; ":app:desktopApp"; }
   { rank=same; ":app:shared"; ":server"; }

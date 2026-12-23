@@ -32,6 +32,7 @@ class LaunchedSimulatorRoutesTest {
                         lmuWindows = emptyLmuWindowsServerUseCases(),
                         aceWindows = emptyAceWindowsServerUseCases(),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                         observeLaunchedSimulator = ObserveLaunchedSimulatorUseCase(processRepository),
                     ),
                 )
@@ -64,6 +65,7 @@ class LaunchedSimulatorRoutesTest {
                         lmuWindows = emptyLmuWindowsServerUseCases(),
                         aceWindows = emptyAceWindowsServerUseCases(),
                         acrWindows = emptyAcrWindowsServerUseCases(),
+                        iracingWindows = emptyIracingWindowsServerUseCases(),
                     ),
                 )
             }
