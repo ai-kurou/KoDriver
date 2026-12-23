@@ -57,6 +57,25 @@ class IracingWindowsDebugStateDetailViewModelTest {
         }
 
     @Test
+    fun `一定時間受信が途絶えたら状態とテレメトリを未取得へ戻し再受信で復帰する`() =
+        runTest {
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            statusRepository.status.emit(status())
+            telemetryRepository.telemetry.emit(telemetry())
+
+            testScheduler.advanceTimeBy(2_999L)
+            assertEquals(telemetry(), viewModel.uiState.value.telemetry)
+
+            testScheduler.advanceTimeBy(2L)
+            assertEquals(IracingWindowsDebugStateDetailUiState(), viewModel.uiState.value)
+
+            val received = status()
+            statusRepository.status.emit(received)
+            assertEquals(received, viewModel.uiState.value.status)
+        }
+
+    @Test
     fun `カードを移動すると並び順を反映して保存する`() =
         runTest {
             val viewModel = createViewModel()

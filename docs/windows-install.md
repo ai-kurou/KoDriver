@@ -6,7 +6,7 @@
 2. ダウンロードした MSI インストーラーを実行します。
 3. インストール後、スタートメニューまたはデスクトップショートカットから KoDriver を起動します。
 
-Windows 版 KoDriver をあらかじめ起動しておいてください。LMU (Windows版)・ACE (Windows版)・ACR (Windows版) のいずれかが起動すると KoDriver が自動的に接続します。
+Windows 版 KoDriver をあらかじめ起動しておいてください。LMU (Windows版)・ACE (Windows版)・ACR (Windows版)・iRacing のいずれかが起動すると KoDriver が自動的に接続します。
 
 ## アプリ内で更新する
 
@@ -113,5 +113,5 @@ Windows の「設定」から「アプリ」または「インストールされ
 
 ## 既知の制限
 
-- Windows 共有メモリを利用するため、LMU (Windows版) / ACE (Windows版) / ACR (Windows版) との接続は Windows 版デスクトップアプリでのみ動作します。
-- Android アプリ単体では LMU (Windows版) / ACE (Windows版) / ACR (Windows版) の共有メモリを直接読み取れません。デスクトップアプリとの LAN 接続が必要です。
+- Windows 共有メモリを利用するため、LMU (Windows版) / ACE (Windows版) / ACR (Windows版) / iRacing との接続は Windows 版デスクトップアプリでのみ動作します。
+- Android アプリ単体では LMU (Windows版) / ACE (Windows版) / ACR (Windows版) / iRacing の共有メモリを直接読み取れません。デスクトップアプリとの LAN 接続が必要です。
