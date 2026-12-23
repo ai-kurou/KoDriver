@@ -136,6 +136,7 @@ digraph G {
   ":core:gt7-ps5-data" -> ":core:auto-readout-domain"
   ":core:gt7-ps5-data" -> ":core:server-connection-domain"
   ":core:gt7-ps5-domain" -> ":core:domain"
+  ":core:iracing-windows-data" -> ":core:server-connection-domain"
   ":core:iracing-windows-data" -> ":core:domain"
   ":core:iracing-windows-data" -> ":core:iracing-windows-domain"
   ":core:iracing-windows-domain" -> ":core:domain"

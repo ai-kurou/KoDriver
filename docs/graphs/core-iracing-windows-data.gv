@@ -6,11 +6,16 @@ digraph G {
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:iracing-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=2.5]
   ":core:iracing-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:server-connection-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:websocket-client" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
   ":core:windows-shared-memory" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
   ":app:androidApp" -> ":core:iracing-windows-data"
   ":app:desktopApp" -> ":core:iracing-windows-data"
+  ":core:iracing-windows-data" -> ":core:websocket-client"
+  ":core:iracing-windows-data" -> ":core:server-connection-domain"
   ":core:iracing-windows-data" -> ":core:domain"
   ":core:iracing-windows-data" -> ":core:iracing-windows-domain"
   ":core:iracing-windows-data" -> ":core:windows-shared-memory"
   ":core:iracing-windows-domain" -> ":core:domain"
+  ":core:server-connection-domain" -> ":core:domain"
 }

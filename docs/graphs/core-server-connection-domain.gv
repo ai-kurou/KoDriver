@@ -6,6 +6,7 @@ digraph G {
   ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:gt7-ps5-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
+  ":core:iracing-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:lmu-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:server-connection-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=2.5]
   ":core:server-discovery-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
@@ -22,6 +23,8 @@ digraph G {
   ":core:data" -> ":core:server-connection-domain"
   ":core:gt7-ps5-data" -> ":core:domain"
   ":core:gt7-ps5-data" -> ":core:server-connection-domain"
+  ":core:iracing-windows-data" -> ":core:server-connection-domain"
+  ":core:iracing-windows-data" -> ":core:domain"
   ":core:lmu-windows-data" -> ":core:domain"
   ":core:lmu-windows-data" -> ":core:server-connection-domain"
   ":core:server-connection-domain" -> ":core:domain"
