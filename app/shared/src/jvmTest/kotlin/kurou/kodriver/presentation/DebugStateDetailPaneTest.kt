@@ -26,6 +26,7 @@ class DebugStateDetailPaneTest {
             gt7Ps5Pane = { _, _ -> Text(GT7_TEXT) },
             aceWindowsPane = { _, _ -> Text(ACE_TEXT) },
             acrWindowsPane = { _, _ -> Text(ACR_TEXT) },
+            iracingWindowsPane = { _, _ -> Text(IRACING_TEXT) },
         )
     }
 
@@ -38,6 +39,7 @@ class DebugStateDetailPaneTest {
             "gt7_ps5" to GT7_TEXT,
             "ace_windows" to ACE_TEXT,
             "acr_windows" to ACR_TEXT,
+            "iracing_windows" to IRACING_TEXT,
         ).forEach { (id, text) ->
             rule.runOnIdle { simulatorId = id }
             rule.onNodeWithText(text).assertIsDisplayed()
@@ -66,7 +68,8 @@ class DebugStateDetailPaneTest {
 
     @Test
     fun `未知のシミュレーターIDではどのペインも表示しない`() {
-        rule.setContent { TestDebugStateDetailPane("unknown") }
+        var simulatorId by mutableStateOf("unknown")
+        rule.setContent { TestDebugStateDetailPane(simulatorId) }
         ALL_TEXTS.forEach { rule.onNodeWithText(it).assertDoesNotExist() }
     }
 
@@ -83,6 +86,7 @@ class DebugStateDetailPaneTest {
                 gt7Ps5Pane = { canNavigateBack, back -> received = canNavigateBack to back },
                 aceWindowsPane = { _, _ -> },
                 acrWindowsPane = { _, _ -> },
+                iracingWindowsPane = { _, _ -> },
             )
         }
         rule.runOnIdle {
@@ -96,6 +100,7 @@ class DebugStateDetailPaneTest {
         const val GT7_TEXT = "GT7 Pane"
         const val ACE_TEXT = "ACE Pane"
         const val ACR_TEXT = "ACR Pane"
-        val ALL_TEXTS = listOf(LMU_TEXT, GT7_TEXT, ACE_TEXT, ACR_TEXT)
+        const val IRACING_TEXT = "iRacing Pane"
+        val ALL_TEXTS = listOf(LMU_TEXT, GT7_TEXT, ACE_TEXT, ACR_TEXT, IRACING_TEXT)
     }
 }

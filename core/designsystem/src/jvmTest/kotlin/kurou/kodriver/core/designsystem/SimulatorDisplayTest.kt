@@ -20,6 +20,7 @@ class SimulatorDisplayTest {
                 "gt7_ps5" to "Gran Turismo 7（PS5）",
                 "ace_windows" to "Assetto Corsa EVO（Windows版）",
                 "acr_windows" to "Assetto Corsa Rally（Windows版）",
+                "iracing_windows" to "iRacing",
             )
         var names: List<String?> = emptyList()
         composeRule.setContent {
@@ -42,7 +43,7 @@ class SimulatorDisplayTest {
 
     @Test
     fun `対応する全simulatorIdのアイコンを返す`() {
-        val simulatorIds = listOf("lmu_windows", "gt7_ps5", "ace_windows", "acr_windows")
+        val simulatorIds = listOf("lmu_windows", "gt7_ps5", "ace_windows", "acr_windows", "iracing_windows")
         var icons: List<Painter?> = emptyList()
         composeRule.setContent {
             icons = simulatorIds.map { simulatorIcon(it) }
@@ -64,7 +65,7 @@ class SimulatorDisplayTest {
 
     @Test
     fun `対応する全simulatorIdの大きな画像を返す`() {
-        val simulatorIds = listOf("lmu_windows", "gt7_ps5", "ace_windows", "acr_windows")
+        val simulatorIds = listOf("lmu_windows", "gt7_ps5", "ace_windows", "acr_windows", "iracing_windows")
         var images: List<Painter?> = emptyList()
         composeRule.setContent {
             images = simulatorIds.map { simulatorLargeImage(it) }
@@ -92,6 +93,7 @@ class SimulatorDisplayTest {
                 "gt7_ps5" to "GT7",
                 "ace_windows" to "ACE (Win)",
                 "acr_windows" to "ACR (Win)",
+                "iracing_windows" to "iRacing",
             )
 
         cases.forEach { (simulatorId, expected) ->

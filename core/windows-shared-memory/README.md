@@ -1,12 +1,12 @@
 # windows-shared-memory
 
 Windows共有メモリ（`OpenFileMappingA` / `MapViewOfFile`）を読み取る汎用I/O基盤を提供するJVM専用モジュールです。
-シミュレーター固有の構造体レイアウトやパースロジックは持たず、`core:lmu-windows-data` / `core:ace-windows-data` など、
+シミュレーター固有の構造体レイアウトやパースロジックは持たず、`core:lmu-windows-data` / `core:ace-windows-data` / `core:iracing-windows-data` など、
 Windows共有メモリからテレメトリを取得する各データモジュールに共通の下層基盤として使われます。
 
 `SharedMemoryPollingSource` は、`SharedMemoryReader` を一定間隔でポーリングして `Flow<ByteBuffer>` として配信する
 共通ロジック（open/close・再接続・排他制御・heap バッファへのコピー）を提供します。
-呼び出し元が渡す `changeKey`（LMU は Scoring と自車 Telemetry の経過時間、ACE は `packetId`）が前回コピーしたバッファと同じ間は、
+呼び出し元が渡す `changeKey`（LMU は Scoring と自車 Telemetry の経過時間、ACE は `packetId`、iRacing は最新バッファの `tickCount`）が前回コピーしたバッファと同じ間は、
 コピーも配信もしません。後から購読した側には最後にコピーしたバッファを配信し、読み取れない状態や全購読の解除後は破棄します。
 複数の購読が同じ変換を使う場合は `sharedMappedFlow` を使うと、変換は購読の数によらず1回だけ、生成時に渡したスコープのディスパッチャで実行します。`distinctKey` を渡すと、そのキーが前回配信したバッファと同じ間は変換も配信も行いません（`changeKey` より粗いキーで変換頻度を抑える用途）。読み取れない状態（null）は常に通し、再接続後は同じキーでも配信します。接続判定など reader への
 追加操作が必要な呼び出し元は `withReaderLock` を使うことで、ポーリングループと同じ排他制御の下で安全に実行できます。
@@ -14,7 +14,7 @@ Windows共有メモリからテレメトリを取得する各データモジュ�
 `SharedMemoryConnectionMonitor` は、接続判定（reader を開き直して読み取り、変化の目印になる値が一定時間変わらなければ切断とみなす）を共通化します。
 既定の時刻は単調増加する `monotonicTimeMs()` で、システム時計が戻っても切断を検知できます。
 
-`convertOnDefaultDispatcher()` は、共有メモリのバッファの変換を購読側のスレッドではなく `Dispatchers.Default` で実行し、バッファを持たせず（`Channel.RENDEZVOUS`）結果を購読側へ渡す共通の拡張関数です。LMU / ACE / ACR の各 Repository が利用します。
+`convertOnDefaultDispatcher()` は、共有メモリのバッファの変換を購読側のスレッドではなく `Dispatchers.Default` で実行し、バッファを持たせず（`Channel.RENDEZVOUS`）結果を購読側へ渡す共通の拡張関数です。LMU / ACE / ACR / iRacing の各 Repository が利用します。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

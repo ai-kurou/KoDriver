@@ -19,4 +19,14 @@ class ManualReadoutSetTitleTest {
 
         assertEquals("ACR (Win)セット1", title)
     }
+
+    @Test
+    fun `iRacingの未命名セットはiRacingの見出しを返す`() {
+        var title = ""
+        composeRule.setContent {
+            title = manualReadoutSetTitle(Simulator.IracingWindows, 1)
+        }
+
+        assertEquals("iRacingセット1", title)
+    }
 }

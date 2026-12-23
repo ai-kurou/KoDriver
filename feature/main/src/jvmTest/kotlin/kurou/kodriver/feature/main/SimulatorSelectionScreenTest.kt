@@ -34,6 +34,7 @@ class SimulatorSelectionScreenTest {
             "Gran Turismo 7（PS5）",
             "Assetto Corsa EVO（Windows版）",
             "Assetto Corsa Rally（Windows版）",
+            "iRacing",
         ).forEach { name ->
             rule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(hasContentDescription(name))
             rule.onNode(hasContentDescription(name)).assertExists()

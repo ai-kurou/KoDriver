@@ -6,6 +6,7 @@ import kurou.kodriver.domain.acrwindows.usecase.CheckAcrWindowsConnectionUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStatusUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.CheckGt7Ps5ConnectionUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.CheckLmuWindowsConnectionUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyRegistrationStateUseCase
@@ -99,6 +100,7 @@ public val mainModule: Module =
         factory { ObserveGt7Ps5UseCase(get()) }
         factory { ObserveAceWindowsStatusUseCase(get()) }
         factory { ObserveAcrWindowsStatusUseCase(get()) }
+        factory { ObserveIracingWindowsStatusUseCase(get()) }
         factory { ObserveDeviceVolumeUseCase(get()) }
         factory { ObserveSoundVolumeUseCase(get()) }
         factory { ObserveSilentOutputCauseUseCase(get()) }
@@ -108,6 +110,7 @@ public val mainModule: Module =
             val observeGt7Ps5: ObserveGt7Ps5UseCase = get()
             val observeAceWindowsStatus: ObserveAceWindowsStatusUseCase = get()
             val observeAcrWindowsStatus: ObserveAcrWindowsStatusUseCase = get()
+            val observeIracingWindowsStatus: ObserveIracingWindowsStatusUseCase = get()
             ObserveTelemetryReceivingUseCase(get()) { simulator ->
                 selectTelemetryStream(
                     simulator,
@@ -115,6 +118,7 @@ public val mainModule: Module =
                     observeGt7Ps5,
                     observeAceWindowsStatus,
                     observeAcrWindowsStatus,
+                    observeIracingWindowsStatus,
                 )
             }
         }

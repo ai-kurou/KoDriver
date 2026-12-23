@@ -84,7 +84,8 @@ class ManualReadoutListFlowTest {
                         hotkeyRegistrationState = unsupportedRegistrationState,
                     )
 
-                assertEquals(true, flow.uiState.first().canReadSets)
+                // iRacing は手動読み上げ非対応のため、読み上げ項目キーを登録していない。
+                assertEquals(simulator != Simulator.IracingWindows, flow.uiState.first().canReadSets)
             }
         }
 

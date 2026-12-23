@@ -30,33 +30,38 @@ class SimulatorLogoDisplayTest {
     }
 
     @Test
-    fun `ace_windowsとacr_windowsはロゴ画像がないためnullを返す`() {
+    fun `ace_windowsとacr_windowsとiracing_windowsはロゴ画像がないためnullを返す`() {
         var logos: List<Painter?> = emptyList()
         composeRule.setContent {
-            logos = listOf(simulatorLogoImage("ace_windows"), simulatorLogoImage("acr_windows"))
+            logos = listOf("ace_windows", "acr_windows", "iracing_windows").map { simulatorLogoImage(it) }
         }
 
-        assertEquals(listOf<Painter?>(null, null), logos)
+        assertEquals(listOf<Painter?>(null, null, null), logos)
     }
 
     @Test
     fun `Windows版のシミュレーターのプラットフォーム名はWindows版を返す`() {
         var labels: List<String?> = emptyList()
         composeRule.setContent {
-            labels = listOf("lmu_windows", "ace_windows", "acr_windows").map { simulatorPlatformLabel(it) }
+            labels =
+                listOf(
+                    "lmu_windows",
+                    "ace_windows",
+                    "acr_windows",
+                ).map { simulatorPlatformLabel(it) }
         }
 
         assertEquals(listOf<String?>("Windows版", "Windows版", "Windows版"), labels)
     }
 
     @Test
-    fun `gt7_ps5はプラットフォーム名を返さない`() {
-        var gt7 by mutableStateOf<String?>("初期値")
+    fun `gt7_ps5とiracing_windowsはプラットフォーム名を返さない`() {
+        var labels: List<String?> = listOf("初期値")
         composeRule.setContent {
-            gt7 = simulatorPlatformLabel("gt7_ps5")
+            labels = listOf("gt7_ps5", "iracing_windows").map { simulatorPlatformLabel(it) }
         }
 
-        assertNull(gt7)
+        assertEquals(listOf<String?>(null, null), labels)
     }
 
     @Test

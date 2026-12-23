@@ -344,6 +344,16 @@ class MainActivityTest {
     }
 
     @Test
+    fun `iRacing選択時にアプリバージョンを5回連続タップするとデバッグ状態画面へ遷移する`() {
+        assertDebugStateScreen("iRacing", "コース上の状態")
+    }
+
+    @Test
+    fun `iRacingの手動タブにセットがない場合は空状態を表示する`() {
+        assertManualReadoutEmptyState("iRacing", "iRacing")
+    }
+
+    @Test
     fun `LMUの手動タブにセットがない場合は空状態を表示する`() {
         launchActivity()
         selectSimulator("Le Mans Ultimate（Windows版）")
@@ -406,6 +416,11 @@ class MainActivityTest {
     @Test
     fun `ACR選択時に音声タブを開くと呼びかけの案内を表示する`() {
         assertSpeechRecognitionGuide("Assetto Corsa Rally（Windows版）")
+    }
+
+    @Test
+    fun `iRacing選択時に音声タブを開くと呼びかけの案内を表示する`() {
+        assertSpeechRecognitionGuide("iRacing")
     }
 
     private fun assertSpeechRecognitionGuide(simulatorDisplayName: String) {
@@ -590,6 +605,9 @@ class MainActivityTest {
     // GT7のカードは表示名の文字列ではなくロゴ画像で表示するため、contentDescriptionでも探す。
     private fun clickLastSimulatorCard(simulatorName: String) {
         val matcher = hasText(simulatorName) or hasContentDescription(simulatorName)
+        // 末尾のカードは画面外では Compose されないため、先にグリッドをスクロールして生成させる。
+        composeTestRule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(matcher)
+        composeTestRule.waitForIdle()
         val nodeIndex = composeTestRule.onAllNodes(matcher).fetchSemanticsNodes().lastIndex
         val node = composeTestRule.onAllNodes(matcher)[nodeIndex]
         node.performScrollTo()
@@ -645,6 +663,12 @@ class MainActivityTest {
                 BannerTapCase(
                     name = "ACR",
                     simulatorName = "Assetto Corsa Rally（Windows版）",
+                    bannerText = "Windows版KoDriverへ接続するIPアドレスが未設定です",
+                    detailText = "が動作しているPCのIPアドレスを入力してください。",
+                ),
+                BannerTapCase(
+                    name = "iRacing",
+                    simulatorName = "iRacing",
                     bannerText = "Windows版KoDriverへ接続するIPアドレスが未設定です",
                     detailText = "が動作しているPCのIPアドレスを入力してください。",
                 ),

@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import kurou.kodriver.feature.acewindowsdebugstatedetail.AceWindowsDebugStateDetailPane
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.AcrWindowsDebugStateDetailPane
 import kurou.kodriver.feature.gt7ps5debugstatedetail.Gt7Ps5DebugStateDetailPane
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.IracingWindowsDebugStateDetailPane
 import kurou.kodriver.feature.lmuwindowsdebugstatedetail.LmuWindowsDebugStateDetailPane
 import kurou.kodriver.feature.otherandroidaudiousagedetail.OtherAndroidAudioUsageDetailPane
 import kurou.kodriver.feature.otherconsoleipdetail.OtherConsoleIpDetailPane
@@ -38,6 +39,7 @@ internal enum class AppSimulator(
     Gt7Ps5("gt7_ps5"),
     AceWindows("ace_windows"),
     AcrWindows("acr_windows"),
+    IracingWindows("iracing_windows"),
     ;
 
     companion object {
@@ -46,7 +48,7 @@ internal enum class AppSimulator(
     }
 }
 
-internal enum class DebugStateDetailType { LMU_WINDOWS, GT7_PS5, ACE_WINDOWS, ACR_WINDOWS, UNKNOWN }
+internal enum class DebugStateDetailType { LMU_WINDOWS, GT7_PS5, ACE_WINDOWS, ACR_WINDOWS, IRACING_WINDOWS, UNKNOWN }
 
 internal fun debugStateDetailType(selectedSimulatorId: String): DebugStateDetailType =
     when (AppSimulator.fromId(selectedSimulatorId)) {
@@ -54,6 +56,7 @@ internal fun debugStateDetailType(selectedSimulatorId: String): DebugStateDetail
         AppSimulator.Gt7Ps5 -> DebugStateDetailType.GT7_PS5
         AppSimulator.AceWindows -> DebugStateDetailType.ACE_WINDOWS
         AppSimulator.AcrWindows -> DebugStateDetailType.ACR_WINDOWS
+        AppSimulator.IracingWindows -> DebugStateDetailType.IRACING_WINDOWS
         null -> DebugStateDetailType.UNKNOWN
     }
 
@@ -74,12 +77,16 @@ internal fun DebugStateDetailPane(
     acrWindowsPane: @Composable (canNavigateBack: Boolean, onBack: () -> Unit) -> Unit = { canBack, back ->
         AcrWindowsDebugStateDetailPane(canBack, back)
     },
+    iracingWindowsPane: @Composable (canNavigateBack: Boolean, onBack: () -> Unit) -> Unit = { canBack, back ->
+        IracingWindowsDebugStateDetailPane(canBack, back)
+    },
 ) {
     when (debugStateDetailType(selectedSimulatorId)) {
         DebugStateDetailType.LMU_WINDOWS -> lmuWindowsPane(canNavigateBack, onBack)
         DebugStateDetailType.GT7_PS5 -> gt7Ps5Pane(canNavigateBack, onBack)
         DebugStateDetailType.ACE_WINDOWS -> aceWindowsPane(canNavigateBack, onBack)
         DebugStateDetailType.ACR_WINDOWS -> acrWindowsPane(canNavigateBack, onBack)
+        DebugStateDetailType.IRACING_WINDOWS -> iracingWindowsPane(canNavigateBack, onBack)
         DebugStateDetailType.UNKNOWN -> Unit
     }
 }

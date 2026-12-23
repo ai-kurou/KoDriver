@@ -25,6 +25,7 @@ internal data class KoDriverServerUseCases(
     val lmuWindows: LmuWindowsServerUseCases,
     val aceWindows: AceWindowsServerUseCases,
     val acrWindows: AcrWindowsServerUseCases,
+    val iracingWindows: IracingWindowsServerUseCases,
     val observeLaunchedSimulator: ObserveLaunchedSimulatorUseCase = emptyObserveLaunchedSimulatorUseCase(),
 )
 
@@ -35,6 +36,7 @@ public fun main() {
                 lmuWindows = emptyLmuWindowsServerUseCases(),
                 aceWindows = emptyAceWindowsServerUseCases(),
                 acrWindows = emptyAcrWindowsServerUseCases(),
+                iracingWindows = emptyIracingWindowsServerUseCases(),
             ),
     ).start(wait = true)
 }
@@ -42,7 +44,7 @@ public fun main() {
 /**
  * KoDriver の WebSocket サーバー。
  *
- * Desktop アプリ内で起動し、LMU / ACE / ACR など Windows 側でしか読めない走行情報を
+ * Desktop アプリ内で起動し、LMU / ACE / ACR / iRacing など Windows 側でしか読めない走行情報を
  * LAN 内の Android アプリへ配信する。既定では `0.0.0.0:8080` で待ち受け、
  * 起動時に mDNS で KoDriver サービスを広告する。
  */
@@ -93,6 +95,7 @@ public fun createKoDriverServer(koin: Koin): KoDriverServer =
                 lmuWindows = lmuWindowsServerUseCasesFrom(koin),
                 aceWindows = aceWindowsServerUseCasesFrom(koin),
                 acrWindows = acrWindowsServerUseCasesFrom(koin),
+                iracingWindows = iracingWindowsServerUseCasesFrom(koin),
                 observeLaunchedSimulator = ObserveLaunchedSimulatorUseCase(koin.get<SimulatorProcessRepository>()),
             ),
     )
@@ -132,6 +135,7 @@ internal fun Application.module(useCases: KoDriverServerUseCases) {
         lmuWindowsRoutes(useCases)
         aceWindowsRoutes(useCases)
         acrWindowsRoutes(useCases)
+        iracingWindowsRoutes(useCases)
         launchedSimulatorRoute(useCases)
     }
 }

@@ -13,6 +13,7 @@ class ConnectionBannerUiStateTest {
                 Simulator.Gt7Ps5 to ConnectionBannerSimulatorKind.GT7,
                 Simulator.AceWindows to ConnectionBannerSimulatorKind.ACE,
                 Simulator.AcrWindows to ConnectionBannerSimulatorKind.ACR,
+                Simulator.IracingWindows to ConnectionBannerSimulatorKind.IRACING,
             )
 
         assertEquals(Simulator.entries.toSet(), expected.keys)

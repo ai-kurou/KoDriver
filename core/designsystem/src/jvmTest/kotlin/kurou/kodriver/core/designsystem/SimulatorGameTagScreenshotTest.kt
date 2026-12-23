@@ -13,7 +13,7 @@ import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import org.junit.Test
 
 class SimulatorGameTagScreenshotTest {
-    private val simulatorIds = listOf("lmu_windows", "gt7_ps5", "ace_windows", "acr_windows")
+    private val simulatorIds = listOf("lmu_windows", "gt7_ps5", "ace_windows", "acr_windows", "iracing_windows")
 
     @Test
     fun `ゲームタグ_通常と選択中`() =

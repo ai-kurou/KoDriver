@@ -92,7 +92,7 @@ class ManualReadoutListModuleTest {
                     )
                 }
             try {
-                Simulator.entries.forEach { simulator ->
+                Simulator.entries.filter { it != Simulator.IracingWindows }.forEach { simulator ->
                     val viewModel = application.koin.get<ManualReadoutListViewModel> { parametersOf(simulator.id) }
                     val addedSet = slot<ManualReadoutSet>()
                     val repository = repositories.getValue(simulator.id)

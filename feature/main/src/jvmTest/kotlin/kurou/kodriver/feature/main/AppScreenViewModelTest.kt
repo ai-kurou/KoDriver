@@ -36,6 +36,10 @@ import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5FuelUnit
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5TelemetryData
 import kurou.kodriver.domain.gt7ps5.repository.Gt7Ps5Repository
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsStatusRepository
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEngineData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelUnit
@@ -103,6 +107,7 @@ class AppScreenViewModelTest {
 
     private val aceWindowsStatusRepository: AceWindowsStatusRepository = mockk()
     private val acrWindowsStatusRepository: AcrWindowsStatusRepository = mockk()
+    private val iracingWindowsStatusRepository: IracingWindowsStatusRepository = mockk()
 
     private val accessLocalNetworkPermissionRepository: AccessLocalNetworkPermissionRepository = mockk()
 
@@ -167,6 +172,7 @@ class AppScreenViewModelTest {
                                             ObserveGt7Ps5UseCase(gt7Ps5Repository),
                                             ObserveAceWindowsStatusUseCase(aceWindowsStatusRepository),
                                             ObserveAcrWindowsStatusUseCase(acrWindowsStatusRepository),
+                                            ObserveIracingWindowsStatusUseCase(iracingWindowsStatusRepository),
                                         )
                                     },
                                 ),
@@ -198,30 +204,35 @@ class AppScreenViewModelTest {
         when (selectedSimulator) {
             Simulator.LmuWindows -> {
                 every { lmuWindowsRepository.telemetryStream() } returns
-                    if (isTelemetryReceiving) flowOf(FAKE_LMU_WINDOWS_TELEMETRY_DATA) else emptyFlow()
+                    receivingFlow(isTelemetryReceiving, FAKE_LMU_WINDOWS_TELEMETRY_DATA)
             }
 
             Simulator.Gt7Ps5 -> {
                 every { gt7Ps5Repository.telemetryStream() } returns
-                    if (isTelemetryReceiving) flowOf(FAKE_GT7_PS5_TELEMETRY_DATA) else emptyFlow()
+                    receivingFlow(isTelemetryReceiving, FAKE_GT7_PS5_TELEMETRY_DATA)
             }
 
             Simulator.AceWindows -> {
                 every { aceWindowsStatusRepository.statusStream() } returns
-                    if (isTelemetryReceiving) flowOf(FAKE_ACE_WINDOWS_STATUS_DATA) else emptyFlow()
+                    receivingFlow(isTelemetryReceiving, FAKE_ACE_WINDOWS_STATUS_DATA)
             }
 
-            // ACR はテレメトリの読み取りが未実装で、スタブする Repository がない。
             Simulator.AcrWindows -> {
                 every { acrWindowsStatusRepository.statusStream() } returns
-                    if (isTelemetryReceiving) {
-                        flowOf(AcrWindowsStatusData(AcrWindowsStatusType.LIVE))
-                    } else {
-                        emptyFlow()
-                    }
+                    receivingFlow(isTelemetryReceiving, AcrWindowsStatusData(AcrWindowsStatusType.LIVE))
+            }
+
+            Simulator.IracingWindows -> {
+                every { iracingWindowsStatusRepository.statusStream() } returns
+                    receivingFlow(isTelemetryReceiving, FAKE_IRACING_WINDOWS_STATUS_DATA)
             }
         }
     }
+
+    private fun <T> receivingFlow(
+        isReceiving: Boolean,
+        data: T,
+    ): Flow<T> = if (isReceiving) flowOf(data) else emptyFlow()
 
     @Test
     fun `最新バージョンがある場合hasAppUpdateがtrueになる`() =
@@ -593,5 +604,15 @@ class AppScreenViewModelTest {
                 gasCapacity = Gt7Ps5FuelUnit(100f),
             )
         val FAKE_ACE_WINDOWS_STATUS_DATA = AceWindowsStatusData(status = AceWindowsStatusType.LIVE)
+        val FAKE_IRACING_WINDOWS_STATUS_DATA =
+            IracingWindowsStatusData(
+                isConnected = true,
+                tickCount = 1,
+                sessionState = IracingWindowsSessionState.RACING,
+                isOnTrack = true,
+                isInGarage = false,
+                onPitRoad = false,
+                sessionFlags = 0,
+            )
     }
 }

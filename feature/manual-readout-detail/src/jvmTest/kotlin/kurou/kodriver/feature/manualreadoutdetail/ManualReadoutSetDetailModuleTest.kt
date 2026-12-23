@@ -48,6 +48,7 @@ class ManualReadoutSetDetailModuleTest {
     private val gt7Repository: ManualReadoutSetPreferencesRepository = mockk()
     private val aceRepository: ManualReadoutSetPreferencesRepository = mockk()
     private val acrRepository: ManualReadoutSetPreferencesRepository = mockk()
+    private val iracingRepository: ManualReadoutSetPreferencesRepository = mockk()
 
     @BeforeTest
     fun setUp() {
@@ -69,6 +70,7 @@ class ManualReadoutSetDetailModuleTest {
                     Simulator.Gt7Ps5.id to gt7Repository,
                     Simulator.AceWindows.id to aceRepository,
                     Simulator.AcrWindows.id to acrRepository,
+                    Simulator.IracingWindows.id to iracingRepository,
                 )
             repositories.forEach { (id, repository) ->
                 every { repository.observeSets() } returns flowOf(listOf(ManualReadoutSet(id = id)))
@@ -99,7 +101,7 @@ class ManualReadoutSetDetailModuleTest {
                     )
                 }
             try {
-                Simulator.entries.forEach { simulator ->
+                Simulator.entries.filter { it != Simulator.IracingWindows }.forEach { simulator ->
                     val viewModel =
                         application.koin.get<ManualReadoutSetDetailViewModel> {
                             parametersOf(simulator.id, simulator.id)
@@ -118,10 +120,11 @@ class ManualReadoutSetDetailModuleTest {
                         viewModel.viewModelScope.cancel()
                     }
                 }
-                repositories.values.forEach { repository ->
+                // iRacing は手動読み上げ非対応で ViewModel を作らないため、購読されない。
+                (repositories - Simulator.IracingWindows.id).values.forEach { repository ->
                     verify(exactly = 1) { repository.observeSets() }
                 }
-                confirmVerified(lmuRepository, gt7Repository, aceRepository, acrRepository)
+                confirmVerified(lmuRepository, gt7Repository, aceRepository, acrRepository, iracingRepository)
             } finally {
                 application.close()
             }

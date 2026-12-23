@@ -38,8 +38,8 @@ class JvmSimulatorProcessRepositoryTest {
         }
 
     @Test
-    fun `実機の実行中プロセス名を小文字のファイル名で取得でき_暫定のプロセス名は3つのシミュレーターに設定されている`() {
+    fun `実機の実行中プロセス名を小文字のファイル名で取得でき_暫定のプロセス名は4つのシミュレーターに設定されている`() {
         assertTrue(listRunningProcessNames().isNotEmpty())
-        assertEquals(3, JvmSimulatorProcessRepository.SIMULATOR_PROCESS_NAMES.size)
+        assertEquals(4, JvmSimulatorProcessRepository.SIMULATOR_PROCESS_NAMES.size)
     }
 }

@@ -27,6 +27,9 @@ public enum class Simulator(
 
     /** Assetto Corsa Rally の Windows 共有メモリを、Windows デスクトップアプリ経由で読むシミュレーター。 */
     AcrWindows(id = "acr_windows", requiresKoDriverServer = true, isPreRelease = true),
+
+    /** iRacing の Windows 共有メモリを、Windows デスクトップアプリ経由で読むシミュレーター。 */
+    IracingWindows(id = "iracing_windows", requiresKoDriverServer = true),
     ;
 
     public companion object {

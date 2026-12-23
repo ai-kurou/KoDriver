@@ -1,0 +1,195 @@
+package kurou.kodriver.feature.iracingwindowsdebugstatedetail
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.TextStyle
+import kurou.kodriver.core.designsystem.DebugStateStatusChip
+import kurou.kodriver.core.designsystem.DebugStateUnavailableContent
+import kurou.kodriver.core.designsystem.koDriverNumericTextStyle
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
+import kurou.kodriver.domain.util.formatBestLapTimeMsOrNull
+import kurou.kodriver.domain.util.formatOneDecimal
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.Res
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_connected
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_disconnected
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_level
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_percent
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_in_garage
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_best
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_completed
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_current
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_last
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_time_unmeasured
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_no
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_on_pit_road
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_on_track
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_flags
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state_checkered
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state_cool_down
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state_get_in_car
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state_invalid
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state_parade_laps
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state_racing
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state_unknown
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state_warmup
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_tick_count
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_vehicle_gear
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_vehicle_rpm
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_vehicle_speed
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_yes
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToLong
+
+private const val KMH_PER_METER_PER_SECOND = 3.6
+private const val PERCENT = 100.0
+private const val MILLIS_PER_SECOND = 1000.0
+private const val HEX_RADIX = 16
+
+@Composable
+internal fun ConnectionSessionContent(status: IracingWindowsStatusData?) {
+    if (status == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    Column {
+        DebugStateStatusChip(
+            text =
+                stringResource(
+                    if (status.isConnected) Res.string.debug_state_connected else Res.string.debug_state_disconnected,
+                ),
+        )
+        NumericText(stringResource(Res.string.debug_state_tick_count, status.tickCount.toString()))
+        NumericText(
+            stringResource(
+                Res.string.debug_state_session_state,
+                stringResource(sessionStateLabel(status.sessionState)),
+            ),
+        )
+    }
+}
+
+@Composable
+internal fun VehicleContent(telemetry: IracingWindowsTelemetryData?) {
+    if (telemetry == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    Column {
+        NumericText(
+            text =
+                stringResource(
+                    Res.string.debug_state_vehicle_speed,
+                    formatOneDecimal(telemetry.speedMetersPerSecond * KMH_PER_METER_PER_SECOND),
+                ),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        NumericText(stringResource(Res.string.debug_state_vehicle_rpm, formatOneDecimal(telemetry.rpm.toDouble())))
+        NumericText(stringResource(Res.string.debug_state_vehicle_gear, gearLabel(telemetry.gear)))
+    }
+}
+
+@Composable
+internal fun LapContent(telemetry: IracingWindowsTelemetryData?) {
+    if (telemetry == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    Column {
+        NumericText(
+            text = stringResource(Res.string.debug_state_lap_current, telemetry.lap.toString()),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        NumericText(stringResource(Res.string.debug_state_lap_completed, telemetry.lapCompleted.toString()))
+        NumericText(stringResource(Res.string.debug_state_lap_last, lapTimeLabel(telemetry.lastLapTimeSeconds)))
+        NumericText(stringResource(Res.string.debug_state_lap_best, lapTimeLabel(telemetry.bestLapTimeSeconds)))
+    }
+}
+
+@Composable
+internal fun FuelContent(telemetry: IracingWindowsTelemetryData?) {
+    if (telemetry == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    Column {
+        NumericText(
+            text =
+                stringResource(
+                    Res.string.debug_state_fuel_level,
+                    formatOneDecimal(telemetry.fuelLevelLiters.toDouble()),
+                ),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        NumericText(
+            stringResource(
+                Res.string.debug_state_fuel_percent,
+                formatOneDecimal(telemetry.fuelLevelPercent * PERCENT),
+            ),
+        )
+    }
+}
+
+@Composable
+internal fun TrackStateContent(status: IracingWindowsStatusData?) {
+    if (status == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    Column {
+        NumericText(stringResource(Res.string.debug_state_on_track, yesNo(status.isOnTrack)))
+        NumericText(stringResource(Res.string.debug_state_in_garage, yesNo(status.isInGarage)))
+        NumericText(stringResource(Res.string.debug_state_on_pit_road, yesNo(status.onPitRoad)))
+        NumericText(
+            stringResource(
+                Res.string.debug_state_session_flags,
+                status.sessionFlags
+                    .toUInt()
+                    .toString(HEX_RADIX)
+                    .uppercase(),
+            ),
+        )
+    }
+}
+
+@Composable
+private fun NumericText(
+    text: String,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+) {
+    Text(text = text, style = koDriverNumericTextStyle(style))
+}
+
+@Composable
+private fun yesNo(value: Boolean): String =
+    stringResource(if (value) Res.string.debug_state_yes else Res.string.debug_state_no)
+
+/** ラップタイム（秒）を表示用に整形する。iRacing は未計測のとき 0 以下を返すので、その場合は「-」にする。 */
+@Composable
+private fun lapTimeLabel(seconds: Float): String =
+    formatBestLapTimeMsOrNull((seconds * MILLIS_PER_SECOND).roundToLong())
+        ?: stringResource(Res.string.debug_state_lap_time_unmeasured)
+
+internal fun gearLabel(gear: Int): String =
+    when (gear) {
+        -1 -> "R"
+        0 -> "N"
+        else -> gear.toString()
+    }
+
+private fun sessionStateLabel(state: IracingWindowsSessionState): StringResource =
+    when (state) {
+        IracingWindowsSessionState.INVALID -> Res.string.debug_state_session_state_invalid
+        IracingWindowsSessionState.GET_IN_CAR -> Res.string.debug_state_session_state_get_in_car
+        IracingWindowsSessionState.WARMUP -> Res.string.debug_state_session_state_warmup
+        IracingWindowsSessionState.PARADE_LAPS -> Res.string.debug_state_session_state_parade_laps
+        IracingWindowsSessionState.RACING -> Res.string.debug_state_session_state_racing
+        IracingWindowsSessionState.CHECKERED -> Res.string.debug_state_session_state_checkered
+        IracingWindowsSessionState.COOL_DOWN -> Res.string.debug_state_session_state_cool_down
+        IracingWindowsSessionState.UNKNOWN -> Res.string.debug_state_session_state_unknown
+    }
