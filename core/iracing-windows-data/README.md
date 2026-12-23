@@ -4,11 +4,12 @@ iRacing（Windows）向けのデータ実装を提供する Kotlin Multiplatform
 
 iRacing の共有メモリ（`Local\IRSDKMemMapFileName`）は、ヘッダーに変数の定義（名前・型・オフセット）が並ぶ可変レイアウトで、値はリングバッファのうち `tickCount` が最大の1つから読む。LMU / ACE / ACR のような固定オフセットの Mapper は流用できないため、`parser` パッケージの純粋なパーサで読む。
 
-現時点の実装は JVM 側の共有メモリ読み取りと、Android 用の No-Op Repository（`androidIracingWindowsDataModule`）で、Android の WebSocket 受信は後続の PR で実装する。
+JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの WebSocket 受信（`androidIracingWindowsDataModule`）を実装している。
 
 ## 共有メモリ読み取り（JVM）
 
-- `NoOpIracingWindowsStatusRepository` / `NoOpIracingWindowsTelemetryRepository`（jvmAndroidMain）: 何も流さず未接続を返す。Windows 以外の JVM と Android で使う。
+- `NoOpIracingWindowsStatusRepository` / `NoOpIracingWindowsTelemetryRepository`（jvmAndroidMain）: 何も流さず未接続を返す。Windows 以外の JVM で使う。
+- `WebSocketIracingWindowsStatusRepository` / `WebSocketIracingWindowsTelemetryRepository`（androidMain）: `/ws/iracing_windows/status`・`/telemetry` を `:core:websocket-client` で受信する（ACR と同じ構成）。サーバー IP が未設定の間は何も流さない。Android は共有メモリを読まないため `isConnected()` は常に false で、接続状態はバナーのサーバー疎通で判定する。
 - `iracingWindowsDataModule`（Koin）: 状態・テレメトリの Repository を登録する。両者は同じ `IracingWindowsSharedMemorySource` を共有し、共有メモリの読み取りを重複させない。Desktop の `Main.kt` で登録する。
 
 - `IracingWindowsSharedMemorySource`: `Local\IRSDKMemMapFileName` を `SharedMemoryPollingSource` でポーリングし、最新バッファの `tickCount` が変わるたびにバッファを配信する（変化判定は `IracingWindowsHeaderReader.latestTickCount`）。`sharedMappedFlow` で、変換を購読の数によらず1回にまとめる。
