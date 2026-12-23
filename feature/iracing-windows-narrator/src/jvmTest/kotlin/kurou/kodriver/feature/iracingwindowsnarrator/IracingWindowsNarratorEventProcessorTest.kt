@@ -1,0 +1,177 @@
+package kurou.kodriver.feature.iracingwindowsnarrator
+
+import io.mockk.Runs
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.confirmVerified
+import io.mockk.just
+import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.SpeechEvent
+import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
+import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
+import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class IracingWindowsNarratorEventProcessorTest {
+    private val repository: TelemetryLogRepository = mockk()
+    private val engine = RecordingEngine()
+    private val root = IracingWindowsReadoutItemKey.Flag.Root
+    private val other: ReadoutItemKey = IracingWindowsReadoutItemKey.Flag.CheckeredFlag
+    private val green = IracingWindowsFlagData(setOf(IracingWindowsFlagType.GREEN))
+    private val greenEvent = IracingWindowsFlagSpeechEvent(IracingWindowsFlagReadoutTextKey.GREEN)
+
+    private class RecordingEngine : TextToSpeechEngine {
+        var currentKey: ReadoutItemKey? = null
+        var manual = false
+        val spoken = mutableListOf<Pair<SpeechEvent, Boolean>>()
+        var stopped = 0
+        override val currentReadoutItemKey: ReadoutItemKey? get() = currentKey
+        override val currentIsManual: Boolean get() = manual
+
+        override fun speak(
+            event: SpeechEvent,
+            queue: Boolean,
+            isManual: Boolean,
+            playStartSound: Boolean,
+        ) {
+            spoken += event to queue
+        }
+
+        override fun stop() {
+            stopped++
+        }
+
+        override fun previewStartSound(type: ReadoutStartSoundType) = Unit
+
+        override suspend fun playStartSound(key: ReadoutItemKey) = Unit
+    }
+
+    private fun processor(readoutText: suspend (SpeechEvent) -> String?) =
+        IracingWindowsNarratorEventProcessor(engine, SaveTelemetryLogUseCase(repository), readoutText)
+
+    private fun expectLog(
+        text: String,
+        outcome: NarrationOutcome,
+        json: String,
+    ) {
+        coEvery {
+            repository.saveTelemetryLog(5L, Simulator.IracingWindows, root, text, outcome, NarrationSource.AUTO, json)
+        } just Runs
+    }
+
+    private fun verifyLog(
+        text: String,
+        outcome: NarrationOutcome,
+        json: String,
+    ) = coVerify(exactly = 1) {
+        repository.saveTelemetryLog(5L, Simulator.IracingWindows, root, text, outcome, NarrationSource.AUTO, json)
+    }
+
+    @Test
+    fun `解決した文言で読み上げ直前と現在のフラッグとともに保存する`() =
+        runTest {
+            val json = """{"previousFlags":null,"currentFlags":["GREEN"],"observedAtMs":5}"""
+            expectLog("発進", NarrationOutcome.SPOKEN, json)
+
+            processor { "発進" }.processFlag(null, green, listOf(greenEvent), listOf(root), emptyMap(), 5L)
+
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(greenEvent.withResolvedText("発進") to false), engine.spoken)
+            verifyLog("発進", NarrationOutcome.SPOKEN, json)
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `文言が空白か取得できないイベントは読み上げずスキップを保存する`() =
+        runTest {
+            val json = """{"previousFlags":["GREEN"],"currentFlags":["GREEN"],"observedAtMs":5}"""
+            expectLog("", NarrationOutcome.SKIPPED, json)
+            val events =
+                listOf(
+                    greenEvent.copy(flag = IracingWindowsFlagReadoutTextKey.WHITE),
+                    greenEvent,
+                    greenEvent.copy(flag = IracingWindowsFlagReadoutTextKey.RED),
+                )
+
+            processor { event ->
+                when ((event as IracingWindowsFlagSpeechEvent).flag) {
+                    IracingWindowsFlagReadoutTextKey.WHITE -> "  "
+                    IracingWindowsFlagReadoutTextKey.GREEN -> null
+                    else -> error("取得失敗")
+                }
+            }.processFlag(green, green, events, listOf(root), emptyMap(), 5L)
+
+            assertEquals(emptyList(), engine.spoken)
+            coVerify(exactly = 3) {
+                repository.saveTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    root,
+                    "",
+                    NarrationOutcome.SKIPPED,
+                    NarrationSource.AUTO,
+                    json,
+                )
+            }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `再生中の項目との優先度で読み上げ方を切り替える`() =
+        runTest {
+            val json = """{"previousFlags":null,"currentFlags":["GREEN"],"observedAtMs":5}"""
+            val order = listOf(other, root)
+            engine.currentKey = other
+            expectLog("発進", NarrationOutcome.QUEUED, json)
+            processor { "発進" }.processFlag(null, green, listOf(greenEvent), order, mapOf(root to true), 5L)
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(greenEvent.withResolvedText("発進") to true), engine.spoken)
+            verifyLog("発進", NarrationOutcome.QUEUED, json)
+
+            // キューが無効で優先度の低い項目は読み上げない。
+            expectLog("発進", NarrationOutcome.SKIPPED, json)
+            processor { "発進" }.processFlag(null, green, listOf(greenEvent), order, emptyMap(), 5L)
+            assertEquals(1, engine.spoken.size)
+            verifyLog("発進", NarrationOutcome.SKIPPED, json)
+
+            // 優先度の高い項目は再生中の読み上げに割り込む。
+            expectLog("発進", NarrationOutcome.INTERRUPTED, json)
+            processor { "発進" }.processFlag(null, green, listOf(greenEvent), listOf(root, other), emptyMap(), 5L)
+            assertEquals(2, engine.spoken.size)
+            verifyLog("発進", NarrationOutcome.INTERRUPTED, json)
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `ログの保存に失敗しても例外を伝播しない`() =
+        runTest {
+            val json = """{"previousFlags":null,"currentFlags":["GREEN"],"observedAtMs":5}"""
+            coEvery {
+                repository.saveTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    root,
+                    "発進",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    json,
+                )
+            } throws IllegalStateException("保存失敗")
+
+            processor { "発進" }.processFlag(null, green, listOf(greenEvent), listOf(root), emptyMap(), 5L)
+
+            assertEquals(1, engine.spoken.size)
+            verifyLog("発進", NarrationOutcome.SPOKEN, json)
+            confirmVerified(repository)
+        }
+}

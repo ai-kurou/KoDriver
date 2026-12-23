@@ -9,9 +9,10 @@ iRacing（Windows）固有のドメイン層（モデル・Repository インタ�
 - `IracingWindowsStatusRepository`（`statusStream()` と、共有メモリの接続ビットと `tickCount` の進行で判定する `isConnected()`）、`IracingWindowsTelemetryRepository`（`telemetryStream()`）。
 - `ObserveIracingWindowsStatusUseCase` / `ObserveIracingWindowsTelemetryUseCase` / `CheckIracingWindowsConnectionUseCase`。
 - `ObserveIracingWindowsFlagUseCase`: 状態の `sessionFlags`（`irsdk_Flags`）から作った `IracingWindowsFlagData`（立っているフラッグの集合）を、変化したときだけ流す。専用の Repository は持たず、`IracingWindowsStatusRepository` の値から導くため Android（WebSocket）でも同じ値になる。
+- `DetermineIracingWindowsFlagReadoutUseCase`: 前回と今回のフラッグ状態を比べ、新しく立ったフラッグの読み上げイベント（`IracingWindowsFlagSpeechEvent`）を返す。黄旗の点灯・振動、コーションの点灯・振動は同じフラッグとして扱い、初回・`Flag.Root` が無効・個別のフラッグが無効な場合は返さない。優先度・キュー・開始音は `Flag.Root` で判定する。
 - `IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS`: `tickCount` が止まったとみなすまでの時間（実機での確認は未実施）。
 
-モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（現在は `Flag.Root` のみ）で、`registerIracingWindowsReadoutItemKeys()` で登録する。自動タブの一覧には出るが、Narrator の読み上げ判定は未実装のため、スイッチを ON にしても読み上げは行われない。
+モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（`Flag.Root` と、詳細ペインで設定するフラッグ11種）で、`registerIracingWindowsReadoutItemKeys()` で登録する。フラッグは `:feature:iracing-windows-narrator` が読み上げる。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
