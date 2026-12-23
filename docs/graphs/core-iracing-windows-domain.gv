@@ -1,18 +1,24 @@
 digraph G {
   rankdir=TB
   node [shape=box, style="rounded,filled"]
+  ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:iracing-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:iracing-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=2.5]
+  ":feature:auto-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:main" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":server" [fillcolor="#F8BBD0", color="#D81B60", penwidth=1]
   ":server" -> ":core:domain"
   ":server" -> ":core:iracing-windows-domain"
+  ":core:data" -> ":core:domain"
+  ":core:data" -> ":core:iracing-windows-domain"
   ":core:iracing-windows-data" -> ":core:domain"
   ":core:iracing-windows-data" -> ":core:iracing-windows-domain"
   ":core:iracing-windows-domain" -> ":core:domain"
+  ":feature:auto-readout-list" -> ":core:domain"
+  ":feature:auto-readout-list" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-debug-state-detail" -> ":core:domain"
   ":feature:iracing-windows-debug-state-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-narrator" -> ":core:domain"
