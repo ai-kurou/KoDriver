@@ -44,6 +44,7 @@ class ReadoutItemDisplayTest {
             "gt7_ps5_auto_remaining_fuel" to "燃料残量",
             "gt7_ps5_auto_tyre_temperature" to "タイヤ温度",
             "ace_windows_auto_flag" to "フラッグ",
+            "iracing_windows_auto_flag" to "フラッグ",
             "ace_windows_auto_white_flag" to "ホワイトフラッグ",
             "ace_windows_auto_green_flag" to "グリーンフラッグ",
             "ace_windows_auto_red_flag" to "レッドフラッグ",

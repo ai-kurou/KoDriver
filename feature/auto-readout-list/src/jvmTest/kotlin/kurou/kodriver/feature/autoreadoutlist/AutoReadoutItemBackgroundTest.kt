@@ -4,6 +4,7 @@ import kurou.kodriver.core.designsystem.ReadoutBackground
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kotlin.test.Test
@@ -34,7 +35,11 @@ class AutoReadoutItemBackgroundTest {
                         AceWindowsReadoutItemKey.MyBestLap.Root,
                     ),
                 ReadoutBackground.FLAG to
-                    listOf(LmuWindowsReadoutItemKey.Flag.Root, AceWindowsReadoutItemKey.Flag.Root),
+                    listOf(
+                        LmuWindowsReadoutItemKey.Flag.Root,
+                        AceWindowsReadoutItemKey.Flag.Root,
+                        IracingWindowsReadoutItemKey.Flag.Root,
+                    ),
                 ReadoutBackground.FUEL to
                     listOf(
                         LmuWindowsReadoutItemKey.RemainingFuel.Root,

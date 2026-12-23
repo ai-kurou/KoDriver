@@ -14,6 +14,7 @@ import kurou.kodriver.data.registerReadoutItemKeys
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.repository.QueuePreferencesRepository
@@ -62,6 +63,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AcrWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     AcrWindowsReadoutItemKey.TyrePressure.Root to true,
                     AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
+                    IracingWindowsReadoutItemKey.Flag.Root to false,
                 ),
                 useCase().first(),
             )
@@ -108,6 +110,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AcrWindowsReadoutItemKey.BrakeTemperature.Root to true,
                     AcrWindowsReadoutItemKey.TyrePressure.Root to true,
                     AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
+                    IracingWindowsReadoutItemKey.Flag.Root to false,
                 ),
                 useCase().first(),
             )
