@@ -605,6 +605,9 @@ class MainActivityTest {
     // GT7のカードは表示名の文字列ではなくロゴ画像で表示するため、contentDescriptionでも探す。
     private fun clickLastSimulatorCard(simulatorName: String) {
         val matcher = hasText(simulatorName) or hasContentDescription(simulatorName)
+        // 末尾のカードは画面外では Compose されないため、先にグリッドをスクロールして生成させる。
+        composeTestRule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(matcher)
+        composeTestRule.waitForIdle()
         val nodeIndex = composeTestRule.onAllNodes(matcher).fetchSemanticsNodes().lastIndex
         val node = composeTestRule.onAllNodes(matcher)[nodeIndex]
         node.performScrollTo()
