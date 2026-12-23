@@ -6,7 +6,9 @@ iRacing（Windows）専用のデバッグ状態画面。
 
 カード順序の保存は他のシミュレーターのデバッグ状態画面と同じ仕組み（`DebugStateCardOrderUseCases`）を使う。`ObserveIracingWindowsStatusUseCase` は main feature が登録し、このモジュールはテレメトリの UseCase とカード順序の UseCase を登録する。
 
-Android 版は PR 8 まで Repository が No-Op のため、値は表示されない（未取得のまま）。
+Android 版は KoDriver サーバーから WebSocket で受信した値を表示する。
+
+状態・テレメトリは、最後の受信から3秒間届かなければ未取得（カードを無効）へ戻す。iRacing の終了やサーバーの配信停止後に、最後の値が残り続けないようにするため。再び届けば表示を復帰する。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

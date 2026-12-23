@@ -2,14 +2,16 @@ package kurou.kodriver.feature.iracingwindowsdebugstatedetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderFlow
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
@@ -35,8 +37,8 @@ internal class IracingWindowsDebugStateDetailViewModel(
     val uiState: StateFlow<IracingWindowsDebugStateDetailUiState> =
         combine(
             _cardOrder,
-            observeStatus().orNullUntilReceived(),
-            observeTelemetry().orNullUntilReceived(),
+            observeStatus().orNullUnlessFresh(),
+            observeTelemetry().orNullUnlessFresh(),
         ) { cardOrder, status, telemetry ->
             IracingWindowsDebugStateDetailUiState(
                 status = status,
@@ -64,5 +66,17 @@ internal class IracingWindowsDebugStateDetailViewModel(
     }
 
     // 状態やテレメトリが届かなくても、並び順とシミュレーター情報は表示できるようにする。
-    private fun <T : Any> Flow<T>.orNullUntilReceived(): Flow<T?> = map<T, T?> { it }.onStart { emit(null) }
+    // 共有メモリの読み取りは 25ms 間隔で、iRacing が終了するか配信が止まると値が届かなくなる。
+    // 最後に届いた値を表示し続けないよう、一定時間届かなければ未取得（null）へ戻す。
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun <T : Any> Flow<T>.orNullUnlessFresh(): Flow<T?> =
+        transformLatest<T, T?> { value ->
+            emit(value)
+            delay(STALE_TIMEOUT_MS)
+            emit(null)
+        }.onStart { emit(null) }
+
+    private companion object {
+        const val STALE_TIMEOUT_MS = 3_000L
+    }
 }
