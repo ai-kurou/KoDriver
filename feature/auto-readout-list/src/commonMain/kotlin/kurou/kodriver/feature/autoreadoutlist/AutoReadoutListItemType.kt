@@ -17,15 +17,10 @@ public sealed class AutoReadoutListItemType(
         ): AutoReadoutListItemType? =
             when (simulator) {
                 Simulator.LmuWindows -> LmuWindowsAutoReadoutListItemType.fromId(id)
-
                 Simulator.Gt7Ps5 -> Gt7Ps5AutoReadoutListItemType.fromId(id)
-
                 Simulator.AceWindows -> AceWindowsAutoReadoutListItemType.fromId(id)
-
                 Simulator.AcrWindows -> AcrWindowsAutoReadoutListItemType.fromId(id)
-
-                // iRacing の自動読み上げ項目は未対応。
-                Simulator.IracingWindows -> null
+                Simulator.IracingWindows -> IracingWindowsAutoReadoutListItemType.fromId(id)
             }
 
         public fun defaultOrder(simulator: Simulator): List<ReadoutItemKey> = defaultAutoReadoutOrder(simulator)

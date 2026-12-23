@@ -25,7 +25,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AutoReadoutListViewModelIracingWindowsTest {
@@ -54,7 +53,7 @@ class AutoReadoutListViewModelIracingWindowsTest {
     }
 
     @Test
-    fun `iracing_windowsはフラッグを表示してスイッチを保存し詳細未実装のため選択できない`() =
+    fun `iracing_windowsはフラッグを表示してスイッチを保存し選択できる`() =
         runTest {
             val key = IracingWindowsReadoutItemKey.Flag.Root
             every { simulatorRepository.selectedSimulator() } returns
@@ -80,7 +79,7 @@ class AutoReadoutListViewModelIracingWindowsTest {
             viewModel.onStartSoundEnabledChanged(key, false)
             viewModel.onQueueEnabledChanged(key, false)
             viewModel.onItemSelected(key)
-            assertNull(viewModel.uiState.first().selectedItem)
+            assertEquals(IracingWindowsAutoReadoutListItemType.Flag, viewModel.uiState.first().selectedItem)
 
             coVerify(exactly = 1) { readoutRepository.saveAutoReadoutEnabledState("iracing_windows", key, true) }
             coVerify(exactly = 1) { startSoundRepository.saveStartSoundEnabledState(key, false) }

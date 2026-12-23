@@ -19,6 +19,7 @@ import kurou.kodriver.domain.repository.TextToSpeechRepository
 import kurou.kodriver.domain.repository.VoicePitchPreferencesRepository
 import kurou.kodriver.domain.repository.VoicePreferencesRepository
 import kurou.kodriver.domain.repository.VoiceSpeedPreferencesRepository
+import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 import org.koin.core.qualifier.named
@@ -81,6 +82,7 @@ class IracingWindowsNarratorModuleTest {
             )
             assertNotNull(application.koin.get<PlayStartSoundForKeyUseCase>(iracing))
             assertNotNull(application.koin.get<SpeakTextUseCase>(iracing))
+            assertNotNull(application.koin.get<CheckTextToSpeechAvailableUseCase>(iracing))
             verify(exactly = 1) { volume.volume() }
             verify(exactly = 1) { startSound.observeType() }
             verify(exactly = 1) { startSoundEnabled.observeStartSoundEnabledStates() }
