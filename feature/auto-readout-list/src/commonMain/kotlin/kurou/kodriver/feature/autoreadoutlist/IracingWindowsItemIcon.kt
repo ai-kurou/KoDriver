@@ -1,0 +1,10 @@
+package kurou.kodriver.feature.autoreadoutlist
+
+import dev.vicart.compose.material.symbols.MaterialSymbols
+import dev.vicart.compose.material.symbols.SymbolIcon
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+
+internal fun iracingWindowsItemIcon(itemId: IracingWindowsReadoutItemKey): SymbolIcon =
+    when (itemId) {
+        is IracingWindowsReadoutItemKey.Flag -> MaterialSymbols.FLAG
+    }

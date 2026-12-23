@@ -86,6 +86,7 @@ private fun aceFlagDisplayName(readoutItemKeyValue: String): String? =
 private fun flagDisplayName(readoutItemKeyValue: String): String? =
     when (readoutItemKeyValue) {
         "lmu_windows_auto_flag", "ace_windows_auto_flag" -> stringResource(Res.string.readout_item_flag)
+        "iracing_windows_auto_flag" -> stringResource(Res.string.readout_item_flag)
         "lmu_windows_auto_blue_flag" -> stringResource(Res.string.readout_item_blue_flag)
         "lmu_windows_auto_sector_yellow_flag" -> stringResource(Res.string.readout_item_sector_yellow_flag)
         "lmu_windows_auto_full_course_yellow" -> stringResource(Res.string.readout_item_full_course_yellow)
