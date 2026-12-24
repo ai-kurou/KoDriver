@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-
 plugins {
     id("kmp-library")
 }
@@ -7,15 +5,6 @@ plugins {
 private val libs = versionCatalogs.named("libs")
 
 kotlin {
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
-    applyDefaultHierarchyTemplate {
-        common {
-            group("nonAndroid") {
-                withJvm()
-            }
-        }
-    }
-
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:domain"))

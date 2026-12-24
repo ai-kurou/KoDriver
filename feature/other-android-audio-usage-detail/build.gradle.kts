@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
     id("feature-compose-screenshot")
 }
@@ -7,6 +9,15 @@ kotlin {
         namespace = "kurou.kodriver.feature.otherandroidaudiousagedetail"
         withHostTest {
             isIncludeAndroidResources = true
+        }
+    }
+
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("nonAndroid") {
+                withJvm()
+            }
         }
     }
 
