@@ -790,7 +790,7 @@
 <text xml:space="preserve" text-anchor="middle" x="6602.88" y="-157.32" font-family="Times,serif" font-size="14.00">:feature:ace&#45;windows&#45;narrator</text>
 </g>
 <!-- :feature:ace&#45;windows&#45;narrator&#45;&gt;:core:ace&#45;windows&#45;domain -->
-<g id="edge100" class="edge">
+<g id="edge101" class="edge">
 <title>:feature:ace&#45;windows&#45;narrator&#45;&gt;:core:ace&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M6719.27,-144.71C6722.16,-144.45 6725.04,-144.21 6727.88,-144 7244.03,-105.05 8539.33,-116.77 9056.88,-108 9348.27,-103.06 9691.44,-96.55 9865.43,-93.2"/>
 <polygon fill="black" stroke="black" points="9865.45,-96.7 9875.38,-93.01 9865.31,-89.7 9865.45,-96.7"/>
@@ -802,7 +802,7 @@
 <polygon fill="black" stroke="black" points="10653.43,-106.32 10663.08,-101.95 10652.81,-99.34 10653.43,-106.32"/>
 </g>
 <!-- :feature:ace&#45;windows&#45;narrator&#45;&gt;:core:debug&#45;domain -->
-<g id="edge101" class="edge">
+<g id="edge102" class="edge">
 <title>:feature:ace&#45;windows&#45;narrator&#45;&gt;:core:debug&#45;domain</title>
 <path fill="none" stroke="black" d="M6665.82,-143.52C6700.98,-133.75 6744.97,-121.53 6781.66,-111.34"/>
 <polygon fill="black" stroke="black" points="6782.14,-114.84 6790.84,-108.79 6780.27,-108.09 6782.14,-114.84"/>
@@ -814,13 +814,13 @@
 <polygon fill="black" stroke="black" points="9847.07,-22.67 9857.06,-19.14 9847.05,-15.67 9847.07,-22.67"/>
 </g>
 <!-- :feature:ace&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain -->
-<g id="edge102" class="edge">
+<g id="edge99" class="edge">
 <title>:feature:ace&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain</title>
 <path fill="none" stroke="black" d="M6531.19,-143.52C6490.8,-133.67 6440.19,-121.32 6398.18,-111.07"/>
 <polygon fill="black" stroke="black" points="6399.16,-107.71 6388.61,-108.74 6397.5,-114.51 6399.16,-107.71"/>
 </g>
 <!-- :feature:ace&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain -->
-<g id="edge99" class="edge">
+<g id="edge100" class="edge">
 <title>:feature:ace&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain</title>
 <path fill="none" stroke="black" d="M6590.02,-143.7C6584.1,-135.73 6576.95,-126.1 6570.39,-117.26"/>
 <polygon fill="black" stroke="black" points="6573.26,-115.26 6564.48,-109.32 6567.64,-119.43 6573.26,-115.26"/>
@@ -916,13 +916,13 @@
 <text xml:space="preserve" text-anchor="middle" x="6139.88" y="-157.32" font-family="Times,serif" font-size="14.00">:feature:acr&#45;windows&#45;narrator</text>
 </g>
 <!-- :feature:acr&#45;windows&#45;narrator&#45;&gt;:core:acr&#45;windows&#45;domain -->
-<g id="edge114" class="edge">
+<g id="edge117" class="edge">
 <title>:feature:acr&#45;windows&#45;narrator&#45;&gt;:core:acr&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M6255.33,-144.71C6258.21,-144.45 6261.06,-144.21 6263.88,-144 6782.89,-104.58 8085.65,-124.96 8605.88,-108 8682.04,-105.52 8767.71,-101.24 8834.12,-97.6"/>
 <polygon fill="black" stroke="black" points="8834.15,-101.1 8843.94,-97.06 8833.76,-94.11 8834.15,-101.1"/>
 </g>
 <!-- :feature:acr&#45;windows&#45;narrator&#45;&gt;:core:auto&#45;readout&#45;domain -->
-<g id="edge115" class="edge">
+<g id="edge114" class="edge">
 <title>:feature:acr&#45;windows&#45;narrator&#45;&gt;:core:auto&#45;readout&#45;domain</title>
 <path fill="none" stroke="black" d="M6255.33,-144.68C6258.21,-144.43 6261.06,-144.2 6263.88,-144 7220.51,-74.72 9621.91,-155.46 10579.88,-108 10603.63,-106.82 10629.03,-104.94 10653.2,-102.84"/>
 <polygon fill="black" stroke="black" points="10653.43,-106.33 10663.08,-101.96 10652.81,-99.36 10653.43,-106.33"/>
@@ -934,13 +934,13 @@
 <polygon fill="black" stroke="black" points="9847.12,-22.56 9857.12,-19.05 9847.11,-15.56 9847.12,-22.56"/>
 </g>
 <!-- :feature:acr&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain -->
-<g id="edge116" class="edge">
+<g id="edge115" class="edge">
 <title>:feature:acr&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain</title>
 <path fill="none" stroke="black" d="M6183.83,-143.52C6207.44,-134.13 6236.75,-122.47 6261.75,-112.53"/>
 <polygon fill="black" stroke="black" points="6262.77,-115.89 6270.77,-108.94 6260.18,-109.38 6262.77,-115.89"/>
 </g>
 <!-- :feature:acr&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain -->
-<g id="edge117" class="edge">
+<g id="edge116" class="edge">
 <title>:feature:acr&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain</title>
 <path fill="none" stroke="black" d="M6242.53,-143.52C6301.73,-133.43 6376.28,-120.74 6437.24,-110.35"/>
 <polygon fill="black" stroke="black" points="6437.7,-113.83 6446.97,-108.7 6436.53,-106.93 6437.7,-113.83"/>
@@ -1120,7 +1120,7 @@
 <polygon fill="black" stroke="black" points="10653.43,-106.33 10663.08,-101.96 10652.81,-99.35 10653.43,-106.33"/>
 </g>
 <!-- :feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:debug&#45;domain -->
-<g id="edge143" class="edge">
+<g id="edge144" class="edge">
 <title>:feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:debug&#45;domain</title>
 <path fill="none" stroke="black" d="M6468.83,-145.37C6471.88,-144.9 6474.9,-144.45 6477.88,-144 6576,-129.31 6688.68,-113.62 6765.1,-103.16"/>
 <polygon fill="black" stroke="black" points="6765.18,-106.68 6774.61,-101.86 6764.23,-99.75 6765.18,-106.68"/>
@@ -1132,19 +1132,19 @@
 <polygon fill="black" stroke="black" points="9847.19,-22.3 9857.2,-18.83 9847.21,-15.3 9847.19,-22.3"/>
 </g>
 <!-- :feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:gt7&#45;ps5&#45;domain -->
-<g id="edge142" class="edge">
+<g id="edge143" class="edge">
 <title>:feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:gt7&#45;ps5&#45;domain</title>
 <path fill="none" stroke="black" d="M6468.77,-144.92C6471.84,-144.58 6474.88,-144.28 6477.88,-144 6862.02,-108.64 8070.46,-95.05 8418.95,-91.81"/>
 <polygon fill="black" stroke="black" points="8418.76,-95.31 8428.73,-91.72 8418.69,-88.31 8418.76,-95.31"/>
 </g>
 <!-- :feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain -->
-<g id="edge144" class="edge">
+<g id="edge141" class="edge">
 <title>:feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain</title>
 <path fill="none" stroke="black" d="M6357.28,-143.7C6350.95,-135.64 6343.29,-125.89 6336.29,-116.98"/>
 <polygon fill="black" stroke="black" points="6339.18,-115 6330.25,-109.29 6333.68,-119.32 6339.18,-115"/>
 </g>
 <!-- :feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain -->
-<g id="edge141" class="edge">
+<g id="edge142" class="edge">
 <title>:feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain</title>
 <path fill="none" stroke="black" d="M6415.83,-143.52C6439.98,-134.13 6469.95,-122.47 6495.52,-112.53"/>
 <polygon fill="black" stroke="black" points="6496.72,-115.82 6504.77,-108.93 6494.18,-109.29 6496.72,-115.82"/>
@@ -1228,19 +1228,19 @@
 <polygon fill="black" stroke="black" points="9847.29,-22.33 9857.3,-18.85 9847.31,-15.33 9847.29,-22.33"/>
 </g>
 <!-- :feature:iracing&#45;windows&#45;narrator&#45;&gt;:core:iracing&#45;windows&#45;domain -->
-<g id="edge155" class="edge">
+<g id="edge156" class="edge">
 <title>:feature:iracing&#45;windows&#45;narrator&#45;&gt;:core:iracing&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M5384.88,-143.7C5384.88,-136.41 5384.88,-127.73 5384.88,-119.54"/>
 <polygon fill="black" stroke="black" points="5388.38,-119.62 5384.88,-109.62 5381.38,-119.62 5388.38,-119.62"/>
 </g>
 <!-- :feature:iracing&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain -->
-<g id="edge156" class="edge">
+<g id="edge154" class="edge">
 <title>:feature:iracing&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain</title>
 <path fill="none" stroke="black" d="M5513.77,-144.89C5516.83,-144.58 5519.87,-144.29 5522.88,-144 5758.97,-121.59 6035.49,-105.38 6191.74,-97.15"/>
 <polygon fill="black" stroke="black" points="6191.47,-100.67 6201.27,-96.65 6191.1,-93.68 6191.47,-100.67"/>
 </g>
 <!-- :feature:iracing&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain -->
-<g id="edge154" class="edge">
+<g id="edge155" class="edge">
 <title>:feature:iracing&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain</title>
 <path fill="none" stroke="black" d="M5513.76,-144.78C5516.82,-144.5 5519.87,-144.24 5522.88,-144 5924.76,-111.4 6030.74,-145.68 6434.83,-108.22"/>
 <polygon fill="black" stroke="black" points="6435.13,-111.71 6444.76,-107.29 6434.47,-104.74 6435.13,-111.71"/>
@@ -1540,7 +1540,7 @@
 <polygon fill="black" stroke="black" points="10653.43,-106.3 10663.08,-101.93 10652.81,-99.33 10653.43,-106.3"/>
 </g>
 <!-- :feature:lmu&#45;windows&#45;narrator&#45;&gt;:core:debug&#45;domain -->
-<g id="edge195" class="edge">
+<g id="edge196" class="edge">
 <title>:feature:lmu&#45;windows&#45;narrator&#45;&gt;:core:debug&#45;domain</title>
 <path fill="none" stroke="black" d="M6854.88,-143.7C6854.88,-136.41 6854.88,-127.73 6854.88,-119.54"/>
 <polygon fill="black" stroke="black" points="6858.38,-119.62 6854.88,-109.62 6851.38,-119.62 6858.38,-119.62"/>
@@ -1552,19 +1552,19 @@
 <polygon fill="black" stroke="black" points="9847.23,-22.75 9857.22,-19.21 9847.2,-15.75 9847.23,-22.75"/>
 </g>
 <!-- :feature:lmu&#45;windows&#45;narrator&#45;&gt;:core:lmu&#45;windows&#45;domain -->
-<g id="edge194" class="edge">
+<g id="edge195" class="edge">
 <title>:feature:lmu&#45;windows&#45;narrator&#45;&gt;:core:lmu&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M6972.87,-144.63C6975.56,-144.4 6978.23,-144.19 6980.88,-144 7669.98,-93.71 9399.22,-127.52 10089.88,-108 10178.25,-105.5 10278.19,-100.93 10353.09,-97.16"/>
 <polygon fill="black" stroke="black" points="10353.11,-100.66 10362.92,-96.66 10352.75,-93.67 10353.11,-100.66"/>
 </g>
 <!-- :feature:lmu&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain -->
-<g id="edge196" class="edge">
+<g id="edge193" class="edge">
 <title>:feature:lmu&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain</title>
 <path fill="none" stroke="black" d="M6736.92,-145.17C6733.87,-144.78 6730.85,-144.38 6727.88,-144 6602.59,-127.84 6568.49,-125.11 6439.93,-108.26"/>
 <polygon fill="black" stroke="black" points="6440.73,-104.83 6430.36,-107 6439.82,-111.78 6440.73,-104.83"/>
 </g>
 <!-- :feature:lmu&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain -->
-<g id="edge193" class="edge">
+<g id="edge194" class="edge">
 <title>:feature:lmu&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain</title>
 <path fill="none" stroke="black" d="M6778.95,-143.52C6736.07,-133.64 6682.3,-121.26 6637.74,-111"/>
 <polygon fill="black" stroke="black" points="6638.63,-107.62 6628.1,-108.78 6637.06,-114.44 6638.63,-107.62"/>
