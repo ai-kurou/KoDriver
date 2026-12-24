@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.autoreadoutlist
 
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import org.junit.Test
 
@@ -28,6 +29,12 @@ class AutoReadoutDetailPaneOtherBackgroundScreenshotTest {
 
     @Test
     fun `ACE 車両接近 ダークテーマ`() = captureDetailPane(AceWindowsReadoutItemKey.VehicleApproach.Root, dark = true)
+
+    @Test
+    fun `iRacing 車両接近`() = captureDetailPane(IracingWindowsReadoutItemKey.VehicleApproach.Root, dark = false)
+
+    @Test
+    fun `iRacing 車両接近 ダークテーマ`() = captureDetailPane(IracingWindowsReadoutItemKey.VehicleApproach.Root, dark = true)
 
     @Test
     fun `LMU ピットタイミング`() = captureDetailPane(LmuWindowsReadoutItemKey.PitTiming.Root, dark = false)

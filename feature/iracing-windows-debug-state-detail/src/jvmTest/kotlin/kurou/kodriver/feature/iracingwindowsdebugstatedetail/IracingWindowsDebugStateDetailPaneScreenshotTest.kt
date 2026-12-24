@@ -9,6 +9,9 @@ import androidx.compose.ui.unit.dp
 import kurou.kodriver.buildlogic.screenshottest.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import org.junit.Test
 
 class IracingWindowsDebugStateDetailPaneScreenshotTest {
@@ -19,7 +22,8 @@ class IracingWindowsDebugStateDetailPaneScreenshotTest {
     fun `全カードにデータ取得済み`() =
         captureScreenshot(
             IracingWindowsDebugStateDetailUiState(
-                status = status(),
+                status = status(sessionFlags = SESSION_FLAGS, carLeftRight = IracingWindowsCarLeftRight.CAR_LEFT_RIGHT),
+                flag = IracingWindowsFlagData.fromSessionFlags(SESSION_FLAGS),
                 telemetry = telemetry(),
                 enabledCardKeys = IracingWindowsDebugStateCardKey.entries.toSet(),
             ),
@@ -43,3 +47,5 @@ class IracingWindowsDebugStateDetailPaneScreenshotTest {
             onRoot().captureRoboImage()
         }
 }
+
+private val SESSION_FLAGS = IracingWindowsFlagType.YELLOW.bit or IracingWindowsFlagType.BLUE.bit
