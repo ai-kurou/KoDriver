@@ -19,7 +19,7 @@ public data class IracingWindowsMyBestLapReadoutDecision(
  * iRacing の自己ベストラップ更新から、今回読み上げるべき音声イベントを決定する UseCase。
  *
  * [IracingWindowsTelemetryData.bestLapTimeSeconds] の短縮を更新とみなす。初回の受信は読み上げず、
- * 前回値との比較と読み上げ済みベストの2段構えで二重読み上げを防ぐ。
+ * 読み上げの有無にかかわらず観測した最速値を記録し、0からの復帰や無効中の更新を後から読み上げないようにする。
  * 周回番号が戻った場合は新しいセッションとみなして状態を作り直す。
  */
 public class DetermineIracingWindowsMyBestLapReadoutUseCase {
@@ -32,23 +32,17 @@ public class DetermineIracingWindowsMyBestLapReadoutUseCase {
         val previousLap = state.previousLap
         val session =
             if (previousLap != null && telemetry.lap < previousLap) IracingWindowsMyBestLapState() else state
-        val next = session.copy(previousBestLapTimeMs = current, previousLap = telemetry.lap)
-        val previous = session.previousBestLapTimeMs
+        val personalBestMs = if (current > 0) minOf(session.personalBestMs, current) else session.personalBestMs
+        val next =
+            session.copy(previousBestLapTimeMs = current, personalBestMs = personalBestMs, previousLap = telemetry.lap)
+        // 初回観測の値は、このアプリが更新を確認したものではないため読み上げない。
         val improved =
-            previous != null &&
-                current > 0 &&
-                (previous <= 0 || current < previous) &&
-                current < session.personalBestMs
+            session.previousBestLapTimeMs != null && current > 0 && current < session.personalBestMs
         val enabled =
             enabledStates.readoutEnabled(IracingWindowsReadoutItemKey.MyBestLap.Root) &&
                 enabledStates.readoutEnabled(IracingWindowsReadoutItemKey.MyBestLap.DetailEnabled)
-        return if (improved && enabled) {
-            IracingWindowsMyBestLapReadoutDecision(
-                next.copy(personalBestMs = current),
-                listOf(IracingWindowsMyBestLapSpeechEvent(current)),
-            )
-        } else {
-            IracingWindowsMyBestLapReadoutDecision(next, emptyList())
-        }
+        val events =
+            if (improved && enabled) listOf(IracingWindowsMyBestLapSpeechEvent(current)) else emptyList()
+        return IracingWindowsMyBestLapReadoutDecision(next, events)
     }
 }

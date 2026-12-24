@@ -53,6 +53,18 @@ class DetermineIracingWindowsMyBestLapReadoutUseCaseTest {
     }
 
     @Test
+    fun `読み上げていないベストも記録し0からの復帰を更新とみなさない`() {
+        assertEquals(listOf(emptyList<Int>(), emptyList(), emptyList()), run(listOf(83f to 5, 0f to 5, 83f to 5)))
+
+        var state = IracingWindowsMyBestLapState()
+        val disabled = emptyMap<ReadoutItemKey, Boolean>()
+        listOf(-1f to disabled, 83f to disabled, 0f to enabled).forEach { (best, states) ->
+            state = useCase.determineMyBestLap(state, telemetry(best, 2), states).state
+        }
+        assertEquals(emptyList(), useCase.determineMyBestLap(state, telemetry(83f, 2), enabled).events)
+    }
+
+    @Test
     fun `周回番号が戻ると前のセッションのベストを破棄する`() {
         val result = run(listOf(-1f to 1, 80f to 2, -1f to 0, 90f to 2))
 
