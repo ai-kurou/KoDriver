@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderFlow
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.launchCapturingErrors
@@ -42,11 +43,13 @@ internal class IracingWindowsDebugStateDetailViewModel(
         ) { cardOrder, status, telemetry ->
             IracingWindowsDebugStateDetailUiState(
                 status = status,
+                flag = status?.let { IracingWindowsFlagData.fromSessionFlags(it.sessionFlags) },
                 telemetry = telemetry,
                 enabledCardKeys =
                     setOfNotNull(
                         IracingWindowsDebugStateCardKey.SIMULATOR,
                         IracingWindowsDebugStateCardKey.CONNECTION_SESSION.takeIf { status != null },
+                        IracingWindowsDebugStateCardKey.FLAG.takeIf { status != null },
                         IracingWindowsDebugStateCardKey.VEHICLE.takeIf { telemetry != null },
                         IracingWindowsDebugStateCardKey.LAP.takeIf { telemetry != null },
                         IracingWindowsDebugStateCardKey.FUEL.takeIf { telemetry != null },

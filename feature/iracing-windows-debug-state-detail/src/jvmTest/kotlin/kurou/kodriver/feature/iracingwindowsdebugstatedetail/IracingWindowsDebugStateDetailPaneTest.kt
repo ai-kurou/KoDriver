@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
@@ -137,6 +138,43 @@ class IracingWindowsDebugStateDetailPaneTest {
     }
 
     @Test
+    fun `フラッグカードは立っているフラッグをすべて表示しなければフラッグなしにする`() {
+        val state = mutableStateOf(filledUiState(status = status(sessionFlags = -1)))
+        rule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                    IracingWindowsDebugStateDetailPaneContent(
+                        uiState = state.value.copy(cardOrder = listOf(IracingWindowsDebugStateCardKey.FLAG)),
+                        canNavigateBack = false,
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        listOf(
+            "チェッカー",
+            "ホワイト",
+            "グリーン",
+            "イエロー",
+            "イエロー（振動）",
+            "レッド",
+            "ブルー",
+            "デブリ",
+            "コーション",
+            "コーション（振動）",
+            "ブラック",
+            "失格",
+            "リペア",
+        ).forEach { rule.onNodeWithText(it).assertExists() }
+        rule.onNodeWithText("フラッグなし").assertDoesNotExist()
+
+        state.value = filledUiState(status = status(sessionFlags = 0))
+        rule.onNodeWithText("フラッグなし").assertExists()
+        rule.onNodeWithText("グリーン").assertDoesNotExist()
+    }
+
+    @Test
     fun `Koinモジュールから解決したViewModelで画面を表示する`() {
         val statusRepository = FakeIracingWindowsStatusRepository()
         val telemetryRepository = FakeIracingWindowsTelemetryRepository()
@@ -172,6 +210,7 @@ class IracingWindowsDebugStateDetailPaneTest {
         telemetry: IracingWindowsTelemetryData = telemetry(),
     ) = IracingWindowsDebugStateDetailUiState(
         status = status,
+        flag = IracingWindowsFlagData.fromSessionFlags(status.sessionFlags),
         telemetry = telemetry,
         enabledCardKeys = IracingWindowsDebugStateCardKey.entries.toSet(),
     )

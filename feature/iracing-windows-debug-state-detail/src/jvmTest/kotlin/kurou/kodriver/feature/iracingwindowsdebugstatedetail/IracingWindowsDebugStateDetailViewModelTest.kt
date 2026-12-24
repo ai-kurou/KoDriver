@@ -12,6 +12,8 @@ import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
 import kurou.kodriver.domain.debug.usecase.ObserveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.debug.usecase.ResolveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.debug.usecase.SaveDebugStateCardOrderUseCase
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kotlin.test.AfterTest
@@ -41,13 +43,21 @@ class IracingWindowsDebugStateDetailViewModelTest {
             val status = status()
             statusRepository.status.emit(status)
             assertEquals(status, viewModel.uiState.value.status)
+            assertEquals(IracingWindowsFlagData(emptySet()), viewModel.uiState.value.flag)
             assertEquals(
                 setOf(
                     IracingWindowsDebugStateCardKey.SIMULATOR,
                     IracingWindowsDebugStateCardKey.CONNECTION_SESSION,
+                    IracingWindowsDebugStateCardKey.FLAG,
                     IracingWindowsDebugStateCardKey.TRACK_STATE,
                 ),
                 viewModel.uiState.value.enabledCardKeys,
+            )
+
+            statusRepository.status.emit(status(sessionFlags = 0x0004 or 0x0100))
+            assertEquals(
+                IracingWindowsFlagData(setOf(IracingWindowsFlagType.GREEN, IracingWindowsFlagType.YELLOW_WAVING)),
+                viewModel.uiState.value.flag,
             )
 
             val telemetry = telemetry()
@@ -87,6 +97,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
                 listOf(
                     IracingWindowsDebugStateCardKey.CONNECTION_SESSION,
                     IracingWindowsDebugStateCardKey.SIMULATOR,
+                    IracingWindowsDebugStateCardKey.FLAG,
                     IracingWindowsDebugStateCardKey.VEHICLE,
                     IracingWindowsDebugStateCardKey.LAP,
                     IracingWindowsDebugStateCardKey.FUEL,
