@@ -31,7 +31,7 @@ digraph G {
   ":feature:ace-windows*" [label=":feature:ace-windows*\n10 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":feature:acr-windows*" [label=":feature:acr-windows*\n5 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":feature:gt7-ps5*" [label=":feature:gt7-ps5*\n6 modules", fillcolor="#C8E6C9", color="#43A047"]
-  ":feature:iracing-windows*" [label=":feature:iracing-windows*\n3 modules", fillcolor="#C8E6C9", color="#43A047"]
+  ":feature:iracing-windows*" [label=":feature:iracing-windows*\n4 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":feature:lmu-windows*" [label=":feature:lmu-windows*\n14 modules", fillcolor="#C8E6C9", color="#43A047"]
   ":server" [label=":server", fillcolor="#F8BBD0", color="#D81B60"]
   ":app:androidApp" -> ":app:androidBenchmark" [color="#FB8C0080"]
