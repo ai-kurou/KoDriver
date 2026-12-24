@@ -90,7 +90,7 @@ class CommandGrammarTest {
         try {
             assertEquals("""["燃料","[unk]"]""", commandGrammarJson(sequenceOf("燃料 1")))
 
-            assertTrue(!captured.isCaptured)
+            verify(exactly = 0) { captureError(any()) }
             confirmVerified(errorCapture)
         } finally {
             unmockkStatic(errorCapture)
