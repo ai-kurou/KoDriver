@@ -6,6 +6,44 @@ runs:
   steps:
     - uses: ./.github/actions/setup
 
+    # Ubuntu のミラーが遅いとフォントのダウンロードだけでジョブがタイムアウトするため、deb をキャッシュする。
+    # キーに版を含め、ランナーの apt が指す版と同じフォントを使う（スクリーンショットの差分を防ぐ）。
+    - name: Resolve Japanese fonts version
+      id: fonts
+      shell: bash
+      run: |
+        version=$(apt-cache policy fonts-noto-cjk | awk '/Candidate:/ {print $2}')
+        if [[ -z "$version" || "$version" == "(none)" ]]; then
+          echo "::error::fonts-noto-cjk の版を取得できませんでした"
+          exit 1
+        fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Japanese fonts cache
+      id: fonts-cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/fonts-deb
+        key: fonts-noto-cjk-${{ steps.fonts.outputs.version }}
+
+    - name: Download Japanese fonts
+      if: steps.fonts-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        FONTS_VERSION: ${{ steps.fonts.outputs.version }}
+      run: |
+        mkdir -p ~/fonts-deb
+        cd ~/fonts-deb
+        apt-get download "fonts-noto-cjk=$FONTS_VERSION"
+
+    # 後続のテストが失敗しても次の run で使えるよう、ダウンロード直後に保存する。
+    - name: Save Japanese fonts cache
+      if: steps.fonts-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/fonts-deb
+        key: fonts-noto-cjk-${{ steps.fonts.outputs.version }}
+
     - name: Install Japanese fonts
       shell: bash
-      run: sudo apt-get install -y fonts-noto-cjk
+      run: sudo apt-get install -y ~/fonts-deb/*.deb
