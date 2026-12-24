@@ -6,6 +6,7 @@ import kurou.kodriver.core.iracingwindowsdata.parser.IracingWindowsVariableType
 import kurou.kodriver.core.iracingwindowsdata.parser.TestVariable
 import kurou.kodriver.core.iracingwindowsdata.parser.bufferStart
 import kurou.kodriver.core.iracingwindowsdata.parser.iracingMemory
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
@@ -27,6 +28,7 @@ class IracingWindowsMapperTest {
                 isInGarage = false,
                 onPitRoad = true,
                 sessionFlags = 0x0001_0004,
+                carLeftRight = IracingWindowsCarLeftRight.CAR_LEFT_RIGHT,
             ),
             IracingWindowsMapper.mapStatus(frame),
         )
@@ -75,6 +77,7 @@ class IracingWindowsMapperTest {
                 isInGarage = false,
                 onPitRoad = false,
                 sessionFlags = 0,
+                carLeftRight = IracingWindowsCarLeftRight.OFF,
             ),
             IracingWindowsMapper.mapStatus(frame),
         )
@@ -105,5 +108,13 @@ class IracingWindowsMapperTest {
         val frame = assertNotNull(IracingWindowsLayoutParser().parse(memory))
 
         assertEquals(IracingWindowsSessionState.UNKNOWN, IracingWindowsMapper.mapStatus(frame).sessionState)
+    }
+
+    @Test
+    fun `CarLeftRightは定義済みの値を対応する状態にし未定義の値はUNKNOWNにする`() {
+        val expected = IracingWindowsCarLeftRight.entries.filter { it != IracingWindowsCarLeftRight.UNKNOWN }
+
+        assertEquals(expected, (0..6).map(IracingWindowsCarLeftRight::fromRaw))
+        assertEquals(IracingWindowsCarLeftRight.UNKNOWN, IracingWindowsCarLeftRight.fromRaw(7))
     }
 }

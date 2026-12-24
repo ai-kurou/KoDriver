@@ -2,7 +2,7 @@
 
 iRacing（Windows）専用のデバッグ状態画面。
 
-表示するカードは、選択中のシミュレーター・接続・セッション状態（接続ビット、`tickCount`、`SessionState`）・フラッグ（`SessionFlags` から作った `IracingWindowsFlagData`。立っているフラッグをすべて列挙し、無ければ「フラッグなし」。状態が未取得のときはカードを無効）・速度、RPM、ギア・周回とラップタイム（直前・ベスト。未計測は「-」）・燃料（L・%）・コース上の状態（コース上、ガレージ、ピットロード、`SessionFlags`）。実機で変数の読み取りを確認する用途を想定している。デバッグ読み上げ依頼カードはない（受け取る NarratorViewModel がないため）。
+表示するカードは、選択中のシミュレーター・接続・セッション状態（接続ビット、`tickCount`、`SessionState`）・フラッグ（`SessionFlags` から作った `IracingWindowsFlagData`。立っているフラッグをすべて列挙し、無ければ「フラッグなし」。状態が未取得のときはカードを無効）・速度、RPM、ギア・周回とラップタイム（直前・ベスト。未計測は「-」）・燃料（L・%）・コース上の状態（コース上、ガレージ、ピットロード、`SessionFlags`）・左右の並走車（`CarLeftRight`）。実機で変数の読み取りを確認する用途を想定している。デバッグ読み上げ依頼カードはない（受け取る NarratorViewModel がないため）。
 
 カード順序の保存は他のシミュレーターのデバッグ状態画面と同じ仕組み（`DebugStateCardOrderUseCases`）を使う。`ObserveIracingWindowsStatusUseCase` は main feature が登録し、このモジュールはテレメトリの UseCase とカード順序の UseCase を登録する。
 

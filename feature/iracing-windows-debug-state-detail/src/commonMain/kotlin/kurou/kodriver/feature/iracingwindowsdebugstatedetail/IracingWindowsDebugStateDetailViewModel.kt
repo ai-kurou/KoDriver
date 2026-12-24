@@ -54,6 +54,7 @@ internal class IracingWindowsDebugStateDetailViewModel(
                         IracingWindowsDebugStateCardKey.LAP.takeIf { telemetry != null },
                         IracingWindowsDebugStateCardKey.FUEL.takeIf { telemetry != null },
                         IracingWindowsDebugStateCardKey.TRACK_STATE.takeIf { status != null },
+                        IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT.takeIf { status != null },
                     ),
                 cardOrder = cardOrder,
             )

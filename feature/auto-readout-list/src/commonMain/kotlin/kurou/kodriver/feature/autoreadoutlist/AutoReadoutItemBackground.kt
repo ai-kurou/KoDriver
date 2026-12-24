@@ -14,7 +14,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
  * フラッグ（LMU・ACE・iRacing）は旗の画像を使う。
  * バーチャルエネルギー残量（LMU）は仮想エネルギーの画像を使う。
  * 燃料関連（残量・残り周回数）は燃料缶の画像を使う。
- * 車両接近（LMU・ACE）は接近する車両の画像を使う。
+ * 車両接近（LMU・ACE・iRacing）は接近する車両の画像を使う。
  * ピットタイミング（LMU）はピットの画像を使う。
  * 車両故障（LMU）は故障した車両の画像を使う。
  * FFBクリッピング（LMU・ACE）はホイールベースの画像を使う。
@@ -28,6 +28,7 @@ internal fun autoReadoutBackground(item: ReadoutItemKey): ReadoutBackground? =
         is LmuWindowsReadoutItemKey.RemainingVirtualEnergy -> ReadoutBackground.VIRTUAL_ENERGY
         is LmuWindowsReadoutItemKey.VehicleApproach -> ReadoutBackground.VEHICLE_APPROACH
         is AceWindowsReadoutItemKey.VehicleApproach -> ReadoutBackground.VEHICLE_APPROACH
+        is IracingWindowsReadoutItemKey.VehicleApproach -> ReadoutBackground.VEHICLE_APPROACH
         is LmuWindowsReadoutItemKey.PitTiming -> ReadoutBackground.PIT_TIMING
         is LmuWindowsReadoutItemKey.VehicleDamage -> ReadoutBackground.VEHICLE_FAILURE
         is LmuWindowsReadoutItemKey.FfbClipping -> ReadoutBackground.FFB

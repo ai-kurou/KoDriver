@@ -2,9 +2,13 @@ package kurou.kodriver.core.iracingwindowsdata
 
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFlagPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFlagReadoutTextPreferencesRepository
+import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsVehicleApproachPreferencesRepository
+import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -19,6 +23,8 @@ public fun iracingWindowsPreferencesDataModule(directory: String): Module =
             IracingWindowsAutoReadoutSettingsResetter(
                 flagPreferencesRepository = get(),
                 flagReadoutTextPreferencesRepository = get(),
+                vehicleApproachPreferencesRepository = get(),
+                vehicleApproachReadoutTextPreferencesRepository = get(),
             )
         } bind AutoReadoutSettingsResetter::class
         single<IracingWindowsFlagPreferencesRepository> {
@@ -26,5 +32,11 @@ public fun iracingWindowsPreferencesDataModule(directory: String): Module =
         }
         single<IracingWindowsFlagReadoutTextPreferencesRepository> {
             createIracingWindowsFlagReadoutTextPreferencesRepository(directory = directory)
+        }
+        single<IracingWindowsVehicleApproachPreferencesRepository> {
+            createIracingWindowsVehicleApproachPreferencesRepository(directory = directory)
+        }
+        single<IracingWindowsVehicleApproachReadoutTextPreferencesRepository> {
+            createIracingWindowsVehicleApproachReadoutTextPreferencesRepository(directory = directory)
         }
     }

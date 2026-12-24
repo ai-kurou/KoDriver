@@ -1,6 +1,7 @@
 package kurou.kodriver.core.iracingwindowsdata.mapper
 
 import kurou.kodriver.core.iracingwindowsdata.parser.IracingWindowsFrame
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
@@ -15,6 +16,7 @@ internal object IracingWindowsMapper {
     private const val VAR_IS_IN_GARAGE = "IsInGarage"
     private const val VAR_ON_PIT_ROAD = "OnPitRoad"
     private const val VAR_SESSION_FLAGS = "SessionFlags"
+    private const val VAR_CAR_LEFT_RIGHT = "CarLeftRight"
     private const val VAR_SPEED = "Speed"
     private const val VAR_RPM = "RPM"
     private const val VAR_GEAR = "Gear"
@@ -34,6 +36,7 @@ internal object IracingWindowsMapper {
             isInGarage = frame.getBoolean(VAR_IS_IN_GARAGE) ?: false,
             onPitRoad = frame.getBoolean(VAR_ON_PIT_ROAD) ?: false,
             sessionFlags = frame.getBitField(VAR_SESSION_FLAGS) ?: 0,
+            carLeftRight = IracingWindowsCarLeftRight.fromRaw(frame.getInt(VAR_CAR_LEFT_RIGHT) ?: 0),
         )
 
     fun mapTelemetry(frame: IracingWindowsFrame): IracingWindowsTelemetryData =

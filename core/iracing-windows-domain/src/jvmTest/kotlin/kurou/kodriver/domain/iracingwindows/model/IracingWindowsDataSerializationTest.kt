@@ -17,6 +17,7 @@ class IracingWindowsDataSerializationTest {
                     isInGarage = false,
                     onPitRoad = true,
                     sessionFlags = 0x0001_0004,
+                    carLeftRight = IracingWindowsCarLeftRight.CAR_LEFT,
                 )
             assertEquals(status, Json.decodeFromString(Json.encodeToString(status)))
         }
@@ -34,5 +35,17 @@ class IracingWindowsDataSerializationTest {
                 fuelLevelPercent = 0.55f,
             )
         assertEquals(telemetry, Json.decodeFromString(Json.encodeToString(telemetry)))
+    }
+
+    @Test
+    fun `carLeftRightを含まない旧版サーバーのJSONはOFFとして復元する`() {
+        val json =
+            """{"isConnected":true,"tickCount":1,"sessionState":"RACING",""" +
+                """"isOnTrack":true,"isInGarage":false,"onPitRoad":false,"sessionFlags":0}"""
+
+        assertEquals(
+            IracingWindowsCarLeftRight.OFF,
+            Json.decodeFromString<IracingWindowsStatusData>(json).carLeftRight,
+        )
     }
 }
