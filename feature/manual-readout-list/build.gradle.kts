@@ -21,6 +21,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(project(":core:acr-windows-domain"))
+            implementation(project(":core:iracing-windows-domain"))
         }
         named("androidHostTest") {
             kotlin.srcDir(

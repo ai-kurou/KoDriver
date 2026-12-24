@@ -20,6 +20,9 @@ kotlin {
             implementation(libs.reorderable)
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
+        jvmTest.dependencies {
+            implementation(project(":core:iracing-windows-domain"))
+        }
     }
 }
 

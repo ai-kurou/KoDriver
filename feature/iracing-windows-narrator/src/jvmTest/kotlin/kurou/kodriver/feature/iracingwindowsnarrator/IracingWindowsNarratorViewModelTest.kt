@@ -316,7 +316,7 @@ class IracingWindowsNarratorViewModelTest {
         }
 
     @Test
-    fun `手動読み上げの依頼は最後のテレメトリで読み上げ他のシミュレーター宛てと存在しないセットは無視する`() =
+    fun `手動読み上げの依頼は最後のテレメトリで読み上げ対象外の依頼と非選択中の依頼は無視する`() =
         runTest {
             val set = ManualReadoutSet("set", listOf(IracingWindowsReadoutItemKey.MyBestLap.Root.value))
             val data = IracingWindowsTelemetryData(0f, 0f, 0, 2, 1, 0f, 83f, 0f, 0f)
@@ -330,6 +330,8 @@ class IracingWindowsNarratorViewModelTest {
             telemetry.emit(data)
             requests.emit(ManualReadoutRequest(Simulator.LmuWindows, "set"))
             requests.emit(ManualReadoutRequest(Simulator.IracingWindows, "missing"))
+            hotkeyPresses.emit(ManualReadoutRequest(Simulator.IracingWindows, "set"))
+            selected.value = Simulator.LmuWindows
             hotkeyPresses.emit(ManualReadoutRequest(Simulator.IracingWindows, "set"))
 
             coVerify(exactly = 1) { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) }
