@@ -24,18 +24,20 @@ Le Mans Ultimate（LMU）、Gran Turismo 7（GT7 PS5）、Assetto Corsa EVO（AC
 | 前後ギャップ | 燃料残量 |
 | https://github.com/user-attachments/assets/9bcb2050-02c6-48e0-8804-00c750e30ddd | https://github.com/user-attachments/assets/d4fc6274-f5dd-44bc-a5e5-94055af42fae |
 
-|  |  |
+| 自動読み上げ | 手動読み上げ |
 | -- | -- |
-| <img width="1340" height="845" alt="スクリーンショット 2026-11-23 23 54 34" src="https://github.com/user-attachments/assets/cb522c19-0bb0-44e9-9c3d-cf2e544cb621" /> | <img width="1340" height="845" alt="スクリーンショット 2026-11-23 23 55 52" src="https://github.com/user-attachments/assets/8f665824-7944-4a79-aa97-c9b59738b544" /> |
-| <img width="1340" height="845" alt="スクリーンショット 2026-11-23 23 56 22" src="https://github.com/user-attachments/assets/021deb7e-3702-4676-8f44-484df8ec422f" /> | <img width="1340" height="845" alt="スクリーンショット 2026-12-05 14 56 10" src="https://github.com/user-attachments/assets/b52254d9-2fab-4636-9c58-bb56e0a222f0" /> |
-
+| <img width="1340" height="845" alt="自動読み上げの項目一覧と詳細設定（LMU のピットタイミング）" src="https://github.com/user-attachments/assets/cb522c19-0bb0-44e9-9c3d-cf2e544cb621" /> | <img width="1340" height="845" alt="手動読み上げのセット一覧と編集画面" src="https://github.com/user-attachments/assets/8f665824-7944-4a79-aa97-c9b59738b544" /> |
+| **音声認識** | **設定** |
+| <img width="1340" height="845" alt="音声認識の呼びかけ方と言える語句の一覧" src="https://github.com/user-attachments/assets/021deb7e-3702-4676-8f44-484df8ec422f" /> | <img width="1340" height="845" alt="接続・読み上げ・オーバーレイの設定" src="https://github.com/user-attachments/assets/b52254d9-2fab-4636-9c58-bb56e0a222f0" /> |
 
 ## 機能
 
 - アナウンスする項目の選択・有効/無効の切り替え
 - アナウンス優先度のドラッグ＆ドロップによる並び替え
 - 開始音の WAV 再生と、全項目の OS 標準 TTS（自由文言）によるリアルタイムアナウンス
-- 読み上げ音声（Windows / Android）の選択と試聴
+- 読み上げ音声（Windows / Android）の選択と試聴、音量・読み上げ速度・声の高さの調整、開始音の種類の選択
+- 手動読み上げ: よく聞く項目をセットにまとめ、ボタンを押したときに現在値を読み上げる（LMU / GT7 / ACE / ACR。Windows 版はホットキーにも割り当て可能）
+- 読み上げ内容を最前面の小さなウィンドウに表示するオーバーレイ（Windows）
 - LMU (Windows版) / ACE (Windows版) / ACR (Windows版) / iRacing 由来の走行情報を WebSocket で配信（Android アプリで受信・表示可能）
 - GT7 PS5 のテレメトリを UDP で直接受信（Android / Windows 対応、SimHub 経由も可）
 - テレメトリログの記録・一覧表示・詳細確認
@@ -109,6 +111,14 @@ GT7 (PS5) と接続する場合は、PS5 へ直接接続する構成と SimHub �
 
 音声認識には Vosk（Apache-2.0）と、アプリに同梱する日本語モデル `vosk-model-small-ja-0.22`（Apache-2.0）を使っています。詳細は [`core/speech-recognition-data/README.md`](core/speech-recognition-data/README.md#ライセンス) を参照してください。
 
+## アーキテクチャ
+
+Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。モジュール構成とモジュールグラフの詳細は [アーキテクチャドキュメント](docs/architecture.md) を参照してください。
+
+## API ドキュメント
+
+[API ドキュメント（Dokka）](https://ai-kurou.github.io/KoDriver/)
+
 <!-- MODULE-GRAPH-START -->
 ## Module Graph
 
@@ -118,11 +128,3 @@ GT7 (PS5) と接続する場合は、PS5 へ直接接続する構成と SimHub �
 ## Test Coverage Graph
 
 ![Test Coverage Graph](https://codecov.io/gh/ai-kurou/KoDriver/graphs/icicle.svg?token=DSR32EAS87)
-
-## アーキテクチャ
-
-Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。モジュール構成とモジュールグラフの詳細は [アーキテクチャドキュメント](docs/architecture.md) を参照してください。
-
-## API ドキュメント
-
-[API ドキュメント（Dokka）](https://ai-kurou.github.io/KoDriver/)
