@@ -1,8 +1,7 @@
 plugins {
-    alias(libs.plugins.kotlinJvm)
+    id("jvm-library")
     alias(libs.plugins.ktor)
     alias(libs.plugins.kotlinxSerialization)
-    alias(libs.plugins.kover)
 }
 
 group = "kurou.kodriver"
@@ -61,8 +60,4 @@ dependencies {
     testImplementation(libs.kotlinx.coroutinesTest)
     testImplementation(libs.kotlin.testJunit)
     testImplementation(libs.mockk)
-}
-
-kotlin {
-    explicitApi()
 }

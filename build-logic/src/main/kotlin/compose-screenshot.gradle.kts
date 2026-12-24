@@ -10,9 +10,6 @@ private val libs = versionCatalogs.named("libs")
 
 kotlin {
     sourceSets {
-        jvmMain.dependencies {
-            implementation(libs.findLibrary("compose-uiTooling").get())
-        }
         jvmTest.dependencies {
             implementation(libs.findLibrary("mockk").get())
             implementation(libs.findLibrary("compose-uiTest").get())
@@ -35,6 +32,7 @@ tasks.named("compileTestKotlinJvm") {
     }
 }
 
+// commonMain の @Preview は IDE が Android ターゲットで描画するため、ツーリングは Android 側にだけ追加する
 dependencies {
     "androidRuntimeClasspath"(libs.findLibrary("compose-uiTooling").get())
 }

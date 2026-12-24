@@ -2,10 +2,9 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
     id("vosk-model")
-    alias(libs.plugins.kotlinJvm)
+    id("jvm-library")
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
-    alias(libs.plugins.kover)
 }
 
 dependencies {
@@ -124,8 +123,4 @@ compose.desktop {
             configurationFiles.from(project.file("proguard-rules.pro"))
         }
     }
-}
-
-kotlin {
-    explicitApi()
 }

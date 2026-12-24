@@ -1,6 +1,5 @@
 plugins {
-    alias(libs.plugins.kotlinJvm)
-    alias(libs.plugins.kover)
+    id("jvm-library")
 }
 
 dependencies {
@@ -26,8 +25,4 @@ val testJar =
 
 artifacts {
     add("testArtifacts", testJar)
-}
-
-kotlin {
-    explicitApi()
 }
