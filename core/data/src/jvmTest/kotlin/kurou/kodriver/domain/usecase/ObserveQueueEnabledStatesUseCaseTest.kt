@@ -64,6 +64,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AcrWindowsReadoutItemKey.TyrePressure.Root to true,
                     AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
                     IracingWindowsReadoutItemKey.Flag.Root to false,
+                    IracingWindowsReadoutItemKey.MyBestLap.Root to false,
                 ),
                 useCase().first(),
             )
@@ -111,6 +112,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     AcrWindowsReadoutItemKey.TyrePressure.Root to true,
                     AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
                     IracingWindowsReadoutItemKey.Flag.Root to false,
+                    IracingWindowsReadoutItemKey.MyBestLap.Root to false,
                 ),
                 useCase().first(),
             )

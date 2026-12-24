@@ -17,6 +17,7 @@ public val IRACING_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         IracingWindowsReadoutItemKey.VehicleApproach.Root,
         IracingWindowsReadoutItemKey.VehicleApproach.StartReadout,
         IracingWindowsReadoutItemKey.VehicleApproach.Sustained,
+        IracingWindowsReadoutItemKey.MyBestLap.Root,
     )
 
 /** 一覧画面の TopLevel 項目と Narrator が共有する読み上げ順序の初期値。 */
@@ -30,6 +31,7 @@ private fun iracingWindowsOrderIndex(key: IracingWindowsReadoutItemKey.TopLevel)
     when (key) {
         IracingWindowsReadoutItemKey.Flag.Root -> 0
         IracingWindowsReadoutItemKey.VehicleApproach.Root -> 1
+        IracingWindowsReadoutItemKey.MyBestLap.Root -> 2
     }
 
 internal val iracingWindowsReadoutSpec: SimulatorReadoutSpec

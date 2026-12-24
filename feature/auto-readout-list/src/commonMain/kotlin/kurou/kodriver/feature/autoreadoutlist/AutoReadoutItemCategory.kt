@@ -5,6 +5,7 @@ import kurou.kodriver.core.designsystem.ExtendedColorScheme
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -19,6 +20,7 @@ internal fun autoReadoutItemCategory(itemId: ReadoutItemKey): ManualReadoutItemC
         is Gt7Ps5ReadoutItemKey -> gt7Ps5ItemCategory(itemId)
         is AceWindowsReadoutItemKey -> aceWindowsItemCategory(itemId)
         is AcrWindowsReadoutItemKey -> acrWindowsItemCategory(itemId)
+        is IracingWindowsReadoutItemKey -> iracingWindowsItemCategory(itemId)
         else -> null
     }
 
@@ -70,6 +72,12 @@ private fun acrWindowsItemCategory(itemId: AcrWindowsReadoutItemKey): ManualRead
         is AcrWindowsReadoutItemKey.BrakeTemperature -> ManualReadoutItemCategory.BRAKE
         is AcrWindowsReadoutItemKey.TyrePressure -> ManualReadoutItemCategory.TYRE
         is AcrWindowsReadoutItemKey.RemainingDistance -> ManualReadoutItemCategory.DISTANCE
+    }
+
+private fun iracingWindowsItemCategory(itemId: IracingWindowsReadoutItemKey): ManualReadoutItemCategory? =
+    when (itemId) {
+        is IracingWindowsReadoutItemKey.MyBestLap -> ManualReadoutItemCategory.TIME
+        is IracingWindowsReadoutItemKey.VehicleApproach, is IracingWindowsReadoutItemKey.Flag -> null
     }
 
 /** 手動タブ・音声タブと同じ、読み上げカテゴリ専用の拡張カラー。 */

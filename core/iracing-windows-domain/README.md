@@ -15,7 +15,7 @@ iRacing（Windows）固有のドメイン層（モデル・Repository インタ�
 - 車両接近の設定（項目の有効状態・継続秒数・文言）の Repository と UseCase。
 - `IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS`: `tickCount` が止まったとみなすまでの時間（実機での確認は未実施）。
 
-モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（`Flag.Root` と詳細ペインで設定するフラッグ11種、`VehicleApproach.Root`・`StartReadout`・`Sustained`）で、`registerIracingWindowsReadoutItemKeys()` で登録する。フラッグと車両接近は `:feature:iracing-windows-narrator` が読み上げる。
+モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（`Flag.Root` と詳細ペインで設定するフラッグ11種、`VehicleApproach.Root`・`StartReadout`・`Sustained`、`MyBestLap.Root`）で、`registerIracingWindowsReadoutItemKeys()` で登録する。フラッグと車両接近は `:feature:iracing-windows-narrator` が読み上げる。自己ベストラップは自動タブの一覧に項目があるだけで、詳細設定と読み上げは未実装。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

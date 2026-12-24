@@ -36,12 +36,13 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(15, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(16, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(IracingWindowsReadoutItemKey.Flag.Root, IRACING_WINDOWS_READOUT_ITEM_KEYS.first())
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.MyBestLap.Root,
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
         )
@@ -62,6 +63,7 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_vehicle_approach",
                 "iracing_windows_auto_vehicle_approach_start_readout",
                 "iracing_windows_auto_vehicle_approach_sustained",
+                "iracing_windows_auto_my_best_lap",
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.map { it.value },
         )
@@ -74,11 +76,18 @@ class IracingWindowsReadoutItemKeyTest {
                 Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
             },
         )
+        assertEquals(
+            Triple(false, true, false),
+            IracingWindowsReadoutItemKey.MyBestLap.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
         assertEquals(Simulator.IracingWindows, iracingWindowsReadoutSpec.simulator)
         val expectedOrder =
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.MyBestLap.Root,
             )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
         assertNull(iracingWindowsReadoutSpec.manualReadout)

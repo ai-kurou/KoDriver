@@ -33,6 +33,7 @@ class AutoReadoutItemBackgroundTest {
                         LmuWindowsReadoutItemKey.MyBestLap.Root,
                         Gt7Ps5ReadoutItemKey.MyBestLap.Root,
                         AceWindowsReadoutItemKey.MyBestLap.Root,
+                        IracingWindowsReadoutItemKey.MyBestLap.Root,
                     ),
                 ReadoutBackground.FLAG to
                     listOf(

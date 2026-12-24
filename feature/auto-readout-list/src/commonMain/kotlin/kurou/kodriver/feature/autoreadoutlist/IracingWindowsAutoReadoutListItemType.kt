@@ -12,6 +12,8 @@ public sealed class IracingWindowsAutoReadoutListItemType(
     public data object VehicleApproach :
         IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.VehicleApproach.Root)
 
+    public data object MyBestLap : IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.MyBestLap.Root)
+
     public companion object {
         public fun fromId(id: ReadoutItemKey): IracingWindowsAutoReadoutListItemType? =
             if (id is IracingWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
@@ -20,6 +22,7 @@ public sealed class IracingWindowsAutoReadoutListItemType(
             when (id) {
                 IracingWindowsReadoutItemKey.Flag.Root -> Flag
                 IracingWindowsReadoutItemKey.VehicleApproach.Root -> VehicleApproach
+                IracingWindowsReadoutItemKey.MyBestLap.Root -> MyBestLap
             }
     }
 }
