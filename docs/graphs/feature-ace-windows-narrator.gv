@@ -18,9 +18,9 @@ digraph G {
   ":core:telemetry-log-domain" -> ":core:domain"
   ":feature:ace-windows-narrator" -> ":core:domain"
   ":feature:ace-windows-narrator" -> ":core:auto-readout-domain"
+  ":feature:ace-windows-narrator" -> ":core:manual-readout-domain"
+  ":feature:ace-windows-narrator" -> ":core:narrator"
   ":feature:ace-windows-narrator" -> ":core:telemetry-log-domain"
   ":feature:ace-windows-narrator" -> ":core:ace-windows-domain"
   ":feature:ace-windows-narrator" -> ":core:debug-domain"
-  ":feature:ace-windows-narrator" -> ":core:manual-readout-domain"
-  ":feature:ace-windows-narrator" -> ":core:narrator"
 }
