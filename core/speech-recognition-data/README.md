@@ -20,6 +20,7 @@
   - Vosk の `Model` は assets を直接読めないため、初回とアプリの更新後に端末の内部ストレージへ展開する（`VoskModelInstaller`。展開先の `.ready` に、アプリの最終更新時刻を version として展開の完了後に書き、無い・version が違うときは古い内容を消して展開し直す。同梱モデルを差し替えても古いモデルのまま残らない）。
   - 権限不足は `Failed(PermissionDenied)`、モデルの未同梱・読み込み失敗は `Failed(Unavailable)`、マイクを開けない・読み取れない場合は `Failed(MicrophoneUnavailable)`、認識中の例外は `Failed(RecognitionFailed)` を流して完了する。
 - `speech`（確認音）: ウェイクワード検出時の確認音を鳴らす `SpeechRecognitionChimePlayer` の実装（`JvmSpeechRecognitionChimePlayer` は `javax.sound.sampled`、`AndroidSpeechRecognitionChimePlayer` は静的な `AudioTrack`）。
+  - Android の確認音は読み上げ・開始音と同じ用途（その他タブで選んだ音声用途。`android_sound_audio_usage` の provider）で鳴らす。システム効果音の用途は、おやすみモードなどで消音されるため使わない。
   - 音は資源を持たず、確認音の種類（`SpeechRecognitionChime`）ごとの波形が計算で作る（モノラル16ビット44.1kHz）。
   - ウェイクワード検出は `wakeWordChimePcm()`（880Hz→1318.5Hzの短い上昇2音、約220ms）、コマンド待ちの時間切れは `commandTimeoutChimePcm()`（660Hz→440Hzの短い下降2音、約200ms）で、向きを逆にして聞き分けられるようにしている。
   - 読み上げの開始音（WAV）は `:core:narrator` にあるが、`:core:*data` から `:core:narrator` へは依存できないため（`moduleGraphAssert`）、このモジュールで別に鳴らす。
