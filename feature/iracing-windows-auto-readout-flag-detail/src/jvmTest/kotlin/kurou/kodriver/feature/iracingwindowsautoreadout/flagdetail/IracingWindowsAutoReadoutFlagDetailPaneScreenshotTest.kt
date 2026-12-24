@@ -19,6 +19,12 @@ class IracingWindowsAutoReadoutFlagDetailPaneScreenshotTest {
     @Test
     fun `デフォルト`() =
         composeScreenshotTest {
+            captureFlagDetailPane(IracingWindowsAutoReadoutFlagDetailUiState(isTextToSpeechAvailable = true))
+        }
+
+    @Test
+    fun `TTS利用不可`() =
+        composeScreenshotTest {
             captureFlagDetailPane(IracingWindowsAutoReadoutFlagDetailUiState())
         }
 
