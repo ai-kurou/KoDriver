@@ -41,6 +41,7 @@ import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -471,15 +472,22 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             val expectedText = lmuWindowsManualReadoutItemTextDefault(key.value).replace("{laptime}", "1分23秒456")
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    expectedText,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.VOICE,
-                    capture(logJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.LmuWindows,
+                                key,
+                                expectedText,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.VOICE,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                logJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createViewModel(
                 telemetryChannel = telemetry,
                 manualItemRequestChannel = itemRequests,
@@ -506,13 +514,15 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             verify(exactly = 1) { ttsEngine.speak(spoken.single(), false, true, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    expectedText,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.VOICE,
-                    logJson.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.LmuWindows,
+                        key,
+                        expectedText,
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.VOICE,
+                        logJson.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -805,26 +815,40 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             val spokenJson = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(skippedJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.LmuWindows,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                skippedJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "復旧",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(spokenJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.LmuWindows,
+                                key,
+                                "復旧",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                spokenJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createViewModel(
                 flagChannel = channel,
                 ttsEngine = tts,
@@ -843,24 +867,28 @@ internal class LmuWindowsNarratorViewModelManualReadoutItemTest : LmuWindowsNarr
             verify(exactly = 1) { tts.speak(LmuWindowsRedFlag("復旧"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    skippedJson.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.LmuWindows,
+                        key,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        skippedJson.captured,
+                    ),
                 )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "復旧",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    spokenJson.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.LmuWindows,
+                        key,
+                        "復旧",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        spokenJson.captured,
+                    ),
                 )
             }
             confirmVerified(tts, telemetryLogRepository)

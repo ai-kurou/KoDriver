@@ -12,6 +12,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 
 /** 判定済みの iRacing 読み上げイベントを、優先度つきで再生しテレメトリログへ保存する。 */
@@ -38,13 +39,15 @@ internal class IracingWindowsNarratorEventProcessor(
                 }
             runCatchingTelemetryLogSave {
                 saveTelemetryLog(
-                    createdAt = observedAtMs,
-                    narrationOutcome = outcome,
-                    narrationSource = NarrationSource.AUTO,
-                    simulator = Simulator.IracingWindows,
-                    readoutItemKey = event.readoutItemKey,
-                    narratedText = text.orEmpty(),
-                    telemetryJson = flagTelemetryLogJson(previous, current, observedAtMs),
+                    NewTelemetryLog(
+                        createdAt = observedAtMs,
+                        narrationOutcome = outcome,
+                        narrationSource = NarrationSource.AUTO,
+                        simulator = Simulator.IracingWindows,
+                        readoutItemKey = event.readoutItemKey,
+                        narratedText = text.orEmpty(),
+                        telemetryJson = flagTelemetryLogJson(previous, current, observedAtMs),
+                    ),
                 )
             }
         }

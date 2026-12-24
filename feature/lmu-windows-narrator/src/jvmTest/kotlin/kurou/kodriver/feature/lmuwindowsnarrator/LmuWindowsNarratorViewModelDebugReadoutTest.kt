@@ -23,6 +23,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -39,26 +40,40 @@ internal class LmuWindowsNarratorViewModelDebugReadoutTest : LmuWindowsNarratorV
             every { ttsEngine.speak(DebugReadoutText(key, request.text), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.LmuWindows,
-                    key,
-                    request.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(spokenJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123L,
+                                Simulator.LmuWindows,
+                                key,
+                                request.text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                spokenJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.LmuWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(skippedJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123L,
+                                Simulator.LmuWindows,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                skippedJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val viewModel =
                 createViewModel(
                     ttsEngine = ttsEngine,
@@ -84,24 +99,28 @@ internal class LmuWindowsNarratorViewModelDebugReadoutTest : LmuWindowsNarratorV
                 verify(exactly = 0) { ttsEngine.speak(DebugReadoutText(key, " \n\t "), false) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        123L,
-                        Simulator.LmuWindows,
-                        key,
-                        request.text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        spokenJson.captured,
+                        NewTelemetryLog(
+                            123L,
+                            Simulator.LmuWindows,
+                            key,
+                            request.text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.AUTO,
+                            spokenJson.captured,
+                        ),
                     )
                 }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        123L,
-                        Simulator.LmuWindows,
-                        key,
-                        "",
-                        NarrationOutcome.SKIPPED,
-                        NarrationSource.AUTO,
-                        skippedJson.captured,
+                        NewTelemetryLog(
+                            123L,
+                            Simulator.LmuWindows,
+                            key,
+                            "",
+                            NarrationOutcome.SKIPPED,
+                            NarrationSource.AUTO,
+                            skippedJson.captured,
+                        ),
                     )
                 }
                 confirmVerified(debugRequestRepository, ttsEngine, telemetryLogRepository)

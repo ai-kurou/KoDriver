@@ -175,6 +175,7 @@ import kurou.kodriver.domain.repository.QueuePreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
@@ -779,15 +780,24 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
         val narrationSourceSlot = slot<NarrationSource>()
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                createdAt = createdAt,
-                simulator = Simulator.LmuWindows,
-                readoutItemKey = readoutItemKey,
-                narratedText = capture(narratedTextSlot),
-                narrationOutcome = capture(narrationOutcomeSlot),
-                narrationSource = capture(narrationSourceSlot),
-                telemetryJson = capture(telemetryJsonSlot),
+                match {
+                    it ==
+                        NewTelemetryLog(
+                            createdAt = createdAt,
+                            simulator = Simulator.LmuWindows,
+                            readoutItemKey = readoutItemKey,
+                            narratedText = it.narratedText,
+                            narrationOutcome = it.narrationOutcome,
+                            narrationSource = it.narrationSource,
+                            telemetryJson = it.telemetryJson,
+                        )
+                },
             )
         } answers {
+            narratedTextSlot.captured = firstArg<NewTelemetryLog>().narratedText
+            narrationOutcomeSlot.captured = firstArg<NewTelemetryLog>().narrationOutcome
+            narrationSourceSlot.captured = firstArg<NewTelemetryLog>().narrationSource
+            telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
             logs.add(
                 TelemetryLog(
                     id = 0,

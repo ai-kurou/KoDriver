@@ -13,6 +13,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLogDetail
 import kotlin.test.BeforeTest
@@ -56,13 +57,15 @@ class TelemetryLogRepositoryImplTest {
                 val repository = TelemetryLogRepositoryImpl(dao)
 
                 repository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = case.simulator,
-                    readoutItemKey = case.key,
-                    narratedText = case.text,
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = case.source,
-                    telemetryJson = case.json,
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = case.simulator,
+                        readoutItemKey = case.key,
+                        narratedText = case.text,
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = case.source,
+                        telemetryJson = case.json,
+                    ),
                 )
 
                 assertEquals(

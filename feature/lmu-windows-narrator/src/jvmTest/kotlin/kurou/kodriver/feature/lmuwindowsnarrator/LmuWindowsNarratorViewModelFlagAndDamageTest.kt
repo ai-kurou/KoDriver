@@ -27,6 +27,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -335,14 +336,19 @@ internal class LmuWindowsNarratorViewModelFlagAndDamageTest : LmuWindowsNarrator
             )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    // ブルーとレッドの2種類のフラッグ文言が保存されるため any() とする
-                    narratedText = any(),
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot()),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                                // ブルーとレッドの2種類のフラッグ文言が保存されるため比較対象から外す
+                                narratedText = it.narratedText,
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
             } throws IllegalStateException("Failed to save")
 

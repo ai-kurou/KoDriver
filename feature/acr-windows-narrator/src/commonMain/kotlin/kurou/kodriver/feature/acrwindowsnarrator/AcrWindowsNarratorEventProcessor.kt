@@ -22,6 +22,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 
 /** 1回分の判定の入力と結果。 */
@@ -59,13 +60,15 @@ internal class AcrWindowsNarratorEventProcessor(
                 }
             runCatchingTelemetryLogSave {
                 saveTelemetryLog(
-                    createdAt = run.observedAtMs,
-                    narrationOutcome = outcome,
-                    narrationSource = NarrationSource.AUTO,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = event.readoutItemKey,
-                    narratedText = text.orEmpty(),
-                    telemetryJson = telemetryJson(previous, vehicle, run),
+                    NewTelemetryLog(
+                        createdAt = run.observedAtMs,
+                        narrationOutcome = outcome,
+                        narrationSource = NarrationSource.AUTO,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = event.readoutItemKey,
+                        narratedText = text.orEmpty(),
+                        telemetryJson = telemetryJson(previous, vehicle, run),
+                    ),
                 )
             }
         }
@@ -95,13 +98,15 @@ internal class AcrWindowsNarratorEventProcessor(
                 }
             runCatchingTelemetryLogSave {
                 saveTelemetryLog(
-                    createdAt = run.observedAtMs,
-                    narrationOutcome = outcome,
-                    narrationSource = NarrationSource.AUTO,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = event.readoutItemKey,
-                    narratedText = text.orEmpty(),
-                    telemetryJson = stageProgressTelemetryJson(previous, progress, run),
+                    NewTelemetryLog(
+                        createdAt = run.observedAtMs,
+                        narrationOutcome = outcome,
+                        narrationSource = NarrationSource.AUTO,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = event.readoutItemKey,
+                        narratedText = text.orEmpty(),
+                        telemetryJson = stageProgressTelemetryJson(previous, progress, run),
+                    ),
                 )
             }
         }
@@ -132,13 +137,15 @@ internal class AcrWindowsNarratorEventProcessor(
             }
         runCatchingTelemetryLogSave {
             saveTelemetryLog(
-                createdAt = observedAtMs,
-                narrationOutcome = outcome,
-                narrationSource = narrationSource,
-                simulator = Simulator.AcrWindows,
-                readoutItemKey = event.readoutItemKey,
-                narratedText = text.orEmpty(),
-                telemetryJson = manualTelemetryJson(vehicle, stageProgress, observedAtMs),
+                NewTelemetryLog(
+                    createdAt = observedAtMs,
+                    narrationOutcome = outcome,
+                    narrationSource = narrationSource,
+                    simulator = Simulator.AcrWindows,
+                    readoutItemKey = event.readoutItemKey,
+                    narratedText = text.orEmpty(),
+                    telemetryJson = manualTelemetryJson(vehicle, stageProgress, observedAtMs),
+                ),
             )
         }
         return outcome != NarrationOutcome.SKIPPED

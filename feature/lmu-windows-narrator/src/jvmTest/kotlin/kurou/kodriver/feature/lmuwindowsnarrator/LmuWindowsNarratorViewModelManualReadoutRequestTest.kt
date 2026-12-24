@@ -28,9 +28,11 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVirtualEnergyData
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -102,13 +104,15 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
             coVerify(exactly = 0) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 123L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
-                    narratedText = "読み上げる項目がありません",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = "",
+                    NewTelemetryLog(
+                        createdAt = 123L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
+                        narratedText = "読み上げる項目がありません",
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = NarrationSource.MANUAL,
+                        telemetryJson = "",
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -162,17 +166,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             }
             assertEquals(4, logs.size)
             verify(exactly = 4) { ttsEngine.speak(expected, queue = false, isManual = true) }
-            coVerify(exactly = 4) {
-                telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 5_001L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = key,
-                    narratedText = "読み上げる項目がありません",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = withArg { json -> assertTrue(logs.any { it.telemetryJson == json }) },
-                )
-            }
+            verifyManualLogSaved(key, "読み上げる項目がありません", logs)
             verify(exactly = 4) { ttsEngine.currentReadoutItemKey }
             confirmVerified(ttsEngine, telemetryLogRepository)
         }
@@ -217,17 +211,7 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             }
             assertEquals(4, logs.size)
             verify(exactly = 4) { ttsEngine.speak(expected, queue = false, isManual = true) }
-            coVerify(exactly = 4) {
-                telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 5_001L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = key,
-                    narratedText = "バーチャルエネルギー残量はデータがありません",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = withArg { json -> assertTrue(logs.any { it.telemetryJson == json }) },
-                )
-            }
+            verifyManualLogSaved(key, "バーチャルエネルギー残量はデータがありません", logs)
             verify(exactly = 4) { ttsEngine.currentReadoutItemKey }
             confirmVerified(ttsEngine, telemetryLogRepository)
         }
@@ -378,13 +362,15 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             assertContains(log.telemetryJson, "\"observedAtMs\":123")
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 123L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
-                    narratedText = queued.single().narratedText,
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = log.telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 123L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
+                        narratedText = queued.single().narratedText,
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.MANUAL,
+                        telemetryJson = log.telemetryJson,
+                    ),
                 )
             }
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
@@ -442,13 +428,15 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             assertContains(log.telemetryJson, "\"observedAtMs\":123")
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 123L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
-                    narratedText = queued.single().narratedText,
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = log.telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 123L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
+                        narratedText = queued.single().narratedText,
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.MANUAL,
+                        telemetryJson = log.telemetryJson,
+                    ),
                 )
             }
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
@@ -506,13 +494,15 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             assertContains(log.telemetryJson, "\"observedAtMs\":123")
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 123L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
-                    narratedText = queued.single().narratedText,
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = log.telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 123L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
+                        narratedText = queued.single().narratedText,
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.MANUAL,
+                        telemetryJson = log.telemetryJson,
+                    ),
                 )
             }
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
@@ -1324,4 +1314,28 @@ internal class LmuWindowsNarratorViewModelManualReadoutRequestTest : LmuWindowsN
             assertEquals(1, spoken.size)
             assertEquals(1, logs.size)
         }
+
+    private fun verifyManualLogSaved(
+        key: ReadoutItemKey,
+        narratedText: String,
+        logs: List<TelemetryLog>,
+    ) {
+        coVerify(exactly = 4) {
+            telemetryLogRepository.saveTelemetryLog(
+                match { log ->
+                    val expected =
+                        NewTelemetryLog(
+                            createdAt = 5_001L,
+                            simulator = Simulator.LmuWindows,
+                            readoutItemKey = key,
+                            narratedText = narratedText,
+                            narrationOutcome = NarrationOutcome.SPOKEN,
+                            narrationSource = NarrationSource.MANUAL,
+                            telemetryJson = log.telemetryJson,
+                        )
+                    log == expected && logs.any { it.telemetryJson == log.telemetryJson }
+                },
+            )
+        }
+    }
 }
