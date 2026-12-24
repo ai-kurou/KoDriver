@@ -4,7 +4,7 @@ iRacing（Windows）固有のドメイン層（モデル・Repository インタ�
 
 ## 提供するもの
 
-- `IracingWindowsStatusData`: 接続ビット・`tickCount`・`IracingWindowsSessionState`・コース上／ガレージ／ピットロードの状態・`SessionFlags` のビット値。
+- `IracingWindowsStatusData`: 接続ビット・`tickCount`・`IracingWindowsSessionState`・コース上／ガレージ／ピットロードの状態・`SessionFlags` のビット値・左右の並走車（`CarLeftRight`。旧版のサーバーから受信した場合は `OFF`）。
 - `IracingWindowsTelemetryData`: 速度（m/s）・RPM・ギア・周回番号・完了周回数・直近／ベストのラップタイム・燃料（L・割合）。変数の選定は最小限にしている。
 - `IracingWindowsStatusRepository`（`statusStream()` と、共有メモリの接続ビットと `tickCount` の進行で判定する `isConnected()`）、`IracingWindowsTelemetryRepository`（`telemetryStream()`）。
 - `ObserveIracingWindowsStatusUseCase` / `ObserveIracingWindowsTelemetryUseCase` / `CheckIracingWindowsConnectionUseCase`。

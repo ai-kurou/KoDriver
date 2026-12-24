@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
@@ -42,6 +43,7 @@ internal fun status(
     isInGarage: Boolean = false,
     onPitRoad: Boolean = false,
     sessionFlags: Int = 0,
+    carLeftRight: IracingWindowsCarLeftRight = IracingWindowsCarLeftRight.CLEAR,
 ) = IracingWindowsStatusData(
     isConnected = isConnected,
     tickCount = 1234,
@@ -50,6 +52,7 @@ internal fun status(
     isInGarage = isInGarage,
     onPitRoad = onPitRoad,
     sessionFlags = sessionFlags,
+    carLeftRight = carLeftRight,
 )
 
 internal fun telemetry(
