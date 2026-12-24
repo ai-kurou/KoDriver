@@ -1,7 +1,6 @@
 plugins {
-    alias(libs.plugins.kotlinJvm)
+    id("jvm-library")
     alias(libs.plugins.kotlinxSerialization)
-    alias(libs.plugins.kover)
 }
 
 dependencies {
@@ -24,8 +23,4 @@ dependencies {
     testImplementation(libs.kotlinx.coroutinesTest)
     testImplementation(platform(libs.ktor.bom))
     testImplementation(libs.ktor.clientMock)
-}
-
-kotlin {
-    explicitApi()
 }
