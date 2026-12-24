@@ -1,7 +1,5 @@
 plugins {
-    id("kmp-library")
-    alias(libs.plugins.composeMultiplatform)
-    alias(libs.plugins.composeCompiler)
+    id("compose-screenshot")
     `java-test-fixtures`
 }
 
@@ -17,9 +15,6 @@ kotlin {
     }
 
     sourceSets {
-        jvmMain.dependencies {
-            implementation(libs.compose.uiTooling)
-        }
         commonMain.dependencies {
             implementation(project(":feature:splash"))
             implementation(project(":feature:main"))
@@ -106,20 +101,11 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
         }
         jvmTest.dependencies {
-            implementation(libs.mockk)
-            implementation(libs.compose.uiTest)
-            implementation(libs.compose.uiTestJunit4)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.kotlin.testJunit)
-            implementation(compose.desktop.currentOs)
-            implementation(libs.roborazzi.composeDesktop)
             implementation(libs.compose.material3.adaptive.layout)
         }
         jvmTest {
-            kotlin.srcDir(
-                rootProject.layout.projectDirectory.dir("build-logic/src/featureComposeScreenshotJvmTest/kotlin"),
-            )
             kotlin.srcDir(
                 rootProject.layout.projectDirectory.dir("build-logic/src/paneDirectiveJvmTest/kotlin"),
             )
@@ -154,7 +140,6 @@ kotlin {
 }
 
 dependencies {
-    androidRuntimeClasspath(libs.compose.uiTooling)
     add("jvmTestImplementation", testFixtures(project(":feature:lmu-windows-narrator")))
     add("jvmTestImplementation", testFixtures(project(":feature:gt7-ps5-narrator")))
     add("jvmTestImplementation", testFixtures(project(":feature:auto-readout-list")))
@@ -188,11 +173,3 @@ dependencies {
 compose.resources {
     packageOfResClass = "kurou.kodriver.app.shared.generated.resources"
 }
-
-tasks.named("compileTestKotlinJvm") {
-    (this as org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>).compilerOptions {
-        freeCompilerArgs.add("-opt-in=androidx.compose.ui.test.ExperimentalTestApi")
-    }
-}
-
-apply(from = rootProject.file("gradle/roborazzi.gradle.kts"))
