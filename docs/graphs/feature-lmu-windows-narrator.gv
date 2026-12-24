@@ -18,9 +18,9 @@ digraph G {
   ":core:telemetry-log-domain" -> ":core:domain"
   ":feature:lmu-windows-narrator" -> ":core:domain"
   ":feature:lmu-windows-narrator" -> ":core:auto-readout-domain"
+  ":feature:lmu-windows-narrator" -> ":core:manual-readout-domain"
+  ":feature:lmu-windows-narrator" -> ":core:narrator"
   ":feature:lmu-windows-narrator" -> ":core:telemetry-log-domain"
   ":feature:lmu-windows-narrator" -> ":core:lmu-windows-domain"
   ":feature:lmu-windows-narrator" -> ":core:debug-domain"
-  ":feature:lmu-windows-narrator" -> ":core:manual-readout-domain"
-  ":feature:lmu-windows-narrator" -> ":core:narrator"
 }

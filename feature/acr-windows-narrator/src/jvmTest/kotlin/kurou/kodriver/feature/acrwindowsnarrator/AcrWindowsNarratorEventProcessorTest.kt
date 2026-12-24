@@ -24,6 +24,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kotlin.test.Test
@@ -44,15 +45,22 @@ class AcrWindowsNarratorEventProcessorTest {
             every { ttsEngine.currentIsManual } returns false
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor =
                 AcrWindowsNarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) { "過熱" }
 
@@ -92,13 +100,15 @@ class AcrWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "過熱",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -110,13 +120,15 @@ class AcrWindowsNarratorEventProcessorTest {
             val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = "{\"vehicle\":null,\"stageProgress\":null,\"observedAtMs\":1000}",
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.MANUAL,
+                        telemetryJson = "{\"vehicle\":null,\"stageProgress\":null,\"observedAtMs\":1000}",
+                    ),
                 )
             } returns Unit
             val processor =
@@ -134,13 +146,15 @@ class AcrWindowsNarratorEventProcessorTest {
 
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = "{\"vehicle\":null,\"stageProgress\":null,\"observedAtMs\":1000}",
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.MANUAL,
+                        telemetryJson = "{\"vehicle\":null,\"stageProgress\":null,\"observedAtMs\":1000}",
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -153,15 +167,22 @@ class AcrWindowsNarratorEventProcessorTest {
             val jsons = mutableListOf<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             var resolveCount = 0
             val processor =
                 AcrWindowsNarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) {
@@ -197,13 +218,15 @@ class AcrWindowsNarratorEventProcessorTest {
             jsons.forEach { json ->
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        createdAt = 1000L,
-                        simulator = Simulator.AcrWindows,
-                        readoutItemKey = root,
-                        narratedText = "",
-                        narrationOutcome = NarrationOutcome.SKIPPED,
-                        narrationSource = NarrationSource.AUTO,
-                        telemetryJson = json,
+                        NewTelemetryLog(
+                            createdAt = 1000L,
+                            simulator = Simulator.AcrWindows,
+                            readoutItemKey = root,
+                            narratedText = "",
+                            narrationOutcome = NarrationOutcome.SKIPPED,
+                            narrationSource = NarrationSource.AUTO,
+                            telemetryJson = json,
+                        ),
                     )
                 }
             }

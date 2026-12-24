@@ -10,13 +10,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:designsystem"))
-            implementation(project(":core:domain"))
             implementation(project(":core:lmu-windows-domain"))
             implementation(libs.compose.material.symbols)
-        }
-        jvmTest.dependencies {
-            implementation(libs.mockk)
         }
     }
 }

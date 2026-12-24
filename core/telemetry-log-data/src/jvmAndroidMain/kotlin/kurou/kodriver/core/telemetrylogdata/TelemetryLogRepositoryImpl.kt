@@ -5,10 +5,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
-import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLogDetail
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
@@ -44,24 +43,16 @@ internal class TelemetryLogRepositoryImpl(
             }
         }
 
-    override suspend fun saveTelemetryLog(
-        createdAt: Long,
-        simulator: Simulator,
-        readoutItemKey: ReadoutItemKey,
-        narratedText: String,
-        narrationOutcome: NarrationOutcome,
-        narrationSource: NarrationSource,
-        telemetryJson: String,
-    ) {
+    override suspend fun saveTelemetryLog(log: NewTelemetryLog) {
         dao.insert(
             TelemetryLogEntity(
-                createdAt = createdAt,
-                simulatorId = simulator.id,
-                readoutItemKey = readoutItemKey.value,
-                narratedText = narratedText,
-                narrationOutcome = narrationOutcome.id,
-                narrationSource = narrationSource.id,
-                telemetryJson = telemetryJson,
+                createdAt = log.createdAt,
+                simulatorId = log.simulator.id,
+                readoutItemKey = log.readoutItemKey.value,
+                narratedText = log.narratedText,
+                narrationOutcome = log.narrationOutcome.id,
+                narrationSource = log.narrationSource.id,
+                telemetryJson = log.telemetryJson,
             ),
         )
     }

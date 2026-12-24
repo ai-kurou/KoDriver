@@ -2,6 +2,7 @@ package kurou.kodriver.domain.usecase
 
 import kotlinx.coroutines.flow.first
 import kurou.kodriver.domain.model.AndroidAudioUsage
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.repository.TextToSpeechRepository
 
 /**
@@ -30,7 +31,8 @@ public class SpeakTextUseCase(
         val speed = observeVoiceSpeed().first()
         val pitch = observeVoicePitch().first()
         val readableText = text.replace(CELSIUS_SIGN, CELSIUS_READING)
-        repository.speak(readableText, queue, volume, voiceId ?: observeVoice().first(), speed, pitch, audioUsage)
+        val options = SpeechOptions(volume, voiceId ?: observeVoice().first(), speed, pitch, audioUsage)
+        repository.speak(readableText, queue, options)
     }
 }
 

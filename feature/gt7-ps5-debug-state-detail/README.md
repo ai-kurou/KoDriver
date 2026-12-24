@@ -10,6 +10,10 @@ GT7 PS5 専用のデバッグ状態画面。シミュレーター、車両クラ
 ![Module Graph](../../docs/graphs/feature-gt7-ps5-debug-state-detail.svg)
 <!-- MODULE-GRAPH-END -->
 
+## 受信途絶の扱い
+
+どの配信も3秒間届かなければ、全カードを未取得の表示に戻し、どれかを受信すると復帰する。配信ごとには判定せず、受信済みの値は破棄せずに隠す。一部の配信だけが止まった場合は、その値が残る。
+
 ## 主要ファイル
 
 - `Gt7Ps5DebugStateDetailPane.kt`: ViewModel を取得する Pane とinternal な PaneContent。画面幅に合わせて1〜3列に切り替える。

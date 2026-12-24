@@ -3,10 +3,9 @@ package kurou.kodriver.feature.otherloglist
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
-import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLogDetail
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
@@ -47,27 +46,19 @@ class FakeTelemetryLogRepository : TelemetryLogRepository {
             TelemetryLogDetail(current = current, previous = previous)
         }
 
-    override suspend fun saveTelemetryLog(
-        createdAt: Long,
-        simulator: Simulator,
-        readoutItemKey: ReadoutItemKey,
-        narratedText: String,
-        narrationOutcome: NarrationOutcome,
-        narrationSource: NarrationSource,
-        telemetryJson: String,
-    ) {
+    override suspend fun saveTelemetryLog(log: NewTelemetryLog) {
         val nextId = (logs.value.maxOfOrNull { it.id } ?: 0) + 1
         emit(
             logs.value +
                 TelemetryLog(
                     id = nextId,
-                    createdAt = createdAt,
-                    simulator = simulator,
-                    readoutItemKey = readoutItemKey,
-                    narratedText = narratedText,
-                    narrationOutcome = narrationOutcome,
-                    narrationSource = narrationSource,
-                    telemetryJson = telemetryJson,
+                    createdAt = log.createdAt,
+                    simulator = log.simulator,
+                    readoutItemKey = log.readoutItemKey,
+                    narratedText = log.narratedText,
+                    narrationOutcome = log.narrationOutcome,
+                    narrationSource = log.narrationSource,
+                    telemetryJson = log.telemetryJson,
                 ),
         )
     }

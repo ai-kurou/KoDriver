@@ -88,13 +88,13 @@
 <polygon fill="black" stroke="black" points="518.49,-24 508.12,-26.19 517.59,-30.95 518.49,-24"/>
 </g>
 <!-- :feature:acr&#45;windows&#45;narrator&#45;&gt;:core:acr&#45;windows&#45;domain -->
-<g id="edge7" class="edge">
+<g id="edge11" class="edge">
 <title>:feature:acr&#45;windows&#45;narrator&#45;&gt;:core:acr&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M412.49,-142.79C351.36,-132.63 275.35,-119.99 213.72,-109.74"/>
 <polygon fill="black" stroke="black" points="214.31,-106.29 203.88,-108.11 213.17,-113.2 214.31,-106.29"/>
 </g>
 <!-- :feature:acr&#45;windows&#45;narrator&#45;&gt;:core:auto&#45;readout&#45;domain -->
-<g id="edge9" class="edge">
+<g id="edge7" class="edge">
 <title>:feature:acr&#45;windows&#45;narrator&#45;&gt;:core:auto&#45;readout&#45;domain</title>
 <path fill="none" stroke="black" d="M469.97,-142.79C443.2,-133.42 410.42,-121.95 382.52,-112.18"/>
 <polygon fill="black" stroke="black" points="383.72,-108.89 373.13,-108.89 381.41,-115.5 383.72,-108.89"/>
@@ -106,19 +106,19 @@
 <polygon fill="black" stroke="black" points="457.57,-47.44 453.05,-37.86 450.6,-48.17 457.57,-47.44"/>
 </g>
 <!-- :feature:acr&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain -->
-<g id="edge10" class="edge">
+<g id="edge8" class="edge">
 <title>:feature:acr&#45;windows&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain</title>
 <path fill="none" stroke="black" d="M540.28,-142.97C548.59,-134.79 558.55,-124.96 567.57,-116.07"/>
 <polygon fill="black" stroke="black" points="569.77,-118.82 574.43,-109.3 564.86,-113.83 569.77,-118.82"/>
 </g>
 <!-- :feature:acr&#45;windows&#45;narrator&#45;&gt;:core:narrator -->
-<g id="edge8" class="edge">
+<g id="edge9" class="edge">
 <title>:feature:acr&#45;windows&#45;narrator&#45;&gt;:core:narrator</title>
 <path fill="none" stroke="black" d="M589.63,-142.79C627.57,-132.58 674.79,-119.87 712.95,-109.59"/>
 <polygon fill="black" stroke="black" points="713.76,-113 722.5,-107.02 711.94,-106.24 713.76,-113"/>
 </g>
 <!-- :feature:acr&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain -->
-<g id="edge11" class="edge">
+<g id="edge10" class="edge">
 <title>:feature:acr&#45;windows&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain</title>
 <path fill="none" stroke="black" d="M636.46,-142.79C700.96,-132.53 781.34,-119.74 846.09,-109.44"/>
 <polygon fill="black" stroke="black" points="846.34,-112.94 855.66,-107.92 845.24,-106.03 846.34,-112.94"/>

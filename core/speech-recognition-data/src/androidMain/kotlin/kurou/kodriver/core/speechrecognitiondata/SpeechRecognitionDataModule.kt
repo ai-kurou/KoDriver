@@ -12,6 +12,7 @@ import kurou.kodriver.domain.speechrecognition.engine.SpeechRecognitionChimePlay
 import kurou.kodriver.domain.speechrecognition.repository.SpeechCommandGuideRepository
 import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionRepository
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
@@ -34,6 +35,14 @@ public val speechRecognitionDataModule: Module =
             )
         }
         // ウェイクワード検出時の確認音（読み上げの開始音とは別の音）
-        single<SpeechRecognitionChimePlayer> { AndroidSpeechRecognitionChimePlayer() }
+        // 用途は読み上げ・開始音と同じ qualifier の provider（:core:text-to-speech-data が提供する）に合わせる
+        single<SpeechRecognitionChimePlayer> {
+            val usageProvider = getOrNull<suspend () -> Int>(named("android_sound_audio_usage"))
+            if (usageProvider == null) {
+                AndroidSpeechRecognitionChimePlayer()
+            } else {
+                AndroidSpeechRecognitionChimePlayer(usageProvider)
+            }
+        }
         single<SpeechCommandGuideRepository> { RegistrySpeechCommandGuideRepository() }
     }

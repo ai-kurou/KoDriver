@@ -15,9 +15,9 @@ digraph G {
   ":core:manual-readout-domain" -> ":core:domain"
   ":core:telemetry-log-domain" -> ":core:domain"
   ":feature:acr-windows-narrator" -> ":core:domain"
-  ":feature:acr-windows-narrator" -> ":core:acr-windows-domain"
-  ":feature:acr-windows-narrator" -> ":core:narrator"
   ":feature:acr-windows-narrator" -> ":core:auto-readout-domain"
   ":feature:acr-windows-narrator" -> ":core:manual-readout-domain"
+  ":feature:acr-windows-narrator" -> ":core:narrator"
   ":feature:acr-windows-narrator" -> ":core:telemetry-log-domain"
+  ":feature:acr-windows-narrator" -> ":core:acr-windows-domain"
 }

@@ -9,6 +9,6 @@ digraph G {
   ":app:shared" -> ":feature:lmu-windows-auto-readout-vehicle-damage-detail"
   ":core:lmu-windows-domain" -> ":core:domain"
   ":feature:lmu-windows-auto-readout-vehicle-damage-detail" -> ":core:domain"
-  ":feature:lmu-windows-auto-readout-vehicle-damage-detail" -> ":core:lmu-windows-domain"
   ":feature:lmu-windows-auto-readout-vehicle-damage-detail" -> ":core:designsystem"
+  ":feature:lmu-windows-auto-readout-vehicle-damage-detail" -> ":core:lmu-windows-domain"
 }

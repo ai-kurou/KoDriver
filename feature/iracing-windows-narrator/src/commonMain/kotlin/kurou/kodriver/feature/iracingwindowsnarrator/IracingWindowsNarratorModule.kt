@@ -12,9 +12,14 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrder
 import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
@@ -38,11 +43,11 @@ import org.koin.dsl.module
 /**
  * iRacing 向けの読み上げ判定とアナウンス制御の Koin モジュール。
  *
- * 提供: IracingWindowsNarratorViewModel（フラッグの読み上げ）、IracingWindowsNarratorEventProcessor、
- *   この feature 内で定義した UseCase 集約 data class（IracingWindowsFlagUseCases・IracingWindowsReadoutListUseCases）、
+ * 提供: IracingWindowsNarratorViewModel（フラッグと車両接近の読み上げ）、IracingWindowsNarratorEventProcessor、
+ *   この feature 内で定義した UseCase 集約 data class（IracingWindowsFlagUseCases・IracingWindowsVehicleApproachUseCases・IracingWindowsReadoutListUseCases）、
  *   それらが束ねる各ドメイン UseCase、自由文言TTSの IracingWindowsReadoutTextSpeaker、および
  *   named(Simulator.IracingWindows.id) の音声再生系（TextToSpeechEngine・PlayStartSoundForKeyUseCase・
- *   SpeakTextUseCase・CheckTextToSpeechAvailableUseCase・フラッグ文言Observe UseCase）。
+ *   SpeakTextUseCase・CheckTextToSpeechAvailableUseCase・フラッグと車両接近の文言Observe UseCase）。
  * 消費: :core:iracing-windows-data / :core:data / :core:text-to-speech-data の Repository、
  *   SoundPlayer（[platformSoundModule]）。
  * 音声系は他シミュレーターと区別するため named(Simulator.IracingWindows.id) で登録している。
@@ -52,7 +57,8 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         val iracing = named(Simulator.IracingWindows.id)
         includes(platformSoundModule(iracing))
 
-        viewModel { IracingWindowsNarratorViewModel(get(), get(), get()) }
+        viewModel { IracingWindowsNarratorViewModel(get(), get(), get(), get()) }
+        factory { IracingWindowsVehicleApproachUseCases(get(), get(), get(), get()) }
         factory { IracingWindowsFlagUseCases(get(), get(), get()) }
         factory { IracingWindowsReadoutListUseCases(get(), get(), get(), get()) }
         factory {
@@ -67,6 +73,10 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         factory { DetermineIracingWindowsFlagReadoutUseCase() }
         factory { ObserveIracingWindowsFlagUseCase(get()) }
         factory { ObserveIracingWindowsFlagEnabledStatesUseCase(get()) }
+        factory { DetermineIracingWindowsVehicleApproachReadoutUseCase() }
+        factory { ObserveIracingWindowsVehicleApproachUseCase(get()) }
+        factory { ObserveIracingWindowsVehicleApproachEnabledStatesUseCase(get()) }
+        factory { ObserveIracingWindowsVehicleApproachSustainedDurationUseCase(get()) }
         factory { SaveTelemetryLogUseCase(get()) }
         factory { ObserveAutoReadoutEnabledStatesUseCase(get()) }
         factory { ObserveAutoReadoutOrderUseCase(get()) }
@@ -77,6 +87,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
 
         // TTS依存は他シミュレーターのunqualified登録と区別する。
         factory(iracing) { ObserveIracingWindowsFlagReadoutTextUseCase(get()) }
+        factory(iracing) { ObserveIracingWindowsVehicleApproachReadoutTextUseCase(get()) }
         factory(iracing) { CheckTextToSpeechAvailableUseCase(get()) }
         factory(iracing) {
             SpeakTextUseCase(
@@ -89,6 +100,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         factory {
             IracingWindowsReadoutTextSpeaker(
                 observeFlagText = get(iracing),
+                observeVehicleApproachText = get(iracing),
                 checkTextToSpeechAvailable = get(iracing),
                 speakText = get(iracing),
             )

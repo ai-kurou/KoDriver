@@ -5,8 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import org.junit.Rule
@@ -67,6 +70,20 @@ class AppScreenPrimarySimulatorNavItemTest {
         }
 
         assertEquals(1, lineCountOf("GT7"))
+    }
+
+    @Test
+    fun `NavigationRailのシミュレーター項目のタップ範囲はラベルの直下で終わる`() {
+        rule.setContent {
+            AppScreenContent(
+                layoutType = NavigationSuiteType.NavigationRail,
+                selectedSimulatorId = "lmu_windows",
+            )
+        }
+
+        val itemBottom = rule.onNodeWithTag("primarySimulatorNavItem").getUnclippedBoundsInRoot().bottom
+        val labelBottom = rule.onNodeWithText("LMU\n(Win)", useUnmergedTree = true).getUnclippedBoundsInRoot().bottom
+        assertEquals(AppSpacing.extraSmall.value, (itemBottom - labelBottom).value, 0.5f)
     }
 
     private fun lineCountOf(label: String): Int {

@@ -5,6 +5,25 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
         IracingWindowsReadoutItemKey,
         ReadoutItemKey.TopLevel
 
+    public sealed interface VehicleApproach : IracingWindowsReadoutItemKey {
+        public data object Root : VehicleApproach, TopLevel {
+            override val value: String = "iracing_windows_auto_vehicle_approach"
+            override val autoReadoutEnabledDefault: Boolean = true
+
+            // 車両接近は頻繁に再生されるため、開始音は既定でOFF。
+            override val startSoundEnabledDefault: Boolean = false
+            override val queueEnabledDefault: Boolean? = null
+        }
+
+        public data object StartReadout : VehicleApproach {
+            override val value: String = "iracing_windows_auto_vehicle_approach_start_readout"
+        }
+
+        public data object Sustained : VehicleApproach {
+            override val value: String = "iracing_windows_auto_vehicle_approach_sustained"
+        }
+    }
+
     public sealed interface Flag : IracingWindowsReadoutItemKey {
         public data object Root : Flag, TopLevel {
             override val value: String = "iracing_windows_auto_flag"

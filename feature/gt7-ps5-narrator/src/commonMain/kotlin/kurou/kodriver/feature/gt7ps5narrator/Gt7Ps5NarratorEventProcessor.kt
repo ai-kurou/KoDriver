@@ -22,6 +22,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 
 internal data class Gt7Ps5TelemetryLogContext(
@@ -194,13 +195,15 @@ internal class Gt7Ps5NarratorEventProcessor(
     ) {
         runCatchingTelemetryLogSave {
             saveTelemetryLog(
-                createdAt = createdAt,
-                narrationOutcome = narrationOutcome,
-                narrationSource = narrationSource,
-                simulator = Simulator.Gt7Ps5,
-                readoutItemKey = readoutItemKey,
-                narratedText = narratedText,
-                telemetryJson = telemetryJson,
+                NewTelemetryLog(
+                    createdAt = createdAt,
+                    narrationOutcome = narrationOutcome,
+                    narrationSource = narrationSource,
+                    simulator = Simulator.Gt7Ps5,
+                    readoutItemKey = readoutItemKey,
+                    narratedText = narratedText,
+                    telemetryJson = telemetryJson,
+                ),
             )
         }
     }

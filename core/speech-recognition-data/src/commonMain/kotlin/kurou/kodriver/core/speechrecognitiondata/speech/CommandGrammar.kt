@@ -23,16 +23,35 @@ internal fun registeredCommandPhrases(): List<String> =
         .distinct()
 
 /**
- * コマンド待ちの認識器に渡す文法のJSONを、登録済みの語句と [wordsFileLines] から作る。語彙で表せない語句があればログに残す。
+ * コマンド待ちの認識器に渡す文法のJSONを、登録済みの語句と [wordsFileLines] から作る。
+ * 手動読み上げの項目（[ReadoutItemKeyRegistry.manualReadoutSpecs] の各 `itemPhrases` のエントリ）のうち、語句がすべて文法から外れて音声で呼べなくなったものがあれば、その項目を1回の呼び出しで [captureError] に記録する。一部の語句だけ外れた項目（カタカナ等の別の言い方が残る項目）は記録しない。
  * 絞れる語句が無いときは null（語彙を絞らない）。
  */
 internal fun commandGrammarJson(wordsFileLines: Sequence<String>): String? {
     val grammar = commandGrammar(registeredCommandPhrases(), wordsFileLines)
-    if (grammar.skippedPhrases.isNotEmpty()) {
-        captureError(IllegalStateException("モデルの語彙で表せない語句を音声コマンドの文法から外しました: ${grammar.skippedPhrases}"))
+    val unreachable = unreachableManualReadoutItems(grammar.skippedPhrases.toSet())
+    if (unreachable.isNotEmpty()) {
+        val message = "音声で呼べない手動読み上げ項目があります（語句がすべてモデルの語彙で表せず文法から外れました）: ${unreachable.joinToString("、")}"
+        captureError(IllegalStateException(message))
     }
     return grammar.json
 }
+
+/**
+ * [skippedPhrases]（文法から外れた語句。空白除去済み）によって語句がすべて外れた手動読み上げの項目を、
+ * 「シミュレーターID 項目キー（語句: ...）」の説明の一覧で返す。空の語句は無視し、語句が1つも無い項目は対象外にする。
+ */
+private fun unreachableManualReadoutItems(skippedPhrases: Set<String>): List<String> =
+    ReadoutItemKeyRegistry.manualReadoutSpecs.flatMap { (simulatorId, spec) ->
+        spec.itemPhrases.mapNotNull { (itemKey, phrases) ->
+            val compacted = phrases.map { phrase -> phrase.filterNot { it.isWhitespace() } }.filter { it.isNotEmpty() }
+            if (compacted.isNotEmpty() && compacted.all { it in skippedPhrases }) {
+                "$simulatorId $itemKey（語句: ${compacted.joinToString("、")}）"
+            } else {
+                null
+            }
+        }
+    }
 
 /**
  * [phrases] を、[wordsFileLines]（`graph/words.txt` の各行）の語彙の語へ分け、語彙を絞る文法にする。

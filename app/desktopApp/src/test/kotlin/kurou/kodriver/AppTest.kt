@@ -218,6 +218,12 @@ class AppTest {
             "自己ベストラップ",
             "自己ベストラップを更新したときに音声でお知らせします。\n読み上げる文言は下の欄で設定できます。",
         )
+        scrollToItem("FFBクリッピング")
+        clickItemAndVerifyDescription(
+            "FFBクリッピング",
+            "FFB（フォースフィードバック）クリッピングは、ステアリングに伝える力の出力が上限に達して頭打ちになった状態です。" +
+                "出力が上限を超えた分は切り捨てられるため、力の強弱の差が潰れ、路面やタイヤの情報が手に伝わりにくくなります。",
+        )
     }
 
     @Test
@@ -333,6 +339,21 @@ class AppTest {
                 "一度読み上げると、ステージをやり直すまで再び読み上げません。" +
                 "ステージ長が取得できないときは読み上げません。",
         )
+    }
+
+    @Test
+    fun `iRacing選択時に読み上げ項目を順にタップする`() {
+        setContent()
+        selectSimulator("iRacing")
+        clickReadoutPriorityHelp()
+
+        waitUntilDisplayed("フラッグ")
+        clickItemAndVerifyDescription(
+            "フラッグ",
+            "チェッカー・ホワイト・グリーン・イエロー・レッド・ブルーなどのフラッグ状況を音声でお知らせします。",
+        )
+        scrollToItem("車両接近")
+        clickItemAndVerifyDescription("車両接近", "並走する車両が現れた際に音声でお知らせします。")
     }
 
     @Test
@@ -660,6 +681,7 @@ class AppTest {
             "Assetto Corsa EVO（Windows版）",
             "Assetto Corsa Rally（Windows版）",
             "Gran Turismo 7（PS5）",
+            "iRacing",
         ).filter { it != simulatorName }
             .forEach { waitUntilNotDisplayed(it) }
 

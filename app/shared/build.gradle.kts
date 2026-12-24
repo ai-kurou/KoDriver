@@ -1,7 +1,6 @@
 plugins {
-    id("kmp-library")
-    alias(libs.plugins.composeMultiplatform)
-    alias(libs.plugins.composeCompiler)
+    id("compose-screenshot")
+    id("android-screenshot")
     `java-test-fixtures`
 }
 
@@ -11,15 +10,9 @@ kotlin {
         androidResources {
             enable = true
         }
-        withHostTest {
-            isIncludeAndroidResources = true
-        }
     }
 
     sourceSets {
-        jvmMain.dependencies {
-            implementation(libs.compose.uiTooling)
-        }
         commonMain.dependencies {
             implementation(project(":feature:splash"))
             implementation(project(":feature:main"))
@@ -80,6 +73,7 @@ kotlin {
             implementation(project(":feature:ace-windows-auto-readout-remaining-fuel-detail"))
             implementation(project(":feature:ace-windows-auto-readout-flag-detail"))
             implementation(project(":feature:iracing-windows-auto-readout-flag-detail"))
+            implementation(project(":feature:iracing-windows-auto-readout-vehicle-approach-detail"))
             implementation(project(":feature:ace-windows-auto-readout-tyre-temperature-detail"))
             implementation(project(":feature:ace-windows-auto-readout-vehicle-approach-detail"))
             implementation(project(":feature:ace-windows-auto-readout-my-best-lap-detail"))
@@ -105,24 +99,12 @@ kotlin {
             implementation(libs.compose.material.symbols)
             implementation(libs.koin.compose.viewmodel)
         }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
-        }
         jvmTest.dependencies {
-            implementation(libs.mockk)
-            implementation(libs.compose.uiTest)
-            implementation(libs.compose.uiTestJunit4)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.kotlin.testJunit)
-            implementation(compose.desktop.currentOs)
-            implementation(libs.roborazzi.composeDesktop)
             implementation(libs.compose.material3.adaptive.layout)
         }
         jvmTest {
-            kotlin.srcDir(
-                rootProject.layout.projectDirectory.dir("build-logic/src/featureComposeScreenshotJvmTest/kotlin"),
-            )
             kotlin.srcDir(
                 rootProject.layout.projectDirectory.dir("build-logic/src/paneDirectiveJvmTest/kotlin"),
             )
@@ -130,34 +112,21 @@ kotlin {
         named("androidHostTest") {
             kotlin.srcDir(
                 rootProject.layout.projectDirectory.dir(
-                    "build-logic/src/featureComposeScreenshotAndroidHostTest/kotlin",
-                ),
-            )
-            kotlin.srcDir(
-                rootProject.layout.projectDirectory.dir(
                     "build-logic/src/paneDirectiveAndroidHostTest/kotlin",
                 ),
             )
             dependencies {
-                implementation(libs.compose.uiTest)
                 implementation(libs.mockk)
-                implementation(libs.kotlin.testJunit)
-                implementation(libs.junit)
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(libs.kotlinx.coroutinesTest)
-                implementation(libs.compose.uiTestJunit4)
                 implementation(libs.androidx.activity.compose)
-                implementation(libs.roborazzi.compose)
                 implementation(libs.compose.material3.adaptive.layout)
-                implementation(libs.robolectric)
-                implementation(libs.roborazzi.core)
             }
         }
     }
 }
 
 dependencies {
-    androidRuntimeClasspath(libs.compose.uiTooling)
     add("jvmTestImplementation", testFixtures(project(":feature:lmu-windows-narrator")))
     add("jvmTestImplementation", testFixtures(project(":feature:gt7-ps5-narrator")))
     add("jvmTestImplementation", testFixtures(project(":feature:auto-readout-list")))
@@ -191,11 +160,3 @@ dependencies {
 compose.resources {
     packageOfResClass = "kurou.kodriver.app.shared.generated.resources"
 }
-
-tasks.named("compileTestKotlinJvm") {
-    (this as org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>).compilerOptions {
-        freeCompilerArgs.add("-opt-in=androidx.compose.ui.test.ExperimentalTestApi")
-    }
-}
-
-apply(from = rootProject.file("gradle/roborazzi.gradle.kts"))

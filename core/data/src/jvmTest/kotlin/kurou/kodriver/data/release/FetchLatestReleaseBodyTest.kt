@@ -4,10 +4,14 @@ import io.mockk.clearMocks
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import io.mockk.verify
+import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.APP_RELEASE_CHECK_TIMEOUT_MS
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.net.ConnectException
 import java.net.HttpURLConnection
 import java.net.URI
 import kotlin.test.Test
@@ -71,27 +75,43 @@ class FetchLatestReleaseBodyTest {
     }
 
     @Test
-    fun `responseCodeがIOExceptionを投げるときnullを返す`() {
+    fun `通信起因のIOExceptionのときnullを返し、エラーレポートに送らない`() {
+        val error = ConnectException("network error")
         every { openConnection(latestReleaseUri) } returns connection
-        every { connection.responseCode } throws IOException("network error")
+        every { connection.responseCode } throws error
+        val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+        mockkStatic(errorCapture)
+        every { captureError(error) } returns Unit
+        try {
+            assertNull(fetchLatestReleaseBody(openConnection = openConnection))
 
-        assertNull(fetchLatestReleaseBody(openConnection = openConnection))
-
-        verify(exactly = 1) { openConnection(latestReleaseUri) }
-        verifyConnectionSetup()
-        verify(exactly = 1) { connection.responseCode }
-        verify(exactly = 0) { connection.inputStream }
-        confirmVerified(openConnection, connection)
+            verify(exactly = 1) { openConnection(latestReleaseUri) }
+            verifyConnectionSetup()
+            verify(exactly = 1) { connection.responseCode }
+            verify(exactly = 0) { connection.inputStream }
+            verify(exactly = 0) { captureError(error) }
+            confirmVerified(openConnection, connection, errorCapture)
+        } finally {
+            unmockkStatic(errorCapture)
+        }
     }
 
     @Test
-    fun `openConnectionが例外を投げるときnullを返す`() {
-        every { openConnection(latestReleaseUri) } throws IOException("connect error")
+    fun `IOException以外の例外のときnullを返し、エラーレポートに送る`() {
+        val error = IllegalStateException("unexpected")
+        every { openConnection(latestReleaseUri) } throws error
+        val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+        mockkStatic(errorCapture)
+        every { captureError(error) } returns Unit
+        try {
+            assertNull(fetchLatestReleaseBody(openConnection = openConnection))
 
-        assertNull(fetchLatestReleaseBody(openConnection = openConnection))
-
-        verify(exactly = 1) { openConnection(latestReleaseUri) }
-        confirmVerified(openConnection)
+            verify(exactly = 1) { openConnection(latestReleaseUri) }
+            verify(exactly = 1) { captureError(error) }
+            confirmVerified(openConnection, errorCapture)
+        } finally {
+            unmockkStatic(errorCapture)
+        }
     }
 
     @Test

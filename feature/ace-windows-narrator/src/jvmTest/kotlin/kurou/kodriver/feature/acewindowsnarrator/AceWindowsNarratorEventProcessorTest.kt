@@ -57,6 +57,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kotlin.test.Test
@@ -82,15 +83,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, false, true, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.AceWindows,
+                                event.readoutItemKey,
+                                event.text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             val spoken =
                 createProcessor().processManualReadout(
@@ -106,13 +114,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, false, true, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        100L,
+                        Simulator.AceWindows,
+                        event.readoutItemKey,
+                        event.text,
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -128,15 +138,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, false, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.AceWindows,
+                                event.readoutItemKey,
+                                event.text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             createProcessor().processManualReadout(
                 listOf(event),
@@ -153,13 +170,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        100L,
+                        Simulator.AceWindows,
+                        event.readoutItemKey,
+                        event.text,
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -172,25 +191,34 @@ class AceWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                event.readoutItemKey,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             assertFalse(createProcessor().processManualReadout(listOf(event), 0L, logContext()))
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        event.readoutItemKey,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -203,25 +231,34 @@ class AceWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                event.readoutItemKey,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { null }.processManualReadout(listOf(event), 0L, logContext())
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        event.readoutItemKey,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -239,28 +276,37 @@ class AceWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "手動",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "手動",
+                                NarrationOutcome.INTERRUPTED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processManualReadout(listOf(event), 0L, logContext())
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) { ttsEngine.currentIsManual }
             verify(exactly = 1) { ttsEngine.speak(resolved, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "手動",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "手動",
+                        NarrationOutcome.INTERRUPTED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -278,28 +324,37 @@ class AceWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "手動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "手動",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processManualReadout(listOf(event), 0L, logContext())
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) { ttsEngine.currentIsManual }
             verify(exactly = 1) { ttsEngine.speak(resolved, true, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "手動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "手動",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -315,15 +370,22 @@ class AceWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "自動",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "自動",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processDebugReadout(
                 request = request,
                 autoReadoutOrder = listOf(key),
@@ -335,13 +397,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "自動",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "自動",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -359,15 +423,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(event, true, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "自動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "自動",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processDebugReadout(
                 request = request,
                 autoReadoutOrder = listOf(key),
@@ -378,13 +449,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(event, true, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "自動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "自動",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -406,15 +479,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsRemainingFuelWarning(20, "燃料は残り20%"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "燃料は残り20%",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             createProcessor().processRemainingFuel(
                 fuel = fuel(20.0),
@@ -433,13 +513,15 @@ class AceWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "燃料は残り20%",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -455,15 +537,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsRemainingFuelWarning(20, "燃料は残り20%"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                200L,
+                                Simulator.AceWindows,
+                                key,
+                                "燃料は残り20%",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             processor.processRemainingFuel(fuel(50.0), emptyList(), emptyList(), emptyMap(), 100L, logContext())
             processor.processRemainingFuel(
@@ -485,13 +574,15 @@ class AceWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        200L,
+                        Simulator.AceWindows,
+                        key,
+                        "燃料は残り20%",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -507,15 +598,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.currentIsManual } returns false
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    currentKey,
-                    "燃料は残り20%",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                currentKey,
+                                "燃料は残り20%",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor()
 
             processor.processRemainingFuel(
@@ -532,13 +630,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    currentKey,
-                    "燃料は残り20%",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        currentKey,
+                        "燃料は残り20%",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -553,15 +653,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsRemainingFuelWarning(20, "残り20%"), queue = true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "残り20%",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "残り20%",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val processor = createProcessor { "残り20%" }
 
             processor.processRemainingFuel(
@@ -579,13 +686,15 @@ class AceWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "残り20%",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "残り20%",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -602,15 +711,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsRemainingFuelWarning(20, "燃料は残り20%"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "燃料は残り20%",
+                                NarrationOutcome.INTERRUPTED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val processor = createProcessor()
 
             processor.processRemainingFuel(
@@ -629,13 +745,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "燃料は残り20%",
+                        NarrationOutcome.INTERRUPTED,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -650,15 +768,23 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsRemainingFuelWarning(20, "燃料は残り20%"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "燃料は残り20%",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } throws RuntimeException("db error")
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+                throw RuntimeException("db error")
+            }
 
             createProcessor().processRemainingFuel(
                 fuel = fuel(20.0),
@@ -677,13 +803,15 @@ class AceWindowsNarratorEventProcessorTest {
                 exactly = 1,
             ) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "燃料は残り20%",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -698,15 +826,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsRemainingFuelWarning(20, "燃料は残り20%"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "燃料は残り20%",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             createProcessor().processRemainingFuel(
                 fuel = fuel(Double.NaN),
@@ -724,13 +859,15 @@ class AceWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "燃料は残り20%",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -745,15 +882,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsRemainingFuelWarning(20, "燃料は残り20%"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                200L,
+                                Simulator.AceWindows,
+                                key,
+                                "燃料は残り20%",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val processor = createProcessor()
 
             processor.processRemainingFuel(
@@ -780,13 +924,15 @@ class AceWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り20%",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        200L,
+                        Simulator.AceWindows,
+                        key,
+                        "燃料は残り20%",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -803,15 +949,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(resolvedEvent, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "自己ベストラップ更新 1分29秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "自己ベストラップ更新 1分29秒000",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             createProcessor().processMyBestLap(
                 bestLapTime = bestLapTime(89_000),
@@ -831,13 +984,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolvedEvent, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "自己ベストラップ更新 1分29秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "自己ベストラップ更新 1分29秒000",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -855,15 +1010,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(resolvedEvent, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "自己ベストラップ更新 1分29秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                200L,
+                                Simulator.AceWindows,
+                                key,
+                                "自己ベストラップ更新 1分29秒000",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             processor.processMyBestLap(
                 bestLapTime(90_000),
@@ -895,13 +1057,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolvedEvent, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "自己ベストラップ更新 1分29秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        200L,
+                        Simulator.AceWindows,
+                        key,
+                        "自己ベストラップ更新 1分29秒000",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -915,15 +1079,22 @@ class AceWindowsNarratorEventProcessorTest {
             val jsons = mutableListOf<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             listOf<suspend (SpeechEvent) -> String?>({ " " }, { null }).forEach { readoutText ->
                 createProcessor(readoutText).processMyBestLap(
@@ -939,13 +1110,15 @@ class AceWindowsNarratorEventProcessorTest {
             assertEquals(2, jsons.size)
             coVerify(exactly = 2) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    jsons.first(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        jsons.first(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -960,15 +1133,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsRemainingFuelLapsWarning(2, "燃料は残り約2周"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り約2周",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "燃料は残り約2周",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             createProcessor().processRemainingFuelLaps(
                 remainingFuelLaps = remainingFuelLaps(2.5f),
@@ -987,13 +1167,15 @@ class AceWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り約2周",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "燃料は残り約2周",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1009,15 +1191,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsRemainingFuelLapsWarning(2, "燃料は残り約2周"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り約2周",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                200L,
+                                Simulator.AceWindows,
+                                key,
+                                "燃料は残り約2周",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             processor.processRemainingFuelLaps(
                 remainingFuelLaps(3.5f),
@@ -1048,13 +1237,15 @@ class AceWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "燃料は残り約2周",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        200L,
+                        Simulator.AceWindows,
+                        key,
+                        "燃料は残り約2周",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1069,15 +1260,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsBlueFlag("ブルーフラッグ"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "ブルーフラッグ",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "ブルーフラッグ",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             createProcessor().processFlag(
                 flag = flag(AceWindowsFlagType.BLUE_FLAG),
@@ -1094,13 +1292,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(AceWindowsBlueFlag("ブルーフラッグ"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "ブルーフラッグ",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "ブルーフラッグ",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1116,15 +1316,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(AceWindowsBlueFlag("ブルーフラッグ"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "ブルーフラッグ",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                200L,
+                                Simulator.AceWindows,
+                                key,
+                                "ブルーフラッグ",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             processor.processFlag(
                 flag(AceWindowsFlagType.NO_FLAG),
@@ -1150,13 +1357,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(AceWindowsBlueFlag("ブルーフラッグ"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "ブルーフラッグ",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        200L,
+                        Simulator.AceWindows,
+                        key,
+                        "ブルーフラッグ",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1177,15 +1386,22 @@ class AceWindowsNarratorEventProcessorTest {
                 Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "タイヤ過熱 フロントレフト 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "タイヤ過熱 フロントレフト 110度",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             createProcessor().processTyreTemperature(
                 tyreCarcassTemperature = tyreCarcassTemperature(110.0f),
@@ -1207,13 +1423,15 @@ class AceWindowsNarratorEventProcessorTest {
             ) { ttsEngine.speak(AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 110度"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "タイヤ過熱 フロントレフト 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "タイヤ過熱 フロントレフト 110度",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1234,15 +1452,22 @@ class AceWindowsNarratorEventProcessorTest {
                 Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "ブレーキ過熱 フロントレフト 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "ブレーキ過熱 フロントレフト 110度",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             createProcessor().processBrakeTemperature(
                 brakeTemperature = brakeTemperature(110.0f),
@@ -1264,13 +1489,15 @@ class AceWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "ブレーキ過熱 フロントレフト 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "ブレーキ過熱 フロントレフト 110度",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1292,15 +1519,22 @@ class AceWindowsNarratorEventProcessorTest {
                 Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "ブレーキ過熱 フロントレフト 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                200L,
+                                Simulator.AceWindows,
+                                key,
+                                "ブレーキ過熱 フロントレフト 110度",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             processor.processBrakeTemperature(
                 brakeTemperature(90.0f),
@@ -1334,13 +1568,15 @@ class AceWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "ブレーキ過熱 フロントレフト 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        200L,
+                        Simulator.AceWindows,
+                        key,
+                        "ブレーキ過熱 フロントレフト 110度",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1362,15 +1598,22 @@ class AceWindowsNarratorEventProcessorTest {
                 Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "タイヤ過熱 フロントレフト 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                200L,
+                                Simulator.AceWindows,
+                                key,
+                                "タイヤ過熱 フロントレフト 110度",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             processor.processTyreTemperature(
                 tyreCarcassTemperature(90.0f),
@@ -1404,13 +1647,15 @@ class AceWindowsNarratorEventProcessorTest {
             ) { ttsEngine.speak(AceWindowsTyreOverheat(110, WheelIndex.FRONT_LEFT, "タイヤ過熱 フロントレフト 110度"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.AceWindows,
-                    key,
-                    "タイヤ過熱 フロントレフト 110度",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        200L,
+                        Simulator.AceWindows,
+                        key,
+                        "タイヤ過熱 フロントレフト 110度",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1445,15 +1690,22 @@ class AceWindowsNarratorEventProcessorTest {
                 every { ttsEngine.speak(event.withResolvedText("完走"), false) } just Runs
                 coEvery {
                     telemetryLogRepository.saveTelemetryLog(
-                        0L,
-                        Simulator.AceWindows,
-                        event.readoutItemKey,
-                        text.orEmpty(),
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        capture(jsons),
+                        match {
+                            it ==
+                                NewTelemetryLog(
+                                    0L,
+                                    Simulator.AceWindows,
+                                    event.readoutItemKey,
+                                    text.orEmpty(),
+                                    NarrationOutcome.SPOKEN,
+                                    NarrationSource.AUTO,
+                                    it.telemetryJson,
+                                )
+                        },
                     )
-                } just Runs
+                } answers {
+                    jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+                }
                 processor.processFlag(
                     flag(
                         when (event) {
@@ -1479,13 +1731,15 @@ class AceWindowsNarratorEventProcessorTest {
                 verify(exactly = 1) { ttsEngine.speak(event.withResolvedText("完走"), false) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        0L,
-                        Simulator.AceWindows,
-                        event.readoutItemKey,
-                        text.orEmpty(),
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        jsons.single(),
+                        NewTelemetryLog(
+                            0L,
+                            Simulator.AceWindows,
+                            event.readoutItemKey,
+                            text.orEmpty(),
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.AUTO,
+                            jsons.single(),
+                        ),
                     )
                 }
             }
@@ -1523,15 +1777,22 @@ class AceWindowsNarratorEventProcessorTest {
 
                 coEvery {
                     telemetryLogRepository.saveTelemetryLog(
-                        0L,
-                        Simulator.AceWindows,
-                        event.readoutItemKey,
-                        text.orEmpty(),
-                        NarrationOutcome.SKIPPED,
-                        NarrationSource.AUTO,
-                        capture(jsons),
+                        match {
+                            it ==
+                                NewTelemetryLog(
+                                    0L,
+                                    Simulator.AceWindows,
+                                    event.readoutItemKey,
+                                    text.orEmpty(),
+                                    NarrationOutcome.SKIPPED,
+                                    NarrationSource.AUTO,
+                                    it.telemetryJson,
+                                )
+                        },
                     )
-                } just Runs
+                } answers {
+                    jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+                }
                 processor.processFlag(
                     flag(
                         when (event) {
@@ -1557,13 +1818,15 @@ class AceWindowsNarratorEventProcessorTest {
                 verify(exactly = 0) { ttsEngine.speak(event, false) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        0L,
-                        Simulator.AceWindows,
-                        event.readoutItemKey,
-                        text.orEmpty(),
-                        NarrationOutcome.SKIPPED,
-                        NarrationSource.AUTO,
-                        jsons.single(),
+                        NewTelemetryLog(
+                            0L,
+                            Simulator.AceWindows,
+                            event.readoutItemKey,
+                            text.orEmpty(),
+                            NarrationOutcome.SKIPPED,
+                            NarrationSource.AUTO,
+                            jsons.single(),
+                        ),
                     )
                 }
             }
@@ -1581,15 +1844,22 @@ class AceWindowsNarratorEventProcessorTest {
                 AceWindowsNarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) { "  " }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                event.readoutItemKey,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             processor.processFlag(
                 flag(AceWindowsFlagType.GREEN_FLAG),
@@ -1603,13 +1873,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 0) { ttsEngine.speak(event, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        event.readoutItemKey,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
@@ -1638,29 +1910,42 @@ class AceWindowsNarratorEventProcessorTest {
             val resolvedEvents = mutableListOf<SpeechEvent>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(resolvedEvent, false) } just Runs
+            val expectedLog =
+                NewTelemetryLog(
+                    createdAt = 100L,
+                    simulator = Simulator.AceWindows,
+                    readoutItemKey = key,
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = "",
+                )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(skippedJson),
+                    match {
+                        it ==
+                            expectedLog.copy(telemetryJson = it.telemetryJson)
+                    },
                 )
-            } just Runs
+            } answers {
+                skippedJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             listOf(100L, 200L).forEach { time ->
                 coEvery {
                     telemetryLogRepository.saveTelemetryLog(
-                        time,
-                        Simulator.AceWindows,
-                        key,
-                        "復旧",
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        capture(spokenJsons),
+                        match {
+                            it ==
+                                expectedLog.copy(
+                                    createdAt = time,
+                                    narratedText = "復旧",
+                                    narrationOutcome = NarrationOutcome.SPOKEN,
+                                    telemetryJson = it.telemetryJson,
+                                )
+                        },
                     )
-                } just Runs
+                } answers {
+                    spokenJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+                }
             }
             val processor =
                 createProcessor { event ->
@@ -1696,25 +1981,18 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 2) { ttsEngine.speak(resolvedEvent, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    skippedJson.captured,
+                    expectedLog.copy(telemetryJson = skippedJson.captured),
                 )
             }
             listOf(100L, 200L).forEachIndexed { index, time ->
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        time,
-                        Simulator.AceWindows,
-                        key,
-                        "復旧",
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        spokenJsons[index],
+                        expectedLog.copy(
+                            createdAt = time,
+                            narratedText = "復旧",
+                            narrationOutcome = NarrationOutcome.SPOKEN,
+                            telemetryJson = spokenJsons[index],
+                        ),
                     )
                 }
             }
@@ -1752,13 +2030,18 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 0) { ttsEngine.speak(event, false) }
             coVerify(exactly = 0) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    match { it.isNotEmpty() },
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.AceWindows,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            ) && it.telemetryJson.let { it.isNotEmpty() }
+                    },
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1788,15 +2071,22 @@ class AceWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(event, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    key,
-                    request.text,
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.AceWindows,
+                                key,
+                                request.text,
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val context = logContext()
             createProcessor().processDebugReadout(
                 request = request,
@@ -1813,13 +2103,15 @@ class AceWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(event, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    key,
-                    request.text,
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    telemetryJson.captured,
+                    NewTelemetryLog(
+                        100L,
+                        Simulator.AceWindows,
+                        key,
+                        request.text,
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        telemetryJson.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1897,15 +2189,22 @@ class AceWindowsNarratorEventProcessorTest {
         every { ttsEngine.speak(case.event.withResolvedText(case.text), false) } just Runs
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                0L,
-                Simulator.AceWindows,
-                case.key,
-                case.text,
-                NarrationOutcome.SPOKEN,
-                NarrationSource.AUTO,
-                capture(json),
+                match {
+                    it ==
+                        NewTelemetryLog(
+                            0L,
+                            Simulator.AceWindows,
+                            case.key,
+                            case.text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.AUTO,
+                            it.telemetryJson,
+                        )
+                },
             )
-        } just Runs
+        } answers {
+            json.captured = firstArg<NewTelemetryLog>().telemetryJson
+        }
         val resolvedEvents = mutableListOf<SpeechEvent>()
 
         case.process(
@@ -1920,13 +2219,15 @@ class AceWindowsNarratorEventProcessorTest {
         verify(exactly = 1) { ttsEngine.speak(case.event.withResolvedText(case.text), false) }
         coVerify(exactly = 1) {
             telemetryLogRepository.saveTelemetryLog(
-                0L,
-                Simulator.AceWindows,
-                case.key,
-                case.text,
-                NarrationOutcome.SPOKEN,
-                NarrationSource.AUTO,
-                json.captured,
+                NewTelemetryLog(
+                    0L,
+                    Simulator.AceWindows,
+                    case.key,
+                    case.text,
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    json.captured,
+                ),
             )
         }
         confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1940,15 +2241,22 @@ class AceWindowsNarratorEventProcessorTest {
         val json = slot<String>()
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                0L,
-                Simulator.AceWindows,
-                case.key,
-                "",
-                NarrationOutcome.SKIPPED,
-                NarrationSource.AUTO,
-                capture(json),
+                match {
+                    it ==
+                        NewTelemetryLog(
+                            0L,
+                            Simulator.AceWindows,
+                            case.key,
+                            "",
+                            NarrationOutcome.SKIPPED,
+                            NarrationSource.AUTO,
+                            it.telemetryJson,
+                        )
+                },
             )
-        } just Runs
+        } answers {
+            json.captured = firstArg<NewTelemetryLog>().telemetryJson
+        }
         val resolvedEvents = mutableListOf<SpeechEvent>()
 
         case.process(
@@ -1967,13 +2275,15 @@ class AceWindowsNarratorEventProcessorTest {
         verify(exactly = 0) { ttsEngine.speak(case.event, false) }
         coVerify(exactly = 1) {
             telemetryLogRepository.saveTelemetryLog(
-                0L,
-                Simulator.AceWindows,
-                case.key,
-                "",
-                NarrationOutcome.SKIPPED,
-                NarrationSource.AUTO,
-                json.captured,
+                NewTelemetryLog(
+                    0L,
+                    Simulator.AceWindows,
+                    case.key,
+                    "",
+                    NarrationOutcome.SKIPPED,
+                    NarrationSource.AUTO,
+                    json.captured,
+                ),
             )
         }
         confirmVerified(ttsEngine, telemetryLogRepository)

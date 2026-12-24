@@ -10,11 +10,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:designsystem"))
             implementation(libs.aboutlibraries.compose.m3)
-        }
-        jvmTest.dependencies {
-            implementation(libs.mockk)
         }
     }
 }

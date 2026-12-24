@@ -1,8 +1,7 @@
 package kurou.kodriver.feature.acewindowsnarrator
 
 import kurou.kodriver.core.narrator.SpeakOutcomes
-import kurou.kodriver.core.narrator.runCatchingNarratorError
-import kurou.kodriver.core.narrator.runCatchingTelemetryLogSave
+import kurou.kodriver.core.narrator.narrateEvents
 import kurou.kodriver.core.narrator.speakWithOutcome
 import kurou.kodriver.core.narrator.toRawTelemetryLogJson
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
@@ -24,6 +23,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 
 internal data class AceWindowsTelemetryLogContext(
@@ -288,36 +288,34 @@ internal class AceWindowsNarratorEventProcessor(
         playStartSound: Boolean = true,
         onOutcome: (NarrationOutcome) -> Unit = {},
         telemetryJson: () -> String,
-    ): Boolean {
-        var droppedByPriority = false
-        events.forEach { event ->
-            val text = readoutTextSafely(event)?.takeIf { it.isNotBlank() }
-            val narrationOutcome =
-                if (text == null) {
-                    NarrationOutcome.SKIPPED
-                } else {
-                    val resolvedEvent = event.withResolvedText(text)
-                    speakWithPriority(
-                        resolvedEvent,
-                        autoReadoutOrder,
-                        queueEnabledStates,
-                        isManual = narrationSource != NarrationSource.AUTO,
-                        playStartSound = playStartSound,
-                    )
-                }
-            saveTelemetryLogSafely(
-                createdAt = observedAtMs,
-                readoutItemKey = event.readoutItemKey,
-                narratedText = text.orEmpty(),
-                narrationOutcome = narrationOutcome,
-                narrationSource = narrationSource,
-                telemetryJson = telemetryJson(),
-            )
-            onOutcome(narrationOutcome)
-            if (text != null && narrationOutcome == NarrationOutcome.SKIPPED) droppedByPriority = true
-        }
-        return droppedByPriority
-    }
+    ): Boolean =
+        narrateEvents(
+            events = events,
+            resolveText = { readoutText(it) },
+            speak = { event, text ->
+                speakWithPriority(
+                    event.withResolvedText(text),
+                    autoReadoutOrder,
+                    queueEnabledStates,
+                    isManual = narrationSource != NarrationSource.AUTO,
+                    playStartSound = playStartSound,
+                )
+            },
+            skipped = NarrationOutcome.SKIPPED,
+            buildLog = { event, text, outcome ->
+                NewTelemetryLog(
+                    createdAt = observedAtMs,
+                    narrationOutcome = outcome,
+                    narrationSource = narrationSource,
+                    simulator = Simulator.AceWindows,
+                    readoutItemKey = event.readoutItemKey,
+                    narratedText = text,
+                    telemetryJson = telemetryJson(),
+                )
+            },
+            saveLog = { saveTelemetryLog(it) },
+            onOutcome = onOutcome,
+        )
 
     /**
      * 読み上げの処理結果を返す。キュー追加・通常再生・割り込み再生・優先度負けによる読み上げなしの4種を
@@ -348,28 +346,4 @@ internal class AceWindowsNarratorEventProcessor(
             isManual = isManual,
             currentIsManual = { ttsEngine.currentIsManual },
         )
-
-    /** 文言解決に失敗したイベントだけをスキップし、後続の読み上げとログ保存を継続する。 */
-    private suspend fun readoutTextSafely(event: SpeechEvent): String? = runCatchingNarratorError { readoutText(event) }
-
-    private suspend fun saveTelemetryLogSafely(
-        createdAt: Long,
-        readoutItemKey: ReadoutItemKey,
-        narratedText: String,
-        narrationOutcome: NarrationOutcome,
-        narrationSource: NarrationSource,
-        telemetryJson: String,
-    ) {
-        runCatchingTelemetryLogSave {
-            saveTelemetryLog(
-                createdAt = createdAt,
-                narrationOutcome = narrationOutcome,
-                narrationSource = narrationSource,
-                simulator = Simulator.AceWindows,
-                readoutItemKey = readoutItemKey,
-                narratedText = narratedText,
-                telemetryJson = telemetryJson,
-            )
-        }
-    }
 }

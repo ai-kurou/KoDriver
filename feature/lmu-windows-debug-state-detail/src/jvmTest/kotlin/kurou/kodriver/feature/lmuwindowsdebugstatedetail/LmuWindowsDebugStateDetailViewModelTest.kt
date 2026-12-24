@@ -10,13 +10,17 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -154,6 +158,82 @@ class LmuWindowsDebugStateDetailViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    @Test
+    fun `受信が3秒途絶えたら未取得に戻し再受信で復帰する`() =
+        runTest {
+            val brake = MutableSharedFlow<LmuWindowsBrakeTemperatureData>()
+            val brakeWear = MutableSharedFlow<LmuWindowsBrakeWearData?>()
+            every { flagRepository.flagStream() } returns emptyFlow()
+            every { virtualEnergyRepository.virtualEnergyStream() } returns emptyFlow()
+            every { lmuWindowsRepository.telemetryStream() } returns emptyFlow()
+            every { vehicleApproachRepository.nearbyVehiclesStream() } returns
+                emptyFlow()
+            every { tyreCarcassTemperatureRepository.tyreCarcassTemperatureStream() } returns emptyFlow()
+            every { brakeTemperatureRepository.brakeTemperatureStream() } returns brake
+            every { brakeWearRepository.brakeWearStream() } returns brakeWear
+            every { vehicleClassRepository.vehicleClassStream() } returns emptyFlow()
+            every { lmuWindowsPitStatusRepository.pitStatusStream() } returns emptyFlow()
+            every { vehicleDamageRepository.vehicleDamageStream() } returns emptyFlow()
+            every { carGapRepository.carGapStream() } returns emptyFlow()
+            every { classCarGapRepository.classCarGapStream() } returns emptyFlow()
+            every { tyreDetachedRepository.tyreDetachedStream() } returns emptyFlow()
+            every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            val data = sampleBrakeTemperature()
+            brake.emit(data)
+            advanceTimeBy(2_999)
+            assertEquals(data, viewModel.uiState.value.lmuWindows.brakeTemperature)
+
+            // ブレーキ残量はゲーム終了後も取得失敗の null が周期的に届くため、受信とみなさない。
+            brakeWear.emit(null)
+            advanceTimeBy(2)
+            assertEquals(LmuWindowsDebugState(), viewModel.uiState.value.lmuWindows)
+            assertEquals(setOf(LmuWindowsDebugStateCardKey.SIMULATOR), viewModel.uiState.value.enabledCardKeys)
+
+            brake.emit(data)
+            testScheduler.runCurrent()
+            assertEquals(data, viewModel.uiState.value.lmuWindows.brakeTemperature)
+            assertEquals(
+                setOf(
+                    LmuWindowsDebugStateCardKey.SIMULATOR,
+                    LmuWindowsDebugStateCardKey.BRAKE_TEMPERATURE,
+                    LmuWindowsDebugStateCardKey.BRAKE_WEAR,
+                ),
+                viewModel.uiState.value.enabledCardKeys,
+            )
+            verify(exactly = 1) { flagRepository.flagStream() }
+            verify(exactly = 1) { virtualEnergyRepository.virtualEnergyStream() }
+            verify(exactly = 1) { lmuWindowsRepository.telemetryStream() }
+            verify(exactly = 1) { vehicleApproachRepository.nearbyVehiclesStream() }
+            verify(exactly = 1) { tyreCarcassTemperatureRepository.tyreCarcassTemperatureStream() }
+            verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
+            verify(exactly = 1) { brakeWearRepository.brakeWearStream() }
+            verify(exactly = 2) { vehicleClassRepository.vehicleClassStream() }
+            verify(exactly = 1) { lmuWindowsPitStatusRepository.pitStatusStream() }
+            verify(exactly = 1) { vehicleDamageRepository.vehicleDamageStream() }
+            verify(exactly = 1) { carGapRepository.carGapStream() }
+            verify(exactly = 1) { classCarGapRepository.classCarGapStream() }
+            verify(exactly = 1) { tyreDetachedRepository.tyreDetachedStream() }
+            verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
+            confirmVerified(
+                flagRepository,
+                virtualEnergyRepository,
+                lmuWindowsRepository,
+                vehicleApproachRepository,
+                tyreCarcassTemperatureRepository,
+                brakeTemperatureRepository,
+                brakeWearRepository,
+                vehicleClassRepository,
+                lmuWindowsPitStatusRepository,
+                vehicleDamageRepository,
+                carGapRepository,
+                classCarGapRepository,
+                tyreDetachedRepository,
+                cardOrderRepository,
+            )
+        }
 
     private fun createViewModel(
         currentTimeMs: () -> Long = { 0L },

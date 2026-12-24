@@ -6,17 +6,43 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class IracingWindowsReadoutItemKeyTest {
+    @Test
+    fun `車両接近のキーは永続化する値と既定値を持つ`() {
+        assertEquals(
+            listOf(
+                "iracing_windows_auto_vehicle_approach",
+                "iracing_windows_auto_vehicle_approach_start_readout",
+                "iracing_windows_auto_vehicle_approach_sustained",
+            ),
+            listOf(
+                IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.VehicleApproach.StartReadout,
+                IracingWindowsReadoutItemKey.VehicleApproach.Sustained,
+            ).map { it.value },
+        )
+        // 自動読み上げ・開始音・キュー（非対応は null）の順。
+        assertEquals(
+            Triple(true, false, null),
+            IracingWindowsReadoutItemKey.VehicleApproach.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
+    }
+
     @BeforeTest
     fun `ReadoutItemKeyを登録する`() {
         registerIracingWindowsReadoutItemKeys()
     }
 
     @Test
-    fun `フラッグのキーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(12, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+    fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
+        assertEquals(15, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(IracingWindowsReadoutItemKey.Flag.Root, IRACING_WINDOWS_READOUT_ITEM_KEYS.first())
         assertEquals(
-            listOf<ReadoutItemKey>(IracingWindowsReadoutItemKey.Flag.Root),
+            listOf<ReadoutItemKey>(
+                IracingWindowsReadoutItemKey.Flag.Root,
+                IracingWindowsReadoutItemKey.VehicleApproach.Root,
+            ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
         )
         assertEquals(
@@ -33,6 +59,9 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_black_flag",
                 "iracing_windows_auto_disqualify_flag",
                 "iracing_windows_auto_repair_flag",
+                "iracing_windows_auto_vehicle_approach",
+                "iracing_windows_auto_vehicle_approach_start_readout",
+                "iracing_windows_auto_vehicle_approach_sustained",
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.map { it.value },
         )
@@ -46,7 +75,11 @@ class IracingWindowsReadoutItemKeyTest {
             },
         )
         assertEquals(Simulator.IracingWindows, iracingWindowsReadoutSpec.simulator)
-        val expectedOrder = listOf<ReadoutItemKey>(IracingWindowsReadoutItemKey.Flag.Root)
+        val expectedOrder =
+            listOf<ReadoutItemKey>(
+                IracingWindowsReadoutItemKey.Flag.Root,
+                IracingWindowsReadoutItemKey.VehicleApproach.Root,
+            )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
         assertNull(iracingWindowsReadoutSpec.manualReadout)
         assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)

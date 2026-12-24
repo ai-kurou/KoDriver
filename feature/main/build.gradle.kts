@@ -43,7 +43,6 @@ kotlin {
             kotlin.srcDir(generatedAppVersionDir)
         }
         commonMain.dependencies {
-            implementation(project(":core:domain"))
             implementation(project(":core:server-connection-domain"))
             implementation(project(":core:gt7-ps5-domain"))
             implementation(project(":core:ace-windows-domain"))
@@ -54,7 +53,6 @@ kotlin {
             implementation(project(":core:speech-recognition-domain"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
-            implementation(project(":core:designsystem"))
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material.symbols)
         }
@@ -62,11 +60,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
         }
         jvmTest.dependencies {
-            implementation(libs.kotlin.testJunit)
             implementation(libs.junit)
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
         }
         named("androidHostTest") {
             dependencies {

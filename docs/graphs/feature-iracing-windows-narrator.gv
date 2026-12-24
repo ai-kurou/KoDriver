@@ -16,8 +16,8 @@ digraph G {
   ":core:telemetry-log-domain" -> ":core:domain"
   ":feature:iracing-windows-narrator" -> ":core:domain"
   ":feature:iracing-windows-narrator" -> ":core:auto-readout-domain"
+  ":feature:iracing-windows-narrator" -> ":core:manual-readout-domain"
+  ":feature:iracing-windows-narrator" -> ":core:narrator"
   ":feature:iracing-windows-narrator" -> ":core:telemetry-log-domain"
   ":feature:iracing-windows-narrator" -> ":core:iracing-windows-domain"
-  ":feature:iracing-windows-narrator" -> ":core:narrator"
-  ":feature:iracing-windows-narrator" -> ":core:manual-readout-domain"
 }

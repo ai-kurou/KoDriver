@@ -123,7 +123,9 @@ class ManualReadoutSetDetailPaneTextEditTest {
         lapsItemTextEditCases() + temperatureItemTextEditCases() + distanceAndFfbItemTextEditCases()
 
     private fun lapsItemTextEditCases(): List<ItemTextEditCase> {
-        val lapsHintFuel = "{laps}は残り燃料で走れる周回数に置き換わります。"
+        val lapsHintFuel =
+            "{laps}は残り燃料で走れる周回数に置き換わります。" +
+                "1周未満のときは「燃料は残り1周未満」と読み上げます。"
         val percentWarning = "未対応のプレースホルダー: {percent}（そのまま読み上げます）"
         val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
         val virtualEnergy = LmuWindowsReadoutItemKey.PitTiming.VirtualEnergy.value
@@ -137,7 +139,9 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemKey = virtualEnergy,
                 itemLabel = "バーチャルエネルギーの残り周回数",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(virtualEnergy),
-                hint = "{laps}は残りエネルギーで走れる周回数に置き換わります。",
+                hint =
+                    "{laps}は残りエネルギーで走れる周回数に置き換わります。" +
+                        "1周未満のときは「バーチャルエネルギーは残り1周未満」と読み上げます。",
                 placeholder = "{laps}",
                 invalidInput = "あと{percent}",
                 invalidWarning = percentWarning,
@@ -148,7 +152,9 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemKey = tyreWear,
                 itemLabel = "タイヤ摩耗の残り周回数",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(tyreWear),
-                hint = "{laps}は残りタイヤ摩耗で走れる周回数に置き換わります。",
+                hint =
+                    "{laps}は残りタイヤ摩耗で走れる周回数に置き換わります。" +
+                        "1周未満のときは「タイヤは残り1周未満」と読み上げます。",
                 placeholder = "{laps}",
                 invalidInput = "あと{percent}",
                 invalidWarning = percentWarning,
@@ -159,7 +165,9 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemKey = lmuFuelLaps,
                 itemLabel = "燃料残り周回数",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(lmuFuelLaps),
-                hint = "{laps}は残り燃料で走れる周回数に置き換わります。",
+                hint =
+                    "{laps}は残り燃料で走れる周回数に置き換わります。" +
+                        "1周未満のときは「燃料は残り1周未満」と読み上げます。",
                 placeholder = "{laps}",
                 invalidInput = "あと{percent}",
                 invalidWarning = percentWarning,

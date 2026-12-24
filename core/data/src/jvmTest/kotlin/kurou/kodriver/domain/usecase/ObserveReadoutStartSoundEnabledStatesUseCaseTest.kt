@@ -31,7 +31,7 @@ class ObserveReadoutStartSoundEnabledStatesUseCaseTest {
     private val repository: ReadoutStartSoundEnabledPreferencesRepository = mockk()
 
     @Test
-    fun `初期値はLMUとACEの車両接近のみfalseそれ以外はtrueのデフォルト値を返す`() =
+    fun `初期値はLMUとACEとiRacingの車両接近などfalseそれ以外はtrueのデフォルト値を返す`() =
         runTest {
             every { repository.observeStartSoundEnabledStates() } returns MutableStateFlow(emptyMap())
             val useCase = ObserveReadoutStartSoundEnabledStatesUseCase(repository)
@@ -66,6 +66,7 @@ class ObserveReadoutStartSoundEnabledStatesUseCaseTest {
                     AcrWindowsReadoutItemKey.TyrePressure.Root to true,
                     AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
                     IracingWindowsReadoutItemKey.Flag.Root to true,
+                    IracingWindowsReadoutItemKey.VehicleApproach.Root to false,
                 ),
                 useCase().first(),
             )

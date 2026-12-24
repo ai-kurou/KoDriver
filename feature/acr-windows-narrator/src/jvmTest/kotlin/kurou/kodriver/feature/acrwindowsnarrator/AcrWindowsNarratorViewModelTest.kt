@@ -74,6 +74,7 @@ import kurou.kodriver.domain.repository.QueuePreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
@@ -137,28 +138,41 @@ class AcrWindowsNarratorViewModelTest {
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(current, false, true, false) } returns Unit
             coEvery { spokenRepository.notifySpoken(stale) } returns Unit
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
+            val expectedLog =
+                NewTelemetryLog(
                     createdAt = 1000L,
                     simulator = Simulator.AcrWindows,
                     readoutItemKey = root,
                     narratedText = "フロントレフトのブレーキ温度は500℃",
                     narrationOutcome = NarrationOutcome.SPOKEN,
                     narrationSource = NarrationSource.VOICE,
-                    telemetryJson = capture(jsons),
+                    telemetryJson = "",
                 )
-            } returns Unit
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 7000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.VOICE,
-                    telemetryJson = capture(jsons),
+                    match {
+                        it ==
+                            expectedLog.copy(telemetryJson = it.telemetryJson)
+                    },
                 )
-            } returns Unit
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            expectedLog.copy(
+                                createdAt = 7000L,
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
+                )
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolved = mutableListOf<String>()
             createViewModel(currentTimeMs = { nowMs }) { event ->
                 resolved += (event as AcrWindowsManualReadoutText).text
@@ -186,24 +200,17 @@ class AcrWindowsNarratorViewModelTest {
             coVerify(exactly = 1) { spokenRepository.notifySpoken(stale) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "フロントレフトのブレーキ温度は500℃",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.VOICE,
-                    telemetryJson = jsons.first(),
+                    expectedLog.copy(telemetryJson = jsons.first()),
                 )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 7000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.VOICE,
-                    telemetryJson = jsons.last(),
+                    expectedLog.copy(
+                        createdAt = 7000L,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        telemetryJson = jsons.last(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, spokenRepository, telemetryLogRepository)
@@ -224,26 +231,40 @@ class AcrWindowsNarratorViewModelTest {
             coEvery { spokenRepository.notifySpoken(request) } returns Unit
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "残り距離は4キロです",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.VOICE,
-                    telemetryJson = capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "残り距離は4キロです",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.VOICE,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 7000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.VOICE,
-                    telemetryJson = capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 7000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                narrationSource = NarrationSource.VOICE,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolved = mutableListOf<String>()
             createViewModel(currentTimeMs = { nowMs }) { event ->
                 resolved += (event as AcrWindowsManualReadoutText).text
@@ -267,24 +288,28 @@ class AcrWindowsNarratorViewModelTest {
             coVerify(exactly = 1) { spokenRepository.notifySpoken(request) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "残り距離は4キロです",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.VOICE,
-                    telemetryJson = jsons.first(),
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "残り距離は4キロです",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.VOICE,
+                        telemetryJson = jsons.first(),
+                    ),
                 )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 7000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.VOICE,
-                    telemetryJson = jsons.last(),
+                    NewTelemetryLog(
+                        createdAt = 7000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.VOICE,
+                        telemetryJson = jsons.last(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, spokenRepository, telemetryLogRepository)
@@ -309,15 +334,22 @@ class AcrWindowsNarratorViewModelTest {
             every { ttsEngine.speak(event, false, true, true) } returns Unit
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "今500度",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.MANUAL,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "今500度",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.MANUAL,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                json.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             createViewModel { (it as AcrWindowsManualReadoutText).text }
 
             // ACR 非選択中の依頼は読まない。
@@ -338,13 +370,15 @@ class AcrWindowsNarratorViewModelTest {
             json.forEach { telemetryJson ->
                 coVerify(exactly = 2) {
                     telemetryLogRepository.saveTelemetryLog(
-                        createdAt = 1000L,
-                        simulator = Simulator.AcrWindows,
-                        readoutItemKey = root,
-                        narratedText = "今500度",
-                        narrationOutcome = NarrationOutcome.SPOKEN,
-                        narrationSource = NarrationSource.MANUAL,
-                        telemetryJson = telemetryJson,
+                        NewTelemetryLog(
+                            createdAt = 1000L,
+                            simulator = Simulator.AcrWindows,
+                            readoutItemKey = root,
+                            narratedText = "今500度",
+                            narrationOutcome = NarrationOutcome.SPOKEN,
+                            narrationSource = NarrationSource.MANUAL,
+                            telemetryJson = telemetryJson,
+                        ),
                     )
                 }
             }
@@ -362,28 +396,40 @@ class AcrWindowsNarratorViewModelTest {
             val skippedJsons = mutableListOf<String>()
             stubPreferences()
             every { ttsEngine.speak(event, true, false, true) } returns Unit
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
+            val expectedLog =
+                NewTelemetryLog(
                     createdAt = 1000L,
                     simulator = Simulator.AcrWindows,
                     readoutItemKey = root,
                     narratedText = "過熱",
                     narrationOutcome = NarrationOutcome.QUEUED,
                     narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(queuedJsons),
+                    telemetryJson = "",
                 )
-            } returns Unit
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(skippedJsons),
+                    match {
+                        it ==
+                            expectedLog.copy(telemetryJson = it.telemetryJson)
+                    },
                 )
-            } returns Unit
+            } answers {
+                queuedJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            expectedLog.copy(
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
+                )
+            } answers {
+                skippedJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             createViewModel()
 
             // ACR 以外を選択中は車両データもステージ進捗も購読しない。
@@ -415,24 +461,16 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = queuedJsons.single(),
+                    expectedLog.copy(telemetryJson = queuedJsons.single()),
                 )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = skippedJsons.single(),
+                    expectedLog.copy(
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        telemetryJson = skippedJsons.single(),
+                    ),
                 )
             }
             confirmVerified(
@@ -461,15 +499,22 @@ class AcrWindowsNarratorViewModelTest {
             every { ttsEngine.speak(event, true, false, true) } returns Unit
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             simulator.value = Simulator.AcrWindows
             createViewModel()
 
@@ -480,13 +525,15 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = jsons.single(),
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "過熱",
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -506,15 +553,22 @@ class AcrWindowsNarratorViewModelTest {
             every { ttsEngine.speak(event, true, false, true) } returns Unit
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             simulator.value = Simulator.AcrWindows
             createViewModel()
 
@@ -528,13 +582,15 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = jsons.single(),
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "過熱",
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -553,15 +609,22 @@ class AcrWindowsNarratorViewModelTest {
             every { ttsEngine.speak(event, true, false, true) } returns Unit
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             simulator.value = Simulator.AcrWindows
             createViewModel()
 
@@ -574,13 +637,15 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = jsons.single(),
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "過熱",
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -600,15 +665,22 @@ class AcrWindowsNarratorViewModelTest {
             every { ttsEngine.speak(milestoneEvent, true, false, true) } returns Unit
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             simulator.value = Simulator.AcrWindows
             createViewModel(readoutText = { "過熱" })
 
@@ -625,13 +697,15 @@ class AcrWindowsNarratorViewModelTest {
             assertEquals(listOf(jsons[0], jsons[0]), jsons)
             coVerify(exactly = 2) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = jsons[0],
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "過熱",
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = jsons[0],
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -650,15 +724,22 @@ class AcrWindowsNarratorViewModelTest {
             val jsons = mutableListOf<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } returns Unit
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             simulator.value = Simulator.AcrWindows
             createViewModel()
             stageProgresses.emit(AcrWindowsStageProgressData(0f, 5000f))
@@ -673,13 +754,15 @@ class AcrWindowsNarratorViewModelTest {
             verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 1000L,
-                    simulator = Simulator.AcrWindows,
-                    readoutItemKey = root,
-                    narratedText = "過熱",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = jsons.single(),
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "過熱",
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)

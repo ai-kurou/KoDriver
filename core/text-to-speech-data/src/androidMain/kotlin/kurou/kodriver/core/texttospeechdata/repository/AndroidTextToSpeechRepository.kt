@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kurou.kodriver.domain.model.ANDROID_AUDIO_USAGE_DEFAULT
 import kurou.kodriver.domain.model.AndroidAudioUsage
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.model.TextToSpeechUnavailableReason
 import kurou.kodriver.domain.model.VOICE_PITCH_MAX
 import kurou.kodriver.domain.model.VOICE_PITCH_MIN
@@ -121,17 +122,13 @@ internal class AndroidTextToSpeechRepository(
     override suspend fun speak(
         text: String,
         queue: Boolean,
-        volume: Int,
-        voiceId: String,
-        speed: Float,
-        pitch: Float,
-        audioUsage: AndroidAudioUsage?,
+        options: SpeechOptions,
     ) {
         if (text.isBlank()) return
         val engine = ensureInitialized() ?: return
         // 用途の解決はDataStoreを読むsuspendポイントのため、発話の登録（pendingUtterances）や
         // 既存発話の完了処理より前に行い、ここでキャンセルされても中途半端な状態を残さない。
-        val resolvedAudioUsage = audioUsage ?: resolveAudioUsageOrDefault()
+        val resolvedAudioUsage = options.audioUsage ?: resolveAudioUsageOrDefault()
         val audioAttributes = audioAttributesFactory(resolvedAudioUsage)
         val utteranceId = "kodriver_tts_${utteranceIdSequence.incrementAndGet()}"
         val completed = CompletableDeferred<Unit>()
@@ -145,15 +142,15 @@ internal class AndroidTextToSpeechRepository(
                     // speak()呼び出しがonStop通知を待ち続けないよう、ここで明示的に完了させる。
                     completePendingUtterancesExcept(utteranceId)
                 }
-                applyVoice(engine, voiceId)
-                applySpeed(engine, speed.coerceIn(VOICE_SPEED_MIN, VOICE_SPEED_MAX))
-                applyPitch(engine, pitch.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX))
+                applyVoice(engine, options.voiceId)
+                applySpeed(engine, options.speed.coerceIn(VOICE_SPEED_MIN, VOICE_SPEED_MAX))
+                applyPitch(engine, options.pitch.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX))
                 applyAudioUsage(engine, resolvedAudioUsage, audioAttributes)
                 val speakResult =
                     engine.speak(
                         text,
                         if (queue) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH,
-                        volumeParamsFactory(volume.coerceIn(0, 100) / VOLUME_SCALE),
+                        volumeParamsFactory(options.volume.coerceIn(0, 100) / VOLUME_SCALE),
                         utteranceId,
                     )
                 if (speakResult != TextToSpeech.SUCCESS) {

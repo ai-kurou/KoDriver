@@ -7,16 +7,23 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 
 class IracingWindowsAutoReadoutSettingsResetterTest {
     private val flagPreferencesRepository: IracingWindowsFlagPreferencesRepository = mockk()
     private val flagReadoutTextPreferencesRepository: IracingWindowsFlagReadoutTextPreferencesRepository = mockk()
+    private val vehicleApproachPreferencesRepository: IracingWindowsVehicleApproachPreferencesRepository = mockk()
+    private val vehicleApproachReadoutTextPreferencesRepository:
+        IracingWindowsVehicleApproachReadoutTextPreferencesRepository = mockk()
     private val resetter =
         IracingWindowsAutoReadoutSettingsResetter(
             flagPreferencesRepository = flagPreferencesRepository,
             flagReadoutTextPreferencesRepository = flagReadoutTextPreferencesRepository,
+            vehicleApproachPreferencesRepository = vehicleApproachPreferencesRepository,
+            vehicleApproachReadoutTextPreferencesRepository = vehicleApproachReadoutTextPreferencesRepository,
         )
 
     @Test
@@ -24,12 +31,21 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
         runTest {
             coEvery { flagPreferencesRepository.resetToDefault() } returns Unit
             coEvery { flagReadoutTextPreferencesRepository.resetToDefault() } returns Unit
+            coEvery { vehicleApproachPreferencesRepository.resetToDefault() } returns Unit
+            coEvery { vehicleApproachReadoutTextPreferencesRepository.resetToDefault() } returns Unit
 
             resetter.resetToDefault()
 
             coVerify(exactly = 1) { flagPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { flagReadoutTextPreferencesRepository.resetToDefault() }
-            confirmVerified(flagPreferencesRepository, flagReadoutTextPreferencesRepository)
+            coVerify(exactly = 1) { vehicleApproachPreferencesRepository.resetToDefault() }
+            coVerify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.resetToDefault() }
+            confirmVerified(
+                flagPreferencesRepository,
+                flagReadoutTextPreferencesRepository,
+                vehicleApproachPreferencesRepository,
+                vehicleApproachReadoutTextPreferencesRepository,
+            )
         }
 
     @Test
@@ -40,6 +56,11 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             assertFailsWith<IllegalStateException> { resetter.resetToDefault() }
 
             coVerify(exactly = 1) { flagPreferencesRepository.resetToDefault() }
-            confirmVerified(flagPreferencesRepository, flagReadoutTextPreferencesRepository)
+            confirmVerified(
+                flagPreferencesRepository,
+                flagReadoutTextPreferencesRepository,
+                vehicleApproachPreferencesRepository,
+                vehicleApproachReadoutTextPreferencesRepository,
+            )
         }
 }

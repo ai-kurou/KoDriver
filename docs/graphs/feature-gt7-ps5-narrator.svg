@@ -106,7 +106,7 @@
 <polygon fill="black" stroke="black" points="216.53,-106.66 206.09,-108.45 215.37,-113.56 216.53,-106.66"/>
 </g>
 <!-- :feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:debug&#45;domain -->
-<g id="edge11" class="edge">
+<g id="edge13" class="edge">
 <title>:feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:debug&#45;domain</title>
 <path fill="none" stroke="black" d="M462.42,-142.79C432.85,-133.3 396.56,-121.64 365.89,-111.8"/>
 <polygon fill="black" stroke="black" points="367.33,-108.58 356.74,-108.86 365.19,-115.25 367.33,-108.58"/>
@@ -118,25 +118,25 @@
 <polygon fill="black" stroke="black" points="442.71,-47.66 446.02,-37.59 437.16,-43.4 442.71,-47.66"/>
 </g>
 <!-- :feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:gt7&#45;ps5&#45;domain -->
-<g id="edge10" class="edge">
+<g id="edge12" class="edge">
 <title>:feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:gt7&#45;ps5&#45;domain</title>
 <path fill="none" stroke="black" d="M519.12,-142.97C519.12,-135.87 519.12,-127.54 519.12,-119.65"/>
 <polygon fill="black" stroke="black" points="522.63,-119.76 519.13,-109.76 515.63,-119.76 522.63,-119.76"/>
 </g>
 <!-- :feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain -->
-<g id="edge12" class="edge">
+<g id="edge9" class="edge">
 <title>:feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:manual&#45;readout&#45;domain</title>
 <path fill="none" stroke="black" d="M574.79,-142.79C603.69,-133.34 639.13,-121.74 669.16,-111.92"/>
 <polygon fill="black" stroke="black" points="670.09,-115.3 678.51,-108.86 667.92,-108.65 670.09,-115.3"/>
 </g>
 <!-- :feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:narrator -->
-<g id="edge13" class="edge">
+<g id="edge10" class="edge">
 <title>:feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:narrator</title>
 <path fill="none" stroke="black" d="M617.69,-147.89C682.07,-138.76 768.14,-125.47 852.95,-108.35"/>
 <polygon fill="black" stroke="black" points="853.51,-111.8 862.61,-106.37 852.11,-104.94 853.51,-111.8"/>
 </g>
 <!-- :feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain -->
-<g id="edge9" class="edge">
+<g id="edge11" class="edge">
 <title>:feature:gt7&#45;ps5&#45;narrator&#45;&gt;:core:telemetry&#45;log&#45;domain</title>
 <path fill="none" stroke="black" d="M617.83,-150.94C710.42,-141.26 853.04,-125.72 986.27,-108.35"/>
 <polygon fill="black" stroke="black" points="986.52,-111.85 995.98,-107.08 985.61,-104.91 986.52,-111.85"/>

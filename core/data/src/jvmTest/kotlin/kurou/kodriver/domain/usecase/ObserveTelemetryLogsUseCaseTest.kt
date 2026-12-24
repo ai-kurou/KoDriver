@@ -16,6 +16,7 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.ObserveTelemetryLogsUseCase
@@ -53,13 +54,15 @@ private fun createTelemetryLogRepository(
     ).forEach { log ->
         coEvery {
             repository.saveTelemetryLog(
-                log.createdAt,
-                log.simulator,
-                log.readoutItemKey,
-                log.narratedText,
-                log.narrationOutcome,
-                log.narrationSource,
-                log.telemetryJson,
+                NewTelemetryLog(
+                    log.createdAt,
+                    log.simulator,
+                    log.readoutItemKey,
+                    log.narratedText,
+                    log.narrationOutcome,
+                    log.narrationSource,
+                    log.telemetryJson,
+                ),
             )
         } answers {
             val nextId = (logs.value.maxOfOrNull { it.id } ?: 0) + 1
@@ -91,13 +94,15 @@ class ObserveTelemetryLogsUseCaseTest {
             assertEquals(emptyList(), useCase().first())
 
             repository.saveTelemetryLog(
-                createdAt = 2000L,
-                simulator = Simulator.LmuWindows,
-                readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                narratedText = "イエローフラッグ",
-                narrationOutcome = NarrationOutcome.QUEUED,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson = """{"currentLap":2}""",
+                NewTelemetryLog(
+                    createdAt = 2000L,
+                    simulator = Simulator.LmuWindows,
+                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                    narratedText = "イエローフラッグ",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = """{"currentLap":2}""",
+                ),
             )
             assertEquals(
                 listOf(
@@ -117,13 +122,15 @@ class ObserveTelemetryLogsUseCaseTest {
             verify(exactly = 2) { repository.observeTelemetryLogs() }
             coVerify(exactly = 1) {
                 repository.saveTelemetryLog(
-                    createdAt = 2000L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "イエローフラッグ",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = """{"currentLap":2}""",
+                    NewTelemetryLog(
+                        createdAt = 2000L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                        narratedText = "イエローフラッグ",
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = """{"currentLap":2}""",
+                    ),
                 )
             }
             confirmVerified(repository)

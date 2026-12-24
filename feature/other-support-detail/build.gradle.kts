@@ -6,15 +6,6 @@ kotlin {
     android {
         namespace = "kurou.kodriver.feature.othersupportdetail"
     }
-
-    sourceSets {
-        commonMain.dependencies {
-            implementation(project(":core:designsystem"))
-        }
-        jvmTest.dependencies {
-            implementation(libs.mockk)
-        }
-    }
 }
 
 compose.resources {

@@ -37,6 +37,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachEna
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartRightReadoutTextUseCase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
 import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
 import kurou.kodriver.domain.repository.TextToSpeechRepository
@@ -454,7 +455,9 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             viewModel.readoutTextSettings.onPreviewClicked("注意")
             viewModel.readoutTextSettings.onPreviewClicked("注意")
             coVerify(exactly = 0) { ttsEngine.playStartSound(LmuWindowsReadoutItemKey.VehicleApproach.Root) }
-            coVerify(exactly = 0) { textToSpeechRepository.speak("注意", false, 60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f) }
+            coVerify(
+                exactly = 0,
+            ) { textToSpeechRepository.speak("注意", false, SpeechOptions(60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f)) }
             verify(exactly = 0) { volumes.volume() }
             verify(exactly = 1) { thresholdsRepository.observeLateralThresholdMeters() }
             verify(exactly = 1) { thresholdsRepository.observeLongitudinalThresholdMeters() }

@@ -112,6 +112,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
@@ -224,15 +225,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, false, true, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.LmuWindows,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.LmuWindows,
+                                event.readoutItemKey,
+                                event.text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             val spoken =
                 createProcessor().processManualReadout(
@@ -248,13 +256,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, false, true, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.LmuWindows,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        100L,
+                        Simulator.LmuWindows,
+                        event.readoutItemKey,
+                        event.text,
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -267,27 +277,36 @@ class LmuWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.LmuWindows,
+                                event.readoutItemKey,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             assertFalse(createProcessor().processManualReadout(listOf(event), 0L, logContext()))
 
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.LmuWindows,
+                        event.readoutItemKey,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -314,15 +333,22 @@ class LmuWindowsNarratorEventProcessorTest {
                 every { ttsEngine.speak(resolved, false, true) } just Runs
                 coEvery {
                     telemetryLogRepository.saveTelemetryLog(
-                        123L,
-                        Simulator.LmuWindows,
-                        key,
-                        text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.MANUAL,
-                        capture(json),
+                        match {
+                            it ==
+                                NewTelemetryLog(
+                                    123L,
+                                    Simulator.LmuWindows,
+                                    key,
+                                    text,
+                                    NarrationOutcome.SPOKEN,
+                                    NarrationSource.MANUAL,
+                                    it.telemetryJson,
+                                )
+                        },
                     )
-                } just Runs
+                } answers {
+                    json.captured = firstArg<NewTelemetryLog>().telemetryJson
+                }
                 createProcessor().processManualReadout(
                     listOf(event),
                     123L,
@@ -335,13 +361,15 @@ class LmuWindowsNarratorEventProcessorTest {
                 verify(exactly = 1) { ttsEngine.speak(resolved, false, true) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        123L,
-                        Simulator.LmuWindows,
-                        key,
-                        text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.MANUAL,
-                        json.captured,
+                        NewTelemetryLog(
+                            123L,
+                            Simulator.LmuWindows,
+                            key,
+                            text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.MANUAL,
+                            json.captured,
+                        ),
                     )
                 }
                 confirmVerified(ttsEngine, telemetryLogRepository)
@@ -362,26 +390,40 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(warning.withResolvedText(warning.narratedText), true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.LmuWindows,
-                    key,
-                    manual.narratedText,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    capture(logs),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123L,
+                                Simulator.LmuWindows,
+                                key,
+                                manual.narratedText,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                logs.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.LmuWindows,
-                    key,
-                    warning.narratedText,
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(logs),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123L,
+                                Simulator.LmuWindows,
+                                key,
+                                warning.narratedText,
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                logs.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             processor.processManualReadout(listOf(manual), 123L, logContext())
             processor.processTyreWear(
                 tyreWear(frontLeft = 0.4),
@@ -398,24 +440,28 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(warning.withResolvedText(warning.narratedText), true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.LmuWindows,
-                    key,
-                    manual.narratedText,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    logs[0],
+                    NewTelemetryLog(
+                        123L,
+                        Simulator.LmuWindows,
+                        key,
+                        manual.narratedText,
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.MANUAL,
+                        logs[0],
+                    ),
                 )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.LmuWindows,
-                    key,
-                    warning.narratedText,
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    logs[1],
+                    NewTelemetryLog(
+                        123L,
+                        Simulator.LmuWindows,
+                        key,
+                        warning.narratedText,
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        logs[1],
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -429,15 +475,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(LmuWindowsCarLeft(resolvedText = "カーレフト"), queue = false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor()
 
             processor.processVehicleApproach(
@@ -467,13 +520,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsCarLeft(resolvedText = "カーレフト"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                        narratedText = "カーレフト",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -490,15 +545,23 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(LmuWindowsCarLeft(resolvedText = "カーレフト"), queue = false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = observedAtMs,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = readoutItemKey,
-                    narratedText = narratedText,
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = observedAtMs,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = readoutItemKey,
+                                narratedText = narratedText,
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } throws RuntimeException("db error")
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+                throw RuntimeException("db error")
+            }
 
             createProcessor().processVehicleApproach(
                 vehicleApproach = leftVehicleApproach(distance = 3.0),
@@ -513,13 +576,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsCarLeft(resolvedText = "カーレフト"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = observedAtMs,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = readoutItemKey,
-                    narratedText = narratedText,
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJsonSlot.captured,
+                    NewTelemetryLog(
+                        createdAt = observedAtMs,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = readoutItemKey,
+                        narratedText = narratedText,
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJsonSlot.captured,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -538,15 +603,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.TyreWear.Root,
-                    narratedText = "閾値50%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.TyreWear.Root,
+                                narratedText = "閾値50%です",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor { "閾値50%です" }
 
             processor.processTyreWear(
@@ -589,13 +661,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.TyreWear.Root,
-                    narratedText = "閾値50%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.TyreWear.Root,
+                        narratedText = "閾値50%です",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -614,15 +688,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.BrakeTemperature.Root,
-                    narratedText = "閾値700℃です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.BrakeTemperature.Root,
+                                narratedText = "閾値700℃です",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor { "閾値700℃です" }
 
             processor.processBrakeTemperature(
@@ -668,13 +749,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.BrakeTemperature.Root,
-                    narratedText = "閾値700℃です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.BrakeTemperature.Root,
+                        narratedText = "閾値700℃です",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -693,15 +776,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
-                    narratedText = "閾値50%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
+                                narratedText = "閾値50%です",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor { "閾値50%です" }
 
             processor.processRemainingVirtualEnergy(
@@ -744,13 +834,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
-                    narratedText = "閾値50%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
+                        narratedText = "閾値50%です",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -769,15 +861,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
-                    narratedText = "閾値50%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
+                                narratedText = "閾値50%です",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor { "閾値50%です" }
 
             processor.processRemainingVirtualEnergy(
@@ -802,13 +901,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
-                    narratedText = "閾値50%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root,
+                        narratedText = "閾値50%です",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -822,15 +923,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(LmuWindowsBlueFlag(resolvedText = "ブルーフラッグ"), queue = false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "ブルーフラッグ",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                                narratedText = "ブルーフラッグ",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor()
 
             processor.processRaceFlags(
@@ -859,13 +967,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsBlueFlag(resolvedText = "ブルーフラッグ"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "ブルーフラッグ",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                        narratedText = "ブルーフラッグ",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -879,15 +989,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(LmuWindowsBlueFlag(resolvedText = "ブルーフラッグ"), queue = false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "ブルーフラッグ",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                                narratedText = "ブルーフラッグ",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             createProcessor().processRaceFlags(
                 raceFlags = raceFlags(playerFlag = PrimaryFlag.BLUE),
@@ -903,13 +1020,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsBlueFlag(resolvedText = "ブルーフラッグ"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "ブルーフラッグ",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJsonSlot.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                        narratedText = "ブルーフラッグ",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJsonSlot.captured,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -925,15 +1044,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.MyBestLap.Root,
-                    narratedText = "自己ベストラップ更新 1分23秒456",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.MyBestLap.Root,
+                                narratedText = "自己ベストラップ更新 1分23秒456",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             createProcessor().processMyBestLap(
                 telemetry = fakeTelemetryData(),
@@ -951,13 +1077,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.MyBestLap.Root,
-                    narratedText = "自己ベストラップ更新 1分23秒456",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJsonSlot.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.MyBestLap.Root,
+                        narratedText = "自己ベストラップ更新 1分23秒456",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJsonSlot.captured,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -973,15 +1101,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
-                    narratedText = "オーバーヒート",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
+                                narratedText = "オーバーヒート",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             createProcessor().processVehicleDamage(
                 vehicleDamage = vehicleDamage(overheating = true),
@@ -997,13 +1132,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsOverheating(resolvedText = "オーバーヒート"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
-                    narratedText = "オーバーヒート",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJsonSlot.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
+                        narratedText = "オーバーヒート",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJsonSlot.captured,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1019,15 +1156,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
-                    narratedText = "オーバーヒート",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
+                                narratedText = "オーバーヒート",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor()
 
             processor.processVehicleDamage(
@@ -1056,13 +1200,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsOverheating(resolvedText = "オーバーヒート"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
-                    narratedText = "オーバーヒート",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
+                        narratedText = "オーバーヒート",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1078,15 +1224,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
-                    narratedText = "タイヤ脱落",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
+                                narratedText = "タイヤ脱落",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor()
 
             processor.processTyreDetached(
@@ -1127,13 +1280,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsTyreDetached(resolvedText = "タイヤ脱落"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
-                    narratedText = "タイヤ脱落",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.VehicleDamage.Root,
+                        narratedText = "タイヤ脱落",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1156,15 +1311,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "タイヤ交換まであと2周",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                                narratedText = "タイヤ交換まであと2周",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor { "タイヤ交換まであと2周" }
 
             processor.processPitTiming(
@@ -1199,13 +1361,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "タイヤ交換まであと2周",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                        narratedText = "タイヤ交換まであと2周",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1228,15 +1392,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "あと2周でピットへ",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                                narratedText = "あと2周でピットへ",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor { "あと2周でピットへ" }
 
             processor.processPitTiming(
@@ -1274,13 +1445,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "あと2周でピットへ",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                        narratedText = "あと2周でピットへ",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1292,15 +1465,22 @@ class LmuWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             createProcessor { null }.processPitTiming(
                 snapshot = pitTimingSnapshot(tyreWear = tyreWear(frontLeft = 0.3)),
@@ -1313,13 +1493,15 @@ class LmuWindowsNarratorEventProcessorTest {
 
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1335,15 +1517,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.currentIsManual } returns false
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor()
 
             processor.processVehicleApproach(
@@ -1366,13 +1555,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                        narratedText = "カーレフト",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1386,13 +1577,18 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(newEvent.withResolvedText("カーレフト"), queue = true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot()),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
             } just Runs
             val processor = createProcessor()
@@ -1410,13 +1606,18 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(newEvent.withResolvedText("カーレフト"), queue = true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot()),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1432,13 +1633,18 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(newEvent.withResolvedText("カーレフト"), queue = false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.INTERRUPTED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot()),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.INTERRUPTED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
             } just Runs
             val processor = createProcessor()
@@ -1457,13 +1663,18 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.INTERRUPTED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot()),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.INTERRUPTED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1478,13 +1689,18 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(capture(spokenEvents), queue = false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 100L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot()),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 100L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
             } answers {
                 saveCount += 1
@@ -1492,13 +1708,18 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot()),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
             } answers { saveCount += 1 }
             val processor = createProcessor()
@@ -1529,24 +1750,34 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 2) { ttsEngine.speak(LmuWindowsCarLeft(resolvedText = "カーレフト"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 100L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot()),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 100L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "カーレフト",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot()),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "カーレフト",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -1560,15 +1791,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(LmuWindowsBlueFlag(resolvedText = "後続に譲ってください"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "後続に譲ってください",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                                narratedText = "後続に譲ってください",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { "後続に譲ってください" }.processRaceFlags(
                 raceFlags = raceFlags(playerFlag = PrimaryFlag.BLUE),
                 events = listOf(LmuWindowsBlueFlag()),
@@ -1581,13 +1819,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsBlueFlag(resolvedText = "後続に譲ってください"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "後続に譲ってください",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                        narratedText = "後続に譲ってください",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1599,15 +1839,22 @@ class LmuWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { null }.processRaceFlags(
                 raceFlags = raceFlags(playerFlag = PrimaryFlag.BLUE),
                 events = listOf(LmuWindowsBlueFlag()),
@@ -1618,13 +1865,15 @@ class LmuWindowsNarratorEventProcessorTest {
             )
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1638,15 +1887,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(LmuWindowsCarRight(resolvedText = "後続に譲ってください"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "後続に譲ってください",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "後続に譲ってください",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { "後続に譲ってください" }.processVehicleApproach(
                 vehicleApproach = leftVehicleApproach(distance = 3.0),
                 events = listOf(LmuWindowsCarRight()),
@@ -1659,13 +1915,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsCarRight(resolvedText = "後続に譲ってください"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "後続に譲ってください",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                        narratedText = "後続に譲ってください",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1677,15 +1935,22 @@ class LmuWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { null }.processVehicleApproach(
                 vehicleApproach = leftVehicleApproach(distance = 3.0),
                 events = listOf(LmuWindowsCarRight()),
@@ -1696,13 +1961,15 @@ class LmuWindowsNarratorEventProcessorTest {
             )
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1718,15 +1985,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "後続に譲ってください",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "後続に譲ってください",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { "後続に譲ってください" }.processVehicleApproach(
                 vehicleApproach = leftVehicleApproach(distance = 3.0),
                 events = listOf(LmuWindowsCarLeftSustained()),
@@ -1741,13 +2015,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "後続に譲ってください",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                        narratedText = "後続に譲ってください",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1763,15 +2039,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "後続に譲ってください",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                                narratedText = "後続に譲ってください",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { "後続に譲ってください" }.processVehicleApproach(
                 vehicleApproach = leftVehicleApproach(distance = 3.0),
                 events = listOf(LmuWindowsCarRightSustained()),
@@ -1786,13 +2069,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
-                    narratedText = "後続に譲ってください",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.VehicleApproach.Root,
+                        narratedText = "後続に譲ってください",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1807,15 +2092,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingFuel.Root,
-                    narratedText = "燃料20%",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.RemainingFuel.Root,
+                                narratedText = "燃料20%",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { "燃料20%" }.processRemainingFuel(
                 fuel = LmuWindowsRemainingFuelData(remainingPercent = 10),
                 events = listOf(LmuWindowsRemainingFuelWarning(20)),
@@ -1829,13 +2121,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.RemainingFuel.Root,
-                    narratedText = "燃料20%",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.RemainingFuel.Root,
+                        narratedText = "燃料20%",
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1855,15 +2149,22 @@ class LmuWindowsNarratorEventProcessorTest {
                 Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.TyreTemperature.Root,
-                    narratedText = "タイヤを冷やして",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.TyreTemperature.Root,
+                                narratedText = "タイヤを冷やして",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val context = logContext()
             createProcessor { "タイヤを冷やして" }.processTyreTemperature(
                 input =
@@ -1893,13 +2194,15 @@ class LmuWindowsNarratorEventProcessorTest {
             ) { ttsEngine.speak(LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT, "タイヤを冷やして"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.TyreTemperature.Root,
-                    narratedText = "タイヤを冷やして",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJsonSlot.captured,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.TyreTemperature.Root,
+                        narratedText = "タイヤを冷やして",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJsonSlot.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1913,15 +2216,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT, "タイヤを温めて"), queue = false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.TyreTemperature.Root,
-                    narratedText = "タイヤを温めて",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.TyreTemperature.Root,
+                                narratedText = "タイヤを温めて",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val context = logContext()
             createProcessor { "タイヤを温めて" }.processTyreTemperature(
                 input =
@@ -1949,13 +2259,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT, "タイヤを温めて"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.TyreTemperature.Root,
-                    narratedText = "タイヤを温めて",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJsonSlot.captured,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.TyreTemperature.Root,
+                        narratedText = "タイヤを温めて",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJsonSlot.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1988,15 +2300,22 @@ class LmuWindowsNarratorEventProcessorTest {
                 coEvery { speakText(text, volume = 40) } just Runs
                 coEvery {
                     telemetryLogRepository.saveTelemetryLog(
-                        createdAt = 200L,
-                        simulator = Simulator.LmuWindows,
-                        readoutItemKey = key,
-                        narratedText = text,
-                        narrationOutcome = NarrationOutcome.QUEUED,
-                        narrationSource = NarrationSource.AUTO,
-                        telemetryJson = capture(telemetryJsonSlot),
+                        match {
+                            it ==
+                                NewTelemetryLog(
+                                    createdAt = 200L,
+                                    simulator = Simulator.LmuWindows,
+                                    readoutItemKey = key,
+                                    narratedText = text,
+                                    narrationOutcome = NarrationOutcome.QUEUED,
+                                    narrationSource = NarrationSource.AUTO,
+                                    telemetryJson = it.telemetryJson,
+                                )
+                        },
                     )
-                } just Runs
+                } answers {
+                    telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+                }
             }
             val context = logContext()
             createProcessor(speaker::readoutText).processTyreTemperature(
@@ -2032,13 +2351,15 @@ class LmuWindowsNarratorEventProcessorTest {
                 coVerify(exactly = 1) { speakText(text, volume = 40) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        createdAt = 200L,
-                        simulator = Simulator.LmuWindows,
-                        readoutItemKey = key,
-                        narratedText = text,
-                        narrationOutcome = NarrationOutcome.QUEUED,
-                        narrationSource = NarrationSource.AUTO,
-                        telemetryJson = telemetryJsonSlot.captured,
+                        NewTelemetryLog(
+                            createdAt = 200L,
+                            simulator = Simulator.LmuWindows,
+                            readoutItemKey = key,
+                            narratedText = text,
+                            narrationOutcome = NarrationOutcome.QUEUED,
+                            narrationSource = NarrationSource.AUTO,
+                            telemetryJson = telemetryJsonSlot.captured,
+                        ),
                     )
                 }
             }
@@ -2082,15 +2403,22 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = key,
-                    narratedText = "判定時の本文",
-                    narrationOutcome = NarrationOutcome.QUEUED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = key,
+                                narratedText = "判定時の本文",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val processor = createProcessor(speaker::readoutText)
             processor.processVehicleDamage(
                 vehicleDamage = vehicleDamage(overheating = true),
@@ -2123,13 +2451,15 @@ class LmuWindowsNarratorEventProcessorTest {
             telemetryJsons.distinct().forEach { telemetryJson ->
                 coVerify(exactly = telemetryJsons.count { it == telemetryJson }) {
                     telemetryLogRepository.saveTelemetryLog(
-                        createdAt = 200L,
-                        simulator = Simulator.LmuWindows,
-                        readoutItemKey = key,
-                        narratedText = "判定時の本文",
-                        narrationOutcome = NarrationOutcome.QUEUED,
-                        narrationSource = NarrationSource.AUTO,
-                        telemetryJson = telemetryJson,
+                        NewTelemetryLog(
+                            createdAt = 200L,
+                            simulator = Simulator.LmuWindows,
+                            readoutItemKey = key,
+                            narratedText = "判定時の本文",
+                            narrationOutcome = NarrationOutcome.QUEUED,
+                            narrationSource = NarrationSource.AUTO,
+                            telemetryJson = telemetryJson,
+                        ),
                     )
                 }
             }
@@ -2152,15 +2482,22 @@ class LmuWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { " \t\n" }.processRaceFlags(
                 raceFlags = raceFlags(playerFlag = PrimaryFlag.BLUE),
                 events = listOf(LmuWindowsBlueFlag()),
@@ -2173,13 +2510,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 0) { ttsEngine.speak(LmuWindowsBlueFlag(" \t\n"), queue = false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2197,29 +2536,42 @@ class LmuWindowsNarratorEventProcessorTest {
             val resolvedEvents = mutableListOf<SpeechEvent>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(resolvedEvent, false) } just Runs
+            val expectedLog =
+                NewTelemetryLog(
+                    createdAt = 100L,
+                    simulator = Simulator.LmuWindows,
+                    readoutItemKey = key,
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = "",
+                )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.LmuWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(skippedJson),
+                    match {
+                        it ==
+                            expectedLog.copy(telemetryJson = it.telemetryJson)
+                    },
                 )
-            } just Runs
+            } answers {
+                skippedJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             listOf(100L, 200L).forEach { time ->
                 coEvery {
                     telemetryLogRepository.saveTelemetryLog(
-                        time,
-                        Simulator.LmuWindows,
-                        key,
-                        "復旧",
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        capture(spokenJsons),
+                        match {
+                            it ==
+                                expectedLog.copy(
+                                    createdAt = time,
+                                    narratedText = "復旧",
+                                    narrationOutcome = NarrationOutcome.SPOKEN,
+                                    telemetryJson = it.telemetryJson,
+                                )
+                        },
                     )
-                } just Runs
+                } answers {
+                    spokenJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+                }
             }
             val processor =
                 createProcessor { event ->
@@ -2255,25 +2607,18 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 2) { ttsEngine.speak(resolvedEvent, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.LmuWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    skippedJson.captured,
+                    expectedLog.copy(telemetryJson = skippedJson.captured),
                 )
             }
             listOf(100L, 200L).forEachIndexed { index, time ->
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        time,
-                        Simulator.LmuWindows,
-                        key,
-                        "復旧",
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        spokenJsons[index],
+                        expectedLog.copy(
+                            createdAt = time,
+                            narratedText = "復旧",
+                            narrationOutcome = NarrationOutcome.SPOKEN,
+                            telemetryJson = spokenJsons[index],
+                        ),
                     )
                 }
             }
@@ -2311,13 +2656,18 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 0) { ttsEngine.speak(event, false) }
             coVerify(exactly = 0) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.LmuWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    match { it.isNotEmpty() },
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.LmuWindows,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            ) && it.telemetryJson.let { it.isNotEmpty() }
+                    },
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2336,15 +2686,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.BrakeWear.Root,
-                    narratedText = "残量20%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.BrakeWear.Root,
+                                narratedText = "残量20%です",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor { "残量20%です" }
 
             processor.processBrakeWear(
@@ -2388,13 +2745,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.BrakeWear.Root,
-                    narratedText = "残量20%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJsonSlot.captured,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.BrakeWear.Root,
+                        narratedText = "残量20%です",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJsonSlot.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2413,15 +2772,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.BrakeWear.Root,
-                    narratedText = "残量20%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 200L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.BrakeWear.Root,
+                                narratedText = "残量20%です",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor { "残量20%です" }
 
             processor.processBrakeWear(
@@ -2450,13 +2816,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.BrakeWear.Root,
-                    narratedText = "残量20%です",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJsonSlot.captured,
+                    NewTelemetryLog(
+                        createdAt = 200L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.BrakeWear.Root,
+                        narratedText = "残量20%です",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJsonSlot.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2474,28 +2842,37 @@ class LmuWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "手動",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.LmuWindows,
+                                key,
+                                "手動",
+                                NarrationOutcome.INTERRUPTED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processManualReadout(listOf(event), 0L, logContext())
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) { ttsEngine.currentIsManual }
             verify(exactly = 1) { ttsEngine.speak(resolved, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "手動",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.LmuWindows,
+                        key,
+                        "手動",
+                        NarrationOutcome.INTERRUPTED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2513,28 +2890,37 @@ class LmuWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "手動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.LmuWindows,
+                                key,
+                                "手動",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processManualReadout(listOf(event), 0L, logContext())
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) { ttsEngine.currentIsManual }
             verify(exactly = 1) { ttsEngine.speak(resolved, true, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "手動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.LmuWindows,
+                        key,
+                        "手動",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2550,15 +2936,22 @@ class LmuWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "自動",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.LmuWindows,
+                                key,
+                                "自動",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processDebugReadout(
                 request = request,
                 autoReadoutOrder = listOf(key),
@@ -2570,13 +2963,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "自動",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.LmuWindows,
+                        key,
+                        "自動",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2594,15 +2989,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(event, true, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "自動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.LmuWindows,
+                                key,
+                                "自動",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processDebugReadout(
                 request = request,
                 autoReadoutOrder = listOf(key),
@@ -2613,13 +3015,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(event, true, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.LmuWindows,
-                    key,
-                    "自動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.LmuWindows,
+                        key,
+                        "自動",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2642,15 +3046,22 @@ class LmuWindowsNarratorEventProcessorTest {
             every { ttsEngine.speak(event, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.LmuWindows,
-                    key,
-                    request.text,
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.LmuWindows,
+                                key,
+                                request.text,
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val context = logContext()
             createProcessor().processDebugReadout(
                 request = request,
@@ -2667,13 +3078,15 @@ class LmuWindowsNarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(event, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.LmuWindows,
-                    key,
-                    request.text,
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    telemetryJson.captured,
+                    NewTelemetryLog(
+                        100L,
+                        Simulator.LmuWindows,
+                        key,
+                        request.text,
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        telemetryJson.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2696,15 +3109,22 @@ class LmuWindowsNarratorEventProcessorTest {
             } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "給油まであと2周",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                                narratedText = "給油まであと2周",
+                                narrationOutcome = NarrationOutcome.SPOKEN,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor { "給油まであと2周" }
 
             processor.processPitTiming(
@@ -2743,13 +3163,15 @@ class LmuWindowsNarratorEventProcessorTest {
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "給油まであと2周",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = telemetryJson,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                        narratedText = "給油まであと2周",
+                        narrationOutcome = NarrationOutcome.SPOKEN,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = telemetryJson,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -2761,15 +3183,22 @@ class LmuWindowsNarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 0L,
+                                simulator = Simulator.LmuWindows,
+                                readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             createProcessor { null }.processPitTiming(
                 snapshot = pitTimingSnapshot(tyreWear = tyreWear(frontLeft = 0.3)),
@@ -2782,13 +3211,15 @@ class LmuWindowsNarratorEventProcessorTest {
 
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 0L,
-                    simulator = Simulator.LmuWindows,
-                    readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
-                    narratedText = "",
-                    narrationOutcome = NarrationOutcome.SKIPPED,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = json.captured,
+                    NewTelemetryLog(
+                        createdAt = 0L,
+                        simulator = Simulator.LmuWindows,
+                        readoutItemKey = LmuWindowsReadoutItemKey.PitTiming.Root,
+                        narratedText = "",
+                        narrationOutcome = NarrationOutcome.SKIPPED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)

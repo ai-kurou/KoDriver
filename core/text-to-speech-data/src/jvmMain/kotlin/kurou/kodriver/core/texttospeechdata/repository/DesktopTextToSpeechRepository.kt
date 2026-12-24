@@ -7,7 +7,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kurou.kodriver.core.texttospeechdata.windows.SapiSpeechSynthesizer
 import kurou.kodriver.core.texttospeechdata.windows.SpeechSynthesizer
-import kurou.kodriver.domain.model.AndroidAudioUsage
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.model.TextToSpeechUnavailableReason
 import kurou.kodriver.domain.model.VOICE_PITCH_MAX
 import kurou.kodriver.domain.model.VOICE_PITCH_MIN
@@ -60,21 +60,17 @@ internal class DesktopTextToSpeechRepository(
     override suspend fun speak(
         text: String,
         queue: Boolean,
-        volume: Int,
-        voiceId: String,
-        speed: Float,
-        pitch: Float,
-        audioUsage: AndroidAudioUsage?,
+        options: SpeechOptions,
     ) {
         if (text.isBlank()) return
         runInterruptible(Dispatchers.IO) {
             synthesizer.speak(
                 text,
                 queue,
-                volume.coerceIn(0, 100),
-                voiceId,
-                speed.coerceIn(VOICE_SPEED_MIN, VOICE_SPEED_MAX),
-                pitch.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX),
+                options.volume.coerceIn(0, 100),
+                options.voiceId,
+                options.speed.coerceIn(VOICE_SPEED_MIN, VOICE_SPEED_MAX),
+                options.pitch.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX),
             )
         }
     }

@@ -16,7 +16,7 @@
 
 ## スクリーンショットテストの配置先
 
-スクリーンショットテストは、原則として Desktop/JVM 向けの `src/jvmTest` のみに実装すること。Android と Desktop で見た目・レイアウト・表示内容が異なる場合に限り、差分を確認するための Android 向けスクリーンショットテストを `src/androidHostTest` に追加する。
+スクリーンショットテストは、原則として Desktop/JVM 向けの `src/jvmTest` のみに実装すること。Android と Desktop で見た目・レイアウト・表示内容が異なる場合に限り、差分を確認するための Android 向けスクリーンショットテストを `src/androidHostTest` に追加する。追加するモジュールには `build-logic` の `android-screenshot` plugin を適用する（`withHostTest`・共有の `RoborazziUtil.kt`・テスト依存を追加する）。
 
 スクリーンショットテストの画面サイズは、目的別にできるだけ以下へ揃えること。
 
@@ -87,7 +87,8 @@ mockk の `every`/`coEvery`/`verify`/`coVerify` では、**`any()` でないと�
 
 - 引数が固定値（`ReadoutItemKey`・`Simulator.id` など）なら、その具体値を直接指定する。
 - `verify`/`coVerify` で引数の中身を確認したい場合は `withArg<T> { assert(...) }` を使う（`server/src/test/kotlin/kurou/kodriver/KoDriverServiceAdvertiserTest.kt` を参照）。
-- 呼び出しごとに値が変わり検証が現実的でない場合（例: `saveTelemetryLog` の `createdAt` など）に限り `any()` を残してよい。
+- 呼び出しごとに値が変わり検証が現実的でない場合に限り `any()` を残してよい。
+- 引数が data class で一部のフィールドだけが変わる場合は、全体を `any()` にせず、変わるフィールドだけを実引数の値にして比較する（例: `saveTelemetryLog(match { it == NewTelemetryLog(createdAt = it.createdAt, ...) })`）。
 
 ```kotlin
 // NG: 具体値がわかっているのに any()
@@ -107,13 +108,13 @@ confirmVerified(jmdns)
 
 ## カバレッジ
 
-Kover でカバレッジを計測する。kover プラグインを適用したモジュールは、ルートの `build.gradle.kts` の `subprojects { }` が自動でカバレッジ集計に加える（手動登録は不要）。KMP ライブラリは convention plugin `kmp-library`（`feature-kmp` 経由を含む）で kover を適用する。
+Kover でカバレッジを計測する。kover プラグインを適用したモジュールは、ルートの `build.gradle.kts` の `subprojects { }` が自動でカバレッジ集計に加える（手動登録は不要）。KMP ライブラリは convention plugin `kmp-library`（`feature-kmp`・`core-domain`・`kmp-jvm-android`・`compose-screenshot`・`android-screenshot` 経由を含む）で kover を適用する。JVM 専用モジュールは `jvm-library` plugin で適用する。
 
 テストの追加・統合・削除でカバレッジを下げないこと。変更したモジュールで `koverXmlReport` を変更の前後で取り、行・分岐のカバレッジが下がっていないことを確認する。
 
 CI の `unit-test` ジョブは `-PexcludeScreenshotTests=true` でスクリーンショットテストを除外している。
 
-逆に `verifyRoborazzi*` / `recordRoborazzi*` の実行ではスクリーンショットテスト（`*ScreenshotTest`）だけを実行し、通常のユニットテストは `unit-test` ジョブに任せる（`gradle/roborazzi.gradle.kts`）。PR の `*-screenshot-test-verify` で verify が失敗した場合の record は、失敗したモジュールだけを対象にする（失敗モジュールを特定できない場合のみ全体を record する）。
+逆に `verifyRoborazzi*` / `recordRoborazzi*` の実行ではスクリーンショットテスト（`*ScreenshotTest`）だけを実行し、通常のユニットテストは `unit-test` ジョブに任せる（`build-logic` の `roborazzi-tasks` plugin）。PR の `*-screenshot-test-verify` で verify が失敗した場合の record は、失敗したモジュールだけを対象にする（失敗モジュールを特定できない場合のみ全体を record する）。
 
 ```bash
 # ローカルでカバレッジレポート生成

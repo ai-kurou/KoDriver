@@ -20,12 +20,20 @@ import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -45,6 +53,12 @@ class IracingWindowsNarratorViewModelTest {
     private val order = listOf<ReadoutItemKey>(IracingWindowsReadoutItemKey.Flag.Root)
     private val queue = mapOf<ReadoutItemKey, Boolean>(IracingWindowsReadoutItemKey.Flag.Root to true)
     private val processor: IracingWindowsNarratorEventProcessor = mockk()
+    private val vehicleApproaches = MutableSharedFlow<IracingWindowsVehicleApproachData>()
+    private val vehicleStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
+    private val observeVehicle: ObserveIracingWindowsVehicleApproachUseCase = mockk()
+    private val observeVehicleStates: ObserveIracingWindowsVehicleApproachEnabledStatesUseCase = mockk()
+    private val observeDuration: ObserveIracingWindowsVehicleApproachSustainedDurationUseCase = mockk()
+    private var nowMs = 1234L
 
     private val observeSelected: ObserveSelectedSimulatorUseCase = mockk()
     private val observeFlag: ObserveIracingWindowsFlagUseCase = mockk()
@@ -62,6 +76,9 @@ class IracingWindowsNarratorViewModelTest {
         every { observeSelected() } returns selected
         every { observeFlag() } returns flags
         every { observeFlagStates() } returns detailStates
+        every { observeVehicle() } returns vehicleApproaches
+        every { observeVehicleStates() } returns vehicleStates
+        every { observeDuration() } returns flowOf(4)
         every { observeListStates(Simulator.IracingWindows.id) } returns listStates
         every { observeListStates(Simulator.LmuWindows.id) } returns listStates
         every { observeOrder(Simulator.IracingWindows) } returns flowOf(order)
@@ -82,6 +99,13 @@ class IracingWindowsNarratorViewModelTest {
                     observeFlagStates,
                     DetermineIracingWindowsFlagReadoutUseCase(),
                 ),
+            vehicleApproachUseCases =
+                IracingWindowsVehicleApproachUseCases(
+                    observeVehicle,
+                    observeVehicleStates,
+                    observeDuration,
+                    DetermineIracingWindowsVehicleApproachReadoutUseCase(),
+                ),
             readoutListUseCases =
                 IracingWindowsReadoutListUseCases(
                     observeSelected,
@@ -90,7 +114,7 @@ class IracingWindowsNarratorViewModelTest {
                     observeQueue,
                 ),
             eventProcessor = processor,
-            currentTimeMs = { 1234L },
+            currentTimeMs = { nowMs },
         )
 
     private fun expectProcess(
@@ -170,6 +194,66 @@ class IracingWindowsNarratorViewModelTest {
 
             verifyProcess(null, none, emptyList())
             verifyProcess(null, green, emptyList())
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `並走車は確定と継続時間の経過で読み上げ項目の設定に従って処理へ渡す`() =
+        runTest {
+            val left = IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CAR_LEFT, true)
+            val start = IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.LEFT)
+            val sustained =
+                IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.SUSTAINED_LEFT)
+            vehicleStates.value = mapOf(IracingWindowsReadoutItemKey.VehicleApproach.Sustained to true)
+            val calls =
+                listOf(1000L to emptyList(), 1100L to listOf(start)) +
+                    (2000L..4000L step 1000L).map { it to emptyList() } +
+                    (5000L to listOf(sustained))
+            calls.forEach { (at, events) ->
+                coEvery { processor.processVehicleApproach(left, events, order, queue, at) } just Runs
+            }
+            createViewModel()
+
+            calls.forEach { (at, _) ->
+                nowMs = at
+                vehicleApproaches.emit(left)
+            }
+
+            calls.forEach { (at, events) ->
+                coVerify(exactly = 1) { processor.processVehicleApproach(left, events, order, queue, at) }
+            }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `iRacingの選択が外れると車両接近の状態を破棄して再選択後は改めて読み上げる`() =
+        runTest {
+            val right = IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CAR_RIGHT, true)
+            val start = IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.RIGHT)
+            val calls =
+                listOf(
+                    1000L to emptyList(),
+                    1100L to listOf(start),
+                    2000L to emptyList(),
+                    2100L to listOf(start),
+                )
+            calls.forEach { (at, events) ->
+                coEvery { processor.processVehicleApproach(right, events, order, queue, at) } just Runs
+            }
+            createViewModel()
+
+            calls.forEach { (at, _) ->
+                if (at == 2000L) {
+                    selected.value = Simulator.LmuWindows
+                    selected.value = Simulator.IracingWindows
+                }
+                nowMs = at
+                vehicleApproaches.emit(right)
+            }
+
+            calls.forEach { (at, events) ->
+                coVerify(exactly = 1) { processor.processVehicleApproach(right, events, order, queue, at) }
+            }
             confirmVerified(processor)
         }
 }
