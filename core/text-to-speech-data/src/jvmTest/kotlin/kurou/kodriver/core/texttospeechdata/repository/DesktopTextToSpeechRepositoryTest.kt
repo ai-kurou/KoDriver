@@ -4,6 +4,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.model.TextToSpeechUnavailableReason
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -100,9 +101,9 @@ class DesktopTextToSpeechRepositoryTest {
             val synthesizer = FakeSpeechSynthesizer()
             val repository = DesktopTextToSpeechRepository(synthesizer)
 
-            repository.speak("ベストラップ", queue = false, volume = 40)
-            repository.speak("ベストラップ", queue = false, volume = -5)
-            repository.speak("ベストラップ", queue = false, volume = 150)
+            repository.speak("ベストラップ", queue = false, options = SpeechOptions(volume = 40))
+            repository.speak("ベストラップ", queue = false, options = SpeechOptions(volume = -5))
+            repository.speak("ベストラップ", queue = false, options = SpeechOptions(volume = 150))
 
             assertEquals(listOf(40, 0, 100), synthesizer.spokenVolumes)
         }
@@ -136,7 +137,7 @@ class DesktopTextToSpeechRepositoryTest {
         runTest {
             val synthesizer = FakeSpeechSynthesizer()
 
-            DesktopTextToSpeechRepository(synthesizer).speak("試聴", voiceId = "voice-a")
+            DesktopTextToSpeechRepository(synthesizer).speak("試聴", options = SpeechOptions(voiceId = "voice-a"))
 
             assertEquals(listOf("voice-a"), synthesizer.spokenVoiceIds)
         }
@@ -148,8 +149,8 @@ class DesktopTextToSpeechRepositoryTest {
             val repository = DesktopTextToSpeechRepository(synthesizer)
 
             listOf(1.5f, 0.1f, 3.0f).forEach { value ->
-                repository.speak("試聴", speed = value)
-                repository.speak("試聴", pitch = value)
+                repository.speak("試聴", options = SpeechOptions(speed = value))
+                repository.speak("試聴", options = SpeechOptions(pitch = value))
             }
 
             assertEquals(listOf(1.5f, 1.0f, 0.5f, 1.0f, 2.0f, 1.0f), synthesizer.spokenSpeeds)

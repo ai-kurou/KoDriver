@@ -32,6 +32,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsFullCourseYellowFl
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRedFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsSectorYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
 import kurou.kodriver.domain.repository.TextToSpeechRepository
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
@@ -181,13 +182,13 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
             every { observeVoiceSpeed() } returns flowOf(1.0f)
             every { observeVoicePitch() } returns flowOf(1.0f)
             every { observeVoice() } returns flowOf("voice-a")
-            coEvery { tts.speak("注意", false, 42, "voice-a", 1.0f, 1.0f) } returns Unit
+            coEvery { tts.speak("注意", false, SpeechOptions(42, "voice-a", 1.0f, 1.0f)) } returns Unit
             stubReadouts()
             val vm = createViewModel()
             vm.onFlagTextPreviewClicked("注意")
             // 開始音の有効設定は個別フラッグではなくトップレベルの Flag.Root に保存される。
             coVerify(exactly = 1) { engine.playStartSound(LmuWindowsReadoutItemKey.Flag.Root) }
-            coVerify(exactly = 1) { tts.speak("注意", false, 42, "voice-a", 1.0f, 1.0f) }
+            coVerify(exactly = 1) { tts.speak("注意", false, SpeechOptions(42, "voice-a", 1.0f, 1.0f)) }
             coVerify(exactly = 1) { tts.isAvailable() }
             verify(exactly = 1) { observeVoice() }
             verify(exactly = 1) { observeVoiceSpeed() }
@@ -259,7 +260,7 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
             vm.onPreviewStopped()
             pendingStartSound.complete(Unit)
             coVerify(exactly = 1) { engine.playStartSound(LmuWindowsReadoutItemKey.Flag.Root) }
-            coVerify(exactly = 0) { tts.speak("注意", false, 42, "voice-a", 1.0f, 1.0f) }
+            coVerify(exactly = 0) { tts.speak("注意", false, SpeechOptions(42, "voice-a", 1.0f, 1.0f)) }
             coVerify(exactly = 1) { tts.isAvailable() }
             verify(exactly = 0) { observeVoice() }
             verify(exactly = 0) { observeVoiceSpeed() }
@@ -283,7 +284,7 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
             vm.onFlagTextPreviewClicked("注意")
             pendingStartSound.complete(Unit)
             coVerify(exactly = 1) { engine.playStartSound(LmuWindowsReadoutItemKey.Flag.Root) }
-            coVerify(exactly = 0) { tts.speak("注意", false, 42, "voice-a", 1.0f, 1.0f) }
+            coVerify(exactly = 0) { tts.speak("注意", false, SpeechOptions(42, "voice-a", 1.0f, 1.0f)) }
             coVerify(exactly = 1) { tts.isAvailable() }
             verify(exactly = 0) { observeVoice() }
             verify(exactly = 0) { observeVoiceSpeed() }

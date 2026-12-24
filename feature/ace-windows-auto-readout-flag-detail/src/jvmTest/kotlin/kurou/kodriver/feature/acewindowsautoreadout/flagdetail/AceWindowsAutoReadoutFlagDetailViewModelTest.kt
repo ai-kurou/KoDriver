@@ -32,6 +32,7 @@ import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
 import kurou.kodriver.domain.repository.TextToSpeechRepository
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
@@ -260,15 +261,15 @@ class AceWindowsAutoReadoutFlagDetailViewModelTest {
                 calls += "start"
                 startSoundCompleted.await()
             }
-            coEvery { tts.speak("完走", false, 42, "voice-a", 1.0f, 1.0f) } answers { calls += "text" }
+            coEvery { tts.speak("完走", false, SpeechOptions(42, "voice-a", 1.0f, 1.0f)) } answers { calls += "text" }
             val vm = createViewModel()
             vm.onFlagTextPreviewClicked("完走")
             assertEquals(listOf("start"), calls)
-            coVerify(exactly = 0) { tts.speak("完走", false, 42, "voice-a", 1.0f, 1.0f) }
+            coVerify(exactly = 0) { tts.speak("完走", false, SpeechOptions(42, "voice-a", 1.0f, 1.0f)) }
             startSoundCompleted.complete(Unit)
             assertEquals(listOf("start", "text"), calls)
             coVerify(exactly = 1) { ttsEngine.playStartSound(AceWindowsReadoutItemKey.Flag.Root) }
-            coVerify(exactly = 1) { tts.speak("完走", false, 42, "voice-a", 1.0f, 1.0f) }
+            coVerify(exactly = 1) { tts.speak("完走", false, SpeechOptions(42, "voice-a", 1.0f, 1.0f)) }
             coVerify(exactly = 1) { tts.isAvailable() }
             verify(exactly = 1) { volumes.volume() }
             verify(exactly = 1) { observeVoice() }
@@ -390,7 +391,7 @@ class AceWindowsAutoReadoutFlagDetailViewModelTest {
             vm.onFlagTextPreviewClicked("完走")
             vm.onPreviewStopped()
             pendingStartSound.complete(Unit)
-            coVerify(exactly = 0) { tts.speak("完走", false, 42, "voice-a", 1.0f, 1.0f) }
+            coVerify(exactly = 0) { tts.speak("完走", false, SpeechOptions(42, "voice-a", 1.0f, 1.0f)) }
             coVerify(exactly = 1) { ttsEngine.playStartSound(AceWindowsReadoutItemKey.Flag.Root) }
             coVerify(exactly = 1) { tts.isAvailable() }
             verify(exactly = 1) { volumes.volume() }
@@ -428,7 +429,7 @@ class AceWindowsAutoReadoutFlagDetailViewModelTest {
             vm.onFlagTextPreviewClicked("完走")
             vm.onFlagTextPreviewClicked("完走")
             pendingStartSound.complete(Unit)
-            coVerify(exactly = 0) { tts.speak("完走", false, 42, "voice-a", 1.0f, 1.0f) }
+            coVerify(exactly = 0) { tts.speak("完走", false, SpeechOptions(42, "voice-a", 1.0f, 1.0f)) }
             coVerify(exactly = 1) { ttsEngine.playStartSound(AceWindowsReadoutItemKey.Flag.Root) }
             coVerify(exactly = 1) { tts.isAvailable() }
             verify(exactly = 1) { volumes.volume() }

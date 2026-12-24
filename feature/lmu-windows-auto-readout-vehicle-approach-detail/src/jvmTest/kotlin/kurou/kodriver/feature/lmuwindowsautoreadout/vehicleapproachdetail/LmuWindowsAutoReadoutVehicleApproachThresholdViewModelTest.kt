@@ -37,6 +37,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachEna
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartRightReadoutTextUseCase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
 import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
 import kurou.kodriver.domain.repository.TextToSpeechRepository
@@ -495,7 +496,9 @@ class LmuWindowsAutoReadoutVehicleApproachThresholdViewModelTest {
         viewModel.readoutTextSettings.onPreviewClicked(" ")
         viewModel.readoutTextSettings.onPreviewClicked(" ")
         coVerify(exactly = 0) { ttsEngine.playStartSound(LmuWindowsReadoutItemKey.VehicleApproach.Root) }
-        coVerify(exactly = 0) { textToSpeechRepository.speak(" ", false, 60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f) }
+        coVerify(
+            exactly = 0,
+        ) { textToSpeechRepository.speak(" ", false, SpeechOptions(60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f)) }
         verify(exactly = 0) { volumes.volume() }
         verify(exactly = 1) { thresholdsRepository.observeLateralThresholdMeters() }
         verify(exactly = 1) { thresholdsRepository.observeLongitudinalThresholdMeters() }
@@ -544,7 +547,9 @@ class LmuWindowsAutoReadoutVehicleApproachThresholdViewModelTest {
         viewModel.readoutTextSettings.onPreviewClicked("注意")
         viewModel.readoutTextSettings.onPreviewClicked("注意")
         coVerify(exactly = 0) { ttsEngine.playStartSound(LmuWindowsReadoutItemKey.VehicleApproach.Root) }
-        coVerify(exactly = 0) { textToSpeechRepository.speak("注意", false, 0, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f) }
+        coVerify(
+            exactly = 0,
+        ) { textToSpeechRepository.speak("注意", false, SpeechOptions(0, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f)) }
         verify(exactly = 2) { volumes.volume() }
         verify(exactly = 1) { thresholdsRepository.observeLateralThresholdMeters() }
         verify(exactly = 1) { thresholdsRepository.observeLongitudinalThresholdMeters() }
@@ -593,7 +598,7 @@ class LmuWindowsAutoReadoutVehicleApproachThresholdViewModelTest {
         every { observeVoiceSpeed() } returns flowOf(1.0f)
         every { observeVoicePitch() } returns flowOf(1.0f)
         every { observeVoice() } returns flowOf("voice-a")
-        coEvery { textToSpeechRepository.speak("注意", false, 60, "voice-a", 1.0f, 1.0f) } returns Unit
+        coEvery { textToSpeechRepository.speak("注意", false, SpeechOptions(60, "voice-a", 1.0f, 1.0f)) } returns Unit
         val viewModel = createViewModel()
         viewModel.readoutTextSettings.onPreviewClicked("注意")
         viewModel.readoutTextSettings.onPreviewClicked("注意")
@@ -601,13 +606,13 @@ class LmuWindowsAutoReadoutVehicleApproachThresholdViewModelTest {
         verify(exactly = 2) { observeVoice() }
         verify(exactly = 2) { observeVoiceSpeed() }
         verify(exactly = 2) { observeVoicePitch() }
-        coVerify(exactly = 2) { textToSpeechRepository.speak("注意", false, 60, "voice-a", 1.0f, 1.0f) }
+        coVerify(exactly = 2) { textToSpeechRepository.speak("注意", false, SpeechOptions(60, "voice-a", 1.0f, 1.0f)) }
         verify(exactly = 2) { volumes.volume() }
         coVerifyOrder {
             ttsEngine.playStartSound(LmuWindowsReadoutItemKey.VehicleApproach.Root)
-            textToSpeechRepository.speak("注意", false, 60, "voice-a", 1.0f, 1.0f)
+            textToSpeechRepository.speak("注意", false, SpeechOptions(60, "voice-a", 1.0f, 1.0f))
             ttsEngine.playStartSound(LmuWindowsReadoutItemKey.VehicleApproach.Root)
-            textToSpeechRepository.speak("注意", false, 60, "voice-a", 1.0f, 1.0f)
+            textToSpeechRepository.speak("注意", false, SpeechOptions(60, "voice-a", 1.0f, 1.0f))
         }
         verify(exactly = 1) { thresholdsRepository.observeLateralThresholdMeters() }
         verify(exactly = 1) { thresholdsRepository.observeLongitudinalThresholdMeters() }
@@ -656,7 +661,14 @@ class LmuWindowsAutoReadoutVehicleApproachThresholdViewModelTest {
         every { observeVoiceSpeed() } returns flowOf(1.0f)
         every { observeVoicePitch() } returns flowOf(1.0f)
         every { observeVoice() } returns flowOf(VOICE_ID_UNSPECIFIED)
-        coEvery { textToSpeechRepository.speak("注意", false, 60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f) } returns Unit
+        coEvery {
+            textToSpeechRepository.speak(
+                "注意",
+                false,
+                SpeechOptions(60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f),
+            )
+        } returns
+            Unit
         val viewModel = createViewModel()
         viewModel.readoutTextSettings.onPreviewClicked("注意")
         viewModel.readoutTextSettings.onPreviewClicked("注意")
@@ -664,13 +676,15 @@ class LmuWindowsAutoReadoutVehicleApproachThresholdViewModelTest {
         verify(exactly = 2) { observeVoice() }
         verify(exactly = 2) { observeVoiceSpeed() }
         verify(exactly = 2) { observeVoicePitch() }
-        coVerify(exactly = 2) { textToSpeechRepository.speak("注意", false, 60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f) }
+        coVerify(
+            exactly = 2,
+        ) { textToSpeechRepository.speak("注意", false, SpeechOptions(60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f)) }
         verify(exactly = 2) { volumes.volume() }
         coVerifyOrder {
             ttsEngine.playStartSound(LmuWindowsReadoutItemKey.VehicleApproach.Root)
-            textToSpeechRepository.speak("注意", false, 60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f)
+            textToSpeechRepository.speak("注意", false, SpeechOptions(60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f))
             ttsEngine.playStartSound(LmuWindowsReadoutItemKey.VehicleApproach.Root)
-            textToSpeechRepository.speak("注意", false, 60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f)
+            textToSpeechRepository.speak("注意", false, SpeechOptions(60, VOICE_ID_UNSPECIFIED, 1.0f, 1.0f))
         }
         verify(exactly = 1) { thresholdsRepository.observeLateralThresholdMeters() }
         verify(exactly = 1) { thresholdsRepository.observeLongitudinalThresholdMeters() }
@@ -730,7 +744,9 @@ class LmuWindowsAutoReadoutVehicleApproachThresholdViewModelTest {
             verify(exactly = 0) { observeVoice() }
             verify(exactly = 0) { observeVoiceSpeed() }
             verify(exactly = 0) { observeVoicePitch() }
-            coVerify(exactly = 0) { textToSpeechRepository.speak("注意", false, 60, "voice-a", 1.0f, 1.0f) }
+            coVerify(
+                exactly = 0,
+            ) { textToSpeechRepository.speak("注意", false, SpeechOptions(60, "voice-a", 1.0f, 1.0f)) }
             verify(exactly = 1) { volumes.volume() }
             verify(exactly = 1) { thresholdsRepository.observeLateralThresholdMeters() }
             verify(exactly = 1) { thresholdsRepository.observeLongitudinalThresholdMeters() }
@@ -790,7 +806,9 @@ class LmuWindowsAutoReadoutVehicleApproachThresholdViewModelTest {
             verify(exactly = 0) { observeVoice() }
             verify(exactly = 0) { observeVoiceSpeed() }
             verify(exactly = 0) { observeVoicePitch() }
-            coVerify(exactly = 0) { textToSpeechRepository.speak("注意", false, 60, "voice-a", 1.0f, 1.0f) }
+            coVerify(
+                exactly = 0,
+            ) { textToSpeechRepository.speak("注意", false, SpeechOptions(60, "voice-a", 1.0f, 1.0f)) }
             verify(exactly = 1) { volumes.volume() }
             verify(exactly = 1) { thresholdsRepository.observeLateralThresholdMeters() }
             verify(exactly = 1) { thresholdsRepository.observeLongitudinalThresholdMeters() }

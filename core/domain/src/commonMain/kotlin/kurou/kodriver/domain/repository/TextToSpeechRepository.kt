@@ -1,10 +1,7 @@
 package kurou.kodriver.domain.repository
 
-import kurou.kodriver.domain.model.AndroidAudioUsage
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.model.TextToSpeechUnavailableReason
-import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
-import kurou.kodriver.domain.model.VOICE_PITCH_DEFAULT
-import kurou.kodriver.domain.model.VOICE_SPEED_DEFAULT
 
 /**
  * OS標準の音声合成（TTS）で任意のテキストを読み上げるRepository。
@@ -36,20 +33,11 @@ public interface TextToSpeechRepository {
      *
      * @param queue `true` なら再生中の読み上げの後ろへ追加し、`false` なら再生中の読み上げを
      *   打ち切って即座に読み上げる（`:core:narrator` の `speak(queue)` と同じ意味）。
-     * @param voiceId Windowsは音声名、Androidは Voice.name。空ならシステム既定、
-     *   見つからなければ日本語音声へフォールバックする。
-     * @param volume 読み上げ音量（0〜100）。アプリの読み上げ音量設定に合わせる。0なら発話しない。
-     * @param speed 読み上げ速度。1.0が標準、0.5〜2.0。範囲外は実装側でcoerceInする。
-     * @param pitch 声の高さ。1.0が標準、0.5〜2.0。範囲外は実装側でcoerceInする。
-     * @param audioUsage Androidの音声用途。nullなら保存済み設定を使う。Android以外では無視する。
+     * @param options 音量・声・速度・高さ・Androidの音声用途。
      */
     public suspend fun speak(
         text: String,
         queue: Boolean = false,
-        volume: Int = 100,
-        voiceId: String = VOICE_ID_UNSPECIFIED,
-        speed: Float = VOICE_SPEED_DEFAULT,
-        pitch: Float = VOICE_PITCH_DEFAULT,
-        audioUsage: AndroidAudioUsage? = null,
+        options: SpeechOptions = SpeechOptions(),
     )
 }

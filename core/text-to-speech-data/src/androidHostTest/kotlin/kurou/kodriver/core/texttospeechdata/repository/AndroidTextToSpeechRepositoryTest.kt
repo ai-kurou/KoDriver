@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.model.AndroidAudioUsage
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.model.TextToSpeechUnavailableReason
 import java.util.Locale
 import kotlin.test.Test
@@ -117,7 +118,7 @@ class AndroidTextToSpeechRepositoryTest {
             assertNull(repository.defaultVoiceId)
             repository.engineOrNull()
             assertEquals("japanese-default", repository.defaultVoiceId)
-            repository.speak("読み上げ", queue = true, voiceId = "custom")
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "custom"))
             assertEquals("japanese-default", repository.defaultVoiceId)
             // 再取得でも個別指定の音声を既定と誤認しない。
             every { customVoice.locale } returns Locale.JAPANESE
@@ -266,7 +267,7 @@ class AndroidTextToSpeechRepositoryTest {
             }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("ベストラップ", queue = true, volume = 40)
+            repository.speak("ベストラップ", queue = true, options = SpeechOptions(volume = 40))
 
             assertEquals(listOf(0.4f), requestedVolumes)
             verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
@@ -803,7 +804,7 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
 
             verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
@@ -835,7 +836,7 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
 
             verify(exactly = 2) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
@@ -867,7 +868,7 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
 
             verify(exactly = 2) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
@@ -904,8 +905,8 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
 
             verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
@@ -945,8 +946,8 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
-            repository.speak("読み上げ", queue = true, voiceId = "")
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = ""))
 
             verify(exactly = 2) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
@@ -981,7 +982,7 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
 
             verify(exactly = 2) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
@@ -1011,7 +1012,7 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
 
             verify(exactly = 2) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
@@ -1045,8 +1046,8 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
-            repository.speak("読み上げ", queue = true, voiceId = "ja-jp-x-jab-local")
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
+            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
 
             verify(exactly = 3) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
@@ -1163,11 +1164,11 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("試聴", speed = 1.5f)
-            repository.speak("試聴", speed = 1.5f)
-            repository.speak("試聴", speed = 0.1f)
-            repository.speak("試聴", speed = 3.0f)
-            repository.speak("試聴", speed = 2.0f)
+            repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
+            repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
+            repository.speak("試聴", options = SpeechOptions(speed = 0.1f))
+            repository.speak("試聴", options = SpeechOptions(speed = 3.0f))
+            repository.speak("試聴", options = SpeechOptions(speed = 2.0f))
 
             verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.voice }
@@ -1215,9 +1216,9 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("試聴", speed = 1.5f)
-            repository.speak("試聴", speed = 1.5f)
-            repository.speak("試聴", speed = 1.5f)
+            repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
+            repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
+            repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
 
             verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.voice }
@@ -1253,10 +1254,10 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("試聴", speed = 1.5f)
+            repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
             verify(exactly = 0) { textToSpeech.setSpeechRate(1.5f) }
             assertNull(repository.unavailableReason())
-            repository.speak("試聴", speed = 1.5f)
+            repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
 
             assertEquals(2, factoryCallCount)
             verify(exactly = 2) { textToSpeech.setLanguage(Locale.JAPANESE) }
@@ -1300,11 +1301,11 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("試聴", pitch = 1.5f)
-            repository.speak("試聴", pitch = 1.5f)
-            repository.speak("試聴", pitch = 0.1f)
-            repository.speak("試聴", pitch = 3.0f)
-            repository.speak("試聴", pitch = 2.0f)
+            repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
+            repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
+            repository.speak("試聴", options = SpeechOptions(pitch = 0.1f))
+            repository.speak("試聴", options = SpeechOptions(pitch = 3.0f))
+            repository.speak("試聴", options = SpeechOptions(pitch = 2.0f))
 
             verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.voice }
@@ -1352,9 +1353,9 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("試聴", pitch = 1.5f)
-            repository.speak("試聴", pitch = 1.5f)
-            repository.speak("試聴", pitch = 1.5f)
+            repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
+            repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
+            repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
 
             verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.voice }
@@ -1390,10 +1391,10 @@ class AndroidTextToSpeechRepositoryTest {
             } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("試聴", pitch = 1.5f)
+            repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
             verify(exactly = 0) { textToSpeech.setPitch(1.5f) }
             assertNull(repository.unavailableReason())
-            repository.speak("試聴", pitch = 1.5f)
+            repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
 
             assertEquals(2, factoryCallCount)
             verify(exactly = 2) { textToSpeech.setLanguage(Locale.JAPANESE) }
@@ -1437,7 +1438,7 @@ class AndroidTextToSpeechRepositoryTest {
 
             repository.speak("試聴")
             repository.speak("試聴")
-            repository.speak("試聴", audioUsage = AndroidAudioUsage.ALARM)
+            repository.speak("試聴", options = SpeechOptions(audioUsage = AndroidAudioUsage.ALARM))
             storedUsage = AndroidAudioUsage.COMMUNICATION
             repository.speak("試聴")
 
@@ -1479,8 +1480,8 @@ class AndroidTextToSpeechRepositoryTest {
                 TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("試聴", audioUsage = AndroidAudioUsage.ALARM)
-            repository.speak("試聴", audioUsage = AndroidAudioUsage.ALARM)
+            repository.speak("試聴", options = SpeechOptions(audioUsage = AndroidAudioUsage.ALARM))
+            repository.speak("試聴", options = SpeechOptions(audioUsage = AndroidAudioUsage.ALARM))
 
             verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
             verify(exactly = 1) { textToSpeech.voice }
