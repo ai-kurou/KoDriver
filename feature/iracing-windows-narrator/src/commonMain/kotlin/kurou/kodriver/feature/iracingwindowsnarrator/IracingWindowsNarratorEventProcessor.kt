@@ -4,6 +4,7 @@ import kurou.kodriver.core.narrator.SpeakOutcomes
 import kurou.kodriver.core.narrator.runCatchingNarratorError
 import kurou.kodriver.core.narrator.runCatchingTelemetryLogSave
 import kurou.kodriver.core.narrator.speakWithOutcome
+import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -62,6 +63,23 @@ internal class IracingWindowsNarratorEventProcessor(
         }
     }
 
+    suspend fun processManualReadout(
+        event: IracingWindowsManualReadoutText,
+        current: IracingWindowsTelemetryData?,
+        observedAtMs: Long,
+    ) {
+        val text = runCatchingNarratorError { readoutText(event) }?.takeIf { it.isNotBlank() }
+        val outcome =
+            if (text == null) {
+                NarrationOutcome.SKIPPED
+            } else {
+                speakWithPriority(event.withResolvedText(text), emptyList(), emptyMap(), isManual = true)
+            }
+        saveLog(event, outcome, NarrationSource.MANUAL, text, observedAtMs) {
+            "{\"bestLapTimeSeconds\":${current?.bestLapTimeSeconds},\"observedAtMs\":$observedAtMs}"
+        }
+    }
+
     private suspend fun process(
         events: List<ReadoutTextEvent>,
         autoReadoutOrder: List<ReadoutItemKey>,
@@ -83,19 +101,30 @@ internal class IracingWindowsNarratorEventProcessor(
                         speakWithPriority(resolved, autoReadoutOrder, queueEnabledStates)
                     }
                 }
-            runCatchingTelemetryLogSave {
-                saveTelemetryLog(
-                    NewTelemetryLog(
-                        createdAt = observedAtMs,
-                        narrationOutcome = outcome,
-                        narrationSource = NarrationSource.AUTO,
-                        simulator = Simulator.IracingWindows,
-                        readoutItemKey = event.readoutItemKey,
-                        narratedText = text.orEmpty(),
-                        telemetryJson = telemetryJson(),
-                    ),
-                )
-            }
+            saveLog(event, outcome, NarrationSource.AUTO, text, observedAtMs, telemetryJson)
+        }
+    }
+
+    private suspend fun saveLog(
+        event: ReadoutTextEvent,
+        outcome: NarrationOutcome,
+        narrationSource: NarrationSource,
+        text: String?,
+        observedAtMs: Long,
+        telemetryJson: () -> String,
+    ) {
+        runCatchingTelemetryLogSave {
+            saveTelemetryLog(
+                NewTelemetryLog(
+                    createdAt = observedAtMs,
+                    narrationOutcome = outcome,
+                    narrationSource = narrationSource,
+                    simulator = Simulator.IracingWindows,
+                    readoutItemKey = event.readoutItemKey,
+                    narratedText = text.orEmpty(),
+                    telemetryJson = telemetryJson(),
+                ),
+            )
         }
     }
 
@@ -121,13 +150,14 @@ internal class IracingWindowsNarratorEventProcessor(
         event: SpeechEvent,
         autoReadoutOrder: List<ReadoutItemKey>,
         queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        isManual: Boolean = false,
     ): NarrationOutcome =
         speakWithOutcome(
             eventKey = event.readoutItemKey,
             currentKey = { ttsEngine.currentReadoutItemKey },
             autoReadoutOrder = autoReadoutOrder,
             queueEnabled = queueEnabledStates[event.readoutItemKey] == true,
-            speak = { queue -> ttsEngine.speak(event, queue, isManual = false, playStartSound = true) },
+            speak = { queue -> ttsEngine.speak(event, queue, isManual, playStartSound = true) },
             outcomes =
                 SpeakOutcomes(
                     skipped = NarrationOutcome.SKIPPED,
@@ -135,7 +165,7 @@ internal class IracingWindowsNarratorEventProcessor(
                     interrupted = NarrationOutcome.INTERRUPTED,
                     spoken = NarrationOutcome.SPOKEN,
                 ),
-            isManual = false,
+            isManual = isManual,
             currentIsManual = { ttsEngine.currentIsManual },
         )
 

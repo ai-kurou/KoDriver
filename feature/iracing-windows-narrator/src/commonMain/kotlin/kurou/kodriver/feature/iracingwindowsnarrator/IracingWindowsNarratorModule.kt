@@ -12,6 +12,7 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrder
 import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
@@ -23,6 +24,9 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicle
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyPressesUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutRequestsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
@@ -60,7 +64,15 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         val iracing = named(Simulator.IracingWindows.id)
         includes(platformSoundModule(iracing))
 
-        viewModel { IracingWindowsNarratorViewModel(get(), get(), get(), get(), get()) }
+        viewModel { IracingWindowsNarratorViewModel(get(), get(), get(), get(), get(), get()) }
+        factory {
+            IracingWindowsManualReadoutUseCases(
+                ObserveManualReadoutRequestsUseCase(get()),
+                ObserveManualReadoutHotkeyPressesUseCase(get()),
+                ObserveManualReadoutSetsUseCase(get(iracing)),
+                DetermineIracingWindowsManualReadoutUseCase(),
+            )
+        }
         factory { IracingWindowsMyBestLapUseCases(get(), get()) }
         factory { IracingWindowsVehicleApproachUseCases(get(), get(), get(), get()) }
         factory { IracingWindowsFlagUseCases(get(), get(), get()) }

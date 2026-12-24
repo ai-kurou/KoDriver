@@ -1,0 +1,24 @@
+package kurou.kodriver.domain.iracingwindows.model
+
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.ManualReadoutItemCategory
+import kurou.kodriver.domain.model.ManualReadoutItemDefinition
+import kurou.kodriver.domain.model.ManualReadoutValueKind
+import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
+import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
+
+private const val PREVIEW_BEST_LAP_TIME_MS = 83456
+
+internal val iracingWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefinition> =
+    manualReadoutItemDefinitionMapOf(
+        manualReadoutItemDefinitionOf(
+            IracingWindowsReadoutItemKey.MyBestLap.Root,
+            ManualReadoutItemCategory.TIME,
+            ManualReadoutValueKind.LAP_TIME,
+            "自己ベストラップ",
+            IRACING_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT,
+            IRACING_WINDOWS_MY_BEST_LAP_LAPTIME_PLACEHOLDER,
+            ::findUnknownIracingWindowsMyBestLapReadoutPlaceholders,
+            { formatIracingWindowsMyBestLapReadoutText(it, PREVIEW_BEST_LAP_TIME_MS) },
+        ),
+    )

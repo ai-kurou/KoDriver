@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
@@ -30,6 +31,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
@@ -38,7 +40,12 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemet
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
+import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyPressesUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutRequestsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.registerIracingWindowsReadoutItemKeys
@@ -67,6 +74,11 @@ class IracingWindowsNarratorViewModelTest {
     private val observeTelemetry: ObserveIracingWindowsTelemetryUseCase = mockk()
 
     private val observeSelected: ObserveSelectedSimulatorUseCase = mockk()
+    private val requests = MutableSharedFlow<ManualReadoutRequest>()
+    private val hotkeyPresses = MutableSharedFlow<ManualReadoutRequest>()
+    private val observeRequests: ObserveManualReadoutRequestsUseCase = mockk()
+    private val observeHotkeys: ObserveManualReadoutHotkeyPressesUseCase = mockk()
+    private val observeSets: ObserveManualReadoutSetsUseCase = mockk()
     private val observeFlag: ObserveIracingWindowsFlagUseCase = mockk()
     private val observeFlagStates: ObserveIracingWindowsFlagEnabledStatesUseCase = mockk()
     private val observeListStates: ObserveAutoReadoutEnabledStatesUseCase = mockk()
@@ -80,6 +92,8 @@ class IracingWindowsNarratorViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         registerIracingWindowsReadoutItemKeys()
         every { observeSelected() } returns selected
+        every { observeRequests() } returns requests
+        every { observeHotkeys() } returns hotkeyPresses
         every { observeFlag() } returns flags
         every { observeTelemetry() } returns telemetry
         every { observeFlagStates() } returns detailStates
@@ -124,6 +138,13 @@ class IracingWindowsNarratorViewModelTest {
                     observeListStates,
                     observeOrder,
                     observeQueue,
+                ),
+            manualReadoutUseCases =
+                IracingWindowsManualReadoutUseCases(
+                    observeRequests,
+                    observeHotkeys,
+                    observeSets,
+                    DetermineIracingWindowsManualReadoutUseCase(),
                 ),
             eventProcessor = processor,
             currentTimeMs = { nowMs },
@@ -292,5 +313,28 @@ class IracingWindowsNarratorViewModelTest {
                 coVerify(exactly = 1) { processor.processVehicleApproach(right, events, order, queue, at) }
             }
             confirmVerified(processor)
+        }
+
+    @Test
+    fun `手動読み上げの依頼は最後のテレメトリで読み上げ他のシミュレーター宛てと存在しないセットは無視する`() =
+        runTest {
+            val set = ManualReadoutSet("set", listOf(IracingWindowsReadoutItemKey.MyBestLap.Root.value))
+            val data = IracingWindowsTelemetryData(0f, 0f, 0, 2, 1, 0f, 83f, 0f, 0f)
+            val event =
+                IracingWindowsManualReadoutText("自己ベストラップ 1分23秒000", IracingWindowsReadoutItemKey.MyBestLap.Root)
+            every { observeSets() } returns flowOf(listOf(set))
+            coEvery { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processManualReadout(event, data, 1234L) } just Runs
+            createViewModel()
+
+            telemetry.emit(data)
+            requests.emit(ManualReadoutRequest(Simulator.LmuWindows, "set"))
+            requests.emit(ManualReadoutRequest(Simulator.IracingWindows, "missing"))
+            hotkeyPresses.emit(ManualReadoutRequest(Simulator.IracingWindows, "set"))
+
+            coVerify(exactly = 1) { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processManualReadout(event, data, 1234L) }
+            verify(exactly = 2) { observeSets() }
+            confirmVerified(processor, observeSets)
         }
 }

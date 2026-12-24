@@ -11,6 +11,7 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -155,4 +156,19 @@ class IracingWindowsReadoutTextSpeakerTest {
         )
         assertFalse(isIracingWindowsCustomSpeakEvent(OtherEvent))
     }
+
+    @Test
+    fun `手動読み上げは依頼時に確定した本文を読み上げる`() =
+        runTest {
+            val event = IracingWindowsManualReadoutText("本文", IracingWindowsReadoutItemKey.MyBestLap.Root)
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("本文", volume = 60) } just Runs
+
+            assertTrue(isIracingWindowsCustomSpeakEvent(event))
+            speaker(event, 60)
+
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("本文", volume = 60) }
+            confirmVerified(checkAvailable, speakText)
+        }
 }

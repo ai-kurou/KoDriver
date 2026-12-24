@@ -67,7 +67,7 @@ private suspend fun RequestManualReadoutItemUseCase.requestMatchedReadouts(
 
             Simulator.AcrWindows -> matchAcrWindowsManualReadoutPhrase(candidates)
 
-            // 手動読み上げ・音声コマンドは iRacing では未対応。
+            // 音声コマンドは iRacing では未対応。
             Simulator.IracingWindows -> null
         } ?: return false
     this(ManualReadoutItemRequest(selected, match.itemKey, playStartSound = false, matchedPhrase = match.phrase))

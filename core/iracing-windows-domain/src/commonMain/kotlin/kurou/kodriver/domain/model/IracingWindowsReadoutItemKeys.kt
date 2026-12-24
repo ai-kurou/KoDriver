@@ -1,5 +1,7 @@
 package kurou.kodriver.domain.model
 
+import kurou.kodriver.domain.iracingwindows.model.iracingWindowsManualReadoutItemDefinitions
+
 public val IRACING_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
     listOf(
         IracingWindowsReadoutItemKey.Flag.Root,
@@ -41,6 +43,7 @@ internal val iracingWindowsReadoutSpec: SimulatorReadoutSpec
             Simulator.IracingWindows,
             IRACING_WINDOWS_READOUT_ITEM_KEYS,
             iracingWindowsDefaultAutoReadoutOrder(),
+            ManualReadoutSimulatorSpec(iracingWindowsManualReadoutItemDefinitions),
         )
 
 public fun registerIracingWindowsReadoutItemKeys(): Unit = ReadoutItemKeyRegistry.register(iracingWindowsReadoutSpec)
