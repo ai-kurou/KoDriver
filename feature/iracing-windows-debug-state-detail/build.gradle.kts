@@ -10,7 +10,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:designsystem"))
-            implementation(project(":core:domain"))
             implementation(project(":core:debug-domain"))
             implementation(project(":core:iracing-windows-domain"))
         }

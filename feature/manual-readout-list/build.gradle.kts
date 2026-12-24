@@ -12,7 +12,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:domain"))
             implementation(project(":core:manual-readout-domain"))
             implementation(project(":core:gt7-ps5-domain"))
             implementation(project(":core:ace-windows-domain"))

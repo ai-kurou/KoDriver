@@ -11,7 +11,6 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:auto-readout-domain"))
             implementation(project(":core:designsystem"))
-            implementation(project(":core:domain"))
             implementation(project(":core:ace-windows-domain"))
         }
         jvmTest.dependencies {

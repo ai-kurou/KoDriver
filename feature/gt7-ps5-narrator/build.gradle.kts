@@ -14,7 +14,6 @@ kotlin {
             implementation(project(":core:auto-readout-domain"))
             implementation(project(":core:telemetry-log-domain"))
             implementation(project(":core:gt7-ps5-domain"))
-            implementation(project(":core:domain"))
             implementation(project(":core:debug-domain"))
             implementation(project(":core:manual-readout-domain"))
             implementation(project(":core:narrator"))

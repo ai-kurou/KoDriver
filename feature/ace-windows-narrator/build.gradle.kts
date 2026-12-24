@@ -13,7 +13,6 @@ kotlin {
             implementation(project(":core:auto-readout-domain"))
             implementation(project(":core:telemetry-log-domain"))
             implementation(project(":core:ace-windows-domain"))
-            implementation(project(":core:domain"))
             implementation(project(":core:debug-domain"))
             implementation(project(":core:manual-readout-domain"))
             implementation(project(":core:narrator"))

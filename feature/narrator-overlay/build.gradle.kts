@@ -10,7 +10,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:designsystem"))
-            implementation(project(":core:domain"))
             implementation(project(":core:overlay-domain"))
             implementation(project(":core:telemetry-log-domain"))
             implementation(project(":core:speech-recognition-domain"))

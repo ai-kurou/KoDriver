@@ -10,7 +10,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:domain"))
             implementation(project(":core:acr-windows-domain"))
             implementation(project(":core:narrator"))
             implementation(project(":core:auto-readout-domain"))
