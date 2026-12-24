@@ -9,6 +9,6 @@ digraph G {
   ":app:shared" -> ":feature:other-server-ip-detail"
   ":core:server-connection-domain" -> ":core:domain"
   ":feature:other-server-ip-detail" -> ":core:domain"
-  ":feature:other-server-ip-detail" -> ":core:server-connection-domain"
   ":feature:other-server-ip-detail" -> ":core:designsystem"
+  ":feature:other-server-ip-detail" -> ":core:server-connection-domain"
 }

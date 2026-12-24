@@ -11,7 +11,7 @@ digraph G {
   ":core:auto-readout-domain" -> ":core:domain"
   ":core:lmu-windows-domain" -> ":core:domain"
   ":feature:lmu-windows-auto-readout-tyre-wear-detail" -> ":core:domain"
+  ":feature:lmu-windows-auto-readout-tyre-wear-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-tyre-wear-detail" -> ":core:auto-readout-domain"
   ":feature:lmu-windows-auto-readout-tyre-wear-detail" -> ":core:lmu-windows-domain"
-  ":feature:lmu-windows-auto-readout-tyre-wear-detail" -> ":core:designsystem"
 }
