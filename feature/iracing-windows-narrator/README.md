@@ -5,7 +5,7 @@ iRacing（Windows）向けの読み上げ判定とアナウンス制御。
 読み上げ対象はフラッグと車両接近（左右の並走車）。
 
 - `IracingWindowsNarratorViewModel`: iRacing が選択されている間だけ `ObserveIracingWindowsFlagUseCase` を購読し、`DetermineIracingWindowsFlagReadoutUseCase` が決めたイベントを `IracingWindowsNarratorEventProcessor` へ渡す。選択が外れたら前回のフラッグを破棄する（再選択直後に、すでに立っているフラッグを読み上げないため）。`IracingWindowsNarratorEffect` をアプリ共通の `AppNarratorEffects` で表示中に動かす。
-- 車両接近は `ObserveIracingWindowsVehicleApproachUseCase` を同様に購読し、`DetermineIracingWindowsVehicleApproachReadoutUseCase` が状態と継続秒数から読み上げを決める。選択が外れたら状態を破棄する。
+- 車両接近は `ObserveIracingWindowsVehicleApproachUseCase` を同様に購読し、`DetermineIracingWindowsVehicleApproachReadoutUseCase` が状態と継続秒数から読み上げを決める。選択が外れたら状態を破棄する。接近（左・右・両側）の読み上げは、キュー再生が無効なら再生中の車両接近の読み上げに割り込む（手動の読み上げには割り込まない）。
 - 有効状態は、自動タブの一覧のスイッチ（`Flag.Root`・`VehicleApproach.Root`）と、詳細ペインの個別スイッチ（`Flag.CheckeredFlag`・`VehicleApproach.StartReadout` 等）を合成して判定する（`IracingWindowsNarratorFlow.mergedEnabledStates`。同じキーは詳細を優先）。
 - `IracingWindowsReadoutTextSpeaker`: 詳細ペインで保存した文言を OS 標準 TTS で読み上げる。空白・TTS 利用不可では読み上げない。判定時に解決した文言（`resolvedText`）はキュー待機中に設定が変わっても発話とログを一致させる。
 - `IracingWindowsNarratorEventProcessor`: 優先度・キュー判定（`Flag.Root`・`VehicleApproach.Root`）つきで再生し、結果（`SPOKEN`・`QUEUED`・`INTERRUPTED`・`SKIPPED`）をテレメトリログへ保存する。

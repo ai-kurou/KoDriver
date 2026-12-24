@@ -11,7 +11,7 @@ iRacing（Windows）固有のドメイン層（モデル・Repository インタ�
 - `ObserveIracingWindowsFlagUseCase`: 状態の `sessionFlags`（`irsdk_Flags`）から作った `IracingWindowsFlagData`（立っているフラッグの集合）を、変化したときだけ流す。専用の Repository は持たず、`IracingWindowsStatusRepository` の値から導くため Android（WebSocket）でも同じ値になる。
 - `DetermineIracingWindowsFlagReadoutUseCase`: 前回と今回のフラッグ状態を比べ、新しく立ったフラッグの読み上げイベント（`IracingWindowsFlagSpeechEvent`）を返す。黄旗の点灯・振動、コーションの点灯・振動は同じフラッグとして扱い、初回・`Flag.Root` が無効・個別のフラッグが無効な場合は返さない。優先度・キュー・開始音は `Flag.Root` で判定する。
 - `ObserveIracingWindowsVehicleApproachUseCase`: 状態の `CarLeftRight` と `IsOnTrack` を流す。継続時間の判定に使うため、同じ値でも流す。
-- `DetermineIracingWindowsVehicleApproachReadoutUseCase`: `CarLeftRight` の変化から車両接近の読み上げイベント（`IracingWindowsVehicleApproachSpeechEvent`）を返す。接近は状況が50ms以上続いてから、継続は側ごとに数えて読む。同じ側に2台いる場合は1台と同じ扱いで、両側から片側に減った場合は読まない。
+- `DetermineIracingWindowsVehicleApproachReadoutUseCase`: `CarLeftRight` の変化から車両接近の読み上げイベント（`IracingWindowsVehicleApproachSpeechEvent`）を返す。接近は状況が50ms以上続いてから、継続は側ごとに数え、片側だけの状況が50ms以上続いていれば読む。通知が1秒を超えて途切れた場合は状態を破棄する。同じ側に2台いる場合は1台と同じ扱いで、両側から片側に減った場合は読まない。
 - 車両接近の設定（項目の有効状態・継続秒数・文言）の Repository と UseCase。
 - `IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS`: `tickCount` が止まったとみなすまでの時間（実機での確認は未実施）。
 

@@ -31,14 +31,25 @@ class DetermineIracingWindowsVehicleApproachReadoutUseCaseTest {
             IracingWindowsReadoutItemKey.VehicleApproach.Sustained to true,
         )
 
-    /** 時刻と値の組を順に与え、読み上げが起きた時刻と状況を返す。 */
+    /**
+     * 時刻と値の組を順に与え、読み上げが起きた時刻と状況を返す。
+     * [fill] が true なら、次の入力まで直前の値を500msごとに通知し続ける。
+     */
     private fun run(
         vararg inputs: Pair<Long, IracingWindowsCarLeftRight>,
         enabledStates: Map<ReadoutItemKey, Boolean> = allEnabled,
         offTrackAt: Long? = null,
+        fill: Boolean = true,
     ): List<Pair<Long, IracingWindowsVehicleApproachReadoutTextKey>> {
         var state = IracingWindowsVehicleApproachState()
-        return inputs.flatMap { (time, value) ->
+        val samples =
+            inputs.indices.flatMap { index ->
+                val (time, value) = inputs[index]
+                val next = inputs.getOrNull(index + 1)?.first
+                val repeated = if (fill && next != null) (time + 500L until next step 500L).toList() else emptyList()
+                (listOf(time) + repeated).map { it to value }
+            }
+        return samples.flatMap { (time, value) ->
             val decision =
                 useCase.determineVehicleApproach(
                     state = state,
@@ -124,27 +135,43 @@ class DetermineIracingWindowsVehicleApproachReadoutUseCaseTest {
     @Test
     fun `両側の間は継続を消費せず片側に戻った時点で読む`() {
         assertEquals(
-            listOf(50L to LEFT, 150L to LEFT_RIGHT, 7_100L to SUSTAINED_LEFT),
+            listOf(50L to LEFT, 150L to LEFT_RIGHT, 7_150L to SUSTAINED_LEFT),
             run(
                 0L to CAR_LEFT,
                 50L to CAR_LEFT,
                 100L to CAR_LEFT_RIGHT,
                 150L to CAR_LEFT_RIGHT,
                 7_050L to CAR_LEFT_RIGHT,
+                // 片側だけになった直後は、50ms続くまで読まない。
                 7_100L to CAR_LEFT,
+                7_149L to CAR_LEFT,
+                7_150L to CAR_LEFT,
             ),
         )
         // 右は両側になった時点から数える。
         assertEquals(
-            listOf(50L to LEFT, 1_050L to LEFT_RIGHT, 8_000L to SUSTAINED_RIGHT),
+            listOf(50L to LEFT, 1_050L to LEFT_RIGHT, 8_049L to SUSTAINED_RIGHT),
             run(
                 0L to CAR_LEFT,
                 50L to CAR_LEFT,
                 1_000L to CAR_LEFT_RIGHT,
                 1_050L to CAR_LEFT_RIGHT,
                 7_999L to CAR_RIGHT,
-                8_000L to CAR_RIGHT,
+                8_049L to CAR_RIGHT,
             ),
+        )
+    }
+
+    @Test
+    fun `通知の間隔が1秒を超えたら状態を破棄して改めて数える`() {
+        // ちょうど1秒の間隔は、並走が続いているとみなす。
+        assertEquals(
+            listOf(1_000L to LEFT),
+            run(0L to CAR_LEFT, 1_000L to CAR_LEFT, fill = false),
+        )
+        assertEquals(
+            listOf(50L to LEFT, 10_050L to LEFT),
+            run(0L to CAR_LEFT, 50L to CAR_LEFT, 10_000L to CAR_LEFT, 10_050L to CAR_LEFT, fill = false),
         )
     }
 
