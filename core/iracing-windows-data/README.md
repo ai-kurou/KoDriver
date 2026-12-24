@@ -26,7 +26,7 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 - `IracingWindowsMapper`: パーサの `IracingWindowsFrame` を `IracingWindowsStatusData` / `IracingWindowsTelemetryData` に変換する。変数が見つからない・型が違う場合は初期値（false・0）にする。
 - `IracingWindowsStatusRepositoryImpl` / `IracingWindowsTelemetryRepositoryImpl`: それぞれ専用のパーサ（変数表のキャッシュを持つ）で変換する。
 - セッション情報（YAML の `sessionInfo`）は読まない。
-- 1ティックごとに共有メモリ全体（約1.1MiB）をヒープへコピーする。iRacing は 60Hz で更新され、既存のポーリング間隔（25ms）では毎秒最大40回、約45MiB/s になる。負荷が問題になった場合は、最新バッファだけをコピーする reader を別PRで検討する。
+- 1ティックごとに共有メモリ全体（約1.1MiB）をヒープへコピーする。iRacing は 60Hz で更新され、ポーリング間隔（100ms）では毎秒最大10回、約11MiB/s になる。負荷が問題になった場合は、最新バッファだけをコピーする reader を別PRで検討する。
 
 ## パーサ（`parser` パッケージ）
 
