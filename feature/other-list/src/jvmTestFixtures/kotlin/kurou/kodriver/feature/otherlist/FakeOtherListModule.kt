@@ -6,6 +6,7 @@ import kurou.kodriver.domain.model.ANDROID_AUDIO_USAGE_DEFAULT
 import kurou.kodriver.domain.model.AndroidAudioUsage
 import kurou.kodriver.domain.model.READOUT_START_SOUND_TYPE_DEFAULT
 import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.model.TextToSpeechUnavailableReason
 import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
 import kurou.kodriver.domain.model.VOICE_PITCH_DEFAULT
@@ -71,11 +72,7 @@ class FakeTextToSpeechRepository : TextToSpeechRepository {
     override suspend fun speak(
         text: String,
         queue: Boolean,
-        volume: Int,
-        voiceId: String,
-        speed: Float,
-        pitch: Float,
-        audioUsage: AndroidAudioUsage?,
+        options: SpeechOptions,
     ) = Unit
 }
 
