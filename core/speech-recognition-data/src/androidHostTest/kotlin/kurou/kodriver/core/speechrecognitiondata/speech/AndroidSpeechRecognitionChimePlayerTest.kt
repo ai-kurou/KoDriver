@@ -2,12 +2,14 @@
 
 package kurou.kodriver.core.speechrecognitiondata.speech
 
+import android.media.AudioAttributes
 import android.media.AudioTrack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -32,8 +34,8 @@ class AndroidSpeechRecognitionChimePlayerTest {
             every { track.release() } returns Unit
 
             AndroidSpeechRecognitionChimePlayer(
-                createTrack = {
-                    received += it
+                createTrack = { pcm, _ ->
+                    received += pcm
                     track
                 },
             ).play(SpeechRecognitionChime.WakeWordDetected)
@@ -54,8 +56,8 @@ class AndroidSpeechRecognitionChimePlayerTest {
             every { track.release() } returns Unit
 
             AndroidSpeechRecognitionChimePlayer(
-                createTrack = {
-                    received += it
+                createTrack = { pcm, _ ->
+                    received += pcm
                     track
                 },
             ).play(SpeechRecognitionChime.CommandTimedOut)
@@ -75,7 +77,7 @@ class AndroidSpeechRecognitionChimePlayerTest {
 
             val error =
                 assertFailsWith<IllegalStateException> {
-                    AndroidSpeechRecognitionChimePlayer(createTrack = { track })
+                    AndroidSpeechRecognitionChimePlayer(createTrack = { _, _ -> track })
                         .play(SpeechRecognitionChime.WakeWordDetected)
                 }
 
@@ -93,7 +95,7 @@ class AndroidSpeechRecognitionChimePlayerTest {
             job =
                 launch {
                     AndroidSpeechRecognitionChimePlayer(
-                        createTrack = {
+                        createTrack = { _, _ ->
                             job?.cancel()
                             track
                         },
@@ -104,6 +106,53 @@ class AndroidSpeechRecognitionChimePlayerTest {
 
             assertEquals(true, job.isCancelled)
             verify(exactly = 1) { track.release() }
+            confirmVerified(track)
+        }
+
+    @Test
+    fun `読み上げと同じ用途でトラックを作り、用途を取得できなければメディアにする`() =
+        runTest {
+            val usages = mutableListOf<Int>()
+            every { track.play() } returns Unit
+            every { track.release() } returns Unit
+            val providers: List<suspend () -> Int> =
+                listOf(
+                    { AudioAttributes.USAGE_ALARM },
+                    { error("読み込み失敗") },
+                )
+
+            providers.forEach { provider ->
+                AndroidSpeechRecognitionChimePlayer(
+                    usageProvider = provider,
+                    createTrack = { _, usage ->
+                        usages += usage
+                        track
+                    },
+                ).play(SpeechRecognitionChime.WakeWordDetected)
+            }
+
+            assertEquals(listOf(AudioAttributes.USAGE_ALARM, AudioAttributes.USAGE_MEDIA), usages)
+            verify(exactly = 2) { track.play() }
+            verify(exactly = 2) { track.release() }
+            confirmVerified(track)
+        }
+
+    @Test
+    fun `用途の取得中の取り消しは握りつぶさず、トラックを作らない`() =
+        runTest {
+            val usages = mutableListOf<Int>()
+
+            assertFailsWith<CancellationException> {
+                AndroidSpeechRecognitionChimePlayer(
+                    usageProvider = { throw CancellationException("cancel") },
+                    createTrack = { _, usage ->
+                        usages += usage
+                        track
+                    },
+                ).play(SpeechRecognitionChime.WakeWordDetected)
+            }
+
+            assertEquals(emptyList(), usages)
             confirmVerified(track)
         }
 
