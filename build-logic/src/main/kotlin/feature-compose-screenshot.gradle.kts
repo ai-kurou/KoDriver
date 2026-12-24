@@ -13,6 +13,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":core:designsystem"))
             implementation(libs.findLibrary("compose-foundation").get())
             implementation(libs.findLibrary("compose-material3").get())
             implementation(libs.findLibrary("compose-uiToolingPreview").get())
@@ -22,6 +23,9 @@ kotlin {
             implementation(libs.findLibrary("compose-uiTooling").get())
         }
         jvmTest.dependencies {
+            implementation(project.dependencies.platform(libs.findLibrary("kotlinx-coroutines-bom").get()))
+            implementation(libs.findLibrary("kotlinx-coroutinesTest").get())
+            implementation(libs.findLibrary("mockk").get())
             implementation(libs.findLibrary("compose-uiTest").get())
             implementation(libs.findLibrary("compose-uiTestJunit4").get())
             implementation(libs.findLibrary("kotlin-testJunit").get())

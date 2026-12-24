@@ -19,18 +19,12 @@ kotlin {
             implementation(project(":core:acr-windows-domain"))
             implementation(project(":core:iracing-windows-domain"))
             implementation(project(":core:gt7-ps5-domain"))
-            implementation(project(":core:designsystem"))
             implementation(libs.compose.animation)
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material3.adaptive.navigation)
             implementation(libs.compose.material.symbols)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.reorderable)
-        }
-        jvmTest.dependencies {
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
         }
         jvmTest {
             kotlin.srcDir(

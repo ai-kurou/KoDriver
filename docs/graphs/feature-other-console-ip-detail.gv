@@ -11,7 +11,7 @@ digraph G {
   ":core:gt7-ps5-domain" -> ":core:domain"
   ":core:server-connection-domain" -> ":core:domain"
   ":feature:other-console-ip-detail" -> ":core:domain"
+  ":feature:other-console-ip-detail" -> ":core:designsystem"
   ":feature:other-console-ip-detail" -> ":core:server-connection-domain"
   ":feature:other-console-ip-detail" -> ":core:gt7-ps5-domain"
-  ":feature:other-console-ip-detail" -> ":core:designsystem"
 }

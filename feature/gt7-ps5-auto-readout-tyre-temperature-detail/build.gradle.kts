@@ -10,12 +10,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:gt7-ps5-domain"))
-            implementation(project(":core:designsystem"))
-        }
-        jvmTest.dependencies {
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
         }
     }
 }

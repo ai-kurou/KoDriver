@@ -9,6 +9,6 @@ digraph G {
   ":app:shared" -> ":feature:iracing-windows-auto-readout-flag-detail"
   ":core:iracing-windows-domain" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:domain"
-  ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:designsystem"
+  ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:iracing-windows-domain"
 }

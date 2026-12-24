@@ -53,7 +53,6 @@ kotlin {
             implementation(project(":core:speech-recognition-domain"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
-            implementation(project(":core:designsystem"))
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material.symbols)
         }
@@ -62,9 +61,6 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(libs.junit)
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
         }
         named("androidHostTest") {
             dependencies {
