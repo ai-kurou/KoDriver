@@ -22,11 +22,6 @@ kotlin {
     }
 
     sourceSets {
-        jvmTest.dependencies {
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
-        }
         named("androidHostTest") {
             kotlin.srcDir(
                 rootProject.layout.projectDirectory.dir(
@@ -44,7 +39,6 @@ kotlin {
             }
         }
         commonMain.dependencies {
-            implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)
         }
     }

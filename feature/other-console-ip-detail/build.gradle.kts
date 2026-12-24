@@ -15,13 +15,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:server-connection-domain"))
             implementation(project(":core:gt7-ps5-domain"))
-            implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)
-        }
-        jvmTest.dependencies {
-            implementation(libs.mockk)
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
         }
         named("androidHostTest") {
             kotlin.srcDir(

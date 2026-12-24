@@ -10,15 +10,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:designsystem"))
             implementation(project(":core:manual-readout-domain"))
             implementation(project(":core:speech-recognition-domain"))
             implementation(libs.androidx.lifecycle.runtimeCompose)
-        }
-        jvmTest.dependencies {
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
         }
     }
 }

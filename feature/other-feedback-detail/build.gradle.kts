@@ -12,16 +12,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:designsystem"))
             implementation(project(":core:feedback-domain"))
             implementation(project(":core:telemetry-log-domain"))
             implementation(project(":core:lmu-windows-domain"))
             implementation(libs.compose.material.symbols)
         }
         jvmTest.dependencies {
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
             implementation(project.dependencies.platform(libs.sentry.bom))
             implementation(libs.sentry)
         }
