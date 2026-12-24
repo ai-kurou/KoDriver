@@ -6,6 +6,29 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class IracingWindowsReadoutItemKeyTest {
+    @Test
+    fun `車両接近のキーは永続化する値と既定値を持つ`() {
+        assertEquals(
+            listOf(
+                "iracing_windows_auto_vehicle_approach",
+                "iracing_windows_auto_vehicle_approach_start_readout",
+                "iracing_windows_auto_vehicle_approach_sustained",
+            ),
+            listOf(
+                IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.VehicleApproach.StartReadout,
+                IracingWindowsReadoutItemKey.VehicleApproach.Sustained,
+            ).map { it.value },
+        )
+        // 自動読み上げ・開始音・キュー（非対応は null）の順。
+        assertEquals(
+            Triple(true, false, null),
+            IracingWindowsReadoutItemKey.VehicleApproach.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
+    }
+
     @BeforeTest
     fun `ReadoutItemKeyを登録する`() {
         registerIracingWindowsReadoutItemKeys()

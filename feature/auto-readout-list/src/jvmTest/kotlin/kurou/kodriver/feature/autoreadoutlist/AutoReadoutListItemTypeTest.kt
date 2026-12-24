@@ -35,6 +35,12 @@ class AutoReadoutListItemTypeTest {
             AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.Flag.Root),
         )
         assertNull(AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.Flag.BlueFlag))
+        assertNull(
+            AutoReadoutListItemType.fromId(
+                Simulator.IracingWindows,
+                IracingWindowsReadoutItemKey.VehicleApproach.Root,
+            ),
+        )
         assertNull(AutoReadoutListItemType.fromId(Simulator.IracingWindows, LmuWindowsReadoutItemKey.Flag.Root))
         assertTrue(IracingWindowsAutoReadoutListItemType.Flag.belongsTo(Simulator.IracingWindows))
     }

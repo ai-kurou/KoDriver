@@ -6,5 +6,6 @@ import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 
 internal fun iracingWindowsItemIcon(itemId: IracingWindowsReadoutItemKey): SymbolIcon =
     when (itemId) {
+        is IracingWindowsReadoutItemKey.VehicleApproach -> MaterialSymbols.DIRECTIONS_CAR
         is IracingWindowsReadoutItemKey.Flag -> MaterialSymbols.FLAG
     }
