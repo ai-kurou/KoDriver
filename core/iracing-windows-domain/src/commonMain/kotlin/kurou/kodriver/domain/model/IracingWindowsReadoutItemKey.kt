@@ -1,0 +1,60 @@
+package kurou.kodriver.domain.model
+
+public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
+    public sealed interface TopLevel :
+        IracingWindowsReadoutItemKey,
+        ReadoutItemKey.TopLevel
+
+    public sealed interface Flag : IracingWindowsReadoutItemKey {
+        public data object Root : Flag, TopLevel {
+            override val value: String = "iracing_windows_auto_flag"
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = false
+        }
+
+        public data object CheckeredFlag : Flag {
+            override val value: String = "iracing_windows_auto_checkered_flag"
+        }
+
+        public data object WhiteFlag : Flag {
+            override val value: String = "iracing_windows_auto_white_flag"
+        }
+
+        public data object GreenFlag : Flag {
+            override val value: String = "iracing_windows_auto_green_flag"
+        }
+
+        public data object YellowFlag : Flag {
+            override val value: String = "iracing_windows_auto_yellow_flag"
+        }
+
+        public data object RedFlag : Flag {
+            override val value: String = "iracing_windows_auto_red_flag"
+        }
+
+        public data object BlueFlag : Flag {
+            override val value: String = "iracing_windows_auto_blue_flag"
+        }
+
+        public data object DebrisFlag : Flag {
+            override val value: String = "iracing_windows_auto_debris_flag"
+        }
+
+        public data object CautionFlag : Flag {
+            override val value: String = "iracing_windows_auto_caution_flag"
+        }
+
+        public data object BlackFlag : Flag {
+            override val value: String = "iracing_windows_auto_black_flag"
+        }
+
+        public data object DisqualifyFlag : Flag {
+            override val value: String = "iracing_windows_auto_disqualify_flag"
+        }
+
+        public data object RepairFlag : Flag {
+            override val value: String = "iracing_windows_auto_repair_flag"
+        }
+    }
+}

@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import kurou.kodriver.core.designsystem.DebugStateStatusChip
 import kurou.kodriver.core.designsystem.DebugStateUnavailableContent
+import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.koDriverNumericTextStyle
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
@@ -16,6 +20,20 @@ import kurou.kodriver.domain.util.formatOneDecimal
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.Res
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_connected
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_disconnected
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_black
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_blue
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_caution
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_caution_waving
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_checkered
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_debris
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_disqualify
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_green
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_none
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_red
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_repair
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_white
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_yellow
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_yellow_waving
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_level
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_percent
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_in_garage
@@ -71,6 +89,24 @@ internal fun ConnectionSessionContent(status: IracingWindowsStatusData?) {
                 stringResource(sessionStateLabel(status.sessionState)),
             ),
         )
+    }
+}
+
+@Composable
+internal fun FlagContent(flag: IracingWindowsFlagData?) {
+    if (flag == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    if (flag.activeFlags.isEmpty()) {
+        DebugStateStatusChip(text = stringResource(Res.string.debug_state_flag_none))
+        return
+    }
+    // iRacing は複数のフラッグを同時に立てるため、立っているものをすべて列挙する。
+    Column {
+        flag.activeFlags.forEach { type ->
+            DebugStateStatusChip(text = stringResource(flagLabel(type)), accent = flagAccent(type))
+        }
     }
 }
 
@@ -192,4 +228,43 @@ private fun sessionStateLabel(state: IracingWindowsSessionState): StringResource
         IracingWindowsSessionState.CHECKERED -> Res.string.debug_state_session_state_checkered
         IracingWindowsSessionState.COOL_DOWN -> Res.string.debug_state_session_state_cool_down
         IracingWindowsSessionState.UNKNOWN -> Res.string.debug_state_session_state_unknown
+    }
+
+@Composable
+private fun flagAccent(type: IracingWindowsFlagType): Color =
+    when (type) {
+        IracingWindowsFlagType.RED, IracingWindowsFlagType.DISQUALIFY -> MaterialTheme.colorScheme.error
+
+        IracingWindowsFlagType.GREEN -> MaterialTheme.colorScheme.primary
+
+        IracingWindowsFlagType.YELLOW,
+        IracingWindowsFlagType.YELLOW_WAVING,
+        IracingWindowsFlagType.CAUTION,
+        IracingWindowsFlagType.CAUTION_WAVING,
+        IracingWindowsFlagType.DEBRIS,
+        -> KoDriverExtendedColors.current.onWarningContainer
+
+        IracingWindowsFlagType.CHECKERED,
+        IracingWindowsFlagType.WHITE,
+        IracingWindowsFlagType.BLUE,
+        IracingWindowsFlagType.BLACK,
+        IracingWindowsFlagType.REPAIR,
+        -> MaterialTheme.colorScheme.tertiary
+    }
+
+private fun flagLabel(type: IracingWindowsFlagType): StringResource =
+    when (type) {
+        IracingWindowsFlagType.CHECKERED -> Res.string.debug_state_flag_checkered
+        IracingWindowsFlagType.WHITE -> Res.string.debug_state_flag_white
+        IracingWindowsFlagType.GREEN -> Res.string.debug_state_flag_green
+        IracingWindowsFlagType.YELLOW -> Res.string.debug_state_flag_yellow
+        IracingWindowsFlagType.RED -> Res.string.debug_state_flag_red
+        IracingWindowsFlagType.BLUE -> Res.string.debug_state_flag_blue
+        IracingWindowsFlagType.DEBRIS -> Res.string.debug_state_flag_debris
+        IracingWindowsFlagType.YELLOW_WAVING -> Res.string.debug_state_flag_yellow_waving
+        IracingWindowsFlagType.CAUTION -> Res.string.debug_state_flag_caution
+        IracingWindowsFlagType.CAUTION_WAVING -> Res.string.debug_state_flag_caution_waving
+        IracingWindowsFlagType.BLACK -> Res.string.debug_state_flag_black
+        IracingWindowsFlagType.DISQUALIFY -> Res.string.debug_state_flag_disqualify
+        IracingWindowsFlagType.REPAIR -> Res.string.debug_state_flag_repair
     }

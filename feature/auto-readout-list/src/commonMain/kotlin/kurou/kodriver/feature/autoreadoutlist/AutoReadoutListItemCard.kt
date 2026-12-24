@@ -69,6 +69,7 @@ import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.readoutEnabled
@@ -85,6 +86,7 @@ private fun itemIcon(itemId: ReadoutItemKey): SymbolIcon =
         is Gt7Ps5ReadoutItemKey -> gt7Ps5ItemIcon(itemId)
         is AceWindowsReadoutItemKey -> aceWindowsItemIcon(itemId)
         is AcrWindowsReadoutItemKey -> acrWindowsItemIcon(itemId)
+        is IracingWindowsReadoutItemKey -> iracingWindowsItemIcon(itemId)
         else -> error("Unsupported ReadoutItemKey: ${itemId.value}")
     }
 

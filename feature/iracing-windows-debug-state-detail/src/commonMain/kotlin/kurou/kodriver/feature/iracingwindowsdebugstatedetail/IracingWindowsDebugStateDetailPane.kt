@@ -16,6 +16,7 @@ import kurou.kodriver.core.designsystem.SimulatorInfoContent
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.Res
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_connection_session_title
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_simulator_info_title
@@ -90,6 +91,7 @@ private val debugStateCardTitles: Map<IracingWindowsDebugStateCardKey, StringRes
     mapOf(
         IracingWindowsDebugStateCardKey.SIMULATOR to Res.string.debug_state_simulator_info_title,
         IracingWindowsDebugStateCardKey.CONNECTION_SESSION to Res.string.debug_state_connection_session_title,
+        IracingWindowsDebugStateCardKey.FLAG to Res.string.debug_state_flag_title,
         IracingWindowsDebugStateCardKey.VEHICLE to Res.string.debug_state_vehicle_title,
         IracingWindowsDebugStateCardKey.LAP to Res.string.debug_state_lap_title,
         IracingWindowsDebugStateCardKey.FUEL to Res.string.debug_state_fuel_title,
@@ -105,6 +107,7 @@ private val debugStateCardContents:
             )
         },
         IracingWindowsDebugStateCardKey.CONNECTION_SESSION to { uiState -> ConnectionSessionContent(uiState.status) },
+        IracingWindowsDebugStateCardKey.FLAG to { uiState -> FlagContent(uiState.flag) },
         IracingWindowsDebugStateCardKey.VEHICLE to { uiState -> VehicleContent(uiState.telemetry) },
         IracingWindowsDebugStateCardKey.LAP to { uiState -> LapContent(uiState.telemetry) },
         IracingWindowsDebugStateCardKey.FUEL to { uiState -> FuelContent(uiState.telemetry) },
@@ -115,6 +118,7 @@ private val debugStateCardStyles =
     mapOf(
         IracingWindowsDebugStateCardKey.SIMULATOR to DebugStateCardStyle("🎮", DebugStateCardAccent.PRIMARY),
         IracingWindowsDebugStateCardKey.CONNECTION_SESSION to DebugStateCardStyle("⇄", DebugStateCardAccent.PRIMARY),
+        IracingWindowsDebugStateCardKey.FLAG to DebugStateCardStyle("⚐", DebugStateCardAccent.PRIMARY),
         IracingWindowsDebugStateCardKey.VEHICLE to DebugStateCardStyle("⌖", DebugStateCardAccent.PRIMARY),
         IracingWindowsDebugStateCardKey.LAP to DebugStateCardStyle("⚑", DebugStateCardAccent.PRIMARY),
         IracingWindowsDebugStateCardKey.FUEL to DebugStateCardStyle("⛽", DebugStateCardAccent.TERTIARY),

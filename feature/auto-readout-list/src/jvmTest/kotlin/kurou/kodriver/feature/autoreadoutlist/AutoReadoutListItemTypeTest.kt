@@ -1,8 +1,10 @@
 package kurou.kodriver.feature.autoreadoutlist
 
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -27,7 +29,13 @@ class AutoReadoutListItemTypeTest {
     }
 
     @Test
-    fun `読み上げ項目が未実装のiRacingはfromIdがnullを返す`() {
+    fun `iRacingはフラッグのルートだけが項目種別になる`() {
+        assertEquals(
+            IracingWindowsAutoReadoutListItemType.Flag,
+            AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.Flag.Root),
+        )
+        assertNull(AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.Flag.BlueFlag))
         assertNull(AutoReadoutListItemType.fromId(Simulator.IracingWindows, LmuWindowsReadoutItemKey.Flag.Root))
+        assertTrue(IracingWindowsAutoReadoutListItemType.Flag.belongsTo(Simulator.IracingWindows))
     }
 }

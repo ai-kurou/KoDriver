@@ -24,6 +24,9 @@ on:
       KEY_PASSWORD:
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     uses: ./.github/workflows/_build-android-release.yml
