@@ -1,5 +1,5 @@
 plugins {
-    id("feature-compose")
+    id("feature-narrator")
     alias(libs.plugins.kotlinxSerialization)
     `java-test-fixtures`
 }
@@ -11,23 +11,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:auto-readout-domain"))
-            implementation(project(":core:telemetry-log-domain"))
             implementation(project(":core:gt7-ps5-domain"))
             implementation(project(":core:debug-domain"))
-            implementation(project(":core:manual-readout-domain"))
-            implementation(project(":core:narrator"))
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesCore)
             implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
             implementation(libs.kotlinx.serialization.json)
-        }
-        jvmTest.dependencies {
-            implementation(libs.kotlin.testJunit)
-            implementation(libs.junit)
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
         }
     }
 }
