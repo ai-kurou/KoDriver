@@ -171,7 +171,7 @@ val voices = runCapturingErrorsOrNull { getAvailableVoices() } ?: emptyList()
 
 ## Kotlin の公開範囲（explicitApi）
 
-`explicitApi()`（strict モード）は、`build-logic` の `kmp-library` プラグインを使う KMP ライブラリモジュールのほか、`server` や `app:androidApp` など個別に有効にしたモジュールでも有効になっている。対象モジュールの main 系ソースセットでは、宣言の可視性と、public な関数の戻り値型・public なプロパティの型を明示する。
+`explicitApi()`（strict モード）は、`build-logic` の `kmp-library` プラグインを使う KMP ライブラリモジュールと `jvm-library` プラグインを使う JVM 専用モジュール（`server`・`app:desktopApp` など）のほか、`app:androidApp` など個別に有効にしたモジュールでも有効になっている。対象モジュールの main 系ソースセットでは、宣言の可視性と、public な関数の戻り値型・public なプロパティの型を明示する。
 
 - 他モジュールや AndroidManifest から参照される宣言だけを `public` にし、モジュール内でのみ使う宣言は `internal` / `private` にする。参照の有無は `rg` で確認する。
 - public 宣言のシグネチャに `internal` 型を出せないため、型ごと `public` にするか、宣言側を `internal` にする。
