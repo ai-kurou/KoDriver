@@ -108,7 +108,7 @@ confirmVerified(jmdns)
 
 ## カバレッジ
 
-Kover でカバレッジを計測する。kover プラグインを適用したモジュールは、ルートの `build.gradle.kts` の `subprojects { }` が自動でカバレッジ集計に加える（手動登録は不要）。KMP ライブラリは convention plugin `kmp-library`（`feature-kmp`・`core-domain`・`kmp-jvm-android` 経由を含む）で kover を適用する。
+Kover でカバレッジを計測する。kover プラグインを適用したモジュールは、ルートの `build.gradle.kts` の `subprojects { }` が自動でカバレッジ集計に加える（手動登録は不要）。KMP ライブラリは convention plugin `kmp-library`（`feature-kmp`・`core-domain`・`kmp-jvm-android`・`compose-screenshot` 経由を含む）で kover を適用する。
 
 テストの追加・統合・削除でカバレッジを下げないこと。変更したモジュールで `koverXmlReport` を変更の前後で取り、行・分岐のカバレッジが下がっていないことを確認する。
 
