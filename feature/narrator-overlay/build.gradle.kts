@@ -9,7 +9,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:designsystem"))
             implementation(project(":core:overlay-domain"))
             implementation(project(":core:telemetry-log-domain"))
             implementation(project(":core:speech-recognition-domain"))
@@ -17,8 +16,6 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(project(":core:ace-windows-domain"))
-            implementation(libs.mockk)
-            implementation(libs.kotlinx.coroutinesTest)
         }
     }
 }

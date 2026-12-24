@@ -9,6 +9,6 @@ digraph G {
   ":app:shared" -> ":feature:iracing-windows-auto-readout-vehicle-approach-detail"
   ":core:iracing-windows-domain" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:domain"
-  ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:designsystem"
+  ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:iracing-windows-domain"
 }

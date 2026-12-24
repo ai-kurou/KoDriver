@@ -8,12 +8,6 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:auto-readout-domain"))
             implementation(project(":core:lmu-windows-domain"))
-            implementation(project(":core:designsystem"))
-        }
-        jvmTest.dependencies {
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
         }
     }
 }

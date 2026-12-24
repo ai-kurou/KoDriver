@@ -52,13 +52,13 @@
 <text xml:space="preserve" text-anchor="middle" x="298.75" y="-85.33" font-family="Times,serif" font-size="14.00">:core:designsystem</text>
 </g>
 <!-- :feature:ace&#45;windows&#45;auto&#45;readout&#45;flag&#45;detail&#45;&gt;:core:ace&#45;windows&#45;domain -->
-<g id="edge4" class="edge">
+<g id="edge5" class="edge">
 <title>:feature:ace&#45;windows&#45;auto&#45;readout&#45;flag&#45;detail&#45;&gt;:core:ace&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M247.5,-142.79C221.14,-133.42 188.85,-121.95 161.37,-112.18"/>
 <polygon fill="black" stroke="black" points="162.72,-108.95 152.13,-108.9 160.38,-115.55 162.72,-108.95"/>
 </g>
 <!-- :feature:ace&#45;windows&#45;auto&#45;readout&#45;flag&#45;detail&#45;&gt;:core:designsystem -->
-<g id="edge5" class="edge">
+<g id="edge4" class="edge">
 <title>:feature:ace&#45;windows&#45;auto&#45;readout&#45;flag&#45;detail&#45;&gt;:core:designsystem</title>
 <path fill="none" stroke="black" d="M298.75,-142.97C298.75,-135.87 298.75,-127.54 298.75,-119.65"/>
 <polygon fill="black" stroke="black" points="302.25,-119.76 298.75,-109.76 295.25,-119.76 302.25,-119.76"/>

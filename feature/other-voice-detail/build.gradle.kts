@@ -10,12 +10,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)
             implementation(libs.compose.animation)
-        }
-        jvmTest.dependencies {
-            implementation(libs.mockk)
         }
     }
 }

@@ -52,7 +52,7 @@
 <polygon fill="black" stroke="black" points="309.95,-42.08 300.54,-37.21 304.85,-46.88 309.95,-42.08"/>
 </g>
 <!-- :feature:lmu&#45;windows&#45;auto&#45;readout&#45;vehicle&#45;approach&#45;detail&#45;&gt;:core:designsystem -->
-<g id="edge5" class="edge">
+<g id="edge4" class="edge">
 <title>:feature:lmu&#45;windows&#45;auto&#45;readout&#45;vehicle&#45;approach&#45;detail&#45;&gt;:core:designsystem</title>
 <path fill="none" stroke="black" d="M191.06,-142.79C178.13,-134.17 162.52,-123.76 148.7,-114.55"/>
 <polygon fill="black" stroke="black" points="150.99,-111.87 140.73,-109.23 147.1,-117.69 150.99,-111.87"/>
@@ -64,7 +64,7 @@
 <polygon fill="black" stroke="black" points="258.92,-47.24 263.18,-37.53 253.8,-42.46 258.92,-47.24"/>
 </g>
 <!-- :feature:lmu&#45;windows&#45;auto&#45;readout&#45;vehicle&#45;approach&#45;detail&#45;&gt;:core:lmu&#45;windows&#45;domain -->
-<g id="edge4" class="edge">
+<g id="edge5" class="edge">
 <title>:feature:lmu&#45;windows&#45;auto&#45;readout&#45;vehicle&#45;approach&#45;detail&#45;&gt;:core:lmu&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M252.45,-142.79C269.06,-133.92 289.19,-123.16 306.8,-113.75"/>
 <polygon fill="black" stroke="black" points="308.32,-116.91 315.49,-109.11 305.02,-110.73 308.32,-116.91"/>

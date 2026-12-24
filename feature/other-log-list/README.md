@@ -5,6 +5,9 @@
 ## 主要なファイルの役割
 
 - `TelemetryLogListPane.kt`: ログ一覧のUI。
+- `TelemetryLogListItem.kt`: 一覧の1行と、読み上げ経路バッジ・結果アイコンの対応付け。
+- `TelemetryLogNarrationOutcomeHint.kt`: 読み上げ結果のヒント行とボトムシートの内容。
+- `TelemetryLogTimeFormat.kt`: ログの時刻の整形。
 - `TelemetryLogListPaneHost.kt` の `TelemetryLogListPaneHost`: 一覧だけを `DetailPaneScaffold` に載せる、その他タブの詳細ペイン用の Composable。ログをタップすると `ModalBottomSheet` に呼び出し側から渡された `detailContent(logId)` でログ詳細を表示する（`app:shared` が `:feature:other-log-detail` の `TelemetryLogDetailContent` を渡す）。項目の長押しは使わず、フィードバック送信・削除は右端のメニューボタンから行う。個別削除の確認ダイアログと結果スナックバーも持つ。「フィードバック送信」は `onFeedbackClick(logId)` で呼び出し側へ通知する（`app:shared` が `OtherListViewModel.selectFeedbackItem` へ接続する）。`:feature:other-list` の「ログを表示」から `app:shared` 経由で表示する。
 - `TelemetryLogListViewModel.kt`: ログ一覧・選択中ログ・削除確認ダイアログ表示状態などを `StateFlow` で公開する。
 - `TelemetryLogListFlow.kt`: ログ一覧と画面内状態を合成する冷たい `Flow<TelemetryLogListUiState>` を提供する。

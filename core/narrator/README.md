@@ -96,6 +96,11 @@
 ログ保存は読み上げの補助機能のため、保存失敗で以後の読み上げを止めず、`captureNarratorError` で例外を記録します。
 `CancellationException` は再スローします。シミュレーター固有の保存引数や UseCase は各 feature に残します。
 
+`narrateEvents`（`NarrateEvents.kt`）は、読み上げイベントを順に本文の確定・再生・ログ保存まで処理する共通ループです。
+LMU と ACE の `XxxNarratorEventProcessor` が利用します。本文の解決に失敗した、または本文が空のイベントは再生せず
+スキップとして記録し、本文があるのに再生側がスキップ（優先度負け）したイベントがあれば `true` を返します。
+`:core:domain` に依存しないよう、本文の解決・再生・ログの組み立てと保存はラムダで受け取ります。
+
 `TelemetryLogJson`（`TelemetryLogJson.kt`）は、4つの narrator feature が読み上げイベントをテレメトリログとして
 保存する際に使う kotlinx.serialization の共通設定（`encodeDefaults` / `explicitNulls`）です。UDP/共有メモリ由来の
 Float/Double フィールドが NaN/Infinity を取りうる GT7/ACE/ACR では、

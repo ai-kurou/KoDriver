@@ -11,7 +11,7 @@ digraph G {
   ":core:auto-readout-domain" -> ":core:domain"
   ":core:gt7-ps5-domain" -> ":core:domain"
   ":feature:gt7-ps5-auto-readout-remaining-fuel-detail" -> ":core:domain"
+  ":feature:gt7-ps5-auto-readout-remaining-fuel-detail" -> ":core:designsystem"
   ":feature:gt7-ps5-auto-readout-remaining-fuel-detail" -> ":core:auto-readout-domain"
   ":feature:gt7-ps5-auto-readout-remaining-fuel-detail" -> ":core:gt7-ps5-domain"
-  ":feature:gt7-ps5-auto-readout-remaining-fuel-detail" -> ":core:designsystem"
 }
