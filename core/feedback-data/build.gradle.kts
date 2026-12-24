@@ -8,7 +8,6 @@ plugins {
 kotlin {
     android {
         namespace = "kurou.kodriver.core.feedbackdata"
-        withHostTest {}
     }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)

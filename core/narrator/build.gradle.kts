@@ -34,9 +34,6 @@ kotlin {
             implementation(project.dependencies.platform(libs.sentry.bom))
             implementation(libs.sentry)
         }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
-        }
         jvmTest.dependencies {
             implementation(libs.mockk)
             implementation(libs.kotlin.testJunit)

@@ -5,9 +5,6 @@ plugins {
 kotlin {
     android {
         namespace = "kurou.kodriver.feature.gt7ps5debugstatedetail"
-        withHostTest {
-            isIncludeAndroidResources = true
-        }
     }
 
     sourceSets {

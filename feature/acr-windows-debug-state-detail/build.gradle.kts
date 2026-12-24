@@ -5,9 +5,6 @@ plugins {
 kotlin {
     android {
         namespace = "kurou.kodriver.feature.acrwindowsdebugstatedetail"
-        withHostTest {
-            isIncludeAndroidResources = true
-        }
     }
 
     sourceSets {

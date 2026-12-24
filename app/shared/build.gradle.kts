@@ -105,9 +105,6 @@ kotlin {
             implementation(libs.compose.material.symbols)
             implementation(libs.koin.compose.viewmodel)
         }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
-        }
         jvmTest.dependencies {
             implementation(libs.mockk)
             implementation(libs.compose.uiTest)

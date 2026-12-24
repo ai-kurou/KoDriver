@@ -6,9 +6,6 @@ plugins {
 kotlin {
     android {
         namespace = "kurou.kodriver.feature.otherloglist"
-        withHostTest {
-            isIncludeAndroidResources = true
-        }
     }
 
     sourceSets {
