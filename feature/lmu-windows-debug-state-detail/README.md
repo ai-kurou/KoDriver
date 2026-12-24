@@ -10,6 +10,10 @@ LMU Windows 専用のデバッグ状態画面。テレメトリ、レース状�
 ![Module Graph](../../docs/graphs/feature-lmu-windows-debug-state-detail.svg)
 <!-- MODULE-GRAPH-END -->
 
+## 受信途絶の扱い
+
+どの配信も3秒間届かなければ、全カードを未取得の表示に戻し、どれかを受信すると復帰する。サーバーは値が変わらない間は再送しない配信があるため、配信ごとには判定せず、受信済みの値は破棄せずに隠す。
+
 ## 主要ファイル
 
 - `LmuWindowsDebugStateDetailPane.kt`: ViewModel を取得する Pane と、状態・操作を受け取る公開 PaneContent。画面幅に合わせて1〜3列に切り替える。

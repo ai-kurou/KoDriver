@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -123,6 +124,77 @@ class AceWindowsDebugStateDetailViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    @Test
+    fun `受信が3秒途絶えたら未取得に戻し再受信で復帰する`() =
+        runTest {
+            val flow = MutableSharedFlow<AceWindowsFuelData>()
+            every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
+            every { gapRepository.gapStream() } returns emptyFlow()
+            every { fuelRepository.fuelStream() } returns flow
+            every { flagRepository.flagStream() } returns emptyFlow()
+            every { statusRepository.statusStream() } returns emptyFlow()
+            every { tyreCarcassTemperatureRepository.tyreCarcassTemperatureStream() } returns emptyFlow()
+            every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
+            every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
+            every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
+            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
+            every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
+            val viewModel = createViewModel()
+            viewModel.uiState.first()
+            testScheduler.runCurrent()
+
+            val data = AceWindowsFuelData(remainingPercent = FuelPercent(50.0))
+            flow.emit(data)
+            advanceTimeBy(2_999)
+            assertEquals(
+                data,
+                viewModel.uiState
+                    .first()
+                    .aceWindows.fuel,
+            )
+
+            advanceTimeBy(2)
+            val stale = viewModel.uiState.first()
+            assertEquals(AceWindowsDebugState(), stale.aceWindows)
+            assertEquals(setOf(AceWindowsDebugStateCardKey.SIMULATOR), stale.enabledCardKeys)
+
+            flow.emit(data)
+            testScheduler.runCurrent()
+            val recovered = viewModel.uiState.first()
+            assertEquals(data, recovered.aceWindows.fuel)
+            assertEquals(
+                setOf(AceWindowsDebugStateCardKey.SIMULATOR, AceWindowsDebugStateCardKey.FUEL_CONSUMPTION),
+                recovered.enabledCardKeys,
+            )
+            verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
+            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { fuelRepository.fuelStream() }
+            verify(exactly = 1) { flagRepository.flagStream() }
+            verify(exactly = 1) { statusRepository.statusStream() }
+            verify(exactly = 1) { tyreCarcassTemperatureRepository.tyreCarcassTemperatureStream() }
+            verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
+            verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
+            verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
+            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
+            verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
+            confirmVerified(
+                overallPositionRepository,
+                gapRepository,
+                fuelRepository,
+                flagRepository,
+                statusRepository,
+                tyreCarcassTemperatureRepository,
+                brakeTemperatureRepository,
+                ffbClippingRepository,
+                vehicleApproachRepository,
+                bestLapTimeRepository,
+                remainingFuelLapsRepository,
+                cardOrderRepository,
+            )
+        }
 
     private fun createViewModel() =
         AceWindowsDebugStateDetailViewModel(

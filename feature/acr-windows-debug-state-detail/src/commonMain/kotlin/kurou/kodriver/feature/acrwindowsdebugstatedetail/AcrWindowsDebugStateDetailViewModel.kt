@@ -2,14 +2,18 @@ package kurou.kodriver.feature.acrwindowsdebugstatedetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsStageProgressUseCase
 import kurou.kodriver.domain.acrwindows.usecase.ObserveAcrWindowsVehicleUseCase
@@ -32,12 +36,32 @@ internal class AcrWindowsDebugStateDetailViewModel(
             resolveCardOrder = cardOrderUseCases.resolveCardOrder,
         ).order.stateIn(viewModelScope, SharingStarted.Eagerly, AcrWindowsDebugStateCardKey.entries)
 
+    private val _receptionCount = MutableStateFlow(0L)
+
+    // 受信が一定時間どれも届かなければ、途絶とみなして未取得の表示にする。
+    // サーバーは値が変わらない間は再送しない配信があるため、配信ごとではなく全配信をまとめて判定する。
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val isReceiving: StateFlow<Boolean> =
+        _receptionCount
+            .transformLatest { count ->
+                if (count == 0L) {
+                    emit(false)
+                } else {
+                    emit(true)
+                    delay(STALE_TIMEOUT_MS)
+                    emit(false)
+                }
+            }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     val uiState: StateFlow<AcrWindowsDebugStateDetailUiState> =
         combine(
             _cardOrder,
-            observeVehicle().orNullUntilReceived(),
-            observeStageProgress().orNullUntilReceived(),
-        ) { cardOrder, vehicle, stageProgress ->
+            observeVehicle().countReception().orNullUntilReceived(),
+            observeStageProgress().countReception().orNullUntilReceived(),
+            isReceiving,
+        ) { cardOrder, latestVehicle, latestStageProgress, receiving ->
+            val vehicle = latestVehicle.takeIf { receiving }
+            val stageProgress = latestStageProgress.takeIf { receiving }
             AcrWindowsDebugStateDetailUiState(
                 vehicle = vehicle,
                 stageProgress = stageProgress,
@@ -63,5 +87,11 @@ internal class AcrWindowsDebugStateDetailViewModel(
     }
 
     // 車両の状態やステージ進捗が届かなくても、並び順とシミュレーター情報は表示できるようにする。
+    private fun <T> Flow<T>.countReception(): Flow<T> = onEach { _receptionCount.update { it + 1 } }
+
     private fun <T : Any> Flow<T>.orNullUntilReceived(): Flow<T?> = map<T, T?> { it }.onStart { emit(null) }
+
+    private companion object {
+        const val STALE_TIMEOUT_MS = 3_000L
+    }
 }

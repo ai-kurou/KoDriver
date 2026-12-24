@@ -2,10 +2,14 @@ package kurou.kodriver.feature.acewindowsdebugstatedetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderFlow
@@ -29,6 +33,22 @@ internal class AceWindowsDebugStateDetailViewModel(
 
     private val saveCardOrder = cardOrderUseCases::saveKeys
     private val _receivedCardKeys = MutableStateFlow(setOf(AceWindowsDebugStateCardKey.SIMULATOR))
+    private val _receptionCount = MutableStateFlow(0L)
+
+    // 受信が一定時間どれも届かなければ、途絶とみなして未取得の表示にする。
+    // サーバーは値が変わらない間は再送しない配信があるため、配信ごとではなく全配信をまとめて判定する。
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val isReceiving: StateFlow<Boolean> =
+        _receptionCount
+            .transformLatest { count ->
+                if (count == 0L) {
+                    emit(false)
+                } else {
+                    emit(true)
+                    delay(STALE_TIMEOUT_MS)
+                    emit(false)
+                }
+            }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val aceWindowsSource =
         AceWindowsDebugStateSource(
@@ -50,8 +70,14 @@ internal class AceWindowsDebugStateDetailViewModel(
     private val detailFlow =
         AceWindowsDebugStateDetailFlow(
             cardOrder = _cardOrder,
-            receivedCardKeys = _receivedCardKeys,
-            aceWindows = aceWindowsSource.state,
+            receivedCardKeys =
+                combine(_receivedCardKeys, isReceiving) { keys, receiving ->
+                    if (receiving) keys else setOf(AceWindowsDebugStateCardKey.SIMULATOR)
+                },
+            aceWindows =
+                combine(aceWindowsSource.state, isReceiving) { state, receiving ->
+                    if (receiving) state else AceWindowsDebugState()
+                },
             selectedReadoutItemKey = _selectedReadoutItemKey,
             debugReadoutText = _debugReadoutText,
         )
@@ -101,5 +127,10 @@ internal class AceWindowsDebugStateDetailViewModel(
         _receivedCardKeys.update { receivedCardKeys ->
             receivedCardKeys + cardKeys
         }
+        _receptionCount.update { it + 1 }
+    }
+
+    private companion object {
+        const val STALE_TIMEOUT_MS = 3_000L
     }
 }

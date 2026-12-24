@@ -13,3 +13,7 @@ Android 版は KoDriver サーバーから受信した値を表示する。
 
 ![Module Graph](../../docs/graphs/feature-acr-windows-debug-state-detail.svg)
 <!-- MODULE-GRAPH-END -->
+
+## 受信途絶の扱い
+
+どの配信も3秒間届かなければ、全カードを未取得の表示に戻し、どれかを受信すると復帰する。サーバーは値が変わらない間は再送しない配信があるため、配信ごとには判定せず、受信済みの値は破棄せずに隠す。
