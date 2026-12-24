@@ -16,6 +16,7 @@ import kurou.kodriver.domain.model.APP_RELEASE_CHECK_TIMEOUT_MS
 import kurou.kodriver.domain.model.AppInstallerAsset
 import kurou.kodriver.domain.model.AppUpdate
 import kurou.kodriver.domain.repository.AppUpdateRepository
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 
@@ -87,6 +88,9 @@ internal fun fetchLatestReleaseBody(
         connection.readTimeout = APP_RELEASE_CHECK_TIMEOUT_MS
         if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
         connection.inputStream.bufferedReader().readText()
+    } catch (_: IOException) {
+        // オフラインや DNS ブロックなど通信起因の失敗は利用者側の環境要因のため、エラーレポートに送らない
+        null
     } catch (e: Exception) {
         captureError(e)
         null
