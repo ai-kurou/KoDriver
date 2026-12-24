@@ -64,6 +64,7 @@ internal class LmuWindowsDebugStateDetailViewModel(
             scope = viewModelScope,
             useCases = lmuWindowsUseCases,
             markCardsReceived = ::markCardsReceived,
+            markPolledCardsReceived = ::addReceivedCards,
             currentTimeMs = timings.currentTimeMs,
             sideBySideTickIntervalMs = timings.sideBySideTickIntervalMs,
         )
@@ -133,10 +134,14 @@ internal class LmuWindowsDebugStateDetailViewModel(
     }
 
     private fun markCardsReceived(cardKeys: Set<LmuWindowsDebugStateCardKey>) {
+        addReceivedCards(cardKeys)
+        _receptionCount.update { it + 1 }
+    }
+
+    private fun addReceivedCards(cardKeys: Set<LmuWindowsDebugStateCardKey>) {
         _receivedCardKeys.update { receivedCardKeys ->
             receivedCardKeys + cardKeys
         }
-        _receptionCount.update { it + 1 }
     }
 
     private companion object {

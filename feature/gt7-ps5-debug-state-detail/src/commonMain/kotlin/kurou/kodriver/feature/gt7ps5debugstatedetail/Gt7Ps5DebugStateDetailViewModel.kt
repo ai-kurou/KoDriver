@@ -36,7 +36,7 @@ internal class Gt7Ps5DebugStateDetailViewModel(
     private val _receptionCount = MutableStateFlow(0L)
 
     // 受信が一定時間どれも届かなければ、途絶とみなして未取得の表示にする。
-    // サーバーは値が変わらない間は再送しない配信があるため、配信ごとではなく全配信をまとめて判定する。
+    // 配信ごとではなく全配信をまとめて判定する。
     @OptIn(ExperimentalCoroutinesApi::class)
     private val isReceiving: StateFlow<Boolean> =
         _receptionCount

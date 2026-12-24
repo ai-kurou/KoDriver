@@ -147,6 +147,9 @@ class AceWindowsDebugStateDetailViewModelTest {
 
             val data = AceWindowsFuelData(remainingPercent = FuelPercent(50.0))
             flow.emit(data)
+            // 期限前に受信すると、そこから改めて3秒を数える。
+            advanceTimeBy(2_000)
+            flow.emit(data)
             advanceTimeBy(2_999)
             assertEquals(
                 data,

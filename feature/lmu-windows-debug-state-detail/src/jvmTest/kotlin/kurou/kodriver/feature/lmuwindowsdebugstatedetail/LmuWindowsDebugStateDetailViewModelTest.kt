@@ -163,6 +163,7 @@ class LmuWindowsDebugStateDetailViewModelTest {
     fun `受信が3秒途絶えたら未取得に戻し再受信で復帰する`() =
         runTest {
             val brake = MutableSharedFlow<LmuWindowsBrakeTemperatureData>()
+            val brakeWear = MutableSharedFlow<LmuWindowsBrakeWearData?>()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { virtualEnergyRepository.virtualEnergyStream() } returns emptyFlow()
             every { lmuWindowsRepository.telemetryStream() } returns emptyFlow()
@@ -170,7 +171,7 @@ class LmuWindowsDebugStateDetailViewModelTest {
                 emptyFlow()
             every { tyreCarcassTemperatureRepository.tyreCarcassTemperatureStream() } returns emptyFlow()
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns brake
-            every { brakeWearRepository.brakeWearStream() } returns emptyFlow()
+            every { brakeWearRepository.brakeWearStream() } returns brakeWear
             every { vehicleClassRepository.vehicleClassStream() } returns emptyFlow()
             every { lmuWindowsPitStatusRepository.pitStatusStream() } returns emptyFlow()
             every { vehicleDamageRepository.vehicleDamageStream() } returns emptyFlow()
@@ -185,6 +186,8 @@ class LmuWindowsDebugStateDetailViewModelTest {
             advanceTimeBy(2_999)
             assertEquals(data, viewModel.uiState.value.lmuWindows.brakeTemperature)
 
+            // ブレーキ残量はゲーム終了後も取得失敗の null が周期的に届くため、受信とみなさない。
+            brakeWear.emit(null)
             advanceTimeBy(2)
             assertEquals(LmuWindowsDebugState(), viewModel.uiState.value.lmuWindows)
             assertEquals(setOf(LmuWindowsDebugStateCardKey.SIMULATOR), viewModel.uiState.value.enabledCardKeys)
@@ -193,7 +196,11 @@ class LmuWindowsDebugStateDetailViewModelTest {
             testScheduler.runCurrent()
             assertEquals(data, viewModel.uiState.value.lmuWindows.brakeTemperature)
             assertEquals(
-                setOf(LmuWindowsDebugStateCardKey.SIMULATOR, LmuWindowsDebugStateCardKey.BRAKE_TEMPERATURE),
+                setOf(
+                    LmuWindowsDebugStateCardKey.SIMULATOR,
+                    LmuWindowsDebugStateCardKey.BRAKE_TEMPERATURE,
+                    LmuWindowsDebugStateCardKey.BRAKE_WEAR,
+                ),
                 viewModel.uiState.value.enabledCardKeys,
             )
             verify(exactly = 1) { flagRepository.flagStream() }

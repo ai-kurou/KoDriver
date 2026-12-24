@@ -39,7 +39,7 @@ internal class AcrWindowsDebugStateDetailViewModel(
     private val _receptionCount = MutableStateFlow(0L)
 
     // 受信が一定時間どれも届かなければ、途絶とみなして未取得の表示にする。
-    // サーバーは値が変わらない間は再送しない配信があるため、配信ごとではなく全配信をまとめて判定する。
+    // 配信ごとではなく全配信をまとめて判定する。
     @OptIn(ExperimentalCoroutinesApi::class)
     private val isReceiving: StateFlow<Boolean> =
         _receptionCount
@@ -86,9 +86,9 @@ internal class AcrWindowsDebugStateDetailViewModel(
         viewModelScope.launchCapturingErrors { cardOrderUseCases.saveKeys(newOrder) }
     }
 
-    // 車両の状態やステージ進捗が届かなくても、並び順とシミュレーター情報は表示できるようにする。
     private fun <T> Flow<T>.countReception(): Flow<T> = onEach { _receptionCount.update { it + 1 } }
 
+    // 車両の状態やステージ進捗が届かなくても、並び順とシミュレーター情報は表示できるようにする。
     private fun <T : Any> Flow<T>.orNullUntilReceived(): Flow<T?> = map<T, T?> { it }.onStart { emit(null) }
 
     private companion object {

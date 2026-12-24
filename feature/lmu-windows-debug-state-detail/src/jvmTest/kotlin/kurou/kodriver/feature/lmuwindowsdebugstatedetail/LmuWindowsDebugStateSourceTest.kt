@@ -83,6 +83,7 @@ class LmuWindowsDebugStateSourceTest {
                             observeClassCarGap = observeClassCarGap,
                         ),
                     markCardsReceived = { received.add(it) },
+                    markPolledCardsReceived = { received.add(it) },
                     currentTimeMs = { 0L },
                     sideBySideTickIntervalMs = 100L,
                 )
@@ -169,6 +170,7 @@ class LmuWindowsDebugStateSourceTest {
                             observeCarGap = observeCarGap,
                         ),
                     markCardsReceived = { received.add(it) },
+                    markPolledCardsReceived = { received.add(it) },
                     currentTimeMs = { 0L },
                     sideBySideTickIntervalMs = 100L,
                 )
