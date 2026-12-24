@@ -56,6 +56,7 @@ import kurou.kodriver.feature.autoreadoutlist.AutoReadoutContent
 import kurou.kodriver.feature.autoreadoutlist.AutoReadoutListItemType
 import kurou.kodriver.feature.autoreadoutlist.AutoReadoutListViewModel
 import kurou.kodriver.feature.autoreadoutlist.Gt7Ps5AutoReadoutListItemType
+import kurou.kodriver.feature.autoreadoutlist.IracingWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.autoreadoutlist.LmuWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.main.AppScreenViewModel
 import kurou.kodriver.feature.main.LowVolumeWarningUiState
@@ -663,6 +664,7 @@ internal fun ReadoutItemDetailContent(itemType: AutoReadoutListItemType) {
         is Gt7Ps5AutoReadoutListItemType -> Gt7Ps5AutoReadoutItemDetailContent(itemType)
         is AceWindowsAutoReadoutListItemType -> AceWindowsAutoReadoutItemDetailContent(itemType)
         is AcrWindowsAutoReadoutListItemType -> AcrWindowsAutoReadoutItemDetailContent(itemType)
+        is IracingWindowsAutoReadoutListItemType -> IracingWindowsAutoReadoutItemDetailContent(itemType)
     }
 }
 

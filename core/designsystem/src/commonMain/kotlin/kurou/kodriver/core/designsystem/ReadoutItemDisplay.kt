@@ -17,6 +17,10 @@ import kurou.kodriver.core.designsystem.generated.resources.readout_item_brake_w
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_ffb_clipping
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_full_course_yellow
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_caution_flag
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_debris_flag
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_disqualify_flag
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_repair_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_my_best_lap
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_overheat
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_part_detached
@@ -83,14 +87,32 @@ private fun aceFlagDisplayName(readoutItemKeyValue: String): String? =
     }
 
 @Composable
+private fun iracingFlagDisplayName(readoutItemKeyValue: String): String? =
+    when (readoutItemKeyValue) {
+        "iracing_windows_auto_checkered_flag" -> stringResource(Res.string.readout_item_ace_checkered_flag)
+        "iracing_windows_auto_white_flag" -> stringResource(Res.string.readout_item_ace_white_flag)
+        "iracing_windows_auto_green_flag" -> stringResource(Res.string.readout_item_ace_green_flag)
+        "iracing_windows_auto_yellow_flag" -> stringResource(Res.string.readout_item_ace_yellow_flag)
+        "iracing_windows_auto_red_flag" -> stringResource(Res.string.readout_item_red_flag)
+        "iracing_windows_auto_blue_flag" -> stringResource(Res.string.readout_item_ace_blue_flag)
+        "iracing_windows_auto_debris_flag" -> stringResource(Res.string.readout_item_iracing_debris_flag)
+        "iracing_windows_auto_caution_flag" -> stringResource(Res.string.readout_item_iracing_caution_flag)
+        "iracing_windows_auto_black_flag" -> stringResource(Res.string.readout_item_ace_black_flag)
+        "iracing_windows_auto_disqualify_flag" -> stringResource(Res.string.readout_item_iracing_disqualify_flag)
+        "iracing_windows_auto_repair_flag" -> stringResource(Res.string.readout_item_iracing_repair_flag)
+        else -> null
+    }
+
+@Composable
 private fun flagDisplayName(readoutItemKeyValue: String): String? =
     when (readoutItemKeyValue) {
         "lmu_windows_auto_flag", "ace_windows_auto_flag" -> stringResource(Res.string.readout_item_flag)
+        "iracing_windows_auto_flag" -> stringResource(Res.string.readout_item_flag)
         "lmu_windows_auto_blue_flag" -> stringResource(Res.string.readout_item_blue_flag)
         "lmu_windows_auto_sector_yellow_flag" -> stringResource(Res.string.readout_item_sector_yellow_flag)
         "lmu_windows_auto_full_course_yellow" -> stringResource(Res.string.readout_item_full_course_yellow)
         "lmu_windows_auto_red_flag", "ace_windows_auto_red_flag" -> stringResource(Res.string.readout_item_red_flag)
-        else -> aceFlagDisplayName(readoutItemKeyValue)
+        else -> aceFlagDisplayName(readoutItemKeyValue) ?: iracingFlagDisplayName(readoutItemKeyValue)
     }
 
 @Composable

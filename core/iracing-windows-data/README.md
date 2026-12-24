@@ -6,6 +6,15 @@ iRacing の共有メモリ（`Local\IRSDKMemMapFileName`）は、ヘッダーに
 
 JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの WebSocket 受信（`androidIracingWindowsDataModule`）を実装している。
 
+## 設定の保存（jvmAndroidMain）
+
+自動読み上げ設定の DataStore は `iracingWindowsPreferencesDataModule(directory)`（Koin）で登録する。Desktop の `Main.kt` と Android の `KoDriverApplication` から保存先（Desktop はホーム配下の `.kodriver`、Android は `filesDir`）を渡す。
+
+- `IracingWindowsFlagPreferences`（`iracing_windows_auto_flag_preferences.pb`）: フラッグごとの ON/OFF。
+- `IracingWindowsFlagReadoutTextPreferences`（`iracing_windows_auto_flag_readout_text_preferences.pb`）: フラッグごとの自由文言。11種のフィールドに ProtoNumber 1〜11 を割り当てており、追加は 12 以降にする。既存番号は変更・再利用しない。
+- `IracingWindowsAutoReadoutSettingsResetter`: 上の2つを既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
+- DataStore の共通実装は `:core:datastore` を使い、`captureError` を渡す薄いラッパーを `DataStoreHelpers.kt` に置く（ACE と同じ構成）。
+
 ## 共有メモリ読み取り（JVM）
 
 - `NoOpIracingWindowsStatusRepository` / `NoOpIracingWindowsTelemetryRepository`（jvmAndroidMain）: 何も流さず未接続を返す。Windows 以外の JVM で使う。

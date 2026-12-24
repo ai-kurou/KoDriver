@@ -6,12 +6,24 @@ import kurou.kodriver.core.narrator.NarratorEngine
 import kurou.kodriver.core.narrator.WavResources
 import kurou.kodriver.core.narrator.platformSoundModule
 import kurou.kodriver.core.narrator.readStartSoundBytes
+import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
+import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutOrderUseCase
+import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
+import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
 import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
+import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
+import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
 import kurou.kodriver.domain.usecase.ObserveReadoutStartSoundEnabledStatesUseCase
 import kurou.kodriver.domain.usecase.ObserveReadoutStartSoundTypeUseCase
+import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.ObserveVoicePitchUseCase
 import kurou.kodriver.domain.usecase.ObserveVoiceSpeedUseCase
@@ -19,21 +31,70 @@ import kurou.kodriver.domain.usecase.ObserveVoiceUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.ReportSpeechPlaybackActiveUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
  * iRacing 向けの読み上げ判定とアナウンス制御の Koin モジュール。
  *
- * 現時点では読み上げ判定を持たず、`named(Simulator.IracingWindows.id)` の音声再生系
- * （TextToSpeechEngine・PlayStartSoundForKeyUseCase・SpeakTextUseCase）だけを提供する。
- * これがないと、開始音設定の試聴や手動読み上げセット詳細の依存解決が実行時に失敗する。
- * 消費: :core:data / :core:text-to-speech-data の Repository。
+ * 提供: IracingWindowsNarratorViewModel（フラッグの読み上げ）、IracingWindowsNarratorEventProcessor、
+ *   この feature 内で定義した UseCase 集約 data class（IracingWindowsFlagUseCases・IracingWindowsReadoutListUseCases）、
+ *   それらが束ねる各ドメイン UseCase、自由文言TTSの IracingWindowsReadoutTextSpeaker、および
+ *   named(Simulator.IracingWindows.id) の音声再生系（TextToSpeechEngine・PlayStartSoundForKeyUseCase・
+ *   SpeakTextUseCase・CheckTextToSpeechAvailableUseCase・フラッグ文言Observe UseCase）。
+ * 消費: :core:iracing-windows-data / :core:data / :core:text-to-speech-data の Repository、
+ *   SoundPlayer（[platformSoundModule]）。
+ * 音声系は他シミュレーターと区別するため named(Simulator.IracingWindows.id) で登録している。
  */
 public val iracingWindowsNarratorModule: org.koin.core.module.Module =
     module {
         val iracing = named(Simulator.IracingWindows.id)
         includes(platformSoundModule(iracing))
+
+        viewModel { IracingWindowsNarratorViewModel(get(), get(), get()) }
+        factory { IracingWindowsFlagUseCases(get(), get(), get()) }
+        factory { IracingWindowsReadoutListUseCases(get(), get(), get(), get()) }
+        factory {
+            IracingWindowsNarratorEventProcessor(
+                get(iracing),
+                get(),
+                get<IracingWindowsReadoutTextSpeaker>()::readoutText,
+            )
+        }
+
+        // ドメイン UseCase（get() は :core:iracing-windows-data / :core:data の Repository を解決）
+        factory { DetermineIracingWindowsFlagReadoutUseCase() }
+        factory { ObserveIracingWindowsFlagUseCase(get()) }
+        factory { ObserveIracingWindowsFlagEnabledStatesUseCase(get()) }
+        factory { SaveTelemetryLogUseCase(get()) }
+        factory { ObserveAutoReadoutEnabledStatesUseCase(get()) }
+        factory { ObserveAutoReadoutOrderUseCase(get()) }
+        factory { ResolveAutoReadoutOrderUseCase() }
+        factory { ObserveResolvedAutoReadoutOrderUseCase(get(), get()) }
+        factory { ObserveSelectedSimulatorUseCase(get()) }
+        factory { ObserveQueueEnabledStatesUseCase(get()) }
+
+        // TTS依存は他シミュレーターのunqualified登録と区別する。
+        factory(iracing) { ObserveIracingWindowsFlagReadoutTextUseCase(get()) }
+        factory(iracing) { CheckTextToSpeechAvailableUseCase(get()) }
+        factory(iracing) {
+            SpeakTextUseCase(
+                get(),
+                ObserveVoiceUseCase(get()),
+                ObserveVoiceSpeedUseCase(get()),
+                ObserveVoicePitchUseCase(get()),
+            )
+        }
+        factory {
+            IracingWindowsReadoutTextSpeaker(
+                observeFlagText = get(iracing),
+                checkTextToSpeechAvailable = get(iracing),
+                speakText = get(iracing),
+            )
+        }
+
+        // 音声再生（named "iracing_windows" で他シミュレーターと分離。SoundPlayer は core:narrator の platformSoundModule が提供）
         single<TextToSpeechEngine>(iracing) {
             val reportSpeechPlaybackActive = ReportSpeechPlaybackActiveUseCase(get())
             IracingWindowsNarratorEngine(
@@ -48,8 +109,8 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
                                 ),
                             startSoundResourceLoader = ::readStartSoundBytes,
                         ),
-                    // 本文の読み上げは後続の PR で実装する。それまでは開始音だけを扱う。
-                    customSpeak = { _, _ -> },
+                    customSpeak = get<IracingWindowsReadoutTextSpeaker>()::invoke,
+                    isCustomSpeakEvent = ::isIracingWindowsCustomSpeakEvent,
                     eventToKey = { it.readoutItemKey },
                     defaultStartSoundType = ReadoutStartSoundType.FORMULA_RADIO,
                     volumeFlow = ObserveSoundVolumeUseCase(get())(),
@@ -63,12 +124,4 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
             )
         }
         factory(iracing) { PlayStartSoundForKeyUseCase(get(iracing)) }
-        factory(iracing) {
-            SpeakTextUseCase(
-                get(),
-                ObserveVoiceUseCase(get()),
-                ObserveVoiceSpeedUseCase(get()),
-                ObserveVoicePitchUseCase(get()),
-            )
-        }
     }

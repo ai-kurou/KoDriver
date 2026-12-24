@@ -25,12 +25,18 @@ kotlin {
     sourceSets {
         named("jvmAndroidMain") {
             dependencies {
+                implementation(project(":core:datastore"))
                 implementation(project(":core:domain"))
                 implementation(project(":core:iracing-windows-domain"))
+                implementation(project(":core:auto-readout-domain"))
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(libs.kotlinx.coroutinesCore)
                 implementation(project.dependencies.platform(libs.koin.bom))
                 implementation(libs.koin.core)
+                implementation(libs.androidx.datastore.core)
+                implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
+                implementation(libs.kotlinx.serialization.protobuf)
+                implementation(libs.kotlinx.serialization.json)
             }
         }
         androidMain {
@@ -49,6 +55,8 @@ kotlin {
             }
         }
         jvmTest.dependencies {
+            implementation(libs.mockk)
+            implementation(libs.androidx.datastore.core)
             implementation(libs.kotlin.testJunit)
             implementation(libs.junit)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

@@ -1,0 +1,58 @@
+package kurou.kodriver.domain.model
+
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class IracingWindowsReadoutItemKeyTest {
+    @BeforeTest
+    fun `ReadoutItemKeyを登録する`() {
+        registerIracingWindowsReadoutItemKeys()
+    }
+
+    @Test
+    fun `フラッグのキーは既定値と順序を保ち登録後に値から復元できる`() {
+        assertEquals(12, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(IracingWindowsReadoutItemKey.Flag.Root, IRACING_WINDOWS_READOUT_ITEM_KEYS.first())
+        assertEquals(
+            listOf<ReadoutItemKey>(IracingWindowsReadoutItemKey.Flag.Root),
+            IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
+        )
+        assertEquals(
+            listOf(
+                "iracing_windows_auto_flag",
+                "iracing_windows_auto_checkered_flag",
+                "iracing_windows_auto_white_flag",
+                "iracing_windows_auto_green_flag",
+                "iracing_windows_auto_yellow_flag",
+                "iracing_windows_auto_red_flag",
+                "iracing_windows_auto_blue_flag",
+                "iracing_windows_auto_debris_flag",
+                "iracing_windows_auto_caution_flag",
+                "iracing_windows_auto_black_flag",
+                "iracing_windows_auto_disqualify_flag",
+                "iracing_windows_auto_repair_flag",
+            ),
+            IRACING_WINDOWS_READOUT_ITEM_KEYS.map { it.value },
+        )
+        IRACING_WINDOWS_READOUT_ITEM_KEYS.forEach { key -> assertEquals(key, ReadoutItemKey.fromValue(key.value)) }
+        assertEquals("iracing_windows_auto_flag", IracingWindowsReadoutItemKey.Flag.Root.value)
+        // 自動読み上げ・開始音・キュー（キューは割り込みなしの false）の順。
+        assertEquals(
+            Triple(true, true, false),
+            IracingWindowsReadoutItemKey.Flag.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
+        assertEquals(Simulator.IracingWindows, iracingWindowsReadoutSpec.simulator)
+        val expectedOrder = listOf<ReadoutItemKey>(IracingWindowsReadoutItemKey.Flag.Root)
+        assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
+        assertNull(iracingWindowsReadoutSpec.manualReadout)
+        assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)
+        assertEquals(
+            IracingWindowsReadoutItemKey.Flag.Root,
+            ReadoutItemKey.fromValue("iracing_windows_auto_flag"),
+        )
+    }
+}

@@ -30,6 +30,7 @@ kotlin {
             implementation(project(":core:domain"))
             implementation(project(":core:ace-windows-domain"))
             implementation(project(":core:acr-windows-domain"))
+            implementation(project(":core:iracing-windows-domain"))
             implementation(project(":core:lmu-windows-domain"))
             implementation(project(":core:auto-readout-domain"))
             implementation(project(":core:server-connection-domain"))
