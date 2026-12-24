@@ -9,6 +9,6 @@ digraph G {
   ":app:shared" -> ":feature:lmu-windows-auto-readout-pit-timing-detail"
   ":core:lmu-windows-domain" -> ":core:domain"
   ":feature:lmu-windows-auto-readout-pit-timing-detail" -> ":core:domain"
-  ":feature:lmu-windows-auto-readout-pit-timing-detail" -> ":core:lmu-windows-domain"
   ":feature:lmu-windows-auto-readout-pit-timing-detail" -> ":core:designsystem"
+  ":feature:lmu-windows-auto-readout-pit-timing-detail" -> ":core:lmu-windows-domain"
 }

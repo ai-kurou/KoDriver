@@ -11,7 +11,7 @@ digraph G {
   ":core:debug-domain" -> ":core:domain"
   ":core:gt7-ps5-domain" -> ":core:domain"
   ":feature:gt7-ps5-debug-state-detail" -> ":core:domain"
-  ":feature:gt7-ps5-debug-state-detail" -> ":core:gt7-ps5-domain"
   ":feature:gt7-ps5-debug-state-detail" -> ":core:designsystem"
+  ":feature:gt7-ps5-debug-state-detail" -> ":core:gt7-ps5-domain"
   ":feature:gt7-ps5-debug-state-detail" -> ":core:debug-domain"
 }

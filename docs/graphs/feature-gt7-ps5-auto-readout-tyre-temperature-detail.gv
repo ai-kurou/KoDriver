@@ -9,6 +9,6 @@ digraph G {
   ":app:shared" -> ":feature:gt7-ps5-auto-readout-tyre-temperature-detail"
   ":core:gt7-ps5-domain" -> ":core:domain"
   ":feature:gt7-ps5-auto-readout-tyre-temperature-detail" -> ":core:domain"
-  ":feature:gt7-ps5-auto-readout-tyre-temperature-detail" -> ":core:gt7-ps5-domain"
   ":feature:gt7-ps5-auto-readout-tyre-temperature-detail" -> ":core:designsystem"
+  ":feature:gt7-ps5-auto-readout-tyre-temperature-detail" -> ":core:gt7-ps5-domain"
 }

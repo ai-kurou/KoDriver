@@ -52,7 +52,7 @@
 <polygon fill="black" stroke="black" points="311.45,-42.08 302.04,-37.21 306.35,-46.88 311.45,-42.08"/>
 </g>
 <!-- :feature:lmu&#45;windows&#45;auto&#45;readout&#45;tyre&#45;temperature&#45;detail&#45;&gt;:core:designsystem -->
-<g id="edge5" class="edge">
+<g id="edge4" class="edge">
 <title>:feature:lmu&#45;windows&#45;auto&#45;readout&#45;tyre&#45;temperature&#45;detail&#45;&gt;:core:designsystem</title>
 <path fill="none" stroke="black" d="M192.56,-142.79C179.63,-134.17 164.02,-123.76 150.2,-114.55"/>
 <polygon fill="black" stroke="black" points="152.49,-111.87 142.23,-109.23 148.6,-117.69 152.49,-111.87"/>
@@ -64,7 +64,7 @@
 <polygon fill="black" stroke="black" points="260.42,-47.24 264.68,-37.53 255.3,-42.46 260.42,-47.24"/>
 </g>
 <!-- :feature:lmu&#45;windows&#45;auto&#45;readout&#45;tyre&#45;temperature&#45;detail&#45;&gt;:core:lmu&#45;windows&#45;domain -->
-<g id="edge4" class="edge">
+<g id="edge5" class="edge">
 <title>:feature:lmu&#45;windows&#45;auto&#45;readout&#45;tyre&#45;temperature&#45;detail&#45;&gt;:core:lmu&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M253.95,-142.79C270.56,-133.92 290.69,-123.16 308.3,-113.75"/>
 <polygon fill="black" stroke="black" points="309.82,-116.91 316.99,-109.11 306.52,-110.73 309.82,-116.91"/>

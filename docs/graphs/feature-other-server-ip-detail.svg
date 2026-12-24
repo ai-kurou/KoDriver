@@ -52,7 +52,7 @@
 <polygon fill="black" stroke="black" points="285.11,-41.72 275.44,-37.39 280.3,-46.8 285.11,-41.72"/>
 </g>
 <!-- :feature:other&#45;server&#45;ip&#45;detail&#45;&gt;:core:designsystem -->
-<g id="edge5" class="edge">
+<g id="edge4" class="edge">
 <title>:feature:other&#45;server&#45;ip&#45;detail&#45;&gt;:core:designsystem</title>
 <path fill="none" stroke="black" d="M154.69,-142.79C141.75,-134.17 126.14,-123.76 112.32,-114.55"/>
 <polygon fill="black" stroke="black" points="114.61,-111.87 104.35,-109.23 110.73,-117.69 114.61,-111.87"/>
@@ -64,7 +64,7 @@
 <polygon fill="black" stroke="black" points="225.92,-46.71 231.06,-37.45 221.27,-41.49 225.92,-46.71"/>
 </g>
 <!-- :feature:other&#45;server&#45;ip&#45;detail&#45;&gt;:core:server&#45;connection&#45;domain -->
-<g id="edge4" class="edge">
+<g id="edge5" class="edge">
 <title>:feature:other&#45;server&#45;ip&#45;detail&#45;&gt;:core:server&#45;connection&#45;domain</title>
 <path fill="none" stroke="black" d="M220.5,-142.79C239.61,-133.75 262.86,-122.76 283.01,-113.23"/>
 <polygon fill="black" stroke="black" points="284.31,-116.48 291.86,-109.04 281.32,-110.15 284.31,-116.48"/>

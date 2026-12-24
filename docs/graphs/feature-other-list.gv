@@ -23,6 +23,7 @@ digraph G {
   ":core:speech-recognition-domain" -> ":core:domain"
   ":core:telemetry-log-domain" -> ":core:domain"
   ":feature:other-list" -> ":core:domain"
+  ":feature:other-list" -> ":core:designsystem"
   ":feature:other-list" -> ":core:auto-readout-domain"
   ":feature:other-list" -> ":core:telemetry-log-domain"
   ":feature:other-list" -> ":core:server-connection-domain"
@@ -31,5 +32,4 @@ digraph G {
   ":feature:other-list" -> ":core:speech-recognition-domain"
   ":feature:other-list" -> ":core:overlay-domain"
   ":feature:other-list" -> ":core:gt7-ps5-domain"
-  ":feature:other-list" -> ":core:designsystem"
 }

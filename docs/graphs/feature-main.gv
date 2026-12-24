@@ -25,6 +25,7 @@ digraph G {
   ":core:server-connection-domain" -> ":core:domain"
   ":core:speech-recognition-domain" -> ":core:domain"
   ":feature:main" -> ":core:domain"
+  ":feature:main" -> ":core:designsystem"
   ":feature:main" -> ":core:server-connection-domain"
   ":feature:main" -> ":core:gt7-ps5-domain"
   ":feature:main" -> ":core:ace-windows-domain"
@@ -33,6 +34,5 @@ digraph G {
   ":feature:main" -> ":core:lmu-windows-domain"
   ":feature:main" -> ":core:manual-readout-domain"
   ":feature:main" -> ":core:speech-recognition-domain"
-  ":feature:main" -> ":core:designsystem"
   ":feature:main" -> ":core:debug-domain"
 }

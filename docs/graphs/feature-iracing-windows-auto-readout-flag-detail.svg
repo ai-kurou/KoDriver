@@ -52,7 +52,7 @@
 <polygon fill="black" stroke="black" points="281.91,-41.86 272.3,-37.4 277.03,-46.88 281.91,-41.86"/>
 </g>
 <!-- :feature:iracing&#45;windows&#45;auto&#45;readout&#45;flag&#45;detail&#45;&gt;:core:designsystem -->
-<g id="edge5" class="edge">
+<g id="edge4" class="edge">
 <title>:feature:iracing&#45;windows&#45;auto&#45;readout&#45;flag&#45;detail&#45;&gt;:core:designsystem</title>
 <path fill="none" stroke="black" d="M155.06,-142.79C142.13,-134.17 126.52,-123.76 112.7,-114.55"/>
 <polygon fill="black" stroke="black" points="114.99,-111.87 104.73,-109.23 111.1,-117.69 114.99,-111.87"/>
@@ -64,7 +64,7 @@
 <polygon fill="black" stroke="black" points="225.18,-46.9 230.04,-37.48 220.37,-41.81 225.18,-46.9"/>
 </g>
 <!-- :feature:iracing&#45;windows&#45;auto&#45;readout&#45;flag&#45;detail&#45;&gt;:core:iracing&#45;windows&#45;domain -->
-<g id="edge4" class="edge">
+<g id="edge5" class="edge">
 <title>:feature:iracing&#45;windows&#45;auto&#45;readout&#45;flag&#45;detail&#45;&gt;:core:iracing&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M219.57,-142.79C237.95,-133.79 260.29,-122.86 279.7,-113.36"/>
 <polygon fill="black" stroke="black" points="281.04,-116.6 288.48,-109.06 277.96,-110.31 281.04,-116.6"/>

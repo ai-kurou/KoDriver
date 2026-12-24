@@ -124,7 +124,7 @@
 <polygon fill="black" stroke="black" points="423.49,-107.24 413,-108.75 422.14,-114.11 423.49,-107.24"/>
 </g>
 <!-- :feature:manual&#45;readout&#45;detail&#45;&gt;:core:designsystem -->
-<g id="edge10" class="edge">
+<g id="edge9" class="edge">
 <title>:feature:manual&#45;readout&#45;detail&#45;&gt;:core:designsystem</title>
 <path fill="none" stroke="black" d="M637.13,-142.79C616.28,-133.67 590.88,-122.56 568.95,-112.96"/>
 <polygon fill="black" stroke="black" points="570.46,-109.8 559.89,-109 567.65,-116.22 570.46,-109.8"/>
@@ -136,7 +136,7 @@
 <polygon fill="black" stroke="black" points="675.8,-44.92 682.85,-37.01 672.41,-38.8 675.8,-44.92"/>
 </g>
 <!-- :feature:manual&#45;readout&#45;detail&#45;&gt;:core:gt7&#45;ps5&#45;domain -->
-<g id="edge9" class="edge">
+<g id="edge10" class="edge">
 <title>:feature:manual&#45;readout&#45;detail&#45;&gt;:core:gt7&#45;ps5&#45;domain</title>
 <path fill="none" stroke="black" d="M693.17,-142.97C699.45,-135.12 706.94,-125.76 713.82,-117.16"/>
 <polygon fill="black" stroke="black" points="716.5,-119.42 720.01,-109.42 711.03,-115.05 716.5,-119.42"/>

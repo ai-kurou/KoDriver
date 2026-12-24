@@ -21,6 +21,7 @@ digraph G {
   ":core:microphone-domain" -> ":core:domain"
   ":core:speech-recognition-domain" -> ":core:domain"
   ":feature:speech-recognition" -> ":core:domain"
+  ":feature:speech-recognition" -> ":core:designsystem"
   ":feature:speech-recognition" -> ":core:manual-readout-domain"
   ":feature:speech-recognition" -> ":core:microphone-domain"
   ":feature:speech-recognition" -> ":core:speech-recognition-domain"
@@ -28,5 +29,4 @@ digraph G {
   ":feature:speech-recognition" -> ":core:ace-windows-domain"
   ":feature:speech-recognition" -> ":core:acr-windows-domain"
   ":feature:speech-recognition" -> ":core:lmu-windows-domain"
-  ":feature:speech-recognition" -> ":core:designsystem"
 }

@@ -1,8 +1,5 @@
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
-
 plugins {
-    id("kmp-library")
+    id("kmp-jvm-android")
     alias(libs.plugins.kotlinxSerialization)
 }
 
@@ -11,16 +8,6 @@ kotlin {
         namespace = "kurou.kodriver.core.data"
         withHostTest {
             isIncludeAndroidResources = true
-        }
-    }
-
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
-    applyDefaultHierarchyTemplate {
-        common {
-            group("jvmAndroid") {
-                withJvm()
-                withCompilations { it.target.platformType == KotlinPlatformType.androidJvm }
-            }
         }
     }
 

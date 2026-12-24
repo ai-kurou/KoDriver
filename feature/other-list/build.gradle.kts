@@ -61,15 +61,9 @@ kotlin {
             implementation(project(":core:speech-recognition-domain"))
             implementation(project(":core:overlay-domain"))
             implementation(project(":core:gt7-ps5-domain"))
-            implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material3.adaptive.navigation)
-        }
-        jvmTest.dependencies {
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
         }
         named("androidHostTest") {
             kotlin.srcDir(

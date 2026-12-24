@@ -14,13 +14,7 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.compose.animation)
             implementation(project(":core:server-connection-domain"))
-            implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)
-        }
-        jvmTest.dependencies {
-            implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
-            implementation(libs.kotlinx.coroutinesTest)
-            implementation(libs.mockk)
         }
         named("androidHostTest") {
             dependencies {

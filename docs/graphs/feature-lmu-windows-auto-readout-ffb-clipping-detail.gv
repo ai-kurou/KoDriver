@@ -11,7 +11,7 @@ digraph G {
   ":core:auto-readout-domain" -> ":core:domain"
   ":core:lmu-windows-domain" -> ":core:domain"
   ":feature:lmu-windows-auto-readout-ffb-clipping-detail" -> ":core:domain"
-  ":feature:lmu-windows-auto-readout-ffb-clipping-detail" -> ":core:auto-readout-domain"
   ":feature:lmu-windows-auto-readout-ffb-clipping-detail" -> ":core:designsystem"
+  ":feature:lmu-windows-auto-readout-ffb-clipping-detail" -> ":core:auto-readout-domain"
   ":feature:lmu-windows-auto-readout-ffb-clipping-detail" -> ":core:lmu-windows-domain"
 }
