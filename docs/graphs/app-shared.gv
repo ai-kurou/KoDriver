@@ -27,6 +27,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -134,6 +135,7 @@ digraph G {
   ":app:shared" -> ":feature:ace-windows-auto-readout-remaining-fuel-detail"
   ":app:shared" -> ":feature:ace-windows-auto-readout-flag-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-flag-detail"
+  ":app:shared" -> ":feature:iracing-windows-auto-readout-my-best-lap-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-vehicle-approach-detail"
   ":app:shared" -> ":feature:ace-windows-auto-readout-tyre-temperature-detail"
   ":app:shared" -> ":feature:ace-windows-auto-readout-vehicle-approach-detail"
