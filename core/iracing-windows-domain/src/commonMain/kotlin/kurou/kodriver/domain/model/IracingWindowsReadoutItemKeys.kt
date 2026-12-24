@@ -18,6 +18,7 @@ public val IRACING_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         IracingWindowsReadoutItemKey.VehicleApproach.StartReadout,
         IracingWindowsReadoutItemKey.VehicleApproach.Sustained,
         IracingWindowsReadoutItemKey.MyBestLap.Root,
+        IracingWindowsReadoutItemKey.MyBestLap.DetailEnabled,
     )
 
 /** 一覧画面の TopLevel 項目と Narrator が共有する読み上げ順序の初期値。 */

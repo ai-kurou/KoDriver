@@ -73,6 +73,7 @@ kotlin {
             implementation(project(":feature:ace-windows-auto-readout-remaining-fuel-detail"))
             implementation(project(":feature:ace-windows-auto-readout-flag-detail"))
             implementation(project(":feature:iracing-windows-auto-readout-flag-detail"))
+            implementation(project(":feature:iracing-windows-auto-readout-my-best-lap-detail"))
             implementation(project(":feature:iracing-windows-auto-readout-vehicle-approach-detail"))
             implementation(project(":feature:ace-windows-auto-readout-tyre-temperature-detail"))
             implementation(project(":feature:ace-windows-auto-readout-vehicle-approach-detail"))
