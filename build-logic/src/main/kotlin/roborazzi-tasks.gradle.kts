@@ -29,8 +29,11 @@ tasks.withType<Test>().configureEach {
     systemProperty("skiko.renderApi", "SOFTWARE_FAST")
     systemProperty(
         "roborazzi.output.dir",
-        if (isAndroidHostTest) "$projectDir/src/androidHostTest/snapshots"
-        else "$projectDir/src/jvmTest/snapshots",
+        if (isAndroidHostTest) {
+            "$projectDir/src/androidHostTest/snapshots"
+        } else {
+            "$projectDir/src/jvmTest/snapshots"
+        },
     )
     if (isAndroidHostTest) {
         if (isRecordModeAndroid) systemProperty("roborazzi.test.record", "true")
