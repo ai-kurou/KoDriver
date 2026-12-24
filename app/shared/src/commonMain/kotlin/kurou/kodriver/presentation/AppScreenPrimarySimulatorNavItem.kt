@@ -25,6 +25,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -147,30 +148,37 @@ internal fun AppScreenPrimarySimulatorNavItem(
     } else {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier =
-                Modifier
-                    .padding(vertical = AppSpacing.medium)
-                    .clickable {
-                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        onClick()
-                    }.testTag("primarySimulatorNavItem"),
+            modifier = Modifier.padding(vertical = AppSpacing.medium - AppSpacing.extraSmall),
         ) {
-            AppScreenPrimarySimulatorIcon(
-                simulatorId = selectedSimulatorId,
-                modifier = Modifier.size(PrimarySimulatorRailHeaderIconSize),
-            )
-            Spacer(modifier = Modifier.height(AppSpacing.extraSmall))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = appScreenPrimarySimulatorLabel(selectedSimulatorId).replace(" (", "\n("),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
+            // 波紋とタップ範囲はロゴとラベルに限り、下の余白と区切り線は含めない
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier =
+                    Modifier
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            onClick()
+                        }.testTag("primarySimulatorNavItem")
+                        .padding(AppSpacing.extraSmall),
+            ) {
+                AppScreenPrimarySimulatorIcon(
+                    simulatorId = selectedSimulatorId,
+                    modifier = Modifier.size(PrimarySimulatorRailHeaderIconSize),
                 )
-                AppSymbol(
-                    icon = MaterialSymbols.ARROW_RIGHT,
-                    contentDescription = null,
-                    size = 20.dp,
-                )
+                Spacer(modifier = Modifier.height(AppSpacing.extraSmall))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = appScreenPrimarySimulatorLabel(selectedSimulatorId).replace(" (", "\n("),
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center,
+                    )
+                    AppSymbol(
+                        icon = MaterialSymbols.ARROW_RIGHT,
+                        contentDescription = null,
+                        size = 20.dp,
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(AppSpacing.medium))
             HorizontalDivider(modifier = Modifier.width(PrimarySimulatorRailHeaderDividerWidth))
