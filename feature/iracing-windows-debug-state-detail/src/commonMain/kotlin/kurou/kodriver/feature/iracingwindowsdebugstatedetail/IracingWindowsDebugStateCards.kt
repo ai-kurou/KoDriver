@@ -10,6 +10,7 @@ import kurou.kodriver.core.designsystem.DebugStateStatusChip
 import kurou.kodriver.core.designsystem.DebugStateUnavailableContent
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.koDriverNumericTextStyle
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
@@ -18,6 +19,14 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.util.formatBestLapTimeMsOrNull
 import kurou.kodriver.domain.util.formatOneDecimal
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.Res
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_both
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_clear
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_left
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_off
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_right
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_two_left
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_two_right
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_unknown
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_connected
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_disconnected
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_black
@@ -194,6 +203,15 @@ internal fun TrackStateContent(status: IracingWindowsStatusData?) {
 }
 
 @Composable
+internal fun CarLeftRightContent(status: IracingWindowsStatusData?) {
+    if (status == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    DebugStateStatusChip(text = stringResource(carLeftRightLabel(status.carLeftRight)))
+}
+
+@Composable
 private fun NumericText(
     text: String,
     style: TextStyle = MaterialTheme.typography.bodyMedium,
@@ -216,6 +234,18 @@ internal fun gearLabel(gear: Int): String =
         -1 -> "R"
         0 -> "N"
         else -> gear.toString()
+    }
+
+private fun carLeftRightLabel(value: IracingWindowsCarLeftRight): StringResource =
+    when (value) {
+        IracingWindowsCarLeftRight.OFF -> Res.string.debug_state_car_left_right_off
+        IracingWindowsCarLeftRight.CLEAR -> Res.string.debug_state_car_left_right_clear
+        IracingWindowsCarLeftRight.CAR_LEFT -> Res.string.debug_state_car_left_right_left
+        IracingWindowsCarLeftRight.CAR_RIGHT -> Res.string.debug_state_car_left_right_right
+        IracingWindowsCarLeftRight.CAR_LEFT_RIGHT -> Res.string.debug_state_car_left_right_both
+        IracingWindowsCarLeftRight.TWO_CARS_LEFT -> Res.string.debug_state_car_left_right_two_left
+        IracingWindowsCarLeftRight.TWO_CARS_RIGHT -> Res.string.debug_state_car_left_right_two_right
+        IracingWindowsCarLeftRight.UNKNOWN -> Res.string.debug_state_car_left_right_unknown
     }
 
 private fun sessionStateLabel(state: IracingWindowsSessionState): StringResource =

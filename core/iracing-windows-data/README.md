@@ -12,7 +12,9 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 
 - `IracingWindowsFlagPreferences`（`iracing_windows_auto_flag_preferences.pb`）: フラッグごとの ON/OFF。
 - `IracingWindowsFlagReadoutTextPreferences`（`iracing_windows_auto_flag_readout_text_preferences.pb`）: フラッグごとの自由文言。11種のフィールドに ProtoNumber 1〜11 を割り当てており、追加は 12 以降にする。既存番号は変更・再利用しない。
-- `IracingWindowsAutoReadoutSettingsResetter`: 上の2つを既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
+- `IracingWindowsVehicleApproachPreferences`（`iracing_windows_auto_vehicle_approach_preferences.pb`）: 車両接近の項目ごとの ON/OFF と、継続とみなす秒数。
+- `IracingWindowsVehicleApproachReadoutTextPreferences`（`iracing_windows_auto_vehicle_approach_readout_text_preferences.pb`）: 車両接近の5状況の自由文言。
+- `IracingWindowsAutoReadoutSettingsResetter`: 上の4つを既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
 - DataStore の共通実装は `:core:datastore` を使い、`captureError` を渡す薄いラッパーを `DataStoreHelpers.kt` に置く（ACE と同じ構成）。
 
 ## 共有メモリ読み取り（JVM）

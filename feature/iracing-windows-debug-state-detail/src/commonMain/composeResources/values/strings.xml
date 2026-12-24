@@ -49,4 +49,13 @@
     <string name="debug_state_session_flags">フラグ: 0x%1$s</string>
     <string name="debug_state_yes">はい</string>
     <string name="debug_state_no">いいえ</string>
+    <string name="debug_state_car_left_right_title">左右の並走車</string>
+    <string name="debug_state_car_left_right_off">スポッター無効</string>
+    <string name="debug_state_car_left_right_clear">周囲に車なし</string>
+    <string name="debug_state_car_left_right_left">左に1台</string>
+    <string name="debug_state_car_left_right_right">右に1台</string>
+    <string name="debug_state_car_left_right_both">左右に1台ずつ</string>
+    <string name="debug_state_car_left_right_two_left">左に2台</string>
+    <string name="debug_state_car_left_right_two_right">右に2台</string>
+    <string name="debug_state_car_left_right_unknown">不明</string>
 </resources>

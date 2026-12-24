@@ -6,9 +6,6 @@ kotlin {
     android {
         namespace = "kurou.kodriver.feature.othervoicespeeddetail"
     }
-
-    sourceSets {
-    }
 }
 
 compose.resources {

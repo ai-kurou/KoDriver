@@ -8,11 +8,15 @@ import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutStartSoundType
@@ -172,6 +176,36 @@ class IracingWindowsNarratorEventProcessorTest {
             processor { "発進" }.processFlag(null, green, listOf(greenEvent), listOf(root, other), emptyMap(), 5L)
             assertEquals(2, engine.spoken.size)
             verifyLog("発進", NarrationOutcome.INTERRUPTED, json)
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `車両接近は値とコース上かどうかをログに保存して読み上げる`() =
+        runTest {
+            val vehicleRoot = IracingWindowsReadoutItemKey.VehicleApproach.Root
+            val event = IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.LEFT)
+            val log =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    vehicleRoot,
+                    "左",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    """{"carLeftRight":"CAR_LEFT","isOnTrack":true,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(log) } just Runs
+
+            processor { "左" }.processVehicleApproach(
+                IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CAR_LEFT, true),
+                listOf(event),
+                listOf(vehicleRoot),
+                emptyMap(),
+                5L,
+            )
+
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("左") to false), engine.spoken)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
             confirmVerified(repository)
         }
 

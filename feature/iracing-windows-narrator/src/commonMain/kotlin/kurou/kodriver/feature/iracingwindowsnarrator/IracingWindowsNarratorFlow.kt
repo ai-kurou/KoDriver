@@ -25,8 +25,11 @@ internal class IracingWindowsNarratorFlow(
     fun mergedEnabledStates(
         listEnabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
         flagEnabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
+        vehicleApproachEnabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
     ): Flow<Map<ReadoutItemKey, Boolean>> =
-        combine(listEnabledStates, flagEnabledStates) { readoutStates, flagStates -> readoutStates + flagStates }
+        combine(listEnabledStates, flagEnabledStates, vehicleApproachEnabledStates) { list, flag, vehicleApproach ->
+            list + flag + vehicleApproach
+        }
 
     /** iRacing 非選択時は値を補完せず、購読中のテレメトリをキャンセルする。 */
     fun <T> telemetry(observeTelemetry: () -> Flow<T>): Flow<T> =

@@ -7,9 +7,6 @@ kotlin {
     android {
         namespace = "kurou.kodriver.feature.otherreadoutstartsounddetail"
     }
-
-    sourceSets {
-    }
 }
 
 compose.resources {
