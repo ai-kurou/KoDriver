@@ -42,4 +42,19 @@ class IracingWindowsAutoReadoutVehicleApproachDetailPaneScreenshotTest {
 
     @Test
     fun `TTS利用不可`() = capture(IracingWindowsAutoReadoutVehicleApproachDetailUiState())
+
+    @Test
+    fun `ヘルプボトムシート`() =
+        composeScreenshotTest {
+            setContent {
+                KoDriverTheme {
+                    Surface {
+                        Box(modifier = Modifier.requiredSize(480.dp, 480.dp)) {
+                            VehicleApproachHelpSheetContent()
+                        }
+                    }
+                }
+            }
+            onRoot().captureRoboImage()
+        }
 }
