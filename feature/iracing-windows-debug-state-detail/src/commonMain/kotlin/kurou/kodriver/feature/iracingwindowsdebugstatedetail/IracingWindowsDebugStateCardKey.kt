@@ -8,4 +8,5 @@ public enum class IracingWindowsDebugStateCardKey {
     LAP,
     FUEL,
     TRACK_STATE,
+    CAR_LEFT_RIGHT,
 }

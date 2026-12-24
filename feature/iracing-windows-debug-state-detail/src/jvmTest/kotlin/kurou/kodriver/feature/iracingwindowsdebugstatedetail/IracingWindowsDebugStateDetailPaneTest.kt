@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
@@ -134,6 +135,36 @@ class IracingWindowsDebugStateDetailPaneTest {
         ).forEach { (sessionState, label) ->
             state.value = filledUiState(status = status(sessionState = sessionState))
             rule.onNodeWithText("セッション状態: $label").assertExists()
+        }
+    }
+
+    @Test
+    fun `並走車カードはCarLeftRightの値ごとの表示にする`() {
+        val state = mutableStateOf(filledUiState())
+        rule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                    IracingWindowsDebugStateDetailPaneContent(
+                        uiState = state.value.copy(cardOrder = listOf(IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT)),
+                        canNavigateBack = false,
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        listOf(
+            IracingWindowsCarLeftRight.OFF to "スポッター無効",
+            IracingWindowsCarLeftRight.CLEAR to "周囲に車なし",
+            IracingWindowsCarLeftRight.CAR_LEFT to "左に1台",
+            IracingWindowsCarLeftRight.CAR_RIGHT to "右に1台",
+            IracingWindowsCarLeftRight.CAR_LEFT_RIGHT to "左右に1台ずつ",
+            IracingWindowsCarLeftRight.TWO_CARS_LEFT to "左に2台",
+            IracingWindowsCarLeftRight.TWO_CARS_RIGHT to "右に2台",
+            IracingWindowsCarLeftRight.UNKNOWN to "不明",
+        ).forEach { (value, label) ->
+            state.value = filledUiState(status = status(carLeftRight = value))
+            rule.onNodeWithText(label).assertExists()
         }
     }
 
