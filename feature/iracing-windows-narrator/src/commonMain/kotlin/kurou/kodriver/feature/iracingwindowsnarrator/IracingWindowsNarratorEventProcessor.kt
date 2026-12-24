@@ -9,6 +9,7 @@ import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -45,6 +46,19 @@ internal class IracingWindowsNarratorEventProcessor(
     ) {
         process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
             vehicleApproachTelemetryLogJson(current, observedAtMs)
+        }
+    }
+
+    suspend fun processMyBestLap(
+        current: IracingWindowsTelemetryData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            "{\"bestLapTimeSeconds\":${current.bestLapTimeSeconds},\"lap\":${current.lap}," +
+                "\"observedAtMs\":$observedAtMs}"
         }
     }
 

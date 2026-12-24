@@ -20,17 +20,21 @@ import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
@@ -59,6 +63,8 @@ class IracingWindowsNarratorViewModelTest {
     private val observeVehicleStates: ObserveIracingWindowsVehicleApproachEnabledStatesUseCase = mockk()
     private val observeDuration: ObserveIracingWindowsVehicleApproachSustainedDurationUseCase = mockk()
     private var nowMs = 1234L
+    private val telemetry = MutableSharedFlow<IracingWindowsTelemetryData>()
+    private val observeTelemetry: ObserveIracingWindowsTelemetryUseCase = mockk()
 
     private val observeSelected: ObserveSelectedSimulatorUseCase = mockk()
     private val observeFlag: ObserveIracingWindowsFlagUseCase = mockk()
@@ -75,6 +81,7 @@ class IracingWindowsNarratorViewModelTest {
         registerIracingWindowsReadoutItemKeys()
         every { observeSelected() } returns selected
         every { observeFlag() } returns flags
+        every { observeTelemetry() } returns telemetry
         every { observeFlagStates() } returns detailStates
         every { observeVehicle() } returns vehicleApproaches
         every { observeVehicleStates() } returns vehicleStates
@@ -105,6 +112,11 @@ class IracingWindowsNarratorViewModelTest {
                     observeVehicleStates,
                     observeDuration,
                     DetermineIracingWindowsVehicleApproachReadoutUseCase(),
+                ),
+            myBestLapUseCases =
+                IracingWindowsMyBestLapUseCases(
+                    observeTelemetry,
+                    DetermineIracingWindowsMyBestLapReadoutUseCase(),
                 ),
             readoutListUseCases =
                 IracingWindowsReadoutListUseCases(
@@ -158,6 +170,31 @@ class IracingWindowsNarratorViewModelTest {
             verifyProcess(greenBlue, none, emptyList())
             verify(exactly = 1) { observeSelected() }
             confirmVerified(processor, observeSelected)
+        }
+
+    @Test
+    fun `自己ベストラップの更新を処理へ渡し選択が外れると状態を破棄する`() =
+        runTest {
+            fun data(best: Float) = IracingWindowsTelemetryData(0f, 0f, 0, 2, 1, 0f, best, 0f, 0f)
+            val unmeasured = data(-1f)
+            val best = data(83f)
+            val event = IracingWindowsMyBestLapSpeechEvent(83_000)
+            listStates.value = mapOf(IracingWindowsReadoutItemKey.MyBestLap.Root to true)
+            coEvery { processor.processMyBestLap(unmeasured, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processMyBestLap(best, listOf(event), order, queue, 1234L) } just Runs
+            coEvery { processor.processMyBestLap(best, emptyList(), order, queue, 1234L) } just Runs
+            createViewModel()
+
+            telemetry.emit(unmeasured)
+            telemetry.emit(best)
+            selected.value = Simulator.LmuWindows
+            selected.value = Simulator.IracingWindows
+            telemetry.emit(best)
+
+            coVerify(exactly = 1) { processor.processMyBestLap(unmeasured, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processMyBestLap(best, listOf(event), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processMyBestLap(best, emptyList(), order, queue, 1234L) }
+            confirmVerified(processor)
         }
 
     @Test
