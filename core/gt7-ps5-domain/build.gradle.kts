@@ -6,12 +6,6 @@ plugins {
 kotlin {
     android {
         namespace = "kurou.kodriver.core.gt7ps5domain"
-        androidResources {
-            enable = true
-        }
-        withHostTest {
-            isIncludeAndroidResources = true
-        }
     }
 
     sourceSets {
@@ -21,9 +15,6 @@ kotlin {
             implementation(libs.kotlinx.coroutinesCore)
             implementation(project.dependencies.platform(libs.kotlinx.serialization.bom))
             implementation(libs.kotlinx.serialization.json)
-        }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
         }
         getByName("jvmTest") {
             dependencies {

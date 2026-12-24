@@ -38,9 +38,6 @@ kotlin {
             implementation(libs.compose.components.resources)
             implementation(libs.reorderable)
         }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
-        }
         jvmTest.dependencies {
             implementation(libs.compose.uiTest)
             implementation(libs.compose.uiTestJunit4)

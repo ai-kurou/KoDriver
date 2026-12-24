@@ -5,9 +5,6 @@ plugins {
 kotlin {
     android {
         namespace = "kurou.kodriver.feature.speechrecognitionlist"
-        withHostTest {
-            isIncludeAndroidResources = true
-        }
     }
 
     sourceSets {

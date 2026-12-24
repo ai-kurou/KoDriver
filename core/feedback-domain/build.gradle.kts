@@ -5,12 +5,6 @@ plugins {
 kotlin {
     android {
         namespace = "kurou.kodriver.core.feedbackdomain"
-        androidResources {
-            enable = true
-        }
-        withHostTest {
-            isIncludeAndroidResources = true
-        }
     }
 
     sourceSets {
@@ -18,9 +12,6 @@ kotlin {
             implementation(project(":core:domain"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
-        }
-        commonTest.dependencies {
-            implementation(libs.kotlin.test)
         }
         getByName("jvmTest") {
             dependencies {

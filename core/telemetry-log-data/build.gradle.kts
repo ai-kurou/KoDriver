@@ -9,7 +9,6 @@ plugins {
 kotlin {
     android {
         namespace = "kurou.kodriver.core.telemetrylogdata"
-        withHostTest {}
     }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
