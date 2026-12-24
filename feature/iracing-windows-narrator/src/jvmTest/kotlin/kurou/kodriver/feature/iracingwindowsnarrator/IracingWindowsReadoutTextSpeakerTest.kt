@@ -11,11 +11,13 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -32,8 +34,15 @@ class IracingWindowsReadoutTextSpeakerTest {
     private val observeVehicleText: ObserveIracingWindowsVehicleApproachReadoutTextUseCase = mockk()
     private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
     private val speakText: SpeakTextUseCase = mockk()
+    private val observeMyBestLapText: ObserveIracingWindowsMyBestLapReadoutTextUseCase = mockk()
     private val speaker =
-        IracingWindowsReadoutTextSpeaker(observeFlagText, observeVehicleText, checkAvailable, speakText)
+        IracingWindowsReadoutTextSpeaker(
+            observeFlagText,
+            observeVehicleText,
+            observeMyBestLapText,
+            checkAvailable,
+            speakText,
+        )
     private val green = IracingWindowsFlagSpeechEvent(IracingWindowsFlagReadoutTextKey.GREEN)
 
     private object OtherEvent : SpeechEvent {
@@ -121,7 +130,23 @@ class IracingWindowsReadoutTextSpeakerTest {
         }
 
     @Test
-    fun `自由文言の対象はフラッグと車両接近のイベントだけ`() {
+    fun `自己ベストラップは保存文言のプレースホルダーにタイムを展開して読み上げる`() =
+        runTest {
+            every { observeMyBestLapText() } returns flowOf("ベスト {laptime}")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("ベスト 1分23秒456", volume = 60) } just Runs
+
+            speaker(IracingWindowsMyBestLapSpeechEvent(83_456), 60)
+
+            verify(exactly = 1) { observeMyBestLapText() }
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("ベスト 1分23秒456", volume = 60) }
+            confirmVerified(observeFlagText, observeVehicleText, observeMyBestLapText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `自由文言の対象はフラッグと車両接近と自己ベストラップのイベントだけ`() {
+        assertTrue(isIracingWindowsCustomSpeakEvent(IracingWindowsMyBestLapSpeechEvent(1)))
         assertTrue(isIracingWindowsCustomSpeakEvent(green))
         assertTrue(
             isIracingWindowsCustomSpeakEvent(
