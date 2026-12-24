@@ -210,7 +210,7 @@ class IracingWindowsNarratorEventProcessorTest {
         }
 
     @Test
-    fun `接近は再生中の車両接近に割り込み継続と手動の再生中とキュー有効時は割り込まない`() =
+    fun `接近と継続は再生中の車両接近に割り込み手動の再生中とキュー有効時は割り込まない`() =
         runTest {
             val vehicleRoot = IracingWindowsReadoutItemKey.VehicleApproach.Root
             val both = IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.LEFT_RIGHT)
@@ -246,7 +246,7 @@ class IracingWindowsNarratorEventProcessorTest {
             }
 
             verifyOutcome(both, NarrationOutcome.INTERRUPTED)
-            verifyOutcome(sustained, NarrationOutcome.SKIPPED)
+            verifyOutcome(sustained, NarrationOutcome.INTERRUPTED, text = "継続")
             verifyOutcome(both, NarrationOutcome.QUEUED, queueEnabled = true)
             engine.manual = true
             verifyOutcome(both, NarrationOutcome.SKIPPED, text = "手動中")
@@ -254,6 +254,7 @@ class IracingWindowsNarratorEventProcessorTest {
             assertEquals(
                 listOf<Pair<SpeechEvent, Boolean>>(
                     both.withResolvedText("文言") to false,
+                    sustained.withResolvedText("継続") to false,
                     both.withResolvedText("文言") to true,
                 ),
                 engine.spoken,

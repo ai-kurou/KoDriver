@@ -10,20 +10,12 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
-import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
-
-private val APPROACH_SITUATIONS =
-    setOf(
-        IracingWindowsVehicleApproachReadoutTextKey.LEFT,
-        IracingWindowsVehicleApproachReadoutTextKey.RIGHT,
-        IracingWindowsVehicleApproachReadoutTextKey.LEFT_RIGHT,
-    )
 
 /** 判定済みの iRacing 読み上げイベントを、優先度つきで再生しテレメトリログへ保存する。 */
 internal class IracingWindowsNarratorEventProcessor(
@@ -94,16 +86,15 @@ internal class IracingWindowsNarratorEventProcessor(
     }
 
     /**
-     * 接近の読み上げは、再生中の車両接近の読み上げより新しい状況を伝えるため、同じ優先度でも割り込む。
+     * 車両接近の読み上げ（接近・継続）は、再生中の車両接近の読み上げより新しい状況を伝えるため、同じ優先度でも割り込む。
      * 読み上げずに捨てると、判定側は読み上げ済みとして扱うので二度と読まれない。
-     * 継続の読み上げ、手動の再生中、キュー再生が有効な場合は通常の優先度判定に従う。
+     * 手動の再生中とキュー再生が有効な場合は通常の優先度判定に従う。
      */
     private fun interruptsCurrentApproach(
         event: ReadoutTextEvent,
         queueEnabledStates: Map<ReadoutItemKey, Boolean>,
     ): Boolean =
         event is IracingWindowsVehicleApproachSpeechEvent &&
-            event.situation in APPROACH_SITUATIONS &&
             queueEnabledStates[event.readoutItemKey] != true &&
             ttsEngine.currentReadoutItemKey == event.readoutItemKey &&
             !ttsEngine.currentIsManual
