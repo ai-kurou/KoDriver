@@ -19,6 +19,7 @@ import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kotlin.test.Test
@@ -67,7 +68,17 @@ class IracingWindowsNarratorEventProcessorTest {
         json: String,
     ) {
         coEvery {
-            repository.saveTelemetryLog(5L, Simulator.IracingWindows, root, text, outcome, NarrationSource.AUTO, json)
+            repository.saveTelemetryLog(
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    root,
+                    text,
+                    outcome,
+                    NarrationSource.AUTO,
+                    json,
+                ),
+            )
         } just Runs
     }
 
@@ -76,7 +87,17 @@ class IracingWindowsNarratorEventProcessorTest {
         outcome: NarrationOutcome,
         json: String,
     ) = coVerify(exactly = 1) {
-        repository.saveTelemetryLog(5L, Simulator.IracingWindows, root, text, outcome, NarrationSource.AUTO, json)
+        repository.saveTelemetryLog(
+            NewTelemetryLog(
+                5L,
+                Simulator.IracingWindows,
+                root,
+                text,
+                outcome,
+                NarrationSource.AUTO,
+                json,
+            ),
+        )
     }
 
     @Test
@@ -115,13 +136,15 @@ class IracingWindowsNarratorEventProcessorTest {
             assertEquals(emptyList(), engine.spoken)
             coVerify(exactly = 3) {
                 repository.saveTelemetryLog(
-                    5L,
-                    Simulator.IracingWindows,
-                    root,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json,
+                    NewTelemetryLog(
+                        5L,
+                        Simulator.IracingWindows,
+                        root,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        json,
+                    ),
                 )
             }
             confirmVerified(repository)
@@ -158,13 +181,15 @@ class IracingWindowsNarratorEventProcessorTest {
             val json = """{"previousFlags":null,"currentFlags":["GREEN"],"observedAtMs":5}"""
             coEvery {
                 repository.saveTelemetryLog(
-                    5L,
-                    Simulator.IracingWindows,
-                    root,
-                    "発進",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    json,
+                    NewTelemetryLog(
+                        5L,
+                        Simulator.IracingWindows,
+                        root,
+                        "発進",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        json,
+                    ),
                 )
             } throws IllegalStateException("保存失敗")
 

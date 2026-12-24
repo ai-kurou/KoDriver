@@ -9,6 +9,7 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import java.nio.file.Files
 import kotlin.test.BeforeTest
@@ -29,22 +30,26 @@ class TelemetryLogRepositoryFactoryTest {
             val repository = createTelemetryLogRepository(directory.absolutePath)
 
             repository.saveTelemetryLog(
-                createdAt = 100L,
-                simulator = Simulator.Gt7Ps5,
-                readoutItemKey = Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                narratedText = "自己ベストラップ更新",
-                narrationOutcome = NarrationOutcome.INTERRUPTED,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson = "{}",
+                NewTelemetryLog(
+                    createdAt = 100L,
+                    simulator = Simulator.Gt7Ps5,
+                    readoutItemKey = Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                    narratedText = "自己ベストラップ更新",
+                    narrationOutcome = NarrationOutcome.INTERRUPTED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = "{}",
+                ),
             )
             repository.saveTelemetryLog(
-                createdAt = 200L,
-                simulator = Simulator.Gt7Ps5,
-                readoutItemKey = Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
-                narratedText = "燃料は残り約1周",
-                narrationOutcome = NarrationOutcome.SKIPPED,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson = "{}",
+                NewTelemetryLog(
+                    createdAt = 200L,
+                    simulator = Simulator.Gt7Ps5,
+                    readoutItemKey = Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
+                    narratedText = "燃料は残り約1周",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = "{}",
+                ),
             )
 
             val latest = repository.observeLatestNarratedTelemetryLog().first()
@@ -60,13 +65,15 @@ class TelemetryLogRepositoryFactoryTest {
             val repository = createTelemetryLogRepository(directory.absolutePath)
 
             repository.saveTelemetryLog(
-                createdAt = 123L,
-                simulator = Simulator.Gt7Ps5,
-                readoutItemKey = Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                narratedText = "自己ベストラップ更新",
-                narrationOutcome = NarrationOutcome.QUEUED,
-                narrationSource = NarrationSource.AUTO,
-                telemetryJson = """{"current":{}}""",
+                NewTelemetryLog(
+                    createdAt = 123L,
+                    simulator = Simulator.Gt7Ps5,
+                    readoutItemKey = Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                    narratedText = "自己ベストラップ更新",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = """{"current":{}}""",
+                ),
             )
 
             assertEquals(

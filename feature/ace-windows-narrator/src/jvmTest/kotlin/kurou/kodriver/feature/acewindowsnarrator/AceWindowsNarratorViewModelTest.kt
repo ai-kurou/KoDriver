@@ -142,6 +142,7 @@ import kurou.kodriver.domain.repository.QueuePreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
@@ -410,15 +411,22 @@ class AceWindowsNarratorViewModelTest {
             every { ttsEngine.speak(event, false, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    key,
-                    text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.VOICE,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.AceWindows,
+                                key,
+                                text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.VOICE,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val bestLapChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
             val viewModel =
                 createViewModel(
@@ -437,13 +445,15 @@ class AceWindowsNarratorViewModelTest {
                 verify(exactly = 1) { ttsEngine.speak(event, false, true) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        100L,
-                        Simulator.AceWindows,
-                        key,
-                        text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.VOICE,
-                        json.captured,
+                        NewTelemetryLog(
+                            100L,
+                            Simulator.AceWindows,
+                            key,
+                            text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.VOICE,
+                            json.captured,
+                        ),
                     )
                 }
                 confirmVerified(ttsEngine, telemetryLogRepository)
@@ -466,15 +476,22 @@ class AceWindowsNarratorViewModelTest {
             every { ttsEngine.speak(event, false, true, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    key,
-                    text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.VOICE,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.AceWindows,
+                                key,
+                                text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.VOICE,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val bestLapChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
             val viewModel =
                 createViewModel(
@@ -501,13 +518,15 @@ class AceWindowsNarratorViewModelTest {
                 verify(exactly = 1) { ttsEngine.speak(event, false, true, false) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        100L,
-                        Simulator.AceWindows,
-                        key,
-                        text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.VOICE,
-                        json.captured,
+                        NewTelemetryLog(
+                            100L,
+                            Simulator.AceWindows,
+                            key,
+                            text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.VOICE,
+                            json.captured,
+                        ),
                     )
                 }
                 confirmVerified(ttsEngine, telemetryLogRepository)
@@ -554,15 +573,22 @@ class AceWindowsNarratorViewModelTest {
             }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.AceWindows,
-                    key,
-                    text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.VOICE,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.AceWindows,
+                                key,
+                                text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.VOICE,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
             val captured = slot<Throwable>()
             mockkStatic(errorCapture)
@@ -590,13 +616,15 @@ class AceWindowsNarratorViewModelTest {
                 verify(exactly = 1) { captureError(captured.captured) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        100L,
-                        Simulator.AceWindows,
-                        key,
-                        text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.VOICE,
-                        json.captured,
+                        NewTelemetryLog(
+                            100L,
+                            Simulator.AceWindows,
+                            key,
+                            text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.VOICE,
+                            json.captured,
+                        ),
                     )
                 }
                 confirmVerified(ttsEngine, telemetryLogRepository, errorCapture)
@@ -869,15 +897,22 @@ class AceWindowsNarratorViewModelTest {
         every { ttsEngine.speak(event, false, true) } just Runs
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                100L,
-                Simulator.AceWindows,
-                key,
-                event.text,
-                NarrationOutcome.SPOKEN,
-                NarrationSource.MANUAL,
-                capture(json),
+                match {
+                    it ==
+                        NewTelemetryLog(
+                            100L,
+                            Simulator.AceWindows,
+                            key,
+                            event.text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.MANUAL,
+                            it.telemetryJson,
+                        )
+                },
             )
-        } just Runs
+        } answers {
+            json.captured = firstArg<NewTelemetryLog>().telemetryJson
+        }
         val selected = MutableStateFlow<Simulator>(Simulator.AceWindows)
         every { simulatorPreferencesRepository.selectedSimulator() } returns selected
         every { autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id) } returns
@@ -982,13 +1017,15 @@ class AceWindowsNarratorViewModelTest {
         verify(exactly = 1) { ttsEngine.speak(event, false, true) }
         coVerify(exactly = 1) {
             telemetryLogRepository.saveTelemetryLog(
-                100L,
-                Simulator.AceWindows,
-                event.readoutItemKey,
-                event.text,
-                NarrationOutcome.SPOKEN,
-                NarrationSource.MANUAL,
-                json,
+                NewTelemetryLog(
+                    100L,
+                    Simulator.AceWindows,
+                    event.readoutItemKey,
+                    event.text,
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.MANUAL,
+                    json,
+                ),
             )
         }
         verify(exactly = 1) { manualRequestRepository.observeRequests() }
@@ -1055,26 +1092,40 @@ class AceWindowsNarratorViewModelTest {
             val spokenJson = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(skippedJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                skippedJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "復旧",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(spokenJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                key,
+                                "復旧",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                spokenJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createViewModel(
                 fuelChannel = Channel(Channel.UNLIMITED),
                 flagChannel = channel,
@@ -1094,24 +1145,28 @@ class AceWindowsNarratorViewModelTest {
             verify(exactly = 1) { tts.speak(AceWindowsRedFlag("復旧"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    skippedJson.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        skippedJson.captured,
+                    ),
                 )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    key,
-                    "復旧",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    spokenJson.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        key,
+                        "復旧",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        spokenJson.captured,
+                    ),
                 )
             }
             confirmVerified(tts, telemetryLogRepository)
@@ -1197,13 +1252,18 @@ class AceWindowsNarratorViewModelTest {
             stubReadoutDefaults(thresholdPercentage = 30)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.RemainingFuel.Root,
-                    "燃料は残り20%",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    match { it.isNotEmpty() },
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.RemainingFuel.Root,
+                                "燃料は残り20%",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            ) && it.telemetryJson.let { it.isNotEmpty() }
+                    },
                 )
             } just Runs
             createViewModel(fuelChannel = channel, ttsEngine = ttsEngine, currentTimeMs = { 123_456L })
@@ -1213,13 +1273,19 @@ class AceWindowsNarratorViewModelTest {
 
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.RemainingFuel.Root,
-                    "燃料は残り20%",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsonSlot),
+                    match {
+                        telemetryJsonSlot.captured = it.telemetryJson
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.RemainingFuel.Root,
+                                "燃料は残り20%",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                telemetryJsonSlot.captured,
+                            )
+                    },
                 )
             }
             assertEquals(true, telemetryJsonSlot.captured.contains(""""previousFuel":{"remainingPercent":50.0}"""))
@@ -1283,13 +1349,18 @@ class AceWindowsNarratorViewModelTest {
             stubReadoutDefaults(thresholdPercentage = 30, remainingFuelLapsThreshold = 3)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
-                    "燃料は残り約3周",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    match { it.isNotEmpty() },
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
+                                "燃料は残り約3周",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            ) && it.telemetryJson.let { it.isNotEmpty() }
+                    },
                 )
             } just Runs
             createViewModel(
@@ -1304,13 +1375,19 @@ class AceWindowsNarratorViewModelTest {
 
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
-                    "燃料は残り約3周",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsonSlot),
+                    match {
+                        telemetryJsonSlot.captured = it.telemetryJson
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
+                                "燃料は残り約3周",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                telemetryJsonSlot.captured,
+                            )
+                    },
                 )
             }
             assertEquals(
@@ -1345,13 +1422,15 @@ class AceWindowsNarratorViewModelTest {
     private fun stubRemainingFuelLapsTelemetryLog() {
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                0L,
-                Simulator.AceWindows,
-                AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
-                "燃料は残り約3周",
-                NarrationOutcome.SPOKEN,
-                NarrationSource.AUTO,
-                "{}",
+                NewTelemetryLog(
+                    0L,
+                    Simulator.AceWindows,
+                    AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
+                    "燃料は残り約3周",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    "{}",
+                ),
             )
         } just Runs
     }
@@ -1417,13 +1496,15 @@ class AceWindowsNarratorViewModelTest {
         } returns MutableStateFlow(vehicleApproachThresholdMeters)
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                0L,
-                Simulator.AceWindows,
-                AceWindowsReadoutItemKey.RemainingFuel.Root,
-                "燃料は残り20%",
-                NarrationOutcome.SPOKEN,
-                NarrationSource.AUTO,
-                "{}",
+                NewTelemetryLog(
+                    0L,
+                    Simulator.AceWindows,
+                    AceWindowsReadoutItemKey.RemainingFuel.Root,
+                    "燃料は残り20%",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    "{}",
+                ),
             )
         } just Runs
     }
@@ -1662,13 +1743,23 @@ class AceWindowsNarratorViewModelTest {
             )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.BrakeTemperature.Root,
-                    "ブレーキ過熱 フロントレフト 710度",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    match { it.contains(""""brakeTemperature":{"wheels":{"FRONT_LEFT":710.0}}""") },
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.BrakeTemperature.Root,
+                                "ブレーキ過熱 フロントレフト 710度",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            ) &&
+                            it.telemetryJson.let {
+                                it.contains(
+                                    """"brakeTemperature":{"wheels":{"FRONT_LEFT":710.0}}""",
+                                )
+                            }
+                    },
                 )
             } just Runs
             createViewModel(
@@ -1699,13 +1790,18 @@ class AceWindowsNarratorViewModelTest {
             )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.FfbClipping.Root,
-                    "FFBクリッピング",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    match { it.contains(""""ffbClipping":{"ffbStrength":1.0}""") },
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.FfbClipping.Root,
+                                "FFBクリッピング",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            ) && it.telemetryJson.let { it.contains(""""ffbClipping":{"ffbStrength":1.0}""") }
+                    },
                 )
             } just Runs
             createViewModel(
@@ -1721,13 +1817,18 @@ class AceWindowsNarratorViewModelTest {
             assertEquals(listOf<SpeechEvent>(AceWindowsFfbClipping("FFBクリッピング")), spokenTexts)
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.FfbClipping.Root,
-                    "FFBクリッピング",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    match { it.contains(""""ffbClipping":{"ffbStrength":1.0}""") },
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.FfbClipping.Root,
+                                "FFBクリッピング",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            ) && it.telemetryJson.let { it.contains(""""ffbClipping":{"ffbStrength":1.0}""") }
+                    },
                 )
             }
             confirmVerified(telemetryLogRepository)
@@ -1834,13 +1935,18 @@ class AceWindowsNarratorViewModelTest {
             stubReadoutDefaults(thresholdPercentage = 30, tyreTemperatureHighThresholdCelsius = 90)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.TyreTemperature.Root,
-                    "タイヤ過熱 フロントレフト 95度",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    match { it.isNotEmpty() },
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.TyreTemperature.Root,
+                                "タイヤ過熱 フロントレフト 95度",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            ) && it.telemetryJson.let { it.isNotEmpty() }
+                    },
                 )
             } just Runs
             createViewModel(
@@ -1855,13 +1961,19 @@ class AceWindowsNarratorViewModelTest {
 
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.TyreTemperature.Root,
-                    "タイヤ過熱 フロントレフト 95度",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsonSlot),
+                    match {
+                        telemetryJsonSlot.captured = it.telemetryJson
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.TyreTemperature.Root,
+                                "タイヤ過熱 フロントレフト 95度",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                telemetryJsonSlot.captured,
+                            )
+                    },
                 )
             }
             assertEquals(
@@ -1914,15 +2026,22 @@ class AceWindowsNarratorViewModelTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.VehicleApproach.Root,
-                    "周囲に注意",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.VehicleApproach.Root,
+                                "周囲に注意",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createViewModel(
                 fuelChannel = fuelChannel,
                 ttsEngine = ttsEngine,
@@ -1937,13 +2056,15 @@ class AceWindowsNarratorViewModelTest {
             verify(exactly = 1) { ttsEngine.speak(AceWindowsVehicleApproach("周囲に注意"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.VehicleApproach.Root,
-                    "周囲に注意",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.AceWindows,
+                        AceWindowsReadoutItemKey.VehicleApproach.Root,
+                        "周囲に注意",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2077,15 +2198,22 @@ class AceWindowsNarratorViewModelTest {
             )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.VehicleApproach.Root,
-                    "車両接近",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.VehicleApproach.Root,
+                                "車両接近",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             createViewModel(
                 fuelChannel = fuelChannel,
                 ttsEngine = ttsEngine,
@@ -2110,13 +2238,15 @@ class AceWindowsNarratorViewModelTest {
             assertEquals(true, telemetryJsons.single().contains(""""observedAtMs":123456"""))
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.VehicleApproach.Root,
-                    "車両接近",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        123_456L,
+                        Simulator.AceWindows,
+                        AceWindowsReadoutItemKey.VehicleApproach.Root,
+                        "車両接近",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository)
@@ -2187,15 +2317,22 @@ class AceWindowsNarratorViewModelTest {
             )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 1分29秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.MyBestLap.Root,
+                                "自己ベストラップ更新 1分29秒000",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             createViewModel(
                 fuelChannel = fuelChannel,
                 ttsEngine = ttsEngine,
@@ -2218,13 +2355,15 @@ class AceWindowsNarratorViewModelTest {
             assertEquals(true, telemetryJsons.single().contains(""""observedAtMs":123456"""))
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.AceWindows,
-                    AceWindowsReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 1分29秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        123_456L,
+                        Simulator.AceWindows,
+                        AceWindowsReadoutItemKey.MyBestLap.Root,
+                        "自己ベストラップ更新 1分29秒000",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository)
@@ -2274,28 +2413,40 @@ class AceWindowsNarratorViewModelTest {
             )
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(DebugReadoutText(key, request.text), false) } just Runs
+            val expectedLog =
+                NewTelemetryLog(
+                    createdAt = 123L,
+                    simulator = Simulator.AceWindows,
+                    readoutItemKey = key,
+                    narratedText = request.text,
+                    narrationOutcome = NarrationOutcome.SPOKEN,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = "",
+                )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.AceWindows,
-                    key,
-                    request.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(spokenJson),
+                    match {
+                        it ==
+                            expectedLog.copy(telemetryJson = it.telemetryJson)
+                    },
                 )
-            } just Runs
+            } answers {
+                spokenJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.AceWindows,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(skippedJson),
+                    match {
+                        it ==
+                            expectedLog.copy(
+                                narratedText = "",
+                                narrationOutcome = NarrationOutcome.SKIPPED,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                skippedJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val viewModel =
                 createViewModel(
                     fuelChannel = Channel(Channel.UNLIMITED),
@@ -2321,24 +2472,16 @@ class AceWindowsNarratorViewModelTest {
                 verify(exactly = 0) { ttsEngine.speak(DebugReadoutText(key, " \n\t "), false) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        123L,
-                        Simulator.AceWindows,
-                        key,
-                        request.text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        spokenJson.captured,
+                        expectedLog.copy(telemetryJson = spokenJson.captured),
                     )
                 }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        123L,
-                        Simulator.AceWindows,
-                        key,
-                        "",
-                        NarrationOutcome.SKIPPED,
-                        NarrationSource.AUTO,
-                        skippedJson.captured,
+                        expectedLog.copy(
+                            narratedText = "",
+                            narrationOutcome = NarrationOutcome.SKIPPED,
+                            telemetryJson = skippedJson.captured,
+                        ),
                     )
                 }
                 confirmVerified(debugRequestRepository, ttsEngine, telemetryLogRepository)

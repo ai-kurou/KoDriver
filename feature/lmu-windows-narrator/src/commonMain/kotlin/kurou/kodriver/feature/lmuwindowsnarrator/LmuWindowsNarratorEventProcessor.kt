@@ -30,6 +30,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 
 internal data class LmuWindowsTelemetryLogContext(
@@ -507,13 +508,15 @@ internal class LmuWindowsNarratorEventProcessor(
     ) {
         runCatchingTelemetryLogSave {
             saveTelemetryLog(
-                createdAt = createdAt,
-                narrationOutcome = narrationOutcome,
-                narrationSource = narrationSource,
-                simulator = Simulator.LmuWindows,
-                readoutItemKey = readoutItemKey,
-                narratedText = narratedText,
-                telemetryJson = telemetryJson,
+                NewTelemetryLog(
+                    createdAt = createdAt,
+                    narrationOutcome = narrationOutcome,
+                    narrationSource = narrationSource,
+                    simulator = Simulator.LmuWindows,
+                    readoutItemKey = readoutItemKey,
+                    narratedText = narratedText,
+                    telemetryJson = telemetryJson,
+                ),
             )
         }
     }

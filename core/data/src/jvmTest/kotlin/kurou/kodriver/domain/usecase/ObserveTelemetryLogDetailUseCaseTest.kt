@@ -16,6 +16,7 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLogDetail
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
@@ -74,13 +75,15 @@ private fun createTelemetryLogRepository(
     ).forEach { log ->
         coEvery {
             repository.saveTelemetryLog(
-                log.createdAt,
-                log.simulator,
-                log.readoutItemKey,
-                log.narratedText,
-                log.narrationOutcome,
-                log.narrationSource,
-                log.telemetryJson,
+                NewTelemetryLog(
+                    log.createdAt,
+                    log.simulator,
+                    log.readoutItemKey,
+                    log.narratedText,
+                    log.narrationOutcome,
+                    log.narrationSource,
+                    log.telemetryJson,
+                ),
             )
         } answers {
             val nextId = (logs.value.maxOfOrNull { it.id } ?: 0) + 1

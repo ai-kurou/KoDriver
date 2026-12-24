@@ -32,6 +32,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kotlin.test.Test
@@ -57,15 +58,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, false, true, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.Gt7Ps5,
+                                event.readoutItemKey,
+                                event.text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             val spoken = createProcessor().processManualReadout(listOf(event), 100L, logContext, playStartSound = false)
 
@@ -75,13 +83,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, false, true, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        100L,
+                        Simulator.Gt7Ps5,
+                        event.readoutItemKey,
+                        event.text,
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -102,15 +112,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, false, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.Gt7Ps5,
+                                event.readoutItemKey,
+                                event.text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
 
             createProcessor().processManualReadout(
                 listOf(event),
@@ -127,13 +144,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    event.readoutItemKey,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        100L,
+                        Simulator.Gt7Ps5,
+                        event.readoutItemKey,
+                        event.text,
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -146,25 +165,34 @@ class Gt7Ps5NarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                event.readoutItemKey,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             assertFalse(createProcessor().processManualReadout(listOf(event), 0L, logContext))
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        event.readoutItemKey,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -177,25 +205,34 @@ class Gt7Ps5NarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                event.readoutItemKey,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor { null }.processManualReadout(listOf(event), 0L, logContext)
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    event.readoutItemKey,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        event.readoutItemKey,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -213,28 +250,37 @@ class Gt7Ps5NarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "手動",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "手動",
+                                NarrationOutcome.INTERRUPTED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processManualReadout(listOf(event), 0L, logContext)
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) { ttsEngine.currentIsManual }
             verify(exactly = 1) { ttsEngine.speak(resolved, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "手動",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "手動",
+                        NarrationOutcome.INTERRUPTED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -252,28 +298,37 @@ class Gt7Ps5NarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "手動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "手動",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processManualReadout(listOf(event), 0L, logContext)
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) { ttsEngine.currentIsManual }
             verify(exactly = 1) { ttsEngine.speak(resolved, true, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "手動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "手動",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.MANUAL,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -289,15 +344,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             val json = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "自動",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "自動",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processDebugReadout(
                 request = request,
                 autoReadoutOrder = listOf(key),
@@ -309,13 +371,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "自動",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "自動",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -333,15 +397,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(event, true, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "自動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "自動",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createProcessor().processDebugReadout(
                 request = request,
                 autoReadoutOrder = listOf(key),
@@ -352,13 +423,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(event, true, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "自動",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "自動",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -380,15 +453,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    sourceKey,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                sourceKey,
+                                "自己ベストラップ更新 1分0秒000",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             createProcessor().process(
                 sourceKey = sourceKey,
@@ -409,13 +489,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    sourceKey,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        sourceKey,
+                        "自己ベストラップ更新 1分0秒000",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -431,15 +513,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.Gt7Ps5,
-                    sourceKey,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                200L,
+                                Simulator.Gt7Ps5,
+                                sourceKey,
+                                "自己ベストラップ更新 1分0秒000",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             processor.process(
                 sourceKey,
@@ -484,13 +573,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    200L,
-                    Simulator.Gt7Ps5,
-                    sourceKey,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        200L,
+                        Simulator.Gt7Ps5,
+                        sourceKey,
+                        "自己ベストラップ更新 1分0秒000",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -507,15 +598,23 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    observedAtMs,
-                    Simulator.Gt7Ps5,
-                    sourceKey,
-                    narratedText,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsonSlot),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                observedAtMs,
+                                Simulator.Gt7Ps5,
+                                sourceKey,
+                                narratedText,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } throws RuntimeException("db error")
+            } answers {
+                telemetryJsonSlot.captured = firstArg<NewTelemetryLog>().telemetryJson
+                throw RuntimeException("db error")
+            }
 
             createProcessor().process(
                 sourceKey = sourceKey,
@@ -531,13 +630,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    observedAtMs,
-                    Simulator.Gt7Ps5,
-                    sourceKey,
-                    narratedText,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsonSlot.captured,
+                    NewTelemetryLog(
+                        observedAtMs,
+                        Simulator.Gt7Ps5,
+                        sourceKey,
+                        narratedText,
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsonSlot.captured,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -552,15 +653,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    sourceKey,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                sourceKey,
+                                "自己ベストラップ更新 1分0秒000",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             createProcessor().process(
                 sourceKey = sourceKey,
@@ -577,13 +685,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    sourceKey,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        sourceKey,
+                        "自己ベストラップ更新 1分0秒000",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -600,15 +710,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    myBestLapKey,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                myBestLapKey,
+                                "自己ベストラップ更新 1分0秒000",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
 
             processor.process(
                 myBestLapKey,
@@ -643,13 +760,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    myBestLapKey,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        myBestLapKey,
+                        "自己ベストラップ更新 1分0秒000",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -665,15 +784,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.currentIsManual } returns false
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    newEvent.readoutItemKey,
-                    newEvent.narratedText,
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                newEvent.readoutItemKey,
+                                newEvent.narratedText,
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val processor = createProcessor()
 
             processor.process(
@@ -691,13 +817,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    newEvent.readoutItemKey,
-                    newEvent.narratedText,
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    json.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        newEvent.readoutItemKey,
+                        newEvent.narratedText,
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        json.captured,
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -712,15 +840,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(newEvent.copy(resolvedText = newEvent.narratedText), queue = true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
-                    "燃料は残り約2周",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
+                                "燃料は残り約2周",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val processor = createProcessor()
 
             processor.process(
@@ -737,13 +872,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(newEvent.copy(resolvedText = newEvent.narratedText), queue = true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
-                    "燃料は残り約2周",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
+                        "燃料は残り約2周",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -760,15 +897,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(newEvent, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                                "自己ベストラップ更新 1分0秒000",
+                                NarrationOutcome.INTERRUPTED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val processor = createProcessor()
 
             processor.process(
@@ -786,13 +930,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.currentIsManual }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 1分0秒000",
-                    NarrationOutcome.INTERRUPTED,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                        "自己ベストラップ更新 1分0秒000",
+                        NarrationOutcome.INTERRUPTED,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -806,15 +952,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(capture(spokenEvents), queue = false) } just Runs
             val sourceKey = Gt7Ps5ReadoutItemKey.MyBestLap.Root
-            coEvery {
-                telemetryLogRepository.saveTelemetryLog(
+            val expectedLog =
+                NewTelemetryLog(
                     createdAt = 100L,
                     simulator = Simulator.Gt7Ps5,
                     readoutItemKey = sourceKey,
                     narratedText = "自己ベストラップ更新 1分0秒000",
                     narrationOutcome = NarrationOutcome.SPOKEN,
                     narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot<String>()),
+                    telemetryJson = "",
+                )
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            expectedLog.copy(telemetryJson = it.telemetryJson)
+                    },
                 )
             } answers {
                 saveCount += 1
@@ -822,13 +975,10 @@ class Gt7Ps5NarratorEventProcessorTest {
             }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.Gt7Ps5,
-                    readoutItemKey = sourceKey,
-                    narratedText = "自己ベストラップ更新 1分0秒000",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot<String>()),
+                    match {
+                        it ==
+                            expectedLog.copy(createdAt = 200L, telemetryJson = it.telemetryJson)
+                    },
                 )
             } answers { saveCount += 1 }
             val processor = createProcessor()
@@ -864,24 +1014,18 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 2) { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 100L,
-                    simulator = Simulator.Gt7Ps5,
-                    readoutItemKey = sourceKey,
-                    narratedText = "自己ベストラップ更新 1分0秒000",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot<String>()),
+                    match {
+                        it ==
+                            expectedLog.copy(telemetryJson = it.telemetryJson)
+                    },
                 )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    createdAt = 200L,
-                    simulator = Simulator.Gt7Ps5,
-                    readoutItemKey = sourceKey,
-                    narratedText = "自己ベストラップ更新 1分0秒000",
-                    narrationOutcome = NarrationOutcome.SPOKEN,
-                    narrationSource = NarrationSource.AUTO,
-                    telemetryJson = capture(slot<String>()),
+                    match {
+                        it ==
+                            expectedLog.copy(createdAt = 200L, telemetryJson = it.telemetryJson)
+                    },
                 )
             }
             confirmVerified(telemetryLogRepository, ttsEngine)
@@ -897,15 +1041,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "あと2周",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "あと2周",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolvedEvents = mutableListOf<SpeechEvent>()
             val processor =
                 Gt7Ps5NarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) {
@@ -928,13 +1079,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "あと2周",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "あと2周",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -948,15 +1101,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             val event = Gt7Ps5RemainingFuelLapsWarning(0)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val processor =
                 Gt7Ps5NarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) { null }
 
@@ -966,13 +1126,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 0) { ttsEngine.speak(event, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -989,15 +1151,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "燃料切れです",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "燃料切れです",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val processor =
                 Gt7Ps5NarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) {
                     assertEquals(event, it)
@@ -1010,13 +1179,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "燃料切れです",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "燃料切れです",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1032,15 +1203,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "残り30%",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "残り30%",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolvedEvents = mutableListOf<SpeechEvent>()
             val processor =
                 Gt7Ps5NarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) {
@@ -1063,13 +1241,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "残り30%",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "残り30%",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1085,15 +1265,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "タイヤ107度",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "タイヤ107度",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolvedEvents = mutableListOf<SpeechEvent>()
             val processor =
                 Gt7Ps5NarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) {
@@ -1116,13 +1303,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "タイヤ107度",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "タイヤ107度",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1138,15 +1327,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(resolved, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "更新1分23秒456",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "更新1分23秒456",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolvedEvents = mutableListOf<SpeechEvent>()
             val processor =
                 Gt7Ps5NarratorEventProcessor(ttsEngine, SaveTelemetryLogUseCase(telemetryLogRepository)) {
@@ -1169,13 +1365,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(resolved, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "更新1分23秒456",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "更新1分23秒456",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1212,15 +1410,22 @@ class Gt7Ps5NarratorEventProcessorTest {
                     val jsons = mutableListOf<String>()
                     coEvery {
                         telemetryLogRepository.saveTelemetryLog(
-                            observedAtMs,
-                            Simulator.Gt7Ps5,
-                            event.readoutItemKey,
-                            "",
-                            NarrationOutcome.SKIPPED,
-                            NarrationSource.AUTO,
-                            capture(jsons),
+                            match {
+                                it ==
+                                    NewTelemetryLog(
+                                        observedAtMs,
+                                        Simulator.Gt7Ps5,
+                                        event.readoutItemKey,
+                                        "",
+                                        NarrationOutcome.SKIPPED,
+                                        NarrationSource.AUTO,
+                                        it.telemetryJson,
+                                    )
+                            },
                         )
-                    } just Runs
+                    } answers {
+                        jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+                    }
                     val processor =
                         Gt7Ps5NarratorEventProcessor(
                             ttsEngine,
@@ -1239,13 +1444,15 @@ class Gt7Ps5NarratorEventProcessorTest {
 
                     coVerify(exactly = 1) {
                         telemetryLogRepository.saveTelemetryLog(
-                            observedAtMs,
-                            Simulator.Gt7Ps5,
-                            event.readoutItemKey,
-                            "",
-                            NarrationOutcome.SKIPPED,
-                            NarrationSource.AUTO,
-                            jsons.single(),
+                            NewTelemetryLog(
+                                observedAtMs,
+                                Simulator.Gt7Ps5,
+                                event.readoutItemKey,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                jsons.single(),
+                            ),
                         )
                     }
                 }
@@ -1267,29 +1474,42 @@ class Gt7Ps5NarratorEventProcessorTest {
             val resolvedEvents = mutableListOf<SpeechEvent>()
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(resolvedEvent, false) } just Runs
+            val expectedLog =
+                NewTelemetryLog(
+                    createdAt = 100L,
+                    simulator = Simulator.Gt7Ps5,
+                    readoutItemKey = key,
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = "",
+                )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(skippedJson),
+                    match {
+                        it ==
+                            expectedLog.copy(telemetryJson = it.telemetryJson)
+                    },
                 )
-            } just Runs
+            } answers {
+                skippedJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             listOf(100L, 200L).forEach { time ->
                 coEvery {
                     telemetryLogRepository.saveTelemetryLog(
-                        time,
-                        Simulator.Gt7Ps5,
-                        key,
-                        "復旧",
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        capture(spokenJsons),
+                        match {
+                            it ==
+                                expectedLog.copy(
+                                    createdAt = time,
+                                    narratedText = "復旧",
+                                    narrationOutcome = NarrationOutcome.SPOKEN,
+                                    telemetryJson = it.telemetryJson,
+                                )
+                        },
                     )
-                } just Runs
+                } answers {
+                    spokenJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+                }
             }
             val processor =
                 createProcessor { event ->
@@ -1327,25 +1547,18 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 2) { ttsEngine.speak(resolvedEvent, false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    skippedJson.captured,
+                    expectedLog.copy(telemetryJson = skippedJson.captured),
                 )
             }
             listOf(100L, 200L).forEachIndexed { index, time ->
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        time,
-                        Simulator.Gt7Ps5,
-                        key,
-                        "復旧",
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        spokenJsons[index],
+                        expectedLog.copy(
+                            createdAt = time,
+                            narratedText = "復旧",
+                            narrationOutcome = NarrationOutcome.SPOKEN,
+                            telemetryJson = spokenJsons[index],
+                        ),
                     )
                 }
             }
@@ -1384,13 +1597,18 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 0) { ttsEngine.speak(event, false) }
             coVerify(exactly = 0) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    match { it.isNotEmpty() },
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            ) && it.telemetryJson.let { it.isNotEmpty() }
+                    },
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1406,15 +1624,22 @@ class Gt7Ps5NarratorEventProcessorTest {
             every { ttsEngine.speak(event, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    request.text,
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                request.text,
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val context = logContext
             createProcessor().processDebugReadout(
                 request = request,
@@ -1431,13 +1656,15 @@ class Gt7Ps5NarratorEventProcessorTest {
             verify(exactly = 1) { ttsEngine.speak(event, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    request.text,
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    telemetryJson.captured,
+                    NewTelemetryLog(
+                        100L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        request.text,
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        telemetryJson.captured,
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)

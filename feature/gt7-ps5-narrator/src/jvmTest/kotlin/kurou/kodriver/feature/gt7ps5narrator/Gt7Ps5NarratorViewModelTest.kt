@@ -87,6 +87,7 @@ import kurou.kodriver.domain.repository.QueuePreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
+import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.SaveTelemetryLogUseCase
 import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
@@ -482,17 +483,26 @@ class Gt7Ps5NarratorViewModelTest {
         )
         every { ttsEngine.currentReadoutItemKey } returns null
         every { ttsEngine.speak(event, false, true) } just Runs
+        val expectedLog =
+            NewTelemetryLog(
+                createdAt = 100L,
+                simulator = Simulator.Gt7Ps5,
+                readoutItemKey = key,
+                narratedText = event.text,
+                narrationOutcome = NarrationOutcome.SPOKEN,
+                narrationSource = NarrationSource.MANUAL,
+                telemetryJson = "",
+            )
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                100L,
-                Simulator.Gt7Ps5,
-                key,
-                event.text,
-                NarrationOutcome.SPOKEN,
-                NarrationSource.MANUAL,
-                capture(json),
+                match {
+                    it ==
+                        expectedLog.copy(telemetryJson = it.telemetryJson)
+                },
             )
-        } just Runs
+        } answers {
+            json.captured = firstArg<NewTelemetryLog>().telemetryJson
+        }
         val channel = Channel<Gt7Ps5TelemetryData>(Channel.UNLIMITED)
         var now = 100L - ageMs
         val viewModel = createViewModel(channel, ttsEngine, currentTimeMs = { now })
@@ -518,13 +528,7 @@ class Gt7Ps5NarratorViewModelTest {
             verify(exactly = 1) { ttsEngine.speak(event, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    json.captured,
+                    expectedLog.copy(telemetryJson = json.captured),
                 )
             }
             verify(exactly = 1) { manualRequestRepository.observeRequests() }
@@ -604,15 +608,22 @@ class Gt7Ps5NarratorViewModelTest {
             every { ttsEngine.speak(event, false, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.VOICE,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.VOICE,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val viewModel = createViewModel(channel, ttsEngine, currentTimeMs = { 100L })
             try {
                 runCurrent()
@@ -624,13 +635,15 @@ class Gt7Ps5NarratorViewModelTest {
                 verify(exactly = 1) { ttsEngine.speak(event, false, true) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        100L,
-                        Simulator.Gt7Ps5,
-                        key,
-                        text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.VOICE,
-                        json.captured,
+                        NewTelemetryLog(
+                            100L,
+                            Simulator.Gt7Ps5,
+                            key,
+                            text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.VOICE,
+                            json.captured,
+                        ),
                     )
                 }
                 confirmVerified(ttsEngine, telemetryLogRepository)
@@ -659,15 +672,22 @@ class Gt7Ps5NarratorViewModelTest {
             every { ttsEngine.speak(event, false, true, false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.VOICE,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.VOICE,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val viewModel = createViewModel(channel, ttsEngine, currentTimeMs = { 100L })
             try {
                 runCurrent()
@@ -687,13 +707,15 @@ class Gt7Ps5NarratorViewModelTest {
                 verify(exactly = 1) { ttsEngine.speak(event, false, true, false) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        100L,
-                        Simulator.Gt7Ps5,
-                        key,
-                        text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.VOICE,
-                        json.captured,
+                        NewTelemetryLog(
+                            100L,
+                            Simulator.Gt7Ps5,
+                            key,
+                            text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.VOICE,
+                            json.captured,
+                        ),
                     )
                 }
                 confirmVerified(ttsEngine, telemetryLogRepository)
@@ -747,15 +769,22 @@ class Gt7Ps5NarratorViewModelTest {
             }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.VOICE,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.VOICE,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
             val captured = slot<Throwable>()
             mockkStatic(errorCapture)
@@ -776,13 +805,15 @@ class Gt7Ps5NarratorViewModelTest {
                 verify(exactly = 1) { captureError(captured.captured) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        100L,
-                        Simulator.Gt7Ps5,
-                        key,
-                        text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.VOICE,
-                        json.captured,
+                        NewTelemetryLog(
+                            100L,
+                            Simulator.Gt7Ps5,
+                            key,
+                            text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.VOICE,
+                            json.captured,
+                        ),
                     )
                 }
                 confirmVerified(ttsEngine, telemetryLogRepository, errorCapture)
@@ -817,15 +848,22 @@ class Gt7Ps5NarratorViewModelTest {
             every { ttsEngine.speak(event, false, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    100L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    event.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.MANUAL,
-                    capture(json),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                100L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                event.text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.MANUAL,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                json.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val channel = Channel<Gt7Ps5TelemetryData>(Channel.UNLIMITED)
             val viewModel = createViewModel(channel, ttsEngine, currentTimeMs = { 100L })
             try {
@@ -842,13 +880,15 @@ class Gt7Ps5NarratorViewModelTest {
                 verify(exactly = 1) { ttsEngine.speak(event, false, true) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        100L,
-                        Simulator.Gt7Ps5,
-                        key,
-                        event.text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.MANUAL,
-                        json.captured,
+                        NewTelemetryLog(
+                            100L,
+                            Simulator.Gt7Ps5,
+                            key,
+                            event.text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.MANUAL,
+                            json.captured,
+                        ),
                     )
                 }
                 verify(exactly = 1) { manualRequestRepository.observeRequests() }
@@ -879,26 +919,40 @@ class Gt7Ps5NarratorViewModelTest {
             val spokenJson = slot<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(skippedJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                skippedJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "復旧",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(spokenJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "復旧",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                spokenJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             createViewModel(
                 telemetryChannel = channel,
                 ttsEngine = tts,
@@ -917,24 +971,28 @@ class Gt7Ps5NarratorViewModelTest {
             verify(exactly = 1) { tts.speak(Gt7Ps5MyBestLap(58_000, "復旧"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    skippedJson.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        skippedJson.captured,
+                    ),
                 )
             }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "復旧",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    spokenJson.captured,
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "復旧",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        spokenJson.captured,
+                    ),
                 )
             }
             confirmVerified(tts, telemetryLogRepository)
@@ -979,15 +1037,22 @@ class Gt7Ps5NarratorViewModelTest {
             stubReadoutDefaults()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 59秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.Gt7Ps5,
+                                Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                                "自己ベストラップ更新 59秒000",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             createViewModel(telemetryChannel = channel, ttsEngine = ttsEngine, currentTimeMs = { 123_456L })
 
             channel.send(gt7Telemetry(bestLapTimeMs = 60_000))
@@ -1018,13 +1083,15 @@ class Gt7Ps5NarratorViewModelTest {
             assertEquals(true, telemetryJsons.single().contains(""""finalState":{"raw":"""))
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 59秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        123_456L,
+                        Simulator.Gt7Ps5,
+                        Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                        "自己ベストラップ更新 59秒000",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository)
@@ -1289,15 +1356,22 @@ class Gt7Ps5NarratorViewModelTest {
             stubReadoutDefaults(remainingFuelThresholdPercentage = 30)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
-                    "燃料は残り30%",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.Gt7Ps5,
+                                Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
+                                "燃料は残り30%",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             createViewModel(telemetryChannel = channel, ttsEngine = ttsEngine, currentTimeMs = { 123_456L })
 
             channel.send(gt7Telemetry(lapCount = 1, gasLevel = 31f, gasCapacity = 100f))
@@ -1312,13 +1386,15 @@ class Gt7Ps5NarratorViewModelTest {
             assertEquals(true, telemetryJsons.single().contains("remainingFuelWarned=true"))
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
-                    "燃料は残り30%",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        123_456L,
+                        Simulator.Gt7Ps5,
+                        Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
+                        "燃料は残り30%",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository)
@@ -1449,15 +1525,22 @@ class Gt7Ps5NarratorViewModelTest {
             stubReadoutDefaults(tyreTemperatureHighThresholdCelsius = 95)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
-                    "タイヤ過熱 フロントレフト 95度",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123_456L,
+                                Simulator.Gt7Ps5,
+                                Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
+                                "タイヤ過熱 フロントレフト 95度",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             createViewModel(telemetryChannel = channel, ttsEngine = ttsEngine, currentTimeMs = { 123_456L })
 
             channel.send(
@@ -1492,13 +1575,15 @@ class Gt7Ps5NarratorViewModelTest {
             assertEquals(true, telemetryJsons.single().contains("tyreOverheating=true"))
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    123_456L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
-                    "タイヤ過熱 フロントレフト 95度",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        123_456L,
+                        Simulator.Gt7Ps5,
+                        Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
+                        "タイヤ過熱 フロントレフト 95度",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(telemetryLogRepository)
@@ -1564,14 +1649,19 @@ class Gt7Ps5NarratorViewModelTest {
             )
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 59秒000",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    // 保存される JSON は本文を別テストで検証しているため any() とする
-                    any(),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                                "自己ベストラップ更新 59秒000",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+// 保存される JSON は本文を別テストで検証しているため any() とする
+                                it.telemetryJson,
+                            )
+                    },
                 )
             } just Runs
             createViewModel(telemetryChannel = channel, ttsEngine = ttsEngine)
@@ -1582,14 +1672,19 @@ class Gt7Ps5NarratorViewModelTest {
             assertEquals(emptyList<SpeechEvent>(), spokenTexts)
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 59秒000",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    // 保存される JSON は本文を別テストで検証しているため any() とする
-                    any(),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                                "自己ベストラップ更新 59秒000",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+// 保存される JSON は本文を別テストで検証しているため any() とする
+                                it.telemetryJson,
+                            )
+                    },
                 )
             }
             confirmVerified(telemetryLogRepository)
@@ -1701,15 +1796,22 @@ class Gt7Ps5NarratorViewModelTest {
             val telemetryJsons = mutableListOf<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 59秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(telemetryJsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.Gt7Ps5,
+                                Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                                "自己ベストラップ更新 59秒000",
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             createViewModel(telemetryChannel = channel, ttsEngine = ttsEngine)
 
             channel.send(gt7Telemetry(bestLapTimeMs = 60_000))
@@ -1731,13 +1833,15 @@ class Gt7Ps5NarratorViewModelTest {
             verify(exactly = 1) { queuePreferencesRepository.observeQueueEnabledStates() }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    0L,
-                    Simulator.Gt7Ps5,
-                    Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                    "自己ベストラップ更新 59秒000",
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    telemetryJsons.single(),
+                    NewTelemetryLog(
+                        0L,
+                        Simulator.Gt7Ps5,
+                        Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                        "自己ベストラップ更新 59秒000",
+                        NarrationOutcome.SPOKEN,
+                        NarrationSource.AUTO,
+                        telemetryJsons.single(),
+                    ),
                 )
             }
             confirmVerified(
@@ -1792,53 +1896,81 @@ class Gt7Ps5NarratorViewModelTest {
         val myBestLapNarratedText = "自己ベストラップ更新 59秒000"
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                // 呼び出し元ごとに currentTimeMs が異なるため any() とする
-                any(),
-                Simulator.Gt7Ps5,
-                Gt7Ps5ReadoutItemKey.MyBestLap.Root,
-                myBestLapNarratedText,
-                NarrationOutcome.SPOKEN,
-                NarrationSource.AUTO,
-                capture(telemetryJsons),
+                match {
+                    it ==
+                        NewTelemetryLog(
+// 呼び出し元ごとに currentTimeMs が異なるため any() とする
+                            it.createdAt,
+                            Simulator.Gt7Ps5,
+                            Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                            myBestLapNarratedText,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.AUTO,
+                            it.telemetryJson,
+                        )
+                },
             )
-        } just Runs
+        } answers {
+            telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+        }
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                // 呼び出し元ごとに currentTimeMs が異なるため any() とする
-                any(),
-                Simulator.Gt7Ps5,
-                Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
-                // fuelThreshold 引数で文言が変わるため any() とする
-                any(),
-                NarrationOutcome.QUEUED,
-                NarrationSource.AUTO,
-                capture(telemetryJsons),
+                match {
+                    it ==
+                        NewTelemetryLog(
+// 呼び出し元ごとに currentTimeMs が異なるため any() とする
+                            it.createdAt,
+                            Simulator.Gt7Ps5,
+                            Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
+// fuelThreshold 引数で文言が変わるため any() とする
+                            it.narratedText,
+                            NarrationOutcome.QUEUED,
+                            NarrationSource.AUTO,
+                            it.telemetryJson,
+                        )
+                },
             )
-        } just Runs
+        } answers {
+            telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+        }
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                // 呼び出し元ごとに currentTimeMs が異なるため any() とする
-                any(),
-                Simulator.Gt7Ps5,
-                Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
-                "燃料は残り30%",
-                NarrationOutcome.QUEUED,
-                NarrationSource.AUTO,
-                capture(telemetryJsons),
+                match {
+                    it ==
+                        NewTelemetryLog(
+// 呼び出し元ごとに currentTimeMs が異なるため any() とする
+                            it.createdAt,
+                            Simulator.Gt7Ps5,
+                            Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
+                            "燃料は残り30%",
+                            NarrationOutcome.QUEUED,
+                            NarrationSource.AUTO,
+                            it.telemetryJson,
+                        )
+                },
             )
-        } just Runs
+        } answers {
+            telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+        }
         coEvery {
             telemetryLogRepository.saveTelemetryLog(
-                // 呼び出し元ごとに currentTimeMs が異なるため any() とする
-                any(),
-                Simulator.Gt7Ps5,
-                Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
-                "タイヤ過熱 フロントレフト 95度",
-                NarrationOutcome.QUEUED,
-                NarrationSource.AUTO,
-                capture(telemetryJsons),
+                match {
+                    it ==
+                        NewTelemetryLog(
+// 呼び出し元ごとに currentTimeMs が異なるため any() とする
+                            it.createdAt,
+                            Simulator.Gt7Ps5,
+                            Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
+                            "タイヤ過熱 フロントレフト 95度",
+                            NarrationOutcome.QUEUED,
+                            NarrationSource.AUTO,
+                            it.telemetryJson,
+                        )
+                },
             )
-        } just Runs
+        } answers {
+            telemetryJsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+        }
     }
 
     private fun mockTts(spokenTexts: MutableList<SpeechEvent>): TextToSpeechEngine {
@@ -1883,15 +2015,22 @@ class Gt7Ps5NarratorViewModelTest {
             every { ttsEngine.speak(event, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "温度108度",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "温度108度",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolvedEvents = mutableListOf<SpeechEvent>()
             createViewModel(channel, ttsEngine, currentTimeMs = { 10L }, readoutText = {
                 resolvedEvents += it
@@ -1914,13 +2053,15 @@ class Gt7Ps5NarratorViewModelTest {
             verify(exactly = 1) { ttsEngine.speak(event, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "温度108度",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "温度108度",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1937,15 +2078,22 @@ class Gt7Ps5NarratorViewModelTest {
 
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolvedEvents = mutableListOf<SpeechEvent>()
             createViewModel(channel, ttsEngine, currentTimeMs = { 10L }, readoutText = {
                 resolvedEvents += it
@@ -1968,13 +2116,15 @@ class Gt7Ps5NarratorViewModelTest {
             verify(exactly = 0) { ttsEngine.speak(event, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -1995,15 +2145,22 @@ class Gt7Ps5NarratorViewModelTest {
             every { ttsEngine.speak(event, true) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "更新1分23秒456",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "更新1分23秒456",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolvedEvents = mutableListOf<SpeechEvent>()
             createViewModel(channel, ttsEngine, currentTimeMs = { 10L }, readoutText = {
                 resolvedEvents += it
@@ -2016,13 +2173,15 @@ class Gt7Ps5NarratorViewModelTest {
             verify(exactly = 1) { ttsEngine.speak(event, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "更新1分23秒456",
-                    NarrationOutcome.QUEUED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "更新1分23秒456",
+                        NarrationOutcome.QUEUED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2042,15 +2201,22 @@ class Gt7Ps5NarratorViewModelTest {
 
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(jsons),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                10L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
             val resolvedEvents = mutableListOf<SpeechEvent>()
             createViewModel(channel, ttsEngine, currentTimeMs = { 10L }, readoutText = {
                 resolvedEvents += it
@@ -2063,13 +2229,15 @@ class Gt7Ps5NarratorViewModelTest {
             verify(exactly = 0) { ttsEngine.speak(event, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
-                    10L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    jsons.single(),
+                    NewTelemetryLog(
+                        10L,
+                        Simulator.Gt7Ps5,
+                        key,
+                        "",
+                        NarrationOutcome.SKIPPED,
+                        NarrationSource.AUTO,
+                        jsons.single(),
+                    ),
                 )
             }
             confirmVerified(ttsEngine, telemetryLogRepository)
@@ -2087,26 +2255,40 @@ class Gt7Ps5NarratorViewModelTest {
             every { ttsEngine.speak(DebugReadoutText(key, request.text), false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    request.text,
-                    NarrationOutcome.SPOKEN,
-                    NarrationSource.AUTO,
-                    capture(spokenJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                request.text,
+                                NarrationOutcome.SPOKEN,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                spokenJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
-                    123L,
-                    Simulator.Gt7Ps5,
-                    key,
-                    "",
-                    NarrationOutcome.SKIPPED,
-                    NarrationSource.AUTO,
-                    capture(skippedJson),
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                123L,
+                                Simulator.Gt7Ps5,
+                                key,
+                                "",
+                                NarrationOutcome.SKIPPED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
                 )
-            } just Runs
+            } answers {
+                skippedJson.captured = firstArg<NewTelemetryLog>().telemetryJson
+            }
             val viewModel =
                 createViewModel(
                     telemetryChannel = Channel(Channel.UNLIMITED),
@@ -2132,24 +2314,28 @@ class Gt7Ps5NarratorViewModelTest {
                 verify(exactly = 0) { ttsEngine.speak(DebugReadoutText(key, " \n\t "), false) }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        123L,
-                        Simulator.Gt7Ps5,
-                        key,
-                        request.text,
-                        NarrationOutcome.SPOKEN,
-                        NarrationSource.AUTO,
-                        spokenJson.captured,
+                        NewTelemetryLog(
+                            123L,
+                            Simulator.Gt7Ps5,
+                            key,
+                            request.text,
+                            NarrationOutcome.SPOKEN,
+                            NarrationSource.AUTO,
+                            spokenJson.captured,
+                        ),
                     )
                 }
                 coVerify(exactly = 1) {
                     telemetryLogRepository.saveTelemetryLog(
-                        123L,
-                        Simulator.Gt7Ps5,
-                        key,
-                        "",
-                        NarrationOutcome.SKIPPED,
-                        NarrationSource.AUTO,
-                        skippedJson.captured,
+                        NewTelemetryLog(
+                            123L,
+                            Simulator.Gt7Ps5,
+                            key,
+                            "",
+                            NarrationOutcome.SKIPPED,
+                            NarrationSource.AUTO,
+                            skippedJson.captured,
+                        ),
                     )
                 }
                 confirmVerified(debugRequestRepository, ttsEngine, telemetryLogRepository)
