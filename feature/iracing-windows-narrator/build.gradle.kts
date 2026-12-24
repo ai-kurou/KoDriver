@@ -11,7 +11,6 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:auto-readout-domain"))
             implementation(project(":core:telemetry-log-domain"))
-            implementation(project(":core:domain"))
             implementation(project(":core:iracing-windows-domain"))
             implementation(project(":core:narrator"))
             implementation(project(":core:manual-readout-domain"))

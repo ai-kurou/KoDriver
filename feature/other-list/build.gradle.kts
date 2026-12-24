@@ -43,7 +43,6 @@ kotlin {
             kotlin.srcDir(generatedAppVersionDir)
         }
         commonMain.dependencies {
-            implementation(project(":core:domain"))
             implementation(project(":core:auto-readout-domain"))
             implementation(project(":core:telemetry-log-domain"))
             implementation(project(":core:server-connection-domain"))

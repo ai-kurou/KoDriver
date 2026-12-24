@@ -13,7 +13,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.compose.animation)
-            implementation(project(":core:domain"))
             implementation(project(":core:server-connection-domain"))
             implementation(project(":core:designsystem"))
             implementation(libs.compose.material.symbols)

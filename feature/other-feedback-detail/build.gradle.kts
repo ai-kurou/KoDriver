@@ -13,7 +13,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:designsystem"))
-            implementation(project(":core:domain"))
             implementation(project(":core:feedback-domain"))
             implementation(project(":core:telemetry-log-domain"))
             implementation(project(":core:lmu-windows-domain"))

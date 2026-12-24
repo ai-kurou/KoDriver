@@ -9,7 +9,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:domain"))
             implementation(project(":core:manual-readout-domain"))
             implementation(project(":core:speech-recognition-domain"))
             implementation(project(":core:designsystem"))

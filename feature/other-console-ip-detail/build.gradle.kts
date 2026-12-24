@@ -13,7 +13,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:domain"))
             implementation(project(":core:server-connection-domain"))
             implementation(project(":core:gt7-ps5-domain"))
             implementation(project(":core:designsystem"))

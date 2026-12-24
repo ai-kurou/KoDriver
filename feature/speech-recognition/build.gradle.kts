@@ -13,7 +13,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:domain"))
             implementation(project(":core:manual-readout-domain"))
             implementation(project(":core:microphone-domain"))
             implementation(project(":core:speech-recognition-domain"))
@@ -30,7 +29,6 @@ kotlin {
             implementation(libs.androidx.activity.compose)
         }
         jvmTest.dependencies {
-            implementation(libs.kotlin.testJunit)
             implementation(libs.junit)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesTest)

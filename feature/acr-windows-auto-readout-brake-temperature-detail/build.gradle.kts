@@ -10,7 +10,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:designsystem"))
-            implementation(project(":core:domain"))
             implementation(project(":core:acr-windows-domain"))
         }
         jvmTest.dependencies {

@@ -9,7 +9,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":core:domain"))
             implementation(project(":core:lmu-windows-domain"))
             implementation(project(":core:designsystem"))
         }
