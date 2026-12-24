@@ -118,15 +118,20 @@ private fun flagDisplayName(readoutItemKeyValue: String): String? =
 @Composable
 private fun vehicleApproachDisplayName(readoutItemKeyValue: String): String? =
     when (readoutItemKeyValue) {
-        "lmu_windows_auto_vehicle_approach", "ace_windows_auto_vehicle_approach" -> {
+        "lmu_windows_auto_vehicle_approach",
+        "ace_windows_auto_vehicle_approach",
+        "iracing_windows_auto_vehicle_approach",
+        -> {
             stringResource(Res.string.readout_item_vehicle_approach)
         }
 
-        "lmu_windows_auto_vehicle_approach_sustained" -> {
+        "lmu_windows_auto_vehicle_approach_sustained", "iracing_windows_auto_vehicle_approach_sustained" -> {
             stringResource(Res.string.readout_item_vehicle_approach_sustained)
         }
 
-        "lmu_windows_auto_vehicle_approach_start_readout" -> {
+        "lmu_windows_auto_vehicle_approach_start_readout",
+        "iracing_windows_auto_vehicle_approach_start_readout",
+        -> {
             stringResource(Res.string.readout_item_vehicle_approach_start_readout)
         }
 

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.flowOf
 import kurou.kodriver.core.narrator.SoundPlayer
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.model.ReadoutStartSoundType
 import kurou.kodriver.domain.model.Simulator
@@ -66,6 +67,7 @@ class IracingWindowsNarratorModuleTest {
                         single<VoiceSpeedPreferencesRepository> { mockk() }
                         single<VoicePitchPreferencesRepository> { mockk() }
                         single<IracingWindowsFlagReadoutTextPreferencesRepository> { mockk() }
+                        single<IracingWindowsVehicleApproachReadoutTextPreferencesRepository> { mockk() }
                     },
                 )
             }

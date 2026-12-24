@@ -11,9 +11,12 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
@@ -26,9 +29,11 @@ import kotlin.test.assertTrue
 
 class IracingWindowsReadoutTextSpeakerTest {
     private val observeFlagText: ObserveIracingWindowsFlagReadoutTextUseCase = mockk()
+    private val observeVehicleText: ObserveIracingWindowsVehicleApproachReadoutTextUseCase = mockk()
     private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
     private val speakText: SpeakTextUseCase = mockk()
-    private val speaker = IracingWindowsReadoutTextSpeaker(observeFlagText, checkAvailable, speakText)
+    private val speaker =
+        IracingWindowsReadoutTextSpeaker(observeFlagText, observeVehicleText, checkAvailable, speakText)
     private val green = IracingWindowsFlagSpeechEvent(IracingWindowsFlagReadoutTextKey.GREEN)
 
     private object OtherEvent : SpeechEvent {
@@ -99,8 +104,30 @@ class IracingWindowsReadoutTextSpeakerTest {
         }
 
     @Test
-    fun `自由文言の対象はフラッグイベントだけ`() {
+    fun `車両接近は状況に対応する保存文言を読み上げる`() =
+        runTest {
+            val key = IracingWindowsVehicleApproachReadoutTextKey.LEFT_RIGHT
+            val event = IracingWindowsVehicleApproachSpeechEvent(key)
+            every { observeVehicleText(key) } returns flowOf("両側")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("両側", volume = 60) } just Runs
+
+            speaker(event, 60)
+
+            verify(exactly = 1) { observeVehicleText(key) }
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("両側", volume = 60) }
+            confirmVerified(observeFlagText, observeVehicleText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `自由文言の対象はフラッグと車両接近のイベントだけ`() {
         assertTrue(isIracingWindowsCustomSpeakEvent(green))
+        assertTrue(
+            isIracingWindowsCustomSpeakEvent(
+                IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.LEFT),
+            ),
+        )
         assertFalse(isIracingWindowsCustomSpeakEvent(OtherEvent))
     }
 }
