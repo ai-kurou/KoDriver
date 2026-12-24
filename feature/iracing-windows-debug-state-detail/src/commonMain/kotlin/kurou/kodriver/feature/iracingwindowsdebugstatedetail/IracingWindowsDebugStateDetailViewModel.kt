@@ -69,7 +69,7 @@ internal class IracingWindowsDebugStateDetailViewModel(
     }
 
     // 状態やテレメトリが届かなくても、並び順とシミュレーター情報は表示できるようにする。
-    // 共有メモリの読み取りは 25ms 間隔で、iRacing が終了するか配信が止まると値が届かなくなる。
+    // 共有メモリの読み取りは 100ms 間隔で、iRacing が終了するか配信が止まると値が届かなくなる。
     // 最後に届いた値を表示し続けないよう、一定時間届かなければ未取得（null）へ戻す。
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun <T : Any> Flow<T>.orNullUnlessFresh(): Flow<T?> =

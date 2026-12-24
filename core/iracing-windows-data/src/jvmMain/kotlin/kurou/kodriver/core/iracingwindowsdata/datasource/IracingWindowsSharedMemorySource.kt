@@ -22,7 +22,7 @@ import java.nio.ByteBuffer
  */
 internal class IracingWindowsSharedMemorySource(
     scope: CoroutineScope,
-    pollingIntervalMs: Long = 25L,
+    pollingIntervalMs: Long = 100L,
     reconnectIntervalMs: Long = 1_000L,
     readerFactory: (segmentName: String, sizeBytes: Int) -> SharedMemoryReader =
         { segmentName, sizeBytes ->

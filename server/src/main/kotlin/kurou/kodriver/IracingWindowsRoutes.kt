@@ -6,8 +6,8 @@ import kurou.kodriver.domain.model.Simulator
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * iRacing は 60Hz で更新され、受信側のポーリング（25ms）でも毎秒最大40回の同一値を送ることになるため、
- * 状態もテレメトリも送信間隔に下限を設ける。1接続あたり毎秒10回までに抑える。
+ * 状態もテレメトリも同一値を含めて送るため、ポーリング間隔に依存せず送信間隔に下限を設ける。
+ * 1接続あたり毎秒10回までに抑える。
  */
 private val IRACING_MIN_SEND_INTERVAL = 100.milliseconds
 
