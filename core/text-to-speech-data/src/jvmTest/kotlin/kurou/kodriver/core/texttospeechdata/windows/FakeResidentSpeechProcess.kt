@@ -36,7 +36,7 @@ internal class FakeResidentSpeechProcess : Process() {
                 readerThread = Thread.currentThread()
                 readerStarted.countDown()
                 while (true) {
-                    when (val event = events.take()) {
+                    when (val event: ReadEvent = events.take()) {
                         is ReadEvent.Byte -> return event.value
                         is ReadEvent.Failure -> throw event.error
                         is ReadEvent.Barrier -> event.reached.countDown()
