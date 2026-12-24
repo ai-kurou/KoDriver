@@ -336,6 +336,19 @@ class AppTest {
     }
 
     @Test
+    fun `iRacing選択時に読み上げ項目を順にタップする`() {
+        setContent()
+        selectSimulator("iRacing")
+        clickReadoutPriorityHelp()
+
+        waitUntilDisplayed("フラッグ")
+        clickItemAndVerifyDescription(
+            "フラッグ",
+            "チェッカー・ホワイト・グリーン・イエロー・レッド・ブルーなどのフラッグ状況を音声でお知らせします。",
+        )
+    }
+
+    @Test
     fun `LMU選択時に接続状況バナーが表示される`() {
         setContent()
 
@@ -660,6 +673,7 @@ class AppTest {
             "Assetto Corsa EVO（Windows版）",
             "Assetto Corsa Rally（Windows版）",
             "Gran Turismo 7（PS5）",
+            "iRacing",
         ).filter { it != simulatorName }
             .forEach { waitUntilNotDisplayed(it) }
 

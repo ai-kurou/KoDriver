@@ -225,6 +225,19 @@ class MainActivityTest {
     }
 
     @Test
+    fun `iRacing選択時に読み上げ項目を順にタップする`() {
+        launchActivity()
+        selectSimulator("iRacing")
+        clickReadoutPriorityHelp()
+
+        waitUntilDisplayed("フラッグ")
+        clickItemAndVerifyDescription(
+            "フラッグ",
+            "チェッカー・ホワイト・グリーン・イエロー・レッド・ブルーなどのフラッグ状況を音声でお知らせします。",
+        )
+    }
+
+    @Test
     fun `シミュレーター選択時に接続状況バナーをタップして戻る`() {
         // 1件失敗しても残りのケースを確認できるよう、失敗を集めて最後にまとめて失敗させる。
         val failures = mutableListOf<String>()
@@ -507,6 +520,7 @@ class MainActivityTest {
             "Gran Turismo 7（PS5）",
             "Assetto Corsa EVO（Windows版）",
             "Assetto Corsa Rally（Windows版）",
+            "iRacing",
         ).filter { it != simulatorName }.forEach { waitUntilNotDisplayed(it) }
         composeTestRule
             .onNodeWithTag("debug_state_grid")
