@@ -7,6 +7,6 @@ digraph G {
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=2.5]
   ":core:iracing-windows-domain" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:domain"
-  ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:designsystem"
+  ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:iracing-windows-domain"
 }

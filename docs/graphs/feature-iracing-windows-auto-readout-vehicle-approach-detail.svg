@@ -40,7 +40,7 @@
 <text xml:space="preserve" text-anchor="middle" x="229.62" y="-157.32" font-family="Times,serif" font-size="14.00">:feature:iracing&#45;windows&#45;auto&#45;readout&#45;vehicle&#45;approach&#45;detail</text>
 </g>
 <!-- :feature:iracing&#45;windows&#45;auto&#45;readout&#45;vehicle&#45;approach&#45;detail&#45;&gt;:core:designsystem -->
-<g id="edge4" class="edge">
+<g id="edge3" class="edge">
 <title>:feature:iracing&#45;windows&#45;auto&#45;readout&#45;vehicle&#45;approach&#45;detail&#45;&gt;:core:designsystem</title>
 <path fill="none" stroke="black" d="M202.31,-142.79C189.38,-134.17 173.77,-123.76 159.95,-114.55"/>
 <polygon fill="black" stroke="black" points="162.24,-111.87 151.98,-109.23 158.35,-117.69 162.24,-111.87"/>
@@ -52,7 +52,7 @@
 <polygon fill="black" stroke="black" points="272.43,-46.9 277.29,-37.48 267.62,-41.81 272.43,-46.9"/>
 </g>
 <!-- :feature:iracing&#45;windows&#45;auto&#45;readout&#45;vehicle&#45;approach&#45;detail&#45;&gt;:core:iracing&#45;windows&#45;domain -->
-<g id="edge3" class="edge">
+<g id="edge4" class="edge">
 <title>:feature:iracing&#45;windows&#45;auto&#45;readout&#45;vehicle&#45;approach&#45;detail&#45;&gt;:core:iracing&#45;windows&#45;domain</title>
 <path fill="none" stroke="black" d="M266.82,-142.79C285.2,-133.79 307.54,-122.86 326.95,-113.36"/>
 <polygon fill="black" stroke="black" points="328.29,-116.6 335.73,-109.06 325.21,-110.31 328.29,-116.6"/>
