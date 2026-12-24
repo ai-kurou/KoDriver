@@ -2,10 +2,14 @@ package kurou.kodriver.feature.lmuwindowsdebugstatedetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderFlow
@@ -38,12 +42,29 @@ internal class LmuWindowsDebugStateDetailViewModel(
     private val _debugReadoutText = MutableStateFlow("")
     private val saveCardOrder = cardOrderUseCases::saveKeys
     private val _receivedCardKeys = MutableStateFlow(setOf(LmuWindowsDebugStateCardKey.SIMULATOR))
+    private val _receptionCount = MutableStateFlow(0L)
+
+    // 受信が一定時間どれも届かなければ、途絶とみなして未取得の表示にする。
+    // サーバーは値が変わらない間は再送しない配信があるため、配信ごとではなく全配信をまとめて判定する。
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val isReceiving: StateFlow<Boolean> =
+        _receptionCount
+            .transformLatest { count ->
+                if (count == 0L) {
+                    emit(false)
+                } else {
+                    emit(true)
+                    delay(STALE_TIMEOUT_MS)
+                    emit(false)
+                }
+            }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val lmuWindowsSource =
         LmuWindowsDebugStateSource(
             scope = viewModelScope,
             useCases = lmuWindowsUseCases,
             markCardsReceived = ::markCardsReceived,
+            markPolledCardsReceived = ::addReceivedCards,
             currentTimeMs = timings.currentTimeMs,
             sideBySideTickIntervalMs = timings.sideBySideTickIntervalMs,
         )
@@ -61,8 +82,14 @@ internal class LmuWindowsDebugStateDetailViewModel(
     private val detailFlow =
         LmuWindowsDebugStateDetailFlow(
             cardOrder = _cardOrder,
-            receivedCardKeys = _receivedCardKeys,
-            lmuWindows = lmuWindowsSource.state,
+            receivedCardKeys =
+                combine(_receivedCardKeys, isReceiving) { keys, receiving ->
+                    if (receiving) keys else setOf(LmuWindowsDebugStateCardKey.SIMULATOR)
+                },
+            lmuWindows =
+                combine(lmuWindowsSource.state, isReceiving) { state, receiving ->
+                    if (receiving) state else LmuWindowsDebugState()
+                },
             selectedReadoutItemKey = _selectedReadoutItemKey,
             debugReadoutText = _debugReadoutText,
         )
@@ -107,8 +134,17 @@ internal class LmuWindowsDebugStateDetailViewModel(
     }
 
     private fun markCardsReceived(cardKeys: Set<LmuWindowsDebugStateCardKey>) {
+        addReceivedCards(cardKeys)
+        _receptionCount.update { it + 1 }
+    }
+
+    private fun addReceivedCards(cardKeys: Set<LmuWindowsDebugStateCardKey>) {
         _receivedCardKeys.update { receivedCardKeys ->
             receivedCardKeys + cardKeys
         }
+    }
+
+    private companion object {
+        const val STALE_TIMEOUT_MS = 3_000L
     }
 }

@@ -12,10 +12,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -76,6 +79,37 @@ class Gt7Ps5DebugStateDetailViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    @Test
+    fun `受信が3秒途絶えたら未取得に戻しどれかを受信すると保持していた値ごと復帰する`() =
+        runTest {
+            val telemetry = MutableSharedFlow<Gt7Ps5TelemetryData>()
+            val vehicleClass = MutableSharedFlow<Gt7Ps5VehicleClassData>()
+            every { observeTelemetry() } returns telemetry
+            every { observeVehicleClass() } returns vehicleClass
+            every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            val category = Gt7Ps5VehicleClassData("GR3")
+            val data = sampleGt7Ps5Telemetry()
+            vehicleClass.emit(category)
+            telemetry.emit(data)
+            advanceTimeBy(2_999)
+            assertEquals(Gt7Ps5DebugState(data, category), viewModel.uiState.value.gt7Ps5)
+
+            advanceTimeBy(2)
+            assertEquals(Gt7Ps5DebugState(), viewModel.uiState.value.gt7Ps5)
+            assertEquals(setOf(Gt7Ps5DebugStateCardKey.SIMULATOR), viewModel.uiState.value.enabledCardKeys)
+
+            telemetry.emit(data)
+            testScheduler.runCurrent()
+            assertEquals(Gt7Ps5DebugState(data, category), viewModel.uiState.value.gt7Ps5)
+            assertEquals(gt7Ps5SupportedCardKeys, viewModel.uiState.value.enabledCardKeys)
+            verify(exactly = 1) { observeTelemetry() }
+            verify(exactly = 1) { observeVehicleClass() }
+            verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
+            confirmVerified(observeTelemetry, observeVehicleClass, cardOrderRepository)
+        }
 
     @Test
     fun `未受信時はシミュレーターだけ有効でGT7の6枚を初期順で保持する`() =

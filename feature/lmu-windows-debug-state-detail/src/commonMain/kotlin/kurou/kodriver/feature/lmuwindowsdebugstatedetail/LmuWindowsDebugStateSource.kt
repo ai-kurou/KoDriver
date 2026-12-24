@@ -55,6 +55,8 @@ internal class LmuWindowsDebugStateSource(
     scope: CoroutineScope,
     useCases: LmuWindowsDebugStateUseCases,
     markCardsReceived: (Set<LmuWindowsDebugStateCardKey>) -> Unit,
+    // ゲーム終了後も周期的に値（取得失敗の null）が届く配信用。受信の継続とはみなさない。
+    markPolledCardsReceived: (Set<LmuWindowsDebugStateCardKey>) -> Unit,
     currentTimeMs: () -> Long,
     sideBySideTickIntervalMs: Long,
 ) {
@@ -143,7 +145,7 @@ internal class LmuWindowsDebugStateSource(
         useCases
             .observeBrakeWear()
             .onEach {
-                markCardsReceived(setOf(LmuWindowsDebugStateCardKey.BRAKE_WEAR))
+                markPolledCardsReceived(setOf(LmuWindowsDebugStateCardKey.BRAKE_WEAR))
             }.stateIn(scope, SharingStarted.Eagerly, null)
 
     private val _lmuWindowsPitStatus: StateFlow<LmuWindowsPitStatusData?> =

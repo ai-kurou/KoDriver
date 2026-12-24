@@ -5,6 +5,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -83,6 +84,34 @@ class AcrWindowsDebugStateDetailViewModelTest {
                 )
             assertEquals(expected, viewModel.uiState.value.cardOrder)
             assertEquals(expected.map { it.name }, cardOrderRepository.order.value)
+        }
+
+    @Test
+    fun `受信が3秒途絶えたら未取得に戻しどれかを受信すると保持していた値ごと復帰する`() =
+        runTest {
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            val vehicle =
+                AcrWindowsVehicleData(
+                    isActive = true,
+                    speedKmh = 80f,
+                    engineRpm = 5000,
+                    gear = 3,
+                    brakeTemperatures = emptyMap(),
+                    tyrePressures = emptyMap(),
+                )
+            val stageProgress = AcrWindowsStageProgressData(distanceTraveledMeters = 1200f, stageLengthMeters = 5000f)
+            vehicleRepository.vehicle.emit(vehicle)
+            stageProgressRepository.stageProgress.emit(stageProgress)
+            advanceTimeBy(2_999)
+            assertEquals(vehicle, viewModel.uiState.value.vehicle)
+
+            advanceTimeBy(2)
+            assertEquals(AcrWindowsDebugStateDetailUiState(), viewModel.uiState.value)
+
+            vehicleRepository.vehicle.emit(vehicle)
+            assertEquals(vehicle, viewModel.uiState.value.vehicle)
+            assertEquals(stageProgress, viewModel.uiState.value.stageProgress)
         }
 
     private fun createViewModel() =
