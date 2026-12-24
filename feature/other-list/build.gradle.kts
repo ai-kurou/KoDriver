@@ -28,15 +28,13 @@ val generateAppVersionSource =
 
 plugins {
     id("feature-compose-screenshot")
+    id("android-screenshot")
     `java-test-fixtures`
 }
 
 kotlin {
     android {
         namespace = "kurou.kodriver.feature.otherlist"
-        withHostTest {
-            isIncludeAndroidResources = true
-        }
     }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
@@ -66,19 +64,7 @@ kotlin {
             implementation(libs.compose.material3.adaptive.navigation)
         }
         named("androidHostTest") {
-            kotlin.srcDir(
-                rootProject.layout.projectDirectory.dir(
-                    "build-logic/src/featureComposeScreenshotAndroidHostTest/kotlin",
-                ),
-            )
             dependencies {
-                implementation(libs.kotlin.testJunit)
-                implementation(libs.junit)
-                implementation(libs.compose.uiTest)
-                implementation(libs.compose.uiTestJunit4)
-                implementation(libs.roborazzi.compose)
-                implementation(libs.robolectric)
-                implementation(libs.roborazzi.core)
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(libs.kotlinx.coroutinesTest)
                 implementation(libs.mockk)
