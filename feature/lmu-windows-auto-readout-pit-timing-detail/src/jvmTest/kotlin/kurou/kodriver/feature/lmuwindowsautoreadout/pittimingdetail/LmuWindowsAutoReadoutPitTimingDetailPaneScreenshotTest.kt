@@ -19,22 +19,18 @@ import org.junit.Test
 
 class LmuWindowsAutoReadoutPitTimingDetailPaneScreenshotTest {
     // 長いラベルと挿入ヒントが折り返すスマホ幅で、項目のまとまりを確認する。
+    // 撮影ウィンドウの高さ（1080dp）には収まらないため、スクロール位置を変えて分けて撮る。
     @Test
-    fun `スマホ幅の文言グループ`() =
-        composeScreenshotTest {
-            setContent {
-                KoDriverTheme {
-                    Surface {
-                        Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
-                            LmuWindowsAutoReadoutPitTimingDetailPaneContent(
-                                uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(isTextToSpeechAvailable = true),
-                            )
-                        }
-                    }
-                }
-            }
-            onRoot().captureRoboImage()
-        }
+    fun `スマホ幅の先頭`() = captureSmartphone()
+
+    @Test
+    fun `スマホ幅の文言グループ`() = captureSmartphone(scrollToText = "バーチャルエネルギー予想残り周回数")
+
+    @Test
+    fun `スマホ幅のタイヤ摩耗文言`() = captureSmartphone(scrollToText = "タイヤ摩耗予想残り周回数")
+
+    @Test
+    fun `スマホ幅の下端`() = captureSmartphone(scrollToBottom = true)
 
     @Test
     fun `デフォルト`() =
@@ -208,6 +204,30 @@ class LmuWindowsAutoReadoutPitTimingDetailPaneScreenshotTest {
             ).onFirst().performTouchInput { repeat(SCROLL_TO_BOTTOM_SWIPE_COUNT) { swipeUp() } }
             onRoot().captureRoboImage()
         }
+
+    private fun captureSmartphone(
+        scrollToText: String? = null,
+        scrollToBottom: Boolean = false,
+    ) = composeScreenshotTest {
+        setContent {
+            KoDriverTheme {
+                Surface {
+                    Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
+                        LmuWindowsAutoReadoutPitTimingDetailPaneContent(
+                            uiState = LmuWindowsAutoReadoutPitTimingDetailUiState(isTextToSpeechAvailable = true),
+                        )
+                    }
+                }
+            }
+        }
+        scrollToText?.let { onNodeWithText(it).performScrollTo() }
+        if (scrollToBottom) {
+            onAllNodes(
+                hasScrollAction(),
+            ).onFirst().performTouchInput { repeat(SCROLL_TO_BOTTOM_SWIPE_COUNT) { swipeUp() } }
+        }
+        onRoot().captureRoboImage()
+    }
 }
 
-private const val SCROLL_TO_BOTTOM_SWIPE_COUNT = 5
+private const val SCROLL_TO_BOTTOM_SWIPE_COUNT = 8
