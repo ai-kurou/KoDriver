@@ -8,11 +8,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import kurou.kodriver.core.designsystem.KoDriverTheme
@@ -51,6 +53,8 @@ class SpeechRecognitionListPaneTest {
         listOf("確認音", "下の語句を言う", "読み上げ").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
         rule.onNodeWithText("確認音のあと約6秒以内に言ってください。時間切れになると下降音が鳴ります。").assertIsDisplayed()
         rule.onNodeWithText(SAY_TO_END_NOTE).assertIsDisplayed()
+        rule.onNodeWithText("自動読み上げの再生中は止めて先に読み、手動・音声の再生中は順番待ちになります。").assertIsDisplayed()
+        rule.onNodeWithText("読み上げる文言は固定です。手動タブで編集した文言は使われません。").assertIsDisplayed()
     }
 
     @Test
@@ -194,8 +198,11 @@ class SpeechRecognitionListPaneTest {
             }
         }
 
-        listOf("燃料", "タイヤ", "ブレーキ", "タイム", "燃料残量", "残り燃料", "ガス", "ゴム", "ディスク", "バーチャルエネルギー", "VE残量", "ベストラップ")
+        listOf("燃料", "タイヤ", "ブレーキ", "タイム", "燃料残量", "残り燃料", "ガス", "ゴム", "ディスク", "バーチャルエネルギー", "VE残量")
             .forEach { rule.onNodeWithText(it, useUnmergedTree = true).assertExists() }
+        // 末尾の項目は画面外で未配置になるため、スクロールしてから確認する
+        rule.onNodeWithTag(SPEECH_RECOGNITION_LIST_PANE_TEST_TAG).performScrollToNode(hasText("ベストラップ"))
+        rule.onNodeWithText("ベストラップ", useUnmergedTree = true).assertExists()
     }
 
     @Test
