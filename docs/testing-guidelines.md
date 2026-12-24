@@ -16,7 +16,7 @@
 
 ## スクリーンショットテストの配置先
 
-スクリーンショットテストは、原則として Desktop/JVM 向けの `src/jvmTest` のみに実装すること。Android と Desktop で見た目・レイアウト・表示内容が異なる場合に限り、差分を確認するための Android 向けスクリーンショットテストを `src/androidHostTest` に追加する。
+スクリーンショットテストは、原則として Desktop/JVM 向けの `src/jvmTest` のみに実装すること。Android と Desktop で見た目・レイアウト・表示内容が異なる場合に限り、差分を確認するための Android 向けスクリーンショットテストを `src/androidHostTest` に追加する。追加するモジュールには `build-logic` の `android-screenshot` plugin を適用する（`withHostTest`・共有の `RoborazziUtil.kt`・テスト依存を追加する）。
 
 スクリーンショットテストの画面サイズは、目的別にできるだけ以下へ揃えること。
 
@@ -108,7 +108,7 @@ confirmVerified(jmdns)
 
 ## カバレッジ
 
-Kover でカバレッジを計測する。kover プラグインを適用したモジュールは、ルートの `build.gradle.kts` の `subprojects { }` が自動でカバレッジ集計に加える（手動登録は不要）。KMP ライブラリは convention plugin `kmp-library`（`feature-kmp`・`core-domain`・`kmp-jvm-android`・`compose-screenshot` 経由を含む）で kover を適用する。
+Kover でカバレッジを計測する。kover プラグインを適用したモジュールは、ルートの `build.gradle.kts` の `subprojects { }` が自動でカバレッジ集計に加える（手動登録は不要）。KMP ライブラリは convention plugin `kmp-library`（`feature-kmp`・`core-domain`・`kmp-jvm-android`・`compose-screenshot`・`android-screenshot` 経由を含む）で kover を適用する。
 
 テストの追加・統合・削除でカバレッジを下げないこと。変更したモジュールで `koverXmlReport` を変更の前後で取り、行・分岐のカバレッジが下がっていないことを確認する。
 

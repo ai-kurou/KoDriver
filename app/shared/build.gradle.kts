@@ -1,5 +1,6 @@
 plugins {
     id("compose-screenshot")
+    id("android-screenshot")
     `java-test-fixtures`
 }
 
@@ -8,9 +9,6 @@ kotlin {
         namespace = "kurou.kodriver.app.shared"
         androidResources {
             enable = true
-        }
-        withHostTest {
-            isIncludeAndroidResources = true
         }
     }
 
@@ -113,27 +111,15 @@ kotlin {
         named("androidHostTest") {
             kotlin.srcDir(
                 rootProject.layout.projectDirectory.dir(
-                    "build-logic/src/featureComposeScreenshotAndroidHostTest/kotlin",
-                ),
-            )
-            kotlin.srcDir(
-                rootProject.layout.projectDirectory.dir(
                     "build-logic/src/paneDirectiveAndroidHostTest/kotlin",
                 ),
             )
             dependencies {
-                implementation(libs.compose.uiTest)
                 implementation(libs.mockk)
-                implementation(libs.kotlin.testJunit)
-                implementation(libs.junit)
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(libs.kotlinx.coroutinesTest)
-                implementation(libs.compose.uiTestJunit4)
                 implementation(libs.androidx.activity.compose)
-                implementation(libs.roborazzi.compose)
                 implementation(libs.compose.material3.adaptive.layout)
-                implementation(libs.robolectric)
-                implementation(libs.roborazzi.core)
             }
         }
     }
