@@ -2,6 +2,7 @@ package kurou.kodriver.feature.autoreadoutlist
 
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import org.junit.Test
 
@@ -40,4 +41,10 @@ class AutoReadoutDetailPaneBestLapFlagBackgroundScreenshotTest {
 
     @Test
     fun `ACE フラッグ ダークテーマ`() = captureDetailPane(AceWindowsReadoutItemKey.Flag.Root, dark = true)
+
+    @Test
+    fun `iRacing フラッグ`() = captureDetailPane(IracingWindowsReadoutItemKey.Flag.Root, dark = false)
+
+    @Test
+    fun `iRacing フラッグ ダークテーマ`() = captureDetailPane(IracingWindowsReadoutItemKey.Flag.Root, dark = true)
 }
