@@ -7,9 +7,6 @@ kotlin {
     android {
         namespace = "kurou.kodriver.feature.otherthemedetail"
     }
-
-    sourceSets {
-    }
 }
 
 compose.resources {
