@@ -8,6 +8,7 @@ import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
@@ -29,6 +30,30 @@ internal class IracingWindowsNarratorEventProcessor(
         queueEnabledStates: Map<ReadoutItemKey, Boolean>,
         observedAtMs: Long,
     ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            flagTelemetryLogJson(previous, current, observedAtMs)
+        }
+    }
+
+    suspend fun processVehicleApproach(
+        current: IracingWindowsVehicleApproachData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            vehicleApproachTelemetryLogJson(current, observedAtMs)
+        }
+    }
+
+    private suspend fun process(
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+        telemetryJson: () -> String,
+    ) {
         events.forEach { event ->
             val text = runCatchingNarratorError { readoutText(event) }?.takeIf { it.isNotBlank() }
             val outcome =
@@ -46,7 +71,7 @@ internal class IracingWindowsNarratorEventProcessor(
                         simulator = Simulator.IracingWindows,
                         readoutItemKey = event.readoutItemKey,
                         narratedText = text.orEmpty(),
-                        telemetryJson = flagTelemetryLogJson(previous, current, observedAtMs),
+                        telemetryJson = telemetryJson(),
                     ),
                 )
             }
@@ -88,4 +113,11 @@ internal class IracingWindowsNarratorEventProcessor(
             this?.activeFlags?.joinToString(",", "[", "]") { "\"${it.name}\"" } ?: "null"
         return """{"previousFlags":${previous.json()},"currentFlags":${current.json()},"observedAtMs":$observedAtMs}"""
     }
+
+    private fun vehicleApproachTelemetryLogJson(
+        current: IracingWindowsVehicleApproachData,
+        observedAtMs: Long,
+    ): String =
+        "{\"carLeftRight\":\"${current.carLeftRight.name}\",\"isOnTrack\":${current.isOnTrack}," +
+            "\"observedAtMs\":$observedAtMs}"
 }

@@ -53,7 +53,7 @@ class AutoReadoutListViewModelIracingWindowsTest {
     }
 
     @Test
-    fun `iracing_windowsはフラッグを表示してスイッチを保存し選択できる`() =
+    fun `iracing_windowsはフラッグと車両接近を表示してスイッチを保存し選択できる`() =
         runTest {
             val key = IracingWindowsReadoutItemKey.Flag.Root
             every { simulatorRepository.selectedSimulator() } returns
@@ -74,7 +74,10 @@ class AutoReadoutListViewModelIracingWindowsTest {
                     startSoundRepository = startSoundRepository,
                 )
 
-            assertEquals(listOf<ReadoutItemKey>(key), viewModel.uiState.first().items)
+            assertEquals(
+                listOf<ReadoutItemKey>(key, IracingWindowsReadoutItemKey.VehicleApproach.Root),
+                viewModel.uiState.first().items,
+            )
             viewModel.onReadoutEnabledChanged(key, true)
             viewModel.onStartSoundEnabledChanged(key, false)
             viewModel.onQueueEnabledChanged(key, false)
