@@ -205,7 +205,10 @@ class IracingWindowsNarratorViewModelTest {
             val sustained =
                 IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.SUSTAINED_LEFT)
             vehicleStates.value = mapOf(IracingWindowsReadoutItemKey.VehicleApproach.Sustained to true)
-            val calls = listOf(1000L to emptyList(), 1100L to listOf(start), 5000L to listOf(sustained))
+            val calls =
+                listOf(1000L to emptyList(), 1100L to listOf(start)) +
+                    (2000L..4000L step 1000L).map { it to emptyList() } +
+                    (5000L to listOf(sustained))
             calls.forEach { (at, events) ->
                 coEvery { processor.processVehicleApproach(left, events, order, queue, at) } just Runs
             }

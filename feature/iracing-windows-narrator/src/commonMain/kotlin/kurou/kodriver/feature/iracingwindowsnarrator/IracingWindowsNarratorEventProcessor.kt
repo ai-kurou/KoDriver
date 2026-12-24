@@ -4,6 +4,7 @@ import kurou.kodriver.core.narrator.SpeakOutcomes
 import kurou.kodriver.core.narrator.runCatchingNarratorError
 import kurou.kodriver.core.narrator.runCatchingTelemetryLogSave
 import kurou.kodriver.core.narrator.speakWithOutcome
+import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
@@ -60,7 +61,13 @@ internal class IracingWindowsNarratorEventProcessor(
                 if (text == null) {
                     NarrationOutcome.SKIPPED
                 } else {
-                    speakWithPriority(event.withResolvedText(text), autoReadoutOrder, queueEnabledStates)
+                    val resolved = event.withResolvedText(text)
+                    if (interruptsCurrentApproach(event, queueEnabledStates)) {
+                        ttsEngine.speak(resolved, queue = false, isManual = false, playStartSound = true)
+                        NarrationOutcome.INTERRUPTED
+                    } else {
+                        speakWithPriority(resolved, autoReadoutOrder, queueEnabledStates)
+                    }
                 }
             runCatchingTelemetryLogSave {
                 saveTelemetryLog(
@@ -77,6 +84,20 @@ internal class IracingWindowsNarratorEventProcessor(
             }
         }
     }
+
+    /**
+     * 車両接近の読み上げ（接近・継続）は、再生中の車両接近の読み上げより新しい状況を伝えるため、同じ優先度でも割り込む。
+     * 読み上げずに捨てると、判定側は読み上げ済みとして扱うので二度と読まれない。
+     * 手動の再生中とキュー再生が有効な場合は通常の優先度判定に従う。
+     */
+    private fun interruptsCurrentApproach(
+        event: ReadoutTextEvent,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+    ): Boolean =
+        event is IracingWindowsVehicleApproachSpeechEvent &&
+            queueEnabledStates[event.readoutItemKey] != true &&
+            ttsEngine.currentReadoutItemKey == event.readoutItemKey &&
+            !ttsEngine.currentIsManual
 
     /**
      * 読み上げの処理結果を返す。キュー追加・通常再生・割り込み再生・優先度負けによる読み上げなしの4種を

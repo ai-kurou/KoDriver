@@ -12,6 +12,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.readoutEnabled
 
 private const val APPROACH_DEBOUNCE_MS = 50L
+private const val MAX_SAMPLE_GAP_MS = 1_000L
 private const val MILLIS_PER_SECOND = 1_000L
 
 /** 判定結果。次回へ渡す状態と、今回再生するイベントを含む。 */
@@ -24,7 +25,8 @@ public data class IracingWindowsVehicleApproachDecision(
 public class DetermineIracingWindowsVehicleApproachReadoutUseCase {
     /**
      * 接近は状況が50ms以上続いてから読み上げる。左右の両側から片側に減った場合は読み上げない。
-     * 継続は側ごとに数え、両側にいる間は読み上げず消費もしない。
+     * 継続は側ごとに数え、接近と同じく片側だけの状況が50ms以上続いてから読み上げる。両側にいる間は読み上げず消費もしない。
+     * 前回の通知から1秒を超えて空いた場合は、切断などで状況が分からないため [state] を破棄する。
      * コース外（[IracingWindowsVehicleApproachData.isOnTrack] が false）や周囲に車がない場合は状態を破棄する。
      * 無効な項目のイベントは返さないが、状態は有効な場合と同じように進める。
      */
@@ -39,31 +41,38 @@ public class DetermineIracingWindowsVehicleApproachReadoutUseCase {
         if (zone == IracingWindowsVehicleApproachZone.NONE) {
             return IracingWindowsVehicleApproachDecision(IracingWindowsVehicleApproachState())
         }
-        val since = if (zone == state.candidateZone) state.candidateSinceMs else observedAtMs
+        val previous =
+            if (observedAtMs - state.lastObservedAtMs > MAX_SAMPLE_GAP_MS) {
+                IracingWindowsVehicleApproachState()
+            } else {
+                state
+            }
+        val since = if (zone == previous.candidateZone) previous.candidateSinceMs else observedAtMs
         val confirmed = observedAtMs - since >= APPROACH_DEBOUNCE_MS
-        val approach = if (confirmed) approachSituation(state.announcedZone, zone) else null
+        val approach = if (confirmed) approachSituation(previous.announcedZone, zone) else null
         var left =
-            state.left.takeIfPresent(zone != IracingWindowsVehicleApproachZone.RIGHT, observedAtMs)
+            previous.left.takeIfPresent(zone != IracingWindowsVehicleApproachZone.RIGHT, observedAtMs)
         var right =
-            state.right.takeIfPresent(zone != IracingWindowsVehicleApproachZone.LEFT, observedAtMs)
+            previous.right.takeIfPresent(zone != IracingWindowsVehicleApproachZone.LEFT, observedAtMs)
         val thresholdMs = sustainedDurationSeconds * MILLIS_PER_SECOND
         var sustained: IracingWindowsVehicleApproachReadoutTextKey? = null
-        if (zone == IracingWindowsVehicleApproachZone.LEFT && left.reaches(thresholdMs, observedAtMs)) {
+        if (confirmed && zone == IracingWindowsVehicleApproachZone.LEFT && left.reaches(thresholdMs, observedAtMs)) {
             left = left?.copy(sustainedAnnounced = true)
             sustained = IracingWindowsVehicleApproachReadoutTextKey.SUSTAINED_LEFT
         }
-        if (zone == IracingWindowsVehicleApproachZone.RIGHT && right.reaches(thresholdMs, observedAtMs)) {
+        if (confirmed && zone == IracingWindowsVehicleApproachZone.RIGHT && right.reaches(thresholdMs, observedAtMs)) {
             right = right?.copy(sustainedAnnounced = true)
             sustained = IracingWindowsVehicleApproachReadoutTextKey.SUSTAINED_RIGHT
         }
         return IracingWindowsVehicleApproachDecision(
             state =
                 IracingWindowsVehicleApproachState(
-                    announcedZone = if (confirmed) zone else state.announcedZone,
+                    announcedZone = if (confirmed) zone else previous.announcedZone,
                     candidateZone = zone,
                     candidateSinceMs = since,
                     left = left,
                     right = right,
+                    lastObservedAtMs = observedAtMs,
                 ),
             events =
                 listOfNotNull(

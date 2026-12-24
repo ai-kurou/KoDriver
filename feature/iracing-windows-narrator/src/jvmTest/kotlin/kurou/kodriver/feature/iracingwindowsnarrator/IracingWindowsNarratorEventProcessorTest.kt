@@ -210,6 +210,59 @@ class IracingWindowsNarratorEventProcessorTest {
         }
 
     @Test
+    fun `接近と継続は再生中の車両接近に割り込み手動の再生中とキュー有効時は割り込まない`() =
+        runTest {
+            val vehicleRoot = IracingWindowsReadoutItemKey.VehicleApproach.Root
+            val both = IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.LEFT_RIGHT)
+            val sustained =
+                IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.SUSTAINED_LEFT)
+            engine.currentKey = vehicleRoot
+
+            suspend fun verifyOutcome(
+                event: IracingWindowsVehicleApproachSpeechEvent,
+                outcome: NarrationOutcome,
+                queueEnabled: Boolean = false,
+                text: String = "文言",
+            ) {
+                val log =
+                    NewTelemetryLog(
+                        5L,
+                        Simulator.IracingWindows,
+                        vehicleRoot,
+                        text,
+                        outcome,
+                        NarrationSource.AUTO,
+                        """{"carLeftRight":"CAR_LEFT_RIGHT","isOnTrack":true,"observedAtMs":5}""",
+                    )
+                coEvery { repository.saveTelemetryLog(log) } just Runs
+                processor { text }.processVehicleApproach(
+                    IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CAR_LEFT_RIGHT, true),
+                    listOf(event),
+                    listOf(vehicleRoot),
+                    mapOf(vehicleRoot to queueEnabled),
+                    5L,
+                )
+                coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
+            }
+
+            verifyOutcome(both, NarrationOutcome.INTERRUPTED)
+            verifyOutcome(sustained, NarrationOutcome.INTERRUPTED, text = "継続")
+            verifyOutcome(both, NarrationOutcome.QUEUED, queueEnabled = true)
+            engine.manual = true
+            verifyOutcome(both, NarrationOutcome.SKIPPED, text = "手動中")
+
+            assertEquals(
+                listOf<Pair<SpeechEvent, Boolean>>(
+                    both.withResolvedText("文言") to false,
+                    sustained.withResolvedText("継続") to false,
+                    both.withResolvedText("文言") to true,
+                ),
+                engine.spoken,
+            )
+            confirmVerified(repository)
+        }
+
+    @Test
     fun `ログの保存に失敗しても例外を伝播しない`() =
         runTest {
             val json = """{"previousFlags":null,"currentFlags":["GREEN"],"observedAtMs":5}"""
