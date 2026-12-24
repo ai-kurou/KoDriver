@@ -1658,7 +1658,7 @@ class Gt7Ps5NarratorViewModelTest {
                                 "自己ベストラップ更新 59秒000",
                                 NarrationOutcome.SKIPPED,
                                 NarrationSource.AUTO,
-// 保存される JSON は本文を別テストで検証しているため any() とする
+                                // 保存される JSON は本文を別テストで検証しているため比較対象から外す
                                 it.telemetryJson,
                             )
                     },
@@ -1681,7 +1681,7 @@ class Gt7Ps5NarratorViewModelTest {
                                 "自己ベストラップ更新 59秒000",
                                 NarrationOutcome.SKIPPED,
                                 NarrationSource.AUTO,
-// 保存される JSON は本文を別テストで検証しているため any() とする
+                                // 保存される JSON は本文を別テストで検証しているため比較対象から外す
                                 it.telemetryJson,
                             )
                     },
@@ -1899,7 +1899,7 @@ class Gt7Ps5NarratorViewModelTest {
                 match {
                     it ==
                         NewTelemetryLog(
-// 呼び出し元ごとに currentTimeMs が異なるため any() とする
+                            // 呼び出し元ごとに currentTimeMs が異なるため比較対象から外す
                             it.createdAt,
                             Simulator.Gt7Ps5,
                             Gt7Ps5ReadoutItemKey.MyBestLap.Root,
@@ -1918,11 +1918,11 @@ class Gt7Ps5NarratorViewModelTest {
                 match {
                     it ==
                         NewTelemetryLog(
-// 呼び出し元ごとに currentTimeMs が異なるため any() とする
+                            // 呼び出し元ごとに currentTimeMs が異なるため比較対象から外す
                             it.createdAt,
                             Simulator.Gt7Ps5,
                             Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
-// fuelThreshold 引数で文言が変わるため any() とする
+                            // fuelThreshold 引数で文言が変わるため比較対象から外す
                             it.narratedText,
                             NarrationOutcome.QUEUED,
                             NarrationSource.AUTO,
@@ -1938,7 +1938,7 @@ class Gt7Ps5NarratorViewModelTest {
                 match {
                     it ==
                         NewTelemetryLog(
-// 呼び出し元ごとに currentTimeMs が異なるため any() とする
+                            // 呼び出し元ごとに currentTimeMs が異なるため比較対象から外す
                             it.createdAt,
                             Simulator.Gt7Ps5,
                             Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
@@ -1957,7 +1957,7 @@ class Gt7Ps5NarratorViewModelTest {
                 match {
                     it ==
                         NewTelemetryLog(
-// 呼び出し元ごとに currentTimeMs が異なるため any() とする
+                            // 呼び出し元ごとに currentTimeMs が異なるため比較対象から外す
                             it.createdAt,
                             Simulator.Gt7Ps5,
                             Gt7Ps5ReadoutItemKey.TyreTemperature.Root,

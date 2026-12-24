@@ -342,7 +342,7 @@ internal class LmuWindowsNarratorViewModelFlagAndDamageTest : LmuWindowsNarrator
                                 createdAt = 0L,
                                 simulator = Simulator.LmuWindows,
                                 readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root,
-// ブルーとレッドの2種類のフラッグ文言が保存されるため any() とする
+                                // ブルーとレッドの2種類のフラッグ文言が保存されるため比較対象から外す
                                 narratedText = it.narratedText,
                                 narrationOutcome = NarrationOutcome.SPOKEN,
                                 narrationSource = NarrationSource.AUTO,
