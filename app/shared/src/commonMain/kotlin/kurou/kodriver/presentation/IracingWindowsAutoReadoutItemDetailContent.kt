@@ -15,5 +15,8 @@ internal fun IracingWindowsAutoReadoutItemDetailContent(itemType: IracingWindows
         IracingWindowsAutoReadoutListItemType.VehicleApproach -> {
             IracingWindowsAutoReadoutVehicleApproachDetailPane()
         }
+
+        // 自己ベストラップの詳細設定は未実装のため、何も表示しない。
+        IracingWindowsAutoReadoutListItemType.MyBestLap -> {}
     }
 }

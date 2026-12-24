@@ -5,6 +5,7 @@ import kurou.kodriver.core.designsystem.ExtendedColorScheme
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -142,5 +143,15 @@ class AutoReadoutItemCategoryTest {
         for ((category, color) in expected) {
             assertEquals(color, autoReadoutCategoryColor(category, colors), category.name)
         }
+    }
+
+    @Test
+    fun `iRacingの自己ベストラップはタイムに分類しフラッグと車両接近はnullを返す`() {
+        assertEquals(
+            ManualReadoutItemCategory.TIME,
+            autoReadoutItemCategory(IracingWindowsReadoutItemKey.MyBestLap.Root),
+        )
+        assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.VehicleApproach.Root))
+        assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.Flag.Root))
     }
 }
