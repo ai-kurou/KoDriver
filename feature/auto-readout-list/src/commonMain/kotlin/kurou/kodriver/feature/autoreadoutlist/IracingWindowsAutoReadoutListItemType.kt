@@ -13,9 +13,12 @@ public sealed class IracingWindowsAutoReadoutListItemType(
         public fun fromId(id: ReadoutItemKey): IracingWindowsAutoReadoutListItemType? =
             if (id is IracingWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
 
-        private fun fromTopLevel(id: IracingWindowsReadoutItemKey.TopLevel): IracingWindowsAutoReadoutListItemType =
+        private fun fromTopLevel(id: IracingWindowsReadoutItemKey.TopLevel): IracingWindowsAutoReadoutListItemType? =
             when (id) {
                 IracingWindowsReadoutItemKey.Flag.Root -> Flag
+
+                // 一覧への公開は、詳細ペインと Narrator がそろってから行う。
+                IracingWindowsReadoutItemKey.VehicleApproach.Root -> null
             }
     }
 }

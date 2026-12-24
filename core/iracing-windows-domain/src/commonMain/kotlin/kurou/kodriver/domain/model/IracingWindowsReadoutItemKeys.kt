@@ -26,6 +26,7 @@ private fun iracingWindowsDefaultAutoReadoutOrder(): List<ReadoutItemKey> =
 private fun iracingWindowsOrderIndex(key: IracingWindowsReadoutItemKey.TopLevel): Int =
     when (key) {
         IracingWindowsReadoutItemKey.Flag.Root -> 0
+        IracingWindowsReadoutItemKey.VehicleApproach.Root -> 1
     }
 
 internal val iracingWindowsReadoutSpec: SimulatorReadoutSpec
