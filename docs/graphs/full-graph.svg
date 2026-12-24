@@ -267,7 +267,7 @@
 <title>:feature:iracing&#45;windows*</title>
 <path fill="#c8e6c9" stroke="#43a047" d="M845.75,-970.73C845.75,-970.73 639.35,-970.73 639.35,-970.73 633.35,-970.73 627.35,-964.73 627.35,-958.73 627.35,-958.73 627.35,-935.73 627.35,-935.73 627.35,-929.73 633.35,-923.73 639.35,-923.73 639.35,-923.73 845.75,-923.73 845.75,-923.73 851.75,-923.73 857.75,-929.73 857.75,-935.73 857.75,-935.73 857.75,-958.73 857.75,-958.73 857.75,-964.73 851.75,-970.73 845.75,-970.73"/>
 <text xml:space="preserve" text-anchor="middle" x="742.55" y="-951.53" font-family="Helvetica,sans-Serif" font-size="16.00">:feature:iracing&#45;windows*</text>
-<text xml:space="preserve" text-anchor="middle" x="742.55" y="-932.03" font-family="Helvetica,sans-Serif" font-size="16.00">4 modules</text>
+<text xml:space="preserve" text-anchor="middle" x="742.55" y="-932.03" font-family="Helvetica,sans-Serif" font-size="16.00">5 modules</text>
 </g>
 <!-- :app:shared&#45;&gt;:feature:iracing&#45;windows* -->
 <g id="edge25" class="edge">

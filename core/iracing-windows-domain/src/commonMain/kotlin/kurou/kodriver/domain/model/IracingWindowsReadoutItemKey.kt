@@ -31,6 +31,10 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
             override val startSoundEnabledDefault: Boolean = true
             override val queueEnabledDefault: Boolean? = false
         }
+
+        public data object DetailEnabled : MyBestLap {
+            override val value: String = "iracing_windows_auto_my_best_lap_detail_enabled"
+        }
     }
 
     public sealed interface Flag : IracingWindowsReadoutItemKey {

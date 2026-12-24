@@ -53,6 +53,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -246,6 +247,9 @@ digraph G {
   ":feature:gt7-ps5-narrator" -> ":core:debug-domain"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:iracing-windows-domain"
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:domain"
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:auto-readout-domain"
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-debug-state-detail" -> ":core:domain"

@@ -7,6 +7,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kotlin.test.Test
@@ -18,12 +19,14 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
     private val vehicleApproachPreferencesRepository: IracingWindowsVehicleApproachPreferencesRepository = mockk()
     private val vehicleApproachReadoutTextPreferencesRepository:
         IracingWindowsVehicleApproachReadoutTextPreferencesRepository = mockk()
+    private val myBestLapPreferencesRepository: IracingWindowsMyBestLapPreferencesRepository = mockk()
     private val resetter =
         IracingWindowsAutoReadoutSettingsResetter(
             flagPreferencesRepository = flagPreferencesRepository,
             flagReadoutTextPreferencesRepository = flagReadoutTextPreferencesRepository,
             vehicleApproachPreferencesRepository = vehicleApproachPreferencesRepository,
             vehicleApproachReadoutTextPreferencesRepository = vehicleApproachReadoutTextPreferencesRepository,
+            myBestLapPreferencesRepository = myBestLapPreferencesRepository,
         )
 
     @Test
@@ -33,6 +36,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             coEvery { flagReadoutTextPreferencesRepository.resetToDefault() } returns Unit
             coEvery { vehicleApproachPreferencesRepository.resetToDefault() } returns Unit
             coEvery { vehicleApproachReadoutTextPreferencesRepository.resetToDefault() } returns Unit
+            coEvery { myBestLapPreferencesRepository.resetToDefault() } returns Unit
 
             resetter.resetToDefault()
 
@@ -40,11 +44,13 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             coVerify(exactly = 1) { flagReadoutTextPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { vehicleApproachPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.resetToDefault() }
+            coVerify(exactly = 1) { myBestLapPreferencesRepository.resetToDefault() }
             confirmVerified(
                 flagPreferencesRepository,
                 flagReadoutTextPreferencesRepository,
                 vehicleApproachPreferencesRepository,
                 vehicleApproachReadoutTextPreferencesRepository,
+                myBestLapPreferencesRepository,
             )
         }
 
@@ -61,6 +67,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
                 flagReadoutTextPreferencesRepository,
                 vehicleApproachPreferencesRepository,
                 vehicleApproachReadoutTextPreferencesRepository,
+                myBestLapPreferencesRepository,
             )
         }
 }

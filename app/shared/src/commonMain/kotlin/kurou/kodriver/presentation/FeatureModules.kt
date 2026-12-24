@@ -23,6 +23,7 @@ import kurou.kodriver.feature.gt7ps5autoreadout.tyretemperaturedetail.gt7Ps5Auto
 import kurou.kodriver.feature.gt7ps5debugstatedetail.gt7Ps5DebugStateDetailModule
 import kurou.kodriver.feature.gt7ps5narrator.gt7Ps5NarratorModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.flagdetail.iracingWindowsAutoReadoutFlagDetailModule
+import kurou.kodriver.feature.iracingwindowsautoreadout.mybestlapdetail.iracingWindowsAutoReadoutMyBestLapDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.iracingWindowsAutoReadoutVehicleApproachDetailModule
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.iracingWindowsDebugStateDetailModule
 import kurou.kodriver.feature.iracingwindowsnarrator.iracingWindowsNarratorModule
@@ -133,6 +134,7 @@ public val featureModules: List<Module> =
         aceWindowsAutoReadoutRemainingFuelDetailModule,
         aceWindowsAutoReadoutFlagDetailModule,
         iracingWindowsAutoReadoutFlagDetailModule,
+        iracingWindowsAutoReadoutMyBestLapDetailModule,
         iracingWindowsAutoReadoutVehicleApproachDetailModule,
         aceWindowsAutoReadoutTyreTemperatureDetailModule,
         aceWindowsAutoReadoutBrakeTemperatureDetailModule,
