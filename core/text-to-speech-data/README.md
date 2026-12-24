@@ -35,7 +35,7 @@ Windowsの読み上げは保存済みの`voiceId`を`SelectVoice`へ渡します
 Androidは`voiceId`を`Voice.name`として検索して`setVoice`で反映します。未指定・音声が見つからない場合・
 `setVoice`が失敗した場合は`setLanguage`で既定の日本語音声へ戻します。同じIDは再適用せず、初回未指定時は
 初期化済みの言語設定を使います。設定はエンジン全体に残るため、キュー待ちの発話にも新しい声が適用される可能性があります。
-読み上げ速度は`SpeakTextUseCase`が毎回保存済み設定を取得し、`TextToSpeechRepository.speak`の`speed`へ渡します。
+読み上げ速度は`SpeakTextUseCase`が毎回保存済み設定を取得し、`TextToSpeechRepository.speak`の`SpeechOptions.speed`へ渡します。
 Androidでは音声用途も保存設定または明示指定から解決し、`AudioAttributes`のusageに反映します。
 同じ保存用途を開始音WAVにも適用するため、用途の整数値をnamed("android_sound_audio_usage")のProviderとして
 `:core:narrator`へ提供します。両モジュールでqualifier名を一致させています。
