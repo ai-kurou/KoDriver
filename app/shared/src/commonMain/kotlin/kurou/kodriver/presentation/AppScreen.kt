@@ -22,6 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.Posture
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -308,6 +310,7 @@ public fun AppScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 internal fun AppScreenContent(
     darkTheme: Boolean = false,
@@ -315,6 +318,7 @@ internal fun AppScreenContent(
     overlayContent: @Composable () -> Unit = {},
     backHandler: AppBackHandler = { _, _, _ -> },
     layoutType: NavigationSuiteType? = null,
+    windowPosture: Posture? = null,
     bannerUiState: ConnectionBannerUiState = ConnectionBannerUiState(),
     ttsUnavailableGuidance: TtsUnavailableGuidance? = null,
     lowVolumeWarning: LowVolumeWarningUiState = LowVolumeWarningUiState.Hidden,
@@ -368,12 +372,13 @@ internal fun AppScreenContent(
         speechRecognitionChipOverlayInset,
     ) {
         AppTheme(darkTheme = darkTheme, dynamicColor = dynamicColorEnabled) {
-            val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-            val resolvedLayoutType = layoutType ?: windowSizeClass.resolveNavigationSuiteType()
+            val adaptiveInfo = currentWindowAdaptiveInfoV2()
+            val resolvedLayoutType = layoutType ?: adaptiveInfo.windowSizeClass.resolveNavigationSuiteType()
             KeepScreenOnEffect(keepScreenOn)
             Box {
                 AppScreenScaffold(
                     resolvedLayoutType = resolvedLayoutType,
+                    windowPosture = windowPosture ?: adaptiveInfo.windowPosture,
                     backHandler = backHandler,
                     hasAppUpdate = hasAppUpdate,
                     manualReadoutHotkeyProblem = manualReadoutHotkeyProblem,
@@ -408,6 +413,10 @@ internal fun AppScreenContent(
         }
     }
 }
+
+/** テーブルトップ姿勢では中央が折り目になるため、ナビ項目を上側の画面に寄せる。 */
+private fun navigationItemVerticalArrangement(isTabletop: Boolean): Arrangement.Vertical =
+    if (isTabletop) Arrangement.Top else Arrangement.Center
 
 /** ナビ項目ごとの警告バッジの表示要否。 */
 private fun AppDestination.showsBadge(
@@ -458,9 +467,11 @@ private fun contentDividerModifier(resolvedLayoutType: NavigationSuiteType): Mod
     }
 }
 
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 private fun AppScreenScaffold(
     resolvedLayoutType: NavigationSuiteType,
+    windowPosture: Posture,
     backHandler: AppBackHandler,
     hasAppUpdate: Boolean,
     manualReadoutHotkeyProblem: Boolean,
@@ -501,12 +512,13 @@ private fun AppScreenScaffold(
         NavigationSuiteScaffold(
             modifier = Modifier.hiddenBehindModal(simulatorSelectionVisible),
             navigationSuiteType = resolvedLayoutType,
-            navigationItemVerticalArrangement = Arrangement.Center,
+            navigationItemVerticalArrangement = navigationItemVerticalArrangement(windowPosture.isTabletop),
             navigationItems = {
                 AppScreenPrimarySimulatorNavItem(
                     resolvedLayoutType = resolvedLayoutType,
                     selectedSimulatorId = selectedSimulatorId,
                     onClick = { simulatorSelectionVisible = true },
+                    compact = windowPosture.isTabletop,
                 )
                 AppDestination.entries.forEach { dest ->
                     AppDestinationNavItem(
