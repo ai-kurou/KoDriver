@@ -24,14 +24,18 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemet
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
+import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyPressesUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemRequestsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutRequestsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.mergeManualReadoutRequests
+import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.SELECTED_SIMULATOR_DEFAULT
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.onEachCapturingErrors
+import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 import kotlin.time.Clock
@@ -59,6 +63,8 @@ internal data class IracingWindowsManualReadoutUseCases(
     val observeRequests: ObserveManualReadoutRequestsUseCase,
     val observeHotkeyPresses: ObserveManualReadoutHotkeyPressesUseCase,
     val observeSets: ObserveManualReadoutSetsUseCase,
+    val observeItemRequests: ObserveManualReadoutItemRequestsUseCase,
+    val notifyItemSpoken: NotifyManualReadoutItemSpokenUseCase,
     val determineReadout: DetermineIracingWindowsManualReadoutUseCase,
 )
 
@@ -79,7 +85,7 @@ internal class IracingWindowsNarratorViewModel(
     vehicleApproachUseCases: IracingWindowsVehicleApproachUseCases,
     myBestLapUseCases: IracingWindowsMyBestLapUseCases,
     readoutListUseCases: IracingWindowsReadoutListUseCases,
-    manualReadoutUseCases: IracingWindowsManualReadoutUseCases,
+    private val manualReadoutUseCases: IracingWindowsManualReadoutUseCases,
     private val eventProcessor: IracingWindowsNarratorEventProcessor,
     private val currentTimeMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : ViewModel() {
@@ -229,14 +235,40 @@ internal class IracingWindowsNarratorViewModel(
             // ホットキーは選択に関係なく全シミュレーター分が登録されるため、非選択中は読まない。
             if (request.simulator == Simulator.IracingWindows && selectedSimulator.value == request.simulator) {
                 val set = manualReadoutUseCases.observeSets().first().find { it.id == request.setId }
-                if (set != null) {
-                    val telemetry = latestTelemetry
-                    eventProcessor.processManualReadout(
-                        event = manualReadoutUseCases.determineReadout.determineManualReadout(set, telemetry),
-                        current = telemetry,
-                        observedAtMs = currentTimeMs(),
-                    )
-                }
+                if (set != null) readManualReadout(set)
             }
         }.launchIn(viewModelScope)
+
+    // 音声認識の発話から届く項目単位の依頼。1項目だけの一時セットとして読む（保存済みセットの編集文言は使わない）。
+    @Suppress("UnusedPrivateProperty")
+    private val manualReadoutItemRequestJob =
+        manualReadoutUseCases
+            .observeItemRequests()
+            .onEachCapturingErrors { request ->
+                if (request.simulator == Simulator.IracingWindows && selectedSimulator.value == request.simulator) {
+                    val spoken =
+                        readManualReadout(
+                            ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),
+                            playStartSound = request.playStartSound,
+                            narrationSource = NarrationSource.VOICE,
+                        )
+                    // 読み上げに至った場合だけ、音声タブが一致した語句を強調できるよう知らせる
+                    if (spoken) manualReadoutUseCases.notifyItemSpoken(request)
+                }
+            }.launchIn(viewModelScope)
+
+    private suspend fun readManualReadout(
+        set: ManualReadoutSet,
+        playStartSound: Boolean = true,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
+    ): Boolean {
+        val telemetry = latestTelemetry
+        return eventProcessor.processManualReadout(
+            event = manualReadoutUseCases.determineReadout.determineManualReadout(set, telemetry),
+            current = telemetry,
+            observedAtMs = currentTimeMs(),
+            playStartSound = playStartSound,
+            narrationSource = narrationSource,
+        )
+    }
 }

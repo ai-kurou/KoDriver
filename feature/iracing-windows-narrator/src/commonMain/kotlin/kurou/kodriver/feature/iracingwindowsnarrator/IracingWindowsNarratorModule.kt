@@ -24,7 +24,9 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicle
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
+import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyPressesUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemRequestsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutRequestsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutStartSoundEnabledUseCase
@@ -70,6 +72,8 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
                 ObserveManualReadoutRequestsUseCase(get()),
                 ObserveManualReadoutHotkeyPressesUseCase(get()),
                 ObserveManualReadoutSetsUseCase(get(iracing)),
+                ObserveManualReadoutItemRequestsUseCase(get()),
+                NotifyManualReadoutItemSpokenUseCase(get()),
                 DetermineIracingWindowsManualReadoutUseCase(),
             )
         }

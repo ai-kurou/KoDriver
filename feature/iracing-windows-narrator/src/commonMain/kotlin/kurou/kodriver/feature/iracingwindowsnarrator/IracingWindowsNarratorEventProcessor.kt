@@ -67,17 +67,26 @@ internal class IracingWindowsNarratorEventProcessor(
         event: IracingWindowsManualReadoutText,
         current: IracingWindowsTelemetryData?,
         observedAtMs: Long,
-    ) {
+        playStartSound: Boolean,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
+    ): Boolean {
         val text = runCatchingNarratorError { readoutText(event) }?.takeIf { it.isNotBlank() }
         val outcome =
             if (text == null) {
                 NarrationOutcome.SKIPPED
             } else {
-                speakWithPriority(event.withResolvedText(text), emptyList(), emptyMap(), isManual = true)
+                speakWithPriority(
+                    event.withResolvedText(text),
+                    emptyList(),
+                    emptyMap(),
+                    isManual = true,
+                    playStartSound = playStartSound,
+                )
             }
-        saveLog(event, outcome, NarrationSource.MANUAL, text, observedAtMs) {
+        saveLog(event, outcome, narrationSource, text, observedAtMs) {
             "{\"bestLapTimeSeconds\":${current?.bestLapTimeSeconds},\"observedAtMs\":$observedAtMs}"
         }
+        return outcome != NarrationOutcome.SKIPPED
     }
 
     private suspend fun process(
@@ -151,13 +160,14 @@ internal class IracingWindowsNarratorEventProcessor(
         autoReadoutOrder: List<ReadoutItemKey>,
         queueEnabledStates: Map<ReadoutItemKey, Boolean>,
         isManual: Boolean = false,
+        playStartSound: Boolean = true,
     ): NarrationOutcome =
         speakWithOutcome(
             eventKey = event.readoutItemKey,
             currentKey = { ttsEngine.currentReadoutItemKey },
             autoReadoutOrder = autoReadoutOrder,
             queueEnabled = queueEnabledStates[event.readoutItemKey] == true,
-            speak = { queue -> ttsEngine.speak(event, queue, isManual, playStartSound = true) },
+            speak = { queue -> ttsEngine.speak(event, queue, isManual, playStartSound) },
             outcomes =
                 SpeakOutcomes(
                     skipped = NarrationOutcome.SKIPPED,

@@ -69,7 +69,7 @@ GT7 PS5 の補足は次のとおり。
 
 ### iRacing Windows（1項目）
 
-「自己ベストラップ」（`IracingWindowsReadoutItemKey.MyBestLap.Root`、`iracing_windows_auto_my_best_lap`）は、最後に受信したテレメトリの `bestLapTimeSeconds` をミリ秒に丸めて読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`「自己ベストラップ {laptime}」）を使う。未受信・0以下は「自己ベストラップはデータがありません」を読む。鮮度は判定せず、iRacing の選択が外れたら値を破棄する。音声認識の語句はまだない。
+「自己ベストラップ」（`IracingWindowsReadoutItemKey.MyBestLap.Root`、`iracing_windows_auto_my_best_lap`）は、最後に受信したテレメトリの `bestLapTimeSeconds` をミリ秒に丸めて読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`「自己ベストラップ {laptime}」）を使う。未受信・0以下は「自己ベストラップはデータがありません」を読む。鮮度は判定せず、iRacing の選択が外れたら値を破棄する。音声認識の語句（「自己ベスト」「ベストラップ」「ベストタイム」「自己ベストラップ」、正は `iracingWindowsManualReadoutItemPhrases`）による依頼は既定文言を開始音なしで読み、音声タブの一覧にもこの語句が出る。
 
 ### ACR Windows（3項目）
 

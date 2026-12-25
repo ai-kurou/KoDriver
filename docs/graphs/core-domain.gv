@@ -389,6 +389,7 @@ digraph G {
   ":feature:speech-recognition" -> ":core:ace-windows-domain"
   ":feature:speech-recognition" -> ":core:acr-windows-domain"
   ":feature:speech-recognition" -> ":core:lmu-windows-domain"
+  ":feature:speech-recognition" -> ":core:iracing-windows-domain"
   ":feature:speech-recognition-list" -> ":core:domain"
   ":feature:speech-recognition-list" -> ":core:manual-readout-domain"
   ":feature:speech-recognition-list" -> ":core:speech-recognition-domain"
