@@ -131,7 +131,7 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 - `KoDriverSwitch` は設定項目のスイッチ。`onCheckedChange` には切り替え後の値を渡す。
 - `KoDriverDialogTextButton` はダイアログの確認・キャンセル用テキストボタン。`enabled` で無効化できる。
 
-`AlertDialog` の内容は別ウィンドウになり、`LocalHapticFeedback` が上書きされてハプティックのオフ設定を失うおそれがある（`AlertDialog` では実機未確認）。`KoDriverAlertDialog` は呼び出し元の値を各スロット（`title` / `text` / `confirmButton` / `dismissButton`）へ引き継ぐ（振動はさせない）ため、中の部品へハプティックを渡す必要はない。`AlertDialog` を直接使わず、ダイアログを新しく作る場合はこの部品を使う（`:core:*` に依存できない `app:shared` は除く）。
+`AlertDialog` の内容は別ウィンドウになり、`LocalHapticFeedback` が上書きされてハプティックのオフ設定を失うおそれがある（`AlertDialog` では実機未確認）。`KoDriverAlertDialog` は呼び出し元の値を各スロット（`title` / `text` / `confirmButton` / `dismissButton`）へ引き継ぐ（振動はさせない）ため、中の部品へハプティックを渡す必要はない。`AlertDialog` を直接使わず、ダイアログを新しく作る場合はこの部品を使う（`:core:*` に依存できない `app:shared` は除く）。テーブルトップ姿勢では、折り目をまたがないように高さを制限し、Android のダイアログウィンドウを上側の画面へ移動する（`src/androidHostTest` の `KoDriverAlertDialogTabletopAndroidTest` で確認する）。
 
 テストは `src/jvmTest` の `KoDriverRadioRowTest` / `KoDriverSwitchTest` / `KoDriverDialogTextButtonTest` / `KoDriverModalBottomSheetTest` / `KoDriverAlertDialogTest` で確認する。
 
