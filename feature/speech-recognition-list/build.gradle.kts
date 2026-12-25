@@ -11,6 +11,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:manual-readout-domain"))
             implementation(project(":core:speech-recognition-domain"))
+            implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material.symbols)
         }
         jvmTest.dependencies {
