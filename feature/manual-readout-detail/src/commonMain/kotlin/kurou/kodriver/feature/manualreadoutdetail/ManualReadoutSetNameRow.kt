@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,8 +46,8 @@ internal fun ManualReadoutSetNameRow(
     onNameChanged: (String) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    var editing by remember { mutableStateOf(false) }
-    var input by remember { mutableStateOf(name) }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    var input by rememberSaveable { mutableStateOf(name) }
     var hadFocus by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val defaultName = stringResource(Res.string.manual_readout_set_title, number)
