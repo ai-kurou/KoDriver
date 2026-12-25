@@ -61,6 +61,9 @@ internal class HttpAppUpdateDownloader(
                 completed = downloadAndVerify(installer, target, part)
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: IOException) {
+                // 通信切れなど利用者の環境が原因の失敗は、エラーレポートに送らない
+                send(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.DownloadFailed))
             } catch (e: Exception) {
                 captureError(e)
                 send(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.DownloadFailed))
@@ -123,7 +126,7 @@ internal class HttpAppUpdateDownloader(
             digest.update(buffer, 0, read)
             downloaded += read
             // 公開されたサイズを超える応答は異常とみなし、ディスクを消費する前に中止する
-            if (downloaded > maxBytes) throw IOException("受信サイズが公開サイズ($maxBytes)を超えた")
+            check(downloaded <= maxBytes) { "受信サイズが公開サイズ($maxBytes)を超えた" }
             val percent = downloaded * PERCENT / totalBytes
             if (percent != lastPercent) {
                 lastPercent = percent
