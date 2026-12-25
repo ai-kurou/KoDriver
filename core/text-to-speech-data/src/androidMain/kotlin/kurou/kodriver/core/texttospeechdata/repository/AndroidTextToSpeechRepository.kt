@@ -119,7 +119,20 @@ internal class AndroidTextToSpeechRepository(
 
     /** 一度でも使えたエンジンがあるか。ある場合は、失ったエンジンを次の要求で作り直す。 */
     private var hadEngine = false
+
+    /** [mutex] で更新し、[voiceLock] 内では作り直し前の古いエンジンを見分けるために読む。 */
+    @Volatile
     private var textToSpeech: TextToSpeech? = null
+
+    /** 作り直しても読み上げを拒否され、まだ一度も受け付けられていないか。 */
+    @Volatile
+    private var speechRejected = false
+
+    /**
+     * エンジンが受け付けてまだ再生を終えていない発話の上限時間。呼び出し側がキャンセルしても
+     * キューには残るため、[pendingUtterances] とは別に持つ。[utteranceLock] で保護する。
+     */
+    private val queuedTimeLimits = mutableMapOf<String, Duration>()
     private var unavailableReason: TextToSpeechUnavailableReason? = null
     private val utteranceLock = Any()
     private val pendingUtterances = mutableMapOf<String, PendingUtterance>()
@@ -133,11 +146,13 @@ internal class AndroidTextToSpeechRepository(
      * 未初期化なら先に初期化を待ち合わせる。
      *
      * 前回の初期化が失敗している場合は、ユーザーがエンジンや日本語データを導入した可能性があるため
-     * 再初期化を試みる。読み上げ（[speak]）のたびにエンジンを生成し直さないよう、再試行はここでのみ行う。
+     * 再初期化を試みる。一度も使えていない間は、読み上げ（[speak]）のたびにエンジンを生成し直さないよう、
+     * 再試行はここでのみ行う。初期化できても読み上げを拒否され続けている場合は
+     * [TextToSpeechUnavailableReason.EngineMissing] を返す。
      */
     override suspend fun unavailableReason(): TextToSpeechUnavailableReason? {
         ensureInitialized(retryIfUnavailable = true)
-        return unavailableReason
+        return unavailableReason ?: TextToSpeechUnavailableReason.EngineMissing.takeIf { speechRejected }
     }
 
     /**
@@ -166,7 +181,10 @@ internal class AndroidTextToSpeechRepository(
         discardEngine(engine)
         val recreated = ensureInitialized()
         if (recreated != null && trySpeak(recreated, request)) return
-        recreated?.let { discardEngine(it) }
+        recreated?.let {
+            speechRejected = true
+            discardEngine(it)
+        }
         failureReporter("TextToSpeech failed to speak after recreating the engine")
     }
 
@@ -187,6 +205,8 @@ internal class AndroidTextToSpeechRepository(
         var timeLimit = pending.timeLimit
         val result =
             synchronized(voiceLock) {
+                // 古いエンジンへの設定を適用済みと記録すると、作り直したエンジンに反映されなくなる。
+                if (textToSpeech !== engine) return false
                 // 停止判定がエンジンへ未投入の要求を pending と誤認しないよう、登録から
                 // engine.speak() の結果確定までをキャンセル時の停止判定と同じロックで保護する。
                 synchronized(utteranceLock) { pendingUtterances[utteranceId] = pending }
@@ -197,8 +217,8 @@ internal class AndroidTextToSpeechRepository(
                 }
                 // QUEUE_ADDは前の発話の後に再生されるため、待ち時間として前の発話の上限も加える。
                 synchronized(utteranceLock) {
-                    timeLimit =
-                        pendingUtterances.values.fold(Duration.ZERO) { total, other -> total + other.timeLimit }
+                    queuedTimeLimits[utteranceId] = pending.timeLimit
+                    timeLimit = queuedTimeLimits.values.fold(Duration.ZERO, Duration::plus)
                 }
                 applyVoice(engine, options.voiceId)
                 applySpeed(engine, speed)
@@ -213,12 +233,16 @@ internal class AndroidTextToSpeechRepository(
                     )
                 if (speakResult != TextToSpeech.SUCCESS) {
                     // 失敗した要求をpendingに残すと、別の発話の停止判定を誤らせる。
-                    synchronized(utteranceLock) { pendingUtterances.remove(utteranceId) }
+                    synchronized(utteranceLock) {
+                        pendingUtterances.remove(utteranceId)
+                        queuedTimeLimits.remove(utteranceId)
+                    }
                 }
                 speakResult
             }
         // 発話要求自体が失敗した場合、onDone/onError/onStopのいずれも呼ばれないため待たない。
         if (result != TextToSpeech.SUCCESS) return false
+        speechRejected = false
         try {
             if (withTimeoutOrNull(timeLimit) { pending.completed.await() } == null) {
                 failureReporter("TextToSpeech utterance did not complete in time")
@@ -274,6 +298,7 @@ internal class AndroidTextToSpeechRepository(
                 }
             if (shouldStop) {
                 engine.stop()
+                synchronized(utteranceLock) { queuedTimeLimits.clear() }
             }
         }
     }
@@ -446,7 +471,10 @@ internal class AndroidTextToSpeechRepository(
      */
     private fun completeUtterance(utteranceId: String?) {
         utteranceId?.let { id ->
-            synchronized(utteranceLock) { pendingUtterances.remove(id) }?.completed?.complete(Unit)
+            synchronized(utteranceLock) {
+                queuedTimeLimits.remove(id)
+                pendingUtterances.remove(id)
+            }?.completed?.complete(Unit)
         }
     }
 
@@ -458,6 +486,8 @@ internal class AndroidTextToSpeechRepository(
     private fun completePendingUtterancesExcept(exceptUtteranceId: String?) {
         val completed =
             synchronized(utteranceLock) {
+                // エンジンのキューも空になるため、待ち時間に数えていた分を捨てる。
+                queuedTimeLimits.clear()
                 pendingUtterances.keys
                     .filter { it != exceptUtteranceId }
                     .mapNotNull { id -> pendingUtterances.remove(id) }
