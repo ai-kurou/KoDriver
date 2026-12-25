@@ -2,7 +2,9 @@ package kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -11,9 +13,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kurou.kodriver.core.designsystem.DetailPaneBodyText
 import kurou.kodriver.core.designsystem.DetailPaneCard
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.DetailPaneLabeledTextField
+import kurou.kodriver.core.designsystem.DetailPaneSubtitle
+import kurou.kodriver.core.designsystem.HelpIconButton
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
@@ -27,6 +32,9 @@ import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.Res
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_description
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_duration_reset_to_default
+import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_help_description
+import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_help_icon_content_description
+import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_help_subtitle
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_left_label
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_left_right_label
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_right_label
@@ -109,6 +117,16 @@ internal fun IracingWindowsAutoReadoutVehicleApproachDetailPaneContent(
 
     KoDriverScrollableColumn(modifier = modifier) {
         DetailPaneDescription(text = stringResource(Res.string.vehicle_approach_description))
+        DetailPaneSubtitle(
+            text = stringResource(Res.string.vehicle_approach_help_subtitle),
+            modifier = Modifier.padding(horizontal = KoDriverSpacing.large),
+            trailingContent = {
+                HelpIconButton(
+                    contentDescription = stringResource(Res.string.vehicle_approach_help_icon_content_description),
+                    sheetContent = { VehicleApproachHelpSheetContent() },
+                )
+            },
+        )
         DetailPaneCard(
             title = stringResource(Res.string.vehicle_approach_start_readout_switch_label),
             checked = uiState.startReadoutEnabled,
@@ -159,6 +177,15 @@ internal fun IracingWindowsAutoReadoutVehicleApproachDetailPaneContent(
                 }
             },
         )
+    }
+}
+
+/** 読み上げる条件と読み上げない条件を説明するヘルプシートの内容。 */
+@Composable
+internal fun VehicleApproachHelpSheetContent(modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = KoDriverSpacing.large)) {
+        DetailPaneBodyText(text = stringResource(Res.string.vehicle_approach_help_description))
+        Spacer(modifier = Modifier.height(KoDriverSpacing.extraLarge))
     }
 }
 

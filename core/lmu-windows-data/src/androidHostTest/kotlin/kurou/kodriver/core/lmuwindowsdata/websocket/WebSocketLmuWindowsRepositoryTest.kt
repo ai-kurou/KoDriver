@@ -130,29 +130,31 @@ class WebSocketLmuWindowsRepositoryTest {
     @Test
     fun `IPがnullになるとemitが止まり再設定すると再接続してデータをemitする`() =
         runTest {
-            telemetryResponses.add(
-                MockResponse().withWebSocketUpgrade(
-                    object : WebSocketListener() {
-                        override fun onOpen(
-                            webSocket: WebSocket,
-                            response: Response,
-                        ) {
-                            webSocket.send(TELEMETRY_JSON)
-                            webSocket.close(1000, "done")
-                        }
-                    },
-                ),
-            )
-
-            fakeIpRepository.setIp(null)
+            repeat(2) { telemetryResponses.add(socketCapturingResponse()) }
             val repository = buildRepository()
+            val results = Channel<LmuWindowsTelemetryData>(Channel.UNLIMITED)
 
-            val noEmit = withTimeoutOrNull(300) { repository.telemetryStream().first() }
-            assertNull(noEmit)
+            // 購読し直すと共有の停止・再開と競合するため、1本の購読を最後まで維持する。
+            withContext(Dispatchers.IO) {
+                withTimeout(10_000) {
+                    val job = launch { repository.telemetryStream().collect { results.send(it) } }
+                    assertNull(withTimeoutOrNull(300) { results.receive() })
+                    assertEquals(0, server.requestCount)
 
-            fakeIpRepository.setIp("127.0.0.1")
-            val result = repository.telemetryStream().first()
-            assertEquals(60_000L, result.timing.bestLapTimeMs)
+                    fakeIpRepository.setIp("127.0.0.1")
+                    val socket = openedSocketChannel.receive()
+                    socket.send(TELEMETRY_JSON)
+                    assertEquals(123456L, results.receive().timestampMs)
+
+                    fakeIpRepository.setIp(null)
+                    assertEquals(socket, disconnectedSocketChannel.receive())
+
+                    fakeIpRepository.setIp("127.0.0.1")
+                    openedSocketChannel.receive().send(TELEMETRY_JSON.replace("123456", "999999"))
+                    assertEquals(999999L, results.receive().timestampMs)
+                    job.cancelAndJoin()
+                }
+            }
         }
 
     @Test

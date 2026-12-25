@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -48,6 +50,16 @@ class IracingWindowsAutoReadoutVehicleApproachDetailPaneTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun `ヘルプボタンをタップすると読み上げの条件が表示される`() {
+        setContent()
+
+        rule.onNode(hasContentDescription("読み上げの条件の説明を表示")).performClick()
+
+        rule.onNode(hasText("自車の左右に車が並んだときに読み上げます", substring = true)).assertIsDisplayed()
+        assertEquals(emptyList<Any>(), events)
     }
 
     @Test

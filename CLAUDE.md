@@ -37,7 +37,7 @@ Le Mans Ultimate（LMU）・Assetto Corsa EVO（ACE）・Assetto Corsa Rally（A
 
 ### NarratorViewModel は共通化しない
 
-`Gt7Ps5NarratorViewModel`・`LmuWindowsNarratorViewModel`・`AceWindowsNarratorViewModel`・`AcrWindowsNarratorViewModel` は、共通ViewModel基底やシミュレーター横断の共通購読ロジックへ切り出さない（シミュレーターごとに `ReadoutItemKey`・判定対象・購読するUseCase群が異なるため）。新しいシミュレーター向けには既存の類似ViewModelの構成をそのままコピーして書いてよい。理由・詳細は [`docs/narrator-viewmodel-design.md`](docs/narrator-viewmodel-design.md) を参照。
+`Gt7Ps5NarratorViewModel`・`LmuWindowsNarratorViewModel`・`AceWindowsNarratorViewModel`・`AcrWindowsNarratorViewModel`・`IracingWindowsNarratorViewModel` は、共通ViewModel基底やシミュレーター横断の共通購読ロジックへ切り出さない（シミュレーターごとに `ReadoutItemKey`・判定対象・購読するUseCase群が異なるため）。新しいシミュレーター向けには既存の類似ViewModelの構成をそのままコピーして書いてよい。理由・詳細は [`docs/narrator-viewmodel-design.md`](docs/narrator-viewmodel-design.md) を参照。
 
 ---
 

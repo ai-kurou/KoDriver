@@ -13,4 +13,7 @@
     <string name="vehicle_approach_text_preview">入力した文言を再生</string>
     <string name="vehicle_approach_text_selected_icon">この文言を読み上げます</string>
     <string name="vehicle_approach_text_reset_to_default">デフォルトに戻す</string>
+    <string name="vehicle_approach_help_subtitle">読み上げの条件</string>
+    <string name="vehicle_approach_help_icon_content_description">読み上げの条件の説明を表示</string>
+    <string name="vehicle_approach_help_description">自車の左右に車が並んだときに読み上げます。\n\n【接近開始時の読み上げ】\n・左右に1台ずつ並んだときは「両側」の文言を読み上げます。\n・同じ側の車が1台から2台に増えても、読み上げ直しません。\n・両側から片側に減ったときや、周囲に車がいなくなったときは読み上げません。\n\n【接近継続時の読み上げ】\n・同じ側に設定した秒数並走し続けると読み上げます。\n・左右の両側に車がいる間は読み上げず、片側だけになってから読み上げます。</string>
 </resources>
