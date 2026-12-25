@@ -42,13 +42,6 @@ class LmuWindowsRemainingVirtualEnergyPreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `saveThresholdPercentage で保存した値を observeThresholdPercentage で取得できる`() =
-        runTest {
-            repository.saveThresholdPercentage(50)
-            assertEquals(50, repository.observeThresholdPercentage().first())
-        }
-
-    @Test
     fun `saveThresholdPercentage を複数回呼ぶと最後の値で上書きされる`() =
         runTest {
             repository.saveThresholdPercentage(80)

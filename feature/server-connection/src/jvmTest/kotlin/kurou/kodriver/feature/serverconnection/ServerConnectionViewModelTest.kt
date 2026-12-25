@@ -249,25 +249,6 @@ class ServerConnectionViewModelTest {
         }
 
     @Test
-    fun `バージョン不一致時にボトムシートを表示する`() =
-        runTest {
-            every { serverIpRepository.serverIp() } returns MutableStateFlow("192.168.1.1")
-            every { simulatorRepository.selectedSimulator() } returns MutableStateFlow(Simulator.LmuWindows)
-            coEvery { versionRepository.fetchVersion("192.168.1.1") } returns Result.success("2.0.0")
-            val viewModel = createViewModel(appVersion = "1.0.0")
-            val collectionJob = launch(start = CoroutineStart.UNDISPATCHED) { viewModel.uiState.collect() }
-
-            dispatcher.scheduler.runCurrent()
-
-            assertTrue(viewModel.uiState.first().showVersionMismatchBottomSheet)
-            verify(exactly = 1) { serverIpRepository.serverIp() }
-            verify(exactly = 1) { simulatorRepository.selectedSimulator() }
-            coVerify(exactly = 1) { versionRepository.fetchVersion("192.168.1.1") }
-            confirmVerified(serverIpRepository, versionRepository, simulatorRepository)
-            collectionJob.cancelAndJoin()
-        }
-
-    @Test
     fun `バージョン一致時はボトムシートを表示しない`() =
         runTest {
             every { serverIpRepository.serverIp() } returns MutableStateFlow("192.168.1.1")

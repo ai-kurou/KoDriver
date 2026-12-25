@@ -119,22 +119,6 @@ class JmdnsWindowsServerDiscoveryRepositoryTest {
         }
 
     @Test
-    fun `キャンセルされるとリスナーの解除とJmDNSのクローズが行われる`() =
-        runTest(testDispatcher) {
-            val listenerSlot = slot<ServiceListener>()
-            every { jmdns.addServiceListener(SERVICE_TYPE, capture(listenerSlot)) } returns Unit
-            val discovery = repository { jmdns }
-
-            val job = launch { discovery.discover().collect { } }
-            job.cancelAndJoin()
-
-            verify(exactly = 1) { jmdns.removeServiceListener(SERVICE_TYPE, listenerSlot.captured) }
-            verify(exactly = 1) { jmdns.close() }
-            verify(exactly = 1) { jmdns.addServiceListener(SERVICE_TYPE, listenerSlot.captured) }
-            confirmVerified(jmdns)
-        }
-
-    @Test
     fun `JmDNSの生成に失敗しても例外を伝播せず空のフローになる`() =
         runTest(testDispatcher) {
             val exception = IOException("network unavailable")

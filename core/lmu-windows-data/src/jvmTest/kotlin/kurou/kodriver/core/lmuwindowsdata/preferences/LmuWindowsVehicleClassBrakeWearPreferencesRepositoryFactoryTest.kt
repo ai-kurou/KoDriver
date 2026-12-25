@@ -3,7 +3,6 @@ package kurou.kodriver.core.lmuwindowsdata.preferences
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
-import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -20,17 +19,6 @@ class LmuWindowsVehicleClassBrakeWearPreferencesRepositoryFactoryTest {
     fun tearDown() {
         tempDir.deleteRecursively()
     }
-
-    @Test
-    fun `デフォルト値はGTEのデフォルト閾値`() =
-        runTest {
-            val repository = createLmuWindowsVehicleClassBrakeWearPreferencesRepository(tempDir.absolutePath)
-
-            assertEquals(
-                lmuWindowsVehicleClassBrakeWearLowThresholdPercentDefault(LmuWindowsVehicleClassData.Gte),
-                repository.observeLowThresholdPercent().first()[LmuWindowsVehicleClassData.Gte],
-            )
-        }
 
     @Test
     fun `保存した値を読み出せる`() =

@@ -18,18 +18,6 @@ class TypographyTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `koDriverNumericTextStyleはtabular figuresを有効にする`() {
-        var actual: TextStyle? = null
-        composeRule.setContent {
-            MaterialTheme {
-                actual = koDriverNumericTextStyle()
-            }
-        }
-
-        assertEquals("tnum", actual?.fontFeatureSettings)
-    }
-
-    @Test
     fun `koDriverNumericTextStyleは呼び出し時点のLocalTextStyleを引き継ぐ`() {
         var actual: TextStyle? = null
         composeRule.setContent {

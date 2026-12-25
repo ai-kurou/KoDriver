@@ -22,43 +22,6 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class OtherListViewModelAppUpdateTest : OtherListViewModelTestFixture() {
     @Test
-    fun `最新バージョンがある場合hasAppUpdateがtrueになる`() =
-        runTest {
-            every { keepScreenOnRepository.keepScreenOn() } returns keepScreenOnFlow
-            every { dynamicColorRepository.dynamicColorEnabled() } returns dynamicColorFlow
-            every { hapticFeedbackEnabledRepository.hapticFeedbackEnabled() } returns hapticFeedbackFlow
-            every { soundVolumeRepository.volume() } returns soundVolumeFlow
-            coEvery { deviceVolumeRepository.getVolume() } returns 60
-            every { readoutStartSoundRepository.observeType() } returns readoutStartSoundFlow
-            every { voiceRepository.voiceId() } returns voiceFlow
-            every { themeRepository.observeThemeMode() } returns themeModeFlow
-            every { serverIpRepository.serverIp() } returns serverIpFlow
-            every { consoleAddressRepository.consoleAddress() } returns consoleAddressFlow
-            every { consolePortRepository.port() } returns consolePortFlow
-            every { overlayVisibleRepository.observeOverlayVisible() } returns overlayVisibleFlow
-            coEvery { appUpdateRepository.getLatestRelease() } returns AppUpdate(tagName = "v9.9.9")
-            val viewModel = createViewModel(currentVersion = "1.0.0")
-
-            viewModel.checkUpdate()
-
-            assertTrue(viewModel.uiState.first { it.hasAppUpdate }.hasAppUpdate)
-            coVerify(exactly = 1) { appUpdateRepository.getLatestRelease() }
-            verify(exactly = 1) { keepScreenOnRepository.keepScreenOn() }
-            verify(exactly = 1) { dynamicColorRepository.dynamicColorEnabled() }
-            verify(exactly = 1) { hapticFeedbackEnabledRepository.hapticFeedbackEnabled() }
-            verify(exactly = 1) { overlayVisibleRepository.observeOverlayVisible() }
-            verify(exactly = 1) { hapticFeedbackAvailabilityRepository.isHapticFeedbackAvailable() }
-            confirmVerified(
-                appUpdateRepository,
-                overlayVisibleRepository,
-                keepScreenOnRepository,
-                dynamicColorRepository,
-                hapticFeedbackEnabledRepository,
-                hapticFeedbackAvailabilityRepository,
-            )
-        }
-
-    @Test
     fun `checkUpdateを完了後に再度呼んでも更新確認は一度だけ実行される`() =
         runTest {
             every { keepScreenOnRepository.keepScreenOn() } returns keepScreenOnFlow

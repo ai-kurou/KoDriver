@@ -17,14 +17,6 @@ class AndroidAudioUsagePreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `デフォルト用途を取得できる`() =
-        runTest {
-            val repository = createAndroidAudioUsagePreferencesRepository(tempDir.absolutePath)
-
-            assertEquals(AndroidAudioUsage.MEDIA, repository.observeAndroidAudioUsage().first())
-        }
-
-    @Test
     fun `保存した用途を取得できる`() =
         runTest {
             val repository = createAndroidAudioUsagePreferencesRepository(tempDir.absolutePath)

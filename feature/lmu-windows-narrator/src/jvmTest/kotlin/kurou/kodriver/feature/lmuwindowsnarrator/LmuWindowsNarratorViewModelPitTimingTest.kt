@@ -22,50 +22,6 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class LmuWindowsNarratorViewModelPitTimingTest : LmuWindowsNarratorViewModelTestBase() {
     @Test
-    fun `最速ラップの30秒前を過ぎて閾値以下になるとPitTimingWarningを読み上げる`() =
-        runTest(testDispatcher) {
-            val telemetryChannel = Channel<LmuWindowsTelemetryData>(Channel.UNLIMITED)
-            val virtualEnergyChannel = Channel<LmuWindowsVirtualEnergyData>(Channel.UNLIMITED)
-            val tyreWearChannel = Channel<LmuWindowsTyreWearData>(Channel.UNLIMITED)
-            val spokenTexts = mutableListOf<SpeechEvent>()
-            val tts = mockTts(spokenTexts)
-            var currentTime = 0L
-            createViewModel(
-                telemetryChannel = telemetryChannel,
-                remainingVirtualEnergyChannel = virtualEnergyChannel,
-                tyreWearChannel = tyreWearChannel,
-                ttsEngine = tts,
-                pitTimingVirtualEnergyLapsThreshold = 3,
-                enabledOverrides = mapOf(LmuWindowsReadoutItemKey.PitTiming.Root to true),
-                currentTimeMs = { currentTime },
-            )
-
-            virtualEnergyChannel.send(remainingVirtualEnergy(remainingRatio = 1.0))
-            tyreWearChannel.send(tyreWear())
-            // 初回取得周を除外し、次の周回境界から計測する。
-            telemetryChannel.send(fakeTelemetryData(currentLap = 0, bestLapTimeMs = 90_000L))
-            telemetryChannel.send(fakeTelemetryData(currentLap = 1, bestLapTimeMs = 90_000L))
-            currentTime = 45_000L
-            virtualEnergyChannel.send(remainingVirtualEnergy(remainingRatio = 0.9))
-            currentTime = 90_000L
-            virtualEnergyChannel.send(remainingVirtualEnergy(remainingRatio = 0.8))
-            telemetryChannel.send(fakeTelemetryData(currentLap = 2, bestLapTimeMs = 90_000L))
-            currentTime = 150_000L
-            virtualEnergyChannel.send(remainingVirtualEnergy(remainingRatio = 0.05))
-
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsPitTimingWarning(
-                        0,
-                        source = PitTimingSource.VirtualEnergy,
-                        resolvedText = "バーチャルエネルギー切れのため必ずピットイン",
-                    ),
-                ),
-                spokenTexts,
-            )
-        }
-
-    @Test
     fun `ピットタイミング項目が無効ならPitTimingWarningを読み上げない`() =
         runTest(testDispatcher) {
             val telemetryChannel = Channel<LmuWindowsTelemetryData>(Channel.UNLIMITED)

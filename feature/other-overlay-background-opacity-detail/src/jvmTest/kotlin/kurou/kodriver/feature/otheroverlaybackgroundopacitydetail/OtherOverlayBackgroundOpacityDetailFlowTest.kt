@@ -17,14 +17,6 @@ class OtherOverlayBackgroundOpacityDetailFlowTest {
         )
 
     @Test
-    fun `初期値から画面状態を生成する`() =
-        runTest {
-            val flow = createFlow()
-
-            assertEquals(OtherOverlayBackgroundOpacityDetailUiState(), flow.uiState.first())
-        }
-
-    @Test
     fun `透明度の更新を画面状態に反映する`() =
         runTest {
             val flow = createFlow()

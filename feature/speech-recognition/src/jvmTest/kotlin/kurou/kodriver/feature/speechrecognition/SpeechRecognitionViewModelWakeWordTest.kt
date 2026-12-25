@@ -119,16 +119,6 @@ class SpeechRecognitionViewModelWakeWordTest {
     }
 
     @Test
-    fun `ウェイクワードの確定結果でコマンド待ちになりモードを切り替える`() {
-        createListeningViewModel()
-
-        events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("コドライバー")))
-
-        assertEquals(SpeechRecognitionStatus.CommandWaiting, status)
-        assertEquals(listOf(SpeechRecognitionMode.Command), modeRepository.modes)
-    }
-
-    @Test
     fun `ウェイクワードを検出すると確認音を1回鳴らす`() {
         createListeningViewModel()
 

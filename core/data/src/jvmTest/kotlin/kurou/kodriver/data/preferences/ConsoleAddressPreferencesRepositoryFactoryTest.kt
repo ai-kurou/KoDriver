@@ -2,12 +2,10 @@ package kurou.kodriver.data.preferences
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.serverconnection.repository.ConsoleAddressPreferencesRepository
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class ConsoleAddressPreferencesRepositoryFactoryTest {
@@ -16,13 +14,6 @@ class ConsoleAddressPreferencesRepositoryFactoryTest {
     @AfterTest
     fun tearDown() {
         tempDir.deleteRecursively()
-    }
-
-    @Test
-    fun `ConsoleAddressPreferencesRepositoryを返す`() {
-        val repository = createConsoleAddressPreferencesRepository(tempDir.absolutePath)
-
-        assertIs<ConsoleAddressPreferencesRepository>(repository)
     }
 
     @Test

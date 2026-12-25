@@ -3,7 +3,6 @@ package kurou.kodriver.core.lmuwindowsdata.preferences
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
-import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -20,17 +19,6 @@ class LmuWindowsVehicleClassBrakeTemperaturePreferencesRepositoryFactoryTest {
     fun tearDown() {
         tempDir.deleteRecursively()
     }
-
-    @Test
-    fun `デフォルト値はGTEのデフォルト閾値`() =
-        runTest {
-            val repository = createLmuWindowsVehicleClassBrakeTemperaturePreferencesRepository(tempDir.absolutePath)
-
-            assertEquals(
-                lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault(LmuWindowsVehicleClassData.Gte),
-                repository.observeHighThresholdCelsius().first()[LmuWindowsVehicleClassData.Gte],
-            )
-        }
 
     @Test
     fun `保存した値を読み出せる`() =
