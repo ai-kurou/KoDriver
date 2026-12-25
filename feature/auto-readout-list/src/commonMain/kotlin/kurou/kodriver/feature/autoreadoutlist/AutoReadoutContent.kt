@@ -3,6 +3,7 @@ package kurou.kodriver.feature.autoreadoutlist
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -11,11 +12,9 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
-import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldDestinationItem
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
-import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +30,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.launch
 import kurou.kodriver.core.designsystem.AppBackHandler
-import kurou.kodriver.core.designsystem.KoDriverListPaneWidth
 import kurou.kodriver.core.designsystem.KoDriverPaneBoundsAnimationSpec
 import kurou.kodriver.core.designsystem.KoDriverPaneEnterTransition
 import kurou.kodriver.core.designsystem.KoDriverPaneExitTransition
@@ -39,6 +37,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.predictiveBackDetailPane
+import kurou.kodriver.core.designsystem.rememberKoDriverPaneExpansionState
 import kurou.kodriver.core.designsystem.singlePaneIfTabletop
 import kurou.kodriver.core.designsystem.takeUnlessHinged
 import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
@@ -128,11 +127,6 @@ internal fun AutoReadoutContent(
         scope.launch { navigator.navigateBack() }
         onClearSelectedItem()
     }
-    val paneExpansionState =
-        rememberPaneExpansionState(
-            anchors = listOf(PaneExpansionAnchor.Offset.fromStart(KoDriverListPaneWidth)),
-            initialAnchoredIndex = 0,
-        )
 
     // scaffoldState は navigateTo を呼ぶまで更新されないため、選択が同じままペイン数が変わった場合にも反映させる
     LaunchedEffect(uiState.selectedItem, navigator.scaffoldDirective.maxHorizontalPartitions) {
@@ -145,62 +139,65 @@ internal fun AutoReadoutContent(
 
     // 共有要素は一覧と詳細を同時に表示しない1ペイン表示のときだけ使う。2ペイン表示では遷移が起きない。
     val useSharedBounds = navigator.scaffoldDirective.maxHorizontalPartitions == 1
-    SharedTransitionLayout(modifier = modifier.constrainToTabletopTopPane(windowPosture)) {
-        ListDetailPaneScaffold(
-            directive = navigator.scaffoldDirective,
-            scaffoldState = navigator.scaffoldState,
-            paneExpansionState = paneExpansionState.takeUnlessHinged(navigator.scaffoldDirective),
-            paneExpansionDragHandle = { VerticalDivider() },
-            listPane = {
-                AnimatedPane(
-                    enterTransition = KoDriverPaneEnterTransition,
-                    exitTransition = KoDriverPaneExitTransition,
-                    boundsAnimationSpec = KoDriverPaneBoundsAnimationSpec,
-                ) {
-                    AutoReadoutListPane(
-                        uiState = uiState,
-                        onMove = onMove,
-                        onReadoutEnabledChanged = onReadoutEnabledChanged,
-                        onQueueEnabledChanged = onQueueEnabledChanged,
-                        onStartSoundEnabledChanged = onStartSoundEnabledChanged,
-                        onItemClick = {
-                            lastOpenedItemKey = it.value
-                            onItemSelected(it)
-                        },
-                        listState = listState,
-                        restoreFocusItemKey = lastOpenedItemKey.takeIf { uiState.selectedItem == null },
-                        onFocusRestored = { lastOpenedItemKey = null },
-                        sharedBounds =
-                            if (useSharedBounds) AutoReadoutSharedBounds(this@SharedTransitionLayout, this) else null,
-                    )
-                }
-            },
-            detailPane = {
-                (uiState.selectedItem ?: lastSelectedItem.takeIf { it.hasBackTransition() })?.let { selectedItem ->
+    BoxWithConstraints(
+        modifier = modifier.constrainToTabletopTopPane(windowPosture),
+        propagateMinConstraints = true,
+    ) {
+        val paneExpansionState = rememberKoDriverPaneExpansionState(maxWidth)
+        SharedTransitionLayout {
+            ListDetailPaneScaffold(
+                directive = navigator.scaffoldDirective,
+                scaffoldState = navigator.scaffoldState,
+                paneExpansionState = paneExpansionState.takeUnlessHinged(navigator.scaffoldDirective),
+                paneExpansionDragHandle = { VerticalDivider() },
+                listPane = {
                     AnimatedPane(
                         enterTransition = KoDriverPaneEnterTransition,
                         exitTransition = KoDriverPaneExitTransition,
                         boundsAnimationSpec = KoDriverPaneBoundsAnimationSpec,
                     ) {
-                        AutoReadoutSelectedDetailPane(
-                            selectedItem = selectedItem,
+                        AutoReadoutListPane(
                             uiState = uiState,
-                            canNavigateBack = navigator.canNavigateBack(),
-                            predictiveBackProgress = predictiveBackProgress,
-                            onBack = { navigateBack() },
+                            onMove = onMove,
                             onReadoutEnabledChanged = onReadoutEnabledChanged,
+                            onQueueEnabledChanged = onQueueEnabledChanged,
+                            onStartSoundEnabledChanged = onStartSoundEnabledChanged,
+                            onItemClick = {
+                                lastOpenedItemKey = it.value
+                                onItemSelected(it)
+                            },
+                            listState = listState,
+                            restoreFocusItemKey = lastOpenedItemKey.takeIf { uiState.selectedItem == null },
+                            onFocusRestored = { lastOpenedItemKey = null },
                             sharedBounds =
-                                if (useSharedBounds) {
-                                    AutoReadoutSharedBounds(this@SharedTransitionLayout, this@AnimatedPane)
-                                } else {
-                                    null
-                                },
-                            detailContent = detailContent,
+                                AutoReadoutSharedBounds(this@SharedTransitionLayout, this).takeIf { useSharedBounds },
                         )
                     }
-                }
-            },
-        )
+                },
+                detailPane = {
+                    (uiState.selectedItem ?: lastSelectedItem.takeIf { it.hasBackTransition() })?.let { selectedItem ->
+                        AnimatedPane(
+                            enterTransition = KoDriverPaneEnterTransition,
+                            exitTransition = KoDriverPaneExitTransition,
+                            boundsAnimationSpec = KoDriverPaneBoundsAnimationSpec,
+                        ) {
+                            AutoReadoutSelectedDetailPane(
+                                selectedItem = selectedItem,
+                                uiState = uiState,
+                                canNavigateBack = navigator.canNavigateBack(),
+                                predictiveBackProgress = predictiveBackProgress,
+                                onBack = { navigateBack() },
+                                onReadoutEnabledChanged = onReadoutEnabledChanged,
+                                sharedBounds =
+                                    AutoReadoutSharedBounds(this@SharedTransitionLayout, this@AnimatedPane)
+                                        .takeIf { useSharedBounds },
+                                detailContent = detailContent,
+                            )
+                        }
+                    }
+                },
+            )
+        }
     }
 }
 
