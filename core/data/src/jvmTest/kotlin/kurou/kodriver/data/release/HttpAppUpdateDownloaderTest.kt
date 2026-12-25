@@ -2,9 +2,15 @@ package kurou.kodriver.data.release
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.AppInstallerAsset
 import kurou.kodriver.domain.model.AppUpdateDownloadFailure
 import kurou.kodriver.domain.model.AppUpdateDownloadState
@@ -187,12 +193,32 @@ class HttpAppUpdateDownloaderTest {
         }
 
     @Test
-    fun `公開サイズを超えて受信したときDownloadFailedを流しファイルを残さない`() =
+    fun `通信の失敗はエラーレポートに送らず、それ以外の失敗は送る`() =
         runTest {
-            val states = downloader().download(asset("/oversized")).toList()
+            val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+            mockkStatic(errorCapture)
+            try {
+                val failure = IllegalStateException("unexpected")
+                every { captureError(failure) } returns Unit
+                every { captureError(match { it is IllegalStateException && it !== failure }) } returns Unit
 
-            assertEquals(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.DownloadFailed), states.last())
-            assertEquals(emptyList(), directory.list().orEmpty().toList())
+                downloader().download(asset("/ok").copy(downloadUrl = "http://127.0.0.1:1/ok")).toList()
+                directory.mkdirs() // 直前の失敗で削除されるため作り直す
+                val oversized = downloader().download(asset("/oversized")).toList()
+                assertEquals(AppUpdateDownloadState.Failed(AppUpdateDownloadFailure.DownloadFailed), oversized.last())
+                assertEquals(emptyList(), directory.list().orEmpty().toList())
+                HttpAppUpdateDownloader(
+                    directory = { directory.apply { mkdirs() } },
+                    openConnection = { throw failure },
+                    isAllowedUri = { true },
+                ).download(asset("/ok")).toList()
+
+                verify(exactly = 1) { captureError(match { it is IllegalStateException && it !== failure }) }
+                verify(exactly = 1) { captureError(failure) }
+                confirmVerified()
+            } finally {
+                unmockkStatic(errorCapture)
+            }
         }
 
     @Test

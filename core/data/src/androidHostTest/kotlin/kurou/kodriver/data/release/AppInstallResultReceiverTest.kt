@@ -8,6 +8,12 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import androidx.test.core.app.ApplicationProvider
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
+import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.AppInstallFailure
 import org.junit.After
 import org.junit.Test
@@ -125,6 +131,25 @@ class AppInstallResultReceiverTest {
             receiver.onReceive(context, result(status))
 
             assertEquals(expected, AppInstallFailureChannel.failures.tryReceive().getOrNull(), "status=$status")
+        }
+    }
+
+    @Test
+    fun `利用者のキャンセルはエラーレポートに送らず、それ以外の失敗は送る`() {
+        val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+        mockkStatic(errorCapture)
+        try {
+            every { captureError(match { it.message.orEmpty().contains("status=") }) } returns Unit
+
+            receiver.onReceive(context, result(PackageInstaller.STATUS_FAILURE_ABORTED))
+            receiver.onReceive(context, result(PackageInstaller.STATUS_FAILURE))
+
+            verify(exactly = 1) {
+                captureError(match { it.message.orEmpty().contains("status=${PackageInstaller.STATUS_FAILURE}）") })
+            }
+            confirmVerified()
+        } finally {
+            unmockkStatic(errorCapture)
         }
     }
 

@@ -30,7 +30,10 @@ internal class AppInstallResultReceiver : BroadcastReceiver() {
             }
 
             else -> {
-                captureError(IllegalStateException("APK のインストールに失敗した（status=$status）"))
+                // 利用者が確認画面でキャンセルした場合は不具合ではないため、エラーレポートに送らない
+                if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
+                    captureError(IllegalStateException("APK のインストールに失敗した（status=$status）"))
+                }
                 AppInstallFailureChannel.failures.trySend(status.toFailure())
                 deleteInstaller(context, intent)
             }
