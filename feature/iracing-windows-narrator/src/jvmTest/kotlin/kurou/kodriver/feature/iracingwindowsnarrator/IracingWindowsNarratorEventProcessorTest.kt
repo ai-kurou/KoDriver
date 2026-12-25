@@ -348,8 +348,9 @@ class IracingWindowsNarratorEventProcessorTest {
                 event,
                 IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 83f, 83f, 0f, 0f),
                 5L,
+                playStartSound = true,
             )
-            processor { null }.processManualReadout(event, null, 5L)
+            processor { null }.processManualReadout(event, null, 5L, playStartSound = true)
 
             assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("本文") to false), engine.spoken)
             coVerify(exactly = 1) { repository.saveTelemetryLog(spoken) }
