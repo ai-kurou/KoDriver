@@ -7,7 +7,7 @@ import java.util.Base64
  * Windows で、ダウンロード・検証済みの MSI を別プロセスから `msiexec` で実行する。
  *
  * 別プロセスは、このアプリの終了を待ってから `msiexec /i <msi> /passive /norestart` を実行し、
- * 成功（終了コード 0 または 3010）したら KoDriver を起動し直す。ユーザー単位インストールのため UAC は出ない。
+ * 成否にかかわらず、実行ファイルが残っていれば KoDriver を起動し直す。ユーザー単位インストールのため UAC は出ない。
  * ランチャーを起動できたらアプリの終了を依頼する。起動できなければ終了せず false を返す。
  */
 internal class WindowsAppInstaller(
@@ -42,11 +42,14 @@ internal class WindowsAppInstaller(
 
     internal fun buildScript(msiPath: String): String {
         val msiArgument = quote("\"$msiPath\"")
-        val restart = appPath?.let { "if (\$ok) { Start-Process -FilePath ${quote(it)} }" }.orEmpty()
+        // インストールに失敗・中止した場合も、アプリが終了したままにならないよう起動し直す
+        val restart =
+            appPath
+                ?.let { "if (Test-Path -LiteralPath ${quote(it)}) { Start-Process -FilePath ${quote(it)} }" }
+                .orEmpty()
         return """
             Wait-Process -Id $currentPid -ErrorAction SilentlyContinue
-            ${'$'}p = Start-Process -FilePath msiexec -ArgumentList '/i', $msiArgument, '/passive', '/norestart' -Wait -PassThru
-            ${'$'}ok = (${'$'}p.ExitCode -eq 0) -or (${'$'}p.ExitCode -eq 3010)
+            Start-Process -FilePath msiexec -ArgumentList '/i', $msiArgument, '/passive', '/norestart' -Wait
             $restart
             """.trimIndent()
     }

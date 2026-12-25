@@ -47,7 +47,7 @@ private val REDIRECT_CODES =
  */
 internal class HttpAppUpdateDownloader(
     private val installerFileName: String = DEFAULT_INSTALLER_FILE_NAME,
-    private val directory: () -> File = { Files.createTempDirectory("kodriver-update").toFile() },
+    private val directory: () -> File = { Files.createTempDirectory(APP_UPDATE_DIRECTORY_PREFIX).toFile() },
     private val openConnection: (URI) -> HttpURLConnection = { it.toURL().openConnection() as HttpURLConnection },
     private val isAllowedUri: (URI) -> Boolean = { it.isAllowedAppUpdateDownloadUri() },
 ) : AppUpdateDownloader {
