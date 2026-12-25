@@ -1,4 +1,4 @@
-package kurou.kodriver.presentation
+package kurou.kodriver.feature.otherlist
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -9,7 +9,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.buildlogic.screenshottest.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
-import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
+import kurou.kodriver.core.designsystem.KoDriverTheme
 import org.junit.Test
 
 class TtsUnavailableDialogScreenshotTest {
@@ -33,7 +33,7 @@ class TtsUnavailableDialogScreenshotTest {
 
     private fun DesktopComposeUiTest.capture(reason: TtsUnavailableGuidance) {
         setContent {
-            AppTheme(darkTheme = false) {
+            KoDriverTheme(darkTheme = false) {
                 Surface {
                     Box(modifier = Modifier.requiredSize(width = 480.dp, height = 320.dp)) {
                         TtsUnavailableDialog(reason, onPrimaryClick = {}, onDismiss = {})

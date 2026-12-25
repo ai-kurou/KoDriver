@@ -1,4 +1,4 @@
-package kurou.kodriver.presentation
+package kurou.kodriver.feature.otherlist
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -12,7 +12,7 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
+import kurou.kodriver.core.designsystem.KoDriverTheme
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -106,7 +106,7 @@ class TtsUnavailableDialogTest {
     ) {
         rule.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides haptic) {
-                AppTheme {
+                KoDriverTheme {
                     TtsUnavailableDialog(
                         reason = reason,
                         onPrimaryClick =
