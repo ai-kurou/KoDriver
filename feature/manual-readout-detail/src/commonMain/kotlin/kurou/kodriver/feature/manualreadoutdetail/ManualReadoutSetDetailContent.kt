@@ -17,8 +17,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -165,7 +165,7 @@ internal fun ManualReadoutSetDetailPane(
     showSimHubGuideLink: Boolean = true,
 ) {
     val uriHandler = LocalUriHandler.current
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     if (showDeleteDialog) {
         ManualReadoutSetDeleteConfirmDialog(
             onConfirm = {
