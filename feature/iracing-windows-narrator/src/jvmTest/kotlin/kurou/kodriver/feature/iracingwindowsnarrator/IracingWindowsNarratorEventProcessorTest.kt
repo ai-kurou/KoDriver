@@ -8,6 +8,7 @@ import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -316,6 +317,43 @@ class IracingWindowsNarratorEventProcessorTest {
 
             assertEquals(1, engine.spoken.size)
             verifyLog("発進", NarrationOutcome.SPOKEN, json)
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `手動読み上げは手動として再生してログへ保存し本文がなければ再生しない`() =
+        runTest {
+            val bestRoot = IracingWindowsReadoutItemKey.MyBestLap.Root
+            val event = IracingWindowsManualReadoutText("本文", bestRoot)
+            val spoken =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    bestRoot,
+                    "本文",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.MANUAL,
+                    """{"bestLapTimeSeconds":83.0,"observedAtMs":5}""",
+                )
+            val skipped =
+                spoken.copy(
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    telemetryJson = """{"bestLapTimeSeconds":null,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(spoken) } just Runs
+            coEvery { repository.saveTelemetryLog(skipped) } just Runs
+
+            processor { "本文" }.processManualReadout(
+                event,
+                IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 83f, 83f, 0f, 0f),
+                5L,
+            )
+            processor { null }.processManualReadout(event, null, 5L)
+
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("本文") to false), engine.spoken)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(spoken) }
+            coVerify(exactly = 1) { repository.saveTelemetryLog(skipped) }
             confirmVerified(repository)
         }
 }

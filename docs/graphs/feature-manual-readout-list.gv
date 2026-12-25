@@ -7,6 +7,7 @@ digraph G {
   ":core:designsystem" [fillcolor="#FFF9C4", color="#F9A825", penwidth=1]
   ":core:domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:gt7-ps5-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:iracing-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:lmu-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:manual-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":feature:manual-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=2.5]
@@ -14,6 +15,7 @@ digraph G {
   ":core:ace-windows-domain" -> ":core:domain"
   ":core:acr-windows-domain" -> ":core:domain"
   ":core:gt7-ps5-domain" -> ":core:domain"
+  ":core:iracing-windows-domain" -> ":core:domain"
   ":core:lmu-windows-domain" -> ":core:domain"
   ":core:manual-readout-domain" -> ":core:domain"
   ":feature:manual-readout-list" -> ":core:domain"
@@ -23,4 +25,5 @@ digraph G {
   ":feature:manual-readout-list" -> ":core:ace-windows-domain"
   ":feature:manual-readout-list" -> ":core:lmu-windows-domain"
   ":feature:manual-readout-list" -> ":core:acr-windows-domain"
+  ":feature:manual-readout-list" -> ":core:iracing-windows-domain"
 }

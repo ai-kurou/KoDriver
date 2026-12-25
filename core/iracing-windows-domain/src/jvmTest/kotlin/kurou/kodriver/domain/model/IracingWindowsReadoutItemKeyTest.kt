@@ -3,7 +3,6 @@ package kurou.kodriver.domain.model
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class IracingWindowsReadoutItemKeyTest {
     @Test
@@ -91,7 +90,13 @@ class IracingWindowsReadoutItemKeyTest {
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
             )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
-        assertNull(iracingWindowsReadoutSpec.manualReadout)
+        assertEquals(
+            listOf(IracingWindowsReadoutItemKey.MyBestLap.Root.value),
+            iracingWindowsReadoutSpec.manualReadout
+                ?.itemDefinitions
+                ?.keys
+                ?.toList(),
+        )
         assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)
         assertEquals(
             IracingWindowsReadoutItemKey.Flag.Root,
