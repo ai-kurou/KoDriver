@@ -92,11 +92,12 @@ class AutoReadoutAdaptiveLayoutTest {
 
     @Test
     fun `幅673dpの折りたたみ端末では一覧を縮めて詳細ペインの幅を確保する`() {
+        val width = mutableStateOf(1000.dp)
         rule.setContent {
             val sizeClass = WindowSizeClass(minWidthDp = 673, minHeightDp = 0)
             KoDriverTheme {
                 // NavigationRail の分を引いた、この画面に渡る幅
-                Box(modifier = Modifier.requiredSize(593.dp, 640.dp).testTag("content")) {
+                Box(modifier = Modifier.requiredSize(width.value, 640.dp).testTag("content")) {
                     AutoReadoutContent(
                         uiState =
                             AutoReadoutListUiState(
@@ -122,6 +123,10 @@ class AutoReadoutAdaptiveLayoutTest {
                 }
             }
         }
+
+        // 表示中に幅が変わった場合も追従することを確認する
+        rule.waitForIdle()
+        rule.runOnIdle { width.value = 593.dp }
 
         val contentRight = rule.onNodeWithTag("content").getUnclippedBoundsInRoot().right
         val detailBounds = rule.onNodeWithTag("detail").getUnclippedBoundsInRoot()

@@ -5,6 +5,7 @@ import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
 import androidx.compose.material3.adaptive.layout.PaneExpansionState
 import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
@@ -28,11 +29,17 @@ public fun koDriverListPaneWidth(availableWidth: Dp): Dp =
 
 /**
  * 一覧ペインの幅を [koDriverListPaneWidth] に固定した [PaneExpansionState] を返す。
+ *
+ * [PaneExpansionState] はアンカーを差し替えても区切り位置を更新しないため、表示中に一覧幅が変わる場合は作り直す。
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-public fun rememberKoDriverPaneExpansionState(availableWidth: Dp): PaneExpansionState =
-    rememberPaneExpansionState(
-        anchors = listOf(PaneExpansionAnchor.Offset.fromStart(koDriverListPaneWidth(availableWidth))),
-        initialAnchoredIndex = 0,
-    )
+public fun rememberKoDriverPaneExpansionState(availableWidth: Dp): PaneExpansionState {
+    val listPaneWidth = koDriverListPaneWidth(availableWidth)
+    return key(listPaneWidth) {
+        rememberPaneExpansionState(
+            anchors = listOf(PaneExpansionAnchor.Offset.fromStart(listPaneWidth)),
+            initialAnchoredIndex = 0,
+        )
+    }
+}
