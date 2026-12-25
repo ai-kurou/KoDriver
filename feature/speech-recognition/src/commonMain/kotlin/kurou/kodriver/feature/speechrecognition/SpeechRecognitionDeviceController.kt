@@ -31,7 +31,12 @@ internal class SpeechRecognitionDeviceController(
                 try {
                     val devices = selector.refresh()
                     val before = uiState.value.deviceName
-                    uiState.update { it.copy(devices = devices.names, deviceName = devices.selected) }
+                    // マイクの音声が届いていない間は、聞き取り側が同じマイクを開き直すため、別のマイクに切り替えない
+                    val recovering = uiState.value.enabled && uiState.value.noSignal
+                    uiState.update {
+                        it.copy(devices = devices.names, deviceName = if (recovering) before else devices.selected)
+                    }
+                    if (recovering) return@launch
                     // 聞き取り中に解決先のデバイスが変わった場合は、表示と取得元がずれないよう聞き取りをやり直す
                     if (uiState.value.enabled && before != null && devices.selected != before) restart()
                 } catch (e: CancellationException) {

@@ -198,7 +198,7 @@ private fun SpeechRecognitionCardHeader(uiState: SpeechRecognitionUiState) {
             )
             // 待機中・聞き取り中・認識失敗などの切り替わりが唐突に見えないよう、状態の文言をクロスフェードする
             Crossfade(
-                targetState = uiState.status,
+                targetState = uiState.displayStatus,
                 animationSpec = tween(durationMillis = STATUS_CROSSFADE_MILLIS),
                 label = "speechRecognitionStatus",
             ) { status ->

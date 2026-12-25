@@ -13,7 +13,8 @@
   - 日本語モデル（`vosk-model-small-ja-0.22`）はデスクトップアプリのパッケージにリソースとして同梱し（`:app:desktopApp` の `prepareVoskModel` がビルド時にチェックサムを検証して取得する）、`resolveVoskModelDirectory` が `~/.kodriver/vosk-model-ja`（手動配置。あれば優先）、無ければ同梱先（`compose.application.resources.dir` 配下の `vosk-model-ja`）の順に探す。
   - どちらにも無い・読み込めない（対応外OSのネイティブライブラリを含む）ときは `Failed(Unavailable)` を流して完了する。
   - 認識は `Dispatchers.Default` で行う。
-  - マイクの取得失敗は `Failed(MicrophoneUnavailable)` / `Failed(NoSignal)`、認識中の想定外の例外は `Failed(RecognitionFailed)` として理由を区別して流し、マイクを開けない失敗・認識モデルの未配置・認識中の例外は `captureError` でログに残す（無音はOSのマイク設定が原因のため記録せず、デバイス名も記録しない）。
+  - マイクの取得失敗は `Failed(MicrophoneUnavailable)`、認識中の想定外の例外は `Failed(RecognitionFailed)` として理由を区別して流し、マイクを開けない失敗・認識モデルの未配置・認識中の例外は `captureError` でログに残す（無音はマイクのミュートやOSの設定が原因のため記録せず、デバイス名も記録しない）。
+  - Desktop は、マイクの音声が無音の間と切断されている間も聞き取りを終了せず、`NoSignal` を流し、音声が届いたら `SignalRestored` を流す。マイクを開けない・使えなくなったときは、Android と同じ待ち時間と回数（1秒から倍々に最大30秒、10回連続で失敗したら終了）で開き直す。一度音声を受け取ったあとは、別のマイクに切り替えず同じマイクを開き直す（この間は画面の一覧を取得し直しても切り替えない。利用者がデバイスを選んだ場合は切り替える）。
   - Voskは認識結果をUTF-8で返すが、JNAは既定でOSの文字コード（日本語WindowsではMS932）で読んで文字化けするため、Voskの読み込み前に `jna.encoding=UTF-8` を指定する（`useUtf8ForVoskStrings`）。
 - `speech`（Android）: OSの `SpeechRecognizer` は認識を始めるたびに開始音（ポロン・テロン）を鳴らすため、`AndroidVoskSpeechRecognitionRepository` が `AudioRecord`（`PcmRecorder`）でマイクを開きっぱなしにし、Desktop と同じ `SpeechTranscriber`（Vosk、`AndroidVoskSpeechTranscriberFactory`）で認識して `Level` / `Partial` / `Recognized` を流す。
   - 日本語モデル（`vosk-model-small-ja-0.22`）は `:app:androidApp` の `prepareVoskModel` がビルド時に取得し、全ビルドの assets に同梱する。
@@ -32,7 +33,7 @@
 - `microphone`: Desktop（JVM）のマイク入力。
   - `JvmAudioInputDeviceRepository` が入力デバイスの名前一覧を、`JvmMicrophoneRepository` が指定デバイス（null は既定）の音声を16kHz・モノラル・16bit PCM の100ミリ秒ごとの断片（`MicrophoneAudioEvent.Chunk`）として流す。
   - OS依存部分は `AudioInputSource` / `AudioCapture` に分け、実機は `JavaSoundAudioInputSource`（`javax.sound.sampled`）が担う。
-  - デバイスを開けない・取得中に使えなくなったときは `Failed(Unavailable)`、完全な無音（全バイト0）が5秒続いたら `Failed(NoSignal)` を流して完了する。
+  - デバイスを開けない・取得中に使えなくなったときは `Failed` を流して完了する。完全な無音（全バイト0）が5秒続いたら `NoSignal` を流して取得を続け、音声が届いたら `SignalRestored` を流す。
   - Windows のデスクトップアプリにはマイク権限のダイアログがなく、プライバシー設定でブロックされていても開けて全ゼロが届くため、権限の代わりに無音で検出する。
   - デバイスは名前で選ぶが、名前は安定したIDではない。
   - 取得は別コルーチンで行い、収集のキャンセル時は読み込み中でもデバイスを閉じて解除する。

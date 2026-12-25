@@ -233,6 +233,23 @@ class SpeechRecognitionViewModelDeviceTest {
     }
 
     @Test
+    fun `マイクの音声が届いていない間は選択中のデバイスが消えても切り替えない`() {
+        selectedRepository.saved.value = "Mic B"
+        val viewModel = createViewModel()
+        viewModel.refreshDevices()
+        viewModel.onEnabledChange(true) {}
+        events.tryEmit(SpeechRecognitionEvent.NoSignal)
+        deviceRepository.devices = listOf(AudioInputDevice("Mic A"))
+
+        viewModel.refreshDevices()
+
+        assertEquals("Mic B", viewModel.uiState.value.deviceName)
+        assertEquals(listOf("Mic A"), viewModel.uiState.value.devices)
+        verify(exactly = 1) { speechRepository.observeRecognition() }
+        confirmVerified(speechRepository)
+    }
+
+    @Test
     fun `聞き取り中に選択中のデバイスが一覧から消えたら先頭に切り替えて聞き取りをやり直す`() {
         selectedRepository.saved.value = "Mic B"
         val viewModel = createViewModel()
