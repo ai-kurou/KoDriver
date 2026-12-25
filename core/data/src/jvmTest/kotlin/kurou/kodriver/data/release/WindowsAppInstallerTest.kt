@@ -52,8 +52,14 @@ class WindowsAppInstallerTest {
         assertTrue(script.contains("Wait-Process -Id 1234"))
         assertTrue(script.contains("'/i', '\"C:\\tmp\\it''s.msi\"', '/passive', '/norestart'"))
         val appPath = "'C:\\it''s\\KoDriver.exe'"
-        // 終了コードに関係なく、exe が残っていれば起動し直す
-        assertTrue(script.contains("if (Test-Path -LiteralPath $appPath) { Start-Process -FilePath $appPath }"))
+        assertTrue(script.contains("-eq 3010"))
+        // 終了コードに関係なく exe が残っていれば起動し直し、失敗時だけ引数を付ける
+        val start = "Start-Process -FilePath $appPath"
+        assertTrue(
+            script.contains(
+                "if (Test-Path -LiteralPath $appPath) { if (\$ok) { $start } else { $start -ArgumentList '--update-failed' } }",
+            ),
+        )
     }
 
     @Test
