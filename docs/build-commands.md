@@ -112,6 +112,7 @@ detekt の閾値設定は `config/detekt/detekt.yml` を参照（`MagicNumber` �
 - モジュールグラフの検証（`assertModuleGraph`）
 - モジュール一覧とアーキテクチャドキュメントの一致確認（`assertArchitectureDocModuleList`）
 - 全ユニットテスト＋カバレッジレポート生成（`koverXmlReport`）
+- `build-logic` のユニットテスト（`:build-logic:test`。includeBuild のため上記に含まれない。カバレッジ計測の対象外）
 - Android アプリの lint（`:app:androidApp:lintDebug`）
 - Android 実機テスト（androidTest）のコンパイル（`:app:androidApp:compileDebugAndroidTestKotlin`）
 - Android アプリ・デスクトップアプリのビルド確認
