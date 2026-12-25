@@ -2,6 +2,7 @@ package kurou.kodriver.core.designsystem
 
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.Posture
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.separatingHorizontalHingeBounds
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -97,13 +98,12 @@ internal fun Posture.tabletopTopPaneHeightPx(): Float? {
 }
 
 /**
- * list/detail の2ペイン表示を維持するには実質的な表示領域が不足している姿勢かどうかを返す。
+ * テーブルトップ姿勢では list/detail を1ペインにする。上半分の高さしか使えないため、選択は解除せず
+ * 現在の表示先（詳細を開いていれば詳細）だけを表示する。
  *
- * テーブルトップ姿勢（水平ヒンジで半開き）のほか、分離するヒンジが完全には平らに開いて
- * いない場合（[HingeInfo.isFlat] が `false` の縦ヒンジ等、折りたたみ端末を本のように
- * 途中まで開いた状態）も対象とする。完全に平ら（180度展開）な縦ヒンジは、ヒンジ帯を
- * 避けて2ペインを表示するのに十分な幅があるため対象外。
+ * 分離する縦ヒンジは、完全に平らでなくても Material3 Adaptive がヒンジの左右にペインを配置するため、
+ * ここでは変更しない。
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
-public val Posture.shouldCollapseDetailPane: Boolean
-    get() = isTabletop || hingeList.any { it.isSeparating && !it.isFlat }
+public fun PaneScaffoldDirective.singlePaneIfTabletop(posture: Posture): PaneScaffoldDirective =
+    if (posture.isTabletop) copy(maxHorizontalPartitions = 1) else this

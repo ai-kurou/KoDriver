@@ -21,7 +21,6 @@ import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +44,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.predictiveBackDetailPane
-import kurou.kodriver.core.designsystem.shouldCollapseDetailPane
+import kurou.kodriver.core.designsystem.singlePaneIfTabletop
 import kurou.kodriver.core.designsystem.takeUnlessHinged
 import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
 import kurou.kodriver.feature.otherlist.generated.resources.Res
@@ -193,7 +192,7 @@ public fun OtherListContent(
                     else -> {
                         scaffoldDirective
                     }
-                },
+                }.singlePaneIfTabletop(windowPosture),
             initialDestinationHistory =
                 if (uiState.selectedItem != null) {
                     listOf(
@@ -228,20 +227,11 @@ public fun OtherListContent(
             initialAnchoredIndex = 0,
         )
 
-    LaunchedEffect(uiState.selectedItem) {
+    // scaffoldState は navigateTo を呼ぶまで更新されないため、選択が同じままペイン数が変わった場合にも反映させる
+    LaunchedEffect(uiState.selectedItem, navigator.scaffoldDirective.maxHorizontalPartitions) {
         navigator.navigateTo(
             if (uiState.selectedItem != null) ListDetailPaneScaffoldRole.Detail else ListDetailPaneScaffoldRole.List,
         )
-    }
-
-    // テーブルトップ姿勢や、縦ヒンジが完全には平らに開いていない姿勢では、
-    // detailPaneを表示する幅が確保できず潰れて表示されてしまうため、
-    // listPaneの選択を解除して一覧のみの表示に戻す。
-    val currentOnClearSelectedItem by rememberUpdatedState(onClearSelectedItem)
-    SideEffect(windowPosture.shouldCollapseDetailPane) {
-        if (windowPosture.shouldCollapseDetailPane) {
-            currentOnClearSelectedItem()
-        }
     }
 
     backHandler(navigator.canNavigateBack(), { predictiveBackProgress = it }) { navigateBack() }

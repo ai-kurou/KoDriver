@@ -1,11 +1,15 @@
 package kurou.kodriver.feature.autoreadoutlist
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.HingeInfo
 import androidx.compose.material3.adaptive.Posture
+import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -31,6 +37,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.computeWindowSizeClass
@@ -38,6 +45,7 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -159,89 +167,66 @@ class AutoReadoutContentTest {
     }
 
     @Test
-    fun `detailPane表示中にテーブルトップ姿勢になると選択解除コールバックを呼ぶ`() {
-        var selectedItem by mutableStateOf<AutoReadoutListItemType?>(LmuWindowsAutoReadoutListItemType.TyreWear)
-        var windowPosture by mutableStateOf(Posture())
-        var clearSelectedItemCallCount = 0
-
-        rule.setContent {
-            AutoReadoutContent(
-                uiState =
-                    AutoReadoutListUiState(
-                        selectedSimulator = Simulator.LmuWindows,
-                        items = listOf(LmuWindowsReadoutItemKey.TyreWear.Root),
-                        autoReadoutEnabledStates = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to true),
-                        selectedItem = selectedItem,
+    fun `詳細表示中に姿勢が変わっても選択を解除せずテーブルトップ姿勢では詳細だけを表示する`() {
+        val nonFlatVerticalHinge =
+            Posture(
+                hingeList =
+                    listOf(
+                        HingeInfo(
+                            bounds = Rect(left = 400f, top = 0f, right = 420f, bottom = 640f),
+                            isFlat = false,
+                            isVertical = true,
+                            isSeparating = true,
+                            isOccluding = false,
+                        ),
                     ),
-                onMove = { _, _ -> },
-                onReadoutEnabledChanged = { _, _ -> },
-                onQueueEnabledChanged = { _, _ -> },
-                onStartSoundEnabledChanged = { _, _ -> },
-                onItemSelected = {},
-                onClearSelectedItem = {
-                    clearSelectedItemCallCount++
-                    selectedItem = null
-                },
-                scaffoldDirective = singlePaneDirective,
-                windowSizeClass = compactWindowSizeClass,
-                windowPosture = windowPosture,
             )
+        val windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(840f, 640f)
+        val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(windowSizeClass, Posture()))
+        var windowPosture by mutableStateOf(Posture())
+        var clearCount = 0
+        rule.setContent {
+            KoDriverTheme {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
+                        AutoReadoutContent(
+                            uiState =
+                                AutoReadoutListUiState(
+                                    selectedSimulator = Simulator.LmuWindows,
+                                    items = listOf(LmuWindowsReadoutItemKey.TyreWear.Root),
+                                    autoReadoutEnabledStates = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to true),
+                                    selectedItem = LmuWindowsAutoReadoutListItemType.TyreWear,
+                                ),
+                            onMove = { _, _ -> },
+                            onReadoutEnabledChanged = { _, _ -> },
+                            onQueueEnabledChanged = { _, _ -> },
+                            onStartSoundEnabledChanged = { _, _ -> },
+                            onItemSelected = {},
+                            onClearSelectedItem = { clearCount++ },
+                            scaffoldDirective = directive,
+                            windowSizeClass = windowSizeClass,
+                            windowPosture = windowPosture,
+                            detailContent = { Box(modifier = Modifier.fillMaxSize().testTag("detail")) },
+                        )
+                    }
+                }
+            }
+        }
+        val detailLeft = {
+            rule
+                .onNodeWithTag("detail")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
         }
 
         rule.runOnIdle { windowPosture = Posture(isTabletop = true) }
+        rule.waitForIdle()
+        assertTrue(detailLeft() < 100f, "テーブルトップ姿勢の詳細ペインの左端: ${detailLeft()}")
 
-        rule.waitUntil { clearSelectedItemCallCount == 1 }
-        assertEquals(null, selectedItem)
-    }
-
-    @Test
-    fun `detailPane表示中に平らでない縦ヒンジの姿勢になると選択解除コールバックを呼ぶ`() {
-        var selectedItem by mutableStateOf<AutoReadoutListItemType?>(LmuWindowsAutoReadoutListItemType.TyreWear)
-        var windowPosture by mutableStateOf(Posture())
-        var clearSelectedItemCallCount = 0
-
-        rule.setContent {
-            AutoReadoutContent(
-                uiState =
-                    AutoReadoutListUiState(
-                        selectedSimulator = Simulator.LmuWindows,
-                        items = listOf(LmuWindowsReadoutItemKey.TyreWear.Root),
-                        autoReadoutEnabledStates = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to true),
-                        selectedItem = selectedItem,
-                    ),
-                onMove = { _, _ -> },
-                onReadoutEnabledChanged = { _, _ -> },
-                onQueueEnabledChanged = { _, _ -> },
-                onStartSoundEnabledChanged = { _, _ -> },
-                onItemSelected = {},
-                onClearSelectedItem = {
-                    clearSelectedItemCallCount++
-                    selectedItem = null
-                },
-                scaffoldDirective = singlePaneDirective,
-                windowSizeClass = compactWindowSizeClass,
-                windowPosture = windowPosture,
-            )
-        }
-
-        rule.runOnIdle {
-            windowPosture =
-                Posture(
-                    hingeList =
-                        listOf(
-                            HingeInfo(
-                                bounds = Rect(left = 400f, top = 0f, right = 420f, bottom = 800f),
-                                isFlat = false,
-                                isVertical = true,
-                                isSeparating = true,
-                                isOccluding = false,
-                            ),
-                        ),
-                )
-        }
-
-        rule.waitUntil { clearSelectedItemCallCount == 1 }
-        assertEquals(null, selectedItem)
+        rule.runOnIdle { windowPosture = nonFlatVerticalHinge }
+        rule.waitForIdle()
+        assertTrue(detailLeft() > 300f, "平らでない縦ヒンジの詳細ペインの左端: ${detailLeft()}")
+        assertEquals(0, clearCount)
     }
 
     @Test
