@@ -44,6 +44,7 @@ class IracingWindowsNarratorEventProcessorTest {
         var currentKey: ReadoutItemKey? = null
         var manual = false
         val spoken = mutableListOf<Pair<SpeechEvent, Boolean>>()
+        val startSounds = mutableListOf<Boolean>()
         var stopped = 0
         override val currentReadoutItemKey: ReadoutItemKey? get() = currentKey
         override val currentIsManual: Boolean get() = manual
@@ -55,6 +56,7 @@ class IracingWindowsNarratorEventProcessorTest {
             playStartSound: Boolean,
         ) {
             spoken += event to queue
+            startSounds += playStartSound
         }
 
         override fun stop() {
@@ -321,7 +323,7 @@ class IracingWindowsNarratorEventProcessorTest {
         }
 
     @Test
-    fun `手動読み上げは手動として再生してログへ保存し本文がなければ再生しない`() =
+    fun `手動と音声の読み上げは指定の開始音と読み上げ元で処理し本文がなければ再生せず false を返す`() =
         runTest {
             val bestRoot = IracingWindowsReadoutItemKey.MyBestLap.Root
             val event = IracingWindowsManualReadoutText("本文", bestRoot)
@@ -343,16 +345,35 @@ class IracingWindowsNarratorEventProcessorTest {
                 )
             coEvery { repository.saveTelemetryLog(spoken) } just Runs
             coEvery { repository.saveTelemetryLog(skipped) } just Runs
+            val voice =
+                spoken.copy(
+                    narrationSource = NarrationSource.VOICE,
+                    telemetryJson = """{"bestLapTimeSeconds":null,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(voice) } just Runs
 
-            processor { "本文" }.processManualReadout(
-                event,
-                IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 83f, 83f, 0f, 0f),
-                5L,
-                playStartSound = true,
-            )
-            processor { null }.processManualReadout(event, null, 5L, playStartSound = true)
+            val manualSpoken =
+                processor { "本文" }.processManualReadout(
+                    event,
+                    IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 83f, 83f, 0f, 0f),
+                    5L,
+                    playStartSound = true,
+                )
+            val manualSkipped = processor { null }.processManualReadout(event, null, 5L, playStartSound = true)
+            val voiceSpoken =
+                processor { "本文" }.processManualReadout(
+                    event,
+                    null,
+                    5L,
+                    playStartSound = false,
+                    narrationSource = NarrationSource.VOICE,
+                )
 
-            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("本文") to false), engine.spoken)
+            assertEquals(listOf(true, false, true), listOf(manualSpoken, manualSkipped, voiceSpoken))
+            val resolved = event.withResolvedText("本文") to false
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(resolved, resolved), engine.spoken)
+            assertEquals(listOf(true, false), engine.startSounds)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(voice) }
             coVerify(exactly = 1) { repository.saveTelemetryLog(spoken) }
             coVerify(exactly = 1) { repository.saveTelemetryLog(skipped) }
             confirmVerified(repository)
