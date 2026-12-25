@@ -14,8 +14,9 @@ jobs:
   android-lint:
     uses: ./.github/workflows/_gradle-check.yml
     with:
-      command: "./gradlew :app:androidApp:lintDebug"
-      timeoutMinutes: 10
+      # lintDebug はライブラリモジュールの androidMain を解析しないため、lintAndroidMain も実行する
+      command: "./gradlew :app:androidApp:lintDebug lintAndroidMain --continue"
+      timeoutMinutes: 20
 
   module-graph-assert:
     uses: ./.github/workflows/_gradle-check.yml

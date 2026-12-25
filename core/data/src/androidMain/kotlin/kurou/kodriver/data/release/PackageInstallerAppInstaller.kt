@@ -1,5 +1,6 @@
 package kurou.kodriver.data.release
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -64,6 +65,9 @@ internal class PackageInstallerAppInstaller(
 
     override suspend fun awaitInstallFailure(): AppInstallFailure? = AppInstallFailureChannel.failures.receive()
 
+    // setRequireUserAction は sdkInt（本番では Build.VERSION.SDK_INT）が S 以上の場合だけ呼ぶ。
+    // lint はコンストラクタ引数による判定を認識できないため抑制する
+    @SuppressLint("NewApi", "InlinedApi")
     private fun commitSession(file: File) {
         val packageInstaller = context.packageManager.packageInstaller
         val params =

@@ -163,11 +163,11 @@ val voices = runCapturingErrorsOrNull { getAvailableVoices() } ?: emptyList()
 
 ## Android Lint の重大度
 
-`kmp-library` プラグイン（`build-logic`）と `app:androidApp` の `lint` ブロックで、`NewApi` と `InlinedApi` を `error` に固定している。minSdk 未満の API を `SDK_INT` ガードなしで呼ぶと古い端末でのみクラッシュするため、既定の重大度や suppress の変更で検出が弱まらないようにするため。
+`kmp-library` プラグイン（`build-logic`）と `app:androidApp` の `lint` ブロックで、`NewApi` と `InlinedApi` を `error` に固定している。ライブラリモジュールの本番コードは `app:androidApp` の lint では解析されないため、`kmp-library` で `com.android.lint` を適用し、`preSubmitChecks` と CI で各モジュールの `lintAndroidMain` を実行する。minSdk 未満の API を `SDK_INT` ガードなしで呼ぶと古い端末でのみクラッシュするため、既定の重大度や suppress の変更で検出が弱まらないようにするため。
 
 - Lint baseline（`lint-baseline.xml`）は使わない。既存の違反は baseline で隠さず、コードを直すか、理由を書いた個別の `@SuppressLint` で対応する。
 - `@SuppressLint("InlinedApi")` は、対象が `SDK_INT` ガード済み、またはインライン展開される定数で実行時に安全な場合に限り、理由コメントを付けて対象の宣言に限定する。
-- 違反の検出確認は、ガードなしの新 API 呼び出しを一時的に入れて `lint` が失敗することを確かめ、確認後に戻す（コミットしない）。
+- 違反の検出確認は、ガードなしの新 API 呼び出しを一時的に入れて、そのモジュールの `lintAndroidMain`（`app:androidApp` は `lintDebug`）が失敗することを確かめ、確認後に戻す（コミットしない）。
 
 ## Kotlin の公開範囲（explicitApi）
 
