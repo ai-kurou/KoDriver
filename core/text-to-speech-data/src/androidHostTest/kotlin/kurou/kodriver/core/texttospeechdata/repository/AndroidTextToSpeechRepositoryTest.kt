@@ -16,6 +16,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.model.AndroidAudioUsage
@@ -72,11 +73,14 @@ class AndroidTextToSpeechRepositoryTest {
         audioAttributes
     }
 
+    private val reportedFailures = mutableListOf<String>()
+
     private val createRepository: (Int) -> AndroidTextToSpeechRepository = { initStatus ->
         AndroidTextToSpeechRepository(
             factory(initStatus),
             volumeParamsFactory = volumeParamsFactory,
             audioAttributesFactory = audioAttributesFactory,
+            failureReporter = { reportedFailures += it },
         )
     }
 
@@ -87,6 +91,12 @@ class AndroidTextToSpeechRepositoryTest {
             listener.onInit(status)
             textToSpeech
         }
+
+    /** 発話要求を受け付け、直ちに完了通知を返す。 */
+    private fun completeImmediately(utteranceId: String): Int {
+        listenerSlot.captured.onDone(utteranceId)
+        return TextToSpeech.SUCCESS
+    }
 
     @Test
     fun `端末の既定が英語でも日本語の初期音声を保持し個別音声の指定で変えない`() =
@@ -107,7 +117,7 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setOnUtteranceProgressListener(capture(listenerSlot)) } returns TextToSpeech.SUCCESS
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
             val voiceListRepository =
                 AndroidVoiceListRepository(
@@ -438,36 +448,91 @@ class AndroidTextToSpeechRepositoryTest {
         }
 
     @Test
-    fun `発話要求自体が失敗した場合はハングせず即座に完了する`() =
+    fun `発話要求が拒否された場合はエンジンを作り直して設定を適用し直し再試行する`() =
+        runTest {
+            every { textToSpeech.setAudioAttributes(audioAttributes) } returns TextToSpeech.SUCCESS
+            every { textToSpeech.setSpeechRate(1.5f) } returns TextToSpeech.SUCCESS
+            every { textToSpeech.setPitch(1.2f) } returns TextToSpeech.SUCCESS
+            every { textToSpeech.setLanguage(Locale.JAPANESE) } returns TextToSpeech.LANG_AVAILABLE
+            every { textToSpeech.voice } returns null
+            every { textToSpeech.voices } returns setOf(voice)
+            every { voice.name } returns "custom"
+            every { textToSpeech.setVoice(voice) } returns TextToSpeech.SUCCESS
+            every { textToSpeech.setOnUtteranceProgressListener(capture(listenerSlot)) } returns TextToSpeech.SUCCESS
+            every { textToSpeech.shutdown() } returns Unit
+            every {
+                textToSpeech.speak("ベストラップ", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
+            } returns TextToSpeech.ERROR
+            every {
+                textToSpeech.speak("ベストラップ", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2")
+            } answers { completeImmediately(arg(3)) }
+            val repository = createRepository(TextToSpeech.SUCCESS)
+
+            repository.speak("ベストラップ", options = SpeechOptions(voiceId = "custom", speed = 1.5f, pitch = 1.2f))
+
+            assertEquals(2, factoryCallCount)
+            assertEquals(emptyList(), reportedFailures)
+            verify(exactly = 2) { textToSpeech.setLanguage(Locale.JAPANESE) }
+            verify(exactly = 2) { textToSpeech.voice }
+            verify(exactly = 2) { textToSpeech.voices }
+            verify(exactly = 2) { voice.name }
+            verify(exactly = 2) { textToSpeech.setVoice(voice) }
+            verify(exactly = 2) { textToSpeech.setSpeechRate(1.5f) }
+            verify(exactly = 2) { textToSpeech.setPitch(1.2f) }
+            verify(exactly = 2) { textToSpeech.setAudioAttributes(audioAttributes) }
+            verify(exactly = 2) { textToSpeech.setOnUtteranceProgressListener(ofType<UtteranceProgressListener>()) }
+            verify(exactly = 1) { textToSpeech.shutdown() }
+            verify(exactly = 1) {
+                textToSpeech.speak("ベストラップ", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
+            }
+            verify(exactly = 1) {
+                textToSpeech.speak("ベストラップ", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2")
+            }
+            confirmVerified(textToSpeech, voice)
+        }
+
+    @Test
+    fun `作り直しに失敗した場合は理由を記録し次の読み上げで再び作り直す`() =
         runTest {
             every { textToSpeech.setAudioAttributes(audioAttributes) } returns TextToSpeech.SUCCESS
             every { textToSpeech.setSpeechRate(1.0f) } returns TextToSpeech.SUCCESS
             every { textToSpeech.setPitch(1.0f) } returns TextToSpeech.SUCCESS
-            every { textToSpeech.setLanguage(Locale.JAPANESE) } returns TextToSpeech.LANG_AVAILABLE
+            every { textToSpeech.setLanguage(Locale.JAPANESE) } returnsMany
+                listOf(
+                    TextToSpeech.LANG_AVAILABLE,
+                    TextToSpeech.LANG_NOT_SUPPORTED,
+                    TextToSpeech.LANG_AVAILABLE,
+                )
             every { textToSpeech.voice } returns null
             every { textToSpeech.setOnUtteranceProgressListener(capture(listenerSlot)) } returns TextToSpeech.SUCCESS
-            val utteranceIdSlot = slot<String>()
+            every { textToSpeech.shutdown() } returns Unit
             every {
-                textToSpeech.speak("ベストラップ", TextToSpeech.QUEUE_FLUSH, params, capture(utteranceIdSlot))
+                textToSpeech.speak("失敗", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
             } returns TextToSpeech.ERROR
+            every {
+                textToSpeech.speak("復帰", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2")
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            repository.speak("ベストラップ", queue = false)
+            repository.speak("失敗")
+            assertEquals(1, reportedFailures.size)
+            repository.speak("復帰")
 
-            verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
-            verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
-            verify(exactly = 1) { textToSpeech.voice }
-            verify(exactly = 1) {
-                textToSpeech.speak("ベストラップ", TextToSpeech.QUEUE_FLUSH, params, utteranceIdSlot.captured)
-            }
-            verify(exactly = 1) { textToSpeech.setSpeechRate(1.0f) }
-            verify(exactly = 1) { textToSpeech.setPitch(1.0f) }
-            verify(exactly = 1) { textToSpeech.setAudioAttributes(audioAttributes) }
+            assertEquals(3, factoryCallCount)
+            verify(exactly = 3) { textToSpeech.setLanguage(Locale.JAPANESE) }
+            verify(exactly = 2) { textToSpeech.voice }
+            verify(exactly = 2) { textToSpeech.setOnUtteranceProgressListener(ofType<UtteranceProgressListener>()) }
+            verify(exactly = 2) { textToSpeech.shutdown() }
+            verify(exactly = 2) { textToSpeech.setSpeechRate(1.0f) }
+            verify(exactly = 2) { textToSpeech.setPitch(1.0f) }
+            verify(exactly = 2) { textToSpeech.setAudioAttributes(audioAttributes) }
+            verify(exactly = 1) { textToSpeech.speak("失敗", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1") }
+            verify(exactly = 1) { textToSpeech.speak("復帰", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2") }
             confirmVerified(textToSpeech)
         }
 
     @Test
-    fun `キュー投入に失敗した発話は他の発話の停止判定に残らない`() =
+    fun `再試行も拒否された場合は記録してエンジンを解放する`() =
         runTest {
             every { textToSpeech.setAudioAttributes(audioAttributes) } returns TextToSpeech.SUCCESS
             every { textToSpeech.setSpeechRate(1.0f) } returns TextToSpeech.SUCCESS
@@ -475,41 +540,146 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setLanguage(Locale.JAPANESE) } returns TextToSpeech.LANG_AVAILABLE
             every { textToSpeech.voice } returns null
             every { textToSpeech.setOnUtteranceProgressListener(capture(listenerSlot)) } returns TextToSpeech.SUCCESS
-            val activeUtteranceIdSlot = slot<String>()
+            every { textToSpeech.shutdown() } returns Unit
             every {
-                textToSpeech.speak("再生中", TextToSpeech.QUEUE_FLUSH, params, capture(activeUtteranceIdSlot))
-            } returns TextToSpeech.SUCCESS
-            val failedUtteranceIdSlot = slot<String>()
-            every {
-                textToSpeech.speak("投入失敗", TextToSpeech.QUEUE_ADD, params, capture(failedUtteranceIdSlot))
+                textToSpeech.speak("失敗", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
             } returns TextToSpeech.ERROR
-            every { textToSpeech.stop() } returns TextToSpeech.SUCCESS
+            every {
+                textToSpeech.speak("失敗", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2")
+            } returns TextToSpeech.ERROR
             val repository = createRepository(TextToSpeech.SUCCESS)
 
-            val activeJob = launch { repository.speak("再生中", queue = false) }
-            runCurrent()
-            val failedJob = launch { repository.speak("投入失敗", queue = true) }
-            runCurrent()
-            failedJob.join()
+            repository.speak("失敗")
 
-            activeJob.cancel()
-            activeJob.join()
+            assertEquals(2, factoryCallCount)
+            assertEquals(1, reportedFailures.size)
+            verify(exactly = 2) { textToSpeech.setLanguage(Locale.JAPANESE) }
+            verify(exactly = 2) { textToSpeech.voice }
+            verify(exactly = 2) { textToSpeech.setOnUtteranceProgressListener(ofType<UtteranceProgressListener>()) }
+            verify(exactly = 2) { textToSpeech.shutdown() }
+            verify(exactly = 2) { textToSpeech.setSpeechRate(1.0f) }
+            verify(exactly = 2) { textToSpeech.setPitch(1.0f) }
+            verify(exactly = 2) { textToSpeech.setAudioAttributes(audioAttributes) }
+            verify(exactly = 1) { textToSpeech.speak("失敗", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1") }
+            verify(exactly = 1) { textToSpeech.speak("失敗", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2") }
+            confirmVerified(textToSpeech)
+        }
 
-            assertTrue(activeJob.isCancelled)
+    @Test
+    fun `完了通知が届かない場合は待ち時間を含む上限で打ち切りエンジンを解放する`() =
+        runTest {
+            every { textToSpeech.setAudioAttributes(audioAttributes) } returns TextToSpeech.SUCCESS
+            every { textToSpeech.setSpeechRate(0.5f) } returns TextToSpeech.SUCCESS
+            every { textToSpeech.setPitch(1.0f) } returns TextToSpeech.SUCCESS
+            every { textToSpeech.setLanguage(Locale.JAPANESE) } returns TextToSpeech.LANG_AVAILABLE
+            every { textToSpeech.voice } returns null
+            every { textToSpeech.setOnUtteranceProgressListener(capture(listenerSlot)) } returns TextToSpeech.SUCCESS
+            every { textToSpeech.shutdown() } returns Unit
+            every {
+                textToSpeech.speak("あいうえお", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
+            } returns TextToSpeech.SUCCESS
+            every {
+                textToSpeech.speak("かきくけこ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_2")
+            } returns TextToSpeech.SUCCESS
+            val repository = createRepository(TextToSpeech.SUCCESS)
+            val options = SpeechOptions(speed = 0.5f)
+
+            val first = launch { repository.speak("あいうえお", queue = true, options = options) }
+            runCurrent()
+            val second = launch { repository.speak("かきくけこ", queue = true, options = options) }
+            runCurrent()
+
+            // 1件の上限は 15秒 + 5文字 * 1秒 / 0.5倍 = 25秒。
+            advanceTimeBy(24_999)
+            assertTrue(first.isActive)
+            advanceTimeBy(2)
+            assertTrue(first.isCompleted)
+            // 打ち切りでエンジンを解放するため、後ろに並んだ発話も完了する。
+            assertTrue(second.isCompleted)
+
+            assertEquals(1, reportedFailures.size)
+            verify(exactly = 1) { textToSpeech.shutdown() }
             verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
-            verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
             verify(exactly = 1) { textToSpeech.voice }
+            verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
+            verify(exactly = 1) { textToSpeech.setSpeechRate(0.5f) }
+            verify(exactly = 1) { textToSpeech.setPitch(1.0f) }
+            verify(exactly = 1) { textToSpeech.setAudioAttributes(audioAttributes) }
             verify(exactly = 1) {
-                textToSpeech.speak("再生中", TextToSpeech.QUEUE_FLUSH, params, activeUtteranceIdSlot.captured)
+                textToSpeech.speak("あいうえお", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
             }
             verify(exactly = 1) {
-                textToSpeech.speak("投入失敗", TextToSpeech.QUEUE_ADD, params, failedUtteranceIdSlot.captured)
+                textToSpeech.speak("かきくけこ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_2")
             }
-            verify(exactly = 1) { textToSpeech.stop() }
+            confirmVerified(textToSpeech)
+        }
+
+    @Test
+    fun `別の呼び出しが作り直したエンジンは解放せずにそのまま使う`() =
+        runTest {
+            val recreated: TextToSpeech = mockk(relaxUnitFun = true)
+            val engines = ArrayDeque(listOf(textToSpeech, recreated))
+            val usageGate = CompletableDeferred<AndroidAudioUsage>()
+            var resolveCount = 0
+            listOf(textToSpeech, recreated).forEach { engine ->
+                every { engine.setLanguage(Locale.JAPANESE) } returns TextToSpeech.LANG_AVAILABLE
+                every { engine.voice } returns null
+                every { engine.setOnUtteranceProgressListener(capture(listenerSlot)) } returns TextToSpeech.SUCCESS
+                every { engine.setSpeechRate(1.0f) } returns TextToSpeech.SUCCESS
+                every { engine.setPitch(1.0f) } returns TextToSpeech.SUCCESS
+                every { engine.setAudioAttributes(audioAttributes) } returns TextToSpeech.SUCCESS
+            }
+            every { textToSpeech.shutdown() } returns Unit
+            every { textToSpeech.speak("後", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1") } returns
+                TextToSpeech.ERROR
+            every { recreated.speak("後", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2") } answers
+                { completeImmediately(arg(3)) }
+            every { textToSpeech.speak("先", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_3") } returns
+                TextToSpeech.ERROR
+            every { recreated.speak("先", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_4") } answers
+                { completeImmediately(arg(3)) }
+            val repository =
+                AndroidTextToSpeechRepository(
+                    textToSpeechFactory = { listener ->
+                        factoryCallCount++
+                        listener.onInit(TextToSpeech.SUCCESS)
+                        engines.removeFirst()
+                    },
+                    volumeParamsFactory = volumeParamsFactory,
+                    audioUsageProvider = {
+                        resolveCount++
+                        if (resolveCount == 1) usageGate.await() else AndroidAudioUsage.MEDIA
+                    },
+                    audioAttributesFactory = audioAttributesFactory,
+                    failureReporter = { reportedFailures += it },
+                )
+
+            // 「先」は古いエンジンを取得した状態で止まり、その間に「後」がエンジンを作り直す。
+            val delayed = launch { repository.speak("先") }
+            runCurrent()
+            repository.speak("後")
+            usageGate.complete(AndroidAudioUsage.MEDIA)
+            delayed.join()
+
+            assertEquals(2, factoryCallCount)
+            assertEquals(emptyList(), reportedFailures)
+            listOf(textToSpeech, recreated).forEach { engine ->
+                verify(exactly = 1) { engine.setLanguage(Locale.JAPANESE) }
+                verify(exactly = 1) { engine.voice }
+                verify(exactly = 1) { engine.setOnUtteranceProgressListener(ofType<UtteranceProgressListener>()) }
+            }
+            verify(exactly = 1) { textToSpeech.shutdown() }
+            verify(exactly = 1) { textToSpeech.speak("後", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1") }
+            verify(exactly = 1) { recreated.speak("後", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2") }
+            verify(exactly = 1) { textToSpeech.speak("先", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_3") }
+            verify(exactly = 1) { recreated.speak("先", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_4") }
             verify(exactly = 1) { textToSpeech.setSpeechRate(1.0f) }
             verify(exactly = 1) { textToSpeech.setPitch(1.0f) }
             verify(exactly = 1) { textToSpeech.setAudioAttributes(audioAttributes) }
-            confirmVerified(textToSpeech)
+            verify(exactly = 1) { recreated.setSpeechRate(1.0f) }
+            verify(exactly = 1) { recreated.setPitch(1.0f) }
+            verify(exactly = 1) { recreated.setAudioAttributes(audioAttributes) }
+            confirmVerified(textToSpeech, recreated)
         }
 
     @Test
@@ -799,7 +969,7 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.voices } returns emptySet()
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
@@ -831,7 +1001,7 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setVoice(voice) } returns TextToSpeech.ERROR
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
@@ -865,10 +1035,10 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setVoice(voice) } returns TextToSpeech.SUCCESS
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_2")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
@@ -906,10 +1076,10 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setVoice(voice) } returns TextToSpeech.SUCCESS
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_2")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
@@ -945,7 +1115,7 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.voices } returns null
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
@@ -975,7 +1145,7 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.voices } throws IllegalStateException("voices")
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
@@ -1006,10 +1176,10 @@ class AndroidTextToSpeechRepositoryTest {
             every { voice.name } returns "別の音声"
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_2")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
@@ -1115,19 +1285,19 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setSpeechRate(2.0f) } returns TextToSpeech.SUCCESS
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_3")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_4")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_5")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
@@ -1173,13 +1343,13 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setSpeechRate(1.5f) } returns TextToSpeech.ERROR andThen TextToSpeech.SUCCESS
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_3")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
@@ -1217,7 +1387,7 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setSpeechRate(1.5f) } returns TextToSpeech.SUCCESS
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("試聴", options = SpeechOptions(speed = 1.5f))
@@ -1252,19 +1422,19 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setPitch(2.0f) } returns TextToSpeech.SUCCESS
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_3")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_4")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_5")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
@@ -1310,13 +1480,13 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setPitch(1.5f) } returns TextToSpeech.ERROR andThen TextToSpeech.SUCCESS
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_3")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
@@ -1354,7 +1524,7 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setPitch(1.5f) } returns TextToSpeech.SUCCESS
             every {
                 textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
+            } answers { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("試聴", options = SpeechOptions(pitch = 1.5f))
@@ -1385,14 +1555,14 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.voice } returns null
             every { textToSpeech.setOnUtteranceProgressListener(capture(listenerSlot)) } returns TextToSpeech.SUCCESS
             every { textToSpeech.setAudioAttributes(audioAttributes) } returns TextToSpeech.SUCCESS
-            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1") } returns
-                TextToSpeech.ERROR
-            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2") } returns
-                TextToSpeech.ERROR
-            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_3") } returns
-                TextToSpeech.ERROR
-            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_4") } returns
-                TextToSpeech.ERROR
+            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1") } answers
+                { completeImmediately(arg(3)) }
+            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2") } answers
+                { completeImmediately(arg(3)) }
+            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_3") } answers
+                { completeImmediately(arg(3)) }
+            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_4") } answers
+                { completeImmediately(arg(3)) }
             var storedUsage = AndroidAudioUsage.MEDIA
             val repository =
                 AndroidTextToSpeechRepository(
@@ -1440,10 +1610,10 @@ class AndroidTextToSpeechRepositoryTest {
             every { textToSpeech.setOnUtteranceProgressListener(capture(listenerSlot)) } returns TextToSpeech.SUCCESS
             every { textToSpeech.setAudioAttributes(audioAttributes) } returnsMany
                 listOf(TextToSpeech.ERROR, TextToSpeech.SUCCESS)
-            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1") } returns
-                TextToSpeech.ERROR
-            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2") } returns
-                TextToSpeech.ERROR
+            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_1") } answers
+                { completeImmediately(arg(3)) }
+            every { textToSpeech.speak("試聴", TextToSpeech.QUEUE_FLUSH, params, "kodriver_tts_2") } answers
+                { completeImmediately(arg(3)) }
             val repository = createRepository(TextToSpeech.SUCCESS)
 
             repository.speak("試聴", options = SpeechOptions(audioUsage = AndroidAudioUsage.ALARM))
