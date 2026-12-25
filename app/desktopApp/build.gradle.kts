@@ -40,7 +40,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(platform(libs.kotlinx.coroutines.bom))
-    testImplementation(libs.kotlinx.coroutinesTest)
     testImplementation(libs.compose.uiTest)
     testImplementation(libs.compose.uiTestJunit4)
     testImplementation(compose.desktop.currentOs)

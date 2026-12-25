@@ -20,7 +20,7 @@ class OtherOverlayTextColorDetailFlowTest {
         )
 
     @Test
-    fun `未保存の選択がなければ観測値とその更新を両方の色に反映する`() =
+    fun `未保存の選択がなければ観測値とその更新を選択色に反映する`() =
         runTest {
             val flow = createFlow()
             assertEquals(OtherOverlayTextColorDetailUiState(), flow.uiState.first())
@@ -28,7 +28,6 @@ class OtherOverlayTextColorDetailFlowTest {
             observedOverlayTextColor.update { 0xFF123456L }
             assertEquals(
                 OtherOverlayTextColorDetailUiState(
-                    selectedOverlayTextColor = 0xFF123456L,
                     pendingOverlayTextColor = 0xFF123456L,
                 ),
                 flow.uiState.first(),
@@ -48,7 +47,6 @@ class OtherOverlayTextColorDetailFlowTest {
             observedOverlayTextColor.update { 0xFFFFFFFFL }
             assertEquals(
                 OtherOverlayTextColorDetailUiState(
-                    selectedOverlayTextColor = 0xFFFFFFFFL,
                     pendingOverlayTextColor = 0L,
                 ),
                 flow.uiState.first(),
@@ -57,7 +55,6 @@ class OtherOverlayTextColorDetailFlowTest {
             pendingOverlayTextColor.update { 0xFFFF0000L }
             assertEquals(
                 OtherOverlayTextColorDetailUiState(
-                    selectedOverlayTextColor = 0xFFFFFFFFL,
                     pendingOverlayTextColor = 0xFFFF0000L,
                 ),
                 flow.uiState.first(),
@@ -66,7 +63,6 @@ class OtherOverlayTextColorDetailFlowTest {
             pendingOverlayTextColor.update { null }
             assertEquals(
                 OtherOverlayTextColorDetailUiState(
-                    selectedOverlayTextColor = 0xFFFFFFFFL,
                     pendingOverlayTextColor = 0xFFFFFFFFL,
                 ),
                 flow.uiState.first(),

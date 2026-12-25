@@ -5,7 +5,6 @@ public data class OtherListResetUiState(
     val status: ResetStatus = ResetStatus.Idle,
 ) {
     val showResetConfirmDialog: Boolean get() = status == ResetStatus.Confirming
-    val isResetting: Boolean get() = status == ResetStatus.Resetting
 }
 
 /** 確認 → 実行 → 結果通知という初期化操作の進行状態。同時に成り立たない状態を排他的に表す。 */

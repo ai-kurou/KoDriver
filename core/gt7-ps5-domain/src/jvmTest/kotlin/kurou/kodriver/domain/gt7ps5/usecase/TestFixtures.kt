@@ -17,7 +17,6 @@ internal fun fakeGt7Ps5TelemetryData(
         ),
 ) = Gt7Ps5TelemetryData(
     lapCount = lapCount,
-    lapsInRace = 0,
     bestLapTimeMs = -1,
     gasLevel = Gt7Ps5FuelUnit(0f),
     gasCapacity = Gt7Ps5FuelUnit(100f),

@@ -26,7 +26,6 @@ internal object Gt7Ps5Mapper {
     fun map(packet: ByteBuffer): Gt7Ps5TelemetryData =
         Gt7Ps5TelemetryData(
             lapCount = packet.getShort(LAP_COUNT_OFFSET).toInt(),
-            lapsInRace = packet.getShort(LAPS_IN_RACE_OFFSET).toInt(),
             bestLapTimeMs = packet.getInt(BEST_LAP_TIME_OFFSET),
             gasLevel = Gt7Ps5FuelUnit(packet.getFloat(GAS_LEVEL_OFFSET)),
             gasCapacity = Gt7Ps5FuelUnit(packet.getFloat(GAS_CAPACITY_OFFSET)),
@@ -58,7 +57,6 @@ internal object Gt7Ps5Mapper {
     private const val TYRE_TEMP_REAR_LEFT_OFFSET = 0x68
     private const val TYRE_TEMP_REAR_RIGHT_OFFSET = 0x6C
     private const val LAP_COUNT_OFFSET = 0x74
-    private const val LAPS_IN_RACE_OFFSET = 0x76
     private const val BEST_LAP_TIME_OFFSET = 0x78
     private const val CAR_CATEGORY_OFFSET = 0x16C
     private const val CAR_CATEGORY_LENGTH = 4

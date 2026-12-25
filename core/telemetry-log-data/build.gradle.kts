@@ -28,7 +28,6 @@ kotlin {
             implementation(project(":core:gt7-ps5-domain"))
             implementation(project(":core:ace-windows-domain"))
             implementation(project(":core:acr-windows-domain"))
-            implementation(libs.mockk)
             implementation(libs.kotlin.testJunit)
             implementation(libs.junit)
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))

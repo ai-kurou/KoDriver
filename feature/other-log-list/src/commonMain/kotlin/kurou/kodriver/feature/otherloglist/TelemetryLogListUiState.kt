@@ -12,9 +12,7 @@ internal data class TelemetryLogListUiState(
     val selectedSimulator: Simulator? = null,
     val pendingDeleteLogId: Long? = null,
     val deleteStatus: TelemetryLogDeleteStatus = TelemetryLogDeleteStatus.Idle,
-) {
-    val isDeleting: Boolean get() = deleteStatus == TelemetryLogDeleteStatus.Deleting
-}
+)
 
 /** ログ削除の実行から結果通知までの進行状態。同時に成り立たない状態を排他的に表す。 */
 internal enum class TelemetryLogDeleteStatus {

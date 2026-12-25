@@ -47,12 +47,12 @@ class TelemetryLogDetailFlowTest {
             val states = mutableListOf<TelemetryLogDetailUiState>()
             val job = backgroundScope.launch { flow.uiState.collect { states.add(it) } }
             runCurrent()
-            assertEquals(listOf(TelemetryLogDetailUiState(logId = 1L)), states)
+            assertEquals(listOf(TelemetryLogDetailUiState()), states)
 
             selectedLogId.update { 2L }
             runCurrent()
             assertEquals(listOf(1L), completedIds)
-            assertEquals(TelemetryLogDetailUiState(logId = 2L), states.last())
+            assertEquals(TelemetryLogDetailUiState(), states.last())
 
             firstDetail.update {
                 TelemetryLogDetail(
@@ -72,7 +72,6 @@ class TelemetryLogDetailFlowTest {
             runCurrent()
             assertEquals(
                 TelemetryLogDetailUiState(
-                    logId = 2L,
                     items = listOf(TelemetryLogDetailItemUiState(TelemetryLogDetailItemKind.SELECTED, "新ログの更新")),
                 ),
                 states.last(),
@@ -111,7 +110,6 @@ class TelemetryLogDetailFlowTest {
 
             assertEquals(
                 TelemetryLogDetailUiState(
-                    logId = 2L,
                     items =
                         listOf(
                             TelemetryLogDetailItemUiState(
@@ -140,8 +138,8 @@ class TelemetryLogDetailFlowTest {
             selectedLogId.update { 999L }
 
             assertEquals(
-                TelemetryLogDetailUiState(logId = 999L),
-                flow.uiState.first { it.logId == 999L },
+                TelemetryLogDetailUiState(),
+                flow.uiState.first(),
             )
             verify(exactly = 1) { repository.observeTelemetryLogDetail(999L) }
             confirmVerified(repository)
@@ -173,7 +171,6 @@ class TelemetryLogDetailFlowTest {
 
             assertEquals(
                 TelemetryLogDetailUiState(
-                    logId = 2L,
                     items =
                         listOf(
                             TelemetryLogDetailItemUiState(

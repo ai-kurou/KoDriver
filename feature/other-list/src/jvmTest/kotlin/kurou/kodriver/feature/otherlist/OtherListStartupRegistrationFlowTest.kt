@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class OtherListStartupRegistrationFlowTest {
@@ -34,7 +35,7 @@ class OtherListStartupRegistrationFlowTest {
             startupRegistrationFlow.checkStartupEnabled()
 
             assertTrue(startupRegistrationFlow.uiState.value.startupEnabled)
-            assertTrue(startupRegistrationFlow.uiState.value.startupDisabledByOs)
+            assertEquals(StartupStatus.BlockedByOs, startupRegistrationFlow.uiState.value.status)
             coVerify(exactly = 1) { repository.isEnabled() }
             coVerify(exactly = 1) { repository.isDisabledByOs() }
             confirmVerified(repository)
@@ -63,7 +64,7 @@ class OtherListStartupRegistrationFlowTest {
             startupRegistrationFlow.onStartupEnabledChange(true)
 
             assertTrue(startupRegistrationFlow.uiState.value.startupEnabled)
-            assertFalse(startupRegistrationFlow.uiState.value.startupDisabledByOs)
+            assertNotEquals(StartupStatus.BlockedByOs, startupRegistrationFlow.uiState.value.status)
             coVerify(exactly = 1) { repository.setEnabled(true) }
             coVerify(exactly = 1) { repository.isDisabledByOs() }
             confirmVerified(repository)

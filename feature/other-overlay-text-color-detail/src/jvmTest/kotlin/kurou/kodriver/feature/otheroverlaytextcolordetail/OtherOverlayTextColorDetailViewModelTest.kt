@@ -66,7 +66,6 @@ class OtherOverlayTextColorDetailViewModelTest {
             assertEquals(0xFFFFFFFFL, viewModel.uiState.first().pendingOverlayTextColor)
             viewModel.onPendingOverlayTextColorSelected(0xFFFF0000L)
             assertEquals(0xFFFF0000L, viewModel.uiState.first().pendingOverlayTextColor)
-            assertEquals(0xFFFF0000L, viewModel.uiState.first().selectedOverlayTextColor)
             viewModel.onDismiss()
             assertEquals(0xFFFFFFFFL, viewModel.uiState.first().pendingOverlayTextColor)
             coVerify(exactly = 0) { repository.saveOverlayTextColor(0xFFFF0000L) }
@@ -88,7 +87,6 @@ class OtherOverlayTextColorDetailViewModelTest {
             assertEquals(0xFFFFFFFFL, viewModel.uiState.first().pendingOverlayTextColor)
             viewModel.onPendingOverlayTextColorSelected(0xFFFF0000L)
             assertEquals(0xFFFF0000L, viewModel.uiState.first().pendingOverlayTextColor)
-            assertEquals(0xFFFF0000L, viewModel.uiState.first().selectedOverlayTextColor)
             viewModel.onPreviewStopped()
             assertEquals(0xFFFFFFFFL, viewModel.uiState.first().pendingOverlayTextColor)
             coVerify(exactly = 0) { repository.saveOverlayTextColor(0xFFFF0000L) }
@@ -153,7 +151,6 @@ class OtherOverlayTextColorDetailViewModelTest {
                 val viewModel = createViewModel()
                 viewModel.onPendingOverlayTextColorSelected(0xFFFFFFFFL)
                 viewModel.onConfirm()
-                assertEquals(OVERLAY_TEXT_COLOR_DEFAULT, viewModel.uiState.first().selectedOverlayTextColor)
                 assertEquals(OVERLAY_TEXT_COLOR_DEFAULT, viewModel.uiState.first().pendingOverlayTextColor)
                 coVerify(exactly = 1) { repository.saveOverlayTextColor(0xFFFFFFFFL) }
                 verify(exactly = 1) { repository.observeOverlayTextColor() }
@@ -301,7 +298,6 @@ class OtherOverlayTextColorDetailViewModelTest {
 
             assertEquals(
                 OtherOverlayTextColorDetailUiState(
-                    selectedOverlayTextColor = 0xFFFF0000L,
                     pendingOverlayTextColor = 0xFFFF0000L,
                 ),
                 viewModel.uiState.first(),

@@ -553,7 +553,7 @@ class Gt7Ps5NarratorEventProcessorTest {
             assertEquals(
                 true,
                 telemetryJsons.single().contains(
-                    """"previousTelemetry":{"lapCount":0,"lapsInRace":5,"bestLapTimeMs":60000,""" +
+                    """"previousTelemetry":{"lapCount":0,"bestLapTimeMs":60000,""" +
                         """"gasLevel":20.0,"gasCapacity":100.0,"carCategory":"",""" +
                         """"tyreTemperature":{"frontLeftCelsius":0.0,"frontRightCelsius":0.0,""" +
                         """"rearLeftCelsius":0.0,"rearRightCelsius":0.0}}""",
@@ -562,7 +562,7 @@ class Gt7Ps5NarratorEventProcessorTest {
             assertEquals(
                 true,
                 telemetryJsons.single().contains(
-                    """"telemetry":{"lapCount":0,"lapsInRace":5,"bestLapTimeMs":59000,""" +
+                    """"telemetry":{"lapCount":0,"bestLapTimeMs":59000,""" +
                         """"gasLevel":20.0,"gasCapacity":100.0,"carCategory":"",""" +
                         """"tyreTemperature":{"frontLeftCelsius":0.0,"frontRightCelsius":0.0,""" +
                         """"rearLeftCelsius":0.0,"rearRightCelsius":0.0}},"settings":""",
@@ -1682,7 +1682,6 @@ class Gt7Ps5NarratorEventProcessorTest {
         gasLevel: Float = 20f,
     ) = Gt7Ps5TelemetryData(
         lapCount = 0,
-        lapsInRace = 5,
         bestLapTimeMs = bestLapTimeMs,
         gasLevel = Gt7Ps5FuelUnit(gasLevel),
         gasCapacity = Gt7Ps5FuelUnit(100f),

@@ -585,7 +585,6 @@ class AppScreenViewModelTest {
         val FAKE_GT7_PS5_TELEMETRY_DATA =
             Gt7Ps5TelemetryData(
                 lapCount = 0,
-                lapsInRace = 0,
                 bestLapTimeMs = -1,
                 gasLevel = Gt7Ps5FuelUnit(0f),
                 gasCapacity = Gt7Ps5FuelUnit(100f),

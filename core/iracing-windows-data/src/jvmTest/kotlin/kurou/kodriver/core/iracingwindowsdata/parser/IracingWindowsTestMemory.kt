@@ -22,7 +22,6 @@ internal fun iracingMemory(
     variables: List<TestVariable>,
     tickCounts: List<Int> = listOf(1, 2, 3, 4),
     status: Int = STATUS_CONNECTED,
-    tickRate: Int = 60,
     byteOrder: ByteOrder = ByteOrder.LITTLE_ENDIAN,
     varHeaderOffset: Int = TEST_VAR_HEADER_OFFSET,
 ): ByteBuffer {
@@ -30,7 +29,6 @@ internal fun iracingMemory(
     val buffer = ByteBuffer.allocate(buffersStart + tickCounts.size * TEST_BUF_LEN).order(byteOrder)
     buffer.putInt(0, 2)
     buffer.putInt(HEADER_OFFSET_STATUS, status)
-    buffer.putInt(HEADER_OFFSET_TICK_RATE, tickRate)
     buffer.putInt(HEADER_OFFSET_NUM_VARS, variables.size)
     buffer.putInt(HEADER_OFFSET_VAR_HEADER_OFFSET, varHeaderOffset)
     buffer.putInt(HEADER_OFFSET_NUM_BUF, tickCounts.size)

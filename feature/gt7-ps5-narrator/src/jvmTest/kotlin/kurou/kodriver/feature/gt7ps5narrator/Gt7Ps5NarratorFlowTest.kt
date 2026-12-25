@@ -125,7 +125,7 @@ class Gt7Ps5NarratorFlowTest {
             assertEquals(0, starts)
             selected.update { Simulator.Gt7Ps5 }
             runCurrent()
-            val frame = Gt7Ps5TelemetryData(1, 5, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f))
+            val frame = Gt7Ps5TelemetryData(1, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f))
             telemetry.emit(frame)
             telemetry.emit(frame)
             runCurrent()
