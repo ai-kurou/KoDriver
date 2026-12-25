@@ -114,6 +114,7 @@ detekt の閾値設定は `config/detekt/detekt.yml` を参照（`MagicNumber` �
 - 全ユニットテスト＋カバレッジレポート生成（`koverXmlReport`）
 - `build-logic` のユニットテスト（`:build-logic:test`。includeBuild のため上記に含まれない。カバレッジ計測の対象外）
 - Android アプリの lint（`:app:androidApp:lintDebug`）
+- KMP ライブラリモジュールの `androidMain` の lint（`lintAndroidMain`。`lintDebug` はライブラリの本番コードを解析しない）
 - Android 実機テスト（androidTest）のコンパイル（`:app:androidApp:compileDebugAndroidTestKotlin`）
 - Android アプリ・デスクトップアプリのビルド確認
 - デスクトップアプリの統合テスト（Koin モジュール構成の変更は `AppTest` に影響するため）

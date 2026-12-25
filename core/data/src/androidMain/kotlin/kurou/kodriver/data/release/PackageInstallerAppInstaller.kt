@@ -1,5 +1,6 @@
 package kurou.kodriver.data.release
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -71,9 +72,7 @@ internal class PackageInstallerAppInstaller(
                 // このアプリ以外のパッケージは更新させない
                 setAppPackageName(context.packageName)
                 setSize(file.length())
-                if (sdkInt >= Build.VERSION_CODES.S) {
-                    setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-                }
+                skipUserActionIfSupported()
             }
         val sessionId = packageInstaller.createSession(params)
         try {
@@ -89,6 +88,15 @@ internal class PackageInstallerAppInstaller(
         } catch (e: Exception) {
             packageInstaller.abandonSession(sessionId)
             throw e
+        }
+    }
+
+    // setRequireUserAction は sdkInt（本番では Build.VERSION.SDK_INT）が S 以上の場合だけ呼ぶ。
+    // lint はコンストラクタ引数による判定を認識できないため抑制する
+    @SuppressLint("NewApi", "InlinedApi")
+    private fun PackageInstaller.SessionParams.skipUserActionIfSupported() {
+        if (sdkInt >= Build.VERSION_CODES.S) {
+            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
     }
 

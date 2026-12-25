@@ -300,6 +300,8 @@ gradle.projectsEvaluated {
     preSubmitChecks.configure {
         dependsOn(allprojects.map { project -> project.tasks.matching { it.name == "detekt" } })
         dependsOn(allprojects.map { project -> project.tasks.matching { it.name == "ktlintCheck" } })
+        // app:androidApp:lintDebug はライブラリモジュールの androidMain を解析しないため、各モジュールでも lint する
+        dependsOn(allprojects.map { project -> project.tasks.matching { it.name == "lintAndroidMain" } })
         // build-logic は includeBuild のため allprojects に含まれない。別途 ktlintCheck と test を依存に加える。
         dependsOn(gradle.includedBuild("build-logic").task(":ktlintCheck"))
         dependsOn(gradle.includedBuild("build-logic").task(":test"))
