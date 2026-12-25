@@ -4,6 +4,11 @@
 多重起動するとサーバーのポート 8080・グローバルホットキー・読み上げが競合するため。ロックはプロセス終了時に OS が解放するので、異常終了しても次回の起動を妨げない。
 ロックファイルを扱えない場合は、起動を妨げずに Sentry へ記録して通常どおり起動する。
 
+## Sentry
+
+`configureSentry` で、release（`kurou.kodriver.desktop@<バージョン>`）と environment（`desktop`）を設定する。
+送信するのは配布版（`jpackage.app-path` がある場合）だけで、開発環境で実行したときはエラーもフィードバックも送らない。
+
 ## リリースビルドの ProGuard
 
 リリースビルド（`packageReleaseMsi` / `createReleaseDistributable`）は ProGuard で未使用クラスを除く（縮小のみ。難読化・最適化はしない）。

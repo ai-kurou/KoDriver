@@ -57,9 +57,6 @@ import org.koin.dsl.module
 import java.awt.Dimension
 import java.io.File
 
-private const val SENTRY_DSN =
-    "https://93dc09daf8552c39b0eea61b4f1319ee@o4511575800676352.ingest.us.sentry.io/4511575816667136"
-
 /** スプラッシュウィンドウの大きさ（16:9）。右側に置く正方形の背景写真が崩れない横長にする。 */
 private val SPLASH_WINDOW_SIZE = DpSize(720.dp, 405.dp)
 private val kodriverDirectory = "${System.getProperty("user.home")}/.kodriver"
@@ -116,8 +113,7 @@ private fun ExitOnRequest(
 public fun main() {
     registerReadoutItemKeys()
     Sentry.init { options ->
-        options.dsn = SENTRY_DSN
-        options.environment = "desktop"
+        configureSentry(options, appPath = System.getProperty("jpackage.app-path"), appVersion = APP_VERSION)
     }
     val singleInstanceLock = acquireSingleInstanceLock() ?: return
 
