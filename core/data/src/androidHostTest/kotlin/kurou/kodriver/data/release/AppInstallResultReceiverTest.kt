@@ -147,7 +147,7 @@ class AppInstallResultReceiverTest {
             verify(exactly = 1) {
                 captureError(match { it.message.orEmpty().contains("status=${PackageInstaller.STATUS_FAILURE}）") })
             }
-            confirmVerified()
+            confirmVerified(errorCapture)
         } finally {
             unmockkStatic(errorCapture)
         }

@@ -215,7 +215,7 @@ class HttpAppUpdateDownloaderTest {
 
                 verify(exactly = 1) { captureError(match { it is IllegalStateException && it !== failure }) }
                 verify(exactly = 1) { captureError(failure) }
-                confirmVerified()
+                confirmVerified(errorCapture)
             } finally {
                 unmockkStatic(errorCapture)
             }
