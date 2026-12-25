@@ -23,6 +23,13 @@ jobs:
       command: "./gradlew assertModuleGraph"
       timeoutMinutes: 5
 
+  # build-logic は includeBuild のため unit-test ジョブの対象に含まれない
+  build-logic-test:
+    uses: ./.github/workflows/_gradle-check.yml
+    with:
+      command: "./gradlew :build-logic:test"
+      timeoutMinutes: 10
+
   update-module-graph:
     runs-on: ubuntu-latest
     timeout-minutes: 10
