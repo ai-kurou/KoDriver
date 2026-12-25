@@ -67,6 +67,7 @@ class ObserveReadoutStartSoundEnabledStatesUseCaseTest {
                     AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
                     IracingWindowsReadoutItemKey.Flag.Root to true,
                     IracingWindowsReadoutItemKey.VehicleApproach.Root to false,
+                    IracingWindowsReadoutItemKey.MyBestLap.Root to true,
                 ),
                 useCase().first(),
             )

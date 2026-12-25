@@ -42,6 +42,10 @@ class AutoReadoutListItemTypeTest {
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
             ),
         )
+        assertEquals(
+            IracingWindowsAutoReadoutListItemType.MyBestLap,
+            AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.MyBestLap.Root),
+        )
         assertNull(AutoReadoutListItemType.fromId(Simulator.IracingWindows, LmuWindowsReadoutItemKey.Flag.Root))
         assertTrue(IracingWindowsAutoReadoutListItemType.Flag.belongsTo(Simulator.IracingWindows))
     }

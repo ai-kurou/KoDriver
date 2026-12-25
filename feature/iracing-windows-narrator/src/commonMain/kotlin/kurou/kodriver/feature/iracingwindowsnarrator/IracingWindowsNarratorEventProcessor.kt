@@ -4,11 +4,13 @@ import kurou.kodriver.core.narrator.SpeakOutcomes
 import kurou.kodriver.core.narrator.runCatchingNarratorError
 import kurou.kodriver.core.narrator.runCatchingTelemetryLogSave
 import kurou.kodriver.core.narrator.speakWithOutcome
+import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -48,6 +50,45 @@ internal class IracingWindowsNarratorEventProcessor(
         }
     }
 
+    suspend fun processMyBestLap(
+        current: IracingWindowsTelemetryData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            "{\"bestLapTimeSeconds\":${current.bestLapTimeSeconds},\"lap\":${current.lap}," +
+                "\"observedAtMs\":$observedAtMs}"
+        }
+    }
+
+    suspend fun processManualReadout(
+        event: IracingWindowsManualReadoutText,
+        current: IracingWindowsTelemetryData?,
+        observedAtMs: Long,
+        playStartSound: Boolean,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
+    ): Boolean {
+        val text = runCatchingNarratorError { readoutText(event) }?.takeIf { it.isNotBlank() }
+        val outcome =
+            if (text == null) {
+                NarrationOutcome.SKIPPED
+            } else {
+                speakWithPriority(
+                    event.withResolvedText(text),
+                    emptyList(),
+                    emptyMap(),
+                    isManual = true,
+                    playStartSound = playStartSound,
+                )
+            }
+        saveLog(event, outcome, narrationSource, text, observedAtMs) {
+            "{\"bestLapTimeSeconds\":${current?.bestLapTimeSeconds},\"observedAtMs\":$observedAtMs}"
+        }
+        return outcome != NarrationOutcome.SKIPPED
+    }
+
     private suspend fun process(
         events: List<ReadoutTextEvent>,
         autoReadoutOrder: List<ReadoutItemKey>,
@@ -69,19 +110,30 @@ internal class IracingWindowsNarratorEventProcessor(
                         speakWithPriority(resolved, autoReadoutOrder, queueEnabledStates)
                     }
                 }
-            runCatchingTelemetryLogSave {
-                saveTelemetryLog(
-                    NewTelemetryLog(
-                        createdAt = observedAtMs,
-                        narrationOutcome = outcome,
-                        narrationSource = NarrationSource.AUTO,
-                        simulator = Simulator.IracingWindows,
-                        readoutItemKey = event.readoutItemKey,
-                        narratedText = text.orEmpty(),
-                        telemetryJson = telemetryJson(),
-                    ),
-                )
-            }
+            saveLog(event, outcome, NarrationSource.AUTO, text, observedAtMs, telemetryJson)
+        }
+    }
+
+    private suspend fun saveLog(
+        event: ReadoutTextEvent,
+        outcome: NarrationOutcome,
+        narrationSource: NarrationSource,
+        text: String?,
+        observedAtMs: Long,
+        telemetryJson: () -> String,
+    ) {
+        runCatchingTelemetryLogSave {
+            saveTelemetryLog(
+                NewTelemetryLog(
+                    createdAt = observedAtMs,
+                    narrationOutcome = outcome,
+                    narrationSource = narrationSource,
+                    simulator = Simulator.IracingWindows,
+                    readoutItemKey = event.readoutItemKey,
+                    narratedText = text.orEmpty(),
+                    telemetryJson = telemetryJson(),
+                ),
+            )
         }
     }
 
@@ -107,13 +159,15 @@ internal class IracingWindowsNarratorEventProcessor(
         event: SpeechEvent,
         autoReadoutOrder: List<ReadoutItemKey>,
         queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        isManual: Boolean = false,
+        playStartSound: Boolean = true,
     ): NarrationOutcome =
         speakWithOutcome(
             eventKey = event.readoutItemKey,
             currentKey = { ttsEngine.currentReadoutItemKey },
             autoReadoutOrder = autoReadoutOrder,
             queueEnabled = queueEnabledStates[event.readoutItemKey] == true,
-            speak = { queue -> ttsEngine.speak(event, queue, isManual = false, playStartSound = true) },
+            speak = { queue -> ttsEngine.speak(event, queue, isManual, playStartSound) },
             outcomes =
                 SpeakOutcomes(
                     skipped = NarrationOutcome.SKIPPED,
@@ -121,7 +175,7 @@ internal class IracingWindowsNarratorEventProcessor(
                     interrupted = NarrationOutcome.INTERRUPTED,
                     spoken = NarrationOutcome.SPOKEN,
                 ),
-            isManual = false,
+            isManual = isManual,
             currentIsManual = { ttsEngine.currentIsManual },
         )
 

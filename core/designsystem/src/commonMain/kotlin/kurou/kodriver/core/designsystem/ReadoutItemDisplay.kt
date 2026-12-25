@@ -239,11 +239,15 @@ private fun acrWindowsStandaloneDisplayName(readoutItemKeyValue: String): String
         }
     }
 
-/** LMU・GT7・ACE をまたいで存在する自己ベストラップ・燃料関連の項目。 */
+/** LMU・GT7・ACE・iRacing をまたいで存在する自己ベストラップ・燃料関連の項目。 */
 @Composable
 private fun bestLapAndFuelDisplayName(readoutItemKeyValue: String): String? =
     when (readoutItemKeyValue) {
-        "lmu_windows_auto_my_best_lap", "gt7_ps5_auto_my_best_lap", "ace_windows_auto_my_best_lap" -> {
+        "lmu_windows_auto_my_best_lap",
+        "gt7_ps5_auto_my_best_lap",
+        "ace_windows_auto_my_best_lap",
+        "iracing_windows_auto_my_best_lap",
+        -> {
             stringResource(Res.string.readout_item_my_best_lap)
         }
 

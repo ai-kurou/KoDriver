@@ -7,10 +7,14 @@ digraph G {
   ":core:iracing-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=2.5]
   ":feature:auto-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:main" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:manual-readout-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:manual-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:speech-recognition" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":server" [fillcolor="#F8BBD0", color="#D81B60", penwidth=1]
   ":server" -> ":core:domain"
   ":server" -> ":core:iracing-windows-domain"
@@ -23,6 +27,8 @@ digraph G {
   ":feature:auto-readout-list" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:iracing-windows-domain"
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:domain"
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-debug-state-detail" -> ":core:domain"
@@ -31,4 +37,10 @@ digraph G {
   ":feature:iracing-windows-narrator" -> ":core:iracing-windows-domain"
   ":feature:main" -> ":core:domain"
   ":feature:main" -> ":core:iracing-windows-domain"
+  ":feature:manual-readout-detail" -> ":core:domain"
+  ":feature:manual-readout-detail" -> ":core:iracing-windows-domain"
+  ":feature:manual-readout-list" -> ":core:domain"
+  ":feature:manual-readout-list" -> ":core:iracing-windows-domain"
+  ":feature:speech-recognition" -> ":core:domain"
+  ":feature:speech-recognition" -> ":core:iracing-windows-domain"
 }

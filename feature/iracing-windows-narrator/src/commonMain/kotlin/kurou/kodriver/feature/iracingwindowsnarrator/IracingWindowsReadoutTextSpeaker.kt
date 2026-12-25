@@ -2,21 +2,28 @@ package kurou.kodriver.feature.iracingwindowsnarrator
 
 import kotlinx.coroutines.flow.first
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
+import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.engine.SpeechEvent
+import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
 /**
  * iRacing の保存した自由文言をOS標準TTSで読み上げる。空白・TTS利用不可なら読み上げない。
- * 対象イベント: [IracingWindowsFlagSpeechEvent]（11種のフラッグ）と [IracingWindowsVehicleApproachSpeechEvent]。
+ * 対象イベント: [IracingWindowsFlagSpeechEvent]（11種のフラッグ）・
+ * [IracingWindowsVehicleApproachSpeechEvent]・[IracingWindowsMyBestLapSpeechEvent]・
+ * [IracingWindowsManualReadoutText]（手動読み上げ。本文は依頼時に確定している）。
  */
 internal class IracingWindowsReadoutTextSpeaker(
     private val observeFlagText: ObserveIracingWindowsFlagReadoutTextUseCase,
     private val observeVehicleApproachText: ObserveIracingWindowsVehicleApproachReadoutTextUseCase,
+    private val observeMyBestLapText: ObserveIracingWindowsMyBestLapReadoutTextUseCase,
     private val checkTextToSpeechAvailable: CheckTextToSpeechAvailableUseCase,
     private val speakText: SpeakTextUseCase,
 ) {
@@ -41,12 +48,31 @@ internal class IracingWindowsReadoutTextSpeaker(
     private suspend fun savedText(event: ReadoutTextEvent): String =
         event.resolvedText
             ?: when (event) {
-                is IracingWindowsFlagSpeechEvent -> observeFlagText(event.flag).first()
-                is IracingWindowsVehicleApproachSpeechEvent -> observeVehicleApproachText(event.situation).first()
-                else -> ""
+                is IracingWindowsFlagSpeechEvent -> {
+                    observeFlagText(event.flag).first()
+                }
+
+                is IracingWindowsVehicleApproachSpeechEvent -> {
+                    observeVehicleApproachText(event.situation).first()
+                }
+
+                is IracingWindowsMyBestLapSpeechEvent -> {
+                    formatIracingWindowsMyBestLapReadoutText(observeMyBestLapText().first(), event.lapTimeMs)
+                }
+
+                is IracingWindowsManualReadoutText -> {
+                    event.text
+                }
+
+                else -> {
+                    ""
+                }
             }
 }
 
 /** 自由文言を読み上げる対象のイベントか。Narrator と本文再生で判定を共有する。 */
 internal fun isIracingWindowsCustomSpeakEvent(event: SpeechEvent): Boolean =
-    event is IracingWindowsFlagSpeechEvent || event is IracingWindowsVehicleApproachSpeechEvent
+    event is IracingWindowsFlagSpeechEvent ||
+        event is IracingWindowsVehicleApproachSpeechEvent ||
+        event is IracingWindowsMyBestLapSpeechEvent ||
+        event is IracingWindowsManualReadoutText

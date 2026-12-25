@@ -8,4 +8,5 @@ internal fun iracingWindowsItemIcon(itemId: IracingWindowsReadoutItemKey): Symbo
     when (itemId) {
         is IracingWindowsReadoutItemKey.VehicleApproach -> MaterialSymbols.DIRECTIONS_CAR
         is IracingWindowsReadoutItemKey.Flag -> MaterialSymbols.FLAG
+        is IracingWindowsReadoutItemKey.MyBestLap -> MaterialSymbols.TIMER
     }

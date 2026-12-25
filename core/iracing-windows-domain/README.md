@@ -12,10 +12,11 @@ iRacing（Windows）固有のドメイン層（モデル・Repository インタ�
 - `DetermineIracingWindowsFlagReadoutUseCase`: 前回と今回のフラッグ状態を比べ、新しく立ったフラッグの読み上げイベント（`IracingWindowsFlagSpeechEvent`）を返す。黄旗の点灯・振動、コーションの点灯・振動は同じフラッグとして扱い、初回・`Flag.Root` が無効・個別のフラッグが無効な場合は返さない。優先度・キュー・開始音は `Flag.Root` で判定する。
 - `ObserveIracingWindowsVehicleApproachUseCase`: 状態の `CarLeftRight` と `IsOnTrack` を流す。継続時間の判定に使うため、同じ値でも流す。
 - `DetermineIracingWindowsVehicleApproachReadoutUseCase`: `CarLeftRight` の変化から車両接近の読み上げイベント（`IracingWindowsVehicleApproachSpeechEvent`）を返す。接近は状況が50ms以上続いてから、継続は側ごとに数え、片側だけの状況が50ms以上続いていれば読む。通知が1秒を超えて途切れた場合は状態を破棄する。同じ側に2台いる場合は1台と同じ扱いで、両側から片側に減った場合は読まない。
+- `DetermineIracingWindowsMyBestLapReadoutUseCase`: `LapBestLapTime` の短縮から自己ベストラップの読み上げイベント（`IracingWindowsMyBestLapSpeechEvent`）を返す。初回の受信は読まず、読み上げの有無にかかわらず観測した最速値を記録する。周回番号が戻ったら状態を作り直す。
 - 車両接近の設定（項目の有効状態・継続秒数・文言）の Repository と UseCase。
 - `IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS`: `tickCount` が止まったとみなすまでの時間（実機での確認は未実施）。
 
-モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（`Flag.Root` と詳細ペインで設定するフラッグ11種、`VehicleApproach.Root`・`StartReadout`・`Sustained`）で、`registerIracingWindowsReadoutItemKeys()` で登録する。フラッグと車両接近は `:feature:iracing-windows-narrator` が読み上げる。
+モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（`Flag.Root` と詳細ペインで設定するフラッグ11種、`VehicleApproach.Root`・`StartReadout`・`Sustained`、`MyBestLap.Root`・`DetailEnabled`）で、`registerIracingWindowsReadoutItemKeys()` で登録する。フラッグ・車両接近・自己ベストラップは `:feature:iracing-windows-narrator` が読み上げる。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

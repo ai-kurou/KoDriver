@@ -53,6 +53,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -246,6 +247,9 @@ digraph G {
   ":feature:gt7-ps5-narrator" -> ":core:debug-domain"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:iracing-windows-domain"
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:domain"
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:auto-readout-domain"
+  ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:iracing-windows-domain"
   ":feature:iracing-windows-debug-state-detail" -> ":core:domain"
@@ -313,12 +317,14 @@ digraph G {
   ":feature:manual-readout-detail" -> ":core:ace-windows-domain"
   ":feature:manual-readout-detail" -> ":core:acr-windows-domain"
   ":feature:manual-readout-detail" -> ":core:lmu-windows-domain"
+  ":feature:manual-readout-detail" -> ":core:iracing-windows-domain"
   ":feature:manual-readout-list" -> ":core:domain"
   ":feature:manual-readout-list" -> ":core:manual-readout-domain"
   ":feature:manual-readout-list" -> ":core:gt7-ps5-domain"
   ":feature:manual-readout-list" -> ":core:ace-windows-domain"
   ":feature:manual-readout-list" -> ":core:lmu-windows-domain"
   ":feature:manual-readout-list" -> ":core:acr-windows-domain"
+  ":feature:manual-readout-list" -> ":core:iracing-windows-domain"
   ":feature:narrator-overlay" -> ":core:domain"
   ":feature:narrator-overlay" -> ":core:overlay-domain"
   ":feature:narrator-overlay" -> ":core:telemetry-log-domain"
@@ -383,6 +389,7 @@ digraph G {
   ":feature:speech-recognition" -> ":core:ace-windows-domain"
   ":feature:speech-recognition" -> ":core:acr-windows-domain"
   ":feature:speech-recognition" -> ":core:lmu-windows-domain"
+  ":feature:speech-recognition" -> ":core:iracing-windows-domain"
   ":feature:speech-recognition-list" -> ":core:domain"
   ":feature:speech-recognition-list" -> ":core:manual-readout-domain"
   ":feature:speech-recognition-list" -> ":core:speech-recognition-domain"

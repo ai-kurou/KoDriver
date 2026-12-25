@@ -3,6 +3,7 @@ package kurou.kodriver.feature.iracingwindowsnarrator
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -10,18 +11,31 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStates
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsMyBestLapState
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachState
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
+import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutHotkeyPressesUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutItemRequestsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutRequestsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
+import kurou.kodriver.domain.manualreadout.usecase.mergeManualReadoutRequests
+import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.SELECTED_SIMULATOR_DEFAULT
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.onEachCapturingErrors
+import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 import kotlin.time.Clock
@@ -40,6 +54,20 @@ internal data class IracingWindowsVehicleApproachUseCases(
     val determineVehicleApproach: DetermineIracingWindowsVehicleApproachReadoutUseCase,
 )
 
+internal data class IracingWindowsMyBestLapUseCases(
+    val observeTelemetry: ObserveIracingWindowsTelemetryUseCase,
+    val determineMyBestLap: DetermineIracingWindowsMyBestLapReadoutUseCase,
+)
+
+internal data class IracingWindowsManualReadoutUseCases(
+    val observeRequests: ObserveManualReadoutRequestsUseCase,
+    val observeHotkeyPresses: ObserveManualReadoutHotkeyPressesUseCase,
+    val observeSets: ObserveManualReadoutSetsUseCase,
+    val observeItemRequests: ObserveManualReadoutItemRequestsUseCase,
+    val notifyItemSpoken: NotifyManualReadoutItemSpokenUseCase,
+    val determineReadout: DetermineIracingWindowsManualReadoutUseCase,
+)
+
 internal data class IracingWindowsReadoutListUseCases(
     val observeSelectedSimulator: ObserveSelectedSimulatorUseCase,
     val observeAutoReadoutEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
@@ -48,14 +76,16 @@ internal data class IracingWindowsReadoutListUseCases(
 )
 
 /**
- * iRacing のフラッグと並走車の変化を購読して読み上げる。
- * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグと車両接近の状態を破棄する（再選択直後の誤読を防ぐ）。
+ * iRacing のフラッグ・並走車・自己ベストラップの変化を購読して読み上げる。手動読み上げの依頼にも応える。
+ * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグ・車両接近・自己ベストラップの状態を破棄する（再選択直後の誤読を防ぐ）。
  */
 @OptIn(ExperimentalTime::class)
 internal class IracingWindowsNarratorViewModel(
     flagUseCases: IracingWindowsFlagUseCases,
     vehicleApproachUseCases: IracingWindowsVehicleApproachUseCases,
+    myBestLapUseCases: IracingWindowsMyBestLapUseCases,
     readoutListUseCases: IracingWindowsReadoutListUseCases,
+    private val manualReadoutUseCases: IracingWindowsManualReadoutUseCases,
     private val eventProcessor: IracingWindowsNarratorEventProcessor,
     private val currentTimeMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : ViewModel() {
@@ -101,6 +131,10 @@ internal class IracingWindowsNarratorViewModel(
 
     private var previousFlag: IracingWindowsFlagData? = null
     private var vehicleApproachState = IracingWindowsVehicleApproachState()
+    private var myBestLapState = IracingWindowsMyBestLapState()
+
+    // 手動読み上げで現在値として読む、最後に受信したテレメトリ。
+    private var latestTelemetry: IracingWindowsTelemetryData? = null
 
     private val flagFlow =
         narratorFlow
@@ -112,6 +146,11 @@ internal class IracingWindowsNarratorViewModel(
             .telemetry { vehicleApproachUseCases.observeVehicleApproach() }
             .shareIn(viewModelScope, SharingStarted.Eagerly)
 
+    private val telemetryFlow =
+        narratorFlow
+            .telemetry { myBestLapUseCases.observeTelemetry() }
+            .shareIn(viewModelScope, SharingStarted.Eagerly)
+
     // 以下の `...Job` は参照しないが、初期化時に `launchIn(viewModelScope)` で購読を開始するために保持している（削除すると購読が始まらない）。
     @Suppress("UnusedPrivateProperty")
     private val resetStateJob =
@@ -120,6 +159,8 @@ internal class IracingWindowsNarratorViewModel(
                 if (simulator != Simulator.IracingWindows) {
                     previousFlag = null
                     vehicleApproachState = IracingWindowsVehicleApproachState()
+                    myBestLapState = IracingWindowsMyBestLapState()
+                    latestTelemetry = null
                 }
             }.launchIn(viewModelScope)
 
@@ -147,6 +188,27 @@ internal class IracingWindowsNarratorViewModel(
             }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")
+    private val myBestLapJob =
+        telemetryFlow
+            .onEachCapturingErrors { telemetry ->
+                latestTelemetry = telemetry
+                val decision =
+                    myBestLapUseCases.determineMyBestLap.determineMyBestLap(
+                        state = myBestLapState,
+                        telemetry = telemetry,
+                        enabledStates = mergedEnabledStates.value,
+                    )
+                myBestLapState = decision.state
+                eventProcessor.processMyBestLap(
+                    current = telemetry,
+                    events = decision.events,
+                    autoReadoutOrder = autoReadoutOrder.value,
+                    queueEnabledStates = queueEnabledStates.value,
+                    observedAtMs = currentTimeMs(),
+                )
+            }.launchIn(viewModelScope)
+
+    @Suppress("UnusedPrivateProperty")
     private val flagJob =
         flagFlow
             .onEachCapturingErrors { flag ->
@@ -162,4 +224,51 @@ internal class IracingWindowsNarratorViewModel(
                     observedAtMs = currentTimeMs(),
                 )
             }.launchIn(viewModelScope)
+
+    // 一覧の再生ボタンとホットキーから届くセット単位の依頼。
+    @Suppress("UnusedPrivateProperty")
+    private val manualReadoutRequestJob =
+        mergeManualReadoutRequests(
+            manualReadoutUseCases.observeRequests(),
+            manualReadoutUseCases.observeHotkeyPresses(),
+        ).onEachCapturingErrors { request ->
+            // ホットキーは選択に関係なく全シミュレーター分が登録されるため、非選択中は読まない。
+            if (request.simulator == Simulator.IracingWindows && selectedSimulator.value == request.simulator) {
+                val set = manualReadoutUseCases.observeSets().first().find { it.id == request.setId }
+                if (set != null) readManualReadout(set)
+            }
+        }.launchIn(viewModelScope)
+
+    // 音声認識の発話から届く項目単位の依頼。1項目だけの一時セットとして読む（保存済みセットの編集文言は使わない）。
+    @Suppress("UnusedPrivateProperty")
+    private val manualReadoutItemRequestJob =
+        manualReadoutUseCases
+            .observeItemRequests()
+            .onEachCapturingErrors { request ->
+                if (request.simulator == Simulator.IracingWindows && selectedSimulator.value == request.simulator) {
+                    val spoken =
+                        readManualReadout(
+                            ManualReadoutSet(id = request.itemKey, itemKeys = listOf(request.itemKey)),
+                            playStartSound = request.playStartSound,
+                            narrationSource = NarrationSource.VOICE,
+                        )
+                    // 読み上げに至った場合だけ、音声タブが一致した語句を強調できるよう知らせる
+                    if (spoken) manualReadoutUseCases.notifyItemSpoken(request)
+                }
+            }.launchIn(viewModelScope)
+
+    private suspend fun readManualReadout(
+        set: ManualReadoutSet,
+        playStartSound: Boolean = true,
+        narrationSource: NarrationSource = NarrationSource.MANUAL,
+    ): Boolean {
+        val telemetry = latestTelemetry
+        return eventProcessor.processManualReadout(
+            event = manualReadoutUseCases.determineReadout.determineManualReadout(set, telemetry),
+            current = telemetry,
+            observedAtMs = currentTimeMs(),
+            playStartSound = playStartSound,
+            narrationSource = narrationSource,
+        )
+    }
 }

@@ -8,6 +8,8 @@ import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
+import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
@@ -15,6 +17,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
@@ -41,6 +44,7 @@ class IracingWindowsNarratorEventProcessorTest {
         var currentKey: ReadoutItemKey? = null
         var manual = false
         val spoken = mutableListOf<Pair<SpeechEvent, Boolean>>()
+        val startSounds = mutableListOf<Boolean>()
         var stopped = 0
         override val currentReadoutItemKey: ReadoutItemKey? get() = currentKey
         override val currentIsManual: Boolean get() = manual
@@ -52,6 +56,7 @@ class IracingWindowsNarratorEventProcessorTest {
             playStartSound: Boolean,
         ) {
             spoken += event to queue
+            startSounds += playStartSound
         }
 
         override fun stop() {
@@ -263,6 +268,36 @@ class IracingWindowsNarratorEventProcessorTest {
         }
 
     @Test
+    fun `自己ベストラップはタイムと周回番号をログに保存して読み上げる`() =
+        runTest {
+            val bestRoot = IracingWindowsReadoutItemKey.MyBestLap.Root
+            val event = IracingWindowsMyBestLapSpeechEvent(83_000)
+            val log =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    bestRoot,
+                    "更新",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    """{"bestLapTimeSeconds":83.0,"lap":3,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(log) } just Runs
+
+            processor { "更新" }.processMyBestLap(
+                IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 83f, 83f, 0f, 0f),
+                listOf(event),
+                listOf(bestRoot),
+                emptyMap(),
+                5L,
+            )
+
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("更新") to false), engine.spoken)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
+            confirmVerified(repository)
+        }
+
+    @Test
     fun `ログの保存に失敗しても例外を伝播しない`() =
         runTest {
             val json = """{"previousFlags":null,"currentFlags":["GREEN"],"observedAtMs":5}"""
@@ -284,6 +319,63 @@ class IracingWindowsNarratorEventProcessorTest {
 
             assertEquals(1, engine.spoken.size)
             verifyLog("発進", NarrationOutcome.SPOKEN, json)
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `手動と音声の読み上げは指定の開始音と読み上げ元で処理し本文がなければ再生せず false を返す`() =
+        runTest {
+            val bestRoot = IracingWindowsReadoutItemKey.MyBestLap.Root
+            val event = IracingWindowsManualReadoutText("本文", bestRoot)
+            val spoken =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    bestRoot,
+                    "本文",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.MANUAL,
+                    """{"bestLapTimeSeconds":83.0,"observedAtMs":5}""",
+                )
+            val skipped =
+                spoken.copy(
+                    narratedText = "",
+                    narrationOutcome = NarrationOutcome.SKIPPED,
+                    telemetryJson = """{"bestLapTimeSeconds":null,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(spoken) } just Runs
+            coEvery { repository.saveTelemetryLog(skipped) } just Runs
+            val voice =
+                spoken.copy(
+                    narrationSource = NarrationSource.VOICE,
+                    telemetryJson = """{"bestLapTimeSeconds":null,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(voice) } just Runs
+
+            val manualSpoken =
+                processor { "本文" }.processManualReadout(
+                    event,
+                    IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 83f, 83f, 0f, 0f),
+                    5L,
+                    playStartSound = true,
+                )
+            val manualSkipped = processor { null }.processManualReadout(event, null, 5L, playStartSound = true)
+            val voiceSpoken =
+                processor { "本文" }.processManualReadout(
+                    event,
+                    null,
+                    5L,
+                    playStartSound = false,
+                    narrationSource = NarrationSource.VOICE,
+                )
+
+            assertEquals(listOf(true, false, true), listOf(manualSpoken, manualSkipped, voiceSpoken))
+            val resolved = event.withResolvedText("本文") to false
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(resolved, resolved), engine.spoken)
+            assertEquals(listOf(true, false), engine.startSounds)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(voice) }
+            coVerify(exactly = 1) { repository.saveTelemetryLog(spoken) }
+            coVerify(exactly = 1) { repository.saveTelemetryLog(skipped) }
             confirmVerified(repository)
         }
 }

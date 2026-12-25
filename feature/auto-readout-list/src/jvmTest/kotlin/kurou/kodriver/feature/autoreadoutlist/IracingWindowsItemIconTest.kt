@@ -18,4 +18,9 @@ class IracingWindowsItemIconTest {
             iracingWindowsItemIcon(IracingWindowsReadoutItemKey.VehicleApproach.Root),
         )
     }
+
+    @Test
+    fun `自己ベストラップはタイマーのアイコンを返す`() {
+        assertEquals(MaterialSymbols.TIMER, iracingWindowsItemIcon(IracingWindowsReadoutItemKey.MyBestLap.Root))
+    }
 }

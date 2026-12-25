@@ -1,0 +1,13 @@
+package kurou.kodriver.domain.iracingwindows.model
+
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+
+/**
+ * 音声認識の発話から手動読み上げ項目を選ぶための語句。キーは [iracingWindowsManualReadoutItemDefinitions] と同じ項目キー。
+ * 照合する側は部分一致した語句のうち最も長いものを持つ項目を選ぶこと。同一の語句を複数項目に持たせてはならない。
+ */
+internal val iracingWindowsManualReadoutItemPhrases: Map<String, List<String>> =
+    mapOf(
+        IracingWindowsReadoutItemKey.MyBestLap.Root.value to
+            listOf("自己ベスト", "ベストラップ", "ベストタイム", "自己ベストラップ"),
+    )

@@ -6,7 +6,7 @@
 
 セット詳細で保存した `ManualReadoutSet.hotkeyVirtualKeyCode` は、Windows の
 `ManualReadoutHotkeyRepositoryImpl` が全シミュレーターの設定から観測して登録する。
-押下は `ManualReadoutRequest(simulatorId, setId)` で配信し、LMU・GT7・ACE・ACR Narrator はタブからの依頼と
+押下は `ManualReadoutRequest(simulatorId, setId)` で配信し、LMU・GT7・ACE・ACR・iRacing Narrator はタブからの依頼と
 `merge` して同じ処理へ渡す。自分宛ての保存済みセットの項目と文言を参照し、手動読み上げの判定を使う。
 セット詳細は同じ Repository の登録状態を観測し、競合・失敗時の再試行もセット識別子付きで委譲する。
 Android は非対応実装を使い、キー未割り当て・非対応時は登録状態を表示しない。
@@ -14,13 +14,13 @@ Android は非対応実装を使い、キー未割り当て・非対応時は登
 ### 共通ルール
 
 - 対象は保存済みセットの項目のうち、シミュレーターごとの手動項目一覧（下表）に含まれるものだけとする。
-- 最新値は受信から5秒以内（`NARRATOR_CURRENT_VALUE_MAX_AGE_MS`）のものだけを使う。未受信・受信から5秒超・非有限・範囲外は「データ無し」として扱う。例外は ACE の自己ベストラップで、鮮度を判定しない（下の ACE の補足を参照）。
+- 最新値は受信から5秒以内（`NARRATOR_CURRENT_VALUE_MAX_AGE_MS`）のものだけを使う。未受信・受信から5秒超・非有限・範囲外は「データ無し」として扱う。例外は ACE と iRacing の自己ベストラップで、鮮度を判定しない（下の ACE の補足と iRacing の節を参照）。
 - データ無しの項目は「<項目名>はデータがありません」を保存順に「、」で連結する。各項目を個別に判定し、全項目がデータ無しでも項目ごとの文を連結する（先頭 `MANUAL_READOUT_SET_ITEM_MAX` 件まで）。
 - 本文は保存順に項目の文言を並べ、空欄（空白のみの文言）を除外して「、」で連結した1イベントにまとめる。全項目の文言が空欄なら空文字とする。
 - 文言はセットの `itemTexts` を使い、未保存なら手動専用の既定文言（下表の定数名）を使う。プレースホルダーは既存の `format…ReadoutText` で置換する。
 - 対応項目がない場合は「読み上げる項目がありません」（`MANUAL_READOUT_NO_ITEMS_TEXT`）を読む。
 - 自動読み上げのスイッチ・しきい値・重複抑止・周回内タイミング・警告済み状態（`remainingFuelWarned` 等）は変更しない。手動側は自動のスイッチや判定に従わない。
-- 開始音・ログ・優先度のキーは、LMU・ACE・ACR は先頭の対応項目から決まるキー（手動項目定義の `eventKey`。対応項目がなければ LMU は `RemainingVirtualEnergy.Root`、ACE は `RemainingFuel.Root`、ACR は `BrakeTemperature.Root`）、GT7 は `RemainingFuel.Root` 固定（LMU の詳細は下の補足）。
+- 開始音・ログ・優先度のキーは、LMU・ACE・ACR は先頭の対応項目から決まるキー（手動項目定義の `eventKey`。対応項目がなければ LMU は `RemainingVirtualEnergy.Root`、ACE は `RemainingFuel.Root`、ACR は `BrakeTemperature.Root`）、iRacing は `MyBestLap.Root` 固定、GT7 は `RemainingFuel.Root` 固定（LMU の詳細は下の補足）。
 - 1イベントは手動優先で読み上げ、同じ本文をログに保存する。
 
 ### LMU Windows（12項目）
@@ -66,6 +66,10 @@ GT7 PS5 の補足は次のとおり。
 - 燃料残り周回数は、開始燃料＋総給油量－現在燃料を、完走周回数＋`CURRENT_LAP_CONSUMPTION_WEIGHT`（0.9）で割った平均消費を使い、現在燃料÷平均消費を整数へ切り捨てる。最終受信から5秒以内だけ推定値を使う。テレメトリごとに `determineRemainingFuelLaps` が呼ばれ、有効スイッチの判定より前に燃料追跡が更新されるため、自動読み上げが無効でも手動用の追跡が続く。
 - 空欄テンプレートなら、0周以下やデータ無しでも読まない。
 - GT7 と LMU のキーはそれぞれ `gt7_ps5_`・`lmu_windows_` 接頭辞を持ち衝突しない。
+
+### iRacing Windows（1項目）
+
+「自己ベストラップ」（`IracingWindowsReadoutItemKey.MyBestLap.Root`、`iracing_windows_auto_my_best_lap`）は、最後に受信したテレメトリの `bestLapTimeSeconds` をミリ秒に丸めて読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`「自己ベストラップ {laptime}」）を使う。未受信・0以下は「自己ベストラップはデータがありません」を読む。鮮度は判定せず、iRacing の選択が外れたら値を破棄する。音声認識の語句（「自己ベスト」「ベストラップ」「ベストタイム」「自己ベストラップ」、正は `iracingWindowsManualReadoutItemPhrases`）による依頼は既定文言を開始音なしで読み、音声タブの一覧にもこの語句が出る。
 
 ### ACR Windows（3項目）
 
