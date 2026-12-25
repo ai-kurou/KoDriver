@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -37,6 +38,21 @@ class OtherServerIpDiscoveryDialogTest {
         val expectedCall: String,
         val perform: () -> Unit,
     )
+
+    @Test
+    fun `高さが制限されても選べるように本文をスクロールできる`() {
+        rule.setContent {
+            OtherServerIpDiscoveryDialog(
+                discoveredServers = servers,
+                selectedDiscoveredServer = null,
+                onServerSelected = {},
+                onConfirm = {},
+                onDismiss = {},
+            )
+        }
+
+        rule.onNode(hasScrollAction()).assertExists()
+    }
 
     @Test
     fun `OKとキャンセルのクリックでハプティックとonConfirm又はonDismissが一度ずつ呼ばれる`() {

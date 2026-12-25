@@ -7,6 +7,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,6 +41,21 @@ class OtherConsoleIpDiscoveryDialogTest {
         val expectedCall: String,
         val perform: () -> Unit,
     )
+
+    @Test
+    fun `高さが制限されても選べるように本文をスクロールできる`() {
+        rule.setContent {
+            OtherConsoleIpDiscoveryDialog(
+                discoveredConsoles = consoles,
+                selectedDiscoveredConsole = null,
+                onConsoleSelected = {},
+                onConfirm = {},
+                onDismiss = {},
+            )
+        }
+
+        rule.onNode(hasScrollAction()).assertExists()
+    }
 
     @Test
     fun `一覧の行・OK・キャンセルのクリックで対応するコールバックが呼ばれる`() {
