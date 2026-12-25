@@ -20,7 +20,7 @@ import kurou.kodriver.feature.speechrecognition.SPEECH_RECOGNITION_CHIP_OVERLAY_
 import org.koin.compose.viewmodel.koinViewModel
 
 private const val GITHUB_REPOSITORY_URL = "https://github.com/ai-kurou/KoDriver"
-private const val RELEASE_PAGE_URL = "$GITHUB_REPOSITORY_URL/releases"
+internal const val RELEASE_PAGE_URL = "$GITHUB_REPOSITORY_URL/releases"
 internal const val TTS_ENGINE_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.google.android.tts"
 
 /**

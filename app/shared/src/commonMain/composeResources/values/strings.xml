@@ -49,4 +49,8 @@
     <string name="silent_output_no_device">音声の出力先がありません。スピーカーやイヤホンを接続してください</string>
     <string name="silent_output_muted">端末がミュートされています。読み上げが聞こえません</string>
     <string name="low_volume_dismiss">音量警告を閉じる</string>
+    <string name="app_update_failed_title">更新できませんでした</string>
+    <string name="app_update_failed_body">インストールが完了しませんでした。リリースページからインストーラーをダウンロードして更新できます。</string>
+    <string name="app_update_failed_action">リリースページを開く</string>
+    <string name="app_update_failed_close">閉じる</string>
 </resources>

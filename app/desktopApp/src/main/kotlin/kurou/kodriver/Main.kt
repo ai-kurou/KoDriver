@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.sentry.Sentry
@@ -41,11 +42,13 @@ import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
 import kurou.kodriver.data.AnonymousUserId
 import kurou.kodriver.data.desktopDataModule
 import kurou.kodriver.data.registerReadoutItemKeys
+import kurou.kodriver.data.release.APP_UPDATE_FAILED_ARGUMENT
 import kurou.kodriver.data.release.AppExitRequester
 import kurou.kodriver.data.release.cleanupStaleAppUpdateFiles
 import kurou.kodriver.generated.resources.Res
 import kurou.kodriver.generated.resources.launcher
 import kurou.kodriver.presentation.AppScreen
+import kurou.kodriver.presentation.AppUpdateFailedDialog
 import kurou.kodriver.presentation.DesktopSplashHost
 import kurou.kodriver.presentation.featureModules
 import kurou.kodriver.presentation.rememberMainWindowBounds
@@ -108,10 +111,35 @@ private fun ExitOnRequest(
 }
 
 /**
- * アプリケーションを起動するエントリーポイント。
+ * スプラッシュの後に開くメインウィンドウ。[updateFailed] なら、アプリ内更新の失敗を閉じるまで表示する。
+ */
+@Composable
+private fun MainWindow(
+    state: WindowState,
+    updateFailed: Boolean,
+    onCloseRequest: () -> Unit,
+) {
+    var showUpdateFailed by remember { mutableStateOf(updateFailed) }
+    Window(
+        onCloseRequest = onCloseRequest,
+        title = "KoDriver",
+        state = state,
+        icon = painterResource(Res.drawable.launcher),
+    ) {
+        SideEffect { window.minimumSize = Dimension(600, 500) }
+        AppScreen(
+            overlayContent = {
+                if (showUpdateFailed) AppUpdateFailedDialog(onDismiss = { showUpdateFailed = false })
+            },
+        )
+    }
+}
+
+/**
+ * アプリケーションを起動するエントリーポイント。[args] に [APP_UPDATE_FAILED_ARGUMENT] があれば、更新の失敗を知らせる。
  */
 @OptIn(ExperimentalComposeUiApi::class)
-public fun main() {
+public fun main(args: Array<String>) {
     registerReadoutItemKeys()
     Sentry.init { options ->
         configureSentry(options, appPath = System.getProperty("jpackage.app-path"), appVersion = APP_VERSION)
@@ -140,15 +168,11 @@ public fun main() {
             }
             if (koinReady) ExitOnRequest(requireNotNull(koin).get<AppExitRequester>()) { exitApplication() }
             if (splashFinished && boundsRestored) {
-                Window(
-                    onCloseRequest = { exitApplication() },
-                    title = "KoDriver",
+                MainWindow(
                     state = windowState,
-                    icon = painterResource(Res.drawable.launcher),
-                ) {
-                    SideEffect { window.minimumSize = Dimension(600, 500) }
-                    AppScreen()
-                }
+                    updateFailed = APP_UPDATE_FAILED_ARGUMENT in args,
+                    onCloseRequest = { exitApplication() },
+                )
                 // Narrator Overlay はデスクトップアプリのみの機能（Android版には存在しない）。メインウィンドウと同じ
                 // application スコープ内で開くため、exitApplication() 時にこのウィンドウも一緒に閉じる。
                 // 表示ON/OFFはその他タブの「オーバーレイ設定」で切り替えられる。
