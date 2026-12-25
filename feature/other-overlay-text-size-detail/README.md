@@ -17,15 +17,14 @@
 
 ラジオボタンの選択は共有Repositoryのプレビュー値に即時反映し、実際のオーバーレイで確認できる。
 OKで初めて保存し、保存完了後にプレビューを解除する。キャンセル・ダイアログ外タップ・ViewModel破棄では
-プレビューを解除して保存値に戻す。`selectedOverlayTextSize` はプレビュー込みの適用中のサイズ、
-`pendingOverlayTextSize` はダイアログでの選択値を表す。
+プレビューを解除して保存値に戻す。`pendingOverlayTextSize` はダイアログでの選択値を表す。
 
 ダイアログ破棄時は `DisposableEffect` から `onPreviewStopped()` を呼び、プレビューと未保存の選択を解除する。
 確定した選択が保存中の間は解除せず、保存完了（失敗を含む）までプレビューを維持する。
 保存中に選び直された場合は、ダイアログ破棄時に未保存のプレビューと選択を解除する。
 
 `OtherOverlayTextSizeDetailFlow` は、`ObserveOverlayTextSizeUseCase` の適用中のサイズと
-ViewModel が保持する未保存の選択値を合成する cold Flow。`selectedOverlayTextSize` は適用中のサイズ、
+ViewModel が保持する未保存の選択値を合成する cold Flow。
 `pendingOverlayTextSize` は未保存の選択値があればその値、なければ適用中のサイズを返す。
 ViewModel は `stateIn` による状態共有、未保存の選択値の管理、プレビュー・保存・解除、
 ライフサイクル、エラー・キャンセル処理、保存中の選び直しや離脱との競合制御を担当する。
