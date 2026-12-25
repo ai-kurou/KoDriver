@@ -139,7 +139,7 @@ internal enum class SpeechRecognitionChipState {
 
 /** 聞き取りの状態から、チップの見た目の分類を求める。 */
 internal fun SpeechRecognitionUiState.toChipState(): SpeechRecognitionChipState =
-    when (status) {
+    when (displayStatus) {
         SpeechRecognitionStatus.CommandWaiting -> SpeechRecognitionChipState.CommandWaiting
 
         SpeechRecognitionStatus.PermissionDenied,
@@ -183,7 +183,7 @@ internal fun SpeechRecognitionChip(
 ) {
     val haptic = LocalHapticFeedback.current
     val chipState = uiState.toChipState()
-    val description = stringResource(uiState.status.label())
+    val description = stringResource(uiState.displayStatus.label())
     val colors = MaterialTheme.colorScheme
     val containerColor: Color
     val contentColor: Color
