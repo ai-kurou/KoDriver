@@ -3,7 +3,9 @@
 package kurou.kodriver.feature.autoreadoutlist
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -12,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.defaultRoborazziOptions
 import kurou.kodriver.buildlogic.screenshottest.rememberFoldedVerticalHingeDirective
@@ -116,6 +119,35 @@ class AutoReadoutContentScreenshotTest {
                             onItemSelected = {},
                             onClearSelectedItem = {},
                             windowPosture = rememberNonFlatVerticalHingePosture(),
+                            detailContent = { item -> Text("Detail: $item") },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w673dp-h640dp")
+    fun `幅673dpの折りたたみ端末では一覧を縮めて2ペイン表示`() {
+        captureRoboImage(roborazziOptions = defaultRoborazziOptions) {
+            KoDriverTheme {
+                Surface {
+                    // NavigationRail の分を引いた、この画面に渡る幅
+                    Box(modifier = Modifier.width(593.dp).fillMaxHeight()) {
+                        AutoReadoutContent(
+                            uiState =
+                                AutoReadoutListUiState(
+                                    selectedSimulator = Simulator.LmuWindows,
+                                    items = AutoReadoutListItemType.defaultOrder(Simulator.LmuWindows),
+                                    selectedItem = LmuWindowsAutoReadoutListItemType.Flag,
+                                ),
+                            onMove = { _, _ -> },
+                            onReadoutEnabledChanged = { _, _ -> },
+                            onQueueEnabledChanged = { _, _ -> },
+                            onStartSoundEnabledChanged = { _, _ -> },
+                            onItemSelected = {},
+                            onClearSelectedItem = {},
                             detailContent = { item -> Text("Detail: $item") },
                         )
                     }
