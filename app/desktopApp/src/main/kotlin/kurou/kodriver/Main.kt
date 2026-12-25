@@ -42,6 +42,7 @@ import kurou.kodriver.data.AnonymousUserId
 import kurou.kodriver.data.desktopDataModule
 import kurou.kodriver.data.registerReadoutItemKeys
 import kurou.kodriver.data.release.AppExitRequester
+import kurou.kodriver.data.release.cleanupStaleAppUpdateFiles
 import kurou.kodriver.generated.resources.Res
 import kurou.kodriver.generated.resources.launcher
 import kurou.kodriver.presentation.AppScreen
@@ -116,6 +117,8 @@ public fun main() {
         configureSentry(options, appPath = System.getProperty("jpackage.app-path"), appVersion = APP_VERSION)
     }
     val singleInstanceLock = acquireSingleInstanceLock() ?: return
+    // 二重起動した側が更新中のファイルを消さないよう、ロックの取得後に削除する
+    cleanupStaleAppUpdateFiles()
 
     var koin: Koin? = null
     var server: KoDriverServer? = null

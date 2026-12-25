@@ -51,14 +51,14 @@ class WindowsAppInstallerTest {
 
         assertTrue(script.contains("Wait-Process -Id 1234"))
         assertTrue(script.contains("'/i', '\"C:\\tmp\\it''s.msi\"', '/passive', '/norestart'"))
-        assertTrue(script.contains("-eq 3010"))
-        assertTrue(script.contains("Start-Process -FilePath 'C:\\it''s\\KoDriver.exe'"))
+        val appPath = "'C:\\it''s\\KoDriver.exe'"
+        // 終了コードに関係なく、exe が残っていれば起動し直す
+        assertTrue(script.contains("if (Test-Path -LiteralPath $appPath) { Start-Process -FilePath $appPath }"))
     }
 
     @Test
     fun `再起動するexeが不明ならmsiexecだけを実行する`() {
-        assertFalse(installer(appPath = null).buildScript("a.msi").contains("Start-Process -FilePath 'C"))
-        assertFalse(installer(appPath = null).buildScript("a.msi").contains("if (\$ok)"))
+        assertFalse(installer(appPath = null).buildScript("a.msi").contains("Test-Path"))
     }
 
     @Test

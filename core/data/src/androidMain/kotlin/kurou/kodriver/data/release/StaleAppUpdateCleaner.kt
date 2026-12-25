@@ -3,8 +3,6 @@ package kurou.kodriver.data.release
 import android.content.Context
 import java.io.File
 
-internal const val APP_UPDATE_DIRECTORY_PREFIX = "kodriver-update"
-
 /**
  * アプリ内更新のダウンロード用に作った一時フォルダ（`kodriver-update*`）の取り残しを、キャッシュ領域から削除する。
  *
