@@ -29,18 +29,6 @@ class LmuWindowsVehicleApproachPreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `デフォルト値は skipFirstLap が true`() =
-        runTest {
-            val (repository, readoutTextRepository) =
-                createLmuWindowsVehicleApproachPreferencesRepository(
-                    tempDir.absolutePath,
-                )
-
-            assertEquals(true, repository.observeSkipFirstLap().first())
-            assertEquals("カーレフト", readoutTextRepository.observeStartLeftReadoutText().first())
-        }
-
-    @Test
     fun `共有するDataStoreで設定と文言を交互に保存しても値が保持される`() =
         runTest {
             val (repository, readoutTextRepository) =

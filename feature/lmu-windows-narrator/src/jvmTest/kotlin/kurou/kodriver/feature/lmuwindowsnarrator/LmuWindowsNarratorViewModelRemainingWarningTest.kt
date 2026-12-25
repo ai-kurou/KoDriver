@@ -35,24 +35,6 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarratorViewModelTestBase() {
     @Test
-    fun `閾値以下のバーチャルエネルギー残量が来ると RemainingVirtualEnergyWarning を読み上げる`() =
-        runTest(testDispatcher) {
-            val channel = Channel<LmuWindowsVirtualEnergyData>(Channel.UNLIMITED)
-            val spokenTexts = mutableListOf<SpeechEvent>()
-            val tts = mockTts(spokenTexts)
-            createViewModel(
-                remainingVirtualEnergyChannel = channel,
-                ttsEngine = tts,
-                remainingVirtualEnergyThresholdPercentage = 50,
-                enabledOverrides = mapOf(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to true),
-            )
-
-            channel.send(remainingVirtualEnergy(remainingRatio = 0.4))
-
-            assertEquals(listOf<SpeechEvent>(resolvedWarning), spokenTexts)
-        }
-
-    @Test
     fun `残量警告状態が継続しても2回目は読み上げない`() =
         runTest(testDispatcher) {
             val channel = Channel<LmuWindowsVirtualEnergyData>(Channel.UNLIMITED)

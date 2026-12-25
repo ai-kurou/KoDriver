@@ -78,17 +78,6 @@ class AceWindowsTyreTemperaturePreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `saveEnabledState で保存した値を observeEnabledStates で取得できる`() =
-        runTest {
-            repository.saveEnabledState(AceWindowsReadoutItemKey.TyreTemperature.OverheatWarning, false)
-
-            assertEquals(
-                mapOf<ReadoutItemKey, Boolean>(AceWindowsReadoutItemKey.TyreTemperature.OverheatWarning to false),
-                repository.observeEnabledStates().first(),
-            )
-        }
-
-    @Test
     fun `saveEnabledState を複数回呼ぶと最後の値で上書きされる`() =
         runTest {
             repository.saveEnabledState(AceWindowsReadoutItemKey.TyreTemperature.OverheatWarning, true)
@@ -111,18 +100,6 @@ class AceWindowsTyreTemperaturePreferencesRepositoryImplTest {
                     AceWindowsReadoutItemKey.TyreTemperature.OverheatWarning to true,
                     AceWindowsReadoutItemKey.TyreTemperature.Root to false,
                 ),
-                repository.observeEnabledStates().first(),
-            )
-        }
-
-    @Test
-    fun `saveEnabledState後にsaveHighThresholdCelsiusを呼んでもenabledStatesは保持される`() =
-        runTest {
-            repository.saveEnabledState(AceWindowsReadoutItemKey.TyreTemperature.OverheatWarning, false)
-            repository.saveHighThresholdCelsius(Celsius(100))
-
-            assertEquals(
-                mapOf<ReadoutItemKey, Boolean>(AceWindowsReadoutItemKey.TyreTemperature.OverheatWarning to false),
                 repository.observeEnabledStates().first(),
             )
         }

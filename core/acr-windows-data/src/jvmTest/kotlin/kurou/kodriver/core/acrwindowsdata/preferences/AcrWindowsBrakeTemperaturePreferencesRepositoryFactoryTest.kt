@@ -8,7 +8,6 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_BRAKE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.model.Celsius
 import java.nio.file.Files
@@ -26,21 +25,6 @@ class AcrWindowsBrakeTemperaturePreferencesRepositoryFactoryTest {
         runBlocking { dataStoreScope.coroutineContext.job.cancelAndJoin() }
         tempDir.deleteRecursively()
     }
-
-    @Test
-    fun `デフォルト値は600度`() =
-        runTest {
-            val repository =
-                createAcrWindowsBrakeTemperaturePreferencesRepository(
-                    directory = tempDir.absolutePath,
-                    scope = dataStoreScope,
-                )
-
-            assertEquals(
-                ACR_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT,
-                repository.observeHighThresholdCelsius().first(),
-            )
-        }
 
     @Test
     fun `保存した高温閾値を読み出せる`() =

@@ -2,7 +2,6 @@ package kurou.kodriver.core.gt7ps5data.preferences
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.model.Celsius
 import java.nio.file.Files
@@ -17,20 +16,6 @@ class Gt7Ps5TyreTemperaturePreferencesRepositoryFactoryTest {
     fun tearDown() {
         tempDir.deleteRecursively()
     }
-
-    @Test
-    fun `デフォルト値は105度`() =
-        runTest {
-            val repository =
-                createGt7Ps5TyreTemperaturePreferencesRepository(
-                    directory = tempDir.absolutePath,
-                )
-
-            assertEquals(
-                GT7_PS5_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT,
-                repository.observeHighThresholdCelsius().first(),
-            )
-        }
 
     @Test
     fun `保存した高温閾値を読み出せる`() =

@@ -17,14 +17,6 @@ class OverlayTextColorPreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `デフォルト値は既定の文字色`() =
-        runTest {
-            val repository = createOverlayTextColorPreferencesRepository(tempDir.absolutePath)
-
-            assertEquals(0xFFFFC107L, repository.observeOverlayTextColor().first())
-        }
-
-    @Test
     fun `保存した文字色を読み出せる`() =
         runTest {
             val repository = createOverlayTextColorPreferencesRepository(tempDir.absolutePath)

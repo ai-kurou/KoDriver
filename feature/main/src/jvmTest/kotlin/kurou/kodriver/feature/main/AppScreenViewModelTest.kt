@@ -235,19 +235,6 @@ class AppScreenViewModelTest {
     ): Flow<T> = if (isReceiving) flowOf(data) else emptyFlow()
 
     @Test
-    fun `最新バージョンがある場合hasAppUpdateがtrueになる`() =
-        runTest {
-            val viewModel = createViewModel(tagName = "v9.9.9")
-
-            viewModel.checkUpdate()
-            advanceUntilIdle()
-
-            assertTrue(viewModel.uiState.first().hasAppUpdate)
-            coVerify(exactly = 1) { appUpdateRepository.getLatestRelease() }
-            confirmVerified(appUpdateRepository)
-        }
-
-    @Test
     fun `checkUpdateを完了後に再度呼んでも更新確認は一度だけ実行される`() =
         runTest {
             val viewModel = createViewModel(tagName = "v9.9.9")

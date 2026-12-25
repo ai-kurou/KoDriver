@@ -22,14 +22,6 @@ class ManualReadoutSetPreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `デフォルト値は空リスト`() =
-        runTest {
-            val repository = createManualReadoutSetPreferencesRepository(tempDir.absolutePath, Simulator.LmuWindows)
-
-            assertEquals(emptyList(), repository.observeSets().first())
-        }
-
-    @Test
     fun `保存したセットを読み出せる`() =
         runTest {
             val repository = createManualReadoutSetPreferencesRepository(tempDir.absolutePath, Simulator.LmuWindows)

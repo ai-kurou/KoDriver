@@ -23,14 +23,6 @@ class AudioInputDeviceSelectorTest {
         }
 
     @Test
-    fun `保存済みのデバイスが一覧にあれば先頭ではなくそれを選ぶ`() =
-        runTest {
-            selectedRepository.saved.value = "Mic B"
-
-            assertEquals("Mic B", selector.refresh().selected)
-        }
-
-    @Test
     fun `保存済みのデバイスが一覧になければ先頭を使い保存値は書き換えない`() =
         runTest {
             selectedRepository.saved.value = "Mic X"

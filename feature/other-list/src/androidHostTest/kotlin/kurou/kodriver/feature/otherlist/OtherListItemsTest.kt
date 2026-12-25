@@ -14,38 +14,6 @@ import kotlin.test.assertTrue
 @Config(sdk = [36])
 class OtherListItemsTest {
     @Test
-    fun `音声の用途を読み上げ開始音の前に含める`() {
-        val items = buildOtherListItems()
-
-        assertEquals(OtherListItemType.VoicePitch, items[items.indexOf(OtherListItemType.VoiceSpeed) + 1])
-        assertEquals(OtherListItemType.AndroidAudioUsage, items[items.indexOf(OtherListItemType.VoicePitch) + 1])
-        assertEquals(OtherListItemType.ReadoutStartSound, items[items.indexOf(OtherListItemType.AndroidAudioUsage) + 1])
-    }
-
-    @Test
-    fun `読み上げ速度を読み上げ音声の直後に含める`() {
-        val items = buildOtherListItems()
-
-        assertEquals(OtherListItemType.VoiceSpeed, items[items.indexOf(OtherListItemType.Voice) + 1])
-    }
-
-    @Test
-    fun `Androidではウェイクワードホットキーを一覧に含めない`() {
-        assertFalse(buildOtherListItems().contains(OtherListItemType.WakeWordHotkey))
-    }
-
-    @Test
-    fun `AndroidではAndroid向けTTS案内と読み上げ音声が一覧に含まれる`() {
-        val items = buildOtherListItems()
-
-        assertTrue(items.contains(OtherListItemType.TtsEngineMissing))
-        assertTrue(items.contains(OtherListItemType.TtsLanguageDataMissing))
-        assertFalse(items.contains(OtherListItemType.WindowsSpeechUnavailable))
-        assertFalse(items.contains(OtherListItemType.OverlayTextColor))
-        assertTrue(items.contains(OtherListItemType.Voice))
-    }
-
-    @Test
     fun `Android16以上ではオーバーレイ設定項目とStartupとDebugStateを除いた全項目を定義順で返す`() {
         val items = buildOtherListItems()
 

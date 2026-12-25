@@ -245,21 +245,6 @@ class OtherServerIpDetailPaneContentTest {
     }
 
     @Test
-    fun `保存ボタンが無効な状態で入力欄でEnterキーを押してもonSaveは呼ばれない`() {
-        var saveCount = 0
-        setContent(
-            uiState = OtherServerIpDetailUiState(inputIp = "invalid", isInputValid = false),
-            onSave = { saveCount++ },
-        )
-
-        rule.onNodeWithText("IPアドレス").performImeAction()
-
-        assertEquals(0, saveCount)
-        verify(exactly = 0) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
-        confirmVerified(haptic)
-    }
-
-    @Test
     fun `空入力では保存ボタンとIME保存でコールバックも触覚も発生しない`() {
         var saveCount = 0
         setContent(

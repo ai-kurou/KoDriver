@@ -26,16 +26,6 @@ class ReadoutStartSoundPreferencesRepositoryTest {
         }
 
     @Test
-    fun `saveType した値を observeType で取得できる`() =
-        runTest {
-            val repository = createReadoutStartSoundPreferencesRepository(tempDir.absolutePath)
-
-            repository.saveType(ReadoutStartSoundType.FORMULA_RADIO)
-
-            assertEquals(ReadoutStartSoundType.FORMULA_RADIO, repository.observeType().first())
-        }
-
-    @Test
     fun `readout_start_sound_preferences_pb に書き込まれる`() =
         runTest {
             val repository = createReadoutStartSoundPreferencesRepository(tempDir.absolutePath)

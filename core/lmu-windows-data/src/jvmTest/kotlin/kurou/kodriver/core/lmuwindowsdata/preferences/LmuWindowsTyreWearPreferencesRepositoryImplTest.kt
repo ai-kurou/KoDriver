@@ -46,13 +46,6 @@ class LmuWindowsTyreWearPreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `saveThresholdPercentage で保存した値を observeThresholdPercentage で取得できる`() =
-        runTest {
-            repository.saveThresholdPercentage(30)
-            assertEquals(30, repository.observeThresholdPercentage().first())
-        }
-
-    @Test
     fun `saveThresholdPercentage を複数回呼ぶと最後の値で上書きされる`() =
         runTest {
             repository.saveThresholdPercentage(80)

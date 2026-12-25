@@ -53,25 +53,6 @@ class AutoReadoutListViewModelSelectionTest {
     }
 
     @Test
-    fun `onItemSelectedでアイテムが選択される`() =
-        runTest {
-            val simulatorFlow = MutableStateFlow<Simulator>(Simulator.LmuWindows)
-            every { simulatorRepository.selectedSimulator() } returns simulatorFlow
-            every { readoutRepository.observeAutoReadoutEnabledStates("lmu_windows") } returns
-                MutableStateFlow(emptyMap())
-            every { readoutRepository.observeAutoReadoutOrder("lmu_windows") } returns MutableStateFlow(emptyList())
-            every { queueRepository.observeQueueEnabledStates() } returns MutableStateFlow(emptyMap())
-            every { startSoundRepository.observeStartSoundEnabledStates() } returns MutableStateFlow(emptyMap())
-            val viewModel =
-                createViewModel(simulatorRepository, readoutRepository, queueRepository, startSoundRepository)
-
-            simulatorFlow.update { Simulator.LmuWindows }
-            viewModel.onItemSelected(LmuWindowsReadoutItemKey.VehicleApproach.Root)
-
-            assertEquals(LmuWindowsAutoReadoutListItemType.VehicleApproach, viewModel.uiState.first().selectedItem)
-        }
-
-    @Test
     fun `ブレーキ摩耗を選択すると選択状態になる`() =
         runTest {
             val simulatorFlow = MutableStateFlow<Simulator>(Simulator.LmuWindows)

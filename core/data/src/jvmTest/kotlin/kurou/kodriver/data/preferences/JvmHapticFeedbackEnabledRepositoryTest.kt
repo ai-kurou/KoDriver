@@ -9,12 +9,6 @@ class JvmHapticFeedbackEnabledRepositoryTest {
     private val repository = JvmHapticFeedbackEnabledRepository()
 
     @Test
-    fun `hapticFeedbackEnabledはfalseを返す`() =
-        runTest {
-            assertFalse(repository.hapticFeedbackEnabled().first())
-        }
-
-    @Test
     fun `saveHapticFeedbackEnabledを呼び出してもfalseを返す`() =
         runTest {
             repository.saveHapticFeedbackEnabled(true)

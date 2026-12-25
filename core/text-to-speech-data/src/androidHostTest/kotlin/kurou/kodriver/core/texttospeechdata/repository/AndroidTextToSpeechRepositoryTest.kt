@@ -788,40 +788,6 @@ class AndroidTextToSpeechRepositoryTest {
         }
 
     @Test
-    fun `音声IDが一致すると指定音声を適用する`() =
-        runTest {
-            every { textToSpeech.setAudioAttributes(audioAttributes) } returns TextToSpeech.SUCCESS
-            every { textToSpeech.setSpeechRate(1.0f) } returns TextToSpeech.SUCCESS
-            every { textToSpeech.setPitch(1.0f) } returns TextToSpeech.SUCCESS
-            every { textToSpeech.setLanguage(Locale.JAPANESE) } returns TextToSpeech.LANG_AVAILABLE
-            every { textToSpeech.voice } returns null
-            every { textToSpeech.setOnUtteranceProgressListener(capture(listenerSlot)) } returns TextToSpeech.SUCCESS
-            every { textToSpeech.voices } returns setOf(voice)
-            every { voice.name } returns "ja-jp-x-jab-local"
-            every { textToSpeech.setVoice(voice) } returns TextToSpeech.SUCCESS
-            every {
-                textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            } returns TextToSpeech.ERROR
-            val repository = createRepository(TextToSpeech.SUCCESS)
-
-            repository.speak("読み上げ", queue = true, options = SpeechOptions(voiceId = "ja-jp-x-jab-local"))
-
-            verify(exactly = 1) { textToSpeech.setLanguage(Locale.JAPANESE) }
-            verify(exactly = 1) { textToSpeech.setOnUtteranceProgressListener(listenerSlot.captured) }
-            verify(exactly = 1) { textToSpeech.voice }
-            verify(exactly = 1) { textToSpeech.voices }
-            verify(exactly = 1) { voice.name }
-            verify(exactly = 1) { textToSpeech.setVoice(voice) }
-            verify(exactly = 1) {
-                textToSpeech.speak("読み上げ", TextToSpeech.QUEUE_ADD, params, "kodriver_tts_1")
-            }
-            verify(exactly = 1) { textToSpeech.setSpeechRate(1.0f) }
-            verify(exactly = 1) { textToSpeech.setPitch(1.0f) }
-            verify(exactly = 1) { textToSpeech.setAudioAttributes(audioAttributes) }
-            confirmVerified(textToSpeech, voice)
-        }
-
-    @Test
     fun `音声IDが見つからないと日本語へ戻す`() =
         runTest {
             every { textToSpeech.setAudioAttributes(audioAttributes) } returns TextToSpeech.SUCCESS

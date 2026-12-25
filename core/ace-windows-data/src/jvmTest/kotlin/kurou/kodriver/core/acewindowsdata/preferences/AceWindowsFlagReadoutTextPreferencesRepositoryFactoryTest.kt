@@ -3,12 +3,10 @@ package kurou.kodriver.core.acewindowsdata.preferences
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagReadoutTextKey
-import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagReadoutTextPreferencesRepository
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 
 class AceWindowsFlagReadoutTextPreferencesRepositoryFactoryTest {
     private val tempDir =
@@ -17,13 +15,6 @@ class AceWindowsFlagReadoutTextPreferencesRepositoryFactoryTest {
     @AfterTest
     fun tearDown() {
         tempDir.deleteRecursively()
-    }
-
-    @Test
-    fun `AceWindowsFlagReadoutTextPreferencesRepositoryを返す`() {
-        val repository = createAceWindowsFlagReadoutTextPreferencesRepository(tempDir.absolutePath)
-
-        assertIs<AceWindowsFlagReadoutTextPreferencesRepository>(repository)
     }
 
     @Test

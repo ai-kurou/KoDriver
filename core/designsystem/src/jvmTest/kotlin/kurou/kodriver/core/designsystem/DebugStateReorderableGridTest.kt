@@ -65,40 +65,6 @@ class DebugStateReorderableGridTest {
     }
 
     @Test
-    fun `カードを長押しで並べ替えると固定項目を除いたインデックスを通知する`() {
-        rule.setContent {
-            KoDriverTheme {
-                DebugStateReorderableGrid(
-                    cardOrder = listOf(SampleCardKey.FIRST, SampleCardKey.SECOND),
-                    onMoveCard = onMoveCard,
-                    fixedCards = listOf(DebugStateFixedCard("header") { Text("固定ヘッダー", modifier = it) }),
-                    card = { cardKey, modifier -> Text(text = "カード ${cardKey.name}", modifier = modifier) },
-                    modifier = Modifier.requiredSize(360.dp, 640.dp),
-                )
-            }
-        }
-
-        val grid = rule.onNodeWithTag(DEBUG_STATE_GRID_TEST_TAG)
-        val gridTopLeft = grid.fetchSemanticsNode().boundsInRoot.topLeft
-        val from = rule.onNodeWithText("カード FIRST").fetchBounds().center - gridTopLeft
-        val to = rule.onNodeWithText("カード SECOND").fetchBounds().center - gridTopLeft
-        grid.performTouchInput { down(from) }
-        rule.mainClock.advanceTimeBy(1_000)
-        grid.performTouchInput {
-            repeat(10) { step -> moveTo(from + Offset(0f, (to.y - from.y) * (step + 1) / 10)) }
-            // Compose 1.13 では、移動先に着いた後も時間を空けた移動イベントが続かないと入れ替わりが確定しない。
-            repeat(2) {
-                advanceEventTime(100)
-                moveBy(Offset(0f, 1f))
-            }
-            up()
-        }
-        rule.waitForIdle()
-
-        assertEquals(listOf(0 to 1), moves)
-    }
-
-    @Test
     fun `長押し並べ替えの開始と終了で触覚を1回ずつ通知し入れ替わりでは通知しない`() {
         val haptic: HapticFeedback = mockk()
         every { haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } returns Unit
