@@ -19,13 +19,11 @@ import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,7 +39,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.predictiveBackDetailPane
-import kurou.kodriver.core.designsystem.shouldCollapseDetailPane
+import kurou.kodriver.core.designsystem.singlePaneIfTabletop
 import kurou.kodriver.core.designsystem.takeUnlessHinged
 import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -107,7 +105,7 @@ internal fun AutoReadoutContent(
                     hasSelectedItem = uiState.selectedItem != null,
                     scaffoldDirective = scaffoldDirective,
                     windowSizeClass = windowSizeClass,
-                ),
+                ).singlePaneIfTabletop(windowPosture),
             initialDestinationHistory = initialDestinationHistory(hasSelectedItem = uiState.selectedItem != null),
         )
     val scope = rememberCoroutineScope()
@@ -136,13 +134,12 @@ internal fun AutoReadoutContent(
             initialAnchoredIndex = 0,
         )
 
-    LaunchedEffect(uiState.selectedItem) {
+    // scaffoldState は navigateTo を呼ぶまで更新されないため、選択が同じままペイン数が変わった場合にも反映させる
+    LaunchedEffect(uiState.selectedItem, navigator.scaffoldDirective.maxHorizontalPartitions) {
         navigator.navigateTo(
             if (uiState.selectedItem != null) ListDetailPaneScaffoldRole.Detail else ListDetailPaneScaffoldRole.List,
         )
     }
-
-    CollapseDetailPaneEffect(windowPosture = windowPosture, onClearSelectedItem = onClearSelectedItem)
 
     backHandler(navigator.canNavigateBack(), { predictiveBackProgress = it }) { navigateBack() }
 
@@ -204,24 +201,6 @@ internal fun AutoReadoutContent(
                 }
             },
         )
-    }
-}
-
-/**
- * テーブルトップ姿勢や、縦ヒンジが完全には平らに開いていない姿勢では、
- * detailPaneを表示する幅が確保できず潰れて表示されてしまうため、
- * listPaneの選択を解除して一覧のみの表示に戻す。
- */
-@Composable
-private fun CollapseDetailPaneEffect(
-    windowPosture: Posture,
-    onClearSelectedItem: () -> Unit,
-) {
-    val currentOnClearSelectedItem by rememberUpdatedState(onClearSelectedItem)
-    SideEffect(windowPosture.shouldCollapseDetailPane) {
-        if (windowPosture.shouldCollapseDetailPane) {
-            currentOnClearSelectedItem()
-        }
     }
 }
 

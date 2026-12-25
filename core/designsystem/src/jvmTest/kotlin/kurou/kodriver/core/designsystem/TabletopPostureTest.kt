@@ -3,12 +3,12 @@ package kurou.kodriver.core.designsystem
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.HingeInfo
 import androidx.compose.material3.adaptive.Posture
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 class TabletopPostureTest {
@@ -47,34 +47,28 @@ class TabletopPostureTest {
     }
 
     @Test
-    fun `shouldCollapseDetailPaneがtrueになる姿勢`() {
-        listOf(
-            Posture(isTabletop = true, hingeList = emptyList()),
-            Posture(isTabletop = false, hingeList = listOf(verticalSeparatingHinge(isFlat = false))),
-        ).forEachIndexed { index, posture -> assertTrue(posture.shouldCollapseDetailPane, "ケース$index") }
+    fun `singlePaneIfTabletopはテーブルトップ姿勢のときだけ1ペインにする`() {
+        val directive =
+            PaneScaffoldDirective(
+                maxHorizontalPartitions = 2,
+                horizontalPartitionSpacerSize = 0.dp,
+                maxVerticalPartitions = 1,
+                verticalPartitionSpacerSize = 0.dp,
+                defaultPanePreferredWidth = 360.dp,
+                excludedBounds = emptyList(),
+            )
+        val halfOpenedVerticalHinge = Posture(hingeList = listOf(verticalSeparatingHinge(isFlat = false)))
+
+        assertEquals(1, directive.singlePaneIfTabletop(Posture(isTabletop = true)).maxHorizontalPartitions)
+        assertEquals(2, directive.singlePaneIfTabletop(halfOpenedVerticalHinge).maxHorizontalPartitions)
     }
 
-    @Test
-    fun `shouldCollapseDetailPaneがfalseになる姿勢`() {
-        listOf(
-            Posture(isTabletop = false, hingeList = emptyList()),
-            Posture(isTabletop = false, hingeList = listOf(verticalSeparatingHinge(isFlat = true))),
-            Posture(
-                isTabletop = false,
-                hingeList = listOf(verticalSeparatingHinge(isFlat = false, isSeparating = false)),
-            ),
-        ).forEachIndexed { index, posture -> assertFalse(posture.shouldCollapseDetailPane, "ケース$index") }
-    }
-
-    private fun verticalSeparatingHinge(
-        isFlat: Boolean,
-        isSeparating: Boolean = true,
-    ): HingeInfo =
+    private fun verticalSeparatingHinge(isFlat: Boolean): HingeInfo =
         HingeInfo(
             bounds = Rect(left = 400f, top = 0f, right = 420f, bottom = 800f),
             isFlat = isFlat,
             isVertical = true,
-            isSeparating = isSeparating,
+            isSeparating = true,
             isOccluding = false,
         )
 
