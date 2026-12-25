@@ -25,6 +25,23 @@ class StaleAppUpdateCleanerTest {
     }
 
     @Test
+    fun `引数を省くとOSの一時フォルダから削除する`() {
+        val tempDir = Files.createTempDirectory("cleaner-test").toFile()
+        val original = System.getProperty("java.io.tmpdir")
+        try {
+            val stale = File(tempDir, "kodriver-update123").apply { mkdir() }
+            System.setProperty("java.io.tmpdir", tempDir.absolutePath)
+
+            cleanupStaleAppUpdateFiles()
+
+            assertFalse(stale.exists())
+        } finally {
+            System.setProperty("java.io.tmpdir", original)
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `一時フォルダが存在しなくても何もしない`() {
         val missing = File(Files.createTempDirectory("cleaner-test").toFile().apply { delete() }, "missing")
 
