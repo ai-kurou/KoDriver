@@ -91,7 +91,6 @@ private fun TelemetryLogDetailContentPreview() {
         TelemetryLogDetailContent(
             uiState =
                 TelemetryLogDetailUiState(
-                    logId = 1L,
                     items =
                         listOf(
                             TelemetryLogDetailItemUiState(

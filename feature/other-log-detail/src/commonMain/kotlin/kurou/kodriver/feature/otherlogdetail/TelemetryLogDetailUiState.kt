@@ -1,7 +1,6 @@
 package kurou.kodriver.feature.otherlogdetail
 
 internal data class TelemetryLogDetailUiState(
-    val logId: Long? = null,
     val items: List<TelemetryLogDetailItemUiState> = emptyList(),
 )
 

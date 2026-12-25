@@ -12,7 +12,6 @@ internal class OtherOverlayTextSizeDetailFlow(
     val uiState: Flow<OtherOverlayTextSizeDetailUiState> =
         combine(observedOverlayTextSize, pendingOverlayTextSize) { observed, pending ->
             OtherOverlayTextSizeDetailUiState(
-                selectedOverlayTextSize = observed,
                 pendingOverlayTextSize = pending ?: observed,
             )
         }

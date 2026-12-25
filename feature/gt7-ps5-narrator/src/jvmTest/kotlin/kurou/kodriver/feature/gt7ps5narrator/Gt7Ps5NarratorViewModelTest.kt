@@ -272,7 +272,6 @@ class Gt7Ps5NarratorViewModelTest {
                 telemetry =
                     Gt7Ps5TelemetryData(
                         1,
-                        1,
                         90_000,
                         Gt7Ps5FuelUnit(50f),
                         Gt7Ps5FuelUnit(100f),
@@ -295,7 +294,7 @@ class Gt7Ps5NarratorViewModelTest {
             assertManualReadout(
                 false,
                 selectedTemperature = true,
-                telemetry = Gt7Ps5TelemetryData(1, 1, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
+                telemetry = Gt7Ps5TelemetryData(1, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
                 ageMs = 5_001L,
                 expectedText = "タイヤ温度はデータがありません",
             )
@@ -308,7 +307,7 @@ class Gt7Ps5NarratorViewModelTest {
                 true,
                 selectedBestLap = true,
                 template = "ベスト{laptime}",
-                telemetry = Gt7Ps5TelemetryData(1, 1, 83_456, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
+                telemetry = Gt7Ps5TelemetryData(1, 83_456, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
                 ageMs = 5_000L,
                 expectedText = "ベスト1分23秒456",
             )
@@ -327,7 +326,7 @@ class Gt7Ps5NarratorViewModelTest {
             assertManualReadout(
                 false,
                 selectedBestLap = true,
-                telemetry = Gt7Ps5TelemetryData(1, 1, 83_456, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
+                telemetry = Gt7Ps5TelemetryData(1, 83_456, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
                 ageMs = 5_001L,
                 expectedText = "自己ベストラップはデータがありません",
             )
@@ -339,7 +338,7 @@ class Gt7Ps5NarratorViewModelTest {
             assertManualReadout(
                 false,
                 selectedBestLap = true,
-                telemetry = Gt7Ps5TelemetryData(1, 1, -1, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
+                telemetry = Gt7Ps5TelemetryData(1, -1, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
                 expectedText = "自己ベストラップはデータがありません",
             )
         }
@@ -350,8 +349,8 @@ class Gt7Ps5NarratorViewModelTest {
             assertManualReadout(
                 false,
                 selectedLaps = true,
-                initialTelemetry = Gt7Ps5TelemetryData(1, 1, 90_000, Gt7Ps5FuelUnit(100f), Gt7Ps5FuelUnit(100f)),
-                telemetry = Gt7Ps5TelemetryData(3, 5, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
+                initialTelemetry = Gt7Ps5TelemetryData(1, 90_000, Gt7Ps5FuelUnit(100f), Gt7Ps5FuelUnit(100f)),
+                telemetry = Gt7Ps5TelemetryData(3, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
                 ageMs = 5_000L,
                 expectedText = "燃料は残り約2周",
             )
@@ -363,8 +362,8 @@ class Gt7Ps5NarratorViewModelTest {
             assertManualReadout(
                 false,
                 selectedLaps = true,
-                initialTelemetry = Gt7Ps5TelemetryData(1, 1, 90_000, Gt7Ps5FuelUnit(100f), Gt7Ps5FuelUnit(100f)),
-                telemetry = Gt7Ps5TelemetryData(3, 5, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
+                initialTelemetry = Gt7Ps5TelemetryData(1, 90_000, Gt7Ps5FuelUnit(100f), Gt7Ps5FuelUnit(100f)),
+                telemetry = Gt7Ps5TelemetryData(3, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
                 ageMs = 5_001L,
                 expectedText = "燃料残り周回数はデータがありません",
             )
@@ -376,7 +375,7 @@ class Gt7Ps5NarratorViewModelTest {
             assertManualReadout(
                 true,
                 selectedLaps = true,
-                telemetry = Gt7Ps5TelemetryData(1, 1, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
+                telemetry = Gt7Ps5TelemetryData(1, 90_000, Gt7Ps5FuelUnit(50f), Gt7Ps5FuelUnit(100f)),
                 expectedText = "燃料残り周回数はデータがありません",
             )
         }
@@ -394,7 +393,7 @@ class Gt7Ps5NarratorViewModelTest {
                 true,
                 selectedFuel = true,
                 template = "残り{percent}%",
-                telemetry = Gt7Ps5TelemetryData(1, 5, 90_000, Gt7Ps5FuelUnit(21.25f), Gt7Ps5FuelUnit(50f)),
+                telemetry = Gt7Ps5TelemetryData(1, 90_000, Gt7Ps5FuelUnit(21.25f), Gt7Ps5FuelUnit(50f)),
                 ageMs = 5_000L,
                 expectedText = "残り43%",
             )
@@ -406,7 +405,7 @@ class Gt7Ps5NarratorViewModelTest {
             assertManualReadout(
                 false,
                 selectedFuel = true,
-                telemetry = Gt7Ps5TelemetryData(1, 5, 90_000, Gt7Ps5FuelUnit(42f), Gt7Ps5FuelUnit(100f)),
+                telemetry = Gt7Ps5TelemetryData(1, 90_000, Gt7Ps5FuelUnit(42f), Gt7Ps5FuelUnit(100f)),
                 ageMs = 5_001L,
                 expectedText = "燃料残量はデータがありません",
             )
@@ -418,7 +417,7 @@ class Gt7Ps5NarratorViewModelTest {
             assertManualReadout(
                 false,
                 selectedFuel = true,
-                telemetry = Gt7Ps5TelemetryData(1, 5, 90_000, Gt7Ps5FuelUnit(0f), Gt7Ps5FuelUnit(100f)),
+                telemetry = Gt7Ps5TelemetryData(1, 90_000, Gt7Ps5FuelUnit(0f), Gt7Ps5FuelUnit(100f)),
                 expectedText = "燃料は残り0%",
             )
         }
@@ -868,7 +867,7 @@ class Gt7Ps5NarratorViewModelTest {
             val viewModel = createViewModel(channel, ttsEngine, currentTimeMs = { 100L })
             try {
                 runCurrent()
-                channel.send(Gt7Ps5TelemetryData(1, 5, 90_000, Gt7Ps5FuelUnit(42f), Gt7Ps5FuelUnit(100f)))
+                channel.send(Gt7Ps5TelemetryData(1, 90_000, Gt7Ps5FuelUnit(42f), Gt7Ps5FuelUnit(100f)))
                 runCurrent()
                 selected.value = Simulator.LmuWindows
                 runCurrent()
@@ -1063,7 +1062,7 @@ class Gt7Ps5NarratorViewModelTest {
             assertEquals(
                 true,
                 telemetryJsons.single().contains(
-                    """"previousTelemetry":{"lapCount":0,"lapsInRace":0,"bestLapTimeMs":60000,""" +
+                    """"previousTelemetry":{"lapCount":0,"bestLapTimeMs":60000,""" +
                         """"gasLevel":0.0,"gasCapacity":100.0,"carCategory":"",""" +
                         """"tyreTemperature":{"frontLeftCelsius":0.0,"frontRightCelsius":0.0,""" +
                         """"rearLeftCelsius":0.0,"rearRightCelsius":0.0}}""",
@@ -1072,7 +1071,7 @@ class Gt7Ps5NarratorViewModelTest {
             assertEquals(
                 true,
                 telemetryJsons.single().contains(
-                    """"telemetry":{"lapCount":0,"lapsInRace":0,"bestLapTimeMs":59000,""" +
+                    """"telemetry":{"lapCount":0,"bestLapTimeMs":59000,""" +
                         """"gasLevel":0.0,"gasCapacity":100.0,"carCategory":"",""" +
                         """"tyreTemperature":{"frontLeftCelsius":0.0,"frontRightCelsius":0.0,""" +
                         """"rearLeftCelsius":0.0,"rearRightCelsius":0.0}}""",
@@ -2348,7 +2347,6 @@ class Gt7Ps5NarratorViewModelTest {
 private fun gt7Telemetry(bestLapTimeMs: Int) =
     Gt7Ps5TelemetryData(
         lapCount = 0,
-        lapsInRace = 0,
         bestLapTimeMs = bestLapTimeMs,
         gasLevel = Gt7Ps5FuelUnit(0f),
         gasCapacity = Gt7Ps5FuelUnit(100f),
@@ -2361,7 +2359,6 @@ private fun gt7Telemetry(
     bestLapTimeMs: Int = 30_000,
 ) = Gt7Ps5TelemetryData(
     lapCount = lapCount,
-    lapsInRace = 5,
     bestLapTimeMs = bestLapTimeMs,
     gasLevel = Gt7Ps5FuelUnit(gasLevel),
     gasCapacity = Gt7Ps5FuelUnit(gasCapacity),
@@ -2370,7 +2367,6 @@ private fun gt7Telemetry(
 private fun gt7Telemetry(tyreTemperature: Gt7Ps5TyreTemperatureData) =
     Gt7Ps5TelemetryData(
         lapCount = 0,
-        lapsInRace = 0,
         bestLapTimeMs = 30_000,
         gasLevel = Gt7Ps5FuelUnit(0f),
         gasCapacity = Gt7Ps5FuelUnit(100f),

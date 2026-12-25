@@ -9,7 +9,6 @@ internal data class IracingWindowsVarBuf(
 /** 共有メモリ先頭のヘッダーのうち、読み取りに使う値。 */
 internal data class IracingWindowsHeader(
     val status: Int,
-    val tickRate: Int,
     val numVars: Int,
     val varHeaderOffset: Int,
     val bufLen: Int,

@@ -11,7 +11,6 @@ internal class OtherOverlayTextColorDetailFlow(
     val uiState: Flow<OtherOverlayTextColorDetailUiState> =
         combine(observedOverlayTextColor, pendingOverlayTextColor) { observed, pending ->
             OtherOverlayTextColorDetailUiState(
-                selectedOverlayTextColor = observed,
                 pendingOverlayTextColor = pending ?: observed,
             )
         }

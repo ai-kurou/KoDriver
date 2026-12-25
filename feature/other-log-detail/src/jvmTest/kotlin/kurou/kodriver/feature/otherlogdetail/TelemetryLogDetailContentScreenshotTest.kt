@@ -22,7 +22,6 @@ class TelemetryLogDetailContentScreenshotTest {
                             TelemetryLogDetailContent(
                                 uiState =
                                     TelemetryLogDetailUiState(
-                                        logId = 2L,
                                         items =
                                             listOf(
                                                 TelemetryLogDetailItemUiState(

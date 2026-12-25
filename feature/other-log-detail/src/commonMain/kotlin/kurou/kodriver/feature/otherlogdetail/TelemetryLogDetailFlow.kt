@@ -21,7 +21,6 @@ internal class TelemetryLogDetailFlow(
             } else {
                 observeTelemetryLogDetail(id).map { detail ->
                     TelemetryLogDetailUiState(
-                        logId = id,
                         items = detail.toItems(),
                     )
                 }

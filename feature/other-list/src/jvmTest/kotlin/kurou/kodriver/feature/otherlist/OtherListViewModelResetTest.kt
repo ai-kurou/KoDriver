@@ -151,8 +151,8 @@ class OtherListViewModelResetTest : OtherListViewModelTestFixture() {
 
             viewModel.onResetClick()
             viewModel.onResetConfirm()
-            val resettingState = viewModel.uiState.first { it.reset.isResetting }
-            assertTrue(resettingState.reset.isResetting)
+            val resettingState = viewModel.uiState.first { it.reset.status == ResetStatus.Resetting }
+            assertEquals(ResetStatus.Resetting, resettingState.reset.status)
             viewModel.onResetClick()
             viewModel.onResetConfirm()
             val stateWhileResetting = viewModel.uiState.first()
@@ -200,8 +200,8 @@ class OtherListViewModelResetTest : OtherListViewModelTestFixture() {
             store.put("otherList", viewModel)
             viewModel.onResetClick()
             viewModel.onResetConfirm()
-            val resettingState = viewModel.uiState.first { it.reset.isResetting }
-            assertTrue(resettingState.reset.isResetting)
+            val resettingState = viewModel.uiState.first { it.reset.status == ResetStatus.Resetting }
+            assertEquals(ResetStatus.Resetting, resettingState.reset.status)
 
             store.clear()
 

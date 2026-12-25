@@ -35,9 +35,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /**
  * [TelemetryLogListViewModel] の削除フロー（onDeleteClick/onDeleteConfirm/onDeleteDismiss/consumeDeleteResult）のテスト。
@@ -184,7 +183,7 @@ class TelemetryLogListViewModelDeleteTest {
                             it.deleteStatus == TelemetryLogDeleteStatus.Failed
                     }
                 assertEquals(TelemetryLogDeleteStatus.Failed, state.deleteStatus)
-                assertFalse(state.isDeleting)
+                assertNotEquals(TelemetryLogDeleteStatus.Deleting, state.deleteStatus)
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture)
             } finally {
@@ -213,7 +212,6 @@ class TelemetryLogListViewModelDeleteTest {
                 advanceUntilIdle()
 
                 val state = viewModel.uiState.first()
-                assertTrue(state.isDeleting)
                 assertEquals(TelemetryLogDeleteStatus.Deleting, state.deleteStatus)
                 verify(exactly = 0) { captureError(cancellation) }
                 confirmVerified(errorCapture)

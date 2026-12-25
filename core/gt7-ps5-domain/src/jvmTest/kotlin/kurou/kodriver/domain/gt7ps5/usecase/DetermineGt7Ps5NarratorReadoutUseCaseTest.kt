@@ -1635,7 +1635,6 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
 
     private fun telemetry(
         lapCount: Int = 1,
-        lapsInRace: Int = 5,
         bestLapTimeMs: Int = 90_000,
         gasLevel: Float = 100f,
         gasCapacity: Float = 100f,
@@ -1643,7 +1642,6 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             Gt7Ps5TyreTemperatureData(CelsiusReading(0f), CelsiusReading(0f), CelsiusReading(0f), CelsiusReading(0f)),
     ) = Gt7Ps5TelemetryData(
         lapCount = lapCount,
-        lapsInRace = lapsInRace,
         bestLapTimeMs = bestLapTimeMs,
         gasLevel = Gt7Ps5FuelUnit(gasLevel),
         gasCapacity = Gt7Ps5FuelUnit(gasCapacity),

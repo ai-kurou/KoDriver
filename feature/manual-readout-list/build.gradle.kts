@@ -29,9 +29,6 @@ kotlin {
                     "build-logic/src/paneDirectiveAndroidHostTest/kotlin",
                 ),
             )
-            dependencies {
-                implementation(libs.androidx.activity.compose)
-            }
         }
     }
 }

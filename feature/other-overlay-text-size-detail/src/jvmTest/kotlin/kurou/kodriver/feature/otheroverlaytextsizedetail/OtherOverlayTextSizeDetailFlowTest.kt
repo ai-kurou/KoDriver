@@ -28,7 +28,6 @@ class OtherOverlayTextSizeDetailFlowTest {
                     pendingOverlayTextSize.update { pending }
                     assertEquals(
                         OtherOverlayTextSizeDetailUiState(
-                            selectedOverlayTextSize = observed,
                             pendingOverlayTextSize = pending ?: observed,
                         ),
                         flow.uiState.first(),
@@ -45,31 +44,31 @@ class OtherOverlayTextSizeDetailFlowTest {
 
             observedOverlayTextSize.update { OverlayTextSize.LARGE }
             assertEquals(
-                OtherOverlayTextSizeDetailUiState(OverlayTextSize.LARGE, OverlayTextSize.LARGE),
+                OtherOverlayTextSizeDetailUiState(OverlayTextSize.LARGE),
                 flow.uiState.first(),
             )
 
             pendingOverlayTextSize.update { OverlayTextSize.SMALL }
             assertEquals(
-                OtherOverlayTextSizeDetailUiState(OverlayTextSize.LARGE, OverlayTextSize.SMALL),
+                OtherOverlayTextSizeDetailUiState(OverlayTextSize.SMALL),
                 flow.uiState.first(),
             )
 
             observedOverlayTextSize.update { OverlayTextSize.MAXIMUM }
             assertEquals(
-                OtherOverlayTextSizeDetailUiState(OverlayTextSize.MAXIMUM, OverlayTextSize.SMALL),
+                OtherOverlayTextSizeDetailUiState(OverlayTextSize.SMALL),
                 flow.uiState.first(),
             )
 
             pendingOverlayTextSize.update { OverlayTextSize.EXTRA_SMALL }
             assertEquals(
-                OtherOverlayTextSizeDetailUiState(OverlayTextSize.MAXIMUM, OverlayTextSize.EXTRA_SMALL),
+                OtherOverlayTextSizeDetailUiState(OverlayTextSize.EXTRA_SMALL),
                 flow.uiState.first(),
             )
 
             pendingOverlayTextSize.update { null }
             assertEquals(
-                OtherOverlayTextSizeDetailUiState(OverlayTextSize.MAXIMUM, OverlayTextSize.MAXIMUM),
+                OtherOverlayTextSizeDetailUiState(OverlayTextSize.MAXIMUM),
                 flow.uiState.first(),
             )
         }

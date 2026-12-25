@@ -65,7 +65,6 @@ class OtherOverlayTextSizeDetailViewModelTest {
 
             assertEquals(
                 OtherOverlayTextSizeDetailUiState(
-                    selectedOverlayTextSize = OverlayTextSize.LARGE,
                     pendingOverlayTextSize = OverlayTextSize.LARGE,
                 ),
                 viewModel.uiState.first(),
@@ -88,7 +87,6 @@ class OtherOverlayTextSizeDetailViewModelTest {
 
             assertEquals(
                 OtherOverlayTextSizeDetailUiState(
-                    selectedOverlayTextSize = OverlayTextSize.SMALL,
                     pendingOverlayTextSize = OverlayTextSize.SMALL,
                 ),
                 viewModel.uiState.first(),
@@ -155,7 +153,6 @@ class OtherOverlayTextSizeDetailViewModelTest {
 
             assertEquals(
                 OtherOverlayTextSizeDetailUiState(
-                    selectedOverlayTextSize = OverlayTextSize.MEDIUM,
                     pendingOverlayTextSize = OverlayTextSize.MEDIUM,
                 ),
                 viewModel.uiState.first(),
@@ -186,7 +183,6 @@ class OtherOverlayTextSizeDetailViewModelTest {
 
             assertEquals(
                 OtherOverlayTextSizeDetailUiState(
-                    selectedOverlayTextSize = OverlayTextSize.MEDIUM,
                     pendingOverlayTextSize = OverlayTextSize.MEDIUM,
                 ),
                 viewModel.uiState.first(),
@@ -200,7 +196,7 @@ class OtherOverlayTextSizeDetailViewModelTest {
         }
 
     @Test
-    fun `リポジトリのオーバーレイ文字サイズが変わるとselectedOverlayTextSizeに反映される`() =
+    fun `リポジトリのオーバーレイ文字サイズが変わるとpendingOverlayTextSizeに反映される`() =
         runTest(dispatcher) {
             every { repository.observeOverlayTextSize() } returns overlayTextSizeFlow
             val viewModel = createViewModel()
@@ -209,7 +205,6 @@ class OtherOverlayTextSizeDetailViewModelTest {
 
             assertEquals(
                 OtherOverlayTextSizeDetailUiState(
-                    selectedOverlayTextSize = OverlayTextSize.LARGE,
                     pendingOverlayTextSize = OverlayTextSize.LARGE,
                 ),
                 viewModel.uiState.first(),
