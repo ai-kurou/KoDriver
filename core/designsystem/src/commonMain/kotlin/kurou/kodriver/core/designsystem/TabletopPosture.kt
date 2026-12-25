@@ -4,39 +4,86 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.Posture
 import androidx.compose.material3.adaptive.separatingHorizontalHingeBounds
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.node.GlobalPositionAwareModifierNode
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateMeasurement
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import kotlin.math.roundToInt
 
 /**
  * テーブルトップ姿勢（水平ヒンジで半開き）の場合、ヒンジより下側は操作しづらいため、
- * コンテンツの高さをヒンジ上端までに制限する。テーブルトップ姿勢でない場合、または
- * 分離する水平ヒンジの情報が無い場合は何もしない。
+ * コンテンツの下端がヒンジ上端を超えないように高さを制限する。テーブルトップ姿勢でない場合、
+ * または分離する水平ヒンジの情報が無い場合は何もしない。
+ *
+ * ヒンジの座標はウィンドウ座標なので、ステータスバーの inset や警告バナーで下にずれた配置でも
+ * はみ出さないように、コンテンツのウィンドウ上の開始位置を差し引いた値を最大の高さにする。
+ * 開始位置がヒンジより下の場合は、内容が消えないように制限しない。
  *
  * `heightIn(max = ...)` は incoming constraints の minHeight を下回る max を
  * 指定できない（呼び出し元やさらに祖先の `fillMaxSize()` 等で minHeight が
  * 既に画面いっぱいに固定されていると、指定した max が無視される）ため使用しない。
- * ここでは `Modifier.layout` で子の測定に渡す constraints を直接上書きし、
- * minHeight もヒンジ上端の高さ以下に coerce したうえで maxHeight を強制する。
- * これにより、子が `fillMaxSize()` で自身を最大まで広げようとする場合はヒンジ上端の
- * 高さちょうどになり、子がそれより小さいコンテンツであれば元の意図通りのサイズになる。
+ * ここでは子の測定に渡す constraints を直接上書きし、minHeight も最大の高さ以下に
+ * coerce したうえで maxHeight を強制する。これにより、子が `fillMaxSize()` で自身を
+ * 最大まで広げようとする場合は下端がヒンジ上端ちょうどになり、子がそれより小さい
+ * コンテンツであれば元の意図通りのサイズになる。
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 public fun Modifier.constrainToTabletopTopPane(posture: Posture): Modifier {
-    val topPanePx = posture.tabletopTopPaneHeightPx() ?: return this
-    return this.then(
-        Modifier.layout { measurable, constraints ->
-            val maxHeightPx = topPanePx.roundToInt().coerceAtMost(constraints.maxHeight)
-            val childConstraints =
-                constraints.copy(
-                    minHeight = constraints.minHeight.coerceAtMost(maxHeightPx),
-                    maxHeight = maxHeightPx,
-                )
-            val placeable = measurable.measure(childConstraints)
-            layout(placeable.width, placeable.height) {
-                placeable.place(0, 0)
-            }
-        },
-    )
+    val hingeTopPx = posture.tabletopTopPaneHeightPx() ?: return this
+    return this.then(TabletopTopPaneElement(hingeTopPx))
+}
+
+private data class TabletopTopPaneElement(
+    private val hingeTopPx: Float,
+) : ModifierNodeElement<TabletopTopPaneNode>() {
+    override fun create(): TabletopTopPaneNode = TabletopTopPaneNode(hingeTopPx)
+
+    override fun update(node: TabletopTopPaneNode) {
+        node.hingeTopPx = hingeTopPx
+    }
+}
+
+private class TabletopTopPaneNode(
+    var hingeTopPx: Float,
+) : Modifier.Node(),
+    LayoutModifierNode,
+    GlobalPositionAwareModifierNode {
+    private var startPx = 0f
+
+    override fun MeasureScope.measure(
+        measurable: Measurable,
+        constraints: Constraints,
+    ): MeasureResult {
+        val availablePx = (hingeTopPx - startPx).roundToInt()
+        val maxHeightPx =
+            if (availablePx > 0) availablePx.coerceAtMost(constraints.maxHeight) else constraints.maxHeight
+        val childConstraints =
+            constraints.copy(
+                minHeight = constraints.minHeight.coerceAtMost(maxHeightPx),
+                maxHeight = maxHeightPx,
+            )
+        val placeable = measurable.measure(childConstraints)
+        // 受け取った制約より小さいサイズを返すと上下中央に配置され、開始位置が下にずれるため、制約の範囲に収める
+        return layout(constraints.constrainWidth(placeable.width), constraints.constrainHeight(placeable.height)) {
+            placeable.place(0, 0)
+        }
+    }
+
+    override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
+        val y = coordinates.positionInWindow().y
+        if (y != startPx) {
+            startPx = y
+            invalidateMeasurement()
+        }
+    }
 }
 
 /**
