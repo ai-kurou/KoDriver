@@ -14,7 +14,7 @@
   - どちらにも無い・読み込めない（対応外OSのネイティブライブラリを含む）ときは `Failed(Unavailable)` を流して完了する。
   - 認識は `Dispatchers.Default` で行う。
   - マイクの取得失敗は `Failed(MicrophoneUnavailable)`、認識中の想定外の例外は `Failed(RecognitionFailed)` として理由を区別して流し、マイクを開けない失敗・認識モデルの未配置・認識中の例外は `captureError` でログに残す（無音はマイクのミュートやOSの設定が原因のため記録せず、デバイス名も記録しない）。
-  - Desktop は、マイクの音声が無音の間と切断されている間も聞き取りを終了せず、`NoSignal` を流し、音声が届いたら `SignalRestored` を流す。マイクを開けない・使えなくなったときは、Android と同じ待ち時間と回数（1秒から倍々に最大30秒、10回連続で失敗したら終了）で開き直す。一度音声を受け取ったあとは、別のマイクに切り替えず同じマイクを開き直す。
+  - Desktop は、マイクの音声が無音の間と切断されている間も聞き取りを終了せず、`NoSignal` を流し、音声が届いたら `SignalRestored` を流す。マイクを開けない・使えなくなったときは、Android と同じ待ち時間と回数（1秒から倍々に最大30秒、10回連続で失敗したら終了）で開き直す。一度音声を受け取ったあとは、別のマイクに切り替えず同じマイクを開き直す（この間は画面の一覧を取得し直しても切り替えない。利用者がデバイスを選んだ場合は切り替える）。
   - Voskは認識結果をUTF-8で返すが、JNAは既定でOSの文字コード（日本語WindowsではMS932）で読んで文字化けするため、Voskの読み込み前に `jna.encoding=UTF-8` を指定する（`useUtf8ForVoskStrings`）。
 - `speech`（Android）: OSの `SpeechRecognizer` は認識を始めるたびに開始音（ポロン・テロン）を鳴らすため、`AndroidVoskSpeechRecognitionRepository` が `AudioRecord`（`PcmRecorder`）でマイクを開きっぱなしにし、Desktop と同じ `SpeechTranscriber`（Vosk、`AndroidVoskSpeechTranscriberFactory`）で認識して `Level` / `Partial` / `Recognized` を流す。
   - 日本語モデル（`vosk-model-small-ja-0.22`）は `:app:androidApp` の `prepareVoskModel` がビルド時に取得し、全ビルドの assets に同梱する。

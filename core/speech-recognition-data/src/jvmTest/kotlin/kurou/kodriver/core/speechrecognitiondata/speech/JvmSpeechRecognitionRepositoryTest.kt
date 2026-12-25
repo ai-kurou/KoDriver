@@ -6,6 +6,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
@@ -293,7 +294,10 @@ class JvmSpeechRecognitionRepositoryTest {
                     devices,
                     preferences,
                     cutQuietSound,
-                    FakeTranscriberFactory(available = true),
+                    FakeTranscriberFactory(
+                        available = true,
+                        transcriber = FakeTranscriber(null, null, SpeechTranscript.Final(listOf("次へ"))),
+                    ),
                     StandardTestDispatcher(testScheduler),
                 )
 
@@ -310,6 +314,38 @@ class JvmSpeechRecognitionRepositoryTest {
                     it == SpeechRecognitionEvent.NoSignal || it == SpeechRecognitionEvent.SignalRestored
                 },
             )
+            assertEquals(SpeechRecognitionEvent.Recognized(listOf("次へ")), events.last())
+        }
+
+    @Test
+    fun `音声を一定量受け取ったら連続失敗を数え直し、既定のマイクは選び直さない`() =
+        runTest {
+            devices.error = IllegalStateException("enumerate")
+            val healthy = List(VOSK_HEALTHY_READ_COUNT) { chunk(1) } + MicrophoneAudioEvent.Failed
+            val attempts =
+                ArrayDeque(listOf(flowOf(MicrophoneAudioEvent.Failed), healthy.asFlow(), flowOf()))
+            microphone.nextEvents = {
+                // 音声を受け取る開き直しの時点で一覧が取得できるようになっても、選び直さない
+                if (attempts.size == 2) {
+                    devices.error = null
+                    devices.names = listOf("Mic A")
+                }
+                attempts.removeFirst()
+            }
+            val repository =
+                JvmSpeechRecognitionRepository(
+                    microphone,
+                    devices,
+                    preferences,
+                    cutQuietSound,
+                    FakeTranscriberFactory(available = true),
+                    StandardTestDispatcher(testScheduler),
+                )
+
+            repository.observeRecognition().toList()
+
+            assertEquals(listOf<AudioInputDevice?>(null, null, null), microphone.requestedDevices)
+            assertEquals(VOSK_RETRY_INITIAL_DELAY_MILLIS * 2, testScheduler.currentTime)
         }
 
     @Test

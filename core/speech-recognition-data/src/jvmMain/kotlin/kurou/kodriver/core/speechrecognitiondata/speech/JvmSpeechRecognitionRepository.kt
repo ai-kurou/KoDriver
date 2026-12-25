@@ -106,7 +106,8 @@ internal class JvmSpeechRecognitionRepository(
             emit(SpeechRecognitionEvent.Level(0f))
             emit(SpeechRecognitionEvent.NoSignal)
             delay(retryDelayMillis(reconnect.failures))
-            device = reconnect.usedDevice ?: resolveDevice()
+            // 音声を受け取ったあとは、OSの既定のマイク（null）を使っていた場合も選び直さない
+            if (!reconnect.received) device = resolveDevice()
         }
     }
 
@@ -121,7 +122,7 @@ internal class JvmSpeechRecognitionRepository(
         microphone.observeAudio(device).collect { event ->
             when (event) {
                 is MicrophoneAudioEvent.Chunk -> {
-                    reconnect.usedDevice = device
+                    reconnect.received = true
                     if (++chunks == VOSK_HEALTHY_READ_COUNT) reconnect.failures = 0
                     // 開き直しても無音のままなら、案内は消さない
                     if (reconnect.disconnected && event.pcm.any { it != 0.toByte() }) {
@@ -149,7 +150,7 @@ internal class JvmSpeechRecognitionRepository(
 
     /** 開き直しをまたいで持つ状態。 */
     private class Reconnect {
-        var usedDevice: AudioInputDevice? = null
+        var received = false
         var disconnected = false
         var failures = 0
     }
