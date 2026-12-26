@@ -21,7 +21,7 @@ jobs:
   module-graph-assert:
     uses: ./.github/workflows/_gradle-check.yml
     with:
-      command: "./gradlew assertModuleGraph"
+      command: "./gradlew assertModuleGraph assertArchitectureDocModuleList"
       timeoutMinutes: 5
 
   # build-logic は includeBuild のため unit-test ジョブの対象に含まれない
