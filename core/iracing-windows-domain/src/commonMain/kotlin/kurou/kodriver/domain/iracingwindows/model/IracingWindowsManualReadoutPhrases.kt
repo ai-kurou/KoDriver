@@ -8,6 +8,8 @@ import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
  */
 internal val iracingWindowsManualReadoutItemPhrases: Map<String, List<String>> =
     mapOf(
+        IracingWindowsReadoutItemKey.RemainingFuel.Root.value to
+            listOf("ガソリン", "燃料残量", "燃料の残量", "ガソリン残量"),
         IracingWindowsReadoutItemKey.MyBestLap.Root.value to
             listOf("自己ベスト", "ベストラップ", "ベストタイム", "自己ベストラップ"),
     )

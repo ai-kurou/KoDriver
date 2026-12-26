@@ -366,20 +366,20 @@ class IracingWindowsNarratorEventProcessorTest {
                     "本文",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.MANUAL,
-                    """{"bestLapTimeSeconds":83.0,"observedAtMs":5}""",
+                    """{"bestLapTimeSeconds":83.0,"fuelLevelPercent":0.0,"observedAtMs":5}""",
                 )
             val skipped =
                 spoken.copy(
                     narratedText = "",
                     narrationOutcome = NarrationOutcome.SKIPPED,
-                    telemetryJson = """{"bestLapTimeSeconds":null,"observedAtMs":5}""",
+                    telemetryJson = """{"bestLapTimeSeconds":null,"fuelLevelPercent":null,"observedAtMs":5}""",
                 )
             coEvery { repository.saveTelemetryLog(spoken) } just Runs
             coEvery { repository.saveTelemetryLog(skipped) } just Runs
             val voice =
                 spoken.copy(
                     narrationSource = NarrationSource.VOICE,
-                    telemetryJson = """{"bestLapTimeSeconds":null,"observedAtMs":5}""",
+                    telemetryJson = """{"bestLapTimeSeconds":null,"fuelLevelPercent":null,"observedAtMs":5}""",
                 )
             coEvery { repository.saveTelemetryLog(voice) } just Runs
 

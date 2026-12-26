@@ -1,6 +1,6 @@
 # manual-readout-detail
 
-手動読み上げセットの詳細・編集を担う feature モジュール。シミュレーター ID とセット ID を受け取り、セット名（未設定時は作成時に採番された固定番号）によるタイトルと保存済みの選択項目を表示する。LMU は「バーチャルエネルギー残量」「燃料残量」「タイヤ摩耗」「ブレーキ残量」「ブレーキ温度」「タイヤ温度」「自己ベストラップ」「バーチャルエネルギーの残り周回数」「タイヤ摩耗の残り周回数」「燃料残り周回数」「クラス内前後車とのギャップ」「FFB出力」の12項目、GT7 は「燃料残量」「燃料残り周回数」「タイヤ温度」「自己ベストラップ」の4項目、iRacing は「自己ベストラップ」の1項目、ACE は「燃料残量」「燃料残り周回数」「自己ベストラップ」「タイヤ温度」「ブレーキ温度」「前後車とのギャップ」の6項目、ACR は「ブレーキ温度」「タイヤ空気圧」「残り距離」の3項目に対応する。「その他」詳細と同じ `DetailPaneScaffold` を使い、`canNavigateBack` が true の場合に戻るボタンを表示し、`onBack` を通知する。「読み上げる項目」カードには `selectedItemKeys` の順で選択済み項目のみを表示し、各行にドラッグハンドル・項目名・削除ボタンと既存の文言入力欄を置く。カテゴリ色の細いバーは、ドラッグハンドルの行から文言入力欄の下まで1本で通す。
+手動読み上げセットの詳細・編集を担う feature モジュール。シミュレーター ID とセット ID を受け取り、セット名（未設定時は作成時に採番された固定番号）によるタイトルと保存済みの選択項目を表示する。LMU は「バーチャルエネルギー残量」「燃料残量」「タイヤ摩耗」「ブレーキ残量」「ブレーキ温度」「タイヤ温度」「自己ベストラップ」「バーチャルエネルギーの残り周回数」「タイヤ摩耗の残り周回数」「燃料残り周回数」「クラス内前後車とのギャップ」「FFB出力」の12項目、GT7 は「燃料残量」「燃料残り周回数」「タイヤ温度」「自己ベストラップ」の4項目、iRacing は「燃料残量」「自己ベストラップ」の2項目、ACE は「燃料残量」「燃料残り周回数」「自己ベストラップ」「タイヤ温度」「ブレーキ温度」「前後車とのギャップ」の6項目、ACR は「ブレーキ温度」「タイヤ空気圧」「残り距離」の3項目に対応する。「その他」詳細と同じ `DetailPaneScaffold` を使い、`canNavigateBack` が true の場合に戻るボタンを表示し、`onBack` を通知する。「読み上げる項目」カードには `selectedItemKeys` の順で選択済み項目のみを表示し、各行にドラッグハンドル・項目名・削除ボタンと既存の文言入力欄を置く。カテゴリ色の細いバーは、ドラッグハンドルの行から文言入力欄の下まで1本で通す。
 
 ## 項目カタログ
 
@@ -19,6 +19,7 @@
 | ACR Windows | ブレーキ温度 | `BrakeTemperature.Root`（`acr_windows_auto_brake_temperature`） | `ACR_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`（「{wheel}のブレーキ温度は{celsius}℃」） | 「ブレーキ温度はデータがありません」 | ブレーキカテゴリ。プレビューはフロントレフト500℃ |
 | ACR Windows | タイヤ空気圧 | `TyrePressure.Root`（`acr_windows_auto_tyre_pressure`） | `ACR_WINDOWS_MANUAL_READOUT_TYRE_PRESSURE_TEXT_DEFAULT`（「{wheel}のタイヤ空気圧は{kpa}キロパスカル」） | 「タイヤ空気圧はデータがありません」 | タイヤカテゴリ。プレビューはフロントレフト190 kPa |
 | ACR Windows | 残り距離 | `RemainingDistance.Root`（`acr_windows_auto_remaining_distance`） | `ACR_WINDOWS_MANUAL_READOUT_REMAINING_DISTANCE_TEXT_DEFAULT`（「残り距離は{distance}です」） | 「残り距離はデータがありません」 | 距離カテゴリ。プレビューは2300メートル（読み上げは「2.3キロ」） |
+| iRacing Windows | 燃料残量 | `RemainingFuel.Root`（`iracing_windows_auto_remaining_fuel`） | `IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT`（「燃料は残り{percent}%」） | 「燃料残量はデータがありません」 | 燃料カテゴリ |
 | iRacing Windows | 自己ベストラップ | `MyBestLap.Root`（`iracing_windows_auto_my_best_lap`） | `IRACING_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`（「自己ベストラップ {laptime}」） | 「自己ベストラップはデータがありません」 | タイムカテゴリ |
 | LMU Windows | 燃料残量 | `RemainingFuel.Root`（`lmu_windows_auto_remaining_fuel`） | `LMU_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT`（「燃料は残り{percent}%」） | 「燃料残量はデータがありません」 | 燃料カテゴリ |
 | LMU Windows | 燃料残り周回数 | `RemainingFuel.Laps.value`（`lmu_windows_auto_remaining_fuel_laps`） | `LMU_WINDOWS_MANUAL_READOUT_FUEL_LAPS_TEXT_DEFAULT`（「燃料は残り約{laps}周」）。0周は `LMU_WINDOWS_MANUAL_READOUT_FUEL_LAPS_EMPTY_TEXT_DEFAULT`（「燃料は残り1周未満」） | 「燃料残り周回数はデータがありません」 | 燃料カテゴリ |
@@ -39,7 +40,7 @@ LMU のキーは `LmuWindowsReadoutItemKey.` の接頭辞を省略して記載�
 
 | プレースホルダー | 対象（定数名） | 置換値 | 挿入・検証 |
 | --- | --- | --- | --- |
-| `{percent}` | 燃料残量（`GT7_PS5_REMAINING_FUEL_PERCENT_PLACEHOLDER` / `ACE_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER` / `LMU_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER`） | 残量（%）の整数 | 挿入ボタン・未知プレースホルダーの警告 |
+| `{percent}` | 燃料残量（`GT7_PS5_REMAINING_FUEL_PERCENT_PLACEHOLDER` / `ACE_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER` / `LMU_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER` / `IRACING_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER`） | 残量（%）の整数 | 挿入ボタン・未知プレースホルダーの警告 |
 | `{percent}` | バーチャルエネルギー残量（`LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_PERCENT_PLACEHOLDER`） | 実残量（%）の整数 | 挿入・検証 |
 | `{percent}` | タイヤ摩耗（`LMU_WINDOWS_TYRE_WEAR_PERCENT_PLACEHOLDER`）・ブレーキ残量（`LMU_WINDOWS_BRAKE_WEAR_PERCENT_PLACEHOLDER`） | 閾値（%） | 挿入・検証 |
 | `{laps}` | 燃料残り周回数（`GT7_PS5_REMAINING_FUEL_LAPS_PLACEHOLDER` / `ACE_WINDOWS_REMAINING_FUEL_LAPS_PLACEHOLDER`）・LMU の残り周回数（`LMU_WINDOWS_PIT_TIMING_LAPS_PLACEHOLDER`） | 整数の周回数 | 挿入・検証（GT7 の詳細の試聴は3周に置換） |
@@ -53,7 +54,7 @@ LMU のキーは `LmuWindowsReadoutItemKey.` の接頭辞を省略して記載�
 | `{ahead}` `{behind}` | ACE の前後車ギャップ（`ACE_WINDOWS_CAR_GAP_AHEAD_PLACEHOLDER` / `ACE_WINDOWS_CAR_GAP_BEHIND_PLACEHOLDER`） | 単位なしの数値（例 `1.5` `2.3`）。0は節ごと「前方車なし」「後方車なし」、節を含まない文言では「なし」 | 挿入チップは「前方{ahead}秒、後方{behind}秒」をまとめて挿入・`{ahead}` `{behind}` 以外は未知として警告 |
 
 
-「＋ 項目を追加」から Desktop / Android 共通の `ModalBottomSheet` を開き、未選択項目をカテゴリ別に表示する。シートのタイトルは「読み上げる項目を選択」とし、残り枠の文言と選択数のセグメントバーを表示する。カテゴリ見出しにはアイコンと候補数、カテゴリごとにまとめた選択行には丸い追加アイコンを表示する。カテゴリと項目名は domain の `ManualReadoutItemDefinition`（`category` / `name`）を唯一の定義元とし（読み上げの「○○はデータがありません」と同じ名称）、現在は「バーチャルエネルギー」の LMU「バーチャルエネルギー残量」「バーチャルエネルギーの残り周回数」と「燃料」の LMU「燃料残量」「燃料残り周回数」・GT7「燃料残量」「燃料残り周回数」・ACE「燃料残量」「燃料残り周回数」と「タイヤ」の LMU「タイヤ摩耗」「タイヤ摩耗の残り周回数」「タイヤ温度」・GT7「タイヤ温度」・ACE「タイヤ温度」、「ブレーキ」の LMU「ブレーキ残量」「ブレーキ温度」・ACE「ブレーキ温度」、「タイム」の LMU・GT7・ACE・iRacing「自己ベストラップ」と LMU「クラス内前後車とのギャップ」。選択すると末尾へ追加して閉じる。候補はスクロールでき、シート外のタップ・スワイプ・Esc で閉じる。選択数と上限（3件）は常時表示し、3件選択時は削除してから追加するよう案内する。未選択項目がない場合、または domain の `MANUAL_READOUT_SET_ITEM_MAX` に達した場合は追加ボタンを無効化する。未選択時は短い説明と追加ボタンを表示する。
+「＋ 項目を追加」から Desktop / Android 共通の `ModalBottomSheet` を開き、未選択項目をカテゴリ別に表示する。シートのタイトルは「読み上げる項目を選択」とし、残り枠の文言と選択数のセグメントバーを表示する。カテゴリ見出しにはアイコンと候補数、カテゴリごとにまとめた選択行には丸い追加アイコンを表示する。カテゴリと項目名は domain の `ManualReadoutItemDefinition`（`category` / `name`）を唯一の定義元とし（読み上げの「○○はデータがありません」と同じ名称）、現在は「バーチャルエネルギー」の LMU「バーチャルエネルギー残量」「バーチャルエネルギーの残り周回数」と「燃料」の LMU「燃料残量」「燃料残り周回数」・GT7「燃料残量」「燃料残り周回数」・ACE「燃料残量」「燃料残り周回数」・iRacing「燃料残量」と「タイヤ」の LMU「タイヤ摩耗」「タイヤ摩耗の残り周回数」「タイヤ温度」・GT7「タイヤ温度」・ACE「タイヤ温度」、「ブレーキ」の LMU「ブレーキ残量」「ブレーキ温度」・ACE「ブレーキ温度」、「タイム」の LMU・GT7・ACE・iRacing「自己ベストラップ」と LMU「クラス内前後車とのギャップ」。選択すると末尾へ追加して閉じる。候補はスクロールでき、シート外のタップ・スワイプ・Esc で閉じる。選択数と上限（3件）は常時表示し、3件選択時は削除してから追加するよう案内する。未選択項目がない場合、または domain の `MANUAL_READOUT_SET_ITEM_MAX` に達した場合は追加ボタンを無効化する。未選択時は短い説明と追加ボタンを表示する。
 
 項目追加ボタン・ピッカーでの選択・選択項目の削除・試聴開始／停止・セット名の編集開始と明示的な確定・ホットキーの有効なキー入力／解除／再試行／修飾キー操作では、既存の `ContextClick` 触覚フィードバックを行う。文言入力・並べ替え・フォーカス喪失によるセット名の自動保存・状態更新では追加の通知を行わない。
 

@@ -35,6 +35,7 @@ import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutRequestsU
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.manualreadout.usecase.mergeManualReadoutRequests
 import kurou.kodriver.domain.model.ManualReadoutSet
+import kurou.kodriver.domain.model.NARRATOR_CURRENT_VALUE_MAX_AGE_MS
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.SELECTED_SIMULATOR_DEFAULT
 import kurou.kodriver.domain.model.Simulator
@@ -151,6 +152,7 @@ internal class IracingWindowsNarratorViewModel(
 
     // 手動読み上げで現在値として読む、最後に受信したテレメトリ。
     private var latestTelemetry: IracingWindowsTelemetryData? = null
+    private var latestTelemetryReceivedAtMs = 0L
 
     private val flagFlow =
         narratorFlow
@@ -209,6 +211,7 @@ internal class IracingWindowsNarratorViewModel(
         telemetryFlow
             .onEachCapturingErrors { telemetry ->
                 latestTelemetry = telemetry
+                latestTelemetryReceivedAtMs = currentTimeMs()
                 val decision =
                     drivingUseCases.determineMyBestLap.determineMyBestLap(
                         state = myBestLapState,
@@ -301,10 +304,13 @@ internal class IracingWindowsNarratorViewModel(
         narrationSource: NarrationSource = NarrationSource.MANUAL,
     ): Boolean {
         val telemetry = latestTelemetry
+        val observedAtMs = currentTimeMs()
+        val freshTelemetry =
+            telemetry?.takeIf { observedAtMs - latestTelemetryReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS }
         return eventProcessor.processManualReadout(
-            event = manualReadoutUseCases.determineReadout.determineManualReadout(set, telemetry),
+            event = manualReadoutUseCases.determineReadout.determineManualReadout(set, telemetry, freshTelemetry),
             current = telemetry,
-            observedAtMs = currentTimeMs(),
+            observedAtMs = observedAtMs,
             playStartSound = playStartSound,
             narrationSource = narrationSource,
         )

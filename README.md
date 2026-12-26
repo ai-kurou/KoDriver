@@ -36,7 +36,7 @@ Le Mans Ultimate（LMU）、Gran Turismo 7（GT7 PS5）、Assetto Corsa EVO（AC
 - アナウンス優先度のドラッグ＆ドロップによる並び替え
 - 開始音の WAV 再生と、全項目の OS 標準 TTS（自由文言）によるリアルタイムアナウンス
 - 読み上げ音声（Windows / Android）の選択と試聴、音量・読み上げ速度・声の高さの調整、開始音の種類の選択
-- 手動読み上げ: よく聞く項目をセットにまとめ、ボタンを押したときに現在値を読み上げる（LMU / GT7 / ACE / ACR / iRacing。iRacing は自己ベストラップのみ。Windows 版はホットキーにも割り当て可能）
+- 手動読み上げ: よく聞く項目をセットにまとめ、ボタンを押したときに現在値を読み上げる（LMU / GT7 / ACE / ACR / iRacing。iRacing は燃料残量と自己ベストラップのみ。Windows 版はホットキーにも割り当て可能）
 - 読み上げ内容を最前面の小さなウィンドウに表示するオーバーレイ（Windows）
 - LMU (Windows版) / ACE (Windows版) / ACR (Windows版) / iRacing 由来の走行情報を WebSocket で配信（Android アプリで受信・表示可能）
 - GT7 PS5 のテレメトリを UDP で直接受信（Android / Windows 対応、SimHub 経由も可）

@@ -8,9 +8,20 @@ import kurou.kodriver.domain.model.manualReadoutItemDefinitionMapOf
 import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
 
 private const val PREVIEW_BEST_LAP_TIME_MS = 83456
+private const val PREVIEW_REMAINING_FUEL_PERCENT = 50
 
 internal val iracingWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefinition> =
     manualReadoutItemDefinitionMapOf(
+        manualReadoutItemDefinitionOf(
+            IracingWindowsReadoutItemKey.RemainingFuel.Root,
+            ManualReadoutItemCategory.FUEL,
+            ManualReadoutValueKind.PERCENT,
+            "燃料残量",
+            IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT,
+            IRACING_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER,
+            ::findUnknownIracingWindowsRemainingFuelReadoutPlaceholders,
+            { formatIracingWindowsRemainingFuelReadoutText(it, PREVIEW_REMAINING_FUEL_PERCENT) },
+        ),
         manualReadoutItemDefinitionOf(
             IracingWindowsReadoutItemKey.MyBestLap.Root,
             ManualReadoutItemCategory.TIME,
