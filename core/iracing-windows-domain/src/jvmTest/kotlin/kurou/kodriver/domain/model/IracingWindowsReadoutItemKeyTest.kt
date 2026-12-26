@@ -41,8 +41,8 @@ class IracingWindowsReadoutItemKeyTest {
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
-                IracingWindowsReadoutItemKey.MyBestLap.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
+                IracingWindowsReadoutItemKey.MyBestLap.Root,
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
         )
@@ -63,9 +63,9 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_vehicle_approach",
                 "iracing_windows_auto_vehicle_approach_start_readout",
                 "iracing_windows_auto_vehicle_approach_sustained",
+                "iracing_windows_auto_remaining_fuel",
                 "iracing_windows_auto_my_best_lap",
                 "iracing_windows_auto_my_best_lap_detail_enabled",
-                "iracing_windows_auto_remaining_fuel",
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.map { it.value },
         )
@@ -95,8 +95,8 @@ class IracingWindowsReadoutItemKeyTest {
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
-                IracingWindowsReadoutItemKey.MyBestLap.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
+                IracingWindowsReadoutItemKey.MyBestLap.Root,
             )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
         assertEquals(
