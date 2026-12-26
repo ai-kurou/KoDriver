@@ -20,6 +20,7 @@ public val IRACING_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         IracingWindowsReadoutItemKey.VehicleApproach.Root,
         IracingWindowsReadoutItemKey.VehicleApproach.StartReadout,
         IracingWindowsReadoutItemKey.VehicleApproach.Sustained,
+        IracingWindowsReadoutItemKey.RemainingFuel.Root,
         IracingWindowsReadoutItemKey.MyBestLap.Root,
         IracingWindowsReadoutItemKey.MyBestLap.DetailEnabled,
     )
@@ -35,7 +36,8 @@ private fun iracingWindowsOrderIndex(key: IracingWindowsReadoutItemKey.TopLevel)
     when (key) {
         IracingWindowsReadoutItemKey.Flag.Root -> 0
         IracingWindowsReadoutItemKey.VehicleApproach.Root -> 1
-        IracingWindowsReadoutItemKey.MyBestLap.Root -> 2
+        IracingWindowsReadoutItemKey.RemainingFuel.Root -> 2
+        IracingWindowsReadoutItemKey.MyBestLap.Root -> 3
     }
 
 internal val iracingWindowsReadoutSpec: SimulatorReadoutSpec

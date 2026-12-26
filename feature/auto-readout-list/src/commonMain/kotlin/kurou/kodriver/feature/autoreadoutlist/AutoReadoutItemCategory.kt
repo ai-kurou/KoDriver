@@ -77,6 +77,7 @@ private fun acrWindowsItemCategory(itemId: AcrWindowsReadoutItemKey): ManualRead
 private fun iracingWindowsItemCategory(itemId: IracingWindowsReadoutItemKey): ManualReadoutItemCategory? =
     when (itemId) {
         is IracingWindowsReadoutItemKey.MyBestLap -> ManualReadoutItemCategory.TIME
+        is IracingWindowsReadoutItemKey.RemainingFuel -> ManualReadoutItemCategory.FUEL
         is IracingWindowsReadoutItemKey.VehicleApproach, is IracingWindowsReadoutItemKey.Flag -> null
     }
 
