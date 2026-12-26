@@ -5,6 +5,7 @@ digraph G {
   ":core:ace-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:acr-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:acr-windows-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
+  ":core:app-update-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:auto-readout-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
   ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:debug-domain" [fillcolor="#E1BEE7", color="#8E24AA", penwidth=1]
@@ -116,6 +117,7 @@ digraph G {
   ":core:acr-windows-data" -> ":core:acr-windows-domain"
   ":core:acr-windows-data" -> ":core:auto-readout-domain"
   ":core:acr-windows-domain" -> ":core:domain"
+  ":core:app-update-data" -> ":core:domain"
   ":core:auto-readout-domain" -> ":core:domain"
   ":core:data" -> ":core:gt7-ps5-domain"
   ":core:data" -> ":core:domain"
