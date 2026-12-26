@@ -27,6 +27,7 @@ import kurou.kodriver.core.acewindowsdata.aceWindowsDataModule
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
 import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
+import kurou.kodriver.core.appupdatedata.desktopAppUpdateDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.iracingwindowsdata.iracingWindowsDataModule
 import kurou.kodriver.core.iracingwindowsdata.iracingWindowsPreferencesDataModule
@@ -93,6 +94,7 @@ class AppTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        desktopAppUpdateDataModule,
                         telemetryLogDataModule(directory),
                         feedbackDataModule,
                         desktopAceWindowsPreferencesDataModule(directory),

@@ -25,6 +25,10 @@ import kurou.kodriver.core.acewindowsdata.aceWindowsDataModule
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
 import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
+import kurou.kodriver.core.appupdatedata.APP_UPDATE_FAILED_ARGUMENT
+import kurou.kodriver.core.appupdatedata.AppExitRequester
+import kurou.kodriver.core.appupdatedata.cleanupStaleAppUpdateFiles
+import kurou.kodriver.core.appupdatedata.desktopAppUpdateDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
@@ -42,9 +46,6 @@ import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
 import kurou.kodriver.data.AnonymousUserId
 import kurou.kodriver.data.desktopDataModule
 import kurou.kodriver.data.registerReadoutItemKeys
-import kurou.kodriver.data.release.APP_UPDATE_FAILED_ARGUMENT
-import kurou.kodriver.data.release.AppExitRequester
-import kurou.kodriver.data.release.cleanupStaleAppUpdateFiles
 import kurou.kodriver.generated.resources.Res
 import kurou.kodriver.generated.resources.launcher
 import kurou.kodriver.presentation.AppScreen
@@ -91,6 +92,7 @@ private fun acquireSingleInstanceLock(): SingleInstanceLock? {
 private fun desktopPreferencesModules(directory: String) =
     listOf(
         desktopDataModule(directory),
+        desktopAppUpdateDataModule,
         telemetryLogDataModule(directory),
         feedbackDataModule,
         desktopAceWindowsPreferencesDataModule(directory),
