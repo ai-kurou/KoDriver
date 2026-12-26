@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
@@ -293,6 +294,36 @@ class IracingWindowsNarratorEventProcessorTest {
             )
 
             assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("更新") to false), engine.spoken)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `燃料残量は残量の割合をログに保存して読み上げる`() =
+        runTest {
+            val fuelRoot = IracingWindowsReadoutItemKey.RemainingFuel.Root
+            val event = IracingWindowsRemainingFuelSpeechEvent(20)
+            val log =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    fuelRoot,
+                    "燃料",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    """{"fuelLevelPercent":0.2,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(log) } just Runs
+
+            processor { "燃料" }.processRemainingFuel(
+                IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 0f, 0f, 0f, 0.2f),
+                listOf(event),
+                listOf(fuelRoot),
+                emptyMap(),
+                5L,
+            )
+
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("燃料") to false), engine.spoken)
             coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
             confirmVerified(repository)
         }

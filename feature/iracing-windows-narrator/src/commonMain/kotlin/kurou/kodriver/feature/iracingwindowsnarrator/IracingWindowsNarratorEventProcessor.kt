@@ -63,6 +63,18 @@ internal class IracingWindowsNarratorEventProcessor(
         }
     }
 
+    suspend fun processRemainingFuel(
+        current: IracingWindowsTelemetryData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            "{\"fuelLevelPercent\":${current.fuelLevelPercent},\"observedAtMs\":$observedAtMs}"
+        }
+    }
+
     suspend fun processManualReadout(
         event: IracingWindowsManualReadoutText,
         current: IracingWindowsTelemetryData?,

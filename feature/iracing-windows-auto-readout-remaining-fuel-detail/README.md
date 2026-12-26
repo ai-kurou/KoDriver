@@ -1,7 +1,5 @@
 # iracing-windows-auto-readout-remaining-fuel-detail
 
-現在は設定の保存と試聴のみで、走行中の燃料残量の読み上げ判定は未実装です。
-
 一覧・詳細カードの表示名は「燃料残量」に統一しています。「残量閾値」は燃料の残量割合（%）に対する閾値を指します。
 
 UI 状態の合成は `IracingWindowsAutoReadoutRemainingFuelDetailFlow` が cold Flow として担います。共有・初期値・`viewModelScope` での実行は ViewModel が管理します。
