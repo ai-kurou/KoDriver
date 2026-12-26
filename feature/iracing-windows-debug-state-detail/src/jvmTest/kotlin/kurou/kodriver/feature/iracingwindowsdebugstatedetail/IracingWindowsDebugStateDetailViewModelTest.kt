@@ -1,5 +1,11 @@
 package kurou.kodriver.feature.iracingwindowsdebugstatedetail
 
+import io.mockk.Runs
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.confirmVerified
+import io.mockk.just
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -8,14 +14,19 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kurou.kodriver.domain.debug.model.DebugReadoutRequest
+import kurou.kodriver.domain.debug.repository.DebugReadoutRequestRepository
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
 import kurou.kodriver.domain.debug.usecase.ObserveDebugStateCardOrderUseCase
+import kurou.kodriver.domain.debug.usecase.RequestDebugReadoutUseCase
 import kurou.kodriver.domain.debug.usecase.ResolveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.debug.usecase.SaveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.Simulator
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -26,6 +37,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
     private val statusRepository = FakeIracingWindowsStatusRepository()
     private val telemetryRepository = FakeIracingWindowsTelemetryRepository()
     private val cardOrderRepository = FakeCardOrderRepository()
+    private val debugReadoutRepository: DebugReadoutRequestRepository = mockk()
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -109,6 +121,28 @@ class IracingWindowsDebugStateDetailViewModelTest {
             assertEquals(expected.map { it.name }, cardOrderRepository.order.value)
         }
 
+    @Test
+    fun `選んだ項目と入力した文言でデバッグ読み上げを依頼し空白と対象外の項目は無視する`() =
+        runTest {
+            val key = IracingWindowsReadoutItemKey.RemainingFuel.Root
+            val request = DebugReadoutRequest(Simulator.IracingWindows, key, "文言")
+            coEvery { debugReadoutRepository.requestReadout(request) } just Runs
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+
+            viewModel.selectReadoutItem(key.value)
+            viewModel.selectReadoutItem("unknown")
+            viewModel.updateDebugReadoutText(" ")
+            viewModel.requestReadout()
+            viewModel.updateDebugReadoutText("文言")
+            viewModel.requestReadout()
+
+            assertEquals(key, viewModel.uiState.value.selectedReadoutItemKey)
+            assertEquals("文言", viewModel.uiState.value.debugReadoutText)
+            coVerify(exactly = 1) { debugReadoutRepository.requestReadout(request) }
+            confirmVerified(debugReadoutRepository)
+        }
+
     private fun createViewModel() =
         IracingWindowsDebugStateDetailViewModel(
             ObserveIracingWindowsStatusUseCase(statusRepository),
@@ -119,5 +153,6 @@ class IracingWindowsDebugStateDetailViewModelTest {
                 ResolveDebugStateCardOrderUseCase(),
                 SaveDebugStateCardOrderUseCase(cardOrderRepository),
             ),
+            RequestDebugReadoutUseCase(debugReadoutRepository),
         )
 }

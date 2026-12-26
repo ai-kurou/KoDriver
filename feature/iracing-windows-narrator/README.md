@@ -14,7 +14,7 @@ iRacing（Windows）向けの読み上げ判定とアナウンス制御。
 - 手動読み上げ: 一覧の ▶ とホットキーの依頼（`simulator` が iRacing のもの）を受け、`DetermineIracingWindowsManualReadoutUseCase` がセットの項目（燃料残量・自己ベストラップ）を最後に受信したテレメトリから文言にする。燃料残量は受信から5秒以内の値だけを使う。自己ベストラップは値が変化するまで再送されない場合があるため鮮度を判定しない。選択が外れたら破棄する。
 - `named("iracing_windows")` の音声再生系（`TextToSpeechEngine`・`PlayStartSoundForKeyUseCase`・`SpeakTextUseCase`・`CheckTextToSpeechAvailableUseCase`）は、開始音設定の試聴や手動読み上げセット詳細の依存解決にも使う。
 
-iRacing のデバッグ状態ペインにはデバッグ読み上げ要求がないため、その経路は持たない。音声認識の依頼（項目単位）は、iRacing の選択中に1項目の一時セットとして読み、読み上げた場合は音声タブへ通知する。
+デバッグ状態ペインからの読み上げ依頼（`simulator` が iRacing のもの）は、選択に関係なく入力された文言をそのまま読み上げる。音声認識の依頼（項目単位）は、iRacing の選択中に1項目の一時セットとして読み、読み上げた場合は音声タブへ通知する。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

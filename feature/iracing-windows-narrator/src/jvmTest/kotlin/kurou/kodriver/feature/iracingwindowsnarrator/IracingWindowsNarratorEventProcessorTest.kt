@@ -7,6 +7,8 @@ import io.mockk.confirmVerified
 import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.debug.model.DebugReadoutRequest
+import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
@@ -325,6 +327,24 @@ class IracingWindowsNarratorEventProcessorTest {
 
             assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("燃料") to false), engine.spoken)
             coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `デバッグ読み上げは入力した文言を読み上げて保存する`() =
+        runTest {
+            val json = """{"bestLapTimeSeconds":null,"fuelLevelPercent":null,"observedAtMs":5,"debugReadout":true}"""
+            val request = DebugReadoutRequest(Simulator.IracingWindows, root, "文言")
+            expectLog("文言", NarrationOutcome.SPOKEN, json)
+
+            processor { (it as DebugReadoutText).resolvedText }
+                .processDebugReadout(request, listOf(root), emptyMap(), null, 5L)
+
+            assertEquals(
+                listOf<Pair<SpeechEvent, Boolean>>(DebugReadoutText(root, "文言") to false),
+                engine.spoken,
+            )
+            verifyLog("文言", NarrationOutcome.SPOKEN, json)
             confirmVerified(repository)
         }
 

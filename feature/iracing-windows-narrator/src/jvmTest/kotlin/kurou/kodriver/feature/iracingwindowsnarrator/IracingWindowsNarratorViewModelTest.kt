@@ -19,6 +19,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
+import kurou.kodriver.domain.debug.model.DebugReadoutRequest
+import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
@@ -97,6 +99,8 @@ class IracingWindowsNarratorViewModelTest {
     private val observeListStates: ObserveAutoReadoutEnabledStatesUseCase = mockk()
     private val observeOrder: ObserveResolvedAutoReadoutOrderUseCase = mockk()
     private val observeQueue: ObserveQueueEnabledStatesUseCase = mockk()
+    private val debugRequests = MutableSharedFlow<DebugReadoutRequest>()
+    private val observeDebugRequests: ObserveDebugReadoutRequestUseCase = mockk()
 
     private fun flagData(vararg types: IracingWindowsFlagType) = IracingWindowsFlagData(types.toSet())
 
@@ -120,6 +124,7 @@ class IracingWindowsNarratorViewModelTest {
         every { observeOrder(Simulator.IracingWindows) } returns flowOf(order)
         every { observeOrder(Simulator.LmuWindows) } returns flowOf(emptyList())
         every { observeQueue() } returns flowOf(queue)
+        every { observeDebugRequests() } returns debugRequests
     }
 
     @AfterTest
@@ -164,6 +169,7 @@ class IracingWindowsNarratorViewModelTest {
                     observeItemRequests,
                     notifySpoken,
                     DetermineIracingWindowsManualReadoutUseCase(),
+                    observeDebugRequests,
                 ),
             eventProcessor = processor,
             currentTimeMs = { nowMs },
@@ -453,5 +459,20 @@ class IracingWindowsNarratorViewModelTest {
             coVerify(exactly = 1) { notifySpoken(spoken) }
             coVerify(exactly = 1) { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) }
             confirmVerified(processor, notifySpoken)
+        }
+
+    @Test
+    fun `デバッグ読み上げの依頼は選択に関係なくiRacing宛てだけ処理へ渡す`() =
+        runTest {
+            val key = IracingWindowsReadoutItemKey.RemainingFuel.Root
+            val request = DebugReadoutRequest(Simulator.IracingWindows, key, "文言")
+            coEvery { processor.processDebugReadout(request, order, queue, null, 1234L) } just Runs
+            createViewModel()
+
+            debugRequests.emit(request.copy(simulator = Simulator.LmuWindows))
+            debugRequests.emit(request)
+
+            coVerify(exactly = 1) { processor.processDebugReadout(request, order, queue, null, 1234L) }
+            confirmVerified(processor)
         }
 }
