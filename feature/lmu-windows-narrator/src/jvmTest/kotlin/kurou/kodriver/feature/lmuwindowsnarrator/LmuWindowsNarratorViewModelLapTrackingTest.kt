@@ -15,6 +15,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTelemetryData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWearData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVirtualEnergyData
+import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingLapGateState
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingTrackingState
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -120,6 +121,18 @@ internal class LmuWindowsNarratorViewModelLapTrackingTest : LmuWindowsNarratorVi
 
             selected.value = Simulator.Gt7Ps5
             selected.value = Simulator.LmuWindows
+            debugRequests.emit(request)
+            assertEquals(
+                LmuWindowsPitTimingLapGateState(),
+                Json.decodeFromJsonElement<LmuWindowsPitTimingLapGateState>(
+                    Json
+                        .parseToJsonElement(logs.last().telemetryJson)
+                        .jsonObject
+                        .getValue("state")
+                        .jsonObject
+                        .getValue("pitTimingLapGate"),
+                ),
+            )
             telemetry.send(fakeTelemetryData(currentLap = 4, fuelCurrentLiters = 40.0, fuelCapacityLiters = 100.0))
             debugRequests.emit(request)
             val tracking = trackingFromLastLog()
