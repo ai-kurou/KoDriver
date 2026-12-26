@@ -54,6 +54,7 @@ import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.manualReadoutNoDataText
 import kurou.kodriver.domain.model.registerIracingWindowsReadoutItemKeys
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.usecase.ObserveQueueEnabledStatesUseCase
@@ -384,6 +385,42 @@ class IracingWindowsNarratorViewModelTest {
             coVerify(exactly = 1) { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) }
             verify(exactly = 2) { observeSets() }
             confirmVerified(processor, observeSets)
+        }
+
+    @Test
+    fun `手動の燃料残量は受信から5秒以内の値を読み超えたらデータ無しにする`() =
+        runTest {
+            val key = IracingWindowsReadoutItemKey.RemainingFuel.Root
+            val data = IracingWindowsTelemetryData(0f, 0f, 0, 2, 1, 0f, 83f, 0f, 0.5f)
+            val fresh = IracingWindowsManualReadoutText("燃料は残り50%", key)
+            val stale = IracingWindowsManualReadoutText(manualReadoutNoDataText("燃料残量"), key)
+            val request = ManualReadoutItemRequest(Simulator.IracingWindows, key.value, playStartSound = false)
+            coEvery { processor.processMyBestLap(data, emptyList(), order, queue, 1000L) } just Runs
+            coEvery { processor.processRemainingFuel(data, emptyList(), order, queue, 1000L) } just Runs
+            coEvery {
+                processor.processManualReadout(fresh, data, 6000L, false, NarrationSource.VOICE)
+            } returns false
+            coEvery {
+                processor.processManualReadout(stale, data, 6001L, false, NarrationSource.VOICE)
+            } returns false
+            nowMs = 1000L
+            createViewModel()
+
+            telemetry.emit(data)
+            nowMs = 6000L
+            itemRequests.emit(request)
+            nowMs = 6001L
+            itemRequests.emit(request)
+
+            coVerify(exactly = 1) { processor.processMyBestLap(data, emptyList(), order, queue, 1000L) }
+            coVerify(exactly = 1) { processor.processRemainingFuel(data, emptyList(), order, queue, 1000L) }
+            coVerify(exactly = 1) {
+                processor.processManualReadout(fresh, data, 6000L, false, NarrationSource.VOICE)
+            }
+            coVerify(exactly = 1) {
+                processor.processManualReadout(stale, data, 6001L, false, NarrationSource.VOICE)
+            }
+            confirmVerified(processor)
         }
 
     @Test

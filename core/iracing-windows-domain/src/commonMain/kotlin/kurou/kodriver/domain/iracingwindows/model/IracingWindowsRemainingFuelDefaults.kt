@@ -18,3 +18,6 @@ public const val IRACING_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT: String = "
 
 /** iRacing の燃料残量警告文言で残量パーセントを表すプレースホルダー。 */
 public const val IRACING_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER: String = "{percent}"
+
+/** iRacing の燃料残量の手動読み上げのデフォルト文言。 */
+internal const val IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT = "燃料は残り{percent}%"

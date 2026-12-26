@@ -2,33 +2,50 @@ package kurou.kodriver.domain.iracingwindows.usecase
 
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsMyBestLapReadoutText
+import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsRemainingFuelReadoutText
+import kurou.kodriver.domain.iracingwindows.model.iracingWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.joinManualReadoutTexts
 import kurou.kodriver.domain.model.manualReadoutNoDataText
 import kotlin.math.roundToInt
 
 private const val MILLIS_PER_SECOND = 1000
+private const val PERCENT_PER_RATIO = 100f
 
-/** iRacing の手動読み上げ項目を読み上げ文言へまとめる UseCase。自動読み上げの判定状態は変更しない。 */
+/** iRacing の手動読み上げ項目を、セットの保存順に連結した1つの読み上げ文言へまとめる UseCase。自動読み上げの判定状態は変更しない。 */
 public class DetermineIracingWindowsManualReadoutUseCase {
     /**
-     * [telemetry] は最後に受信した値で、未受信は null。自己ベストラップは値が変化するまで再送されない場合があるため、
-     * 鮮度を判定しない。0以下（未計測）はデータ無しの文言にする。対応外の項目は含めない。
+     * [lastTelemetry] は最後に受信した値、[freshTelemetry] はそのうち鮮度が有効なもの（未受信・鮮度切れは null）。
+     * 自己ベストラップは値が変化するまで再送されない場合があるため [lastTelemetry] を使い、0以下（未計測）はデータ無しの文言にする。
+     * 燃料残量は [freshTelemetry] を使い、0以下・100%超・非有限はデータ無しの文言にする。対応外の項目は含めない。
+     * 開始音・ログ・優先度のキーは先頭の対応項目から決め、対応項目がなければ燃料残量のキーを使う。
      */
     public fun determineManualReadout(
         set: ManualReadoutSet,
-        telemetry: IracingWindowsTelemetryData?,
+        lastTelemetry: IracingWindowsTelemetryData?,
+        freshTelemetry: IracingWindowsTelemetryData?,
     ): IracingWindowsManualReadoutText {
-        val myBestLap = IracingWindowsReadoutItemKey.MyBestLap.Root
+        val supportedKeys = set.itemKeys.filter { it in iracingWindowsManualReadoutItemDefinitions }
         val texts =
-            set.itemKeys
-                .filter { it == myBestLap.value }
-                .take(1)
-                .map { myBestLapText(set.itemTexts[it], telemetry) }
-        return IracingWindowsManualReadoutText(joinManualReadoutTexts(texts), myBestLap)
+            supportedKeys
+                .take(MANUAL_READOUT_SET_ITEM_MAX)
+                .map { itemKey ->
+                    if (itemKey == IracingWindowsReadoutItemKey.MyBestLap.Root.value) {
+                        myBestLapText(set.itemTexts[itemKey], lastTelemetry)
+                    } else {
+                        remainingFuelText(set.itemTexts[itemKey], freshTelemetry)
+                    }
+                }
+        val eventKey =
+            iracingWindowsManualReadoutItemDefinitions[supportedKeys.firstOrNull()]?.eventKey
+                as? IracingWindowsReadoutItemKey
+                ?: IracingWindowsReadoutItemKey.RemainingFuel.Root
+        return IracingWindowsManualReadoutText(joinManualReadoutTexts(texts), eventKey)
     }
 
     private fun myBestLapText(
@@ -41,6 +58,27 @@ public class DetermineIracingWindowsManualReadoutUseCase {
             template.isBlank() -> ""
             lapTimeMs <= 0 -> manualReadoutNoDataText("自己ベストラップ")
             else -> formatIracingWindowsMyBestLapReadoutText(template, lapTimeMs)
+        }
+    }
+
+    private fun remainingFuelText(
+        savedTemplate: String?,
+        telemetry: IracingWindowsTelemetryData?,
+    ): String {
+        val template = savedTemplate ?: IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT
+        val percent = telemetry?.let { it.fuelLevelPercent * PERCENT_PER_RATIO }
+        return when {
+            template.isBlank() -> {
+                ""
+            }
+
+            percent == null || !percent.isFinite() || percent <= 0f || percent > PERCENT_PER_RATIO -> {
+                manualReadoutNoDataText("燃料残量")
+            }
+
+            else -> {
+                formatIracingWindowsRemainingFuelReadoutText(template, percent.roundToInt())
+            }
         }
     }
 }

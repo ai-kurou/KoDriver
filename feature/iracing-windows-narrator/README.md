@@ -11,7 +11,7 @@ iRacing（Windows）向けの読み上げ判定とアナウンス制御。
 - 有効状態は、自動タブの一覧のスイッチ（`Flag.Root`・`VehicleApproach.Root`）と、詳細ペインの個別スイッチ（`Flag.CheckeredFlag`・`VehicleApproach.StartReadout` 等）を合成して判定する（`IracingWindowsNarratorFlow.mergedEnabledStates`。同じキーは詳細を優先）。
 - `IracingWindowsReadoutTextSpeaker`: 詳細ペインで保存した文言を OS 標準 TTS で読み上げる。空白・TTS 利用不可では読み上げない。判定時に解決した文言（`resolvedText`）はキュー待機中に設定が変わっても発話とログを一致させる。
 - `IracingWindowsNarratorEventProcessor`: 優先度・キュー判定（`Flag.Root`・`VehicleApproach.Root`・`MyBestLap.Root`・`RemainingFuel.Root`）つきで再生し、結果（`SPOKEN`・`QUEUED`・`INTERRUPTED`・`SKIPPED`）をテレメトリログへ保存する。
-- 手動読み上げ: 一覧の ▶ とホットキーの依頼（`simulator` が iRacing のもの）を受け、`DetermineIracingWindowsManualReadoutUseCase` がセットの項目（現時点では自己ベストラップのみ）を最後に受信したテレメトリから文言にする。値は変化するまで再送されない場合があるため鮮度は判定せず、選択が外れたら破棄する。
+- 手動読み上げ: 一覧の ▶ とホットキーの依頼（`simulator` が iRacing のもの）を受け、`DetermineIracingWindowsManualReadoutUseCase` がセットの項目（燃料残量・自己ベストラップ）を最後に受信したテレメトリから文言にする。燃料残量は受信から5秒以内の値だけを使う。自己ベストラップは値が変化するまで再送されない場合があるため鮮度を判定しない。選択が外れたら破棄する。
 - `named("iracing_windows")` の音声再生系（`TextToSpeechEngine`・`PlayStartSoundForKeyUseCase`・`SpeakTextUseCase`・`CheckTextToSpeechAvailableUseCase`）は、開始音設定の試聴や手動読み上げセット詳細の依存解決にも使う。
 
 iRacing のデバッグ状態ペインにはデバッグ読み上げ要求がないため、その経路は持たない。音声認識の依頼（項目単位）は、iRacing の選択中に1項目の一時セットとして読み、読み上げた場合は音声タブへ通知する。

@@ -101,7 +101,10 @@ class IracingWindowsReadoutItemKeyTest {
             )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
         assertEquals(
-            listOf(IracingWindowsReadoutItemKey.MyBestLap.Root.value),
+            listOf(
+                IracingWindowsReadoutItemKey.RemainingFuel.Root.value,
+                IracingWindowsReadoutItemKey.MyBestLap.Root.value,
+            ),
             iracingWindowsReadoutSpec.manualReadout
                 ?.itemDefinitions
                 ?.keys

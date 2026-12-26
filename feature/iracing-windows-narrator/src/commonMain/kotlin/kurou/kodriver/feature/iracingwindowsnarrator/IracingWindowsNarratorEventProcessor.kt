@@ -96,7 +96,8 @@ internal class IracingWindowsNarratorEventProcessor(
                 )
             }
         saveLog(event, outcome, narrationSource, text, observedAtMs) {
-            "{\"bestLapTimeSeconds\":${current?.bestLapTimeSeconds},\"observedAtMs\":$observedAtMs}"
+            "{\"bestLapTimeSeconds\":${current?.bestLapTimeSeconds}," +
+                "\"fuelLevelPercent\":${current?.fuelLevelPercent},\"observedAtMs\":$observedAtMs}"
         }
         return outcome != NarrationOutcome.SKIPPED
     }
