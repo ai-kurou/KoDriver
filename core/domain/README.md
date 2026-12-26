@@ -26,7 +26,7 @@ GT7・ACE・LMU はすべて移動済み。
 `ReadoutTextPreviewHelper` はこの判定を使用し、項目の開始音完了後にTTSを再生する。
 GT7の燃料残り周回数・燃料残量・タイヤ温度・自己ベストラップ、LMUのタイヤ温度・バーチャルエネルギー残量・車両接近・ピットタイミング・自己ベストラップ・フラッグ、ACEのフラッグ・自己ベストラップの詳細ViewModelで使用する。
 文言のプレースホルダー置換とサンプル値は各ViewModelが決め、解決済み文言と項目キーを渡す。
-利用可否はViewModelのスコープで一度取得し、初期値falseで保持する。試聴はsuspend関数を同じスコープから呼び出し、キャンセル・例外は呼び出し元へ伝播する。
+利用可否はViewModelのスコープで一度取得し、初期値falseで保持する。試聴はsuspend関数を同じスコープから呼び出し、キャンセル・例外は呼び出し元へ伝播する。`ReadoutTextPreviewHelper.onPreviewClicked` が開始する試聴は、失敗を `captureError` で記録して画面の操作を続ける。
 
 `ReadoutSpeechEventPreviewHelper` は同じ判定を使用し、LMUのタイヤ摩耗・ブレーキ温度・車両損傷の詳細ViewModelから受け取ったイベントを `PlaySpeechEventUseCase` へ渡す。
 文言の置換とイベント生成は各ViewModelが担当し、イベント経由の開始音・TTS再生を維持する。
