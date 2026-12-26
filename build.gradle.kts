@@ -33,12 +33,6 @@ val roborazziAggregateTasks = listOf(
     RoborazziAggregateTask("verifyRoborazziAndroidHostTests", "verifyRoborazziAndroidHostTest", "testAndroidHostTest"),
 )
 
-detekt {
-    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
-    buildUponDefaultConfig = true
-    allRules = false
-}
-
 // カバレッジ集計から除く対象。各モジュールのレポートとルートの統合レポートで共通に使う
 fun kotlinx.kover.gradle.plugin.dsl.KoverReportFilter.excludeCommonCoverageTargets() {
     annotatedBy("androidx.compose.ui.tooling.preview.Preview")
@@ -88,6 +82,12 @@ subprojects {
         compilerOptions.allWarningsAsErrors.set(true)
     }
     apply(plugin = "io.gitlab.arturbosch.detekt")
+    // ルートの detekt {} はサブプロジェクトに引き継がれないため、各モジュールで設定する
+    extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
+        config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+        buildUponDefaultConfig = true
+        allRules = false
+    }
     apply(plugin = "org.jetbrains.dokka")
     // androidBenchmark は計測専用、:app/:core/:feature の中間ディレクトリはソースを持たないため対象から除く
     if (path != ":app:androidBenchmark" && buildFile.exists()) {

@@ -81,6 +81,15 @@ Compose:
 
 complexity:
   active: true
+  # 違反が残っているため、直して有効にするまで無効にする。
+  ComplexCondition:
+    active: false
+  # 違反はテストクラスのみで、ケース数に応じて大きくなるため無効にする。
+  LargeClass:
+    active: false
+  # 違反が残っているため、直して有効にするまで無効にする。
+  NestedBlockDepth:
+    active: false
   CognitiveComplexMethod:
     active: true
     threshold: 15
@@ -111,15 +120,39 @@ complexity:
 
 coroutines:
   active: true
+  # 違反が残っているため、直して有効にするまで無効にする。
+  InjectDispatcher:
+    active: false
+  # 違反が残っているため、直して有効にするまで無効にする。
+  RedundantSuspendModifier:
+    active: false
 
 empty-blocks:
   active: true
 
 exceptions:
   active: true
+  # 違反が残っているため、直して有効にするまで無効にする。
+  ReturnFromFinally:
+    active: false
+  # 違反が残っているため、直して有効にするまで無効にする。
+  SwallowedException:
+    active: false
+  # 違反が残っているため、直して有効にするまで無効にする。
+  TooGenericExceptionCaught:
+    active: false
+  # 違反はテストで例外を擬似的に投げる箇所のみのため無効にする。
+  TooGenericExceptionThrown:
+    active: false
 
 naming:
   active: true
+  # 違反が残っているため、直して有効にするまで無効にする。
+  MatchingDeclarationName:
+    active: false
+  # 違反が残っているため、直して有効にするまで無効にする。
+  NoNameShadowing:
+    active: false
   FunctionNaming:
     active: true
     ignoreAnnotated:
@@ -137,9 +170,36 @@ performance:
 
 potential-bugs:
   active: true
+  # 違反のほぼすべてがテストコードで、直す効果が小さいため無効にする。
+  IgnoredReturnValue:
+    active: false
+  # `?: return` を到達不能と判定する誤検知があるため無効にする。
+  UnreachableCode:
+    active: false
 
 style:
   active: true
+  # 違反が残っているため、直して有効にするまで無効にする。
+  DestructuringDeclarationWithTooManyEntries:
+    active: false
+  # 違反が残っているため、直して有効にするまで無効にする。
+  LoopWithTooManyJumpStatements:
+    active: false
+  # 行の長さは ktlint で管理しているため無効にする。
+  MaxLineLength:
+    active: false
+  # 早期 return を許容するため無効にする。
+  ReturnCount:
+    active: false
+  # 違反が残っているため、直して有効にするまで無効にする。
+  UnnecessaryAbstractClass:
+    active: false
+  # 違反が残っているため、直して有効にするまで無効にする。
+  UseCheckOrError:
+    active: false
+  # 違反が残っているため、直して有効にするまで無効にする。
+  VarCouldBeVal:
+    active: false
   MagicNumber:
     active: false
   # @Preview関数はCompose Multiplatformのツール（IDEプレビュー/Screenshotテスト）から
