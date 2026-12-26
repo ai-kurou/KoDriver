@@ -331,20 +331,25 @@ class IracingWindowsNarratorEventProcessorTest {
         }
 
     @Test
-    fun `デバッグ読み上げは入力した文言を読み上げて保存する`() =
+    fun `デバッグ読み上げは入力した文言を読み上げ最後のテレメトリの有無に応じて保存する`() =
         runTest {
-            val json = """{"bestLapTimeSeconds":null,"fuelLevelPercent":null,"observedAtMs":5,"debugReadout":true}"""
+            val withoutTelemetry =
+                """{"bestLapTimeSeconds":null,"fuelLevelPercent":null,"observedAtMs":5,"debugReadout":true}"""
+            val withTelemetry =
+                """{"bestLapTimeSeconds":83.0,"fuelLevelPercent":0.5,"observedAtMs":5,"debugReadout":true}"""
+            val telemetry = IracingWindowsTelemetryData(0f, 0f, 0, 2, 1, 0f, 83f, 0f, 0.5f)
             val request = DebugReadoutRequest(Simulator.IracingWindows, root, "文言")
-            expectLog("文言", NarrationOutcome.SPOKEN, json)
+            expectLog("文言", NarrationOutcome.SPOKEN, withoutTelemetry)
+            expectLog("文言", NarrationOutcome.SPOKEN, withTelemetry)
+            val processor = processor { (it as DebugReadoutText).resolvedText }
 
-            processor { (it as DebugReadoutText).resolvedText }
-                .processDebugReadout(request, listOf(root), emptyMap(), null, 5L)
+            processor.processDebugReadout(request, listOf(root), emptyMap(), null, 5L)
+            processor.processDebugReadout(request, listOf(root), emptyMap(), telemetry, 5L)
 
-            assertEquals(
-                listOf<Pair<SpeechEvent, Boolean>>(DebugReadoutText(root, "文言") to false),
-                engine.spoken,
-            )
-            verifyLog("文言", NarrationOutcome.SPOKEN, json)
+            val spoken: Pair<SpeechEvent, Boolean> = DebugReadoutText(root, "文言") to false
+            assertEquals(listOf(spoken, spoken), engine.spoken)
+            verifyLog("文言", NarrationOutcome.SPOKEN, withoutTelemetry)
+            verifyLog("文言", NarrationOutcome.SPOKEN, withTelemetry)
             confirmVerified(repository)
         }
 
