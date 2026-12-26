@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
+import kurou.kodriver.feature.main.MainSpacing
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -83,7 +84,7 @@ class AppScreenPrimarySimulatorNavItemTest {
 
         val itemBottom = rule.onNodeWithTag("primarySimulatorNavItem").getUnclippedBoundsInRoot().bottom
         val labelBottom = rule.onNodeWithText("LMU\n(Win)", useUnmergedTree = true).getUnclippedBoundsInRoot().bottom
-        assertEquals(AppSpacing.extraSmall.value, (itemBottom - labelBottom).value, 0.5f)
+        assertEquals(MainSpacing.extraSmall.value, (itemBottom - labelBottom).value, 0.5f)
     }
 
     private fun lineCountOf(label: String): Int {

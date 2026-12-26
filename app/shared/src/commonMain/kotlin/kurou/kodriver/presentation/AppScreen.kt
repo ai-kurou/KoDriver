@@ -63,6 +63,7 @@ import kurou.kodriver.feature.autoreadoutlist.LmuWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.main.AppScreenViewModel
 import kurou.kodriver.feature.main.LowVolumeWarningUiState
 import kurou.kodriver.feature.main.LowVolumeWarningViewModel
+import kurou.kodriver.feature.main.MainSpacing
 import kurou.kodriver.feature.main.SimulatorSelectionScreen
 import kurou.kodriver.feature.main.appScreenPrimarySimulatorLabel
 import kurou.kodriver.feature.manualreadoutdetail.ManualReadoutSetDetailContent
@@ -588,14 +589,14 @@ private fun AppScreenScaffold(
                 Modifier
                     .align(Alignment.BottomCenter)
                     .padding(
-                        start = AppSpacing.large,
+                        start = MainSpacing.large,
                         // 右下のチップに隠れないよう、チップの幅だけ右端を空ける
-                        end = AppSpacing.large + SPEECH_RECOGNITION_CHIP_OVERLAY_INSET,
+                        end = MainSpacing.large + SPEECH_RECOGNITION_CHIP_OVERLAY_INSET,
                         bottom =
                             if (resolvedLayoutType == NavigationSuiteType.NavigationBar) {
                                 NAVIGATION_BAR_OVERLAY_BOTTOM_OFFSET
                             } else {
-                                AppSpacing.large
+                                MainSpacing.large
                             },
                     ),
         )

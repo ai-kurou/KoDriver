@@ -100,30 +100,19 @@ class AppThemeAndroidTest {
     }
 
     @Test
-    @Config(sdk = [30])
-    fun `AppThemeはライトテーマでAppLightExtendedColorSchemeを提供する`() {
-        val extendedColorScheme = captureAppExtendedColorScheme(darkTheme = false)
-
-        assertEquals(AppLightExtendedColorScheme, extendedColorScheme)
-    }
-
-    @Test
-    @Config(sdk = [30])
-    fun `AppThemeはダークテーマでAppDarkExtendedColorSchemeを提供する`() {
-        val extendedColorScheme = captureAppExtendedColorScheme(darkTheme = true)
-
-        assertEquals(AppDarkExtendedColorScheme, extendedColorScheme)
-    }
-
-    private fun captureAppExtendedColorScheme(darkTheme: Boolean): AppExtendedColorScheme {
-        var extendedColorScheme: AppExtendedColorScheme? = null
+    @Config(sdk = [31])
+    fun `SDK31以上で動的カラーが有効なら動的カラースキームを使う`() {
+        var actual: ULong? = null
+        var expected: ULong? = null
         composeRule.setContent {
-            AppTheme(darkTheme = darkTheme, dynamicColor = false) {
-                extendedColorScheme = AppExtendedColors.current
+            expected = dynamicDarkColorScheme(LocalContext.current).primary.value
+            AppTheme(darkTheme = true, dynamicColor = true) {
+                actual = MaterialTheme.colorScheme.primary.value
             }
         }
         composeRule.waitForIdle()
-        return extendedColorScheme ?: error("Extended color scheme was not captured.")
+
+        assertEquals(assertNotNull(expected), actual)
     }
 
     private fun captureDynamicColorScheme(darkTheme: Boolean): ColorScheme? {

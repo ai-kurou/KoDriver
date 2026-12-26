@@ -11,6 +11,8 @@ AppScreen の UI 状態の合成は `AppScreenFlow` が cold Flow として担�
 
 ウェイクワードホットキーの登録に問題（`isProblem`）があるかは、`ObserveWakeWordHotkeyRegistrationStateUseCase` を購読して `AppScreenUiState.wakeWordHotkeyProblem` として app:shared へ渡し、その他タブのナビ項目の警告バッジ（アップデート・ローカルネットワーク権限未許可と同じ条件の OR）に使います。シミュレーターの選択には依存しません。
 
+`app:shared` は `core:*` へ依存できないため、テーマ（`MainTheme`）・拡張カラー（`MainExtendedColors`）・余白（`MainSpacing`）は `core:designsystem` の値をここで中継します。
+
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies
 

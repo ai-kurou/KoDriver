@@ -38,6 +38,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbols
 import dev.vicart.compose.material.symbols.SymbolIcon
+import kurou.kodriver.feature.main.MainExtendedColors
+import kurou.kodriver.feature.main.MainSpacing
 
 private const val ICON_PULSE_DURATION_MILLIS = 700
 private const val ICON_PULSE_MIN_SCALE = 0.85f
@@ -61,10 +63,9 @@ private fun bannerColors(status: ConnectionBannerStatus): BannerColors =
         ConnectionBannerStatus.DISCONNECTED -> {
             // CONNECTED（緑系）/UNCHECKED（赤系）と明確に区別できる黄色を保つため、
             // テーマの secondary/tertiary（黄緑系ブランドカラー）ではなく AppTheme の拡張カラー（warningContainer）を使う。
-            val extendedColors = AppExtendedColors.current
             BannerColors(
-                background = extendedColors.warningContainer,
-                content = extendedColors.onWarningContainer,
+                background = MainExtendedColors.warningContainer,
+                content = MainExtendedColors.onWarningContainer,
             )
         }
 
@@ -144,7 +145,7 @@ internal fun ConnectionBannerContent(
                     } else {
                         Modifier
                     },
-                ).padding(horizontal = AppSpacing.large, vertical = AppSpacing.small),
+                ).padding(horizontal = MainSpacing.large, vertical = MainSpacing.small),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -162,7 +163,7 @@ internal fun ConnectionBannerContent(
                             .pulseWhile(enabled = uiState.status == ConnectionBannerStatus.DISCONNECTED),
                 )
             }
-            Spacer(modifier = Modifier.width(AppSpacing.small))
+            Spacer(modifier = Modifier.width(MainSpacing.small))
             Text(
                 text = uiState.message,
                 style = MaterialTheme.typography.labelMedium,

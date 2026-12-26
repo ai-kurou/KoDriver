@@ -38,6 +38,7 @@ import kurou.kodriver.app.shared.generated.resources.nav_manual_readout
 import kurou.kodriver.app.shared.generated.resources.nav_more
 import kurou.kodriver.app.shared.generated.resources.nav_speech_recognition
 import kurou.kodriver.feature.main.AppScreenPrimarySimulatorIcon
+import kurou.kodriver.feature.main.MainSpacing
 import kurou.kodriver.feature.main.appScreenPrimarySimulatorLabel
 import org.jetbrains.compose.resources.stringResource
 
@@ -150,7 +151,7 @@ internal fun AppScreenPrimarySimulatorNavItem(
     } else {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(vertical = if (compact) 0.dp else AppSpacing.medium - AppSpacing.extraSmall),
+            modifier = Modifier.padding(vertical = if (compact) 0.dp else MainSpacing.medium - MainSpacing.extraSmall),
         ) {
             // 波紋とタップ範囲はロゴとラベルに限り、下の余白と区切り線は含めない
             Column(
@@ -162,13 +163,13 @@ internal fun AppScreenPrimarySimulatorNavItem(
                             haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                             onClick()
                         }.testTag("primarySimulatorNavItem")
-                        .padding(AppSpacing.extraSmall),
+                        .padding(MainSpacing.extraSmall),
             ) {
                 AppScreenPrimarySimulatorIcon(
                     simulatorId = selectedSimulatorId,
                     modifier = Modifier.size(PrimarySimulatorRailHeaderIconSize),
                 )
-                Spacer(modifier = Modifier.height(AppSpacing.extraSmall))
+                Spacer(modifier = Modifier.height(MainSpacing.extraSmall))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = appScreenPrimarySimulatorLabel(selectedSimulatorId).replace(" (", "\n("),
@@ -182,7 +183,7 @@ internal fun AppScreenPrimarySimulatorNavItem(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(if (compact) AppSpacing.small else AppSpacing.medium))
+            Spacer(modifier = Modifier.height(if (compact) MainSpacing.small else MainSpacing.medium))
             HorizontalDivider(modifier = Modifier.width(PrimarySimulatorRailHeaderDividerWidth))
         }
     }
