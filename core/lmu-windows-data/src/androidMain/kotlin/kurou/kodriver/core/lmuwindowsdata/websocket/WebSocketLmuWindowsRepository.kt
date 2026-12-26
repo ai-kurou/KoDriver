@@ -9,10 +9,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.buffer
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
+import kurou.kodriver.core.websocketclient.connectWhenIpAvailable
 import kurou.kodriver.core.websocketclient.createWebSocketHttpClient
 import kurou.kodriver.core.websocketclient.webSocketFlow
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_FUEL_MAX_AGE_MS
@@ -43,26 +42,22 @@ internal class WebSocketLmuWindowsRepository(
     private val sharedTelemetry =
         serverIpRepository
             .serverIp()
-            .flatMapLatest { ip ->
-                if (ip == null) {
-                    emptyFlow()
-                } else {
-                    client
-                        .webSocketFlow(
-                            host = ip,
-                            port = port,
-                            path = KoDriverServerFeature.TELEMETRY.webSocketPath(Simulator.LmuWindows),
-                            retryDelayMs = retryDelayMs,
-                            decode = {
-                                val telemetry = webSocketJson.decodeFromString<LmuWindowsTelemetryData>(it)
-                                telemetry.copy(fuel = telemetry.fuel.copy(receivedAtMs = currentTimeMs()))
-                            },
-                        ).transformLatest { telemetry ->
-                            emit(telemetry)
-                            delay(LMU_WINDOWS_FUEL_MAX_AGE_MS)
-                            emit(telemetry.copy(fuel = emptyFuel))
-                        }
-                }
+            .connectWhenIpAvailable { ip ->
+                client
+                    .webSocketFlow(
+                        host = ip,
+                        port = port,
+                        path = KoDriverServerFeature.TELEMETRY.webSocketPath(Simulator.LmuWindows),
+                        retryDelayMs = retryDelayMs,
+                        decode = {
+                            val telemetry = webSocketJson.decodeFromString<LmuWindowsTelemetryData>(it)
+                            telemetry.copy(fuel = telemetry.fuel.copy(receivedAtMs = currentTimeMs()))
+                        },
+                    ).transformLatest { telemetry ->
+                        emit(telemetry)
+                        delay(LMU_WINDOWS_FUEL_MAX_AGE_MS)
+                        emit(telemetry.copy(fuel = emptyFuel))
+                    }
             }.shareIn(scope, SharingStarted.WhileSubscribed(), replay = 0)
 
     // 遅い購読が他の購読や燃料の失効を止めないよう、購読ごとのバッファがあふれた場合は古い値から捨てる。

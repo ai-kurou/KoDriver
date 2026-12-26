@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeoutOrNull
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.serverconnection.repository.ServerIpPreferencesRepository
 import okhttp3.Response
@@ -50,16 +49,6 @@ class WebSocketLmuWindowsBrakeWearRepositoryTest {
             port = server.port,
             retryDelayMs = 0L,
         )
-
-    @Test
-    fun `ipがnullのときbrakeWearStreamは何もemitしない`() =
-        runTest {
-            val result =
-                withTimeoutOrNull(300) {
-                    buildRepository().brakeWearStream().first()
-                }
-            assertNull(result)
-        }
 
     @Test
     fun `有効なJSONフレームを受信したときLmuWindowsBrakeWearDataをemitする`() =

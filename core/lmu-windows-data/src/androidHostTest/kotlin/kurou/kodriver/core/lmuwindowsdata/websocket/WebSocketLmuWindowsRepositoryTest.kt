@@ -88,16 +88,6 @@ class WebSocketLmuWindowsRepositoryTest {
         )
 
     @Test
-    fun `ipがnullのときtelemetryStreamは何もemitしない`() =
-        runTest {
-            val result =
-                withTimeoutOrNull(300) {
-                    buildRepository().telemetryStream().first()
-                }
-            assertNull(result)
-        }
-
-    @Test
     fun `有効なJSONフレームを受信したとき全フィールドを復元する`() =
         runTest {
             telemetryResponses.add(

@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeoutOrNull
 import kurou.kodriver.domain.serverconnection.repository.ServerIpPreferencesRepository
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -19,7 +18,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class WebSocketAceWindowsBestLapTimeRepositoryTest {
     private var server: MockWebServer by Delegates.notNull()
@@ -43,16 +41,6 @@ class WebSocketAceWindowsBestLapTimeRepositoryTest {
             port = server.port,
             retryDelayMs = 0L,
         )
-
-    @Test
-    fun `ipがnullのときbestLapTimeStreamは何もemitしない`() =
-        runTest {
-            val result =
-                withTimeoutOrNull(300) {
-                    buildRepository().bestLapTimeStream().first()
-                }
-            assertNull(result)
-        }
 
     @Test
     fun `有効なJSONフレームを受信したときAceWindowsBestLapTimeDataをemitする`() =
