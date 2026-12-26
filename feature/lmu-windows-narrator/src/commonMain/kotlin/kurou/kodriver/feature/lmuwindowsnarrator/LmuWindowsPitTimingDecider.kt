@@ -13,9 +13,6 @@ import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorState
 internal class LmuWindowsPitTimingDecider(
     private val pitTimingReadout: DetermineLmuWindowsPitTimingReadoutUseCase,
 ) {
-    // ピットタイミング警告は同一ラップ内で予想残り周回数が最も低いものだけを読み上げる（別tickの後着もより緊急なら読み上げる）。
-    private val pitTimingLapGate = PitTimingLapGate()
-
     /**
      * 3項目を順に判定し、採用した警告とそれを履歴へ反映した最終状態を返す。
      * 値が届いていない項目（null）は判定せず、状態を引き継ぐ。
@@ -57,8 +54,10 @@ internal class LmuWindowsPitTimingDecider(
                     observedAtMs = observedAtMs,
                 )
             } ?: LmuWindowsNarratorReadoutDecision(tyreWearDecision.state, emptyList())
-        val pitTimingEvents =
-            pitTimingLapGate.filter(
+        // ピットタイミング警告は同一ラップ内で予想残り周回数が最も低いものだけを読み上げる（別tickの後着もより緊急なら読み上げる）。
+        val (lapGate, pitTimingEvents) =
+            PitTimingLapGate.filter(
+                state = state.pitTimingLapGate,
                 currentLap = telemetry.timing.currentLap,
                 events =
                     selectLowerPitTimingEvent(
@@ -69,7 +68,7 @@ internal class LmuWindowsPitTimingDecider(
             )
         // 採用された警告だけ履歴へ反映する。優先度・音声再生の成否はこの周回ゲートとは別に扱う。
         val finalState =
-            pitTimingEvents.fold(fuelDecision.state) { current, event ->
+            pitTimingEvents.fold(fuelDecision.state.copy(pitTimingLapGate = lapGate)) { current, event ->
                 pitTimingReadout.recordPitTimingAnnounced(current, event)
             }
         return LmuWindowsNarratorReadoutDecision(finalState, pitTimingEvents)

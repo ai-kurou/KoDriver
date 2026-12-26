@@ -4,11 +4,12 @@ import kurou.kodriver.domain.engine.LmuWindowsPitTimingWarning
 import kurou.kodriver.domain.engine.LmuWindowsRedFlag
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.lmuwindows.model.PitTimingSource
+import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingLapGateState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class PitTimingLapGateTest {
-    private val gate = PitTimingLapGate()
+    private val gate = StatefulGate()
 
     private fun warning(laps: Int) =
         listOf<SpeechEvent>(LmuWindowsPitTimingWarning(laps, source = PitTimingSource.TyreWear))
@@ -31,7 +32,7 @@ class PitTimingLapGateTest {
             )
 
         cases.forEach { case ->
-            val gate = PitTimingLapGate()
+            val gate = StatefulGate()
 
             assertEquals(
                 warning(case.firstLaps),
@@ -51,7 +52,7 @@ class PitTimingLapGateTest {
         val cases = listOf("より高い周回数" to 3, "同じ周回数" to 2)
 
         cases.forEach { (name, secondLaps) ->
-            val gate = PitTimingLapGate()
+            val gate = StatefulGate()
 
             assertEquals(warning(2), gate.filter(currentLap = 1, events = warning(2)), name)
             assertEquals(emptyList<SpeechEvent>(), gate.filter(currentLap = 1, events = warning(secondLaps)), name)
@@ -89,6 +90,26 @@ class PitTimingLapGateTest {
         assertEquals(emptyList(), gate.filter(1, warning(1)))
         assertEquals(emptyList(), gate.filter(1, fuel))
         assertEquals(fuel, gate.filter(2, fuel))
+    }
+
+    @Test
+    fun `周回数が減ったら警告がない間の減少でも記録を破棄する`() {
+        assertEquals(warning(2), gate.filter(5, warning(2)))
+        assertEquals(emptyList(), gate.filter(1, emptyList()))
+        assertEquals(warning(2), gate.filter(5, warning(2)))
+    }
+
+    private class StatefulGate {
+        private var state = LmuWindowsPitTimingLapGateState()
+
+        fun filter(
+            currentLap: Int,
+            events: List<SpeechEvent>,
+        ): List<LmuWindowsPitTimingWarning> {
+            val (next, filtered) = PitTimingLapGate.filter(state, currentLap, events)
+            state = next
+            return filtered
+        }
     }
 
     private data class LapCase(
