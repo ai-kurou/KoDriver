@@ -1,8 +1,14 @@
 package kurou.kodriver.core.appupdatedata
 
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
+import kurou.kodriver.domain.captureError
 import java.io.IOException
 import java.util.Base64
 import kotlin.test.Test
@@ -70,11 +76,20 @@ class WindowsAppInstallerTest {
     @Test
     fun `プロセスを起動できなければfalseを返し終了を依頼しない`() =
         runTest {
-            listOf(IOException("fail"), SecurityException("denied")).forEach { error ->
-                val requester = AppExitRequester()
+            val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+            mockkStatic(errorCapture)
+            try {
+                listOf(IOException("fail"), SecurityException("denied")).forEach { error ->
+                    every { captureError(error) } returns Unit
+                    val requester = AppExitRequester()
 
-                assertFalse(installer(exitRequester = requester) { throw error }.install("a.msi"))
-                assertNull(withTimeoutOrNull(1) { requester.requests.first() })
+                    assertFalse(installer(exitRequester = requester) { throw error }.install("a.msi"))
+                    assertNull(withTimeoutOrNull(1) { requester.requests.first() })
+                    verify(exactly = 1) { captureError(error) }
+                }
+                confirmVerified(errorCapture)
+            } finally {
+                unmockkStatic(errorCapture)
             }
         }
 }

@@ -1,5 +1,6 @@
 package kurou.kodriver.core.appupdatedata
 
+import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.repository.AppInstaller
 import java.util.Base64
 
@@ -9,7 +10,7 @@ import java.util.Base64
  * 別プロセスは、このアプリの終了を待ってから `msiexec /i <msi> /passive /norestart` を実行し、
  * 成否にかかわらず、実行ファイルが残っていれば KoDriver を起動し直す。
  * 終了コードが 0・3010 以外なら [APP_UPDATE_FAILED_ARGUMENT] を付けて起動し、アプリ側で失敗を表示する。ユーザー単位インストールのため UAC は出ない。
- * ランチャーを起動できたらアプリの終了を依頼する。起動できなければ終了せず false を返す。
+ * ランチャーを起動できたらアプリの終了を依頼する。起動できなければ例外を記録し、終了せず false を返す。
  */
 internal class WindowsAppInstaller(
     private val isWindows: Boolean,
@@ -33,8 +34,9 @@ internal class WindowsAppInstaller(
             )
         try {
             startProcess(command)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             // IOException のほか SecurityException なども、起動できなかったものとして扱う
+            captureError(e)
             return false
         }
         exitRequester.request()
