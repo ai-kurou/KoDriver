@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import kurou.kodriver.core.acewindowsdata.androidAceWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.androidAcrWindowsDataModule
+import kurou.kodriver.core.appupdatedata.androidAppUpdateDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
@@ -53,6 +54,7 @@ class AndroidKoinModuleGraphTest {
         checkKoinModules(
             listOf(
                 androidDataModule(context),
+                androidAppUpdateDataModule(context),
                 telemetryLogDataModule(context),
                 feedbackDataModule,
                 androidLmuWindowsDataModule(context),

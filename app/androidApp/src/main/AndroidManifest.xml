@@ -38,7 +38,7 @@
         </activity>
         <!-- アプリ内更新の PackageInstaller セッション結果の受信（OS だけが送る） -->
         <receiver
-            android:name="kurou.kodriver.data.release.AppInstallResultReceiver"
+            android:name="kurou.kodriver.core.appupdatedata.AppInstallResultReceiver"
             android:exported="false" />
     </application>
 

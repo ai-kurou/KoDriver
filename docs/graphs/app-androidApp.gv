@@ -6,6 +6,7 @@ digraph G {
   ":app:shared" [fillcolor="#FFE0B2", color="#FB8C00", penwidth=1]
   ":core:ace-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:acr-windows-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
+  ":core:app-update-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:device-volume-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
   ":core:feedback-data" [fillcolor="#BBDEFB", color="#1E88E5", penwidth=1]
@@ -20,6 +21,7 @@ digraph G {
   ":app:androidApp" -> ":app:shared"
   ":app:androidApp" -> ":app:androidBenchmark"
   ":app:androidApp" -> ":core:data"
+  ":app:androidApp" -> ":core:app-update-data"
   ":app:androidApp" -> ":core:telemetry-log-data"
   ":app:androidApp" -> ":core:feedback-data"
   ":app:androidApp" -> ":core:ace-windows-data"
