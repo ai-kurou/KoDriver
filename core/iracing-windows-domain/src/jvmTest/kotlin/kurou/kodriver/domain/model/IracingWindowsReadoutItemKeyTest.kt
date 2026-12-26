@@ -35,13 +35,14 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(17, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(18, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(IracingWindowsReadoutItemKey.Flag.Root, IRACING_WINDOWS_READOUT_ITEM_KEYS.first())
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
+                IracingWindowsReadoutItemKey.RemainingFuel.Root,
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
         )
@@ -64,6 +65,7 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_vehicle_approach_sustained",
                 "iracing_windows_auto_my_best_lap",
                 "iracing_windows_auto_my_best_lap_detail_enabled",
+                "iracing_windows_auto_remaining_fuel",
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.map { it.value },
         )
@@ -82,12 +84,19 @@ class IracingWindowsReadoutItemKeyTest {
                 Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
             },
         )
+        assertEquals(
+            Triple(true, true, true),
+            IracingWindowsReadoutItemKey.RemainingFuel.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
         assertEquals(Simulator.IracingWindows, iracingWindowsReadoutSpec.simulator)
         val expectedOrder =
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
+                IracingWindowsReadoutItemKey.RemainingFuel.Root,
             )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
         assertEquals(

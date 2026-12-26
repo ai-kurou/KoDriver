@@ -20,5 +20,8 @@ internal fun IracingWindowsAutoReadoutItemDetailContent(itemType: IracingWindows
         IracingWindowsAutoReadoutListItemType.MyBestLap -> {
             IracingWindowsAutoReadoutMyBestLapDetailPane()
         }
+
+        // 残り燃料の詳細ペインは未実装。
+        IracingWindowsAutoReadoutListItemType.RemainingFuel -> {}
     }
 }
