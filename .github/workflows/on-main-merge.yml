@@ -31,7 +31,7 @@ jobs:
   module-graph-assert:
     uses: ./.github/workflows/_gradle-check.yml
     with:
-      command: "./gradlew assertModuleGraph"
+      command: "./gradlew assertModuleGraph assertArchitectureDocModuleList"
       timeoutMinutes: 5
 
   unit-test:
