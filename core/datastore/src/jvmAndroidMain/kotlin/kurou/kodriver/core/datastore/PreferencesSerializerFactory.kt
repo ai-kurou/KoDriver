@@ -33,7 +33,10 @@ public fun <T> protoBufPreferencesSerializer(
             } catch (e: SerializationException) {
                 onError(e)
                 throw CorruptionException("Cannot read ${kSerializer.descriptor.serialName}.", e)
-            } catch (e: IndexOutOfBoundsException) {
+            } catch (
+                // 壊れたデータは ProtoBuf の読み込みでこの例外になることがある
+                @Suppress("TooGenericExceptionCaught") e: IndexOutOfBoundsException,
+            ) {
                 onError(e)
                 throw CorruptionException("Cannot read ${kSerializer.descriptor.serialName}.", e)
             }

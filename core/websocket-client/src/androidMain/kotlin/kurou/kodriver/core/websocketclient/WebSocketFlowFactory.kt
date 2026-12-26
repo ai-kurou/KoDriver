@@ -96,7 +96,10 @@ private suspend fun <T> FlowCollector<T>.emitDecoded(
         emit(value)
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Throwable) {
+    } catch (
+        // 下流の失敗は Error を含めて通信失敗と区別して運ぶ
+        @Suppress("TooGenericExceptionCaught") e: Throwable,
+    ) {
         throw DownstreamException(e)
     }
 }

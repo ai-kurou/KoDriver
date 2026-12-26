@@ -132,9 +132,18 @@ empty-blocks:
 
 exceptions:
   active: true
-  # 違反が残っているため、直して有効にするまで無効にする。
+  # `catch (e: Exception)` は docs/coding-conventions.md の「Coroutines のエラーハンドリング」で使う形のため、
+  # exceptionNames から Exception を除く。
   TooGenericExceptionCaught:
-    active: false
+    active: true
+    exceptionNames:
+      - ArrayIndexOutOfBoundsException
+      - Error
+      - IllegalMonitorStateException
+      - IndexOutOfBoundsException
+      - NullPointerException
+      - RuntimeException
+      - Throwable
   # 違反はテストで例外を擬似的に投げる箇所のみのため無効にする。
   TooGenericExceptionThrown:
     active: false
