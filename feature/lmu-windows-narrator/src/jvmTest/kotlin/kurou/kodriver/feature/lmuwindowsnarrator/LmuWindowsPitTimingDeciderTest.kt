@@ -1,10 +1,12 @@
 package kurou.kodriver.feature.lmuwindowsnarrator
 
+import kurou.kodriver.domain.engine.LmuWindowsPitTimingWarning
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEnergySource
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEngineData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelUnit
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsInputsData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRemainingFuelData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTelemetryData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTimingData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreData
@@ -12,13 +14,14 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleData
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsPitTimingReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorState
+import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingLapGateState
 import kurou.kodriver.domain.model.Celsius
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LmuWindowsPitTimingDeciderTest {
     @Test
-    fun `VE・タイヤ摩耗・燃料のいずれも届いていなければ判定せず状態をそのまま返し警告も出さない`() {
+    fun `VE・タイヤ摩耗・燃料のいずれも届いていなければ判定せず観測した周回だけを記録して警告も出さない`() {
         val decider = LmuWindowsPitTimingDecider(DetermineLmuWindowsPitTimingReadoutUseCase())
         val state = LmuWindowsNarratorState(remainingFuelWarned = true)
 
@@ -36,8 +39,43 @@ class LmuWindowsPitTimingDeciderTest {
                 observedAtMs = 0L,
             )
 
-        assertEquals(state, decision.state)
+        assertEquals(
+            state.copy(pitTimingLapGate = LmuWindowsPitTimingLapGateState(lastObservedLap = 0)),
+            decision.state,
+        )
         assertEquals(emptyList(), decision.events)
+    }
+
+    @Test
+    fun `新しいセッションでは前のセッションと同じ周回数の警告も読み上げる`() {
+        val decider = LmuWindowsPitTimingDecider(DetermineLmuWindowsPitTimingReadoutUseCase())
+        var state = LmuWindowsNarratorState()
+        var observedAtMs = 0L
+
+        fun runSession(): List<Int> =
+            listOf(1 to 100, 2 to 90, 3 to 80, 4 to 70, 4 to 50, 5 to 50).flatMap { (lap, percent) ->
+                observedAtMs += 1_000L
+                val base = telemetry()
+                val decision =
+                    decider.decide(
+                        state = state,
+                        snapshot =
+                            LmuWindowsPitTimingSnapshot(
+                                telemetry =
+                                    base.copy(timing = base.timing.copy(currentLap = lap, bestLapTimeMs = 10_000L)),
+                                virtualEnergy = null,
+                                tyreWear = null,
+                                fuel = LmuWindowsRemainingFuelData(percent),
+                            ),
+                        settings = settings(),
+                        observedAtMs = observedAtMs,
+                    )
+                state = decision.state
+                decision.events.map { (it as LmuWindowsPitTimingWarning).laps }
+            }
+
+        assertEquals(listOf(2), runSession())
+        assertEquals(listOf(2), runSession())
     }
 }
 

@@ -40,6 +40,16 @@ public data class LmuWindowsNarratorState(
     val pitTimingVirtualEnergy: LmuWindowsPitTimingItemState = LmuWindowsPitTimingItemState(),
     val pitTimingTyreWear: LmuWindowsPitTimingItemState = LmuWindowsPitTimingItemState(),
     val pitTimingFuel: LmuWindowsPitTimingItemState = LmuWindowsPitTimingItemState(),
+    val pitTimingLapGate: LmuWindowsPitTimingLapGateState = LmuWindowsPitTimingLapGateState(),
+)
+
+/** ピットタイミング警告を周回ごとに絞る、項目をまたいだ共通の記録。 */
+@Serializable
+public data class LmuWindowsPitTimingLapGateState(
+    val lastAnnouncedLap: Int = -1,
+    val lastAnnouncedLaps: Int = Int.MAX_VALUE,
+    /** 警告の有無にかかわらず、直前の判定で観測した周回。 */
+    val lastObservedLap: Int = -1,
 )
 
 /** ピットタイミング 1 項目（バーチャルエネルギー・タイヤ摩耗・燃料のいずれか）の読み上げ履歴と追跡状態。 */
