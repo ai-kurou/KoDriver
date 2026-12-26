@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.ReadoutItemKey
 
 @Immutable
 internal data class IracingWindowsDebugStateDetailUiState(
@@ -12,4 +14,6 @@ internal data class IracingWindowsDebugStateDetailUiState(
     val telemetry: IracingWindowsTelemetryData? = null,
     val enabledCardKeys: Set<IracingWindowsDebugStateCardKey> = setOf(IracingWindowsDebugStateCardKey.SIMULATOR),
     val cardOrder: List<IracingWindowsDebugStateCardKey> = IracingWindowsDebugStateCardKey.entries,
+    val selectedReadoutItemKey: ReadoutItemKey = IracingWindowsReadoutItemKey.Flag.Root,
+    val debugReadoutText: String = "",
 )

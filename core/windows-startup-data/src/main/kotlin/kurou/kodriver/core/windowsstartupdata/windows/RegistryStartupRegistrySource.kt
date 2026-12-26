@@ -38,7 +38,7 @@ internal class RegistryStartupRegistrySource(
     override fun register() {
         val command =
             commandProvider()
-                ?: throw IllegalStateException("実行中のアプリケーションの起動コマンドを取得できません")
+                ?: error("実行中のアプリケーションの起動コマンドを取得できません")
         registry.setStringValue(STARTUP_REGISTRY_KEY, STARTUP_REGISTRY_VALUE_NAME, command)
     }
 

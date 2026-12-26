@@ -73,7 +73,7 @@ internal class JmdnsWindowsServerDiscoveryRepository(
                     instance.removeServiceListener(SERVICE_TYPE, listener)
                     try {
                         instance.close()
-                    } catch (e: IOException) {
+                    } catch (ignored: IOException) {
                         // no-op: 破棄時のクローズ失敗は無視してよい
                     }
                 }

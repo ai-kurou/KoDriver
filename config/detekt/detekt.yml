@@ -144,12 +144,6 @@ exceptions:
       - NullPointerException
       - RuntimeException
       - Throwable
-  # 違反が残っているため、直して有効にするまで無効にする。
-  ReturnFromFinally:
-    active: false
-  # 違反が残っているため、直して有効にするまで無効にする。
-  SwallowedException:
-    active: false
   # 違反はテストで例外を擬似的に投げる箇所のみのため無効にする。
   TooGenericExceptionThrown:
     active: false
@@ -158,9 +152,6 @@ naming:
   active: true
   # 違反が残っているため、直して有効にするまで無効にする。
   MatchingDeclarationName:
-    active: false
-  # 違反が残っているため、直して有効にするまで無効にする。
-  NoNameShadowing:
     active: false
   FunctionNaming:
     active: true
@@ -202,12 +193,6 @@ style:
     active: false
   # 違反が残っているため、直して有効にするまで無効にする。
   UnnecessaryAbstractClass:
-    active: false
-  # 違反が残っているため、直して有効にするまで無効にする。
-  UseCheckOrError:
-    active: false
-  # 違反が残っているため、直して有効にするまで無効にする。
-  VarCouldBeVal:
     active: false
   MagicNumber:
     active: false

@@ -17,6 +17,10 @@ class IracingWindowsManualReadoutPhrasesTest {
         assertEquals(IracingWindowsReadoutItemKey.MyBestLap.Root.value, match?.itemKey)
         assertEquals("自己ベストラップ", match?.phrase)
         assertEquals(
+            IracingWindowsReadoutItemKey.RemainingFuel.Root.value,
+            matchIracingWindowsManualReadoutPhrase(listOf("ガソリン"))?.itemKey,
+        )
+        assertEquals(
             iracingWindowsManualReadoutItemPhrases,
             ReadoutItemKeyRegistry.manualReadoutSpecOf(Simulator.IracingWindows.id)?.itemPhrases,
         )
