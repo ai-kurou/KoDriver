@@ -35,7 +35,7 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
             )
 
         assertEquals(emptyList<SpeechEvent>(), first.events)
-        assertEquals(Int.MAX_VALUE, first.state.personalBestMs)
+        assertEquals(69_000, first.state.personalBestMs)
         assertEquals(69_000, first.state.previousBestLapTimeMs)
         assertEquals(1, first.state.previousLapCount)
 
@@ -97,6 +97,24 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
             assertEquals(current, decision.state.previousBestLapTimeMs)
             assertEquals(2, decision.state.previousLapCount)
         }
+    }
+
+    @Test
+    fun `ベストラップが0から復帰しても既存のベストは読み上げない`() {
+        var state = AceWindowsNarratorState()
+        val events =
+            listOf(90_000, 0, 90_000).flatMap { bestLap ->
+                val decision =
+                    useCase.determineMyBestLap(
+                        state,
+                        bestLapTime(bestLapTimeMs = bestLap),
+                        myBestLapSettings(),
+                    )
+                state = decision.state
+                decision.events
+            }
+
+        assertEquals(emptyList(), events)
     }
 
     @Test
@@ -232,7 +250,7 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
             )
 
         assertTrue(decision.events.isEmpty())
-        assertEquals(Int.MAX_VALUE, decision.state.personalBestMs)
+        assertEquals(89_000, decision.state.personalBestMs)
     }
 
     @Test
@@ -257,7 +275,7 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
             )
 
         assertTrue(decision.events.isEmpty())
-        assertEquals(Int.MAX_VALUE, decision.state.personalBestMs)
+        assertEquals(89_000, decision.state.personalBestMs)
     }
 
     @Test

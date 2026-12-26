@@ -154,29 +154,35 @@ public class DetermineGt7Ps5NarratorReadoutUseCase {
             } else {
                 state
             }
-        val stateWithCurrentBestLap = sessionState.copy(previousBestLapTimeMs = current, previousLapCount = currentLap)
+        // 読み上げの有無にかかわらず観測した最速値を記録し、0からの復帰を更新と誤認しないようにする。
+        val personalBestMs =
+            if (current > 0) minOf(sessionState.personalBestMs, current) else sessionState.personalBestMs
+        val observedState =
+            sessionState.copy(
+                personalBestMs = personalBestMs,
+                previousBestLapTimeMs = current,
+                previousLapCount = currentLap,
+            )
         // リザルト画面などで周回数が飛んだ場合は、自己ベストを読み上げず追跡値だけ更新する。
         if (state.previousLapCount != null && currentLap - state.previousLapCount >= MY_BEST_LAP_SKIP_LAP_COUNT_DELTA) {
-            return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+            return Gt7Ps5NarratorReadoutDecision(observedState, emptyList())
         }
-        val previous = sessionState.previousBestLapTimeMs
-        if (previous == null) return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
-        if (current <= 0) return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
-        if (previous > 0 && current >= previous) {
-            return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+        // 初回観測の値は、このアプリが更新を確認したものではないため読み上げない。
+        if (sessionState.previousBestLapTimeMs == null) {
+            return Gt7Ps5NarratorReadoutDecision(observedState, emptyList())
         }
-        if (current >= sessionState.personalBestMs) {
-            return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+        if (current <= 0 || current >= sessionState.personalBestMs) {
+            return Gt7Ps5NarratorReadoutDecision(observedState, emptyList())
         }
         if (!settings.enabledStates.readoutEnabled(Gt7Ps5ReadoutItemKey.MyBestLap.Root) ||
             !settings.enabledStates.readoutEnabled(Gt7Ps5ReadoutItemKey.MyBestLap.DetailEnabled)
         ) {
-            return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+            return Gt7Ps5NarratorReadoutDecision(observedState, emptyList())
         }
 
         val event = Gt7Ps5MyBestLap(current)
         return Gt7Ps5NarratorReadoutDecision(
-            state = stateWithCurrentBestLap.copy(personalBestMs = current),
+            state = observedState,
             events = listOf(event),
         )
     }
