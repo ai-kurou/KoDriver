@@ -101,6 +101,8 @@ rm -f "$LOG"
 ./gradlew :core:data:testAndroidHostTest
 ```
 
+detekt は全モジュールで標準設定を土台にし（`buildUponDefaultConfig = true`）、差分を `config/detekt/detekt.yml` に書く。無効にするルールには理由をコメントする。
+
 detekt の閾値設定は `config/detekt/detekt.yml` を参照（`MagicNumber` は無効化済みで数値リテラルは許容、`@Composable` は `LongMethod` の対象外）。
 
 ## preSubmitChecks に含まれるチェック
