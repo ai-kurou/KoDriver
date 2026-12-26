@@ -4,12 +4,15 @@ import kotlinx.coroutines.flow.first
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsMyBestLapReadoutText
+import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
@@ -18,12 +21,14 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * iRacing の保存した自由文言をOS標準TTSで読み上げる。空白・TTS利用不可なら読み上げない。
  * 対象イベント: [IracingWindowsFlagSpeechEvent]（11種のフラッグ）・
  * [IracingWindowsVehicleApproachSpeechEvent]・[IracingWindowsMyBestLapSpeechEvent]・
+ * [IracingWindowsRemainingFuelSpeechEvent]・
  * [IracingWindowsManualReadoutText]（手動読み上げ。本文は依頼時に確定している）。
  */
 internal class IracingWindowsReadoutTextSpeaker(
     private val observeFlagText: ObserveIracingWindowsFlagReadoutTextUseCase,
     private val observeVehicleApproachText: ObserveIracingWindowsVehicleApproachReadoutTextUseCase,
     private val observeMyBestLapText: ObserveIracingWindowsMyBestLapReadoutTextUseCase,
+    private val observeRemainingFuelText: ObserveIracingWindowsRemainingFuelReadoutTextUseCase,
     private val checkTextToSpeechAvailable: CheckTextToSpeechAvailableUseCase,
     private val speakText: SpeakTextUseCase,
 ) {
@@ -60,6 +65,10 @@ internal class IracingWindowsReadoutTextSpeaker(
                     formatIracingWindowsMyBestLapReadoutText(observeMyBestLapText().first(), event.lapTimeMs)
                 }
 
+                is IracingWindowsRemainingFuelSpeechEvent -> {
+                    formatIracingWindowsRemainingFuelReadoutText(observeRemainingFuelText().first(), event.percent)
+                }
+
                 is IracingWindowsManualReadoutText -> {
                     event.text
                 }
@@ -75,4 +84,5 @@ internal fun isIracingWindowsCustomSpeakEvent(event: SpeechEvent): Boolean =
     event is IracingWindowsFlagSpeechEvent ||
         event is IracingWindowsVehicleApproachSpeechEvent ||
         event is IracingWindowsMyBestLapSpeechEvent ||
+        event is IracingWindowsRemainingFuelSpeechEvent ||
         event is IracingWindowsManualReadoutText
