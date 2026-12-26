@@ -72,7 +72,7 @@ internal class JvmSpeechRecognitionRepository(
                 audioInputDevices.getDevices()
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (ignored: Exception) {
                 // 例外にデバイス名が含まれ得るため、固定の文言だけを記録する
                 captureError(IllegalStateException("入力デバイスの一覧を取得できません。既定のマイクを使います"))
                 emptyList()

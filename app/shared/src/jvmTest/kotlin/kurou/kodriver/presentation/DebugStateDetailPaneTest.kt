@@ -68,7 +68,7 @@ class DebugStateDetailPaneTest {
 
     @Test
     fun `未知のシミュレーターIDではどのペインも表示しない`() {
-        var simulatorId by mutableStateOf("unknown")
+        val simulatorId = "unknown"
         rule.setContent { TestDebugStateDetailPane(simulatorId) }
         ALL_TEXTS.forEach { rule.onNodeWithText(it).assertDoesNotExist() }
     }

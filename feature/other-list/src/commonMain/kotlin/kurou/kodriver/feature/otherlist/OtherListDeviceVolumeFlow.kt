@@ -22,7 +22,7 @@ internal class OtherListDeviceVolumeFlow(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (
-                        @Suppress("TooGenericExceptionCaught") e: Exception,
+                        @Suppress("TooGenericExceptionCaught") ignored: Exception,
                     ) {
                         latest
                     }
