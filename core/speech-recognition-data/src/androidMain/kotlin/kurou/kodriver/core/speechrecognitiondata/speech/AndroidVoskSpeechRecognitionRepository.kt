@@ -102,7 +102,7 @@ internal class AndroidVoskSpeechRecognitionRepository(
                 recorder.start()
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (ignored: Exception) {
                 captureError(IllegalStateException("音声認識を続けられません。マイクの取得に失敗しました"))
                 return
             }

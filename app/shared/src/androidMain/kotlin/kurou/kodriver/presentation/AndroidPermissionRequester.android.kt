@@ -42,10 +42,10 @@ internal fun rememberAndroidPermissionRequester(
         }
     }
     val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
             val rationaleAfter = activity.shouldShowRationale(permission)
             when {
-                granted || rationaleAfter -> {
+                isGranted || rationaleAfter -> {
                     ambiguousDenials = 0
                 }
 

@@ -21,7 +21,7 @@ class ConnectionSnackbarEffectTest {
 
     @Test
     fun `初回チェック結果はスナックバーを表示しない`() {
-        var simulatorId by mutableStateOf("lmu_windows")
+        val simulatorId = "lmu_windows"
         var isConnectionChecked by mutableStateOf(false)
 
         composeRule.setContent {
@@ -45,7 +45,7 @@ class ConnectionSnackbarEffectTest {
 
     @Test
     fun `接続中に切断されると接続断メッセージを表示する`() {
-        var simulatorId by mutableStateOf("lmu_windows")
+        val simulatorId = "lmu_windows"
         var isConnected by mutableStateOf(false)
         var isConnectionChecked by mutableStateOf(false)
 
@@ -77,7 +77,7 @@ class ConnectionSnackbarEffectTest {
 
     @Test
     fun `切断後に接続されると接続メッセージを表示する`() {
-        var simulatorId by mutableStateOf("lmu_windows")
+        val simulatorId = "lmu_windows"
         var isConnected by mutableStateOf(false)
 
         composeRule.setContent {
