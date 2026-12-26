@@ -11,8 +11,7 @@ import kurou.kodriver.domain.model.readoutEnabled
  * 自己ベストラップ（[AceWindowsReadoutItemKey.MyBestLap.Root]）は [AceWindowsBestLapTimeData.bestLapTimeMs] の
  * 更新を [determineMyBestLap] で判定する。GT7（[DetermineGt7Ps5NarratorReadoutUseCase.determineMyBestLap]）と
  * 同じく、共有メモリのベストラップタイムは Int（milliseconds）でセッション内の値を都度返すため、
- * 前回値との比較（[AceWindowsNarratorState.previousBestLapTimeMs]）と読み上げ済みベスト
- * （[AceWindowsNarratorState.personalBestMs]）の2段構えで二重読み上げを防ぐ。
+ * 観測した最速値（[AceWindowsNarratorState.personalBestMs]）より速い値だけを読み上げる。
  */
 public class DetermineAceWindowsMyBestLapReadoutUseCase {
     /** 未受信または未計測の自己ベストラップは手動読み上げのデータなしとして扱う。 */
@@ -31,24 +30,30 @@ public class DetermineAceWindowsMyBestLapReadoutUseCase {
             } else {
                 state
             }
-        val stateWithCurrentBestLap = sessionState.copy(previousBestLapTimeMs = current, previousLapCount = currentLap)
-        val previous = sessionState.previousBestLapTimeMs
-        if (previous == null) return AceWindowsNarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
-        if (current <= 0) return AceWindowsNarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
-        if (previous > 0 && current >= previous) {
-            return AceWindowsNarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+        // 読み上げの有無にかかわらず観測した最速値を記録し、0からの復帰を更新と誤認しないようにする。
+        val personalBestMs =
+            if (current > 0) minOf(sessionState.personalBestMs, current) else sessionState.personalBestMs
+        val observedState =
+            sessionState.copy(
+                personalBestMs = personalBestMs,
+                previousBestLapTimeMs = current,
+                previousLapCount = currentLap,
+            )
+        // 初回観測の値は、このアプリが更新を確認したものではないため読み上げない。
+        if (sessionState.previousBestLapTimeMs == null) {
+            return AceWindowsNarratorReadoutDecision(observedState, emptyList())
         }
-        if (current >= sessionState.personalBestMs) {
-            return AceWindowsNarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+        if (current <= 0 || current >= sessionState.personalBestMs) {
+            return AceWindowsNarratorReadoutDecision(observedState, emptyList())
         }
         if (!settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.MyBestLap.Root) ||
             !settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.MyBestLap.DetailEnabled)
         ) {
-            return AceWindowsNarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+            return AceWindowsNarratorReadoutDecision(observedState, emptyList())
         }
 
         return AceWindowsNarratorReadoutDecision(
-            state = stateWithCurrentBestLap.copy(personalBestMs = current),
+            state = observedState,
             events = listOf(AceWindowsMyBestLap(lapTimeMs = current)),
         )
     }

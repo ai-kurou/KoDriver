@@ -343,7 +343,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             )
 
         assertEquals(emptyList<SpeechEvent>(), first.events)
-        assertEquals(Int.MAX_VALUE, first.state.personalBestMs)
+        assertEquals(99_000, first.state.personalBestMs)
         assertEquals(99_000, first.state.previousBestLapTimeMs)
         assertEquals(1, first.state.previousLapCount)
 
@@ -377,7 +377,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
 
             assertEquals(emptyList<SpeechEvent>(), decision.events)
             assertEquals(
-                state.copy(previousBestLapTimeMs = 135_354, previousLapCount = currentLap),
+                state.copy(personalBestMs = 135_354, previousBestLapTimeMs = 135_354, previousLapCount = currentLap),
                 decision.state,
             )
         }
@@ -447,6 +447,19 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             )
 
         assertEquals(listOf(Gt7Ps5MyBestLap(89_000)), decision.events)
+    }
+
+    @Test
+    fun `ベストラップが0から復帰しても既存のベストは読み上げない`() {
+        var state = Gt7Ps5NarratorState()
+        val events =
+            listOf(90_000, 0, 90_000).flatMap { bestLap ->
+                val decision = useCase.determineMyBestLap(state, telemetry(bestLapTimeMs = bestLap), settings())
+                state = decision.state
+                decision.events
+            }
+
+        assertEquals(emptyList(), events)
     }
 
     @Test
@@ -576,7 +589,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             )
 
         assertTrue(decision.events.isEmpty())
-        assertEquals(Int.MAX_VALUE, decision.state.personalBestMs)
+        assertEquals(89_000, decision.state.personalBestMs)
     }
 
     @Test
@@ -609,7 +622,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             )
 
         assertTrue(decision.events.isEmpty())
-        assertEquals(Int.MAX_VALUE, decision.state.personalBestMs)
+        assertEquals(89_000, decision.state.personalBestMs)
     }
 
     @Test
