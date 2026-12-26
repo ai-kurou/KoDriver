@@ -10,6 +10,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
@@ -185,6 +186,9 @@ class IracingWindowsReadoutTextSpeakerTest {
             coEvery { speakText("本文", volume = 60) } just Runs
 
             assertTrue(isIracingWindowsCustomSpeakEvent(event))
+            assertTrue(
+                isIracingWindowsCustomSpeakEvent(DebugReadoutText(IracingWindowsReadoutItemKey.MyBestLap.Root, "本文")),
+            )
             speaker(event, 60)
 
             coVerify(exactly = 1) { checkAvailable() }

@@ -10,6 +10,7 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStates
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutOrderUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ResolveAutoReadoutOrderUseCase
+import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
@@ -78,6 +79,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
                 ObserveManualReadoutItemRequestsUseCase(get()),
                 NotifyManualReadoutItemSpokenUseCase(get()),
                 DetermineIracingWindowsManualReadoutUseCase(),
+                ObserveDebugReadoutRequestUseCase(get()),
             )
         }
         factory { IracingWindowsDrivingUseCases(get(), get(), get(), get()) }

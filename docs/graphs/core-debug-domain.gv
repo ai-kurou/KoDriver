@@ -10,6 +10,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:main" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -28,6 +29,8 @@ digraph G {
   ":feature:gt7-ps5-narrator" -> ":core:debug-domain"
   ":feature:iracing-windows-debug-state-detail" -> ":core:domain"
   ":feature:iracing-windows-debug-state-detail" -> ":core:debug-domain"
+  ":feature:iracing-windows-narrator" -> ":core:domain"
+  ":feature:iracing-windows-narrator" -> ":core:debug-domain"
   ":feature:lmu-windows-debug-state-detail" -> ":core:domain"
   ":feature:lmu-windows-debug-state-detail" -> ":core:debug-domain"
   ":feature:lmu-windows-narrator" -> ":core:domain"

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
+import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
@@ -73,6 +74,7 @@ internal data class IracingWindowsManualReadoutUseCases(
     val observeItemRequests: ObserveManualReadoutItemRequestsUseCase,
     val notifyItemSpoken: NotifyManualReadoutItemSpokenUseCase,
     val determineReadout: DetermineIracingWindowsManualReadoutUseCase,
+    val observeDebugRequests: ObserveDebugReadoutRequestUseCase,
 )
 
 internal data class IracingWindowsReadoutListUseCases(
@@ -83,7 +85,7 @@ internal data class IracingWindowsReadoutListUseCases(
 )
 
 /**
- * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量の変化を購読して読み上げる。手動読み上げの依頼にも応える。
+ * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量の変化を購読して読み上げる。手動読み上げとデバッグ読み上げの依頼にも応える。
  * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグ・車両接近・自己ベストラップ・燃料残量の状態を破棄する（再選択直後の誤読を防ぐ）。
  */
 @OptIn(ExperimentalTime::class)
@@ -264,6 +266,23 @@ internal class IracingWindowsNarratorViewModel(
                     queueEnabledStates = queueEnabledStates.value,
                     observedAtMs = currentTimeMs(),
                 )
+            }.launchIn(viewModelScope)
+
+    // デバッグ状態画面から届く、入力した文言をそのまま読み上げる依頼。
+    @Suppress("UnusedPrivateProperty")
+    private val debugReadoutRequestJob =
+        manualReadoutUseCases
+            .observeDebugRequests()
+            .onEachCapturingErrors { request ->
+                if (request.simulator == Simulator.IracingWindows) {
+                    eventProcessor.processDebugReadout(
+                        request = request,
+                        autoReadoutOrder = autoReadoutOrder.value,
+                        queueEnabledStates = queueEnabledStates.value,
+                        current = latestTelemetry,
+                        observedAtMs = currentTimeMs(),
+                    )
+                }
             }.launchIn(viewModelScope)
 
     // 一覧の再生ボタンとホットキーから届くセット単位の依頼。

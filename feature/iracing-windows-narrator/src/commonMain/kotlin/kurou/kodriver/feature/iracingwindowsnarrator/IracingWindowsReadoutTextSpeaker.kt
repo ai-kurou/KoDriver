@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.iracingwindowsnarrator
 
 import kotlinx.coroutines.flow.first
+import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
@@ -22,7 +23,8 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * 対象イベント: [IracingWindowsFlagSpeechEvent]（11種のフラッグ）・
  * [IracingWindowsVehicleApproachSpeechEvent]・[IracingWindowsMyBestLapSpeechEvent]・
  * [IracingWindowsRemainingFuelSpeechEvent]・
- * [IracingWindowsManualReadoutText]（手動読み上げ。本文は依頼時に確定している）。
+ * [IracingWindowsManualReadoutText]（手動読み上げ。本文は依頼時に確定している）・
+ * [DebugReadoutText]（デバッグ読み上げ。入力した文言をそのまま読む）。
  */
 internal class IracingWindowsReadoutTextSpeaker(
     private val observeFlagText: ObserveIracingWindowsFlagReadoutTextUseCase,
@@ -81,7 +83,8 @@ internal class IracingWindowsReadoutTextSpeaker(
 
 /** 自由文言を読み上げる対象のイベントか。Narrator と本文再生で判定を共有する。 */
 internal fun isIracingWindowsCustomSpeakEvent(event: SpeechEvent): Boolean =
-    event is IracingWindowsFlagSpeechEvent ||
+    event is DebugReadoutText ||
+        event is IracingWindowsFlagSpeechEvent ||
         event is IracingWindowsVehicleApproachSpeechEvent ||
         event is IracingWindowsMyBestLapSpeechEvent ||
         event is IracingWindowsRemainingFuelSpeechEvent ||

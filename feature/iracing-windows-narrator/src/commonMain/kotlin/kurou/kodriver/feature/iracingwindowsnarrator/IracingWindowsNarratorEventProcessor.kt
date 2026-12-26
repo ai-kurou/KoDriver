@@ -4,6 +4,8 @@ import kurou.kodriver.core.narrator.SpeakOutcomes
 import kurou.kodriver.core.narrator.runCatchingNarratorError
 import kurou.kodriver.core.narrator.runCatchingTelemetryLogSave
 import kurou.kodriver.core.narrator.speakWithOutcome
+import kurou.kodriver.domain.debug.model.DebugReadoutRequest
+import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.ReadoutTextEvent
@@ -72,6 +74,21 @@ internal class IracingWindowsNarratorEventProcessor(
     ) {
         process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
             "{\"fuelLevelPercent\":${current.fuelLevelPercent},\"observedAtMs\":$observedAtMs}"
+        }
+    }
+
+    suspend fun processDebugReadout(
+        request: DebugReadoutRequest,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        current: IracingWindowsTelemetryData?,
+        observedAtMs: Long,
+    ) {
+        val events = listOf(DebugReadoutText(request.readoutItemKey, request.text))
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            "{\"bestLapTimeSeconds\":${current?.bestLapTimeSeconds}," +
+                "\"fuelLevelPercent\":${current?.fuelLevelPercent}," +
+                "\"observedAtMs\":$observedAtMs,\"debugReadout\":true}"
         }
     }
 
