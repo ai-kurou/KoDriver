@@ -23,7 +23,7 @@
 | ローカルネットワークへのアクセス許可 | Android 16 以降のみ | 「許可済み」または「許可されていません」。未許可の場合は「タップして許可」も表示 | 未許可なら権限を要求する（恒久拒否ならアプリの設定画面を開く）。許可済みなら設定画面を開く。戻ると既存の権限再確認で表示を更新 |
 | ログを表示 | 「データ・ログ」カテゴリの先頭（全プラットフォーム）。右端に矢印 | 記載なし | 選択すると、ログ一覧だけを表示する詳細ペイン（`feature:other-log-list` の `TelemetryLogListPaneHost`）へ遷移する。ログの選択とログ詳細は扱わない |
 | 自動タブの設定を初期化 | 「データ・ログ」カテゴリで「ログを表示」の次（全プラットフォーム） | 記載なし | 確認後、LMU (Win)・ACE・ACR・iRacing・GT7 の自動タブ設定を既定値へ一括で戻す |
-| 手動タブの設定を初期化 | 「データ・ログ」カテゴリで自動タブの次 | 記載なし | 確認後、LMU (Win)・ACE・ACR・GT7 の手動読み上げセットと再生ボタンのレイアウトを既定値へ一括で戻す |
+| 手動タブの設定を初期化 | 「データ・ログ」カテゴリで自動タブの次 | 記載なし | 確認後、LMU (Win)・ACE・ACR・iRacing・GT7 の手動読み上げセットと再生ボタンのレイアウトを既定値へ一括で戻す |
 | ログを全て削除 | 「データ・ログ」カテゴリの末尾 | 記載なし | 確認後、全シミュレーターのログを削除。二重実行を防ぎ、成功・失敗をスナックバーで通知 |
 
 「情報」カテゴリの先頭に「設定方法・ヘルプ」項目（ヘルプアイコン・右端に右向きシェブロン）を表示する。タップすると詳細ペイン（`:feature:other-help-detail`）を開き、セットアップ手順ドキュメントへのリンクを表示する。
@@ -75,7 +75,7 @@ TTS利用不可の案内ダイアログ `TtsUnavailableDialog` と `tts_*` の�
 
 「自動タブの設定を初期化」はデータ・ログカテゴリで「ログを表示」の次に全プラットフォームで表示する。確認後、操作した端末の自動タブの設定を LMU (Win)・ACE・ACR・iRacing・GT7 一括で既定値へ戻す（有効/無効、並び順、閾値、読み上げ文言など）。選択状態や詳細ペインは変わらない。`OtherListResetFlow` に `ResetAutoReadoutSettingsUseCase(getAll())::invoke` を渡して確認・二重実行防止・成功/失敗を管理し、ViewModel が `viewModelScope` で実行する。UseCase には登録済みの全 resetter を渡し、`OtherListContent` がダイアログとスナックバー、離脱時の結果消費を扱う。
 
-「手動タブの設定を初期化」は自動タブ初期化の次に表示する。確認後、手動タブの LMU (Win)・ACE・ACR・GT7 の読み上げセット（項目のON/OFF、並び順、ホットキーなど）と再生ボタンのレイアウト設定を一括で既定値へ戻す。構成は自動版と同じで、`OtherListResetFlow` に `ResetManualReadoutSettingsUseCase(getAll())::invoke` を渡して使い、`OtherListContent` がダイアログとスナックバーを扱う。
+「手動タブの設定を初期化」は自動タブ初期化の次に表示する。確認後、手動タブの LMU (Win)・ACE・ACR・iRacing・GT7 の読み上げセット（項目のON/OFF、並び順、ホットキーなど）と再生ボタンのレイアウト設定を一括で既定値へ戻す。構成は自動版と同じで、`OtherListResetFlow` に `ResetManualReadoutSettingsUseCase(getAll())::invoke` を渡して使い、`OtherListContent` がダイアログとスナックバーを扱う。
 
 OS起動時自動起動の状態取得・変更と表示状態は `OtherListStartupRegistrationFlow` が管理し、`OtherListViewModel` は `viewModelScope` で操作を起動する。自動起動がONでもWindowsの設定（タスクマネージャーの「スタートアップ アプリ」など）で無効にされている場合は、スイッチをONのままにして項目の副テキストに理由と直し方を `error` 色で表示する。状態は画面の再開のたびに読み直す。Windows側の設定は書き換えない。
 
