@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbols
+import kurou.kodriver.feature.main.MainSpacing
 import kurou.kodriver.feature.otherlist.TtsUnavailableDialog
 import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
 import kurou.kodriver.feature.otherlist.generated.resources.Res
@@ -53,11 +54,11 @@ internal fun TtsUnavailableBanner(
                 .clickable(role = Role.Button) {
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                     onClick()
-                }.padding(horizontal = AppSpacing.large, vertical = AppSpacing.small),
+                }.padding(horizontal = MainSpacing.large, vertical = MainSpacing.small),
     ) {
         Row(
-            modifier = Modifier.align(Alignment.Center).padding(end = AppSpacing.large),
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.small),
+            modifier = Modifier.align(Alignment.Center).padding(end = MainSpacing.large),
+            horizontalArrangement = Arrangement.spacedBy(MainSpacing.small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppSymbol(

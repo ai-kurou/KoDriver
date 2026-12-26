@@ -1,5 +1,6 @@
 package kurou.kodriver.core.designsystem
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -84,17 +85,20 @@ private val DarkColorScheme =
 
 /**
  * KoDriverTheme を提供する公開関数。
+ *
+ * [colorScheme] を指定すると、KoDriver の配色の代わりに使う（Android の動的カラー用）。拡張カラーは [darkTheme] で決まる。
  */
 @Composable
 public fun KoDriverTheme(
     darkTheme: Boolean = false,
+    colorScheme: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
         LocalExtendedColorScheme provides if (darkTheme) DarkExtendedColorScheme else LightExtendedColorScheme,
     ) {
         MaterialTheme(
-            colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+            colorScheme = colorScheme ?: if (darkTheme) DarkColorScheme else LightColorScheme,
             typography = KoDriverTypography,
             shapes = KoDriverShapes,
             content = content,
