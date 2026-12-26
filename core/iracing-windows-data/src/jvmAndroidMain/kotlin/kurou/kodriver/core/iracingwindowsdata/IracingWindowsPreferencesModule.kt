@@ -3,12 +3,14 @@ package kurou.kodriver.core.iracingwindowsdata
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFlagPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsMyBestLapPreferencesRepository
+import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsVehicleApproachPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import org.koin.core.module.Module
@@ -28,6 +30,7 @@ public fun iracingWindowsPreferencesDataModule(directory: String): Module =
                 vehicleApproachPreferencesRepository = get(),
                 vehicleApproachReadoutTextPreferencesRepository = get(),
                 myBestLapPreferencesRepository = get(),
+                remainingFuelPreferencesRepository = get(),
             )
         } bind AutoReadoutSettingsResetter::class
         single<IracingWindowsFlagPreferencesRepository> {
@@ -38,6 +41,9 @@ public fun iracingWindowsPreferencesDataModule(directory: String): Module =
         }
         single<IracingWindowsMyBestLapPreferencesRepository> {
             createIracingWindowsMyBestLapPreferencesRepository(directory = directory)
+        }
+        single<IracingWindowsRemainingFuelPreferencesRepository> {
+            createIracingWindowsRemainingFuelPreferencesRepository(directory = directory)
         }
         single<IracingWindowsVehicleApproachPreferencesRepository> {
             createIracingWindowsVehicleApproachPreferencesRepository(directory = directory)

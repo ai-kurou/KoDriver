@@ -146,10 +146,14 @@ class AutoReadoutItemCategoryTest {
     }
 
     @Test
-    fun `iRacingの自己ベストラップはタイムに分類しフラッグと車両接近はnullを返す`() {
+    fun `iRacingの自己ベストラップはタイムで燃料残量は燃料に分類しフラッグと車両接近はnullを返す`() {
         assertEquals(
             ManualReadoutItemCategory.TIME,
             autoReadoutItemCategory(IracingWindowsReadoutItemKey.MyBestLap.Root),
+        )
+        assertEquals(
+            ManualReadoutItemCategory.FUEL,
+            autoReadoutItemCategory(IracingWindowsReadoutItemKey.RemainingFuel.Root),
         )
         assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.VehicleApproach.Root))
         assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.Flag.Root))

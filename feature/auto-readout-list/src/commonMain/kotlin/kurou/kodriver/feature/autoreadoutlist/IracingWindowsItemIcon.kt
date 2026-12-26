@@ -9,4 +9,5 @@ internal fun iracingWindowsItemIcon(itemId: IracingWindowsReadoutItemKey): Symbo
         is IracingWindowsReadoutItemKey.VehicleApproach -> MaterialSymbols.DIRECTIONS_CAR
         is IracingWindowsReadoutItemKey.Flag -> MaterialSymbols.FLAG
         is IracingWindowsReadoutItemKey.MyBestLap -> MaterialSymbols.TIMER
+        is IracingWindowsReadoutItemKey.RemainingFuel -> MaterialSymbols.LOCAL_GAS_STATION
     }

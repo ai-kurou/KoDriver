@@ -22,5 +22,9 @@ class IracingWindowsItemIconTest {
     @Test
     fun `自己ベストラップはタイマーのアイコンを返す`() {
         assertEquals(MaterialSymbols.TIMER, iracingWindowsItemIcon(IracingWindowsReadoutItemKey.MyBestLap.Root))
+        assertEquals(
+            MaterialSymbols.LOCAL_GAS_STATION,
+            iracingWindowsItemIcon(IracingWindowsReadoutItemKey.RemainingFuel.Root),
+        )
     }
 }

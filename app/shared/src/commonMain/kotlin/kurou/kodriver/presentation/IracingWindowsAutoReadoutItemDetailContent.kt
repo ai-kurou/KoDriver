@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import kurou.kodriver.feature.autoreadoutlist.IracingWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.iracingwindowsautoreadout.flagdetail.IracingWindowsAutoReadoutFlagDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.mybestlapdetail.IracingWindowsAutoReadoutMyBestLapDetailPane
+import kurou.kodriver.feature.iracingwindowsautoreadout.remainingfueldetail.IracingWindowsAutoReadoutRemainingFuelDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.IracingWindowsAutoReadoutVehicleApproachDetailPane
 
 @Composable
@@ -19,6 +20,10 @@ internal fun IracingWindowsAutoReadoutItemDetailContent(itemType: IracingWindows
 
         IracingWindowsAutoReadoutListItemType.MyBestLap -> {
             IracingWindowsAutoReadoutMyBestLapDetailPane()
+        }
+
+        IracingWindowsAutoReadoutListItemType.RemainingFuel -> {
+            IracingWindowsAutoReadoutRemainingFuelDetailPane()
         }
     }
 }

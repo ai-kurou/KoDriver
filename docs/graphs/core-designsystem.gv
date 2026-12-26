@@ -23,6 +23,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -87,6 +88,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" -> ":core:designsystem"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:designsystem"
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:designsystem"
+  ":feature:iracing-windows-auto-readout-remaining-fuel-detail" -> ":core:designsystem"
   ":feature:iracing-windows-auto-readout-vehicle-approach-detail" -> ":core:designsystem"
   ":feature:iracing-windows-debug-state-detail" -> ":core:designsystem"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:designsystem"

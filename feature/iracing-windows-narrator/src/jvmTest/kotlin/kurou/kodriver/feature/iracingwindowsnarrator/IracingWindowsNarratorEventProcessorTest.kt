@@ -7,9 +7,12 @@ import io.mockk.confirmVerified
 import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.debug.model.DebugReadoutRequest
+import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
@@ -298,6 +301,59 @@ class IracingWindowsNarratorEventProcessorTest {
         }
 
     @Test
+    fun `燃料残量は残量の割合をログに保存して読み上げる`() =
+        runTest {
+            val fuelRoot = IracingWindowsReadoutItemKey.RemainingFuel.Root
+            val event = IracingWindowsRemainingFuelSpeechEvent(20)
+            val log =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    fuelRoot,
+                    "燃料",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    """{"fuelLevelPercent":0.2,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(log) } just Runs
+
+            processor { "燃料" }.processRemainingFuel(
+                IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 0f, 0f, 0f, 0.2f),
+                listOf(event),
+                listOf(fuelRoot),
+                emptyMap(),
+                5L,
+            )
+
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("燃料") to false), engine.spoken)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `デバッグ読み上げは入力した文言を読み上げ最後のテレメトリの有無に応じて保存する`() =
+        runTest {
+            val withoutTelemetry =
+                """{"bestLapTimeSeconds":null,"fuelLevelPercent":null,"observedAtMs":5,"debugReadout":true}"""
+            val withTelemetry =
+                """{"bestLapTimeSeconds":83.0,"fuelLevelPercent":0.5,"observedAtMs":5,"debugReadout":true}"""
+            val telemetry = IracingWindowsTelemetryData(0f, 0f, 0, 2, 1, 0f, 83f, 0f, 0.5f)
+            val request = DebugReadoutRequest(Simulator.IracingWindows, root, "文言")
+            expectLog("文言", NarrationOutcome.SPOKEN, withoutTelemetry)
+            expectLog("文言", NarrationOutcome.SPOKEN, withTelemetry)
+            val processor = processor { (it as DebugReadoutText).resolvedText }
+
+            processor.processDebugReadout(request, listOf(root), emptyMap(), null, 5L)
+            processor.processDebugReadout(request, listOf(root), emptyMap(), telemetry, 5L)
+
+            val spoken: Pair<SpeechEvent, Boolean> = DebugReadoutText(root, "文言") to false
+            assertEquals(listOf(spoken, spoken), engine.spoken)
+            verifyLog("文言", NarrationOutcome.SPOKEN, withoutTelemetry)
+            verifyLog("文言", NarrationOutcome.SPOKEN, withTelemetry)
+            confirmVerified(repository)
+        }
+
+    @Test
     fun `ログの保存に失敗しても例外を伝播しない`() =
         runTest {
             val json = """{"previousFlags":null,"currentFlags":["GREEN"],"observedAtMs":5}"""
@@ -335,20 +391,20 @@ class IracingWindowsNarratorEventProcessorTest {
                     "本文",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.MANUAL,
-                    """{"bestLapTimeSeconds":83.0,"observedAtMs":5}""",
+                    """{"bestLapTimeSeconds":83.0,"fuelLevelPercent":0.0,"observedAtMs":5}""",
                 )
             val skipped =
                 spoken.copy(
                     narratedText = "",
                     narrationOutcome = NarrationOutcome.SKIPPED,
-                    telemetryJson = """{"bestLapTimeSeconds":null,"observedAtMs":5}""",
+                    telemetryJson = """{"bestLapTimeSeconds":null,"fuelLevelPercent":null,"observedAtMs":5}""",
                 )
             coEvery { repository.saveTelemetryLog(spoken) } just Runs
             coEvery { repository.saveTelemetryLog(skipped) } just Runs
             val voice =
                 spoken.copy(
                     narrationSource = NarrationSource.VOICE,
-                    telemetryJson = """{"bestLapTimeSeconds":null,"observedAtMs":5}""",
+                    telemetryJson = """{"bestLapTimeSeconds":null,"fuelLevelPercent":null,"observedAtMs":5}""",
                 )
             coEvery { repository.saveTelemetryLog(voice) } just Runs
 

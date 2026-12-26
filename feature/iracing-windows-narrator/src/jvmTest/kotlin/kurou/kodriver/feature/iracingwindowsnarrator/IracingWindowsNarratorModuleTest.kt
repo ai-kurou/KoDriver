@@ -10,6 +10,7 @@ import kurou.kodriver.core.narrator.SoundPlayer
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.model.ReadoutStartSoundType
@@ -69,6 +70,7 @@ class IracingWindowsNarratorModuleTest {
                         single<VoicePitchPreferencesRepository> { mockk() }
                         single<IracingWindowsFlagReadoutTextPreferencesRepository> { mockk() }
                         single<IracingWindowsMyBestLapPreferencesRepository> { mockk() }
+                        single<IracingWindowsRemainingFuelPreferencesRepository> { mockk() }
                         single<IracingWindowsVehicleApproachReadoutTextPreferencesRepository> { mockk() }
                     },
                 )
