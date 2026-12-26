@@ -21,6 +21,7 @@ public val IRACING_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         IracingWindowsReadoutItemKey.VehicleApproach.StartReadout,
         IracingWindowsReadoutItemKey.VehicleApproach.Sustained,
         IracingWindowsReadoutItemKey.RemainingFuel.Root,
+        IracingWindowsReadoutItemKey.RemainingFuel.DetailEnabled,
         IracingWindowsReadoutItemKey.MyBestLap.Root,
         IracingWindowsReadoutItemKey.MyBestLap.DetailEnabled,
     )
