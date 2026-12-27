@@ -34,7 +34,8 @@ public class DetermineAceWindowsMyBestLapReadoutUseCase {
                         personalBestMs = state.personalBestMs.takeIf { it != Int.MAX_VALUE }?.toLong(),
                         previousLapCount = state.previousLapCount,
                     ),
-                currentBestLapTimeMs = current.toLong(),
+                // Int の上限値は未記録を表すため、更新の対象にしない。
+                currentBestLapTimeMs = current.takeIf { it != Int.MAX_VALUE }?.toLong() ?: 0L,
                 currentLapCount = currentLap,
             )
         val observedState =

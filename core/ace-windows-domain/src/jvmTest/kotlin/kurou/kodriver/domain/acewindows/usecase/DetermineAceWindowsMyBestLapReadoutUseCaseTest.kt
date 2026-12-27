@@ -176,6 +176,18 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
         assertEquals(83_456, useCase.currentBestLapTimeMs(AceWindowsBestLapTimeData(83_456)))
     }
 
+    @Test
+    fun `Intの上限値は更新とみなさない`() {
+        val decision =
+            useCase.determineMyBestLap(
+                state = AceWindowsNarratorState(previousBestLapTimeMs = 0),
+                data = bestLapTime(Int.MAX_VALUE),
+                settings = myBestLapSettings(),
+            )
+
+        assertTrue(decision.events.isEmpty())
+    }
+
     private fun bestLapTime(
         bestLapTimeMs: Int,
         currentLap: Int = 0,

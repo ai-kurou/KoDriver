@@ -415,6 +415,18 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
     }
 
     @Test
+    fun `Intの上限値は自己ベストの更新とみなさない`() {
+        val decision =
+            useCase.determineMyBestLap(
+                state = Gt7Ps5NarratorState(previousBestLapTimeMs = 0),
+                telemetry = telemetry(bestLapTimeMs = Int.MAX_VALUE),
+                settings = settings(),
+            )
+
+        assertTrue(decision.events.isEmpty())
+    }
+
+    @Test
     fun `初回の自己ベスト値では読み上げない`() {
         val decision =
             useCase.determineMyBestLap(
