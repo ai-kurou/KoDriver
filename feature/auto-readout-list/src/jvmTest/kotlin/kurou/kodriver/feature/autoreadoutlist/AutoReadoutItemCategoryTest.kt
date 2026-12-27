@@ -157,5 +157,6 @@ class AutoReadoutItemCategoryTest {
         )
         assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.VehicleApproach.Root))
         assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.Flag.Root))
+        assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.EngineWarning.Root))
     }
 }
