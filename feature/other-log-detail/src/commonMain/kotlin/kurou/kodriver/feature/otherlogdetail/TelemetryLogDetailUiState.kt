@@ -2,7 +2,7 @@ package kurou.kodriver.feature.otherlogdetail
 
 internal data class TelemetryLogDetailUiState(
     val items: List<TelemetryLogDetailItemUiState> = emptyList(),
-    /** 選択したログで読み上げた文言。文言がないログでは null。 */
+    /** 選択したログの読み上げ文言（読み上げなしのログでも保持する）。文言がないログでは null。 */
     val narratedText: String? = null,
 )
 

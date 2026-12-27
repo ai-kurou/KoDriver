@@ -41,7 +41,7 @@ class TelemetryLogDetailContentTest {
             )
         }
 
-        rule.onNodeWithText("読み上げた文言").assertExists()
+        rule.onNodeWithText("読み上げ文言").assertExists()
         rule.onNodeWithText("イエローフラッグ").assertExists()
         rule.onNodeWithText("選択したログ").assertExists()
         rule.onNodeWithText("""{"speed":120}""").assertExists()
