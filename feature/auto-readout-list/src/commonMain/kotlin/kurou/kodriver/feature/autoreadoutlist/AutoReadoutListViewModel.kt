@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
@@ -22,11 +21,6 @@ import kurou.kodriver.domain.usecase.ObserveReadoutStartSoundEnabledStatesUseCas
 import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
 import kurou.kodriver.domain.usecase.SaveQueueEnabledStateUseCase
 import kurou.kodriver.domain.usecase.SaveReadoutStartSoundEnabledStateUseCase
-
-private data class LocalOrderState(
-    val simulator: Simulator?,
-    val items: List<ReadoutItemKey>,
-)
 
 public data class SimulatorUseCases(
     val observeSelectedSimulator: ObserveSelectedSimulatorUseCase,
@@ -68,8 +62,7 @@ public class AutoReadoutListViewModel internal constructor(
             .observeSelectedSimulator()
             .stateIn(viewModelScope, SharingStarted.Eagerly, SELECTED_SIMULATOR_DEFAULT)
 
-    // ドラッグ操作後のインメモリ順序（DataStore 反映前の即時 UI 更新用）
-    private val _localOrder = MutableStateFlow(LocalOrderState(null, emptyList()))
+    private val _localOrder = MutableStateFlow(LocalOrderState.None)
 
     private val _selectedItem = MutableStateFlow<AutoReadoutListItemType?>(null)
     private val flow =
@@ -79,7 +72,7 @@ public class AutoReadoutListViewModel internal constructor(
             autoReadoutEnabledUseCases = autoReadoutEnabledUseCases,
             queueUseCases = queueUseCases,
             startSoundUseCases = startSoundUseCases,
-            localOrder = _localOrder.map { it.simulator to it.items },
+            localOrder = _localOrder,
             selectedItem = _selectedItem,
         )
 
@@ -99,9 +92,18 @@ public class AutoReadoutListViewModel internal constructor(
             uiState.value.items
                 .toMutableList()
                 .also { it.add(toIndex, it.removeAt(fromIndex)) }
-        _localOrder.update { LocalOrderState(selected, newItems) }
+        val localOrder = LocalOrderState(selected, newItems)
+        _localOrder.update { localOrder }
         viewModelScope.launchCapturingErrors {
-            autoReadoutOrderUseCases.saveAutoReadoutOrder(selected.id, newItems)
+            // 保存に失敗した場合は None になり、保存値の表示に戻る
+            var next = LocalOrderState.None
+            try {
+                autoReadoutOrderUseCases.saveAutoReadoutOrder(selected.id, newItems)
+                next = LocalOrderState(selected, newItems, isSaved = true)
+            } finally {
+                // 後続の並べ替えがある場合は何もしない
+                _localOrder.compareAndSet(localOrder, next)
+            }
         }
     }
 

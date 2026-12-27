@@ -9,6 +9,8 @@ import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
 
 private const val PREVIEW_BEST_LAP_TIME_MS = 83456
 private const val PREVIEW_REMAINING_FUEL_PERCENT = 50
+private val PREVIEW_ENGINE_WARNINGS =
+    setOf(IracingWindowsEngineWarningType.WATER_TEMPERATURE, IracingWindowsEngineWarningType.OIL_PRESSURE)
 
 internal val iracingWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItemDefinition> =
     manualReadoutItemDefinitionMapOf(
@@ -31,5 +33,15 @@ internal val iracingWindowsManualReadoutItemDefinitions: Map<String, ManualReado
             IRACING_WINDOWS_MY_BEST_LAP_LAPTIME_PLACEHOLDER,
             ::findUnknownIracingWindowsMyBestLapReadoutPlaceholders,
             { formatIracingWindowsMyBestLapReadoutText(it, PREVIEW_BEST_LAP_TIME_MS) },
+        ),
+        manualReadoutItemDefinitionOf(
+            IracingWindowsReadoutItemKey.EngineWarning.Root,
+            ManualReadoutItemCategory.ENGINE,
+            ManualReadoutValueKind.ENGINE_WARNINGS,
+            "エンジン警告",
+            IRACING_WINDOWS_MANUAL_READOUT_ENGINE_WARNING_TEXT_DEFAULT,
+            IRACING_WINDOWS_ENGINE_WARNINGS_PLACEHOLDER,
+            ::findUnknownIracingWindowsEngineWarningReadoutPlaceholders,
+            { formatIracingWindowsEngineWarningReadoutText(it, PREVIEW_ENGINE_WARNINGS) },
         ),
     )

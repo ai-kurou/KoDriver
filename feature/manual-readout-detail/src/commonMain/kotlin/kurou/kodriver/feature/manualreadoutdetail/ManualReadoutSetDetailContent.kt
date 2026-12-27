@@ -57,6 +57,8 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_delete_title
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_distance_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_distance_insert
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_engine_warnings_hint
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_engine_warnings_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_ffb_output_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_fuel_laps_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_kpa_insert
@@ -308,6 +310,7 @@ private fun ManualReadoutValueKind.readsWheel(): Boolean =
         ManualReadoutValueKind.CLASS_CAR_GAP,
         ManualReadoutValueKind.DISTANCE,
         ManualReadoutValueKind.FFB_OUTPUT,
+        ManualReadoutValueKind.ENGINE_WARNINGS,
         -> false
     }
 
@@ -334,6 +337,8 @@ private fun ManualReadoutValueKind.insertLabelResource(): StringResource =
         ManualReadoutValueKind.CLASS_CAR_GAP -> Res.string.manual_readout_class_car_gap_insert
 
         ManualReadoutValueKind.DISTANCE -> Res.string.manual_readout_distance_insert
+
+        ManualReadoutValueKind.ENGINE_WARNINGS -> Res.string.manual_readout_engine_warnings_insert
     }
 
 private fun ManualReadoutValueKind.hintResource(): StringResource =
@@ -350,6 +355,7 @@ private fun ManualReadoutValueKind.hintResource(): StringResource =
         ManualReadoutValueKind.CLASS_CAR_GAP -> Res.string.manual_readout_class_car_gap_hint
         ManualReadoutValueKind.DISTANCE -> Res.string.manual_readout_distance_hint
         ManualReadoutValueKind.FFB_OUTPUT -> Res.string.manual_readout_ffb_output_hint
+        ManualReadoutValueKind.ENGINE_WARNINGS -> Res.string.manual_readout_engine_warnings_hint
     }
 
 @Composable

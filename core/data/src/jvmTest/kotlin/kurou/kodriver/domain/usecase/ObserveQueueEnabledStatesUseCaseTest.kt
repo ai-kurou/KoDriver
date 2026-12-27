@@ -66,6 +66,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     IracingWindowsReadoutItemKey.Flag.Root to false,
                     IracingWindowsReadoutItemKey.MyBestLap.Root to false,
                     IracingWindowsReadoutItemKey.RemainingFuel.Root to true,
+                    IracingWindowsReadoutItemKey.EngineWarning.Root to false,
                 ),
                 useCase().first(),
             )
@@ -115,6 +116,7 @@ class ObserveQueueEnabledStatesUseCaseTest {
                     IracingWindowsReadoutItemKey.Flag.Root to false,
                     IracingWindowsReadoutItemKey.MyBestLap.Root to false,
                     IracingWindowsReadoutItemKey.RemainingFuel.Root to true,
+                    IracingWindowsReadoutItemKey.EngineWarning.Root to false,
                 ),
                 useCase().first(),
             )

@@ -21,23 +21,29 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStates
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
+import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsEngineWarningReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningEnabledStatesUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
@@ -102,6 +108,11 @@ class IracingWindowsNarratorViewModelTest {
     private val debugRequests = MutableSharedFlow<DebugReadoutRequest>()
     private val observeDebugRequests: ObserveDebugReadoutRequestUseCase = mockk()
 
+    private val engineWarnings = MutableSharedFlow<IracingWindowsEngineWarningData>()
+    private val engineWarningStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
+    private val observeEngineWarning: ObserveIracingWindowsEngineWarningUseCase = mockk()
+    private val observeEngineWarningStates: ObserveIracingWindowsEngineWarningEnabledStatesUseCase = mockk()
+
     private fun flagData(vararg types: IracingWindowsFlagType) = IracingWindowsFlagData(types.toSet())
 
     @BeforeTest
@@ -116,6 +127,8 @@ class IracingWindowsNarratorViewModelTest {
         every { observeTelemetry() } returns telemetry
         every { observeFuelThreshold() } returns flowOf(30)
         every { observeFlagStates() } returns detailStates
+        every { observeEngineWarning() } returns engineWarnings
+        every { observeEngineWarningStates() } returns engineWarningStates
         every { observeVehicle() } returns vehicleApproaches
         every { observeVehicleStates() } returns vehicleStates
         every { observeDuration() } returns flowOf(4)
@@ -153,6 +166,11 @@ class IracingWindowsNarratorViewModelTest {
                     DetermineIracingWindowsMyBestLapReadoutUseCase(),
                     observeFuelThreshold,
                     DetermineIracingWindowsRemainingFuelReadoutUseCase(),
+                    IracingWindowsEngineWarningUseCases(
+                        observeEngineWarning,
+                        observeEngineWarningStates,
+                        DetermineIracingWindowsEngineWarningReadoutUseCase(),
+                    ),
                 ),
             readoutListUseCases =
                 IracingWindowsReadoutListUseCases(
@@ -473,6 +491,39 @@ class IracingWindowsNarratorViewModelTest {
             debugRequests.emit(request)
 
             coVerify(exactly = 1) { processor.processDebugReadout(request, order, queue, null, 1234L) }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `新しく立ったエンジン警告を設定に従って処理へ渡し選択が外れると前回の状態を破棄する`() =
+        runTest {
+            fun data(vararg types: IracingWindowsEngineWarningType) = IracingWindowsEngineWarningData(types.toSet())
+            val none = data()
+            val water = data(IracingWindowsEngineWarningType.WATER_TEMPERATURE)
+            val waterOil =
+                data(IracingWindowsEngineWarningType.WATER_TEMPERATURE, IracingWindowsEngineWarningType.OIL_PRESSURE)
+            val event = IracingWindowsEngineWarningSpeechEvent(IracingWindowsEngineWarningType.WATER_TEMPERATURE)
+            coEvery { processor.processEngineWarning(null, none, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processEngineWarning(none, water, listOf(event), order, queue, 1234L) } just Runs
+            coEvery { processor.processEngineWarning(water, waterOil, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processEngineWarning(null, water, emptyList(), order, queue, 1234L) } just Runs
+            // 既定はOFFのため、一覧側でエンジン警告の項目全体を有効にしておく。
+            listStates.value = mapOf(IracingWindowsReadoutItemKey.EngineWarning.Root to true)
+            createViewModel()
+
+            engineWarnings.emit(none)
+            engineWarnings.emit(water)
+            // 詳細のスイッチで無効にした警告は読み上げない。
+            engineWarningStates.value = mapOf(IracingWindowsReadoutItemKey.EngineWarning.OilPressure to false)
+            engineWarnings.emit(waterOil)
+            selected.value = Simulator.LmuWindows
+            selected.value = Simulator.IracingWindows
+            engineWarnings.emit(water)
+
+            coVerify(exactly = 1) { processor.processEngineWarning(null, none, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processEngineWarning(none, water, listOf(event), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processEngineWarning(water, waterOil, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processEngineWarning(null, water, emptyList(), order, queue, 1234L) }
             confirmVerified(processor)
         }
 }

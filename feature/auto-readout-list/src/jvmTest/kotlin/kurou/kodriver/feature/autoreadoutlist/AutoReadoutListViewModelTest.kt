@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -80,6 +81,22 @@ class AutoReadoutListViewModelTest {
     init {
         registerAllReadoutItemKeys()
     }
+
+    private val gt7DefaultOrder =
+        listOf(
+            Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
+            Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
+            Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
+            Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+        )
+
+    private val gt7MovedOrder =
+        listOf(
+            Gt7Ps5ReadoutItemKey.RemainingFuel.Root,
+            Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
+            Gt7Ps5ReadoutItemKey.TyreTemperature.Root,
+            Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+        )
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
@@ -439,6 +456,87 @@ class AutoReadoutListViewModelTest {
                 ),
                 viewModel.uiState.first().items,
             )
+        }
+
+    @Test
+    fun `並べ替えが保存された後のリセットでは既定の順序を表示する`() =
+        runTest {
+            val orderFlow = MutableStateFlow<List<ReadoutItemKey>>(emptyList())
+            every { simulatorRepository.selectedSimulator() } returns MutableStateFlow(Simulator.Gt7Ps5)
+            every { readoutRepository.observeAutoReadoutEnabledStates("gt7_ps5") } returns MutableStateFlow(emptyMap())
+            every { readoutRepository.observeAutoReadoutOrder("gt7_ps5") } returns orderFlow
+            coEvery { readoutRepository.saveAutoReadoutOrder("gt7_ps5", gt7MovedOrder) } returns Unit
+            every { queueRepository.observeQueueEnabledStates() } returns MutableStateFlow(emptyMap())
+            every { startSoundRepository.observeStartSoundEnabledStates() } returns MutableStateFlow(emptyMap())
+            val viewModel =
+                createViewModel(simulatorRepository, readoutRepository, queueRepository, startSoundRepository)
+
+            viewModel.moveItem(0, 1)
+            orderFlow.value = gt7MovedOrder
+            orderFlow.value = emptyList()
+
+            assertEquals(gt7DefaultOrder, viewModel.uiState.value.items)
+        }
+
+    @Test
+    fun `並べ替えの保存に失敗した場合は保存済みの順序を表示する`() =
+        runTest {
+            val error = IOException("fail")
+            val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+            mockkStatic(errorCapture)
+            every { captureError(error) } returns Unit
+            try {
+                every { simulatorRepository.selectedSimulator() } returns MutableStateFlow(Simulator.Gt7Ps5)
+                every { readoutRepository.observeAutoReadoutEnabledStates("gt7_ps5") } returns
+                    MutableStateFlow(emptyMap())
+                every { readoutRepository.observeAutoReadoutOrder("gt7_ps5") } returns MutableStateFlow(emptyList())
+                coEvery { readoutRepository.saveAutoReadoutOrder("gt7_ps5", gt7MovedOrder) } throws error
+                every { queueRepository.observeQueueEnabledStates() } returns MutableStateFlow(emptyMap())
+                every { startSoundRepository.observeStartSoundEnabledStates() } returns MutableStateFlow(emptyMap())
+                val viewModel =
+                    createViewModel(simulatorRepository, readoutRepository, queueRepository, startSoundRepository)
+
+                viewModel.moveItem(0, 1)
+
+                assertEquals(gt7DefaultOrder, viewModel.uiState.value.items)
+                verify(exactly = 1) { captureError(error) }
+                confirmVerified(errorCapture)
+            } finally {
+                unmockkStatic(errorCapture)
+            }
+        }
+
+    @Test
+    fun `先の並べ替えの保存が完了しても後の並べ替え結果を表示し続ける`() =
+        runTest {
+            val orderFlow = MutableStateFlow<List<ReadoutItemKey>>(emptyList())
+            val firstSave = CompletableDeferred<Unit>()
+            val secondSave = CompletableDeferred<Unit>()
+            val secondOrder = listOf(gt7MovedOrder[0], gt7MovedOrder[2], gt7MovedOrder[1], gt7MovedOrder[3])
+            every { simulatorRepository.selectedSimulator() } returns MutableStateFlow(Simulator.Gt7Ps5)
+            every { readoutRepository.observeAutoReadoutEnabledStates("gt7_ps5") } returns MutableStateFlow(emptyMap())
+            every { readoutRepository.observeAutoReadoutOrder("gt7_ps5") } returns orderFlow
+            coEvery { readoutRepository.saveAutoReadoutOrder("gt7_ps5", gt7MovedOrder) } coAnswers
+                { firstSave.await() }
+            coEvery { readoutRepository.saveAutoReadoutOrder("gt7_ps5", secondOrder) } coAnswers
+                { secondSave.await() }
+            every { queueRepository.observeQueueEnabledStates() } returns MutableStateFlow(emptyMap())
+            every { startSoundRepository.observeStartSoundEnabledStates() } returns MutableStateFlow(emptyMap())
+            val viewModel =
+                createViewModel(simulatorRepository, readoutRepository, queueRepository, startSoundRepository)
+
+            viewModel.moveItem(0, 1)
+            viewModel.moveItem(1, 2)
+            orderFlow.value = gt7MovedOrder
+            firstSave.complete(Unit)
+
+            assertEquals(secondOrder, viewModel.uiState.value.items)
+
+            orderFlow.value = secondOrder
+            secondSave.complete(Unit)
+            orderFlow.value = emptyList()
+
+            assertEquals(gt7DefaultOrder, viewModel.uiState.value.items)
         }
 
     @Test

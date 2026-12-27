@@ -21,6 +21,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.Res
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_connection_session_title
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_title
@@ -126,6 +127,7 @@ private val debugStateCardTitles: Map<IracingWindowsDebugStateCardKey, StringRes
         IracingWindowsDebugStateCardKey.FUEL to Res.string.debug_state_fuel_title,
         IracingWindowsDebugStateCardKey.TRACK_STATE to Res.string.debug_state_track_state_title,
         IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT to Res.string.debug_state_car_left_right_title,
+        IracingWindowsDebugStateCardKey.ENGINE_WARNING to Res.string.debug_state_engine_warning_title,
     )
 
 private val debugStateCardContents:
@@ -143,6 +145,7 @@ private val debugStateCardContents:
         IracingWindowsDebugStateCardKey.FUEL to { uiState -> FuelContent(uiState.telemetry) },
         IracingWindowsDebugStateCardKey.TRACK_STATE to { uiState -> TrackStateContent(uiState.status) },
         IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT to { uiState -> CarLeftRightContent(uiState.status) },
+        IracingWindowsDebugStateCardKey.ENGINE_WARNING to { uiState -> EngineWarningContent(uiState.engineWarning) },
     )
 
 private val debugStateCardStyles =
@@ -155,6 +158,7 @@ private val debugStateCardStyles =
         IracingWindowsDebugStateCardKey.FUEL to DebugStateCardStyle("⛽", DebugStateCardAccent.TERTIARY),
         IracingWindowsDebugStateCardKey.TRACK_STATE to DebugStateCardStyle("◎", DebugStateCardAccent.PRIMARY),
         IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT to DebugStateCardStyle("⇆", DebugStateCardAccent.PRIMARY),
+        IracingWindowsDebugStateCardKey.ENGINE_WARNING to DebugStateCardStyle("⚠", DebugStateCardAccent.PRIMARY),
     )
 
 @Preview(showBackground = true)

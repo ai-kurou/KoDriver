@@ -1,5 +1,6 @@
 package kurou.kodriver.core.iracingwindowsdata
 
+import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsEngineWarningPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFlagPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsMyBestLapPreferencesRepository
@@ -7,6 +8,7 @@ import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsRe
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsVehicleApproachPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsEngineWarningPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
@@ -31,8 +33,12 @@ public fun iracingWindowsPreferencesDataModule(directory: String): Module =
                 vehicleApproachReadoutTextPreferencesRepository = get(),
                 myBestLapPreferencesRepository = get(),
                 remainingFuelPreferencesRepository = get(),
+                engineWarningPreferencesRepository = get(),
             )
         } bind AutoReadoutSettingsResetter::class
+        single<IracingWindowsEngineWarningPreferencesRepository> {
+            createIracingWindowsEngineWarningPreferencesRepository(directory = directory)
+        }
         single<IracingWindowsFlagPreferencesRepository> {
             createIracingWindowsFlagPreferencesRepository(directory = directory)
         }

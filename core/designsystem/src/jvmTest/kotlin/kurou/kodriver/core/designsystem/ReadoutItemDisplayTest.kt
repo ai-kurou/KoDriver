@@ -27,6 +27,7 @@ class ReadoutItemDisplayTest {
             "ace_windows_auto_brake_temperature" to "ブレーキ温度",
             "acr_windows_auto_brake_temperature" to "ブレーキ温度",
             "acr_windows_auto_remaining_distance" to "残り距離",
+            "iracing_windows_auto_engine_warning" to "エンジン警告",
             "lmu_windows_auto_brake_wear" to "ブレーキ摩耗",
             "lmu_windows_auto_ffb_clipping" to "FFBクリッピング",
             "lmu_windows_auto_vehicle_damage" to "車両故障",

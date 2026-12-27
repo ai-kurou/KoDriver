@@ -27,14 +27,14 @@ internal class AcrWindowsDebugStateDetailViewModel(
     private val cardOrderUseCases: DebugStateCardOrderUseCases<AcrWindowsDebugStateCardKey>,
 ) : ViewModel() {
     // ドラッグ操作中はローカルの並び順を即座に UI へ反映し、DataStore への保存は非同期で行う。
-    private val _localCardOrder = MutableStateFlow<List<AcrWindowsDebugStateCardKey>?>(null)
-    private val _cardOrder: StateFlow<List<AcrWindowsDebugStateCardKey>> =
+    private val cardOrderFlow =
         DebugStateCardOrderFlow(
             persistedOrder = cardOrderUseCases.observeKeys(),
-            localOrder = _localCardOrder,
             defaultOrder = AcrWindowsDebugStateCardKey.entries,
             resolveCardOrder = cardOrderUseCases.resolveCardOrder,
-        ).order.stateIn(viewModelScope, SharingStarted.Eagerly, AcrWindowsDebugStateCardKey.entries)
+        )
+    private val _cardOrder: StateFlow<List<AcrWindowsDebugStateCardKey>> =
+        cardOrderFlow.order.stateIn(viewModelScope, SharingStarted.Eagerly, AcrWindowsDebugStateCardKey.entries)
 
     private val _receptionCount = MutableStateFlow(0L)
 
@@ -82,8 +82,8 @@ internal class AcrWindowsDebugStateDetailViewModel(
         toIndex: Int,
     ) {
         val newOrder = _cardOrder.value.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-        _localCardOrder.update { newOrder }
-        viewModelScope.launchCapturingErrors { cardOrderUseCases.saveKeys(newOrder) }
+        val save = cardOrderFlow.reorder(newOrder, cardOrderUseCases::saveKeys)
+        viewModelScope.launchCapturingErrors { save() }
     }
 
     private fun <T> Flow<T>.countReception(): Flow<T> = onEach { _receptionCount.update { it + 1 } }

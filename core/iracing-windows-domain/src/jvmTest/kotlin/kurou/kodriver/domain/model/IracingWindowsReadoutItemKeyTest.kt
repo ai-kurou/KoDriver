@@ -35,12 +35,13 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(19, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(24, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(IracingWindowsReadoutItemKey.Flag.Root, IRACING_WINDOWS_READOUT_ITEM_KEYS.first())
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.EngineWarning.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
             ),
@@ -63,6 +64,11 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_vehicle_approach",
                 "iracing_windows_auto_vehicle_approach_start_readout",
                 "iracing_windows_auto_vehicle_approach_sustained",
+                "iracing_windows_auto_engine_warning",
+                "iracing_windows_auto_engine_warning_water_temperature",
+                "iracing_windows_auto_engine_warning_fuel_pressure",
+                "iracing_windows_auto_engine_warning_oil_pressure",
+                "iracing_windows_auto_engine_warning_oil_temperature",
                 "iracing_windows_auto_remaining_fuel",
                 "iracing_windows_auto_remaining_fuel_detail_enabled",
                 "iracing_windows_auto_my_best_lap",
@@ -91,11 +97,19 @@ class IracingWindowsReadoutItemKeyTest {
                 Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
             },
         )
+        assertEquals(
+            Triple(false, true, false),
+            IracingWindowsReadoutItemKey.EngineWarning.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
+        assertEquals("iracing_windows_auto_engine_warning", IracingWindowsReadoutItemKey.EngineWarning.Root.value)
         assertEquals(Simulator.IracingWindows, iracingWindowsReadoutSpec.simulator)
         val expectedOrder =
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.EngineWarning.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
             )
@@ -104,6 +118,7 @@ class IracingWindowsReadoutItemKeyTest {
             listOf(
                 IracingWindowsReadoutItemKey.RemainingFuel.Root.value,
                 IracingWindowsReadoutItemKey.MyBestLap.Root.value,
+                IracingWindowsReadoutItemKey.EngineWarning.Root.value,
             ),
             iracingWindowsReadoutSpec.manualReadout
                 ?.itemDefinitions

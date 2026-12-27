@@ -1,10 +1,17 @@
 name: Setup screenshot test environment
 description: Configure the build environment and install Japanese fonts
 
+inputs:
+  cache-read-only:
+    description: .github/actions/setup の同名の入力に渡す
+    default: 'true'
+
 runs:
   using: composite
   steps:
     - uses: ./.github/actions/setup
+      with:
+        cache-read-only: ${{ inputs.cache-read-only }}
 
     # Ubuntu のミラーが遅いとフォントのダウンロードだけでジョブがタイムアウトするため、deb をキャッシュする。
     # キーに版を含め、ランナーの apt が指す版と同じフォントを使う（スクリーンショットの差分を防ぐ）。
