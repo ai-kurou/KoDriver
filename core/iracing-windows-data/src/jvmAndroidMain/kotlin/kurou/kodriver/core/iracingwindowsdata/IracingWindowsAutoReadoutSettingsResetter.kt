@@ -1,6 +1,7 @@
 package kurou.kodriver.core.iracingwindowsdata
 
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsEngineWarningPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
@@ -17,6 +18,7 @@ internal class IracingWindowsAutoReadoutSettingsResetter(
         IracingWindowsVehicleApproachReadoutTextPreferencesRepository,
     private val myBestLapPreferencesRepository: IracingWindowsMyBestLapPreferencesRepository,
     private val remainingFuelPreferencesRepository: IracingWindowsRemainingFuelPreferencesRepository,
+    private val engineWarningPreferencesRepository: IracingWindowsEngineWarningPreferencesRepository,
 ) : AutoReadoutSettingsResetter {
     override suspend fun resetToDefault() {
         flagPreferencesRepository.resetToDefault()
@@ -25,5 +27,6 @@ internal class IracingWindowsAutoReadoutSettingsResetter(
         vehicleApproachReadoutTextPreferencesRepository.resetToDefault()
         myBestLapPreferencesRepository.resetToDefault()
         remainingFuelPreferencesRepository.resetToDefault()
+        engineWarningPreferencesRepository.resetToDefault()
     }
 }
