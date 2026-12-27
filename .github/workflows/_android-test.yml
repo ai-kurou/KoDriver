@@ -14,7 +14,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 1回目が依存取得の遅延などで長引いても、失敗時の再試行（continue-on-error 後の再実行）が完走できるよう 45 分とする
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

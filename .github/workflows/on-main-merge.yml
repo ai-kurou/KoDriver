@@ -19,7 +19,7 @@ jobs:
     with:
       # --continue: 片方が失敗しても、もう片方の結果を確認できるようにする
       command: "./gradlew detekt ktlintCheck --continue"
-      timeoutMinutes: 15
+      timeoutMinutes: 20
 
   android-lint:
     uses: ./.github/workflows/_gradle-check.yml
