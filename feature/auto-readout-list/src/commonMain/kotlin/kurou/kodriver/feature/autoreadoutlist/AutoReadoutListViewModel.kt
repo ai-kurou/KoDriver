@@ -95,13 +95,13 @@ public class AutoReadoutListViewModel internal constructor(
         val localOrder = LocalOrderState(selected, newItems)
         _localOrder.update { localOrder }
         viewModelScope.launchCapturingErrors {
-            var isSaved = false
+            // 保存に失敗した場合は None になり、保存値の表示に戻る
+            var next = LocalOrderState.None
             try {
                 autoReadoutOrderUseCases.saveAutoReadoutOrder(selected.id, newItems)
-                isSaved = true
+                next = LocalOrderState(selected, newItems, isSaved = true)
             } finally {
-                // 後続の並べ替えがある場合は何もしない。失敗時は保存値の表示に戻す
-                val next = if (isSaved) LocalOrderState(selected, newItems, isSaved = true) else LocalOrderState.None
+                // 後続の並べ替えがある場合は何もしない
                 _localOrder.compareAndSet(localOrder, next)
             }
         }
