@@ -75,7 +75,6 @@ class FuelConsumptionCalculatorTest {
         gasCapacity: Float,
     ) = Gt7Ps5TelemetryData(
         lapCount = lapCount,
-        lapsInRace = 0,
         bestLapTimeMs = 0,
         gasLevel = Gt7Ps5FuelUnit(gasLevel),
         gasCapacity = Gt7Ps5FuelUnit(gasCapacity),

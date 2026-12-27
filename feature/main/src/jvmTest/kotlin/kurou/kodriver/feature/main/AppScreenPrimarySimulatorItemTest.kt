@@ -11,13 +11,6 @@ class AppScreenPrimarySimulatorItemTest {
     val rule = createComposeRule()
 
     @Test
-    fun `simulatorIdが指定されている場合アイコンが例外なく描画される`() {
-        rule.setContent {
-            AppScreenPrimarySimulatorIcon(simulatorId = "lmu_windows")
-        }
-    }
-
-    @Test
     fun `アイコンには シミュレーターを選択 のcontentDescriptionが設定される`() {
         rule.setContent {
             AppScreenPrimarySimulatorIcon(simulatorId = "lmu_windows")

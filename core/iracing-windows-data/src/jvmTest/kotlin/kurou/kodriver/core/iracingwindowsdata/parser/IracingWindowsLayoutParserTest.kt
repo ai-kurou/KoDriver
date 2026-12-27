@@ -20,12 +20,11 @@ class IracingWindowsLayoutParserTest {
         )
 
     @Test
-    fun `ヘッダーの状態とtickRateと接続ビットを読み取る`() {
-        val connected = IracingWindowsLayoutParser().parse(iracingMemory(variables, status = 0b101, tickRate = 60))
+    fun `ヘッダーの状態と接続ビットを読み取る`() {
+        val connected = IracingWindowsLayoutParser().parse(iracingMemory(variables, status = 0b101))
         val disconnected = IracingWindowsLayoutParser().parse(iracingMemory(variables, status = 0b110))
 
         assertEquals(0b101, connected?.header?.status)
-        assertEquals(60, connected?.header?.tickRate)
         assertEquals(true, connected?.header?.isConnected)
         assertEquals(false, disconnected?.header?.isConnected)
     }

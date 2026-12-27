@@ -23,9 +23,7 @@ internal fun pollingVolumeFlow(
                     getVolume()
                 } catch (e: CancellationException) {
                     throw e
-                } catch (
-                    @Suppress("TooGenericExceptionCaught") e: Exception,
-                ) {
+                } catch (ignored: Exception) {
                     null
                 }
             if (volume != null) emit(volume)

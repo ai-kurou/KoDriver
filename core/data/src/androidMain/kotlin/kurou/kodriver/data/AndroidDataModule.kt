@@ -47,11 +47,7 @@ import kurou.kodriver.data.preferences.createVoicePitchPreferencesRepository
 import kurou.kodriver.data.preferences.createVoicePreferencesRepository
 import kurou.kodriver.data.preferences.createVoiceSpeedPreferencesRepository
 import kurou.kodriver.data.preferences.createWakeWordHotkeyPreferencesRepository
-import kurou.kodriver.data.release.APP_UPDATE_DIRECTORY_PREFIX
-import kurou.kodriver.data.release.GitHubAppReleaseRepository
-import kurou.kodriver.data.release.HttpAppUpdateDownloader
 import kurou.kodriver.data.release.HttpServerVersionRepository
-import kurou.kodriver.data.release.PackageInstallerAppInstaller
 import kurou.kodriver.data.websocket.WebSocketSimulatorProcessRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
@@ -74,9 +70,6 @@ import kurou.kodriver.domain.overlay.repository.OverlayTextSizePreferencesReposi
 import kurou.kodriver.domain.overlay.repository.OverlayVisiblePreferencesRepository
 import kurou.kodriver.domain.overlay.repository.OverlayWindowBoundsPreferencesRepository
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
-import kurou.kodriver.domain.repository.AppInstaller
-import kurou.kodriver.domain.repository.AppUpdateDownloader
-import kurou.kodriver.domain.repository.AppUpdateRepository
 import kurou.kodriver.domain.repository.AutoSwitchSimulatorEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.DynamicColorEnabledRepository
 import kurou.kodriver.domain.repository.HapticFeedbackAvailabilityRepository
@@ -107,7 +100,6 @@ import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import java.nio.file.Files
 
 private val Context.simulatorDataStore by preferencesDataStore(
     name = "simulator_preferences",
@@ -140,7 +132,7 @@ private val Context.hapticFeedbackEnabledDataStore by preferencesDataStore(
  * app エントリーポイント（androidApp）で composition root として束ねられ、各 feature モジュールの
  * UseCase が get() で解決する Repository 実装を提供する。デスクトップ版（DesktopDataModule）との違いは、
  * LMU の走行データは別登録の `androidLmuWindowsDataModule` が **KoDriver サーバーへの WebSocket** から取得する。
- * 大半は DataStore バインドで、ServerVersion/AppUpdate はネットワーク。
+ * 大半は DataStore バインドで、ServerVersion はネットワーク。
  */
 public fun androidDataModule(context: Context): Module =
     module {
@@ -220,25 +212,8 @@ private fun androidDataModuleMisc(context: Context) =
         single<ConsoleAddressPreferencesRepository> {
             createConsoleAddressPreferencesRepository(context.filesDir.absolutePath)
         }
-        // ネットワーク（KoDriver サーバーのバージョン取得 / GitHub リリース確認）
+        // ネットワーク（KoDriver サーバーのバージョン取得）
         single<ServerVersionRepository> { HttpServerVersionRepository() }
-        single<AppUpdateRepository> { GitHubAppReleaseRepository(installerExtension = ".apk") }
-        // アプリ更新の APK のダウンロード・ハッシュ検証（アプリ専用のキャッシュ領域に保存する）。
-        // 取り残しはアプリ起動時に cleanupStaleAppUpdateFiles で削除する。
-        single<AppUpdateDownloader> {
-            HttpAppUpdateDownloader(
-                installerFileName = "KoDriver-update.apk",
-                directory = {
-                    Files
-                        .createTempDirectory(
-                            context.cacheDir.toPath(),
-                            APP_UPDATE_DIRECTORY_PREFIX,
-                        ).toFile()
-                },
-            )
-        }
-        // アプリ内更新の APK を PackageInstaller でインストールする（登録するとその他タブの更新ボタンが有効になる）。
-        single<AppInstaller> { PackageInstallerAppInstaller(context) }
     }
 
 /**

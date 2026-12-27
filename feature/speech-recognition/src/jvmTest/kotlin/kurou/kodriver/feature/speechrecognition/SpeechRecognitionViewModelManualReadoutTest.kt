@@ -19,6 +19,7 @@ import kurou.kodriver.domain.microphone.usecase.ObserveMicrophoneCutQuietSoundLe
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
@@ -151,14 +152,18 @@ class SpeechRecognitionViewModelManualReadoutTest {
     }
 
     @Test
-    fun `iRacingを選択中なら語句に一致しても依頼しない`() {
+    fun `iRacingを選択中ならiRacingの項目だけを依頼する`() {
         simulatorRepository.selected.value = Simulator.IracingWindows
-        val viewModel = createListeningViewModel()
+        createListeningViewModel()
 
-        events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("ブレーキ温度を教えて")))
+        events.tryEmit(SpeechRecognitionEvent.Recognized(listOf("自己ベストを教えて")))
 
-        assertEquals(emptyList(), itemRequestRepository.requests)
-        assertEquals(SpeechRecognitionStatus.CommandWaiting, viewModel.uiState.value.status)
+        assertEquals(
+            listOf(
+                voiceRequest(Simulator.IracingWindows, IracingWindowsReadoutItemKey.MyBestLap.Root.value, "自己ベスト"),
+            ),
+            itemRequestRepository.requests,
+        )
     }
 
     @Test

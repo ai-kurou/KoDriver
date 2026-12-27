@@ -8,6 +8,8 @@ import io.sentry.android.core.SentryAndroid
 import io.sentry.protocol.User
 import kurou.kodriver.core.acewindowsdata.androidAceWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.androidAcrWindowsDataModule
+import kurou.kodriver.core.appupdatedata.androidAppUpdateDataModule
+import kurou.kodriver.core.appupdatedata.cleanupStaleAppUpdateFiles
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
@@ -21,7 +23,6 @@ import kurou.kodriver.core.texttospeechdata.textToSpeechDataModule
 import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
 import kurou.kodriver.data.androidDataModule
 import kurou.kodriver.data.registerReadoutItemKeys
-import kurou.kodriver.data.release.cleanupStaleAppUpdateFiles
 import kurou.kodriver.presentation.featureModules
 import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
@@ -58,6 +59,7 @@ public class KoDriverApplication : Application() {
             modules(
                 listOf(
                     androidDataModule(this@KoDriverApplication),
+                    androidAppUpdateDataModule(this@KoDriverApplication),
                     telemetryLogDataModule(this@KoDriverApplication),
                     feedbackDataModule,
                     androidLmuWindowsDataModule(this@KoDriverApplication),

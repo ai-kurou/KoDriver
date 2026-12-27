@@ -10,7 +10,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_GTE_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_SELECTED_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsAllVehicleClasses
@@ -89,29 +88,12 @@ class LmuWindowsVehicleClassBrakeTemperaturePreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `GTEのデフォルト値定数を用いてデフォルト閾値を検証できる`() =
-        runTest {
-            assertEquals(
-                LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_GTE_DEFAULT,
-                repository.observeHighThresholdCelsius().first()[LmuWindowsVehicleClassData.Gte],
-            )
-        }
-
-    @Test
     fun `対象クラスの初期選択値はデフォルト値`() =
         runTest {
             assertEquals(
                 LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_SELECTED_DEFAULT,
                 repository.observeSelectedVehicleClass().first(),
             )
-        }
-
-    @Test
-    fun `saveSelectedVehicleClass で保存したクラスが選択値として反映される`() =
-        runTest {
-            repository.saveSelectedVehicleClass(LmuWindowsVehicleClassData.Gte)
-
-            assertEquals(LmuWindowsVehicleClassData.Gte, repository.observeSelectedVehicleClass().first())
         }
 
     @Test

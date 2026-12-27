@@ -13,7 +13,6 @@ internal fun sampleGt7Ps5Telemetry(
 ): Gt7Ps5TelemetryData =
     Gt7Ps5TelemetryData(
         lapCount = lapCount,
-        lapsInRace = 10,
         bestLapTimeMs = bestLapTimeMs,
         gasLevel = Gt7Ps5FuelUnit(gasLevel),
         gasCapacity = Gt7Ps5FuelUnit(gasCapacity),

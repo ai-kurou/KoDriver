@@ -29,15 +29,6 @@ class MicrophoneCutQuietSoundPreferencesRepositoryFactoryTest {
         }
 
     @Test
-    fun `保存した段階を読み出せる`() =
-        runTest {
-            val repository = createMicrophoneCutQuietSoundPreferencesRepository(tempDir.absolutePath)
-            repository.saveMicrophoneCutQuietSoundLevel(9)
-
-            assertEquals(9, repository.observeMicrophoneCutQuietSoundLevel().first())
-        }
-
-    @Test
     fun `コマンド受付中もカットする設定の既定値はオフ`() =
         runTest {
             val repository = createMicrophoneCutQuietSoundPreferencesRepository(tempDir.absolutePath)

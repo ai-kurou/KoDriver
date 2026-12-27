@@ -75,18 +75,6 @@ class AccessLocalNetworkPermissionRequesterAndroidTest {
     }
 
     @Test
-    fun `恒久拒否でも設定画面を開かない指定なら何もしない`() {
-        setRequesterContent()
-
-        requestAndRespond(granted = false)
-        requestAndRespond(granted = false)
-        requestFromUi(openSettingsWhenPermanentlyDenied = false)
-
-        assertEquals(2, registry.launchedInputs.size)
-        assertNull(nextStartedAction())
-    }
-
-    @Test
     fun `許可されると曖昧な拒否の回数をリセットする`() {
         setRequesterContent()
 

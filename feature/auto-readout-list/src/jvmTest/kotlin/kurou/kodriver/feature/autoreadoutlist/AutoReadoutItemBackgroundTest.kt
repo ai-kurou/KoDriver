@@ -33,6 +33,7 @@ class AutoReadoutItemBackgroundTest {
                         LmuWindowsReadoutItemKey.MyBestLap.Root,
                         Gt7Ps5ReadoutItemKey.MyBestLap.Root,
                         AceWindowsReadoutItemKey.MyBestLap.Root,
+                        IracingWindowsReadoutItemKey.MyBestLap.Root,
                     ),
                 ReadoutBackground.FLAG to
                     listOf(
@@ -47,6 +48,7 @@ class AutoReadoutItemBackgroundTest {
                         Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root,
                         AceWindowsReadoutItemKey.RemainingFuel.Root,
                         AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
+                        IracingWindowsReadoutItemKey.RemainingFuel.Root,
                     ),
                 ReadoutBackground.VIRTUAL_ENERGY to listOf(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root),
                 ReadoutBackground.VEHICLE_APPROACH to

@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,7 +104,7 @@ internal fun ManualReadoutItemsCard(
     val haptic = LocalHapticFeedback.current
     val reorderFocusState = remember { ListRowFocusState() }
     LaunchedEffect(uiState.selectedItemKeys) { reorderFocusState.onItemKeysChanged() }
-    var showPicker by remember { mutableStateOf(false) }
+    var showPicker by rememberSaveable { mutableStateOf(false) }
     val remaining = uiState.availableItemKeys.filterNot { it in uiState.selectedItemKeys }
     val atLimit = uiState.selectedItemKeys.size >= MANUAL_READOUT_SET_ITEM_MAX
     // 項目を全て外した直後の退場アニメーション中にプレビュー文が空にならないよう、最後の非空の値を保つ。

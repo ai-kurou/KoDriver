@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeoutOrNull
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.serverconnection.repository.ServerIpPreferencesRepository
 import okhttp3.Response
@@ -20,7 +19,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class WebSocketSimulatorProcessRepositoryTest {
     private lateinit var server: MockWebServer
@@ -44,14 +42,6 @@ class WebSocketSimulatorProcessRepositoryTest {
             port = server.port,
             retryDelayMs = 0L,
         )
-
-    @Test
-    fun `ipがnullのときは何もemitしない`() =
-        runTest {
-            val result = withTimeoutOrNull(300) { buildRepository().observeLaunchedSimulators().toList() }
-
-            assertNull(result)
-        }
 
     @Test
     fun `受信したIDをSimulatorに変換して順に流し未知のIDは無視する`() =

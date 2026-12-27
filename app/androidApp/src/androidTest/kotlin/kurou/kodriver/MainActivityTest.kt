@@ -241,6 +241,11 @@ class MainActivityTest {
             "チェッカー・ホワイト・グリーン・イエロー・レッド・ブルーなどのフラッグ状況を音声でお知らせします。",
         )
         clickItemAndVerifyDescription("車両接近", "並走する車両が現れた際に音声でお知らせします。")
+        scrollToItem("自己ベストラップ")
+        clickItemAndVerifyDescription(
+            "自己ベストラップ",
+            "自己ベストラップを更新したときに音声でお知らせします。\n読み上げる文言は下の欄で設定できます。",
+        )
     }
 
     @Test

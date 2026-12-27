@@ -195,7 +195,7 @@ class SpeechRecognitionCardTest {
             SpeechRecognitionStatus.PermissionDenied to "マイクの権限が許可されていません",
             SpeechRecognitionStatus.Unavailable to "この端末では音声認識を利用できません",
             SpeechRecognitionStatus.MicrophoneUnavailable to "マイクを開けないか、使えなくなりました",
-            SpeechRecognitionStatus.NoSignal to "マイクの音声が届いていません。OSのマイク設定を確認してください",
+            SpeechRecognitionStatus.NoSignal to "マイクの音声が届いていません。マイクの接続やOSの設定を確認してください",
             SpeechRecognitionStatus.RecognitionFailed to "音声認識中にエラーが発生しました",
         ).forEach { (expectedStatus, text) ->
             status.value = expectedStatus

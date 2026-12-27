@@ -566,89 +566,65 @@ class OtherListContentTest {
     }
 
     @Test
-    fun `detailPane表示中にテーブルトップ姿勢になると選択解除コールバックを呼ぶ`() {
-        var selectedItem by mutableStateOf<OtherListItemType?>(OtherListItemType.Volume)
-        var windowPosture by mutableStateOf(Posture())
-        var clearSelectedItemCallCount = 0
-
-        rule.setContent {
-            OtherListContent(
-                uiState = OtherListUiState(selectedItem = selectedItem),
-                onItemSelected = { selectedItem = it },
-                onClearSelectedItem = {
-                    clearSelectedItemCallCount++
-                    selectedItem = null
-                },
-                scaffoldDirective = singlePaneDirective,
-                windowSizeClass = compactWindowSizeClass,
-                windowPosture = windowPosture,
-                detailContent = {
-                    item: OtherListItemType,
-                    _: Boolean,
-                    _: () -> Unit,
-                    _: Long?,
-                    _: Long,
-                    _: (Long) -> Unit,
-                    ->
-                    Text("Detail: ${item.id}")
-                },
+    fun `詳細表示中に姿勢が変わっても選択を解除せずテーブルトップ姿勢では詳細だけを表示する`() {
+        val nonFlatVerticalHinge =
+            Posture(
+                hingeList =
+                    listOf(
+                        HingeInfo(
+                            bounds = Rect(left = 400f, top = 0f, right = 420f, bottom = 640f),
+                            isFlat = false,
+                            isVertical = true,
+                            isSeparating = true,
+                            isOccluding = false,
+                        ),
+                    ),
             )
+        val windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(840f, 640f)
+        val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(windowSizeClass, Posture()))
+        var windowPosture by mutableStateOf(Posture())
+        var clearCount = 0
+        rule.setContent {
+            KoDriverTheme {
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
+                        OtherListContent(
+                            uiState = OtherListUiState(selectedItem = OtherListItemType.Volume),
+                            onItemSelected = {},
+                            onClearSelectedItem = { clearCount++ },
+                            scaffoldDirective = directive,
+                            windowSizeClass = windowSizeClass,
+                            windowPosture = windowPosture,
+                            detailContent = {
+                                _,
+                                _,
+                                _,
+                                _,
+                                _,
+                                _,
+                                ->
+                                Box(modifier = Modifier.fillMaxSize().testTag("detail"))
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        val detailLeft = {
+            rule
+                .onNodeWithTag("detail")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
         }
 
         rule.runOnIdle { windowPosture = Posture(isTabletop = true) }
+        rule.waitForIdle()
+        assertTrue(detailLeft() < 100f, "テーブルトップ姿勢の詳細ペインの左端: ${detailLeft()}")
 
-        rule.waitUntil { clearSelectedItemCallCount == 1 }
-        assertEquals(null, selectedItem)
-    }
-
-    @Test
-    fun `detailPane表示中に平らでない縦ヒンジの姿勢になると選択解除コールバックを呼ぶ`() {
-        var selectedItem by mutableStateOf<OtherListItemType?>(OtherListItemType.Volume)
-        var windowPosture by mutableStateOf(Posture())
-        var clearSelectedItemCallCount = 0
-
-        rule.setContent {
-            OtherListContent(
-                uiState = OtherListUiState(selectedItem = selectedItem),
-                onItemSelected = { selectedItem = it },
-                onClearSelectedItem = {
-                    clearSelectedItemCallCount++
-                    selectedItem = null
-                },
-                scaffoldDirective = singlePaneDirective,
-                windowSizeClass = compactWindowSizeClass,
-                windowPosture = windowPosture,
-                detailContent = {
-                    item: OtherListItemType,
-                    _: Boolean,
-                    _: () -> Unit,
-                    _: Long?,
-                    _: Long,
-                    _: (Long) -> Unit,
-                    ->
-                    Text("Detail: ${item.id}")
-                },
-            )
-        }
-
-        rule.runOnIdle {
-            windowPosture =
-                Posture(
-                    hingeList =
-                        listOf(
-                            HingeInfo(
-                                bounds = Rect(left = 400f, top = 0f, right = 420f, bottom = 800f),
-                                isFlat = false,
-                                isVertical = true,
-                                isSeparating = true,
-                                isOccluding = false,
-                            ),
-                        ),
-                )
-        }
-
-        rule.waitUntil { clearSelectedItemCallCount == 1 }
-        assertEquals(null, selectedItem)
+        rule.runOnIdle { windowPosture = nonFlatVerticalHinge }
+        rule.waitForIdle()
+        assertTrue(detailLeft() > 300f, "平らでない縦ヒンジの詳細ペインの左端: ${detailLeft()}")
+        assertEquals(0, clearCount)
     }
 
     @Test

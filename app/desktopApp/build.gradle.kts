@@ -10,6 +10,7 @@ plugins {
 dependencies {
     implementation(project(":app:shared"))
     implementation(project(":core:data"))
+    implementation(project(":core:app-update-data"))
     implementation(project(":core:telemetry-log-data"))
     implementation(project(":core:feedback-data"))
     implementation(project(":core:lmu-windows-data"))
@@ -40,7 +41,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(platform(libs.kotlinx.coroutines.bom))
-    testImplementation(libs.kotlinx.coroutinesTest)
     testImplementation(libs.compose.uiTest)
     testImplementation(libs.compose.uiTestJunit4)
     testImplementation(compose.desktop.currentOs)

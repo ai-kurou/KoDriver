@@ -14,14 +14,22 @@ jobs:
   android-lint:
     uses: ./.github/workflows/_gradle-check.yml
     with:
-      command: "./gradlew :app:androidApp:lintDebug"
-      timeoutMinutes: 10
+      # lintDebug はライブラリモジュールの androidMain を解析しないため、lintAndroidMain も実行する
+      command: "./gradlew :app:androidApp:lintDebug lintAndroidMain --continue"
+      timeoutMinutes: 20
 
   module-graph-assert:
     uses: ./.github/workflows/_gradle-check.yml
     with:
-      command: "./gradlew assertModuleGraph"
+      command: "./gradlew assertModuleGraph assertArchitectureDocModuleList"
       timeoutMinutes: 5
+
+  # build-logic は includeBuild のため unit-test ジョブの対象に含まれない
+  build-logic-test:
+    uses: ./.github/workflows/_gradle-check.yml
+    with:
+      command: "./gradlew :build-logic:test"
+      timeoutMinutes: 10
 
   update-module-graph:
     runs-on: ubuntu-latest

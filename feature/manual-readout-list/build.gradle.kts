@@ -21,6 +21,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(project(":core:acr-windows-domain"))
+            implementation(project(":core:iracing-windows-domain"))
         }
         named("androidHostTest") {
             kotlin.srcDir(
@@ -28,9 +29,6 @@ kotlin {
                     "build-logic/src/paneDirectiveAndroidHostTest/kotlin",
                 ),
             )
-            dependencies {
-                implementation(libs.androidx.activity.compose)
-            }
         }
     }
 }

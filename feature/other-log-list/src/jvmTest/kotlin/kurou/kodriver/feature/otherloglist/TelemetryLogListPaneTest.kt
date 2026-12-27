@@ -201,7 +201,7 @@ class TelemetryLogListPaneTest {
         rule.onNodeWithText("新しいログ").performClick()
 
         rule.onNodeWithText("新しいログ").assertDoesNotExist()
-        rule.onNodeWithText("09:00:00.100").assertIsDisplayed()
+        rule.onNodeWithText("09:00:00.100・イエローフラッグ").assertIsDisplayed()
         verify(exactly = 1) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick) }
         confirmVerified(haptic)
     }
@@ -255,7 +255,7 @@ class TelemetryLogListPaneTest {
 
         rule.onNodeWithText("新しいログ").assertDoesNotExist()
         rule.onNodeWithText("読み上げ結果").assertIsDisplayed()
-        rule.onNodeWithText("09:00:00.060").assertIsDisplayed()
+        rule.onNodeWithText("09:00:00.060・イエローフラッグ").assertIsDisplayed()
     }
 
     @Test

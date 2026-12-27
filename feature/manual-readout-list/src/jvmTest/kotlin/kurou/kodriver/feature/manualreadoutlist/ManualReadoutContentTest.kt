@@ -391,13 +391,13 @@ class ManualReadoutContentTest {
     }
 
     @Test
-    fun `詳細表示中にテーブルトップ姿勢や平らでない縦ヒンジの姿勢になると選択解除コールバックを呼ぶ`() {
+    fun `詳細表示中に姿勢が変わっても選択を解除せずテーブルトップ姿勢では詳細だけを表示する`() {
         val nonFlatVerticalHinge =
             Posture(
                 hingeList =
                     listOf(
                         HingeInfo(
-                            bounds = Rect(left = 400f, top = 0f, right = 420f, bottom = 800f),
+                            bounds = Rect(left = 400f, top = 0f, right = 420f, bottom = 640f),
                             isFlat = false,
                             isVertical = true,
                             isSeparating = true,
@@ -405,40 +405,49 @@ class ManualReadoutContentTest {
                         ),
                     ),
             )
+        val windowSizeClass = WindowSizeClass.BREAKPOINTS_V1.computeWindowSizeClass(840f, 640f)
+        val directive = calculatePaneScaffoldDirective(WindowAdaptiveInfo(windowSizeClass, Posture()))
         var windowPosture by mutableStateOf(Posture())
-        var selectedSetId by mutableStateOf<String?>("target")
         var clearCount = 0
         rule.setContent {
             KoDriverTheme {
-                ManualReadoutContentScaffold(
-                    uiState =
-                        ManualReadoutListUiState(
-                            sets = listOf(ManualReadoutSet("target")),
-                            selectedSetId = selectedSetId,
-                        ),
-                    simulator = Simulator.LmuWindows,
-                    simulatorName = "LMU",
-                    onAddSet = {},
-                    onReadSet = {},
-                    onSetClick = {},
-                    onClearSelectedSet = {
-                        clearCount++
-                        selectedSetId = null
-                    },
-                    windowPosture = windowPosture,
-                    detailContent = { _, _, _ -> },
-                )
+                CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                    Box(modifier = Modifier.requiredSize(840.dp, 640.dp)) {
+                        ManualReadoutContentScaffold(
+                            uiState =
+                                ManualReadoutListUiState(
+                                    sets = listOf(ManualReadoutSet("target")),
+                                    selectedSetId = "target",
+                                ),
+                            simulator = Simulator.LmuWindows,
+                            simulatorName = "LMU",
+                            onAddSet = {},
+                            onReadSet = {},
+                            onSetClick = {},
+                            onClearSelectedSet = { clearCount++ },
+                            scaffoldDirective = directive,
+                            windowSizeClass = windowSizeClass,
+                            windowPosture = windowPosture,
+                            detailContent = { _, _, _ -> Box(modifier = Modifier.fillMaxSize().testTag("detail")) },
+                        )
+                    }
+                }
             }
+        }
+        val detailLeft = {
+            rule
+                .onNodeWithTag("detail")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
         }
 
-        listOf(Posture(isTabletop = true), nonFlatVerticalHinge).forEachIndexed { index, posture ->
-            rule.runOnIdle {
-                windowPosture = Posture()
-                selectedSetId = "target"
-            }
-            rule.runOnIdle { windowPosture = posture }
-            rule.waitUntil { clearCount == index + 1 }
-            rule.runOnIdle { assertEquals(null, selectedSetId) }
-        }
+        rule.runOnIdle { windowPosture = Posture(isTabletop = true) }
+        rule.waitForIdle()
+        assertTrue(detailLeft() < 100f, "テーブルトップ姿勢の詳細ペインの左端: ${detailLeft()}")
+
+        rule.runOnIdle { windowPosture = nonFlatVerticalHinge }
+        rule.waitForIdle()
+        assertTrue(detailLeft() > 300f, "平らでない縦ヒンジの詳細ペインの左端: ${detailLeft()}")
+        assertEquals(0, clearCount)
     }
 }

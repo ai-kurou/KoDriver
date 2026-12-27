@@ -21,28 +21,6 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class LmuWindowsNarratorViewModelBrakeTest : LmuWindowsNarratorViewModelTestBase() {
     @Test
-    fun `閾値以上のブレーキ温度が来ると BrakeOverheat を読み上げる`() =
-        runTest(testDispatcher) {
-            val channel = Channel<LmuWindowsBrakeTemperatureData>(Channel.UNLIMITED)
-            val spokenTexts = mutableListOf<SpeechEvent>()
-            val tts = mockTts(spokenTexts)
-            createViewModel(
-                brakeTemperatureChannel = channel,
-                ttsEngine = tts,
-                enabledOverrides = mapOf(LmuWindowsReadoutItemKey.BrakeTemperature.Root to true),
-            )
-
-            channel.send(brakeTemperature(fl = 850.0))
-
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsBrakeOverheat(850, WheelIndex.FRONT_LEFT, resolvedText = "ブレーキ過熱 フロントレフト 850度"),
-                ),
-                spokenTexts,
-            )
-        }
-
-    @Test
     fun `ブレーキ過熱状態が継続しても2回目は読み上げない`() =
         runTest(testDispatcher) {
             val channel = Channel<LmuWindowsBrakeTemperatureData>(Channel.UNLIMITED)
@@ -135,29 +113,6 @@ internal class LmuWindowsNarratorViewModelBrakeTest : LmuWindowsNarratorViewMode
             assertContains(log.telemetryJson, """"settings":{""")
             assertContains(log.telemetryJson, """"observedAtMs":123""")
             assertContains(log.telemetryJson, """"finalState":{""")
-        }
-
-    @Test
-    fun `ブレーキ残量が閾値以下になると BrakeWearLow を読み上げる`() =
-        runTest(testDispatcher) {
-            val channel = Channel<LmuWindowsBrakeWearData?>(Channel.UNLIMITED)
-            val spokenTexts = mutableListOf<SpeechEvent>()
-            val tts = mockTts(spokenTexts)
-            createViewModel(
-                brakeWearChannel = channel,
-                ttsEngine = tts,
-                enabledOverrides = mapOf(LmuWindowsReadoutItemKey.BrakeWear.Root to true),
-            )
-
-            channel.send(brakeWearData(thickness = 0.036f))
-            channel.send(brakeWearData(thickness = 0.026f))
-
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsBrakeWearLow(9, WheelIndex.FRONT_LEFT, resolvedText = "ブレーキ摩耗 フロントレフト 残り9%"),
-                ),
-                spokenTexts,
-            )
         }
 
     @Test

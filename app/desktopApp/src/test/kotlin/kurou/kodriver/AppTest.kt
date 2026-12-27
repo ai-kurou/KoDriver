@@ -27,6 +27,7 @@ import kurou.kodriver.core.acewindowsdata.aceWindowsDataModule
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
 import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
+import kurou.kodriver.core.appupdatedata.desktopAppUpdateDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.iracingwindowsdata.iracingWindowsDataModule
 import kurou.kodriver.core.iracingwindowsdata.iracingWindowsPreferencesDataModule
@@ -93,6 +94,7 @@ class AppTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        desktopAppUpdateDataModule,
                         telemetryLogDataModule(directory),
                         feedbackDataModule,
                         desktopAceWindowsPreferencesDataModule(directory),
@@ -354,6 +356,11 @@ class AppTest {
         )
         scrollToItem("車両接近")
         clickItemAndVerifyDescription("車両接近", "並走する車両が現れた際に音声でお知らせします。")
+        scrollToItem("自己ベストラップ")
+        clickItemAndVerifyDescription(
+            "自己ベストラップ",
+            "自己ベストラップを更新したときに音声でお知らせします。\n読み上げる文言は下の欄で設定できます。",
+        )
     }
 
     @Test

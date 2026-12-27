@@ -12,10 +12,7 @@ class ManualReadoutItemDefinitionsTest {
 
     @Test
     fun `simulator別定義をレジストリ登録済みのSimulator順に集約し未知IDを空で扱う`() {
-        assertEquals(
-            Simulator.entries.filter { it != Simulator.IracingWindows },
-            manualReadoutItemDefinitions.keys.toList(),
-        )
+        assertEquals(Simulator.entries.toList(), manualReadoutItemDefinitions.keys.toList())
         manualReadoutItemDefinitions.forEach { (simulator, definitions) ->
             assertEquals(definitions.keys.toList(), manualReadoutItemKeys(simulator))
             definitions.values.forEach { definition ->

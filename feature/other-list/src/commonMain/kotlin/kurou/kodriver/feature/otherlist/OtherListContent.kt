@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.otherlist
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHost
@@ -12,16 +13,13 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
-import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldDestinationItem
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
-import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.launch
 import kurou.kodriver.core.designsystem.AppBackHandler
-import kurou.kodriver.core.designsystem.KoDriverListPaneWidth
 import kurou.kodriver.core.designsystem.KoDriverPaneBoundsAnimationSpec
 import kurou.kodriver.core.designsystem.KoDriverPaneEnterTransition
 import kurou.kodriver.core.designsystem.KoDriverPaneExitTransition
@@ -45,7 +42,8 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
 import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.predictiveBackDetailPane
-import kurou.kodriver.core.designsystem.shouldCollapseDetailPane
+import kurou.kodriver.core.designsystem.rememberKoDriverPaneExpansionState
+import kurou.kodriver.core.designsystem.singlePaneIfTabletop
 import kurou.kodriver.core.designsystem.takeUnlessHinged
 import kurou.kodriver.core.designsystem.withoutAutoFocusOnCurrentDestination
 import kurou.kodriver.feature.otherlist.generated.resources.Res
@@ -193,7 +191,7 @@ public fun OtherListContent(
                     else -> {
                         scaffoldDirective
                     }
-                },
+                }.singlePaneIfTabletop(windowPosture),
             initialDestinationHistory =
                 if (uiState.selectedItem != null) {
                     listOf(
@@ -222,26 +220,12 @@ public fun OtherListContent(
         onClearSelectedItem()
         Unit
     }
-    val paneExpansionState =
-        rememberPaneExpansionState(
-            anchors = listOf(PaneExpansionAnchor.Offset.fromStart(KoDriverListPaneWidth)),
-            initialAnchoredIndex = 0,
-        )
 
-    LaunchedEffect(uiState.selectedItem) {
+    // scaffoldState は navigateTo を呼ぶまで更新されないため、選択が同じままペイン数が変わった場合にも反映させる
+    LaunchedEffect(uiState.selectedItem, navigator.scaffoldDirective.maxHorizontalPartitions) {
         navigator.navigateTo(
             if (uiState.selectedItem != null) ListDetailPaneScaffoldRole.Detail else ListDetailPaneScaffoldRole.List,
         )
-    }
-
-    // テーブルトップ姿勢や、縦ヒンジが完全には平らに開いていない姿勢では、
-    // detailPaneを表示する幅が確保できず潰れて表示されてしまうため、
-    // listPaneの選択を解除して一覧のみの表示に戻す。
-    val currentOnClearSelectedItem by rememberUpdatedState(onClearSelectedItem)
-    SideEffect(windowPosture.shouldCollapseDetailPane) {
-        if (windowPosture.shouldCollapseDetailPane) {
-            currentOnClearSelectedItem()
-        }
     }
 
     backHandler(navigator.canNavigateBack(), { predictiveBackProgress = it }) { navigateBack() }
@@ -275,7 +259,8 @@ public fun OtherListContent(
         listState.animateScrollToItem(0)
     }
 
-    Box(modifier = modifier) {
+    BoxWithConstraints(modifier = modifier) {
+        val paneExpansionState = rememberKoDriverPaneExpansionState(maxWidth)
         ListDetailPaneScaffold(
             directive = navigator.scaffoldDirective.withoutAutoFocusOnCurrentDestination(),
             scaffoldState = navigator.scaffoldState,

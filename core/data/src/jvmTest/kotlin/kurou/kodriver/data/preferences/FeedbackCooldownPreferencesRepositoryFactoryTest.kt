@@ -2,12 +2,10 @@ package kurou.kodriver.data.preferences
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.feedback.repository.FeedbackCooldownPreferencesRepository
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class FeedbackCooldownPreferencesRepositoryFactoryTest {
@@ -16,13 +14,6 @@ class FeedbackCooldownPreferencesRepositoryFactoryTest {
     @AfterTest
     fun tearDown() {
         tempDir.deleteRecursively()
-    }
-
-    @Test
-    fun `FeedbackCooldownPreferencesRepositoryを返す`() {
-        val repository = createFeedbackCooldownPreferencesRepository(tempDir.absolutePath)
-
-        assertIs<FeedbackCooldownPreferencesRepository>(repository)
     }
 
     @Test

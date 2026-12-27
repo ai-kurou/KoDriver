@@ -3,6 +3,7 @@ package kurou.kodriver.feature.manualreadoutlist
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
 import kurou.kodriver.domain.model.registerAcrWindowsReadoutItemKeys
 import kurou.kodriver.domain.model.registerGt7Ps5ReadoutItemKeys
+import kurou.kodriver.domain.model.registerIracingWindowsReadoutItemKeys
 import kurou.kodriver.domain.model.registerLmuWindowsReadoutItemKeys
 
 /** 手動読み上げの項目定義はレジストリ経由で引くため、テスト前に全シミュレーターを登録する。 */
@@ -11,4 +12,5 @@ internal fun registerAllManualReadoutSimulators() {
     registerGt7Ps5ReadoutItemKeys()
     registerAceWindowsReadoutItemKeys()
     registerAcrWindowsReadoutItemKeys()
+    registerIracingWindowsReadoutItemKeys()
 }

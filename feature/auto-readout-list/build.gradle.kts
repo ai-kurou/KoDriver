@@ -38,7 +38,6 @@ kotlin {
             dependencies {
                 implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
                 implementation(libs.kotlinx.coroutinesTest)
-                implementation(libs.androidx.activity.compose)
                 implementation(libs.compose.material3.adaptive.layout)
             }
         }

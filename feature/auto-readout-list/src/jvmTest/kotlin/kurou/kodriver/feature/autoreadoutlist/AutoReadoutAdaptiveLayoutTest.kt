@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.autoreadoutlist
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -12,8 +13,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -23,6 +27,7 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import org.junit.Rule
 import org.junit.Test
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 class AutoReadoutAdaptiveLayoutTest {
@@ -83,5 +88,50 @@ class AutoReadoutAdaptiveLayoutTest {
             rule.onNodeWithText("読み上げ優先度").assertIsDisplayed()
             rule.onNodeWithText("詳細スロット").assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun `幅673dpの折りたたみ端末では一覧を縮めて詳細ペインの幅を確保する`() {
+        val width = mutableStateOf(1000.dp)
+        rule.setContent {
+            val sizeClass = WindowSizeClass(minWidthDp = 673, minHeightDp = 0)
+            KoDriverTheme {
+                // NavigationRail の分を引いた、この画面に渡る幅
+                Box(modifier = Modifier.requiredSize(width.value, 640.dp).testTag("content")) {
+                    AutoReadoutContent(
+                        uiState =
+                            AutoReadoutListUiState(
+                                selectedSimulator = Simulator.LmuWindows,
+                                items = listOf(LmuWindowsReadoutItemKey.Flag.Root),
+                                selectedItem =
+                                    AutoReadoutListItemType.fromId(
+                                        Simulator.LmuWindows,
+                                        LmuWindowsReadoutItemKey.Flag.Root,
+                                    ),
+                            ),
+                        onMove = { _, _ -> },
+                        onReadoutEnabledChanged = { _, _ -> },
+                        onQueueEnabledChanged = { _, _ -> },
+                        onStartSoundEnabledChanged = { _, _ -> },
+                        onItemSelected = {},
+                        onClearSelectedItem = {},
+                        windowSizeClass = sizeClass,
+                        scaffoldDirective =
+                            calculatePaneScaffoldDirective(WindowAdaptiveInfo(sizeClass, Posture())),
+                        detailContent = { Box(Modifier.fillMaxSize().testTag("detail")) },
+                    )
+                }
+            }
+        }
+
+        // 表示中に幅が変わった場合も追従することを確認する
+        rule.waitForIdle()
+        rule.runOnIdle { width.value = 593.dp }
+
+        val contentRight = rule.onNodeWithTag("content").getUnclippedBoundsInRoot().right
+        val detailBounds = rule.onNodeWithTag("detail").getUnclippedBoundsInRoot()
+        val detailWidth = contentRight - detailBounds.left
+
+        assertTrue(detailWidth >= 250.dp, "詳細ペインの幅: $detailWidth")
     }
 }

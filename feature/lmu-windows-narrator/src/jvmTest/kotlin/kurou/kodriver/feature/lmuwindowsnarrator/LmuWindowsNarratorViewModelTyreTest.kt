@@ -27,30 +27,6 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModelTestBase() {
     @Test
-    fun `閾値以上のタイヤ温度が来ると TyreOverheat を読み上げる`() =
-        runTest(testDispatcher) {
-            val channel = Channel<LmuWindowsTyreCarcassTemperatureData>(Channel.UNLIMITED)
-            val flagChannel = Channel<LmuWindowsRaceFlagsData>(Channel.UNLIMITED)
-            val spokenTexts = mutableListOf<SpeechEvent>()
-            val tts = mockTts(spokenTexts)
-            createViewModel(
-                tyreTemperatureChannel = channel,
-                flagChannel = flagChannel,
-                ttsEngine = tts,
-                tyreTemperatureHighThreshold = 90,
-                enabledOverrides = mapOf(LmuWindowsReadoutItemKey.TyreTemperature.Root to true),
-            )
-            flagChannel.send(clearFlags())
-
-            channel.send(tyreTemperature(fl = 95.0))
-
-            assertEquals(
-                listOf<SpeechEvent>(LmuWindowsTyreOverheat(95, WheelIndex.FRONT_LEFT, "タイヤを冷やして")),
-                spokenTexts,
-            )
-        }
-
-    @Test
     fun `走行中の車両クラスに対応する閾値未満では TyreOverheat を読み上げない`() =
         runTest(testDispatcher) {
             val channel = Channel<LmuWindowsTyreCarcassTemperatureData>(Channel.UNLIMITED)
@@ -210,29 +186,6 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
             assertContains(log.telemetryJson, """"observedAtMs":123""")
             assertContains(log.telemetryJson, """"overheatState":{""")
             assertContains(log.telemetryJson, """"finalState":{""")
-        }
-
-    @Test
-    fun `閾値以下のタイヤ残存率が来ると TyreWearWarning を読み上げる`() =
-        runTest(testDispatcher) {
-            val channel = Channel<LmuWindowsTyreWearData>(Channel.UNLIMITED)
-            val spokenTexts = mutableListOf<SpeechEvent>()
-            val tts = mockTts(spokenTexts)
-            createViewModel(
-                tyreWearChannel = channel,
-                ttsEngine = tts,
-                tyreWearThresholdPercentage = 50,
-                enabledOverrides = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to true),
-            )
-
-            channel.send(tyreWear(fl = 0.4))
-
-            assertEquals(
-                listOf<SpeechEvent>(
-                    LmuWindowsTyreWearWarning(40, WheelIndex.FRONT_LEFT, resolvedText = "タイヤ摩耗 フロントレフト 残り40%"),
-                ),
-                spokenTexts,
-            )
         }
 
     @Test

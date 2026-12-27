@@ -46,7 +46,7 @@ internal class UdpPs5DiscoverySocket(
                 senderAddress = packet.address.hostAddress!!,
                 text = String(packet.data, packet.offset, packet.length, Charsets.UTF_8),
             )
-        } catch (e: SocketTimeoutException) {
+        } catch (ignored: SocketTimeoutException) {
             null
         }
     }

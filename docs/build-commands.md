@@ -101,6 +101,8 @@ rm -f "$LOG"
 ./gradlew :core:data:testAndroidHostTest
 ```
 
+detekt は全モジュールで標準設定を土台にし（`buildUponDefaultConfig = true`）、差分を `config/detekt/detekt.yml` に書く。無効にするルールには理由をコメントする。
+
 detekt の閾値設定は `config/detekt/detekt.yml` を参照（`MagicNumber` は無効化済みで数値リテラルは許容、`@Composable` は `LongMethod` の対象外）。
 
 ## preSubmitChecks に含まれるチェック
@@ -112,7 +114,9 @@ detekt の閾値設定は `config/detekt/detekt.yml` を参照（`MagicNumber` �
 - モジュールグラフの検証（`assertModuleGraph`）
 - モジュール一覧とアーキテクチャドキュメントの一致確認（`assertArchitectureDocModuleList`）
 - 全ユニットテスト＋カバレッジレポート生成（`koverXmlReport`）
+- `build-logic` のユニットテスト（`:build-logic:test`。includeBuild のため上記に含まれない。カバレッジ計測の対象外）
 - Android アプリの lint（`:app:androidApp:lintDebug`）
+- KMP ライブラリモジュールの `androidMain` の lint（`lintAndroidMain`。`lintDebug` はライブラリの本番コードを解析しない）
 - Android 実機テスト（androidTest）のコンパイル（`:app:androidApp:compileDebugAndroidTestKotlin`）
 - Android アプリ・デスクトップアプリのビルド確認
 - デスクトップアプリの統合テスト（Koin モジュール構成の変更は `AppTest` に影響するため）

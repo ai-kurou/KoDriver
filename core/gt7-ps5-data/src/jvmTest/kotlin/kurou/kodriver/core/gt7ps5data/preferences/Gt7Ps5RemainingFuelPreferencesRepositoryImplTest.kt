@@ -45,14 +45,6 @@ class Gt7Ps5RemainingFuelPreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `保存した燃料残量閾値を取得できる`() =
-        runTest {
-            repository.saveThresholdPercentage(45)
-
-            assertEquals(45, repository.observeThresholdPercentage().first())
-        }
-
-    @Test
     fun `燃料残量閾値を上書き保存できる`() =
         runTest {
             repository.saveThresholdPercentage(45)

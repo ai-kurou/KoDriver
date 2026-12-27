@@ -56,9 +56,6 @@ kotlin {
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material.symbols)
         }
-        androidMain.dependencies {
-            implementation(libs.androidx.activity.compose)
-        }
         jvmTest.dependencies {
             implementation(libs.junit)
         }

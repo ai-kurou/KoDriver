@@ -24,6 +24,32 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
         }
     }
 
+    public sealed interface MyBestLap : IracingWindowsReadoutItemKey {
+        public data object Root : MyBestLap, TopLevel {
+            override val value: String = "iracing_windows_auto_my_best_lap"
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = false
+        }
+
+        public data object DetailEnabled : MyBestLap {
+            override val value: String = "iracing_windows_auto_my_best_lap_detail_enabled"
+        }
+    }
+
+    public sealed interface RemainingFuel : IracingWindowsReadoutItemKey {
+        public data object Root : RemainingFuel, TopLevel {
+            override val value: String = "iracing_windows_auto_remaining_fuel"
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
+        }
+
+        public data object DetailEnabled : RemainingFuel {
+            override val value: String = "iracing_windows_auto_remaining_fuel_detail_enabled"
+        }
+    }
+
     public sealed interface Flag : IracingWindowsReadoutItemKey {
         public data object Root : Flag, TopLevel {
             override val value: String = "iracing_windows_auto_flag"

@@ -33,6 +33,8 @@ import kurou.kodriver.app.shared.generated.resources.low_volume_sound
 import kurou.kodriver.app.shared.generated.resources.silent_output_muted
 import kurou.kodriver.app.shared.generated.resources.silent_output_no_device
 import kurou.kodriver.feature.main.LowVolumeWarningUiState
+import kurou.kodriver.feature.main.MainExtendedColors
+import kurou.kodriver.feature.main.MainSpacing
 import kurou.kodriver.feature.main.SilentOutputReason
 import org.jetbrains.compose.resources.stringResource
 
@@ -46,7 +48,7 @@ internal fun LowVolumeBanner(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    val contentColor = AppExtendedColors.current.onWarningContainer
+    val contentColor = MainExtendedColors.onWarningContainer
     val message =
         when (uiState) {
             LowVolumeWarningUiState.Hidden -> {
@@ -72,7 +74,7 @@ internal fun LowVolumeBanner(
         modifier =
             modifier
                 .fillMaxWidth()
-                .background(AppExtendedColors.current.warningContainer)
+                .background(MainExtendedColors.warningContainer)
                 .clickable(role = Role.Button) {
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                     onClick()
@@ -105,16 +107,16 @@ internal fun LowVolumeBanner(
                     Modifier
                         .width(1.dp)
                         .fillMaxHeight()
-                        .padding(vertical = AppSpacing.small)
+                        .padding(vertical = MainSpacing.small)
                         .background(contentColor.copy(alpha = 0.35f)),
             )
             Box(
-                modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = AppSpacing.small),
+                modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = MainSpacing.small),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(
                     modifier = Modifier.testTag("lowVolumeBannerMessage"),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.small),
+                    horizontalArrangement = Arrangement.spacedBy(MainSpacing.small),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Crossfade(

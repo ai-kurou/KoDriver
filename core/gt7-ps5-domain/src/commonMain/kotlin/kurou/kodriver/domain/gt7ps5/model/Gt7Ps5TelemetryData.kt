@@ -13,8 +13,6 @@ import kurou.kodriver.domain.model.CelsiusReading
 public data class Gt7Ps5TelemetryData(
     /** 現在の周回数。セッション切り替わり検出にも使う。 */
     val lapCount: Int,
-    /** レースの総周回数。時間制や未設定の場合はゲーム側の値をそのまま保持する。 */
-    val lapsInRace: Int,
     /** セッション中のベストラップタイム。単位は milliseconds。 */
     val bestLapTimeMs: Int,
     /** 現在の燃料残量。単位は GT7 の fuel unit。 */

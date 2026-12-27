@@ -101,7 +101,7 @@ class ManualReadoutSetDetailModuleTest {
                     )
                 }
             try {
-                Simulator.entries.filter { it != Simulator.IracingWindows }.forEach { simulator ->
+                Simulator.entries.forEach { simulator ->
                     val viewModel =
                         application.koin.get<ManualReadoutSetDetailViewModel> {
                             parametersOf(simulator.id, simulator.id)
@@ -120,8 +120,7 @@ class ManualReadoutSetDetailModuleTest {
                         viewModel.viewModelScope.cancel()
                     }
                 }
-                // iRacing は手動読み上げ非対応で ViewModel を作らないため、購読されない。
-                (repositories - Simulator.IracingWindows.id).values.forEach { repository ->
+                repositories.values.forEach { repository ->
                     verify(exactly = 1) { repository.observeSets() }
                 }
                 confirmVerified(lmuRepository, gt7Repository, aceRepository, acrRepository, iracingRepository)

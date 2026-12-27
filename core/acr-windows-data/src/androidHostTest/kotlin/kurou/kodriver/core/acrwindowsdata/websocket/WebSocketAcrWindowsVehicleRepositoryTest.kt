@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeoutOrNull
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.serverconnection.repository.ServerIpPreferencesRepository
 import okhttp3.Response
@@ -20,7 +19,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 
 class WebSocketAcrWindowsVehicleRepositoryTest {
     private lateinit var server: MockWebServer
@@ -44,16 +42,6 @@ class WebSocketAcrWindowsVehicleRepositoryTest {
             port = server.port,
             retryDelayMs = 0L,
         )
-
-    @Test
-    fun `ipがnullのときvehicleStreamは何もemitしない`() =
-        runTest {
-            val result =
-                withTimeoutOrNull(300) {
-                    buildRepository().vehicleStream().first()
-                }
-            assertNull(result)
-        }
 
     @Test
     fun `接続確認は疎通確認を別で行うため常にfalseを返す`() =

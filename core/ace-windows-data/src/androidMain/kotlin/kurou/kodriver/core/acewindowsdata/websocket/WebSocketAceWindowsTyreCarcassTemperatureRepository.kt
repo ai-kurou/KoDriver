@@ -1,10 +1,8 @@
 package kurou.kodriver.core.acewindowsdata.websocket
 
 import io.ktor.client.HttpClient
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flatMapLatest
+import kurou.kodriver.core.websocketclient.connectWhenIpAvailable
 import kurou.kodriver.core.websocketclient.createWebSocketHttpClient
 import kurou.kodriver.core.websocketclient.webSocketFlow
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
@@ -21,21 +19,16 @@ internal class WebSocketAceWindowsTyreCarcassTemperatureRepository(
     private val retryDelayMs: Long = KODRIVER_SERVER_RETRY_DELAY_MS_DEFAULT,
     private val client: HttpClient = createWebSocketHttpClient(),
 ) : AceWindowsTyreCarcassTemperatureRepository {
-    @OptIn(ExperimentalCoroutinesApi::class)
     override fun tyreCarcassTemperatureStream(): Flow<AceWindowsTyreCarcassTemperatureData> =
         serverIpRepository
             .serverIp()
-            .flatMapLatest { ip ->
-                if (ip == null) {
-                    emptyFlow()
-                } else {
-                    client.webSocketFlow(
-                        host = ip,
-                        port = port,
-                        path = KoDriverServerFeature.TYRE_CARCASS_TEMPERATURE.webSocketPath(Simulator.AceWindows),
-                        retryDelayMs = retryDelayMs,
-                        decode = { webSocketJson.decodeFromString<AceWindowsTyreCarcassTemperatureData>(it) },
-                    )
-                }
+            .connectWhenIpAvailable { ip ->
+                client.webSocketFlow(
+                    host = ip,
+                    port = port,
+                    path = KoDriverServerFeature.TYRE_CARCASS_TEMPERATURE.webSocketPath(Simulator.AceWindows),
+                    retryDelayMs = retryDelayMs,
+                    decode = { webSocketJson.decodeFromString<AceWindowsTyreCarcassTemperatureData>(it) },
+                )
             }
 }

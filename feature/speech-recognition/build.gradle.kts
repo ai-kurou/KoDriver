@@ -20,6 +20,7 @@ kotlin {
             implementation(project(":core:ace-windows-domain"))
             implementation(project(":core:acr-windows-domain"))
             implementation(project(":core:lmu-windows-domain"))
+            implementation(project(":core:iracing-windows-domain"))
             implementation(project.dependencies.platform(libs.kotlinx.coroutines.bom))
             implementation(libs.kotlinx.coroutinesCore)
             implementation(libs.compose.material.symbols)

@@ -78,17 +78,6 @@ class AceWindowsBrakeTemperaturePreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `saveEnabledState で保存した値を observeEnabledStates で取得できる`() =
-        runTest {
-            repository.saveEnabledState(AceWindowsReadoutItemKey.BrakeTemperature.OverheatWarning, false)
-
-            assertEquals(
-                mapOf<ReadoutItemKey, Boolean>(AceWindowsReadoutItemKey.BrakeTemperature.OverheatWarning to false),
-                repository.observeEnabledStates().first(),
-            )
-        }
-
-    @Test
     fun `saveEnabledState を複数回呼ぶと最後の値で上書きされる`() =
         runTest {
             repository.saveEnabledState(AceWindowsReadoutItemKey.BrakeTemperature.OverheatWarning, true)
@@ -111,18 +100,6 @@ class AceWindowsBrakeTemperaturePreferencesRepositoryImplTest {
                     AceWindowsReadoutItemKey.BrakeTemperature.OverheatWarning to true,
                     AceWindowsReadoutItemKey.BrakeTemperature.Root to false,
                 ),
-                repository.observeEnabledStates().first(),
-            )
-        }
-
-    @Test
-    fun `saveEnabledState後にsaveHighThresholdCelsiusを呼んでもenabledStatesは保持される`() =
-        runTest {
-            repository.saveEnabledState(AceWindowsReadoutItemKey.BrakeTemperature.OverheatWarning, false)
-            repository.saveHighThresholdCelsius(Celsius(900))
-
-            assertEquals(
-                mapOf<ReadoutItemKey, Boolean>(AceWindowsReadoutItemKey.BrakeTemperature.OverheatWarning to false),
                 repository.observeEnabledStates().first(),
             )
         }

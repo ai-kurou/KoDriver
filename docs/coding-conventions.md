@@ -10,9 +10,9 @@
 - `@Preview` 関数名は末尾を `Preview` で終える（例: `XxxScreenPreview`）こと。detekt の `UnusedPrivateMember`（`config/detekt/detekt.yml`）は `@Preview` にアノテーション除外設定が無いため、`allowedNames: '.*Preview'` という命名規則ベースの除外で対応している。この命名から外れると、IDEプレビュー/スクリーンショットテストからのみ呼び出される `@Preview` 関数が未使用コードとして detekt に検出される。
 - 文字スタイルは `MaterialTheme.typography.*` を参照し、`fontSize` / `FontWeight` を Composable 内で直接指定しない。アプリ全体のタイポグラフィは `:core:designsystem` の `KoDriverTypography` で一元管理する。等幅・数値表示は `:core:designsystem` の `koDriverMonospaceTextStyle()` / `koDriverNumericTextStyle()` を使い、`FontFamily` を feature で直接指定しない。
 - 角丸は `MaterialTheme.shapes.*` を参照し、`RoundedCornerShape` を Composable 内で直接指定しない。アプリ全体の角丸は `:core:designsystem` の `KoDriverShapes` で一元管理する。
-- 余白（padding・Spacer・`Arrangement.spacedBy`）のうち 4/8/12/16/24dp の値は、Composable 内で dp を直接指定せず `:core:designsystem` の `KoDriverSpacing`（`app:shared` では `AppSpacing`）を参照する。アイコンサイズ等「余白ではない」寸法は対象外。
-- list/detail 構成の画面の一覧ペインの初期幅は `:core:designsystem` の `KoDriverListPaneWidth`（400.dp）を参照する。デバッグ状態詳細画面の `NARROW_WIDTH_UPPER_BOUND` は別の意味の境界値なので共用しない。
-- `MaterialTheme.colorScheme` にロールがない拡張カラー（警告色等）は、色を直接 `Color(0x...)` で書かず `:core:designsystem` の `KoDriverExtendedColors.current`（`app:shared` では `AppExtendedColors.current`）を参照する。ライト/ダークの値は `ExtendedColors.kt`（`app:shared` では `AppExtendedColors.kt`）に定義し、`KoDriverTheme`/`AppTheme` が `CompositionLocalProvider` で配布する。ただし、ゲーム画面に重ねるオーバーレイ（`NarratorOverlayContent` 等）のようにアプリテーマ（ライト/ダーク）から独立させる必要のある固定色は、その理由を KDoc に書いたうえで `private val` として直接定義してよい。テーマのカラーパレット定義（`AppTheme.kt` 等）も対象外。
+- 余白（padding・Spacer・`Arrangement.spacedBy`）のうち 4/8/12/16/24dp の値は、Composable 内で dp を直接指定せず `:core:designsystem` の `KoDriverSpacing`（`app:shared` では `:feature:main` の `MainSpacing`）を参照する。アイコンサイズ等「余白ではない」寸法は対象外。
+- list/detail 構成の画面の一覧ペインの初期幅は `:core:designsystem` の `rememberKoDriverPaneExpansionState` を使う（基本は `KoDriverListPaneWidth` の 400.dp で、狭い幅では縮む）。デバッグ状態詳細画面の `NARROW_WIDTH_UPPER_BOUND` は別の意味の境界値なので共用しない。
+- `MaterialTheme.colorScheme` にロールがない拡張カラー（警告色等）は、色を直接 `Color(0x...)` で書かず `:core:designsystem` の `KoDriverExtendedColors.current`（`app:shared` では `:feature:main` の `MainExtendedColors`）を参照する。ライト/ダークの値は `ExtendedColors.kt` に定義し、`KoDriverTheme` が `CompositionLocalProvider` で配布する。ただし、ゲーム画面に重ねるオーバーレイ（`NarratorOverlayContent` 等）のようにアプリテーマ（ライト/ダーク）から独立させる必要のある固定色は、その理由を KDoc に書いたうえで `private val` として直接定義してよい。テーマのカラーパレット定義（`Color.kt` 等）も対象外。
 
 ## 見出しのタイポグラフィ階層
 
@@ -163,11 +163,11 @@ val voices = runCapturingErrorsOrNull { getAvailableVoices() } ?: emptyList()
 
 ## Android Lint の重大度
 
-`kmp-library` プラグイン（`build-logic`）と `app:androidApp` の `lint` ブロックで、`NewApi` と `InlinedApi` を `error` に固定している。minSdk 未満の API を `SDK_INT` ガードなしで呼ぶと古い端末でのみクラッシュするため、既定の重大度や suppress の変更で検出が弱まらないようにするため。
+`kmp-library` プラグイン（`build-logic`）と `app:androidApp` の `lint` ブロックで、`NewApi` と `InlinedApi` を `error` に固定している。ライブラリモジュールの本番コードは `app:androidApp` の lint では解析されないため、`kmp-library` で `com.android.lint` を適用し、`preSubmitChecks` と CI で各モジュールの `lintAndroidMain` を実行する。minSdk 未満の API を `SDK_INT` ガードなしで呼ぶと古い端末でのみクラッシュするため、既定の重大度や suppress の変更で検出が弱まらないようにするため。
 
 - Lint baseline（`lint-baseline.xml`）は使わない。既存の違反は baseline で隠さず、コードを直すか、理由を書いた個別の `@SuppressLint` で対応する。
 - `@SuppressLint("InlinedApi")` は、対象が `SDK_INT` ガード済み、またはインライン展開される定数で実行時に安全な場合に限り、理由コメントを付けて対象の宣言に限定する。
-- 違反の検出確認は、ガードなしの新 API 呼び出しを一時的に入れて `lint` が失敗することを確かめ、確認後に戻す（コミットしない）。
+- 違反の検出確認は、ガードなしの新 API 呼び出しを一時的に入れて、そのモジュールの `lintAndroidMain`（`app:androidApp` は `lintDebug`）が失敗することを確かめ、確認後に戻す（コミットしない）。
 
 ## Kotlin の公開範囲（explicitApi）
 

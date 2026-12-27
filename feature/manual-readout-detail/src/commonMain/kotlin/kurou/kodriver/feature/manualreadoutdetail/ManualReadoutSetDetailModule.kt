@@ -37,10 +37,6 @@ public val manualReadoutSetDetailModule: Module =
                 retryHotkeyRegistration = RetryManualReadoutHotkeyRegistrationUseCase(get()),
                 observeWakeWordHotkey = ObserveWakeWordHotkeyUseCase(get()),
                 deleteSet = DeleteManualReadoutSetUseCase(get(named(simulator.id))),
-                observeOtherSimulatorSets =
-                    Simulator.entries
-                        .filter { it.id != simulator.id }
-                        .associateWith { ObserveManualReadoutSetsUseCase(get(named(it.id))) },
             )
         }
     }

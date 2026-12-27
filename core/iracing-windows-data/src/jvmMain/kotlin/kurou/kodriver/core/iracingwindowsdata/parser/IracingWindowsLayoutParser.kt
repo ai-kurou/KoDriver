@@ -44,7 +44,6 @@ internal class IracingWindowsLayoutParser {
         val header =
             IracingWindowsHeader(
                 status = buffer.getInt(HEADER_OFFSET_STATUS),
-                tickRate = buffer.getInt(HEADER_OFFSET_TICK_RATE),
                 numVars = numVars,
                 varHeaderOffset = varHeaderOffset,
                 bufLen = bufLen,

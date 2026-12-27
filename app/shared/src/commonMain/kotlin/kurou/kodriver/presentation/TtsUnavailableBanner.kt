@@ -22,11 +22,13 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbols
-import kurou.kodriver.app.shared.generated.resources.Res
-import kurou.kodriver.app.shared.generated.resources.tts_engine_title
-import kurou.kodriver.app.shared.generated.resources.tts_language_title
-import kurou.kodriver.app.shared.generated.resources.tts_windows_title
+import kurou.kodriver.feature.main.MainSpacing
+import kurou.kodriver.feature.otherlist.TtsUnavailableDialog
 import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
+import kurou.kodriver.feature.otherlist.generated.resources.Res
+import kurou.kodriver.feature.otherlist.generated.resources.tts_engine_title
+import kurou.kodriver.feature.otherlist.generated.resources.tts_language_title
+import kurou.kodriver.feature.otherlist.generated.resources.tts_windows_title
 import org.jetbrains.compose.resources.stringResource
 
 /** 接続状態とは独立して、TTSの利用不可理由と対処方法への導線を表示する。 */
@@ -52,11 +54,11 @@ internal fun TtsUnavailableBanner(
                 .clickable(role = Role.Button) {
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                     onClick()
-                }.padding(horizontal = AppSpacing.large, vertical = AppSpacing.small),
+                }.padding(horizontal = MainSpacing.large, vertical = MainSpacing.small),
     ) {
         Row(
-            modifier = Modifier.align(Alignment.Center).padding(end = AppSpacing.large),
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.small),
+            modifier = Modifier.align(Alignment.Center).padding(end = MainSpacing.large),
+            horizontalArrangement = Arrangement.spacedBy(MainSpacing.small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppSymbol(

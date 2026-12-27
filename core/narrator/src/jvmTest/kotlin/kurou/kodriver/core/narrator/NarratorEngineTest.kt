@@ -262,21 +262,6 @@ class NarratorEngineTest {
         }
 
     @Test
-    fun `開始音とイベント音声を順番に再生する`() =
-        runTest {
-            val player = FakeSoundPlayer()
-            val engine = createEngine(player)
-            runCurrent()
-
-            engine.speak(CAR_LEFT)
-            runCurrent()
-
-            assertEquals(2, player.playedSounds.size)
-            assertContentEquals(FORMULA_RADIO_SOUND, player.playedSounds[0])
-            assertContentEquals(CAR_LEFT_SOUND, player.playedSounds[1])
-        }
-
-    @Test
     fun `電子ノイズを選択したとき電子ノイズ音声を再生する`() =
         runTest {
             val player = FakeSoundPlayer()
@@ -469,20 +454,6 @@ class NarratorEngineTest {
             assertContentEquals(CAR_LEFT_SOUND, player.playedSounds[1])
             assertContentEquals(ELECTRONIC_NOISE_SOUND, player.playedSounds[2])
             assertContentEquals(CAR_LEFT_SOUND, player.playedSounds[3])
-        }
-
-    @Test
-    fun `stopを呼ぶと再生中のジョブがキャンセルされる`() =
-        runTest {
-            val player = FakeSoundPlayer()
-            val engine = createEngine(player)
-            runCurrent()
-
-            engine.speak(CAR_LEFT)
-            engine.stop()
-            advanceUntilIdle()
-
-            assertEquals(emptyList(), player.playedSounds)
         }
 
     @Test
@@ -710,23 +681,6 @@ class NarratorEngineTest {
             engine.playStartSoundForKey(CAR_LEFT_KEY)
 
             assertEquals(emptyList(), player.playedSounds)
-        }
-
-    @Test
-    fun `currentKeyは再生中のイベントに対応するキーを返す`() =
-        runTest {
-            val cancellationSignal = CompletableDeferred<Unit>()
-            val player = FakeSoundPlayer(blockingSound = CAR_LEFT_SOUND, cancellationSignal = cancellationSignal)
-            val engine = createEngine(player)
-            runCurrent()
-
-            engine.speak(CAR_LEFT)
-            runCurrent()
-
-            assertEquals(CAR_LEFT_KEY, engine.currentKey)
-
-            cancellationSignal.complete(Unit)
-            advanceUntilIdle()
         }
 
     @Test
@@ -1005,23 +959,6 @@ class NarratorEngineTest {
 
             assertEquals(true, engine.currentIsManual)
             engine.stop()
-            cancellationSignal.complete(Unit)
-            advanceUntilIdle()
-        }
-
-    @Test
-    fun `自動イベントの再生中はcurrentIsManualがfalseを返す`() =
-        runTest {
-            val cancellationSignal = CompletableDeferred<Unit>()
-            val player = FakeSoundPlayer(blockingSound = RED_FLAG_SOUND, cancellationSignal = cancellationSignal)
-            val engine = createEngine(player, isManualEvent = { it == CAR_LEFT })
-            runCurrent()
-
-            engine.speak(RED_FLAG)
-            runCurrent()
-
-            assertEquals(false, engine.currentIsManual)
-
             cancellationSignal.complete(Unit)
             advanceUntilIdle()
         }

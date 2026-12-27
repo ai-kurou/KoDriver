@@ -57,7 +57,6 @@ internal class LmuWindowsRestApiBrakeWearRepository(
             }
         }
 
-    @Suppress("TooGenericExceptionCaught")
     private suspend fun fetch(): FetchResult =
         try {
             val brakeWear = LmuWindowsRestApiBrakeWearMapper.toBrakeWear(dataSource.fetchRepairAndRefuel())

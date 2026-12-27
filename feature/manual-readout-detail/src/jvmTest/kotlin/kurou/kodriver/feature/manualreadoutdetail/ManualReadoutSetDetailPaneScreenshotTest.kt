@@ -87,13 +87,14 @@ class ManualReadoutSetDetailPaneScreenshotTest {
             onRoot().captureRoboImage()
         }
 
+    // 撮影ウィンドウの高さ（1080dp）に収まらないため先頭だけを撮る。末尾は ManualReadoutItemPickerSheetBottomScreenshotTest で撮る。
     @Test
     fun `項目追加シート`() =
         composeScreenshotTest {
             setContent {
                 KoDriverTheme {
                     Surface {
-                        Column(modifier = Modifier.requiredSize(480.dp, 1400.dp)) {
+                        Column(modifier = Modifier.requiredSize(480.dp, 1080.dp)) {
                             ManualReadoutItemPickerSheetContent(
                                 itemKeys = lmuWindowsManualReadoutItemKeys(),
                                 selectedCount = 0,
@@ -103,7 +104,7 @@ class ManualReadoutSetDetailPaneScreenshotTest {
                     }
                 }
             }
-            onNodeWithText("クラス内前後車とのギャップ").assertIsDisplayed()
+            onNodeWithText("読み上げる項目を選択").assertIsDisplayed()
             onRoot().captureRoboImage()
         }
 

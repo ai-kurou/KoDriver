@@ -13,12 +13,14 @@ import kurou.kodriver.domain.model.Celsius
 import kurou.kodriver.domain.model.Gt7Ps5ManualReadoutItem
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
+import kurou.kodriver.domain.model.MyBestLapState
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.finiteCelsius
 import kurou.kodriver.domain.model.joinManualReadoutTexts
 import kurou.kodriver.domain.model.readoutEnabled
 import kurou.kodriver.domain.usecase.determineHysteresisState
+import kurou.kodriver.domain.usecase.determineMyBestLapState
 import kotlin.math.roundToInt
 
 /**
@@ -148,35 +150,40 @@ public class DetermineGt7Ps5NarratorReadoutUseCase {
     ): Gt7Ps5NarratorReadoutDecision {
         val current = telemetry.bestLapTimeMs
         val currentLap = telemetry.lapCount
-        val sessionState =
-            if (state.previousLapCount != null && currentLap < state.previousLapCount) {
-                state.copy(personalBestMs = Int.MAX_VALUE, previousBestLapTimeMs = null)
-            } else {
-                state
-            }
-        val stateWithCurrentBestLap = sessionState.copy(previousBestLapTimeMs = current, previousLapCount = currentLap)
+        val decision =
+            determineMyBestLapState(
+                state =
+                    MyBestLapState(
+                        previousBestLapTimeMs = state.previousBestLapTimeMs?.toLong(),
+                        personalBestMs = state.personalBestMs.takeIf { it != Int.MAX_VALUE }?.toLong(),
+                        previousLapCount = state.previousLapCount,
+                    ),
+                // Int の上限値は未記録を表すため、更新の対象にしない。
+                currentBestLapTimeMs = current.takeIf { it != Int.MAX_VALUE }?.toLong() ?: 0L,
+                currentLapCount = currentLap,
+            )
+        val observedState =
+            state.copy(
+                personalBestMs = decision.state.personalBestMs?.toInt() ?: Int.MAX_VALUE,
+                previousBestLapTimeMs = current,
+                previousLapCount = currentLap,
+            )
         // リザルト画面などで周回数が飛んだ場合は、自己ベストを読み上げず追跡値だけ更新する。
         if (state.previousLapCount != null && currentLap - state.previousLapCount >= MY_BEST_LAP_SKIP_LAP_COUNT_DELTA) {
-            return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+            return Gt7Ps5NarratorReadoutDecision(observedState, emptyList())
         }
-        val previous = sessionState.previousBestLapTimeMs
-        if (previous == null) return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
-        if (current <= 0) return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
-        if (previous > 0 && current >= previous) {
-            return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
-        }
-        if (current >= sessionState.personalBestMs) {
-            return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+        if (!decision.improved) {
+            return Gt7Ps5NarratorReadoutDecision(observedState, emptyList())
         }
         if (!settings.enabledStates.readoutEnabled(Gt7Ps5ReadoutItemKey.MyBestLap.Root) ||
             !settings.enabledStates.readoutEnabled(Gt7Ps5ReadoutItemKey.MyBestLap.DetailEnabled)
         ) {
-            return Gt7Ps5NarratorReadoutDecision(stateWithCurrentBestLap, emptyList())
+            return Gt7Ps5NarratorReadoutDecision(observedState, emptyList())
         }
 
         val event = Gt7Ps5MyBestLap(current)
         return Gt7Ps5NarratorReadoutDecision(
-            state = stateWithCurrentBestLap.copy(personalBestMs = current),
+            state = observedState,
             events = listOf(event),
         )
     }

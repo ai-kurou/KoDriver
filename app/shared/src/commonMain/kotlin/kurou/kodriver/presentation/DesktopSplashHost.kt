@@ -76,7 +76,10 @@ public fun DesktopSplashHost(
             )
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Throwable) {
+        } catch (
+            // 初期化の失敗は Error を含めて画面に表示する
+            @Suppress("TooGenericExceptionCaught") e: Throwable,
+        ) {
             error = e
         }
     }

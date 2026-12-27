@@ -18,8 +18,15 @@ public sealed interface MicrophoneAudioEvent {
         override fun toString(): String = "Chunk(size=${pcm.size})"
     }
 
-    /** 取得を続けられない。通知後にストリームは完了する。 */
-    public data class Failed(
-        val reason: MicrophoneFailureReason,
-    ) : MicrophoneAudioEvent
+    /**
+     * 一定時間、完全な無音（全サンプルが0）が続いた。取得は続ける。
+     * マイクのミュートや、OSのプライバシー設定によるブロックなどで起きる。
+     */
+    public data object NoSignal : MicrophoneAudioEvent
+
+    /** [NoSignal] のあと、音声が届くようになった。 */
+    public data object SignalRestored : MicrophoneAudioEvent
+
+    /** 入力デバイスが見つからない、開けない、または取得中に使えなくなった。通知後にストリームは完了する。 */
+    public data object Failed : MicrophoneAudioEvent
 }

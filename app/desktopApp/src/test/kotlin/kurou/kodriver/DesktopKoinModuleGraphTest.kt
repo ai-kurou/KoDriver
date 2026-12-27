@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.flowOf
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
 import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
+import kurou.kodriver.core.appupdatedata.desktopAppUpdateDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
@@ -121,6 +122,7 @@ class DesktopKoinModuleGraphTest {
             koinApplication {
                 modules(
                     desktopDataModule(directory),
+                    desktopAppUpdateDataModule,
                     telemetryLogDataModule(directory),
                     feedbackDataModule,
                     desktopLmuWindowsPreferencesDataModule(directory),
@@ -174,6 +176,7 @@ class DesktopKoinModuleGraphTest {
             koinApplication {
                 modules(
                     desktopDataModule(directory),
+                    desktopAppUpdateDataModule,
                     telemetryLogDataModule(directory),
                     feedbackDataModule,
                     desktopAceWindowsPreferencesDataModule(directory),
@@ -221,6 +224,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        desktopAppUpdateDataModule,
                         telemetryLogDataModule(directory),
                         feedbackDataModule,
                         desktopAceWindowsPreferencesDataModule(directory),
@@ -253,6 +257,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        desktopAppUpdateDataModule,
                         telemetryLogDataModule(directory),
                         feedbackDataModule,
                         desktopAceWindowsPreferencesDataModule(directory),
@@ -282,6 +287,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        desktopAppUpdateDataModule,
                         telemetryLogDataModule(directory),
                         feedbackDataModule,
                         desktopAceWindowsPreferencesDataModule(directory),
@@ -311,6 +317,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        desktopAppUpdateDataModule,
                         telemetryLogDataModule(directory),
                         feedbackDataModule,
                         desktopAceWindowsPreferencesDataModule(directory),
@@ -340,6 +347,7 @@ class DesktopKoinModuleGraphTest {
                 modules(
                     listOf(
                         desktopDataModule(directory),
+                        desktopAppUpdateDataModule,
                         telemetryLogDataModule(directory),
                         feedbackDataModule,
                         desktopAceWindowsPreferencesDataModule(directory),
@@ -363,6 +371,7 @@ class DesktopKoinModuleGraphTest {
         checkKoinModules(
             listOf(
                 desktopDataModule(directory),
+                desktopAppUpdateDataModule,
                 telemetryLogDataModule(directory),
                 feedbackDataModule,
                 desktopAceWindowsPreferencesDataModule(directory),

@@ -25,6 +25,12 @@ public sealed interface SpeechRecognitionEvent {
         val candidates: List<String>,
     ) : SpeechRecognitionEvent
 
+    /** マイクの音声が届いていない（無音が続く、または切断されて再接続中）。聞き取りは続ける（デスクトップ）。 */
+    public data object NoSignal : SpeechRecognitionEvent
+
+    /** [NoSignal] のあと、マイクの音声が届くようになった。 */
+    public data object SignalRestored : SpeechRecognitionEvent
+
     /** 聞き取りを続けられない。通知後にストリームは完了する。 */
     public data class Failed(
         val reason: SpeechRecognitionFailureReason,

@@ -8,7 +8,6 @@ import kotlin.coroutines.cancellation.CancellationException
  * 起動に失敗してもアプリは動き続けるため、確保済みのスレッドを解放する。
  * 停止にも失敗した場合は、起動失敗の原因を失わないよう、停止の例外を抑制例外として付ける。
  */
-@Suppress("TooGenericExceptionCaught")
 internal fun KoDriverServer.startOrStop() {
     try {
         start()

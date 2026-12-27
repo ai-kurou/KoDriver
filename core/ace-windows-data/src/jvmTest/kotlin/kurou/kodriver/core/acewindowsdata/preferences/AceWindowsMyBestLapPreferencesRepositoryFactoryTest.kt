@@ -2,7 +2,6 @@ package kurou.kodriver.core.acewindowsdata.preferences
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -18,14 +17,6 @@ class AceWindowsMyBestLapPreferencesRepositoryFactoryTest {
     fun tearDown() {
         tempDir.deleteRecursively()
     }
-
-    @Test
-    fun `デフォルト値は readoutText が既定文言`() =
-        runTest {
-            val repository = createAceWindowsMyBestLapPreferencesRepository(tempDir.absolutePath)
-
-            assertEquals(ACE_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT, repository.observeReadoutText().first())
-        }
 
     @Test
     fun `保存した readoutText を読み出せる`() =

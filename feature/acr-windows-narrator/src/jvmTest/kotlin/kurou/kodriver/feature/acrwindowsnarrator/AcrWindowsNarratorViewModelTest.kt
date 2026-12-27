@@ -266,8 +266,8 @@ class AcrWindowsNarratorViewModelTest {
                 jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
             }
             val resolved = mutableListOf<String>()
-            createViewModel(currentTimeMs = { nowMs }) { event ->
-                resolved += (event as AcrWindowsManualReadoutText).text
+            createViewModel(currentTimeMs = { nowMs }) { readoutEvent ->
+                resolved += (readoutEvent as AcrWindowsManualReadoutText).text
                 text
             }
 

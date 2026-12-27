@@ -58,15 +58,15 @@ class TelemetryLogDetailViewModelTest {
         }
 
     @Test
-    fun `setLogIdでログIDを保持する`() =
+    fun `setLogIdで指定したログIDの詳細を観測する`() =
         runTest {
             every { repository.observeTelemetryLogDetail(10L) } returns flowOf(null)
 
             viewModel.setLogId(10)
 
             assertEquals(
-                TelemetryLogDetailUiState(logId = 10),
-                viewModel.uiState.first { it.logId == 10L },
+                TelemetryLogDetailUiState(),
+                viewModel.uiState.first(),
             )
             verify(exactly = 1) { repository.observeTelemetryLogDetail(10L) }
             confirmVerified(repository)

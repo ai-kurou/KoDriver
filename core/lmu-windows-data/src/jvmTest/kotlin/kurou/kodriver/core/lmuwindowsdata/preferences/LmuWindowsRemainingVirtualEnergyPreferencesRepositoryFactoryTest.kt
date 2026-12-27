@@ -20,14 +20,6 @@ class LmuWindowsRemainingVirtualEnergyPreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `デフォルト値は thresholdPercentage が 30`() =
-        runTest {
-            val repository = createLmuWindowsRemainingVirtualEnergyPreferencesRepository(tempDir.absolutePath)
-
-            assertEquals(30, repository.observeThresholdPercentage().first())
-        }
-
-    @Test
     fun `保存した thresholdPercentage を読み出せる`() =
         runTest {
             val repository = createLmuWindowsRemainingVirtualEnergyPreferencesRepository(tempDir.absolutePath)

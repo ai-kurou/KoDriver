@@ -1,10 +1,15 @@
 package kurou.kodriver.feature.main
 
+import androidx.compose.material3.adaptive.HingeInfo
+import androidx.compose.material3.adaptive.Posture
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,6 +26,35 @@ import kotlin.test.assertEquals
 class SimulatorSelectionScreenTest {
     @get:Rule
     val rule = createComposeRule()
+
+    @Test
+    fun `テーブルトップ姿勢ではグリッドの下端をヒンジ上端までにする`() {
+        rule.setContent {
+            val hingeTopPx = with(LocalDensity.current) { 300.dp.toPx() }
+            val posture =
+                Posture(
+                    isTabletop = true,
+                    hingeList =
+                        listOf(
+                            HingeInfo(
+                                bounds = Rect(left = 0f, top = hingeTopPx, right = 1000f, bottom = hingeTopPx),
+                                isFlat = false,
+                                isVertical = false,
+                                isSeparating = true,
+                                isOccluding = false,
+                            ),
+                        ),
+                )
+            SimulatorSelectionScreen(
+                selectedSimulatorId = "lmu_windows",
+                onSimulatorSelected = {},
+                onDismiss = {},
+                windowPosture = posture,
+            )
+        }
+
+        assertEquals(300.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().bottom)
+    }
 
     @Test
     fun `すべてのシミュレーターのカードを表示する`() {

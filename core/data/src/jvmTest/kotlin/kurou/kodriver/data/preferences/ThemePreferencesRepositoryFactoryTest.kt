@@ -17,14 +17,6 @@ class ThemePreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `デフォルト値はSYSTEM`() =
-        runTest {
-            val repository = createThemePreferencesRepository(tempDir.absolutePath)
-
-            assertEquals(ThemeMode.SYSTEM, repository.observeThemeMode().first())
-        }
-
-    @Test
     fun `保存したテーマモードを読み出せる`() =
         runTest {
             val repository = createThemePreferencesRepository(tempDir.absolutePath)

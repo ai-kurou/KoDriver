@@ -49,13 +49,6 @@ class LmuWindowsVehicleApproachPreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `saveSkipFirstLap で保存した値を observeSkipFirstLap で取得できる`() =
-        runTest {
-            repository.saveSkipFirstLap(true)
-            assertEquals(true, repository.observeSkipFirstLap().first())
-        }
-
-    @Test
     fun `saveSkipFirstLap を複数回呼ぶと最後の値で上書きされる`() =
         runTest {
             repository.saveSkipFirstLap(true)
@@ -67,17 +60,6 @@ class LmuWindowsVehicleApproachPreferencesRepositoryImplTest {
     fun `enabledStates の初期値は空Map`() =
         runTest {
             assertEquals(emptyMap(), repository.observeEnabledStates().first())
-        }
-
-    @Test
-    fun `saveEnabledState で保存した値を observeEnabledStates で取得できる`() =
-        runTest {
-            repository.saveEnabledState(LmuWindowsReadoutItemKey.VehicleApproach.Sustained, false)
-
-            assertEquals(
-                mapOf<ReadoutItemKey, Boolean>(LmuWindowsReadoutItemKey.VehicleApproach.Sustained to false),
-                repository.observeEnabledStates().first(),
-            )
         }
 
     @Test

@@ -1,19 +1,21 @@
 package kurou.kodriver.core.speechrecognitiondata.speech
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.microphone.model.AudioInputDevice
 import kurou.kodriver.domain.microphone.model.MicrophoneAudioEvent
-import kurou.kodriver.domain.microphone.model.MicrophoneFailureReason
 import kurou.kodriver.domain.microphone.model.SELECTED_AUDIO_INPUT_DEVICE_NAME_UNSPECIFIED
 import kurou.kodriver.domain.microphone.repository.AudioInputDeviceRepository
 import kurou.kodriver.domain.microphone.repository.MicrophoneRepository
@@ -27,6 +29,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("TooManyFunctions")
 class JvmSpeechRecognitionRepositoryTest {
     private val preferences = FakeSelectedDevicePreferences()
@@ -249,38 +252,124 @@ class JvmSpeechRecognitionRepositoryTest {
         }
 
     @Test
-    fun `マイクで無音が続いたら無音の失敗を通知し、認識エンジンを閉じる`() =
+    fun `マイクの無音と復帰を通知して聞き取りを続ける`() =
         runTest {
-            val transcriber = FakeTranscriber()
-            microphone.events = flowOf(MicrophoneAudioEvent.Failed(MicrophoneFailureReason.NoSignal))
+            microphone.events = flowOf(MicrophoneAudioEvent.NoSignal, MicrophoneAudioEvent.SignalRestored)
 
-            val events = observeWith(transcriber)
+            val events = observeWith(FakeTranscriber())
 
             assertEquals(
                 listOf(
                     SpeechRecognitionEvent.Listening,
-                    SpeechRecognitionEvent.Failed(SpeechRecognitionFailureReason.NoSignal),
+                    SpeechRecognitionEvent.NoSignal,
+                    SpeechRecognitionEvent.SignalRestored,
                 ),
                 events,
             )
-            assertTrue(transcriber.closed)
         }
 
     @Test
-    fun `マイクを開けなければマイク利用不可を通知し、認識エンジンを閉じる`() =
+    fun `切断されたら同じマイクを開き直し、音声が届くまで無音の案内を保つ`() =
         runTest {
-            val transcriber = FakeTranscriber()
-            microphone.events = flowOf(MicrophoneAudioEvent.Failed(MicrophoneFailureReason.Unavailable))
+            devices.names = listOf("Mic A", "Mic B")
+            preferences.name.update { "Mic B" }
+            val attempts =
+                ArrayDeque(
+                    listOf(
+                        flowOf(chunk(1), MicrophoneAudioEvent.Failed),
+                        flow<MicrophoneAudioEvent> {
+                            // 切断中に保存済みの選択が変わっても、使っていたマイクを開き直す
+                            emit(chunk(0))
+                            emit(chunk(1))
+                        },
+                    ),
+                )
+            microphone.nextEvents = {
+                preferences.name.update { "Mic A" }
+                attempts.removeFirst()
+            }
+            val repository =
+                JvmSpeechRecognitionRepository(
+                    microphone,
+                    devices,
+                    preferences,
+                    cutQuietSound,
+                    FakeTranscriberFactory(
+                        available = true,
+                        transcriber = FakeTranscriber(null, null, SpeechTranscript.Final(listOf("次へ"))),
+                    ),
+                    StandardTestDispatcher(testScheduler),
+                )
 
-            val events = observeWith(transcriber)
+            val events = repository.observeRecognition().toList()
 
             assertEquals(
-                listOf(
-                    SpeechRecognitionEvent.Listening,
-                    SpeechRecognitionEvent.Failed(SpeechRecognitionFailureReason.MicrophoneUnavailable),
-                ),
-                events,
+                listOf<AudioInputDevice?>(AudioInputDevice("Mic B"), AudioInputDevice("Mic B")),
+                microphone.requestedDevices,
             )
+            assertEquals(VOSK_RETRY_INITIAL_DELAY_MILLIS, testScheduler.currentTime)
+            assertEquals(
+                listOf(SpeechRecognitionEvent.NoSignal, SpeechRecognitionEvent.SignalRestored),
+                events.filter {
+                    it == SpeechRecognitionEvent.NoSignal || it == SpeechRecognitionEvent.SignalRestored
+                },
+            )
+            assertEquals(SpeechRecognitionEvent.Recognized(listOf("次へ")), events.last())
+        }
+
+    @Test
+    fun `音声を一定量受け取ったら連続失敗を数え直し、既定のマイクは選び直さない`() =
+        runTest {
+            devices.error = IllegalStateException("enumerate")
+            val healthy = List(VOSK_HEALTHY_READ_COUNT) { chunk(1) } + MicrophoneAudioEvent.Failed
+            val attempts =
+                ArrayDeque(listOf(flowOf(MicrophoneAudioEvent.Failed), healthy.asFlow(), flowOf()))
+            microphone.nextEvents = {
+                // 音声を受け取る開き直しの時点で一覧が取得できるようになっても、選び直さない
+                if (attempts.size == 2) {
+                    devices.error = null
+                    devices.names = listOf("Mic A")
+                }
+                attempts.removeFirst()
+            }
+            val repository =
+                JvmSpeechRecognitionRepository(
+                    microphone,
+                    devices,
+                    preferences,
+                    cutQuietSound,
+                    FakeTranscriberFactory(available = true),
+                    StandardTestDispatcher(testScheduler),
+                )
+
+            repository.observeRecognition().toList()
+
+            assertEquals(listOf<AudioInputDevice?>(null, null, null), microphone.requestedDevices)
+            assertEquals(VOSK_RETRY_INITIAL_DELAY_MILLIS * 2, testScheduler.currentTime)
+        }
+
+    @Test
+    fun `マイクを開けない失敗が続いたらマイク利用不可を通知し、認識エンジンを閉じる`() =
+        runTest {
+            val transcriber = FakeTranscriber()
+            microphone.events = flowOf(MicrophoneAudioEvent.Failed)
+            val repository =
+                JvmSpeechRecognitionRepository(
+                    microphone,
+                    devices,
+                    preferences,
+                    cutQuietSound,
+                    FakeTranscriberFactory(available = true, transcriber = transcriber),
+                    StandardTestDispatcher(testScheduler),
+                )
+
+            val events = repository.observeRecognition().toList()
+
+            assertEquals(
+                SpeechRecognitionEvent.Failed(SpeechRecognitionFailureReason.MicrophoneUnavailable),
+                events.last(),
+            )
+            assertEquals(VOSK_MAX_CONSECUTIVE_MICROPHONE_FAILURES, microphone.requestedDevices.size)
             assertTrue(transcriber.closed)
         }
 
@@ -357,11 +446,12 @@ private class FakeAudioInputDevices : AudioInputDeviceRepository {
 
 private class FakeMicrophone : MicrophoneRepository {
     var events: Flow<MicrophoneAudioEvent> = flowOf()
+    var nextEvents: (() -> Flow<MicrophoneAudioEvent>)? = null
     val requestedDevices = mutableListOf<AudioInputDevice?>()
 
     override fun observeAudio(device: AudioInputDevice?): Flow<MicrophoneAudioEvent> {
         requestedDevices += device
-        return events
+        return nextEvents?.invoke() ?: events
     }
 }
 

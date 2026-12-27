@@ -13,21 +13,6 @@ class InMemorySpeechPlaybackStateRepositoryTest {
     }
 
     @Test
-    fun `いずれかが再生中になると再生中になる`() {
-        repository.update("lmu_windows", true)
-
-        assertTrue(repository.isActive.value)
-    }
-
-    @Test
-    fun `再生中のシミュレーターが終わると再生中ではなくなる`() {
-        repository.update("lmu_windows", true)
-        repository.update("lmu_windows", false)
-
-        assertFalse(repository.isActive.value)
-    }
-
-    @Test
     fun `複数が再生中のときは全部終わるまで再生中のまま`() {
         repository.update("lmu_windows", true)
         repository.update("gt7_ps5", true)

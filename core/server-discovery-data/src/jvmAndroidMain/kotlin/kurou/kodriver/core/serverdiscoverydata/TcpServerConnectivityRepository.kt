@@ -27,7 +27,7 @@ internal class TcpServerConnectivityRepository(
                 true
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: IOException) {
+            } catch (ignored: IOException) {
                 false
             } catch (e: Exception) {
                 captureError(e)

@@ -3,6 +3,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("com.android.kotlin.multiplatform.library")
+    // KMP ライブラリの本番コード（androidMain）を lint する lintAndroidMain タスクを追加する
+    id("com.android.lint")
     id("org.jetbrains.kotlinx.kover")
 }
 

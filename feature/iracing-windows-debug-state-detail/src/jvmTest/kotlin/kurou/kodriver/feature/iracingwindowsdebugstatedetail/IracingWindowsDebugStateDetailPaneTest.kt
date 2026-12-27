@@ -7,13 +7,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kurou.kodriver.domain.debug.repository.DebugReadoutRequestRepository
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
@@ -215,6 +218,7 @@ class IracingWindowsDebugStateDetailPaneTest {
                 iracingWindowsDebugStateDetailModule,
                 module {
                     single<IracingWindowsStatusRepository> { statusRepository }
+                    single<DebugReadoutRequestRepository> { mockk() }
                     single<IracingWindowsTelemetryRepository> { telemetryRepository }
                     factory { ObserveIracingWindowsStatusUseCase(get()) }
                     single<DebugStateCardOrderPreferencesRepository>(named(Simulator.IracingWindows.id)) {
@@ -231,6 +235,7 @@ class IracingWindowsDebugStateDetailPaneTest {
             }
 
             rule.onNodeWithText("回転数: 6500.0 rpm").assertIsDisplayed()
+            rule.onNodeWithTag("debug_readout_request_card").assertExists()
         } finally {
             stopKoin()
         }

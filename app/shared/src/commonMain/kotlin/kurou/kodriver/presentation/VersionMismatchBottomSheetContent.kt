@@ -21,6 +21,7 @@ import kurou.kodriver.app.shared.generated.resources.version_mismatch_title
 import kurou.kodriver.app.shared.generated.resources.version_mismatch_update_app
 import kurou.kodriver.app.shared.generated.resources.version_mismatch_update_windows
 import kurou.kodriver.app.shared.generated.resources.version_mismatch_windows_version
+import kurou.kodriver.feature.main.MainSpacing
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -37,19 +38,19 @@ internal fun VersionMismatchBottomSheetContent(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = AppSpacing.extraLarge)
+                .padding(horizontal = MainSpacing.extraLarge)
                 .padding(bottom = 32.dp),
     ) {
         Text(
             text = stringResource(Res.string.version_mismatch_title),
             style = MaterialTheme.typography.titleLarge,
         )
-        Spacer(modifier = Modifier.height(AppSpacing.large))
+        Spacer(modifier = Modifier.height(MainSpacing.large))
         Text(
             text = stringResource(Res.string.version_mismatch_body),
             style = MaterialTheme.typography.bodyMedium,
         )
-        Spacer(modifier = Modifier.height(AppSpacing.medium))
+        Spacer(modifier = Modifier.height(MainSpacing.medium))
         Text(
             text = stringResource(Res.string.version_mismatch_windows_version, windowsKoDriverVersion),
             style = MaterialTheme.typography.bodyMedium,
@@ -58,7 +59,7 @@ internal fun VersionMismatchBottomSheetContent(
             text = stringResource(Res.string.version_mismatch_app_version, appVersion),
             style = MaterialTheme.typography.bodyMedium,
         )
-        Spacer(modifier = Modifier.height(AppSpacing.medium))
+        Spacer(modifier = Modifier.height(MainSpacing.medium))
         Text(
             text =
                 if (windowsIsNewer) {
@@ -68,7 +69,7 @@ internal fun VersionMismatchBottomSheetContent(
                 },
             style = MaterialTheme.typography.bodyMedium,
         )
-        Spacer(modifier = Modifier.height(AppSpacing.extraLarge))
+        Spacer(modifier = Modifier.height(MainSpacing.extraLarge))
         Button(
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)

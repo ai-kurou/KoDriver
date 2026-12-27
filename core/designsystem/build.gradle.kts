@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
     id("compose-screenshot")
+    id("android-screenshot")
 }
 
 kotlin {

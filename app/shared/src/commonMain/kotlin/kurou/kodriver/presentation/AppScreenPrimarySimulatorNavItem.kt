@@ -38,6 +38,7 @@ import kurou.kodriver.app.shared.generated.resources.nav_manual_readout
 import kurou.kodriver.app.shared.generated.resources.nav_more
 import kurou.kodriver.app.shared.generated.resources.nav_speech_recognition
 import kurou.kodriver.feature.main.AppScreenPrimarySimulatorIcon
+import kurou.kodriver.feature.main.MainSpacing
 import kurou.kodriver.feature.main.appScreenPrimarySimulatorLabel
 import org.jetbrains.compose.resources.stringResource
 
@@ -106,12 +107,14 @@ internal fun AppNavIcon(
  * NavigationRail では、通常のナビ項目より大きくロゴを表示したうえで [HorizontalDivider] を添え、
  * シミュレーター選択（ヘッダ）とタブ切り替え（ナビ項目）が別の操作であることを視覚的に示すヘッダーとして表示する。
  * ラベルは「(Win)」の前で改行し、「LMU」「(Win)」の2行で表示する。
+ * [compact] が true の場合は、ヘッダーの上下の余白を詰める（高さが限られるテーブルトップ姿勢向け）。
  */
 @Composable
 internal fun AppScreenPrimarySimulatorNavItem(
     resolvedLayoutType: NavigationSuiteType,
     selectedSimulatorId: String,
     onClick: () -> Unit,
+    compact: Boolean = false,
 ) {
     val haptic = LocalHapticFeedback.current
     if (resolvedLayoutType == NavigationSuiteType.NavigationBar) {
@@ -148,7 +151,7 @@ internal fun AppScreenPrimarySimulatorNavItem(
     } else {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(vertical = AppSpacing.medium - AppSpacing.extraSmall),
+            modifier = Modifier.padding(vertical = if (compact) 0.dp else MainSpacing.medium - MainSpacing.extraSmall),
         ) {
             // 波紋とタップ範囲はロゴとラベルに限り、下の余白と区切り線は含めない
             Column(
@@ -160,13 +163,13 @@ internal fun AppScreenPrimarySimulatorNavItem(
                             haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                             onClick()
                         }.testTag("primarySimulatorNavItem")
-                        .padding(AppSpacing.extraSmall),
+                        .padding(MainSpacing.extraSmall),
             ) {
                 AppScreenPrimarySimulatorIcon(
                     simulatorId = selectedSimulatorId,
                     modifier = Modifier.size(PrimarySimulatorRailHeaderIconSize),
                 )
-                Spacer(modifier = Modifier.height(AppSpacing.extraSmall))
+                Spacer(modifier = Modifier.height(MainSpacing.extraSmall))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = appScreenPrimarySimulatorLabel(selectedSimulatorId).replace(" (", "\n("),
@@ -180,7 +183,7 @@ internal fun AppScreenPrimarySimulatorNavItem(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(AppSpacing.medium))
+            Spacer(modifier = Modifier.height(if (compact) MainSpacing.small else MainSpacing.medium))
             HorizontalDivider(modifier = Modifier.width(PrimarySimulatorRailHeaderDividerWidth))
         }
     }

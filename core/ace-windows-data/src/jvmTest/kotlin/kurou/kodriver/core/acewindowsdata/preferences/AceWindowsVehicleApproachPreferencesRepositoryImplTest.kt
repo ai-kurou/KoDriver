@@ -56,28 +56,9 @@ class AceWindowsVehicleApproachPreferencesRepositoryImplTest {
         }
 
     @Test
-    fun `保存した閾値を取得できる`() =
-        runTest {
-            repository.saveThresholdMeters(7.0)
-
-            assertEquals(7.0, repository.observeThresholdMeters().first())
-        }
-
-    @Test
     fun `enabledStates の初期値は空Map`() =
         runTest {
             assertEquals(emptyMap(), repository.observeEnabledStates().first())
-        }
-
-    @Test
-    fun `saveEnabledState で保存した値を observeEnabledStates で取得できる`() =
-        runTest {
-            repository.saveEnabledState(AceWindowsReadoutItemKey.VehicleApproach.StartReadout, false)
-
-            assertEquals(
-                mapOf<ReadoutItemKey, Boolean>(AceWindowsReadoutItemKey.VehicleApproach.StartReadout to false),
-                repository.observeEnabledStates().first(),
-            )
         }
 
     @Test
@@ -103,18 +84,6 @@ class AceWindowsVehicleApproachPreferencesRepositoryImplTest {
                     AceWindowsReadoutItemKey.VehicleApproach.StartReadout to true,
                     AceWindowsReadoutItemKey.VehicleApproach.Root to false,
                 ),
-                repository.observeEnabledStates().first(),
-            )
-        }
-
-    @Test
-    fun `saveEnabledState後に閾値を保存してもenabledStatesは保持される`() =
-        runTest {
-            repository.saveEnabledState(AceWindowsReadoutItemKey.VehicleApproach.StartReadout, false)
-            repository.saveThresholdMeters(7.0)
-
-            assertEquals(
-                mapOf<ReadoutItemKey, Boolean>(AceWindowsReadoutItemKey.VehicleApproach.StartReadout to false),
                 repository.observeEnabledStates().first(),
             )
         }

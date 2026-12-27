@@ -61,7 +61,7 @@ class OtherListResetFlowTest {
             coEvery { reset() } coAnswers { completion.await() }
             resetFlow.onResetClick()
             val job = launch(start = CoroutineStart.UNDISPATCHED) { resetFlow.onResetConfirm() }
-            assertTrue(resetFlow.uiState.value.isResetting)
+            assertEquals(ResetStatus.Resetting, resetFlow.uiState.value.status)
             assertFalse(resetFlow.uiState.value.showResetConfirmDialog)
             assertEquals(ResetStatus.Resetting, resetFlow.uiState.value.status)
             resetFlow.onResetClick()
@@ -90,7 +90,6 @@ class OtherListResetFlowTest {
                 coEvery { reset() } coAnswers { completion.await() }
                 resetFlow.onResetClick()
                 val job = launch(start = CoroutineStart.UNDISPATCHED) { resetFlow.onResetConfirm() }
-                assertTrue(resetFlow.uiState.value.isResetting)
                 assertEquals(ResetStatus.Resetting, resetFlow.uiState.value.status)
                 completion.complete(Unit)
                 job.join()
@@ -130,7 +129,7 @@ class OtherListResetFlowTest {
             coEvery { reset() } coAnswers { completion.await() }
             resetFlow.onResetClick()
             val job = launch(start = CoroutineStart.UNDISPATCHED) { resetFlow.onResetConfirm() }
-            assertTrue(resetFlow.uiState.value.isResetting)
+            assertEquals(ResetStatus.Resetting, resetFlow.uiState.value.status)
             job.cancelAndJoin()
             assertTrue(job.isCancelled)
             assertEquals(OtherListResetUiState(), resetFlow.uiState.value)

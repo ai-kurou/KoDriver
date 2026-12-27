@@ -19,7 +19,7 @@
 
 - 背景・カードなどの surface 系ロールは、わずかに緑寄りの低彩度グレー（`Neutral*` / `NeutralVariant*`）で統一する。Material 3 ベースラインの紫系ニュートラルが混ざらないよう、`surfaceContainerLowest`〜`surfaceContainerHighest`・`surfaceDim`・`surfaceBright`・`inverseSurface` を含めて明示的に指定する。
 - ブランド色の蛍光黄緑（`Yellow*`）は primary にのみ使い、選択状態・スイッチ・強調に絞る。secondary は彩度を落としたオリーブ、tertiary はティールとして役割を分ける。
-- `app:shared` の `AppTheme.kt` に同じ配色値を複製しているため、配色を変更する場合は両方を同期させる。
+- `app:shared` は `feature:main` の `MainTheme` を経由して `KoDriverTheme` を使う。配色・角丸・拡張カラー・余白はこのモジュールだけで定義する。
 
 ## 角丸（Shapes）
 
@@ -28,7 +28,6 @@
 `large=16dp`・`extraLarge=28dp` は Material3 の既定値と同じ値を明示しており、見た目は変わらない。
 
 - feature モジュール側では `RoundedCornerShape` を直接指定せず、`MaterialTheme.shapes.*` のスタイルだけを参照する。
-- `app:shared` の `AppTheme.kt` に同じ角丸値を複製しているため、角丸を変更する場合は両方を同期させる。
 
 ## 余白（Spacing）
 
@@ -38,12 +37,12 @@
 - 読み上げ文言のタイトルと入力欄は `DetailPaneLabeledTextField` の4dp（`extraSmall`）で揃える。挿入チップと説明文のまとまりには下部8dp（`small`）、同じカード内の独立した文言グループ間には16dp（`large`）を確保する。区切り線やカード内部の既存余白も含めて調整し、一律には加算しない。
 - `DetailPaneLabeledTextField` / `DetailPaneCardTextField` は `onPreviewClick = null` で試聴ボタンを非表示にできる。
 - アイコンサイズ・カード幅など「余白」ではない寸法（`Modifier.size` 等）は対象外。値がたまたま同じでも `KoDriverSpacing` は使わない。
-- `app:shared` は `moduleGraphAssert` で `core:.*` への依存が禁止されているため、`AppSpacing.kt` に同じ余白値を複製している。余白の値を変更する場合は両方を同期させる。
+- `app:shared` は `moduleGraphAssert` で `core:.*` へ依存できないため、`feature:main` の `MainSpacing` を参照する。
 - 4dp グリッドから外れる半端な余白値（18dp・6dp・3dp・10dp 等）の統一は本トークン化のスコープ外（[#1560](https://github.com/ai-kurou/KoDriver/issues/1560) 参照）。
 
 ## 一覧ペインの初期幅
 
-list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWidth.kt` の `KoDriverListPaneWidth`（400.dp）で定義し、`PaneExpansionAnchor.Offset.fromStart` に渡す。
+list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWidth.kt` の `KoDriverListPaneWidth`（400.dp）で定義する。各画面は `rememberKoDriverPaneExpansionState` に画面の幅を渡して使う。幅が狭い場合は詳細ペインに 360.dp を残すまで一覧ペインを縮め、確保できなければ半分ずつにする（`koDriverListPaneWidth`）。
 
 - デバッグ状態詳細画面の表示列数を切り替える境界値（`calculateDebugStateColumns` 内の 400dp / 700dp）は、この初期幅とは別の定義として扱う。
 
@@ -131,7 +130,7 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 - `KoDriverSwitch` は設定項目のスイッチ。`onCheckedChange` には切り替え後の値を渡す。
 - `KoDriverDialogTextButton` はダイアログの確認・キャンセル用テキストボタン。`enabled` で無効化できる。
 
-`AlertDialog` の内容は別ウィンドウになり、`LocalHapticFeedback` が上書きされてハプティックのオフ設定を失うおそれがある（`AlertDialog` では実機未確認）。`KoDriverAlertDialog` は呼び出し元の値を各スロット（`title` / `text` / `confirmButton` / `dismissButton`）へ引き継ぐ（振動はさせない）ため、中の部品へハプティックを渡す必要はない。`AlertDialog` を直接使わず、ダイアログを新しく作る場合はこの部品を使う（`:core:*` に依存できない `app:shared` は除く）。
+`AlertDialog` の内容は別ウィンドウになり、`LocalHapticFeedback` が上書きされてハプティックのオフ設定を失うおそれがある（`AlertDialog` では実機未確認）。`KoDriverAlertDialog` は呼び出し元の値を各スロット（`title` / `text` / `confirmButton` / `dismissButton`）へ引き継ぐ（振動はさせない）ため、中の部品へハプティックを渡す必要はない。`AlertDialog` を直接使わず、ダイアログを新しく作る場合はこの部品を使う（`:core:*` に依存できない `app:shared` は除く）。テーブルトップ姿勢では、折り目をまたがないように高さを制限し、Android のダイアログウィンドウを上側の画面へ移動する（`src/androidHostTest` の `KoDriverAlertDialogTabletopAndroidTest` で確認する）。
 
 テストは `src/jvmTest` の `KoDriverRadioRowTest` / `KoDriverSwitchTest` / `KoDriverDialogTextButtonTest` / `KoDriverModalBottomSheetTest` / `KoDriverAlertDialogTest` で確認する。
 
@@ -155,6 +154,10 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 ## 開閉アニメーション
 
 `KoDriverCollapsibleVisibility` は、高さを伸縮させながらフェードして出入りする（表示300ms・非表示200ms）。親の `Arrangement.spacedBy` の間隔が残らないよう、非表示中は子要素を配置しない。伸縮の基準は `expandFrom`（既定は上端）で指定する。手動読み上げ詳細のホットキー設定まわりは下端、手動読み上げ一覧のホットキーチップと音声認識カードの履歴は上端を使う。
+
+## 状態カード
+
+`DetailPaneStatusCard` は、詳細ペインで表示中の項目の状態をアイコン・見出し・説明で知らせる、操作を持たない色付き（`tertiaryContainer`）のカード。文字列とアイコンは呼び出し側で解決して渡す。読み上げ履歴の詳細が、読み上げなしの理由の表示に使う。
 
 ## ホットキーカード
 

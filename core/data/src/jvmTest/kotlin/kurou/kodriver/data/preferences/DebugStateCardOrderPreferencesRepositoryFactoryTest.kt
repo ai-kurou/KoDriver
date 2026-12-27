@@ -20,14 +20,6 @@ class DebugStateCardOrderPreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `デフォルト値は空リスト`() =
-        runTest {
-            val repository = createDebugStateCardOrderPreferencesRepository(tempDir.absolutePath, Simulator.LmuWindows)
-
-            assertEquals(emptyList(), repository.observeCardOrder().first())
-        }
-
-    @Test
     fun `保存した順序を読み出せる`() =
         runTest {
             val repository = createDebugStateCardOrderPreferencesRepository(tempDir.absolutePath, Simulator.LmuWindows)

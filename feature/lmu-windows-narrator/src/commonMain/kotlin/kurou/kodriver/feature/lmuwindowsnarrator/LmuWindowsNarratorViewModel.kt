@@ -15,6 +15,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorReadoutDecisio
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorState
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingItemState
+import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingLapGateState
 import kurou.kodriver.domain.lmuwindows.usecase.TyreTemperatureReadoutInput
 import kurou.kodriver.domain.manualreadout.usecase.mergeManualReadoutRequests
 import kurou.kodriver.domain.model.ManualReadoutSet
@@ -356,6 +357,7 @@ internal class LmuWindowsNarratorViewModel(
                 pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(),
                 pitTimingTyreWear = LmuWindowsPitTimingItemState(),
                 pitTimingFuel = LmuWindowsPitTimingItemState(),
+                pitTimingLapGate = LmuWindowsPitTimingLapGateState(),
             )
     }
 

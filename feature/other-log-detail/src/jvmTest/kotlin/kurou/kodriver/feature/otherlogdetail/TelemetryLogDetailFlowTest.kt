@@ -47,12 +47,12 @@ class TelemetryLogDetailFlowTest {
             val states = mutableListOf<TelemetryLogDetailUiState>()
             val job = backgroundScope.launch { flow.uiState.collect { states.add(it) } }
             runCurrent()
-            assertEquals(listOf(TelemetryLogDetailUiState(logId = 1L)), states)
+            assertEquals(listOf(TelemetryLogDetailUiState()), states)
 
             selectedLogId.update { 2L }
             runCurrent()
             assertEquals(listOf(1L), completedIds)
-            assertEquals(TelemetryLogDetailUiState(logId = 2L), states.last())
+            assertEquals(TelemetryLogDetailUiState(), states.last())
 
             firstDetail.update {
                 TelemetryLogDetail(
@@ -72,8 +72,8 @@ class TelemetryLogDetailFlowTest {
             runCurrent()
             assertEquals(
                 TelemetryLogDetailUiState(
-                    logId = 2L,
                     items = listOf(TelemetryLogDetailItemUiState(TelemetryLogDetailItemKind.SELECTED, "新ログの更新")),
+                    narratedText = "イエローフラッグ",
                 ),
                 states.last(),
             )
@@ -111,7 +111,7 @@ class TelemetryLogDetailFlowTest {
 
             assertEquals(
                 TelemetryLogDetailUiState(
-                    logId = 2L,
+                    narratedText = "イエローフラッグ",
                     items =
                         listOf(
                             TelemetryLogDetailItemUiState(
@@ -140,8 +140,8 @@ class TelemetryLogDetailFlowTest {
             selectedLogId.update { 999L }
 
             assertEquals(
-                TelemetryLogDetailUiState(logId = 999L),
-                flow.uiState.first { it.logId == 999L },
+                TelemetryLogDetailUiState(),
+                flow.uiState.first(),
             )
             verify(exactly = 1) { repository.observeTelemetryLogDetail(999L) }
             confirmVerified(repository)
@@ -158,7 +158,7 @@ class TelemetryLogDetailFlowTest {
                     createdAt = 200L,
                     telemetryJson = """{"remainingFuelLiters":8.2}""",
                     simulator = Simulator.AceWindows,
-                )
+                ).copy(narratedText = "")
             val previous =
                 telemetryLog(
                     id = 1L,
@@ -173,7 +173,6 @@ class TelemetryLogDetailFlowTest {
 
             assertEquals(
                 TelemetryLogDetailUiState(
-                    logId = 2L,
                     items =
                         listOf(
                             TelemetryLogDetailItemUiState(
@@ -188,6 +187,28 @@ class TelemetryLogDetailFlowTest {
                 ),
                 flow.uiState.first { it.items.size == 2 },
             )
+            verify(exactly = 1) { repository.observeTelemetryLogDetail(2L) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `読み上げなしのログは文言の有無で理由を判別する`() =
+        runTest {
+            val skipped =
+                telemetryLog(id = 1L, createdAt = 100L, telemetryJson = "{}")
+                    .copy(narrationOutcome = NarrationOutcome.SKIPPED)
+            every { repository.observeTelemetryLogDetail(1L) } returns
+                flowOf(TelemetryLogDetail(current = skipped, previous = null))
+            every { repository.observeTelemetryLogDetail(2L) } returns
+                flowOf(TelemetryLogDetail(current = skipped.copy(id = 2L, narratedText = ""), previous = null))
+            val selectedLogId = MutableStateFlow<Long?>(1L)
+            val flow = TelemetryLogDetailFlow(selectedLogId, ObserveTelemetryLogDetailUseCase(repository))
+
+            assertEquals(TelemetryLogDetailSkipReason.PRIORITY, flow.uiState.first().skipReason)
+            selectedLogId.update { 2L }
+            assertEquals(TelemetryLogDetailSkipReason.NO_TEXT, flow.uiState.first().skipReason)
+
+            verify(exactly = 1) { repository.observeTelemetryLogDetail(1L) }
             verify(exactly = 1) { repository.observeTelemetryLogDetail(2L) }
             confirmVerified(repository)
         }

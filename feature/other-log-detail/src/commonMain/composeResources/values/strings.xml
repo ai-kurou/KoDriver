@@ -1,4 +1,9 @@
 <resources>
+    <string name="telemetry_log_detail_narrated_text">読み上げ文言</string>
     <string name="telemetry_log_detail_selected">選択したログ</string>
     <string name="telemetry_log_detail_previous">一つ前のログ</string>
+    <string name="telemetry_log_detail_skip_priority_title">読み上げなし：ほかの読み上げを優先したため</string>
+    <string name="telemetry_log_detail_skip_priority_description">優先度が同じか高い読み上げの再生中でした。</string>
+    <string name="telemetry_log_detail_skip_no_text_title">読み上げなし：文言がないか、音声合成が使えないため</string>
+    <string name="telemetry_log_detail_skip_no_text_description">読み上げ文言と、端末の音声合成の設定を確認してください。</string>
 </resources>

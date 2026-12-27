@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.Posture
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,6 +46,7 @@ import androidx.window.core.layout.WindowSizeClass
 import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSymbol
+import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.simulatorDisplayName
 import kurou.kodriver.core.designsystem.simulatorLargeImage
 import kurou.kodriver.core.designsystem.simulatorLogoImage
@@ -76,6 +78,7 @@ public fun SimulatorSelectionScreen(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass,
+    windowPosture: Posture = currentWindowAdaptiveInfoV2().windowPosture,
 ) {
     val haptic = LocalHapticFeedback.current
     val spacing = simulatorCardSpacing(windowSizeClass)
@@ -83,7 +86,10 @@ public fun SimulatorSelectionScreen(
         modifier = modifier.fillMaxSize().testTag("simulatorSelectionScreen"),
         color = MaterialTheme.colorScheme.background,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            modifier = Modifier.constrainToTabletopTopPane(windowPosture),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             SimulatorSelectionHeader(onDismiss = onDismiss, spacing = spacing)
             BoxWithConstraints(
                 modifier =

@@ -79,7 +79,6 @@ class ManualReadoutSetDetailViewModelTest {
     private val speakText: SpeakTextUseCase = mockk()
     private val repository: ManualReadoutSetPreferencesRepository = mockk()
     private val hotkeyRepository: ManualReadoutHotkeyRepository = mockk()
-    private val otherRepository: ManualReadoutSetPreferencesRepository = mockk()
     private val wakeWordRepository: WakeWordHotkeyPreferencesRepository = mockk()
     private val wakeWordHotkey = MutableStateFlow(WakeWordHotkey())
     private val dispatcher = UnconfinedTestDispatcher()
@@ -87,7 +86,6 @@ class ManualReadoutSetDetailViewModelTest {
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        every { otherRepository.observeSets() } returns MutableStateFlow(emptyList())
         every { wakeWordRepository.observeWakeWordHotkey() } returns wakeWordHotkey
     }
 
@@ -110,7 +108,6 @@ class ManualReadoutSetDetailViewModelTest {
             ObserveManualReadoutSetsUseCase(repository),
             UpdateManualReadoutSetUseCase(repository),
             DeleteManualReadoutSetUseCase(repository),
-            mapOf(Simulator.Gt7Ps5 to ObserveManualReadoutSetsUseCase(otherRepository)),
             ObserveWakeWordHotkeyUseCase(wakeWordRepository),
             ObserveManualReadoutHotkeyRegistrationStateUseCase(hotkeyRepository),
             RetryManualReadoutHotkeyRegistrationUseCase(hotkeyRepository),
@@ -737,36 +734,6 @@ class ManualReadoutSetDetailViewModelTest {
         }
 
     @Test
-    fun `ホットキーは他シミュレーターのセットとの重複も拒否する`() =
-        runTest(dispatcher) {
-            val original = ManualReadoutSet("target")
-            every { repository.observeSets() } returns MutableStateFlow(listOf(original))
-            every { otherRepository.observeSets() } returns
-                MutableStateFlow(
-                    listOf(
-                        ManualReadoutSet("gt7-1"),
-                        ManualReadoutSet("gt7-2", hotkeyVirtualKeyCode = 0x41, name = "GT7用", number = 5),
-                    ),
-                )
-            val vm = viewModel()
-            val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
-            try {
-                vm.assignHotkey(0x41)
-                assertEquals(
-                    ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 5, "GT7用"),
-                    vm.uiState.first().hotkeyConflict,
-                )
-                assertEquals(null, vm.uiState.first().hotkeyVirtualKeyCode)
-                verify(exactly = 2) { repository.observeSets() }
-                verify(exactly = 1) { otherRepository.observeSets() }
-                confirmVerified(repository, otherRepository)
-            } finally {
-                collection.cancel()
-                vm.viewModelScope.cancel()
-            }
-        }
-
-    @Test
     fun `修飾キーだけ保存でき割り当て済みでは組み合わせの競合を拒否する`() =
         runTest(dispatcher) {
             val original = ManualReadoutSet("target")
@@ -775,7 +742,6 @@ class ManualReadoutSetDetailViewModelTest {
             val other = ManualReadoutSet("other", hotkeyVirtualKeyCode = 0x41, name = "他セット")
             val sets = MutableStateFlow(listOf(original, other))
             every { repository.observeSets() } returns sets
-            every { otherRepository.observeSets() } returns MutableStateFlow(listOf(other.copy(id = "gt7")))
             coEvery { repository.updateSet(modified) } answers { sets.value = listOf(modified, other) }
             coEvery { repository.updateSet(assigned) } answers { sets.value = listOf(assigned, other) }
             val vm = viewModel()
@@ -790,15 +756,9 @@ class ManualReadoutSetDetailViewModelTest {
                     ManualReadoutHotkeyConflict.OtherSet(Simulator.LmuWindows, 2, "他セット"),
                     vm.uiState.first().hotkeyConflict,
                 )
-                sets.value = listOf(assigned)
-                vm.selectHotkeyModifiers(ManualReadoutHotkeyModifiers.CTRL_ALT)
-                assertEquals(
-                    ManualReadoutHotkeyConflict.OtherSet(Simulator.Gt7Ps5, 1, "他セット"),
-                    vm.uiState.first().hotkeyConflict,
-                )
                 vm.selectHotkeyModifiers(ManualReadoutHotkeyModifiers.CTRL_SHIFT)
                 assertEquals(null, vm.uiState.first().hotkeyConflict)
-                verify(exactly = 6) { repository.observeSets() }
+                verify(exactly = 5) { repository.observeSets() }
                 coVerify(exactly = 1) { repository.updateSet(modified) }
                 coVerify(exactly = 1) { repository.updateSet(assigned) }
                 confirmVerified(repository)
@@ -815,7 +775,6 @@ class ManualReadoutSetDetailViewModelTest {
             val modified = original.copy(hotkeyModifiers = ManualReadoutHotkeyModifiers.CTRL_SHIFT)
             val sets = MutableStateFlow(listOf(original))
             every { repository.observeSets() } returns sets
-            every { otherRepository.observeSets() } returns MutableStateFlow(emptyList())
             coEvery { repository.updateSet(modified) } answers { sets.value = listOf(modified) }
             val vm = viewModel()
             val collection = backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
@@ -1091,10 +1050,9 @@ class ManualReadoutSetDetailViewModelTest {
                 val vm = viewModel()
                 vm.assignHotkey(0x41)
                 verify(exactly = 2) { repository.observeSets() }
-                verify(exactly = 1) { otherRepository.observeSets() }
                 coVerify(exactly = 1) { repository.updateSet(ManualReadoutSet("target", hotkeyVirtualKeyCode = 0x41)) }
                 verify(exactly = 1) { captureError(error) }
-                confirmVerified(errorCapture, repository, otherRepository)
+                confirmVerified(errorCapture, repository)
             } finally {
                 unmockkStatic(errorCapture)
             }

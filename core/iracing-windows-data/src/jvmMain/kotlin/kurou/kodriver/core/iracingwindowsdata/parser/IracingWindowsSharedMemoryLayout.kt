@@ -11,7 +11,6 @@ internal const val IRACING_SHARED_MEMORY_SIZE_BYTES = 1164 * 1024
 
 // ヘッダー（irsdk_header）のオフセット。すべてリトルエンディアンの Int。
 internal const val HEADER_OFFSET_STATUS = 4
-internal const val HEADER_OFFSET_TICK_RATE = 8
 internal const val HEADER_OFFSET_NUM_VARS = 24
 internal const val HEADER_OFFSET_VAR_HEADER_OFFSET = 28
 internal const val HEADER_OFFSET_NUM_BUF = 32

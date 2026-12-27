@@ -1,10 +1,8 @@
 package kurou.kodriver.core.acrwindowsdata.websocket
 
 import io.ktor.client.HttpClient
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flatMapLatest
+import kurou.kodriver.core.websocketclient.connectWhenIpAvailable
 import kurou.kodriver.core.websocketclient.createWebSocketHttpClient
 import kurou.kodriver.core.websocketclient.webSocketFlow
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
@@ -21,21 +19,16 @@ internal class WebSocketAcrWindowsStatusRepository(
     private val retryDelayMs: Long = KODRIVER_SERVER_RETRY_DELAY_MS_DEFAULT,
     private val client: HttpClient = createWebSocketHttpClient(),
 ) : AcrWindowsStatusRepository {
-    @OptIn(ExperimentalCoroutinesApi::class)
     override fun statusStream(): Flow<AcrWindowsStatusData> =
         serverIpRepository
             .serverIp()
-            .flatMapLatest { ip ->
-                if (ip == null) {
-                    emptyFlow()
-                } else {
-                    client.webSocketFlow(
-                        host = ip,
-                        port = port,
-                        path = KoDriverServerFeature.STATUS.webSocketPath(Simulator.AcrWindows),
-                        retryDelayMs = retryDelayMs,
-                        decode = { webSocketJson.decodeFromString<AcrWindowsStatusData>(it) },
-                    )
-                }
+            .connectWhenIpAvailable { ip ->
+                client.webSocketFlow(
+                    host = ip,
+                    port = port,
+                    path = KoDriverServerFeature.STATUS.webSocketPath(Simulator.AcrWindows),
+                    retryDelayMs = retryDelayMs,
+                    decode = { webSocketJson.decodeFromString<AcrWindowsStatusData>(it) },
+                )
             }
 }

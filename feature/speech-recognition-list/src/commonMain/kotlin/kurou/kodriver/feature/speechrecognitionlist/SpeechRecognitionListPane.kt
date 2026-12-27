@@ -26,6 +26,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.Posture
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +55,7 @@ import kurou.kodriver.core.designsystem.LapEstimateNoteText
 import kurou.kodriver.core.designsystem.LocalBottomEndOverlayInset
 import kurou.kodriver.core.designsystem.PreReleaseNotice
 import kurou.kodriver.core.designsystem.ScrollToTopEffect
+import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.speechrecognition.model.SPEECH_RECOGNITION_COMMAND_TIMEOUT_MS
@@ -117,6 +120,7 @@ internal fun SpeechRecognitionListPaneContent(
     modifier: Modifier = Modifier,
     scrollToTopRequest: Int = 0,
     recognitionCard: @Composable () -> Unit = {},
+    windowPosture: Posture = currentWindowAdaptiveInfoV2().windowPosture,
 ) {
     val bottomEndOverlayInset = LocalBottomEndOverlayInset.current
     val listState = rememberLazyListState()
@@ -134,7 +138,7 @@ internal fun SpeechRecognitionListPaneContent(
     ScrollToTopEffect(scrollToTopRequest = scrollToTopRequest) {
         listState.animateScrollToItem(0)
     }
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.constrainToTabletopTopPane(windowPosture).fillMaxSize()) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().testTag(SPEECH_RECOGNITION_LIST_PANE_TEST_TAG),

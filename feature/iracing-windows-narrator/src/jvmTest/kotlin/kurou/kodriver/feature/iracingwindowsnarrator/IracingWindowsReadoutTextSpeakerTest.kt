@@ -10,12 +10,18 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
+import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -32,8 +38,17 @@ class IracingWindowsReadoutTextSpeakerTest {
     private val observeVehicleText: ObserveIracingWindowsVehicleApproachReadoutTextUseCase = mockk()
     private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
     private val speakText: SpeakTextUseCase = mockk()
+    private val observeMyBestLapText: ObserveIracingWindowsMyBestLapReadoutTextUseCase = mockk()
+    private val observeFuelText: ObserveIracingWindowsRemainingFuelReadoutTextUseCase = mockk()
     private val speaker =
-        IracingWindowsReadoutTextSpeaker(observeFlagText, observeVehicleText, checkAvailable, speakText)
+        IracingWindowsReadoutTextSpeaker(
+            observeFlagText,
+            observeVehicleText,
+            observeMyBestLapText,
+            observeFuelText,
+            checkAvailable,
+            speakText,
+        )
     private val green = IracingWindowsFlagSpeechEvent(IracingWindowsFlagReadoutTextKey.GREEN)
 
     private object OtherEvent : SpeechEvent {
@@ -121,7 +136,39 @@ class IracingWindowsReadoutTextSpeakerTest {
         }
 
     @Test
-    fun `自由文言の対象はフラッグと車両接近のイベントだけ`() {
+    fun `自己ベストラップは保存文言のプレースホルダーにタイムを展開して読み上げる`() =
+        runTest {
+            every { observeMyBestLapText() } returns flowOf("ベスト {laptime}")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("ベスト 1分23秒456", volume = 60) } just Runs
+
+            speaker(IracingWindowsMyBestLapSpeechEvent(83_456), 60)
+
+            verify(exactly = 1) { observeMyBestLapText() }
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("ベスト 1分23秒456", volume = 60) }
+            confirmVerified(observeFlagText, observeVehicleText, observeMyBestLapText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `燃料残量は保存文言のプレースホルダーに残量を展開して読み上げる`() =
+        runTest {
+            every { observeFuelText() } returns flowOf("残り{percent}%")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("残り20%", volume = 60) } just Runs
+
+            speaker(IracingWindowsRemainingFuelSpeechEvent(20), 60)
+
+            verify(exactly = 1) { observeFuelText() }
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("残り20%", volume = 60) }
+            confirmVerified(observeFuelText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `自由文言の対象はiRacingの読み上げイベントだけ`() {
+        assertTrue(isIracingWindowsCustomSpeakEvent(IracingWindowsRemainingFuelSpeechEvent(1)))
+        assertTrue(isIracingWindowsCustomSpeakEvent(IracingWindowsMyBestLapSpeechEvent(1)))
         assertTrue(isIracingWindowsCustomSpeakEvent(green))
         assertTrue(
             isIracingWindowsCustomSpeakEvent(
@@ -130,4 +177,22 @@ class IracingWindowsReadoutTextSpeakerTest {
         )
         assertFalse(isIracingWindowsCustomSpeakEvent(OtherEvent))
     }
+
+    @Test
+    fun `手動読み上げは依頼時に確定した本文を読み上げる`() =
+        runTest {
+            val event = IracingWindowsManualReadoutText("本文", IracingWindowsReadoutItemKey.MyBestLap.Root)
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("本文", volume = 60) } just Runs
+
+            assertTrue(isIracingWindowsCustomSpeakEvent(event))
+            assertTrue(
+                isIracingWindowsCustomSpeakEvent(DebugReadoutText(IracingWindowsReadoutItemKey.MyBestLap.Root, "本文")),
+            )
+            speaker(event, 60)
+
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("本文", volume = 60) }
+            confirmVerified(checkAvailable, speakText)
+        }
 }

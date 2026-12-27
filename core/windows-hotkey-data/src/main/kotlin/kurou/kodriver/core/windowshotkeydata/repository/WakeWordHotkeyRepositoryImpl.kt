@@ -49,6 +49,7 @@ internal class WakeWordHotkeyRepositoryImpl(
                     source
                         .observe(GlobalHotkey(hotkey.modifiers.value, key))
                         .onStart { emit(GlobalHotkeyEvent.Registration(HotkeyRegistrationState.Registering)) }
+                        .catchAsRegistrationFailure()
                 }
             }.transform { event ->
                 when (event) {

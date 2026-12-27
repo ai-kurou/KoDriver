@@ -35,7 +35,7 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
             )
 
         assertEquals(emptyList<SpeechEvent>(), first.events)
-        assertEquals(Int.MAX_VALUE, first.state.personalBestMs)
+        assertEquals(69_000, first.state.personalBestMs)
         assertEquals(69_000, first.state.previousBestLapTimeMs)
         assertEquals(1, first.state.previousLapCount)
 
@@ -52,51 +52,21 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
     }
 
     @Test
-    fun `周回数が同じか増加した場合は自己ベストをリセットしない`() {
-        for (currentLap in listOf(5, 6)) {
-            val decision =
-                useCase.determineMyBestLap(
-                    state =
-                        AceWindowsNarratorState(
-                            personalBestMs = 59_000,
-                            previousBestLapTimeMs = 69_000,
-                            previousLapCount = 5,
-                        ),
-                    data = bestLapTime(bestLapTimeMs = 68_000, currentLap = currentLap),
-                    settings = myBestLapSettings(),
-                )
+    fun `ベストラップが0から復帰しても既存のベストは読み上げない`() {
+        var state = AceWindowsNarratorState()
+        val events =
+            listOf(90_000, 0, 90_000).flatMap { bestLap ->
+                val decision =
+                    useCase.determineMyBestLap(
+                        state,
+                        bestLapTime(bestLapTimeMs = bestLap),
+                        myBestLapSettings(),
+                    )
+                state = decision.state
+                decision.events
+            }
 
-            assertEquals(emptyList<SpeechEvent>(), decision.events)
-            assertEquals(59_000, decision.state.personalBestMs)
-            assertEquals(68_000, decision.state.previousBestLapTimeMs)
-            assertEquals(currentLap, decision.state.previousLapCount)
-        }
-    }
-
-    @Test
-    fun `自己ベスト判定の各経路で現在の周回数を記録する`() {
-        val initialState = AceWindowsNarratorState(previousBestLapTimeMs = 60_000, previousLapCount = 1)
-        val cases =
-            listOf<Triple<AceWindowsNarratorState, Int, Map<ReadoutItemKey, Boolean>>>(
-                Triple(AceWindowsNarratorState(), 59_000, emptyMap()),
-                Triple(initialState, 0, emptyMap()),
-                Triple(initialState, 60_000, emptyMap()),
-                Triple(initialState.copy(personalBestMs = 58_000), 59_000, emptyMap()),
-                Triple(initialState, 59_000, mapOf(AceWindowsReadoutItemKey.MyBestLap.Root to false)),
-                Triple(initialState, 59_000, mapOf(AceWindowsReadoutItemKey.MyBestLap.DetailEnabled to false)),
-                Triple(initialState, 59_000, emptyMap()),
-            )
-        for ((state, current, enabledOverrides) in cases) {
-            val decision =
-                useCase.determineMyBestLap(
-                    state = state,
-                    data = bestLapTime(bestLapTimeMs = current, currentLap = 2),
-                    settings = myBestLapSettings(enabledOverrides = enabledOverrides),
-                )
-
-            assertEquals(current, decision.state.previousBestLapTimeMs)
-            assertEquals(2, decision.state.previousLapCount)
-        }
+        assertEquals(emptyList(), events)
     }
 
     @Test
@@ -132,24 +102,6 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
     }
 
     @Test
-    fun `ベストラップタイムが0以下なら自己ベストラップを読み上げない`() {
-        val first =
-            useCase.determineMyBestLap(
-                state = AceWindowsNarratorState(),
-                data = bestLapTime(bestLapTimeMs = 90_000),
-                settings = myBestLapSettings(),
-            )
-        val second =
-            useCase.determineMyBestLap(
-                state = first.state,
-                data = bestLapTime(bestLapTimeMs = 0),
-                settings = myBestLapSettings(),
-            )
-
-        assertTrue(second.events.isEmpty())
-    }
-
-    @Test
     fun `前回のベストラップタイムが0以下でも更新条件を満たせば自己ベストラップを読み上げる`() {
         val first =
             useCase.determineMyBestLap(
@@ -165,49 +117,6 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
             )
 
         assertEquals(listOf(AceWindowsMyBestLap(lapTimeMs = 89_000)), second.events)
-    }
-
-    @Test
-    fun `前回より遅いラップタイムでは読み上げない`() {
-        val first =
-            useCase.determineMyBestLap(
-                state = AceWindowsNarratorState(),
-                data = bestLapTime(bestLapTimeMs = 90_000),
-                settings = myBestLapSettings(),
-            )
-        val second =
-            useCase.determineMyBestLap(
-                state = first.state,
-                data = bestLapTime(bestLapTimeMs = 91_000),
-                settings = myBestLapSettings(),
-            )
-
-        assertTrue(second.events.isEmpty())
-    }
-
-    @Test
-    fun `既に記録している自己ベストより遅ければ読み上げない`() {
-        val first =
-            useCase.determineMyBestLap(
-                state = AceWindowsNarratorState(),
-                data = bestLapTime(bestLapTimeMs = 90_000),
-                settings = myBestLapSettings(),
-            )
-        val second =
-            useCase.determineMyBestLap(
-                state = first.state,
-                data = bestLapTime(bestLapTimeMs = 89_000),
-                settings = myBestLapSettings(),
-            )
-
-        val third =
-            useCase.determineMyBestLap(
-                state = second.state.copy(previousBestLapTimeMs = 95_000),
-                data = bestLapTime(bestLapTimeMs = 90_000),
-                settings = myBestLapSettings(),
-            )
-
-        assertTrue(third.events.isEmpty())
     }
 
     @Test
@@ -232,7 +141,7 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
             )
 
         assertTrue(decision.events.isEmpty())
-        assertEquals(Int.MAX_VALUE, decision.state.personalBestMs)
+        assertEquals(89_000, decision.state.personalBestMs)
     }
 
     @Test
@@ -257,7 +166,7 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
             )
 
         assertTrue(decision.events.isEmpty())
-        assertEquals(Int.MAX_VALUE, decision.state.personalBestMs)
+        assertEquals(89_000, decision.state.personalBestMs)
     }
 
     @Test
@@ -265,6 +174,18 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
         assertEquals(null, useCase.currentBestLapTimeMs(null))
         assertEquals(null, useCase.currentBestLapTimeMs(AceWindowsBestLapTimeData(0)))
         assertEquals(83_456, useCase.currentBestLapTimeMs(AceWindowsBestLapTimeData(83_456)))
+    }
+
+    @Test
+    fun `Intの上限値は更新とみなさない`() {
+        val decision =
+            useCase.determineMyBestLap(
+                state = AceWindowsNarratorState(previousBestLapTimeMs = 0),
+                data = bestLapTime(Int.MAX_VALUE),
+                settings = myBestLapSettings(),
+            )
+
+        assertTrue(decision.events.isEmpty())
     }
 
     private fun bestLapTime(

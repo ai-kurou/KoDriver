@@ -6,6 +6,7 @@ import kurou.kodriver.domain.acewindows.model.matchAceWindowsManualReadoutPhrase
 import kurou.kodriver.domain.acrwindows.model.matchAcrWindowsManualReadoutPhrase
 import kurou.kodriver.domain.captureErrorTypeOnly
 import kurou.kodriver.domain.gt7ps5.model.matchGt7Ps5ManualReadoutPhrase
+import kurou.kodriver.domain.iracingwindows.model.matchIracingWindowsManualReadoutPhrase
 import kurou.kodriver.domain.lmuwindows.model.matchLmuWindowsManualReadoutPhrase
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutItemRequest
 import kurou.kodriver.domain.manualreadout.usecase.RequestManualReadoutItemUseCase
@@ -60,15 +61,10 @@ private suspend fun RequestManualReadoutItemUseCase.requestMatchedReadouts(
     val match =
         when (selected) {
             Simulator.LmuWindows -> matchLmuWindowsManualReadoutPhrase(candidates)
-
             Simulator.Gt7Ps5 -> matchGt7Ps5ManualReadoutPhrase(candidates)
-
             Simulator.AceWindows -> matchAceWindowsManualReadoutPhrase(candidates)
-
             Simulator.AcrWindows -> matchAcrWindowsManualReadoutPhrase(candidates)
-
-            // 手動読み上げ・音声コマンドは iRacing では未対応。
-            Simulator.IracingWindows -> null
+            Simulator.IracingWindows -> matchIracingWindowsManualReadoutPhrase(candidates)
         } ?: return false
     this(ManualReadoutItemRequest(selected, match.itemKey, playStartSound = false, matchedPhrase = match.phrase))
     return true

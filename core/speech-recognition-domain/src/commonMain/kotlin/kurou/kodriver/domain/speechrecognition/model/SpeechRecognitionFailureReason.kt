@@ -13,9 +13,6 @@ public enum class SpeechRecognitionFailureReason {
     /** 入力デバイス（マイク）を開けない、または取得中に使えなくなった（デスクトップ）。 */
     MicrophoneUnavailable,
 
-    /** 完全な無音が続いた。OSのプライバシー設定でマイクがブロックされている場合などに起きる（デスクトップ）。 */
-    NoSignal,
-
     /** 認識中に想定外のエラーが起きた（デスクトップ）。詳細はエラーログに残る。 */
     RecognitionFailed,
 }

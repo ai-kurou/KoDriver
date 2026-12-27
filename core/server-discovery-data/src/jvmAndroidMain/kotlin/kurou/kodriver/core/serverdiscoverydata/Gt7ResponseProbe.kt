@@ -74,7 +74,7 @@ internal class UdpGt7ProbeSocket(
         return try {
             socket.receive(packet)
             Gt7ProbeReply(senderAddress = packet.address.hostAddress!!, size = packet.length)
-        } catch (e: SocketTimeoutException) {
+        } catch (ignored: SocketTimeoutException) {
             null
         }
     }

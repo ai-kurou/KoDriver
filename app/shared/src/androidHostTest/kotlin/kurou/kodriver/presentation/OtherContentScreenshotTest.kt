@@ -108,7 +108,6 @@ class OtherContentScreenshotTest {
 
     @Test
     fun `テーブルトップ姿勢では一覧のみをヒンジより上側に収めて表示する`() {
-        // テーブルトップ姿勢では detailPane を閉じて一覧のみ表示するため、
         // 無選択状態（selectedItem = null）の一覧がヒンジ上端までに収まることを確認する。
         captureRoboImage(roborazziOptions = defaultRoborazziOptions) {
             AppTheme {
@@ -136,18 +135,15 @@ class OtherContentScreenshotTest {
     }
 
     @Test
-    fun `平らでない縦ヒンジの姿勢では一覧のみを表示する`() {
-        // 平らでない縦ヒンジ（本を途中まで開いた姿勢）へ遷移すると、選択中だった detailPane が
-        // shouldCollapseDetailPane 経由で自動的に閉じられ、一覧のみが潰れずに表示されることを確認する。
+    fun `平らでない縦ヒンジの姿勢でも選択中の詳細を表示する`() {
         captureRoboImage(roborazziOptions = defaultRoborazziOptions) {
             AppTheme {
                 Surface {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        var selectedItem by remember { mutableStateOf<OtherListItemType?>(OtherListItemType.Volume) }
                         OtherListContent(
-                            uiState = OtherListUiState(selectedItem = selectedItem),
-                            onItemSelected = { selectedItem = it },
-                            onClearSelectedItem = { selectedItem = null },
+                            uiState = OtherListUiState(selectedItem = OtherListItemType.Volume),
+                            onItemSelected = {},
+                            onClearSelectedItem = {},
                             windowPosture = rememberNonFlatVerticalHingePosture(),
                             detailContent = { itemType, canNavigateBack, onBack, _, _, _ ->
                                 if (itemType == OtherListItemType.Volume) {

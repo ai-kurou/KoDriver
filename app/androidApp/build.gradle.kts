@@ -20,6 +20,7 @@ kotlin {
 dependencies {
     implementation(project(":app:shared"))
     implementation(project(":core:data"))
+    implementation(project(":core:app-update-data"))
     implementation(project(":core:telemetry-log-data"))
     implementation(project(":core:feedback-data"))
     implementation(project(":core:ace-windows-data"))

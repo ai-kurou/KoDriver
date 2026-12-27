@@ -344,18 +344,6 @@ class AppScreenContentTest {
     }
 
     @Test
-    fun `selectedSimulatorIdがlmu_windowsの場合LMUが表示される`() {
-        rule.setContent {
-            AppScreenContent(
-                layoutType = NavigationSuiteType.NavigationBar,
-                selectedSimulatorId = "lmu_windows",
-            )
-        }
-
-        rule.onNode(hasText("LMU (Win)")).assertExists()
-    }
-
-    @Test
     fun `選択中項目をタップするとシミュレーター選択メニューが開く`() {
         rule.setContent {
             AppScreenContent(

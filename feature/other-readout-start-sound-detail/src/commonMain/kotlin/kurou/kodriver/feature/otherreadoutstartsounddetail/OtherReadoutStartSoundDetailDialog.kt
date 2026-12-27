@@ -3,6 +3,8 @@ package kurou.kodriver.feature.otherreadoutstartsounddetail
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,7 +66,8 @@ internal fun OtherReadoutStartSoundDetailDialogContent(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.readout_start_sound_title)) },
         text = {
-            Column {
+            // テーブルトップ姿勢などで高さが足りない場合も、すべての選択肢を選べるようにする
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Spacer(modifier = Modifier.height(KoDriverSpacing.extraSmall))
                 ReadoutStartSoundType.entries.forEach { type ->
                     val label =

@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kurou.kodriver.domain.microphone.model.AudioInputDevice
 import kurou.kodriver.domain.microphone.model.MicrophoneAudioEvent
-import kurou.kodriver.domain.microphone.model.MicrophoneFailureReason
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -35,7 +34,7 @@ class JvmMicrophoneRepositoryTest {
 
             val events = repository(source).observeAudio(AudioInputDevice("存在しない")).toList()
 
-            assertEquals(listOf(MicrophoneAudioEvent.Failed(MicrophoneFailureReason.Unavailable)), events)
+            assertEquals(listOf(MicrophoneAudioEvent.Failed), events)
             assertEquals(listOf<String?>("存在しない"), source.openedNames)
         }
 
@@ -62,7 +61,7 @@ class JvmMicrophoneRepositoryTest {
             assertEquals(3, events.size)
             assertContentEquals(first, (events[0] as MicrophoneAudioEvent.Chunk).pcm)
             assertContentEquals(second, (events[1] as MicrophoneAudioEvent.Chunk).pcm)
-            assertEquals(MicrophoneAudioEvent.Failed(MicrophoneFailureReason.Unavailable), events[2])
+            assertEquals(MicrophoneAudioEvent.Failed, events[2])
             assertTrue(capture.closed)
         }
 
@@ -78,16 +77,17 @@ class JvmMicrophoneRepositoryTest {
         }
 
     @Test
-    fun `完全な無音が5秒続いたらNoSignalで完了して閉じる`() =
+    fun `完全な無音が5秒続いたらNoSignalを一度だけ流して取得を続け、音が届いたらSignalRestoredを流す`() =
         runTest {
-            val capture = FakeAudioCapture(List(100) { pcm(0) })
+            val capture = FakeAudioCapture(List(100) { pcm(0) } + pcm(1))
 
             val events = repository(FakeAudioInputSource(capture = capture)).observeAudio(null).toList()
 
-            assertEquals(50, events.size)
-            assertEquals(MicrophoneAudioEvent.Failed(MicrophoneFailureReason.NoSignal), events.last())
-            assertTrue(events.dropLast(1).all { it is MicrophoneAudioEvent.Chunk })
-            assertTrue(capture.closed)
+            assertEquals(MicrophoneAudioEvent.NoSignal, events[49])
+            assertEquals(MicrophoneAudioEvent.SignalRestored, events[101])
+            assertEquals(101, events.count { it is MicrophoneAudioEvent.Chunk })
+            assertEquals(104, events.size)
+            assertEquals(MicrophoneAudioEvent.Failed, events.last())
         }
 
     @Test
@@ -99,7 +99,7 @@ class JvmMicrophoneRepositoryTest {
             val events = repository(FakeAudioInputSource(capture = capture)).observeAudio(null).toList()
 
             assertEquals(reads.size + 1, events.size)
-            assertEquals(MicrophoneAudioEvent.Failed(MicrophoneFailureReason.Unavailable), events.last())
+            assertEquals(MicrophoneAudioEvent.Failed, events.last())
         }
 
     @Test
@@ -120,7 +120,7 @@ class JvmMicrophoneRepositoryTest {
 
             val events = repository(FakeAudioInputSource(capture = capture)).observeAudio(null).toList()
 
-            assertEquals(listOf(MicrophoneAudioEvent.Failed(MicrophoneFailureReason.Unavailable)), events)
+            assertEquals(listOf(MicrophoneAudioEvent.Failed), events)
             assertTrue(capture.closed)
         }
 

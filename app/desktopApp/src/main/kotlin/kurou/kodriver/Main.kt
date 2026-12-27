@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.sentry.Sentry
@@ -24,6 +25,10 @@ import kurou.kodriver.core.acewindowsdata.aceWindowsDataModule
 import kurou.kodriver.core.acewindowsdata.desktopAceWindowsPreferencesDataModule
 import kurou.kodriver.core.acrwindowsdata.acrWindowsDataModule
 import kurou.kodriver.core.acrwindowsdata.desktopAcrWindowsPreferencesDataModule
+import kurou.kodriver.core.appupdatedata.APP_UPDATE_FAILED_ARGUMENT
+import kurou.kodriver.core.appupdatedata.AppExitRequester
+import kurou.kodriver.core.appupdatedata.cleanupStaleAppUpdateFiles
+import kurou.kodriver.core.appupdatedata.desktopAppUpdateDataModule
 import kurou.kodriver.core.devicevolumedata.deviceVolumeDataModule
 import kurou.kodriver.core.feedbackdata.feedbackDataModule
 import kurou.kodriver.core.gt7ps5data.gt7Ps5DataModule
@@ -41,10 +46,10 @@ import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
 import kurou.kodriver.data.AnonymousUserId
 import kurou.kodriver.data.desktopDataModule
 import kurou.kodriver.data.registerReadoutItemKeys
-import kurou.kodriver.data.release.AppExitRequester
 import kurou.kodriver.generated.resources.Res
 import kurou.kodriver.generated.resources.launcher
 import kurou.kodriver.presentation.AppScreen
+import kurou.kodriver.presentation.AppUpdateFailedDialog
 import kurou.kodriver.presentation.DesktopSplashHost
 import kurou.kodriver.presentation.featureModules
 import kurou.kodriver.presentation.rememberMainWindowBounds
@@ -56,9 +61,6 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import java.awt.Dimension
 import java.io.File
-
-private const val SENTRY_DSN =
-    "https://93dc09daf8552c39b0eea61b4f1319ee@o4511575800676352.ingest.us.sentry.io/4511575816667136"
 
 /** スプラッシュウィンドウの大きさ（16:9）。右側に置く正方形の背景写真が崩れない横長にする。 */
 private val SPLASH_WINDOW_SIZE = DpSize(720.dp, 405.dp)
@@ -90,6 +92,7 @@ private fun acquireSingleInstanceLock(): SingleInstanceLock? {
 private fun desktopPreferencesModules(directory: String) =
     listOf(
         desktopDataModule(directory),
+        desktopAppUpdateDataModule,
         telemetryLogDataModule(directory),
         feedbackDataModule,
         desktopAceWindowsPreferencesDataModule(directory),
@@ -110,16 +113,42 @@ private fun ExitOnRequest(
 }
 
 /**
- * アプリケーションを起動するエントリーポイント。
+ * スプラッシュの後に開くメインウィンドウ。[updateFailed] なら、アプリ内更新の失敗を閉じるまで表示する。
+ */
+@Composable
+private fun MainWindow(
+    state: WindowState,
+    updateFailed: Boolean,
+    onCloseRequest: () -> Unit,
+) {
+    var showUpdateFailed by remember { mutableStateOf(updateFailed) }
+    Window(
+        onCloseRequest = onCloseRequest,
+        title = "KoDriver",
+        state = state,
+        icon = painterResource(Res.drawable.launcher),
+    ) {
+        SideEffect { window.minimumSize = Dimension(600, 500) }
+        AppScreen(
+            overlayContent = {
+                if (showUpdateFailed) AppUpdateFailedDialog(onDismiss = { showUpdateFailed = false })
+            },
+        )
+    }
+}
+
+/**
+ * アプリケーションを起動するエントリーポイント。[args] に [APP_UPDATE_FAILED_ARGUMENT] があれば、更新の失敗を知らせる。
  */
 @OptIn(ExperimentalComposeUiApi::class)
-public fun main() {
+public fun main(args: Array<String>) {
     registerReadoutItemKeys()
     Sentry.init { options ->
-        options.dsn = SENTRY_DSN
-        options.environment = "desktop"
+        configureSentry(options, appPath = System.getProperty("jpackage.app-path"), appVersion = APP_VERSION)
     }
     val singleInstanceLock = acquireSingleInstanceLock() ?: return
+    // 二重起動した側が更新中のファイルを消さないよう、ロックの取得後に削除する
+    cleanupStaleAppUpdateFiles()
 
     var koin: Koin? = null
     var server: KoDriverServer? = null
@@ -141,15 +170,11 @@ public fun main() {
             }
             if (koinReady) ExitOnRequest(requireNotNull(koin).get<AppExitRequester>()) { exitApplication() }
             if (splashFinished && boundsRestored) {
-                Window(
-                    onCloseRequest = { exitApplication() },
-                    title = "KoDriver",
+                MainWindow(
                     state = windowState,
-                    icon = painterResource(Res.drawable.launcher),
-                ) {
-                    SideEffect { window.minimumSize = Dimension(600, 500) }
-                    AppScreen()
-                }
+                    updateFailed = APP_UPDATE_FAILED_ARGUMENT in args,
+                    onCloseRequest = { exitApplication() },
+                )
                 // Narrator Overlay はデスクトップアプリのみの機能（Android版には存在しない）。メインウィンドウと同じ
                 // application スコープ内で開くため、exitApplication() 時にこのウィンドウも一緒に閉じる。
                 // 表示ON/OFFはその他タブの「オーバーレイ設定」で切り替えられる。

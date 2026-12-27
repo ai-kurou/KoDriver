@@ -138,7 +138,7 @@ class OtherVolumeDetailFlowTest {
                     try {
                         awaitCancellation()
                     } finally {
-                        cancellations++
+                        cancellations += 1
                     }
                 } else {
                     30

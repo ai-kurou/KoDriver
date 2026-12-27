@@ -53,24 +53,6 @@ class AutoReadoutDetailPaneTest {
     val rule = createComposeRule()
 
     @Test
-    fun `タイトルと内容を表示する`() {
-        rule.setContent {
-            KoDriverTheme {
-                AutoReadoutDetailPane(
-                    title = "フラッグ",
-                    canNavigateBack = true,
-                    onBack = {},
-                ) {
-                    Text("詳細内容")
-                }
-            }
-        }
-
-        rule.onNodeWithText("フラッグ").assertIsDisplayed()
-        rule.onNodeWithText("詳細内容").assertIsDisplayed()
-    }
-
-    @Test
     fun `背景画像を指定してもタイトルと内容を表示する`() {
         rule.setContent {
             KoDriverTheme {

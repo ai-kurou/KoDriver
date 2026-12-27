@@ -10,13 +10,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class Gt7Ps5RepositoryImplTest {
-    private fun makePacket(
-        lapCount: Short = 1,
-        lapsInRace: Short = 10,
-    ): ByteBuffer {
+    private fun makePacket(lapCount: Short = 1): ByteBuffer {
         val buf = ByteBuffer.allocate(0x170).order(ByteOrder.LITTLE_ENDIAN)
         buf.putShort(0x74, lapCount)
-        buf.putShort(0x76, lapsInRace)
         buf.putInt(0x78, -1)
         buf.putFloat(0x44, 50f)
         buf.putFloat(0x48, 100f)
@@ -26,7 +22,7 @@ class Gt7Ps5RepositoryImplTest {
     @Test
     fun `telemetryStreamはパケットをGt7Ps5TelemetryDataに変換して流す`() =
         runTest {
-            val packet = makePacket(lapCount = 3, lapsInRace = 10)
+            val packet = makePacket(lapCount = 3)
             val source = FakeGt7Ps5PacketSource(flowOf(packet))
             val repo = Gt7Ps5RepositoryImpl(source)
 

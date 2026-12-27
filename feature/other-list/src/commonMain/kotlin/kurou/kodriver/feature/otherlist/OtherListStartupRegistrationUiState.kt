@@ -5,7 +5,6 @@ internal data class OtherListStartupRegistrationUiState(
     val status: StartupStatus = StartupStatus.Disabled,
 ) {
     val startupEnabled: Boolean get() = status != StartupStatus.Disabled
-    val startupDisabledByOs: Boolean get() = status == StartupStatus.BlockedByOs
 }
 
 /** OS起動時自動起動の状態。無効のときにOS側の状態は意味を持たないため、3状態で表す。 */

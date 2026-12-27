@@ -102,7 +102,7 @@ class OtherAndroidAudioUsageDetailPreviewLifecycleTest {
             every { observeSoundVolume() } returns MutableStateFlow(80)
             coEvery { speakText("古い", volume = 80, audioUsage = AndroidAudioUsage.ALARM) } coAnswers {
                 withContext(NonCancellable) { oldFinish.await() }
-                throw IllegalStateException("古い試聴の失敗")
+                error("古い試聴の失敗")
             }
             coEvery { speakText("新しい", volume = 80, audioUsage = AndroidAudioUsage.MEDIA) } coAnswers {
                 newFinish.await()

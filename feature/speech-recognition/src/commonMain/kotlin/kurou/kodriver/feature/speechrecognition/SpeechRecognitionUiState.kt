@@ -23,7 +23,7 @@ internal enum class SpeechRecognitionStatus {
     /** マイクを開けない、または取得中に使えなくなった。 */
     MicrophoneUnavailable,
 
-    /** 完全な無音が続いた。OSのプライバシー設定でマイクがブロックされている可能性がある。 */
+    /** マイクの音声が届いていない（無音が続く、または再接続中）。聞き取りは続けている。 */
     NoSignal,
 
     /** 認識中に想定外のエラーが起きた。 */
@@ -35,6 +35,8 @@ internal data class SpeechRecognitionUiState(
     val enabled: Boolean = false,
     val status: SpeechRecognitionStatus = SpeechRecognitionStatus.Stopped,
     val partialText: String = "",
+    /** マイクの音声が届いていないか。聞き取りの状態（[status]）とは別に持ち、表示は [displayStatus] を使う。 */
+    val noSignal: Boolean = false,
     /** 直近の入力音量。0.0（無音）〜1.0（大音量）。音量を通知しないプラットフォームや、聞き取りを止めている間は null。 */
     val level: Float? = null,
     /** 「小さい音をカット」の閾値。0.0〜1.0 で [level] と同じ尺度。この値未満の音は認識に使われない。0f はカットしない。 */
@@ -48,6 +50,10 @@ internal data class SpeechRecognitionUiState(
     /** 選択中の入力デバイス名。一覧の取得前や、デバイスが無い場合は null。 */
     val deviceName: String? = null,
 ) {
+    /** 画面に表示する状態。聞き取り中にマイクの音声が届いていない間は [SpeechRecognitionStatus.NoSignal]。 */
+    val displayStatus: SpeechRecognitionStatus
+        get() = if (enabled && noSignal) SpeechRecognitionStatus.NoSignal else status
+
     /**
      * 今の聞き取りで実際に使われるカットの閾値。コマンド待ち中は、[cutInCommand] がオフならカットしないので 0f。
      * ゲージやリングの表示には [cutThreshold] ではなくこちらを使う。

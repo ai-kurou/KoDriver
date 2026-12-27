@@ -22,6 +22,7 @@ public val windowsHotkeyDataModule: Module =
             ManualReadoutHotkeyRepositoryImpl(
                 source = get(),
                 setRepositories = Simulator.entries.associateWith { get(named(it.id)) },
+                simulatorRepository = get(),
             )
         }
         single<WakeWordHotkeyRepository> {

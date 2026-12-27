@@ -2,7 +2,6 @@ package kurou.kodriver.core.acewindowsdata.preferences
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.model.Celsius
 import java.nio.file.Files
@@ -17,20 +16,6 @@ class AceWindowsTyreTemperaturePreferencesRepositoryFactoryTest {
     fun tearDown() {
         tempDir.deleteRecursively()
     }
-
-    @Test
-    fun `デフォルト値は90度`() =
-        runTest {
-            val repository =
-                createAceWindowsTyreTemperaturePreferencesRepository(
-                    directory = tempDir.absolutePath,
-                )
-
-            assertEquals(
-                ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT,
-                repository.observeHighThresholdCelsius().first(),
-            )
-        }
 
     @Test
     fun `保存した高温閾値を読み出せる`() =

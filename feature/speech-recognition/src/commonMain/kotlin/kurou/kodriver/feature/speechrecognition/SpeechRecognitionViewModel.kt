@@ -266,7 +266,13 @@ internal class SpeechRecognitionViewModel(
         latestRecognizedText.value = null
         uiState.update {
             if (it.enabled) {
-                it.copy(enabled = false, status = SpeechRecognitionStatus.Stopped, partialText = "", level = null)
+                it.copy(
+                    enabled = false,
+                    status = SpeechRecognitionStatus.Stopped,
+                    partialText = "",
+                    level = null,
+                    noSignal = false,
+                )
             } else {
                 it
             }
@@ -316,7 +322,13 @@ internal class SpeechRecognitionViewModel(
         val waits = startWaits
         latestRecognizedText.value = null
         uiState.update {
-            it.copy(enabled = true, status = SpeechRecognitionStatus.Starting, partialText = "", level = null)
+            it.copy(
+                enabled = true,
+                status = SpeechRecognitionStatus.Starting,
+                partialText = "",
+                level = null,
+                noSignal = false,
+            )
         }
         // 前の聞き取りのモードを引き継がず、ウェイクワード待ちから始める。読み上げ中なら observePlayback が続けて止める
         commandWait.applyMode()
@@ -396,6 +408,14 @@ internal class SpeechRecognitionViewModel(
                 commandHandler.onRecognizedCandidates(event.candidates)
             }
 
+            SpeechRecognitionEvent.NoSignal -> {
+                uiState.update { it.copy(noSignal = true, partialText = "") }
+            }
+
+            SpeechRecognitionEvent.SignalRestored -> {
+                uiState.update { it.copy(noSignal = false) }
+            }
+
             is SpeechRecognitionEvent.Failed -> {
                 onFailed(event.reason)
             }
@@ -412,6 +432,7 @@ internal class SpeechRecognitionViewModel(
                 enabled = false,
                 partialText = "",
                 level = null,
+                noSignal = false,
                 status = reason.toStatus(),
             )
         }
@@ -423,6 +444,5 @@ private fun SpeechRecognitionFailureReason.toStatus(): SpeechRecognitionStatus =
         SpeechRecognitionFailureReason.PermissionDenied -> SpeechRecognitionStatus.PermissionDenied
         SpeechRecognitionFailureReason.Unavailable -> SpeechRecognitionStatus.Unavailable
         SpeechRecognitionFailureReason.MicrophoneUnavailable -> SpeechRecognitionStatus.MicrophoneUnavailable
-        SpeechRecognitionFailureReason.NoSignal -> SpeechRecognitionStatus.NoSignal
         SpeechRecognitionFailureReason.RecognitionFailed -> SpeechRecognitionStatus.RecognitionFailed
     }

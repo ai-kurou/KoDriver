@@ -11,6 +11,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:telemetry-log-domain"))
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.compose.material.symbols)
         }
         jvmTest.dependencies {
             implementation(project(":core:ace-windows-domain"))

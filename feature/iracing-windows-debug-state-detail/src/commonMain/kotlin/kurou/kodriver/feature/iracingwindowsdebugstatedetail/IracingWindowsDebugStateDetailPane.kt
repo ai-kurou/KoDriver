@@ -5,14 +5,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kurou.kodriver.core.designsystem.DebugReadoutRequestCard
 import kurou.kodriver.core.designsystem.DebugStateCard
 import kurou.kodriver.core.designsystem.DebugStateCardAccent
 import kurou.kodriver.core.designsystem.DebugStateCardFrame
 import kurou.kodriver.core.designsystem.DebugStateCardStyle
+import kurou.kodriver.core.designsystem.DebugStateFixedCard
 import kurou.kodriver.core.designsystem.DebugStateReorderableGrid
 import kurou.kodriver.core.designsystem.DetailPaneScaffold
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.SimulatorInfoContent
+import kurou.kodriver.domain.model.IRACING_WINDOWS_READOUT_ITEM_KEYS
+import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.Res
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_title
@@ -44,6 +48,9 @@ public fun IracingWindowsDebugStateDetailPane(
         canNavigateBack = canNavigateBack,
         onBack = onBack,
         onMoveCard = viewModel::moveCard,
+        onReadoutItemSelected = viewModel::selectReadoutItem,
+        onDebugReadoutTextChange = viewModel::updateDebugReadoutText,
+        onRequestReadout = viewModel::requestReadout,
         modifier = modifier,
     )
 }
@@ -54,6 +61,9 @@ internal fun IracingWindowsDebugStateDetailPaneContent(
     canNavigateBack: Boolean,
     onBack: () -> Unit,
     onMoveCard: (Int, Int) -> Unit = { _, _ -> },
+    onReadoutItemSelected: (String) -> Unit = {},
+    onDebugReadoutTextChange: (String) -> Unit = {},
+    onRequestReadout: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     DetailPaneScaffold(
@@ -64,7 +74,23 @@ internal fun IracingWindowsDebugStateDetailPaneContent(
     ) {
         DebugStateReorderableGrid(
             cardOrder = uiState.cardOrder,
-            fixedCards = emptyList(),
+            fixedCards =
+                listOf(
+                    DebugStateFixedCard(DEBUG_READOUT_REQUEST_ITEM_KEY) { cardModifier ->
+                        DebugReadoutRequestCard(
+                            readoutItemKeyValues =
+                                IRACING_WINDOWS_READOUT_ITEM_KEYS
+                                    .filterIsInstance<ReadoutItemKey.TopLevel>()
+                                    .map { it.value },
+                            selectedReadoutItemKeyValue = uiState.selectedReadoutItemKey.value,
+                            text = uiState.debugReadoutText,
+                            onReadoutItemSelected = onReadoutItemSelected,
+                            onTextChange = onDebugReadoutTextChange,
+                            onReadout = onRequestReadout,
+                            modifier = cardModifier,
+                        )
+                    },
+                ),
             onMoveCard = onMoveCard,
             card = { cardKey, cardModifier ->
                 DebugStateCard(
@@ -87,6 +113,8 @@ internal fun IracingWindowsDebugStateDetailPaneContent(
         )
     }
 }
+
+private const val DEBUG_READOUT_REQUEST_ITEM_KEY = "debugReadoutRequest"
 
 private val debugStateCardTitles: Map<IracingWindowsDebugStateCardKey, StringResource> =
     mapOf(

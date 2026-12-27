@@ -141,8 +141,11 @@ class OtherListViewModelManualReadoutSettingsResetTest : OtherListViewModelTestF
 
             viewModel.onManualReadoutSettingsResetClick()
             viewModel.onManualReadoutSettingsResetConfirm()
-            val resettingState = viewModel.uiState.first { it.manualReadoutSettingsReset.isResetting }
-            assertTrue(resettingState.manualReadoutSettingsReset.isResetting)
+            val resettingState =
+                viewModel.uiState.first {
+                    it.manualReadoutSettingsReset.status == ResetStatus.Resetting
+                }
+            assertEquals(ResetStatus.Resetting, resettingState.manualReadoutSettingsReset.status)
             viewModel.onManualReadoutSettingsResetClick()
             viewModel.onManualReadoutSettingsResetConfirm()
             val stateWhileResetting = viewModel.uiState.first()
@@ -187,8 +190,11 @@ class OtherListViewModelManualReadoutSettingsResetTest : OtherListViewModelTestF
             store.put("otherList", viewModel)
             viewModel.onManualReadoutSettingsResetClick()
             viewModel.onManualReadoutSettingsResetConfirm()
-            val resettingState = viewModel.uiState.first { it.manualReadoutSettingsReset.isResetting }
-            assertTrue(resettingState.manualReadoutSettingsReset.isResetting)
+            val resettingState =
+                viewModel.uiState.first {
+                    it.manualReadoutSettingsReset.status == ResetStatus.Resetting
+                }
+            assertEquals(ResetStatus.Resetting, resettingState.manualReadoutSettingsReset.status)
 
             store.clear()
 

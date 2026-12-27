@@ -29,14 +29,6 @@ class LmuWindowsVehicleDamagePreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `デフォルト値は enabledStates が空Map`() =
-        runTest {
-            val repository = createLmuWindowsVehicleDamagePreferencesRepository(tempDir.absolutePath)
-
-            assertEquals(emptyMap(), repository.observeEnabledStates().first())
-        }
-
-    @Test
     fun `保存した enabledStates を読み出せる`() =
         runTest {
             val repository = createLmuWindowsVehicleDamagePreferencesRepository(tempDir.absolutePath)

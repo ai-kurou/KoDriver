@@ -26,6 +26,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:core:feedback-domain` | フィードバック送信のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-feedback-domain.svg) |
 | `:core:debug-domain` | デバッグ表示の読み上げ要求・カード順序のモデル・リポジトリ抽象・ユースケース（`:core:domain` に依存） | [図](graphs/core-debug-domain.svg) |
 | `:core:data` | 共通 DataStore、HTTPクライアント、共通リポジトリ実装（JVM / Android） | [図](graphs/core-data.svg) |
+| `:core:app-update-data` | アプリ更新の確認（GitHub Releases）・インストーラーのダウンロードと検証・インストール（Windows は MSI、Android は PackageInstaller）のリポジトリ実装（JVM / Android） | [図](graphs/core-app-update-data.svg) |
 | `:core:websocket-client` | KoDriver サーバーへ接続する Android 向け WebSocket クライアントの共通部品（再接続付き `Flow`） | [図](graphs/core-websocket-client.svg) |
 | `:core:datastore` | Proto DataStore の共通実装（`DataStore` の組み立て・読み取り失敗時のフォールバック・ProtoBuf `Serializer`・プロパティ単位の購読/更新）。どのモジュールにも依存しない葉のモジュール | [図](graphs/core-datastore.svg) |
 | `:core:telemetry-log-data` | テレメトリログの Room データベースとリポジトリ実装（JVM / Android） | [図](graphs/core-telemetry-log-data.svg) |
@@ -97,10 +98,12 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:gt7-ps5-narrator` | GT7 PS5 向け WAV開始音・OS標準TTS本文の音声再生とアナウンス制御を担当する | [図](graphs/feature-gt7-ps5-narrator.svg) |
 | `:feature:ace-windows-narrator` | ACE (Assetto Corsa EVO) 向け WAV開始音・OS標準TTS本文の音声再生とアナウンス制御を担当する | [図](graphs/feature-ace-windows-narrator.svg) |
 | `:feature:acr-windows-narrator` | ACR（Assetto Corsa Rally）向けの読み上げ判定とアナウンス制御（現時点ではブレーキ過熱のみ） | [図](graphs/feature-acr-windows-narrator.svg) |
-| `:feature:iracing-windows-narrator` | iRacing（Windows）向けの読み上げ判定とアナウンス制御（フラッグ・車両接近） | [図](graphs/feature-iracing-windows-narrator.svg) |
+| `:feature:iracing-windows-narrator` | iRacing（Windows）向けの読み上げ判定とアナウンス制御（フラッグ・車両接近・自己ベストラップ・燃料残量） | [図](graphs/feature-iracing-windows-narrator.svg) |
 | `:feature:ace-windows-auto-readout-remaining-fuel-detail` | ACE 燃料残量アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-remaining-fuel-detail.svg) |
 | `:feature:ace-windows-auto-readout-flag-detail` | ACE フラッグアナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-flag-detail.svg) |
 | `:feature:iracing-windows-auto-readout-flag-detail` | iRacing フラッグアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-flag-detail.svg) |
+| `:feature:iracing-windows-auto-readout-my-best-lap-detail` | iRacing 自己ベストラップアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-my-best-lap-detail.svg) |
+| `:feature:iracing-windows-auto-readout-remaining-fuel-detail` | iRacing 燃料残量アナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-remaining-fuel-detail.svg) |
 | `:feature:iracing-windows-auto-readout-vehicle-approach-detail` | iRacing 車両接近アナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-vehicle-approach-detail.svg) |
 | `:feature:ace-windows-auto-readout-tyre-temperature-detail` | ACE タイヤ温度アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-tyre-temperature-detail.svg) |
 | `:feature:ace-windows-auto-readout-vehicle-approach-detail` | ACE 車両接近アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-vehicle-approach-detail.svg) |

@@ -94,25 +94,23 @@ class ManualReadoutContentScreenshotTest {
     }
 
     @Test
-    fun `平らでない縦ヒンジの姿勢では一覧のみを表示する`() {
-        // 選択中だった detailPane が shouldCollapseDetailPane 経由で閉じられ、一覧のみになることを確認する。
+    fun `平らでない縦ヒンジの姿勢でも選択中の詳細を表示する`() {
         captureRoboImage(roborazziOptions = defaultRoborazziOptions) {
             KoDriverTheme {
                 Surface {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        var selectedSetId by remember { mutableStateOf<String?>("set-1") }
                         ManualReadoutContentScaffold(
                             uiState =
                                 ManualReadoutListUiState(
                                     sets = sets,
-                                    selectedSetId = selectedSetId,
+                                    selectedSetId = "set-1",
                                 ),
                             simulator = Simulator.LmuWindows,
                             simulatorName = "LMU",
                             onAddSet = {},
                             onReadSet = {},
                             onSetClick = {},
-                            onClearSelectedSet = { selectedSetId = null },
+                            onClearSelectedSet = {},
                             windowPosture = rememberNonFlatVerticalHingePosture(),
                             detailContent = { setId, _, _ -> Text("Detail: $setId") },
                         )

@@ -1,6 +1,7 @@
 package kurou.kodriver.data.device
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -16,6 +17,9 @@ import kurou.kodriver.domain.serverconnection.repository.AccessLocalNetworkPermi
 internal class AndroidAccessLocalNetworkPermissionRepository(
     private val context: Context,
 ) : AccessLocalNetworkPermissionRepository {
+    // ACCESS_LOCAL_NETWORK はコンパイル時にインライン展開される文字列定数で、参照するのも API 37 以上だけ。
+    // lint は別の関数に切り出したバージョン判定を認識できないため抑制する
+    @SuppressLint("InlinedApi")
     override fun isGranted(): Boolean {
         if (!isAccessLocalNetworkPermissionCheckRequired(Build.VERSION.SDK_INT)) return true
         return ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK) ==

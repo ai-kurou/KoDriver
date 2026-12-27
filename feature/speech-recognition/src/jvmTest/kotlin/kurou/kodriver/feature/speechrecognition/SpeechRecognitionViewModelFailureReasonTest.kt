@@ -29,6 +29,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SpeechRecognitionViewModelFailureReasonTest {
@@ -48,10 +49,39 @@ class SpeechRecognitionViewModelFailureReasonTest {
         Dispatchers.resetMain()
     }
 
+    @Test
+    fun `無音の間は聞き取りを続けたまま案内を表示し、復帰や停止で消す`() {
+        val viewModel = startListening()
+        events.tryEmit(SpeechRecognitionEvent.Listening)
+
+        events.tryEmit(SpeechRecognitionEvent.NoSignal)
+
+        assertTrue(viewModel.uiState.value.enabled)
+        assertEquals(SpeechRecognitionStatus.NoSignal, viewModel.uiState.value.displayStatus)
+
+        events.tryEmit(SpeechRecognitionEvent.SignalRestored)
+
+        assertEquals(SpeechRecognitionStatus.Listening, viewModel.uiState.value.displayStatus)
+
+        events.tryEmit(SpeechRecognitionEvent.NoSignal)
+        viewModel.stop()
+
+        assertEquals(SpeechRecognitionStatus.Stopped, viewModel.uiState.value.displayStatus)
+    }
+
     private fun assertFailureStatus(
         reason: SpeechRecognitionFailureReason,
         expected: SpeechRecognitionStatus,
     ) {
+        val viewModel = startListening()
+
+        events.tryEmit(SpeechRecognitionEvent.Failed(reason))
+
+        assertFalse(viewModel.uiState.value.enabled, "reason=$reason")
+        assertEquals(expected, viewModel.uiState.value.status, "reason=$reason")
+    }
+
+    private fun startListening(): SpeechRecognitionViewModel {
         this.viewModel?.viewModelScope?.cancel()
         every { permissionRepository.isGranted() } returns true
         every { speechRepository.observeRecognition() } returns events
@@ -74,18 +104,13 @@ class SpeechRecognitionViewModelFailureReasonTest {
                     ReportSpeechRecognitionTranscriptUseCase(FakeSpeechRecognitionTranscriptRepository()),
             ).also { this.viewModel = it }
         viewModel.onEnabledChange(true) {}
-
-        events.tryEmit(SpeechRecognitionEvent.Failed(reason))
-
-        assertFalse(viewModel.uiState.value.enabled, "reason=$reason")
-        assertEquals(expected, viewModel.uiState.value.status, "reason=$reason")
+        return viewModel
     }
 
     @Test
     fun `失敗の理由ごとに対応する状態として表示する`() {
         listOf(
             SpeechRecognitionFailureReason.MicrophoneUnavailable to SpeechRecognitionStatus.MicrophoneUnavailable,
-            SpeechRecognitionFailureReason.NoSignal to SpeechRecognitionStatus.NoSignal,
             SpeechRecognitionFailureReason.RecognitionFailed to SpeechRecognitionStatus.RecognitionFailed,
         ).forEach { (reason, expected) -> assertFailureStatus(reason, expected) }
     }

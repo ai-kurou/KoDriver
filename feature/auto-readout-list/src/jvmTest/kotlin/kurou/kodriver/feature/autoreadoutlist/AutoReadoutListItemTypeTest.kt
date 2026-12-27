@@ -29,7 +29,7 @@ class AutoReadoutListItemTypeTest {
     }
 
     @Test
-    fun `iRacingはフラッグと車両接近のルートだけが項目種別になる`() {
+    fun `iRacingはルートのキーだけが項目種別になる`() {
         assertEquals(
             IracingWindowsAutoReadoutListItemType.Flag,
             AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.Flag.Root),
@@ -41,6 +41,14 @@ class AutoReadoutListItemTypeTest {
                 Simulator.IracingWindows,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
             ),
+        )
+        assertEquals(
+            IracingWindowsAutoReadoutListItemType.MyBestLap,
+            AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.MyBestLap.Root),
+        )
+        assertEquals(
+            IracingWindowsAutoReadoutListItemType.RemainingFuel,
+            AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.RemainingFuel.Root),
         )
         assertNull(AutoReadoutListItemType.fromId(Simulator.IracingWindows, LmuWindowsReadoutItemKey.Flag.Root))
         assertTrue(IracingWindowsAutoReadoutListItemType.Flag.belongsTo(Simulator.IracingWindows))

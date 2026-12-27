@@ -10,6 +10,8 @@
 GT7・ACE・LMU はすべて移動済み。
 `:core:domain` は共通 `ReadoutItemKey` インターフェースと `ReadoutItemKeyRegistry` を提供する。シミュレーター別の sealed key、キー一覧 `*ReadoutItemKeys.kt`、および `*ReadoutDefaults.kt` は各 simulator domain に置く。キーを追加する際は、そのモジュールの `*ReadoutItemKeys.kt` にも登録する。`SpeechEvent` はシミュレーター別ドメインモジュールで実装し、手動読み上げ項目定義は各シミュレーターのドメインモジュール、simulatorId 集約は `:feature:manual-readout-detail` に置く。
 
+自己ベストラップの更新判定（最速値の記録・0からの復帰・周回数が減ったときのリセット）は `determineMyBestLapState` に共通化している。読み上げの有効・無効の確認やイベントの生成などシミュレーター固有の分岐は各 simulator domain に置く。
+
 手動の「燃料残り周回数」の仕様は [`core/lmu-windows-domain/README.md`](../../core/lmu-windows-domain/README.md) を参照。
 
 手動の「クラス内前後車とのギャップ」の仕様は [`core/lmu-windows-domain/README.md`](../../core/lmu-windows-domain/README.md) を参照。
@@ -26,7 +28,7 @@ GT7・ACE・LMU はすべて移動済み。
 `ReadoutTextPreviewHelper` はこの判定を使用し、項目の開始音完了後にTTSを再生する。
 GT7の燃料残り周回数・燃料残量・タイヤ温度・自己ベストラップ、LMUのタイヤ温度・バーチャルエネルギー残量・車両接近・ピットタイミング・自己ベストラップ・フラッグ、ACEのフラッグ・自己ベストラップの詳細ViewModelで使用する。
 文言のプレースホルダー置換とサンプル値は各ViewModelが決め、解決済み文言と項目キーを渡す。
-利用可否はViewModelのスコープで一度取得し、初期値falseで保持する。試聴はsuspend関数を同じスコープから呼び出し、キャンセル・例外は呼び出し元へ伝播する。
+利用可否はViewModelのスコープで一度取得し、初期値falseで保持する。試聴はsuspend関数を同じスコープから呼び出し、キャンセル・例外は呼び出し元へ伝播する。`ReadoutTextPreviewHelper.onPreviewClicked` が開始する試聴は、失敗を `captureError` で記録して画面の操作を続ける。
 
 `ReadoutSpeechEventPreviewHelper` は同じ判定を使用し、LMUのタイヤ摩耗・ブレーキ温度・車両損傷の詳細ViewModelから受け取ったイベントを `PlaySpeechEventUseCase` へ渡す。
 文言の置換とイベント生成は各ViewModelが担当し、イベント経由の開始音・TTS再生を維持する。

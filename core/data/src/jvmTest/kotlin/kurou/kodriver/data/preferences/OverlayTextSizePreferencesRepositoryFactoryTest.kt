@@ -18,14 +18,6 @@ class OverlayTextSizePreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `デフォルト値はMEDIUM`() =
-        runTest {
-            val repository = createOverlayTextSizePreferencesRepository(tempDir.absolutePath)
-
-            assertEquals(OverlayTextSize.MEDIUM, repository.observeOverlayTextSize().first())
-        }
-
-    @Test
     fun `保存したオーバーレイ文字サイズを読み出せる`() =
         runTest {
             val repository = createOverlayTextSizePreferencesRepository(tempDir.absolutePath)

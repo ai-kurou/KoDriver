@@ -25,6 +25,7 @@
     <string name="manual_readout_hotkey_registration_registered">登録済み</string>
     <string name="manual_readout_hotkey_registration_conflict">他のアプリが使用中のため登録できません</string>
     <string name="manual_readout_hotkey_registration_failed">登録に失敗しました（エラーコード: %1$d）</string>
+    <string name="manual_readout_hotkey_registration_failed_without_code">登録に失敗しました</string>
     <string name="manual_readout_hotkey_registration_retry">再試行</string>
     <string name="manual_readout_items_title">読み上げる項目</string>
     <string name="manual_readout_add_item">＋ 項目を追加</string>

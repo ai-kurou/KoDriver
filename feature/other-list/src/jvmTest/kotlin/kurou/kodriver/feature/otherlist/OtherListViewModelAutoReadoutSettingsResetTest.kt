@@ -141,8 +141,8 @@ class OtherListViewModelAutoReadoutSettingsResetTest : OtherListViewModelTestFix
 
             viewModel.onAutoReadoutSettingsResetClick()
             viewModel.onAutoReadoutSettingsResetConfirm()
-            val resettingState = viewModel.uiState.first { it.autoReadoutSettingsReset.isResetting }
-            assertTrue(resettingState.autoReadoutSettingsReset.isResetting)
+            val resettingState = viewModel.uiState.first { it.autoReadoutSettingsReset.status == ResetStatus.Resetting }
+            assertEquals(ResetStatus.Resetting, resettingState.autoReadoutSettingsReset.status)
             viewModel.onAutoReadoutSettingsResetClick()
             viewModel.onAutoReadoutSettingsResetConfirm()
             val stateWhileResetting = viewModel.uiState.first()
@@ -187,8 +187,8 @@ class OtherListViewModelAutoReadoutSettingsResetTest : OtherListViewModelTestFix
             store.put("otherList", viewModel)
             viewModel.onAutoReadoutSettingsResetClick()
             viewModel.onAutoReadoutSettingsResetConfirm()
-            val resettingState = viewModel.uiState.first { it.autoReadoutSettingsReset.isResetting }
-            assertTrue(resettingState.autoReadoutSettingsReset.isResetting)
+            val resettingState = viewModel.uiState.first { it.autoReadoutSettingsReset.status == ResetStatus.Resetting }
+            assertEquals(ResetStatus.Resetting, resettingState.autoReadoutSettingsReset.status)
 
             store.clear()
 
