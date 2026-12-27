@@ -65,7 +65,7 @@ class AutoReadoutListFlowTest {
             every { readoutRepository.observeAutoReadoutEnabledStates("gt7_ps5") } returns gt7Enabled
             every { queueRepository.observeQueueEnabledStates() } returns queueStates
             every { startSoundRepository.observeStartSoundEnabledStates() } returns soundStates
-            val localOrder = MutableStateFlow<LocalOrderForTest>(null to emptyList())
+            val localOrder = MutableStateFlow(LocalOrderState.None)
             val flow =
                 AutoReadoutListFlow(
                     observeSelectedSimulator = simulator,
@@ -102,7 +102,9 @@ class AutoReadoutListFlowTest {
             )
             assertEquals(false, initial.autoReadoutEnabledStates[LmuWindowsReadoutItemKey.Flag.Root])
 
-            localOrder.update { Simulator.LmuWindows to listOf(LmuWindowsReadoutItemKey.VehicleApproach.Root) }
+            localOrder.update {
+                LocalOrderState(Simulator.LmuWindows, listOf(LmuWindowsReadoutItemKey.VehicleApproach.Root))
+            }
             val local =
                 async(UnconfinedTestDispatcher(testScheduler)) {
                     flow.uiState.first { it.items == listOf(LmuWindowsReadoutItemKey.VehicleApproach.Root) }
@@ -126,5 +128,3 @@ class AutoReadoutListFlowTest {
             confirmVerified(readoutRepository, queueRepository, startSoundRepository)
         }
 }
-
-private typealias LocalOrderForTest = Pair<Simulator?, List<ReadoutItemKey>>
