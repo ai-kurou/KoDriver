@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
@@ -59,8 +60,9 @@ public class ReadoutTextPreviewHelper(
                     speakText(text, volume = volume)
                 } catch (e: CancellationException) {
                     throw e
-                } catch (_: Exception) {
+                } catch (e: Exception) {
                     // 試聴に失敗しても画面の操作を続けられるようにする。
+                    captureError(e)
                 } finally {
                     if (previewRequest == request) _isPreviewing.update { false }
                 }

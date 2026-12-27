@@ -6,6 +6,8 @@ import io.mockk.coVerifyOrder
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -21,6 +23,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
@@ -273,28 +276,40 @@ class ReadoutTextPreviewHelperTest {
         }
 
     @Test
-    fun `開始音と本文の失敗を握りつぶして試聴中を解除する`() =
+    fun `開始音と本文の失敗は記録して試聴中を解除する`() =
         runTest {
             coEvery { checkAvailable() } returns true
             every { observeVolume() } returns flowOf(42)
-            coEvery { playStartSound(key) } throws IllegalStateException("開始音失敗")
-            val helper = helper()
-            runCurrent()
-            helper.onPreviewClicked("試聴", key)
-            runCurrent()
-            assertFalse(helper.isPreviewing.value)
+            val startSoundFailure = IllegalStateException("開始音失敗")
+            val speakFailure = IllegalStateException("本文失敗")
+            val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
+            mockkStatic(errorCapture)
+            try {
+                every { captureError(startSoundFailure) } returns Unit
+                every { captureError(speakFailure) } returns Unit
+                coEvery { playStartSound(key) } throws startSoundFailure
+                val helper = helper()
+                runCurrent()
+                helper.onPreviewClicked("試聴", key)
+                runCurrent()
+                assertFalse(helper.isPreviewing.value)
 
-            coEvery { playStartSound(key) } returns Unit
-            coEvery { speakText("試聴", volume = 42) } throws IllegalStateException("本文失敗")
-            helper.onPreviewClicked("試聴", key)
-            runCurrent()
-            assertFalse(helper.isPreviewing.value)
+                coEvery { playStartSound(key) } returns Unit
+                coEvery { speakText("試聴", volume = 42) } throws speakFailure
+                helper.onPreviewClicked("試聴", key)
+                runCurrent()
+                assertFalse(helper.isPreviewing.value)
 
-            coVerify(exactly = 1) { checkAvailable() }
-            verify(exactly = 2) { observeVolume() }
-            coVerify(exactly = 2) { playStartSound(key) }
-            coVerify(exactly = 1) { speakText("試聴", volume = 42) }
-            confirmVerified(checkAvailable, observeVolume, playStartSound, speakText)
+                coVerify(exactly = 1) { checkAvailable() }
+                verify(exactly = 2) { observeVolume() }
+                coVerify(exactly = 2) { playStartSound(key) }
+                coVerify(exactly = 1) { speakText("試聴", volume = 42) }
+                verify(exactly = 1) { captureError(startSoundFailure) }
+                verify(exactly = 1) { captureError(speakFailure) }
+                confirmVerified(errorCapture, checkAvailable, observeVolume, playStartSound, speakText)
+            } finally {
+                unmockkStatic(errorCapture)
+            }
         }
 
     @Test
