@@ -26,9 +26,15 @@ internal class IracingWindowsNarratorFlow(
         listEnabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
         flagEnabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
         vehicleApproachEnabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
+        engineWarningEnabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
     ): Flow<Map<ReadoutItemKey, Boolean>> =
-        combine(listEnabledStates, flagEnabledStates, vehicleApproachEnabledStates) { list, flag, vehicleApproach ->
-            list + flag + vehicleApproach
+        combine(
+            listEnabledStates,
+            flagEnabledStates,
+            vehicleApproachEnabledStates,
+            engineWarningEnabledStates,
+        ) { list, flag, vehicleApproach, engineWarning ->
+            list + flag + vehicleApproach + engineWarning
         }
 
     /** iRacing 非選択時は値を補完せず、購読中のテレメトリをキャンセルする。 */
