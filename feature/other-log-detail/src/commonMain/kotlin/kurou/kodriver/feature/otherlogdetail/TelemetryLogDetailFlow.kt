@@ -22,6 +22,7 @@ internal class TelemetryLogDetailFlow(
                 observeTelemetryLogDetail(id).map { detail ->
                     TelemetryLogDetailUiState(
                         items = detail.toItems(),
+                        narratedText = detail?.let { it.current.narratedText.ifBlank { null } },
                     )
                 }
             }

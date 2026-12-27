@@ -108,7 +108,9 @@ internal fun TelemetryLogListItem(
         supportingContent = {
             Text(
                 text =
-                    formatTelemetryLogTime(createdAt = log.createdAt),
+                    listOf(formatTelemetryLogTime(createdAt = log.createdAt), log.narratedText)
+                        .filter { it.isNotBlank() }
+                        .joinToString("・"),
                 color = supportingColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

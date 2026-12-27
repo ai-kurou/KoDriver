@@ -22,6 +22,7 @@ class TelemetryLogDetailContentScreenshotTest {
                             TelemetryLogDetailContent(
                                 uiState =
                                     TelemetryLogDetailUiState(
+                                        narratedText = "イエローフラッグ",
                                         items =
                                             listOf(
                                                 TelemetryLogDetailItemUiState(

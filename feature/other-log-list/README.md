@@ -16,6 +16,10 @@
 - `TelemetryLogDeleteConfirmDialog.kt`: 個別ログ削除時の確認ダイアログ。
 - `ReadoutItemDisplayName.kt`: ログに紐づく `ReadoutItemKey` の表示名変換。
 
+## 読み上げた文言の表示
+
+一覧の各行は、時刻に続けて読み上げた文言（`narratedText`）を「時刻・文言」の1行で表示し、長い文言は省略する。文言が空のログは時刻だけを表示する。全文はログ詳細で確認できる。
+
 ## 読み上げ結果（NarrationOutcome）の表示
 
 一覧の各行は、`:core:telemetry-log-domain` の `NarrationOutcome` に応じて末尾のアイコン・アクセシビリティ用の説明・前景色を切り替える。

@@ -42,7 +42,7 @@ class TelemetryLogListContentTest {
 
         rule.onNodeWithText("フラッグ").assertExists()
         rule.onNodeWithText("燃料残り周回数").assertExists()
-        rule.onNodeWithText("09:30:20.000").assertExists()
+        rule.onNodeWithText("09:30:20.000・イエローフラッグ").assertExists()
         val telemetryJson = """{"flag":"green","sector1":"clear","sector2":"clear","sector3":"clear"}"""
         rule.onNodeWithText(telemetryJson).assertDoesNotExist()
     }
@@ -60,7 +60,7 @@ class TelemetryLogListContentTest {
                                     createdAt = 1_800_000,
                                     simulator = Simulator.AceWindows,
                                     readoutItemKey = AceWindowsReadoutItemKey.Flag.Root,
-                                    narratedText = "イエローフラッグ",
+                                    narratedText = "",
                                     narrationOutcome = NarrationOutcome.INTERRUPTED,
                                     narrationSource = NarrationSource.AUTO,
                                     telemetryJson = """{"flag":"green"}""",
@@ -71,6 +71,8 @@ class TelemetryLogListContentTest {
         }
 
         rule.onNodeWithText("フラッグ").assertExists()
+        // 文言がないログは時刻だけを表示する
+        rule.onNodeWithText("09:30:00.000").assertExists()
     }
 
     @Test
