@@ -25,5 +25,8 @@ internal fun IracingWindowsAutoReadoutItemDetailContent(itemType: IracingWindows
         IracingWindowsAutoReadoutListItemType.RemainingFuel -> {
             IracingWindowsAutoReadoutRemainingFuelDetailPane()
         }
+
+        // エンジン警告の詳細ペインは未実装。
+        IracingWindowsAutoReadoutListItemType.EngineWarning -> {}
     }
 }

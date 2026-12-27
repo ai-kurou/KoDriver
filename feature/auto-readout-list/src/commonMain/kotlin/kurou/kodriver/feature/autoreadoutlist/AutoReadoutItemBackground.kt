@@ -16,7 +16,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
  * 燃料関連（残量・残り周回数）は燃料缶の画像を使う。
  * 車両接近（LMU・ACE・iRacing）は接近する車両の画像を使う。
  * ピットタイミング（LMU）はピットの画像を使う。
- * 車両故障（LMU）は故障した車両の画像を使う。
+ * 車両故障（LMU）とエンジン警告（iRacing）は故障した車両の画像を使う。
  * FFBクリッピング（LMU・ACE）はホイールベースの画像を使う。
  * ステージ残り距離（ACR）はサーキットの画像を使う。
  */
@@ -24,17 +24,25 @@ internal fun autoReadoutBackground(item: ReadoutItemKey): ReadoutBackground? =
     when (item) {
         is LmuWindowsReadoutItemKey.Flag -> ReadoutBackground.FLAG
         is AceWindowsReadoutItemKey.Flag -> ReadoutBackground.FLAG
-        is IracingWindowsReadoutItemKey.Flag -> ReadoutBackground.FLAG
         is LmuWindowsReadoutItemKey.RemainingVirtualEnergy -> ReadoutBackground.VIRTUAL_ENERGY
         is LmuWindowsReadoutItemKey.VehicleApproach -> ReadoutBackground.VEHICLE_APPROACH
         is AceWindowsReadoutItemKey.VehicleApproach -> ReadoutBackground.VEHICLE_APPROACH
-        is IracingWindowsReadoutItemKey.VehicleApproach -> ReadoutBackground.VEHICLE_APPROACH
         is LmuWindowsReadoutItemKey.PitTiming -> ReadoutBackground.PIT_TIMING
         is LmuWindowsReadoutItemKey.VehicleDamage -> ReadoutBackground.VEHICLE_FAILURE
         is LmuWindowsReadoutItemKey.FfbClipping -> ReadoutBackground.FFB
         is AceWindowsReadoutItemKey.FfbClipping -> ReadoutBackground.FFB
         is AcrWindowsReadoutItemKey.RemainingDistance -> ReadoutBackground.REMAINING_DISTANCE
+        is IracingWindowsReadoutItemKey -> iracingWindowsBackground(item)
         else -> categoryBackground(item)
+    }
+
+private fun iracingWindowsBackground(item: IracingWindowsReadoutItemKey): ReadoutBackground? =
+    when (item) {
+        is IracingWindowsReadoutItemKey.Flag -> ReadoutBackground.FLAG
+        is IracingWindowsReadoutItemKey.VehicleApproach -> ReadoutBackground.VEHICLE_APPROACH
+        is IracingWindowsReadoutItemKey.EngineWarning -> ReadoutBackground.VEHICLE_FAILURE
+        is IracingWindowsReadoutItemKey.MyBestLap -> categoryBackground(item)
+        is IracingWindowsReadoutItemKey.RemainingFuel -> categoryBackground(item)
     }
 
 private fun categoryBackground(item: ReadoutItemKey): ReadoutBackground? =

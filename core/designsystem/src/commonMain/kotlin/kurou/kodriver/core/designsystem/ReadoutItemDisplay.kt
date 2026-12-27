@@ -14,6 +14,7 @@ import kurou.kodriver.core.designsystem.generated.resources.readout_item_ace_yel
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_blue_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_brake_temperature
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_brake_wear
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_engine_warning
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_ffb_clipping
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_full_course_yellow
@@ -239,6 +240,19 @@ private fun acrWindowsStandaloneDisplayName(readoutItemKeyValue: String): String
         }
     }
 
+/** iRacing 固有の項目。 */
+@Composable
+private fun iracingWindowsStandaloneDisplayName(readoutItemKeyValue: String): String? =
+    when (readoutItemKeyValue) {
+        "iracing_windows_auto_engine_warning" -> {
+            stringResource(Res.string.readout_item_engine_warning)
+        }
+
+        else -> {
+            null
+        }
+    }
+
 /** LMU・GT7・ACE・iRacing をまたいで存在する自己ベストラップ・燃料関連の項目。 */
 @Composable
 private fun bestLapAndFuelDisplayName(readoutItemKeyValue: String): String? =
@@ -281,5 +295,6 @@ public fun readoutItemDisplayName(readoutItemKeyValue: String): String =
         ?: lmuStandaloneDisplayName(readoutItemKeyValue)
         ?: aceWindowsStandaloneDisplayName(readoutItemKeyValue)
         ?: acrWindowsStandaloneDisplayName(readoutItemKeyValue)
+        ?: iracingWindowsStandaloneDisplayName(readoutItemKeyValue)
         ?: bestLapAndFuelDisplayName(readoutItemKeyValue)
         ?: readoutItemKeyValue

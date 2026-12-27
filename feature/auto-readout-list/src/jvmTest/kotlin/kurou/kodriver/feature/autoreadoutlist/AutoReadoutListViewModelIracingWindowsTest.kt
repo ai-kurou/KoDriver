@@ -78,6 +78,7 @@ class AutoReadoutListViewModelIracingWindowsTest {
                 listOf<ReadoutItemKey>(
                     key,
                     IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                    IracingWindowsReadoutItemKey.EngineWarning.Root,
                     IracingWindowsReadoutItemKey.RemainingFuel.Root,
                     IracingWindowsReadoutItemKey.MyBestLap.Root,
                 ),
