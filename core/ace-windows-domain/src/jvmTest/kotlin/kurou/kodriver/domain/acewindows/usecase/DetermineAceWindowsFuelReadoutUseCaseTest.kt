@@ -268,6 +268,20 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
     }
 
     @Test
+    fun `閾値をまたぐ揺れでは同じ周回数を再度読み上げない`() {
+        var state = AceWindowsNarratorState()
+
+        val events =
+            listOf(4.5f, 3.99f, 4.01f, 3.99f, 4.01f, 3.98f).flatMap { laps ->
+                val decision = remainingFuelLaps(state = state, laps = laps)
+                state = decision.state
+                decision.events
+            }
+
+        assertEquals(listOf(AceWindowsRemainingFuelLapsWarning(3)), events)
+    }
+
+    @Test
     fun `閾値以下での給油後は増えた周回数を基準に再度1周減るごとに読み上げる`() {
         val first = remainingFuelLaps(state = AceWindowsNarratorState(), laps = 1.5f)
         val refueled = remainingFuelLaps(state = first.state, laps = 3.2f)
