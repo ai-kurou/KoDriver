@@ -64,6 +64,7 @@ import kurou.kodriver.domain.speechrecognition.model.SpeechCommandGuideItem
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.Res
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_brake
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_distance
+import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_engine
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_force_feedback
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_fuel
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_time
@@ -454,6 +455,7 @@ private fun speechCommandGuideCategoryColor(category: ManualReadoutItemCategory)
         ManualReadoutItemCategory.TIME -> colors.categoryTime
         ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
         ManualReadoutItemCategory.FORCE_FEEDBACK -> colors.categoryForceFeedback
+        ManualReadoutItemCategory.ENGINE -> colors.categoryEngine
     }
 }
 
@@ -467,6 +469,7 @@ private fun speechCommandGuideCategoryIcon(category: ManualReadoutItemCategory):
         ManualReadoutItemCategory.TIME -> MaterialSymbols.TIMER
         ManualReadoutItemCategory.DISTANCE -> MaterialSymbols.STRAIGHTEN
         ManualReadoutItemCategory.FORCE_FEEDBACK -> MaterialSymbols.VIBRATION
+        ManualReadoutItemCategory.ENGINE -> MaterialSymbols.CAR_REPAIR
     }
 
 @Composable
@@ -480,6 +483,7 @@ private fun speechCommandGuideCategoryLabel(category: ManualReadoutItemCategory)
             ManualReadoutItemCategory.TIME -> Res.string.speech_command_guide_category_time
             ManualReadoutItemCategory.DISTANCE -> Res.string.speech_command_guide_category_distance
             ManualReadoutItemCategory.FORCE_FEEDBACK -> Res.string.speech_command_guide_category_force_feedback
+            ManualReadoutItemCategory.ENGINE -> Res.string.speech_command_guide_category_engine
         },
     )
 

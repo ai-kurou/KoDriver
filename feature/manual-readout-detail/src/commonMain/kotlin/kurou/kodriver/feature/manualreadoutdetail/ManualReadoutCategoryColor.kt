@@ -17,5 +17,6 @@ internal fun manualReadoutCategoryColor(category: ManualReadoutItemCategory): Co
         ManualReadoutItemCategory.TIME -> colors.categoryTime
         ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
         ManualReadoutItemCategory.FORCE_FEEDBACK -> colors.categoryForceFeedback
+        ManualReadoutItemCategory.ENGINE -> colors.categoryEngine
     }
 }

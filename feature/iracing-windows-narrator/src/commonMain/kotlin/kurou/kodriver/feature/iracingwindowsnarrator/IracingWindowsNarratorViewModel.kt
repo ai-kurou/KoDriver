@@ -368,7 +368,13 @@ internal class IracingWindowsNarratorViewModel(
         val freshTelemetry =
             telemetry?.takeIf { observedAtMs - latestTelemetryReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS }
         return eventProcessor.processManualReadout(
-            event = manualReadoutUseCases.determineReadout.determineManualReadout(set, telemetry, freshTelemetry),
+            event =
+                manualReadoutUseCases.determineReadout.determineManualReadout(
+                    set,
+                    telemetry,
+                    freshTelemetry,
+                    previousEngineWarning,
+                ),
             current = telemetry,
             observedAtMs = observedAtMs,
             playStartSound = playStartSound,

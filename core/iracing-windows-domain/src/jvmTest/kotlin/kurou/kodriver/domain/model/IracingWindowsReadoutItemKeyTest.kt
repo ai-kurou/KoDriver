@@ -118,6 +118,7 @@ class IracingWindowsReadoutItemKeyTest {
             listOf(
                 IracingWindowsReadoutItemKey.RemainingFuel.Root.value,
                 IracingWindowsReadoutItemKey.MyBestLap.Root.value,
+                IracingWindowsReadoutItemKey.EngineWarning.Root.value,
             ),
             iracingWindowsReadoutSpec.manualReadout
                 ?.itemDefinitions

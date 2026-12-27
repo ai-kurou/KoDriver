@@ -80,9 +80,10 @@ private fun iracingWindowsItemCategory(itemId: IracingWindowsReadoutItemKey): Ma
 
         is IracingWindowsReadoutItemKey.RemainingFuel -> ManualReadoutItemCategory.FUEL
 
+        is IracingWindowsReadoutItemKey.EngineWarning -> ManualReadoutItemCategory.ENGINE
+
         is IracingWindowsReadoutItemKey.VehicleApproach,
         is IracingWindowsReadoutItemKey.Flag,
-        is IracingWindowsReadoutItemKey.EngineWarning,
         -> null
     }
 
@@ -99,4 +100,5 @@ internal fun autoReadoutCategoryColor(
         ManualReadoutItemCategory.TIME -> colors.categoryTime
         ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
         ManualReadoutItemCategory.FORCE_FEEDBACK -> colors.categoryForceFeedback
+        ManualReadoutItemCategory.ENGINE -> colors.categoryEngine
     }
