@@ -22,6 +22,7 @@ import kurou.kodriver.feature.gt7ps5autoreadout.remainingfuellapsdetail.gt7Ps5Au
 import kurou.kodriver.feature.gt7ps5autoreadout.tyretemperaturedetail.gt7Ps5AutoReadoutTyreTemperatureDetailModule
 import kurou.kodriver.feature.gt7ps5debugstatedetail.gt7Ps5DebugStateDetailModule
 import kurou.kodriver.feature.gt7ps5narrator.gt7Ps5NarratorModule
+import kurou.kodriver.feature.iracingwindowsautoreadout.enginewarningdetail.iracingWindowsAutoReadoutEngineWarningDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.flagdetail.iracingWindowsAutoReadoutFlagDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.mybestlapdetail.iracingWindowsAutoReadoutMyBestLapDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.remainingfueldetail.iracingWindowsAutoReadoutRemainingFuelDetailModule
@@ -134,6 +135,7 @@ public val featureModules: List<Module> =
         lmuWindowsAutoReadoutPitTimingDetailModule,
         aceWindowsAutoReadoutRemainingFuelDetailModule,
         aceWindowsAutoReadoutFlagDetailModule,
+        iracingWindowsAutoReadoutEngineWarningDetailModule,
         iracingWindowsAutoReadoutFlagDetailModule,
         iracingWindowsAutoReadoutMyBestLapDetailModule,
         iracingWindowsAutoReadoutRemainingFuelDetailModule,

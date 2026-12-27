@@ -2,6 +2,7 @@ package kurou.kodriver.presentation
 
 import androidx.compose.runtime.Composable
 import kurou.kodriver.feature.autoreadoutlist.IracingWindowsAutoReadoutListItemType
+import kurou.kodriver.feature.iracingwindowsautoreadout.enginewarningdetail.IracingWindowsAutoReadoutEngineWarningDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.flagdetail.IracingWindowsAutoReadoutFlagDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.mybestlapdetail.IracingWindowsAutoReadoutMyBestLapDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.remainingfueldetail.IracingWindowsAutoReadoutRemainingFuelDetailPane
@@ -26,7 +27,8 @@ internal fun IracingWindowsAutoReadoutItemDetailContent(itemType: IracingWindows
             IracingWindowsAutoReadoutRemainingFuelDetailPane()
         }
 
-        // エンジン警告の詳細ペインは未実装。
-        IracingWindowsAutoReadoutListItemType.EngineWarning -> {}
+        IracingWindowsAutoReadoutListItemType.EngineWarning -> {
+            IracingWindowsAutoReadoutEngineWarningDetailPane()
+        }
     }
 }
