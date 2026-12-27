@@ -12,7 +12,7 @@ internal data class TestVariable(
 )
 
 internal const val TEST_VAR_HEADER_OFFSET = 128
-internal const val TEST_BUF_LEN = 64
+internal const val TEST_BUF_LEN = 80
 
 /**
  * テスト用に iRacing の共有メモリを組み立てる。
