@@ -95,6 +95,16 @@ private val _selected: StateFlow<String?> = repository.observe()
     .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 ```
 
+### 保存前の値を一時的に持つ UI 状態
+
+操作の結果をすぐ画面に出すために、保存が終わる前の値を ViewModel に持つ場合は、破棄する条件を必ず決める。破棄せずに保存値より優先し続けると、設定のリセットなど保存値側の変更が画面に反映されなくなる。
+
+- 保存値が追いついたら破棄し、以降は保存値を表示する。
+- 保存に失敗した場合も破棄し、保存値の表示に戻す。
+- 続けて操作した場合は、古い操作の完了で新しい値を消さない。
+
+実装例は `OtherThemeDetailViewModel` の `pendingThemeMode`、`AutoReadoutListViewModel` の `_localOrder`。
+
 ## MutableStateFlow の更新
 
 `MutableStateFlow` の値を更新するときは **必ず `update { }` を使うこと**。`.value = ...` の直接代入は競合状態を招く恐れがある。
