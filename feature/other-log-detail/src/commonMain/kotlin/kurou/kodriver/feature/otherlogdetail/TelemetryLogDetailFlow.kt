@@ -33,8 +33,8 @@ internal class TelemetryLogDetailFlow(
 }
 
 /**
- * 読み上げなしになる経路は「本文がない」と「優先度に負けた」の2つで、前者だけが空の本文で保存されるため、
- * 保存済みの本文から理由を判別する。
+ * 読み上げなしになるのは、本文を確定できない（文言がない・音声合成が使えない）場合と、優先度に負けた場合。
+ * 前者だけが空の本文で保存されるため、保存済みの本文から理由を判別する。
  */
 private fun TelemetryLog.toSkipReason(): TelemetryLogDetailSkipReason? =
     when {

@@ -57,14 +57,14 @@ class TelemetryLogDetailContentTest {
             TelemetryLogDetailContent(uiState = uiState.value)
         }
 
-        rule.onNodeWithText("読み上げなし：優先度が低いため").assertExists()
-        rule.onNodeWithText("より優先する読み上げの再生中でした。").assertExists()
+        rule.onNodeWithText("読み上げなし：ほかの読み上げを優先したため").assertExists()
+        rule.onNodeWithText("優先度が同じか高い読み上げの再生中でした。").assertExists()
 
         rule.runOnIdle {
             uiState.value = TelemetryLogDetailUiState(skipReason = TelemetryLogDetailSkipReason.NO_TEXT)
         }
 
-        rule.onNodeWithText("読み上げなし：文言がないため").assertExists()
-        rule.onNodeWithText("読み上げ文言の設定を確認してください。").assertExists()
+        rule.onNodeWithText("読み上げなし：文言がないか、音声合成が使えないため").assertExists()
+        rule.onNodeWithText("読み上げ文言と、端末の音声合成の設定を確認してください。").assertExists()
     }
 }

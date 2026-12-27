@@ -20,9 +20,9 @@ internal enum class TelemetryLogDetailItemKind {
 
 /** 読み上げなし（`NarrationOutcome.SKIPPED`）になった理由。 */
 internal enum class TelemetryLogDetailSkipReason {
-    /** より優先する読み上げがあった。 */
+    /** 優先度が同じか高い読み上げの再生中だった。 */
     PRIORITY,
 
-    /** 読み上げる文言がなかった。 */
+    /** 読み上げる文言がないか、音声合成が使えなかった。 */
     NO_TEXT,
 }
