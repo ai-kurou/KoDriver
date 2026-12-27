@@ -5,7 +5,7 @@
 ## 手動読み上げセットのホットキー
 
 セット詳細で保存した `ManualReadoutSet.hotkeyVirtualKeyCode` は、Windows の
-`ManualReadoutHotkeyRepositoryImpl` が全シミュレーターの設定から観測して登録する。
+`ManualReadoutHotkeyRepositoryImpl` が選択中シミュレーターの設定から観測して登録する（非選択のシミュレーターは登録しないため、同じ組み合わせを使える）。
 押下は `ManualReadoutRequest(simulatorId, setId)` で配信し、LMU・GT7・ACE・ACR・iRacing Narrator はタブからの依頼と
 `merge` して同じ処理へ渡す。自分宛ての保存済みセットの項目と文言を参照し、手動読み上げの判定を使う。
 セット詳細は同じ Repository の登録状態を観測し、競合・失敗時の再試行もセット識別子付きで委譲する。

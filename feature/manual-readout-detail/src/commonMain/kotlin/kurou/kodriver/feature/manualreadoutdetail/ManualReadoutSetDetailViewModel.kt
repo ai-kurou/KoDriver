@@ -37,7 +37,6 @@ internal class ManualReadoutSetDetailViewModel(
     private val observeSets: ObserveManualReadoutSetsUseCase,
     private val updateSet: UpdateManualReadoutSetUseCase,
     private val deleteSet: DeleteManualReadoutSetUseCase,
-    private val observeOtherSimulatorSets: Map<Simulator, ObserveManualReadoutSetsUseCase>,
     private val observeWakeWordHotkey: ObserveWakeWordHotkeyUseCase,
     observeHotkeyRegistrationState: ObserveManualReadoutHotkeyRegistrationStateUseCase,
     private val retryHotkeyRegistration: RetryManualReadoutHotkeyRegistrationUseCase,
@@ -190,7 +189,7 @@ internal class ManualReadoutSetDetailViewModel(
         }
     }
 
-    // OS のホットキーはアプリ全体で共有されるため、ウェイクワードと全シミュレーターのセットとの重複を確認する。
+    // 同時に登録されるのはウェイクワードと選択中シミュレーターのセットだけなので、その範囲の重複を確認する。
     private suspend fun findConflict(
         sets: List<ManualReadoutSet>,
         virtualKeyCode: Int,
@@ -200,40 +199,19 @@ internal class ManualReadoutSetDetailViewModel(
         if (wakeWord.virtualKeyCode == virtualKeyCode && wakeWord.modifiers == modifiers) {
             return ManualReadoutHotkeyConflict.WakeWord
         }
-        return findOtherSetConflict(sets, virtualKeyCode, modifiers)
-    }
-
-    private suspend fun findOtherSetConflict(
-        sets: List<ManualReadoutSet>,
-        virtualKeyCode: Int,
-        modifiers: ManualReadoutHotkeyModifiers,
-    ): ManualReadoutHotkeyConflict.OtherSet? {
-        val ownIndex =
+        val index =
             sets.indexOfFirst {
                 it.id != setId && it.hotkeyVirtualKeyCode == virtualKeyCode && it.hotkeyModifiers == modifiers
             }
-        if (ownIndex >= 0) {
-            return ManualReadoutHotkeyConflict.OtherSet(
+        return if (index < 0) {
+            null
+        } else {
+            ManualReadoutHotkeyConflict.OtherSet(
                 simulator,
-                sets[ownIndex].number.takeIf { it > 0 } ?: (ownIndex + 1),
-                sets[ownIndex].name,
+                sets[index].number.takeIf { it > 0 } ?: (index + 1),
+                sets[index].name,
             )
         }
-        observeOtherSimulatorSets.forEach { (otherSimulator, observeOtherSets) ->
-            val otherSets = observeOtherSets().first()
-            val index =
-                otherSets.indexOfFirst {
-                    it.hotkeyVirtualKeyCode == virtualKeyCode && it.hotkeyModifiers == modifiers
-                }
-            if (index >= 0) {
-                return ManualReadoutHotkeyConflict.OtherSet(
-                    otherSimulator,
-                    otherSets[index].number.takeIf { it > 0 } ?: (index + 1),
-                    otherSets[index].name,
-                )
-            }
-        }
-        return null
     }
 
     fun onRetryHotkeyRegistration() {

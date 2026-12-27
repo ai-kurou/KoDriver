@@ -88,7 +88,6 @@ class ManualReadoutSetDetailWiringTest {
     private val speakText: SpeakTextUseCase = mockk()
     private val hotkeyRepository: ManualReadoutHotkeyRepository = mockk()
     private val repository: ManualReadoutSetPreferencesRepository = mockk()
-    private val otherRepository: ManualReadoutSetPreferencesRepository = mockk()
 
     @Test
     fun `Contentは項目保存と削除と一覧へ戻る通知を配線する`() {
@@ -157,9 +156,6 @@ class ManualReadoutSetDetailWiringTest {
                     single<WakeWordHotkeyPreferencesRepository> { UnassignedWakeWordHotkeyPreferencesRepository() }
                     single<ManualReadoutHotkeyRepository> { hotkeyRepository }
                     single<ManualReadoutSetPreferencesRepository>(named(targetSimulator.id)) { repository }
-                    Simulator.entries.filter { it != targetSimulator }.forEach { simulator ->
-                        single<ManualReadoutSetPreferencesRepository>(named(simulator.id)) { otherRepository }
-                    }
                 },
             )
         }
@@ -228,7 +224,6 @@ class ManualReadoutSetDetailWiringTest {
         val assigned = modified.copy(hotkeyVirtualKeyCode = 0x41)
         val sets = MutableStateFlow(listOf(original))
         every { repository.observeSets() } returns sets
-        every { otherRepository.observeSets() } returns MutableStateFlow(emptyList())
         coEvery { repository.updateSet(assigned) } answers { sets.value = listOf(assigned) }
         coEvery { repository.updateSet(modified) } answers { sets.value = listOf(modified) }
         val owner =
@@ -248,9 +243,6 @@ class ManualReadoutSetDetailWiringTest {
                     single<WakeWordHotkeyPreferencesRepository> { UnassignedWakeWordHotkeyPreferencesRepository() }
                     single<ManualReadoutHotkeyRepository> { hotkeyRepository }
                     single<ManualReadoutSetPreferencesRepository>(named(Simulator.Gt7Ps5.id)) { repository }
-                    Simulator.entries.filter { it != Simulator.Gt7Ps5 }.forEach { simulator ->
-                        single<ManualReadoutSetPreferencesRepository>(named(simulator.id)) { otherRepository }
-                    }
                 },
             )
         }
@@ -280,12 +272,11 @@ class ManualReadoutSetDetailWiringTest {
             rule.onNodeWithText("割り当てを解除").performClick()
             rule.onNodeWithText("割り当てなし").assertIsDisplayed()
             verify(exactly = 4) { repository.observeSets() }
-            verify(exactly = 4) { otherRepository.observeSets() }
             coVerify(exactly = 1) { repository.updateSet(assigned) }
             coVerify(exactly = 2) { repository.updateSet(modified) }
             verify(exactly = 1) { hotkeyRepository.registrationStateStream(Simulator.Gt7Ps5, "target") }
             coVerify(exactly = 1) { hotkeyRepository.retryRegistration(Simulator.Gt7Ps5, "target") }
-            confirmVerified(repository, otherRepository, hotkeyRepository)
+            confirmVerified(repository, hotkeyRepository)
         } finally {
             owner.viewModelStore.clear()
             stopKoin()
