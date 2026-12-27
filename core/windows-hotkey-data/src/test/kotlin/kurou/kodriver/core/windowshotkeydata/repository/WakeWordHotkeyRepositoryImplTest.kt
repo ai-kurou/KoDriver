@@ -172,9 +172,10 @@ private class RecordingSource(
     override fun observe(hotkey: GlobalHotkey): Flow<GlobalHotkeyEvent> =
         flow {
             requested.add(hotkey)
-            failure?.let { throw it }
             try {
                 emit(GlobalHotkeyEvent.Registration(state))
+                // 実際の GetMessage 失敗と同じく、登録結果を流した後に例外を投げる。
+                failure?.let { throw it }
                 events.collect { emit(it) }
                 awaitCancellation()
             } finally {

@@ -330,9 +330,10 @@ private class ManualRecordingSource(
         flow {
             hotkeys.add(hotkey)
             requested.add(hotkey.virtualKeyCode)
-            failures[hotkey.virtualKeyCode]?.let { throw it }
             try {
                 emit(GlobalHotkeyEvent.Registration(state))
+                // 実際の GetMessage 失敗と同じく、登録結果を流した後に例外を投げる。
+                failures[hotkey.virtualKeyCode]?.let { throw it }
                 events.collect { (key, event) -> if (key == hotkey.virtualKeyCode) emit(event) }
             } finally {
                 released.add(hotkey.virtualKeyCode)
