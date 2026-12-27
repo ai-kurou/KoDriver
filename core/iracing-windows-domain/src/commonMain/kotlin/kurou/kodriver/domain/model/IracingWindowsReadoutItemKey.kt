@@ -53,9 +53,11 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
     public sealed interface EngineWarning : IracingWindowsReadoutItemKey {
         public data object Root : EngineWarning, TopLevel {
             override val value: String = "iracing_windows_auto_engine_warning"
-            override val autoReadoutEnabledDefault: Boolean = true
+
+            // エンジン警告は既定でOFF。読み上げとキューは利用者が有効にしたときだけ動く。
+            override val autoReadoutEnabledDefault: Boolean = false
             override val startSoundEnabledDefault: Boolean = true
-            override val queueEnabledDefault: Boolean? = true
+            override val queueEnabledDefault: Boolean? = false
         }
 
         public data object WaterTemperature : EngineWarning {
