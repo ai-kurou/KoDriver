@@ -143,9 +143,14 @@ PROMPT
 schema='{"type":"object","additionalProperties":false,"properties":{"status":{"type":"string","enum":["completed","blocked"]},"summary":{"type":"string","minLength":1},"issues":{"type":"array","items":{"type":"object","additionalProperties":false,"properties":{"title":{"type":"string","minLength":1},"body":{"type":"string","minLength":1}},"required":["title","body"]}}},"required":["status","summary","issues"]}'
 
 exit_code=0
+# 実行するMacのユーザー設定（~/.claude/settings.json 等）・claude.ai コネクタを無人バッチに持ち込まないため、
+# プロジェクト・ローカルの設定源のみ読み込み、MCP は --mcp-config 指定のもの以外を使わない。
+# CLAUDE.md と自動メモリは重複起票の判断に使うため --safe-mode は使わない。
 claude -p "${prompt}" \
+  --setting-sources project,local \
+  --strict-mcp-config \
   --allowedTools "${allowed_tools}" \
-  --disallowedTools "Edit,Write" \
+  --disallowedTools "Edit,Write,RemoteTrigger,CronCreate,SendMessage" \
   --permission-mode dontAsk \
   --model sonnet --effort medium \
   --output-format json --json-schema "${schema}" \

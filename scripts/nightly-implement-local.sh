@@ -128,7 +128,8 @@ process_issue() {
   rm -f "${status_file}" "${commit_message_file}" "${pr_title_file}" "${pr_body_file}"
 
   set +e
-  (cd "${worktree_dir}" && claude -p "$(cat <<PROMPT
+  # 実行Macのユーザー設定・claude.ai コネクタを無人バッチに持ち込まないため、プロジェクト・ローカルの設定源のみ読み込み、MCP は指定のもの以外を使わない
+  (cd "${worktree_dir}" && claude -p --setting-sources project,local --strict-mcp-config "$(cat <<PROMPT
 KoDriverリポジトリの夜間バッチ処理として、GitHub issue #${issue_number}（${issue_url}）を実装してください。
 このステップでは実装（コード変更・テスト追加）とPR用文言の下書きまでを行い、\`./gradlew preSubmitChecks\` の実行・コミット・プッシュ・PR作成は行わない（それらは実装完了後、このスクリプトの後続処理が機械的に行う）。
 
@@ -232,7 +233,8 @@ PROMPT
     rm -f "${presubmit_log}"
 
     set +e
-    (cd "${worktree_dir}" && claude -p "$(cat <<PROMPT
+    # 実行Macのユーザー設定・claude.ai コネクタを無人バッチに持ち込まないため、プロジェクト・ローカルの設定源のみ読み込み、MCP は指定のもの以外を使わない
+    (cd "${worktree_dir}" && claude -p --setting-sources project,local --strict-mcp-config "$(cat <<PROMPT
 KoDriverリポジトリの夜間バッチ処理として、GitHub issue #${issue_number}（${issue_url}）を実装しましたが、\`./gradlew preSubmitChecks\` が失敗しました。失敗の原因を修正してください（修正は ${fix_attempts}/${MAX_PRESUBMIT_FIX_ATTEMPTS} 回目）。
 
 - \`./gradlew preSubmitChecks\` の実行・コミット・プッシュ・PR作成は行わない（それらは後続処理が機械的に行う）。
