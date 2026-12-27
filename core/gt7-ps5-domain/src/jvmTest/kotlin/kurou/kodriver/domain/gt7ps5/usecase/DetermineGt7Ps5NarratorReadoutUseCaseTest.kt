@@ -384,54 +384,6 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
     }
 
     @Test
-    fun `周回数が同じか増加した場合は自己ベストをリセットしない`() {
-        for (currentLap in listOf(5, 6)) {
-            val decision =
-                useCase.determineMyBestLap(
-                    state =
-                        Gt7Ps5NarratorState(
-                            personalBestMs = 89_000,
-                            previousBestLapTimeMs = 99_000,
-                            previousLapCount = 5,
-                        ),
-                    telemetry = telemetry(bestLapTimeMs = 98_000, lapCount = currentLap),
-                    settings = settings(),
-                )
-
-            assertEquals(emptyList<SpeechEvent>(), decision.events)
-            assertEquals(89_000, decision.state.personalBestMs)
-            assertEquals(98_000, decision.state.previousBestLapTimeMs)
-            assertEquals(currentLap, decision.state.previousLapCount)
-        }
-    }
-
-    @Test
-    fun `自己ベスト判定の各経路で現在の周回数を記録する`() {
-        val initialState = Gt7Ps5NarratorState(previousBestLapTimeMs = 90_000, previousLapCount = 1)
-        val cases =
-            listOf<Triple<Gt7Ps5NarratorState, Int, Map<ReadoutItemKey, Boolean>>>(
-                Triple(Gt7Ps5NarratorState(), 89_000, emptyMap()),
-                Triple(initialState, 0, emptyMap()),
-                Triple(initialState, 90_000, emptyMap()),
-                Triple(initialState.copy(personalBestMs = 88_000), 89_000, emptyMap()),
-                Triple(initialState, 89_000, mapOf(Gt7Ps5ReadoutItemKey.MyBestLap.Root to false)),
-                Triple(initialState, 89_000, mapOf(Gt7Ps5ReadoutItemKey.MyBestLap.DetailEnabled to false)),
-                Triple(initialState, 89_000, emptyMap()),
-            )
-        for ((state, current, enabledStates) in cases) {
-            val decision =
-                useCase.determineMyBestLap(
-                    state = state,
-                    telemetry = telemetry(bestLapTimeMs = current, lapCount = 2),
-                    settings = settings(enabledStates = enabledStates),
-                )
-
-            assertEquals(current, decision.state.previousBestLapTimeMs)
-            assertEquals(2, decision.state.previousLapCount)
-        }
-    }
-
-    @Test
     fun `enabledStatesが空でも例外にならずデフォルトtrueで読み上げる`() {
         val initialDecision =
             useCase.determineMyBestLap(
@@ -460,6 +412,18 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             }
 
         assertEquals(emptyList(), events)
+    }
+
+    @Test
+    fun `Intの上限値は自己ベストの更新とみなさない`() {
+        val decision =
+            useCase.determineMyBestLap(
+                state = Gt7Ps5NarratorState(previousBestLapTimeMs = 0),
+                telemetry = telemetry(bestLapTimeMs = Int.MAX_VALUE),
+                settings = settings(),
+            )
+
+        assertTrue(decision.events.isEmpty())
     }
 
     @Test
@@ -495,24 +459,6 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
     }
 
     @Test
-    fun `ベストラップタイムが0以下なら自己ベストラップを読み上げない`() {
-        val first =
-            useCase.determineMyBestLap(
-                state = Gt7Ps5NarratorState(),
-                telemetry = telemetry(bestLapTimeMs = 90_000),
-                settings = settings(),
-            )
-        val second =
-            useCase.determineMyBestLap(
-                state = first.state,
-                telemetry = telemetry(bestLapTimeMs = 0),
-                settings = settings(),
-            )
-
-        assertTrue(second.events.isEmpty())
-    }
-
-    @Test
     fun `前回のベストラップタイムが0以下でも更新条件を満たせば自己ベストラップを読み上げる`() {
         val first =
             useCase.determineMyBestLap(
@@ -528,49 +474,6 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             )
 
         assertEquals(listOf(Gt7Ps5MyBestLap(89_000)), second.events)
-    }
-
-    @Test
-    fun `前回より遅いラップタイムでは読み上げない`() {
-        val first =
-            useCase.determineMyBestLap(
-                state = Gt7Ps5NarratorState(),
-                telemetry = telemetry(bestLapTimeMs = 90_000),
-                settings = settings(),
-            )
-        val second =
-            useCase.determineMyBestLap(
-                state = first.state,
-                telemetry = telemetry(bestLapTimeMs = 91_000),
-                settings = settings(),
-            )
-
-        assertTrue(second.events.isEmpty())
-    }
-
-    @Test
-    fun `既に記録している自己ベストより遅ければ読み上げない`() {
-        val first =
-            useCase.determineMyBestLap(
-                state = Gt7Ps5NarratorState(),
-                telemetry = telemetry(bestLapTimeMs = 90_000),
-                settings = settings(),
-            )
-        val second =
-            useCase.determineMyBestLap(
-                state = first.state,
-                telemetry = telemetry(bestLapTimeMs = 89_000),
-                settings = settings(),
-            )
-
-        val third =
-            useCase.determineMyBestLap(
-                state = second.state.copy(previousBestLapTimeMs = 95_000),
-                telemetry = telemetry(bestLapTimeMs = 90_000),
-                settings = settings(),
-            )
-
-        assertTrue(third.events.isEmpty())
     }
 
     @Test

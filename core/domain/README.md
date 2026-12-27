@@ -10,6 +10,8 @@
 GT7・ACE・LMU はすべて移動済み。
 `:core:domain` は共通 `ReadoutItemKey` インターフェースと `ReadoutItemKeyRegistry` を提供する。シミュレーター別の sealed key、キー一覧 `*ReadoutItemKeys.kt`、および `*ReadoutDefaults.kt` は各 simulator domain に置く。キーを追加する際は、そのモジュールの `*ReadoutItemKeys.kt` にも登録する。`SpeechEvent` はシミュレーター別ドメインモジュールで実装し、手動読み上げ項目定義は各シミュレーターのドメインモジュール、simulatorId 集約は `:feature:manual-readout-detail` に置く。
 
+自己ベストラップの更新判定（最速値の記録・0からの復帰・周回数が減ったときのリセット）は `determineMyBestLapState` に共通化している。読み上げの有効・無効の確認やイベントの生成などシミュレーター固有の分岐は各 simulator domain に置く。
+
 手動の「燃料残り周回数」の仕様は [`core/lmu-windows-domain/README.md`](../../core/lmu-windows-domain/README.md) を参照。
 
 手動の「クラス内前後車とのギャップ」の仕様は [`core/lmu-windows-domain/README.md`](../../core/lmu-windows-domain/README.md) を参照。

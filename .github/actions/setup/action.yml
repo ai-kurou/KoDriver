@@ -1,6 +1,11 @@
 name: Setup build environment
 description: Configure Java and Gradle
 
+inputs:
+  cache-read-only:
+    description: Gradle のキャッシュを復元するだけにするか。保存するジョブだけ 'false' を指定する
+    default: 'true'
+
 runs:
   using: composite
   steps:
@@ -9,8 +14,15 @@ runs:
         distribution: temurin
         java-version: 17
 
+    # ジョブごとにキャッシュを持つと合計が GitHub の上限（10GB）を超えるため、OS ごとに1つのキャッシュを全ジョブで共有する。
+    # 保存するのは on-main-merge.yml の cache-warmup（Linux）と windows-build（Windows）だけ。
+    - name: Share one Gradle cache across jobs
+      shell: bash
+      run: echo "GRADLE_BUILD_ACTION_CACHE_KEY_JOB=kodriver-shared" >> "$GITHUB_ENV"
+
     - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
+        cache-read-only: ${{ inputs.cache-read-only }}
         # Voskモデルのzip(prepareVoskModelの取得結果)も保存し、毎回の再ダウンロードを避ける
         gradle-home-cache-includes: |
           caches

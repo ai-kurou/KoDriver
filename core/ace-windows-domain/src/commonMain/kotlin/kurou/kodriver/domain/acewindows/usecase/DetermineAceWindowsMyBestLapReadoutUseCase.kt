@@ -3,7 +3,9 @@ package kurou.kodriver.domain.acewindows.usecase
 import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.engine.AceWindowsMyBestLap
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.MyBestLapState
 import kurou.kodriver.domain.model.readoutEnabled
+import kurou.kodriver.domain.usecase.determineMyBestLapState
 
 /**
  * ACE の自己ベストラップ更新から、今回読み上げるべき音声イベントを決定する UseCase。
@@ -24,26 +26,25 @@ public class DetermineAceWindowsMyBestLapReadoutUseCase {
     ): AceWindowsNarratorReadoutDecision {
         val current = data.bestLapTimeMs
         val currentLap = data.currentLap
-        val sessionState =
-            if (state.previousLapCount != null && currentLap < state.previousLapCount) {
-                state.copy(personalBestMs = Int.MAX_VALUE, previousBestLapTimeMs = null)
-            } else {
-                state
-            }
-        // 読み上げの有無にかかわらず観測した最速値を記録し、0からの復帰を更新と誤認しないようにする。
-        val personalBestMs =
-            if (current > 0) minOf(sessionState.personalBestMs, current) else sessionState.personalBestMs
+        val decision =
+            determineMyBestLapState(
+                state =
+                    MyBestLapState(
+                        previousBestLapTimeMs = state.previousBestLapTimeMs?.toLong(),
+                        personalBestMs = state.personalBestMs.takeIf { it != Int.MAX_VALUE }?.toLong(),
+                        previousLapCount = state.previousLapCount,
+                    ),
+                // Int の上限値は未記録を表すため、更新の対象にしない。
+                currentBestLapTimeMs = current.takeIf { it != Int.MAX_VALUE }?.toLong() ?: 0L,
+                currentLapCount = currentLap,
+            )
         val observedState =
-            sessionState.copy(
-                personalBestMs = personalBestMs,
+            state.copy(
+                personalBestMs = decision.state.personalBestMs?.toInt() ?: Int.MAX_VALUE,
                 previousBestLapTimeMs = current,
                 previousLapCount = currentLap,
             )
-        // 初回観測の値は、このアプリが更新を確認したものではないため読み上げない。
-        if (sessionState.previousBestLapTimeMs == null) {
-            return AceWindowsNarratorReadoutDecision(observedState, emptyList())
-        }
-        if (current <= 0 || current >= sessionState.personalBestMs) {
+        if (!decision.improved) {
             return AceWindowsNarratorReadoutDecision(observedState, emptyList())
         }
         if (!settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.MyBestLap.Root) ||

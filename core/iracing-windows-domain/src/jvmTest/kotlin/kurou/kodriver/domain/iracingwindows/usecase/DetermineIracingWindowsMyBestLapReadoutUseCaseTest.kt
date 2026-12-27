@@ -65,6 +65,13 @@ class DetermineIracingWindowsMyBestLapReadoutUseCaseTest {
     }
 
     @Test
+    fun `ミリ秒換算がIntの上限になる値は更新とみなさない`() {
+        val result = run(listOf(-1f to 1, Float.MAX_VALUE to 2))
+
+        assertEquals(listOf(emptyList<Int>(), emptyList()), result)
+    }
+
+    @Test
     fun `周回番号が戻ると前のセッションのベストを破棄する`() {
         val result = run(listOf(-1f to 1, 80f to 2, -1f to 0, 90f to 2))
 
