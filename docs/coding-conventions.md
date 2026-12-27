@@ -103,7 +103,7 @@ private val _selected: StateFlow<String?> = repository.observe()
 - 保存に失敗した場合も破棄し、保存値の表示に戻す。
 - 続けて操作した場合は、古い操作の完了で新しい値を消さない。
 
-実装例は `OtherThemeDetailViewModel` の `pendingThemeMode`、`AutoReadoutListViewModel` の `_localOrder`。
+実装例は `OtherThemeDetailViewModel` の `pendingThemeMode`、`AutoReadoutListViewModel` の `_localOrder`、デバッグ状態詳細画面のカード順を扱う `DebugStateCardOrderFlow`。
 
 ## MutableStateFlow の更新
 

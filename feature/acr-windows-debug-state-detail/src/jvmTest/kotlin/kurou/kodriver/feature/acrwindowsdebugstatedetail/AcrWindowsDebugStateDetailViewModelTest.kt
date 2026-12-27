@@ -87,6 +87,18 @@ class AcrWindowsDebugStateDetailViewModelTest {
         }
 
     @Test
+    fun `並べ替えの保存後は保存値の変更に追従する`() =
+        runTest {
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            viewModel.moveCard(0, 1)
+
+            cardOrderRepository.order.value = AcrWindowsDebugStateCardKey.entries.reversed().map { it.name }
+
+            assertEquals(AcrWindowsDebugStateCardKey.entries.reversed(), viewModel.uiState.value.cardOrder)
+        }
+
+    @Test
     fun `受信が3秒途絶えたら未取得に戻しどれかを受信すると保持していた値ごと復帰する`() =
         runTest {
             val viewModel = createViewModel()
