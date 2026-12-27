@@ -21,6 +21,7 @@ import kurou.kodriver.domain.debug.usecase.ObserveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.debug.usecase.RequestDebugReadoutUseCase
 import kurou.kodriver.domain.debug.usecase.ResolveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.debug.usecase.SaveDebugStateCardOrderUseCase
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
@@ -56,6 +57,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
             statusRepository.status.emit(status)
             assertEquals(status, viewModel.uiState.value.status)
             assertEquals(IracingWindowsFlagData(emptySet()), viewModel.uiState.value.flag)
+            assertEquals(IracingWindowsEngineWarningData(emptySet()), viewModel.uiState.value.engineWarning)
             assertEquals(
                 setOf(
                     IracingWindowsDebugStateCardKey.SIMULATOR,
@@ -63,6 +65,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
                     IracingWindowsDebugStateCardKey.FLAG,
                     IracingWindowsDebugStateCardKey.TRACK_STATE,
                     IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT,
+                    IracingWindowsDebugStateCardKey.ENGINE_WARNING,
                 ),
                 viewModel.uiState.value.enabledCardKeys,
             )
@@ -116,6 +119,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
                     IracingWindowsDebugStateCardKey.FUEL,
                     IracingWindowsDebugStateCardKey.TRACK_STATE,
                     IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT,
+                    IracingWindowsDebugStateCardKey.ENGINE_WARNING,
                 )
             assertEquals(expected, viewModel.uiState.value.cardOrder)
             assertEquals(expected.map { it.name }, cardOrderRepository.order.value)
