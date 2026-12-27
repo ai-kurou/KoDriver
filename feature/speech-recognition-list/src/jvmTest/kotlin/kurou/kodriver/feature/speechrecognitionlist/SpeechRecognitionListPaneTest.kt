@@ -229,7 +229,7 @@ class SpeechRecognitionListPaneTest {
     }
 
     @Test
-    fun `FFBの見出しと項目名と語句を表示する`() {
+    fun `FFBとエンジンの見出しと項目名と語句を表示する`() {
         rule.setContent {
             KoDriverTheme {
                 SpeechRecognitionListPaneContent(
@@ -240,13 +240,17 @@ class SpeechRecognitionListPaneTest {
                                     ManualReadoutItemCategory.FORCE_FEEDBACK,
                                     listOf(SpeechCommandGuideItem("ffb", "FFB出力", listOf("エフエフビー"))),
                                 ),
+                                SpeechCommandGuideGroup(
+                                    ManualReadoutItemCategory.ENGINE,
+                                    listOf(SpeechCommandGuideItem("engine", "エンジン警告", listOf("エンジンの状態"))),
+                                ),
                             ),
                     ),
                 )
             }
         }
 
-        listOf("FFB", "FFB出力", "エフエフビー").forEach {
+        listOf("FFB", "FFB出力", "エフエフビー", "エンジン", "エンジン警告", "エンジンの状態").forEach {
             rule.onNodeWithText(it, useUnmergedTree = true).assertExists()
         }
     }

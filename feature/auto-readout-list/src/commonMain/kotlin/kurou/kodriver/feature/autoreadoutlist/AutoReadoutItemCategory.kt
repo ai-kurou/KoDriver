@@ -77,8 +77,14 @@ private fun acrWindowsItemCategory(itemId: AcrWindowsReadoutItemKey): ManualRead
 private fun iracingWindowsItemCategory(itemId: IracingWindowsReadoutItemKey): ManualReadoutItemCategory? =
     when (itemId) {
         is IracingWindowsReadoutItemKey.MyBestLap -> ManualReadoutItemCategory.TIME
+
         is IracingWindowsReadoutItemKey.RemainingFuel -> ManualReadoutItemCategory.FUEL
-        is IracingWindowsReadoutItemKey.VehicleApproach, is IracingWindowsReadoutItemKey.Flag -> null
+
+        is IracingWindowsReadoutItemKey.EngineWarning -> ManualReadoutItemCategory.ENGINE
+
+        is IracingWindowsReadoutItemKey.VehicleApproach,
+        is IracingWindowsReadoutItemKey.Flag,
+        -> null
     }
 
 /** 手動タブ・音声タブと同じ、読み上げカテゴリ専用の拡張カラー。 */
@@ -94,4 +100,5 @@ internal fun autoReadoutCategoryColor(
         ManualReadoutItemCategory.TIME -> colors.categoryTime
         ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
         ManualReadoutItemCategory.FORCE_FEEDBACK -> colors.categoryForceFeedback
+        ManualReadoutItemCategory.ENGINE -> colors.categoryEngine
     }

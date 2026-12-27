@@ -9,6 +9,7 @@ public enum class ManualReadoutItemCategory {
     TIME,
     DISTANCE,
     FORCE_FEEDBACK,
+    ENGINE,
 }
 
 /**
@@ -51,6 +52,9 @@ public enum class ManualReadoutValueKind {
 
     /** FFB 出力の割合（％）。 */
     FFB_OUTPUT,
+
+    /** 出ているエンジン警告の名前。 */
+    ENGINE_WARNINGS,
 }
 
 /**

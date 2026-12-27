@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * iRacing の状態。共有メモリのヘッダーの `status`・最新バッファの `tickCount` と、
- * 変数 `SessionState`・`IsOnTrack`・`IsInGarage`・`OnPitRoad`・`SessionFlags`・`CarLeftRight` から作る。
+ * 変数 `SessionState`・`IsOnTrack`・`IsInGarage`・`OnPitRoad`・`SessionFlags`・`CarLeftRight`・`EngineWarnings` から作る。
  * 共有メモリに変数がない場合は、型ごとの初期値（false・0・[IracingWindowsSessionState.INVALID]）になる。
  */
 @Serializable
@@ -21,6 +21,8 @@ public data class IracingWindowsStatusData(
     val sessionFlags: Int,
     /** `CarLeftRight`（左右の並走車）。旧版のサーバーは配信しないため、既定値を持つ。 */
     val carLeftRight: IracingWindowsCarLeftRight = IracingWindowsCarLeftRight.OFF,
+    /** `EngineWarnings`（`irsdk_EngineWarnings`）のビット値そのまま。旧版のサーバーは配信しないため、既定値を持つ。 */
+    val engineWarnings: Int = 0,
 )
 
 /** 変数 `CarLeftRight`（`irsdk_CarLeftRight`）。 */

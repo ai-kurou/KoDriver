@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.debug.repository.DebugReadoutRequestRepository
 import kurou.kodriver.domain.debug.repository.DebugStateCardOrderPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
@@ -209,6 +210,29 @@ class IracingWindowsDebugStateDetailPaneTest {
     }
 
     @Test
+    fun `エンジン警告カードは立っている警告をすべて表示しなければ警告なしにする`() {
+        val state = mutableStateOf(filledUiState(status = status().copy(engineWarnings = -1)))
+        rule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                    IracingWindowsDebugStateDetailPaneContent(
+                        uiState = state.value.copy(cardOrder = listOf(IracingWindowsDebugStateCardKey.ENGINE_WARNING)),
+                        canNavigateBack = false,
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        listOf("水温警告", "燃圧警告", "油圧警告", "油温警告").forEach { rule.onNodeWithText(it).assertExists() }
+        rule.onNodeWithText("警告なし").assertDoesNotExist()
+
+        state.value = filledUiState(status = status().copy(engineWarnings = 0))
+        rule.onNodeWithText("警告なし").assertExists()
+        rule.onNodeWithText("水温警告").assertDoesNotExist()
+    }
+
+    @Test
     fun `Koinモジュールから解決したViewModelで画面を表示する`() {
         val statusRepository = FakeIracingWindowsStatusRepository()
         val telemetryRepository = FakeIracingWindowsTelemetryRepository()
@@ -247,6 +271,7 @@ class IracingWindowsDebugStateDetailPaneTest {
     ) = IracingWindowsDebugStateDetailUiState(
         status = status,
         flag = IracingWindowsFlagData.fromSessionFlags(status.sessionFlags),
+        engineWarning = IracingWindowsEngineWarningData.fromEngineWarnings(status.engineWarnings),
         telemetry = telemetry,
         enabledCardKeys = IracingWindowsDebugStateCardKey.entries.toSet(),
     )

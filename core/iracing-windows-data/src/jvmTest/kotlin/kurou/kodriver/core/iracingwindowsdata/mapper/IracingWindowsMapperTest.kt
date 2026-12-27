@@ -29,6 +29,7 @@ class IracingWindowsMapperTest {
                 onPitRoad = true,
                 sessionFlags = 0x0001_0004,
                 carLeftRight = IracingWindowsCarLeftRight.CAR_LEFT_RIGHT,
+                engineWarnings = 0x0011,
             ),
             IracingWindowsMapper.mapStatus(frame),
         )
@@ -78,6 +79,7 @@ class IracingWindowsMapperTest {
                 onPitRoad = false,
                 sessionFlags = 0,
                 carLeftRight = IracingWindowsCarLeftRight.OFF,
+                engineWarnings = 0,
             ),
             IracingWindowsMapper.mapStatus(frame),
         )

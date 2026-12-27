@@ -26,5 +26,9 @@ class IracingWindowsItemIconTest {
             MaterialSymbols.LOCAL_GAS_STATION,
             iracingWindowsItemIcon(IracingWindowsReadoutItemKey.RemainingFuel.Root),
         )
+        assertEquals(
+            MaterialSymbols.CAR_REPAIR,
+            iracingWindowsItemIcon(IracingWindowsReadoutItemKey.EngineWarning.Root),
+        )
     }
 }

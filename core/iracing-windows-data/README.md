@@ -16,7 +16,8 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 - `IracingWindowsVehicleApproachReadoutTextPreferences`（`iracing_windows_auto_vehicle_approach_readout_text_preferences.pb`）: 車両接近の5状況の自由文言。
 - `MyBestLapPreferences`（`iracing_windows_auto_my_best_lap_preferences.pb`）: 自己ベストラップ更新の自由文言。
 - `IracingWindowsRemainingFuelPreferences`（`iracing_windows_auto_remaining_fuel_preferences.pb`）: 燃料残量の残量閾値と自由文言。
-- `IracingWindowsAutoReadoutSettingsResetter`: 上の6つを既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
+- `IracingWindowsEngineWarningPreferences`（`iracing_windows_auto_engine_warning_preferences.pb`）: エンジン警告4種の ON/OFF と自由文言。
+- `IracingWindowsAutoReadoutSettingsResetter`: 上の7つを既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
 - DataStore の共通実装は `:core:datastore` を使い、`captureError` を渡す薄いラッパーを `DataStoreHelpers.kt` に置く（ACE と同じ構成）。
 
 ## 共有メモリ読み取り（JVM）

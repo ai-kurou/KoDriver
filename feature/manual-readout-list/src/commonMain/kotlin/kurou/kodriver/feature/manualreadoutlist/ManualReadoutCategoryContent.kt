@@ -25,6 +25,7 @@ import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_brake
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_distance
+import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_engine
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_force_feedback
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_fuel
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_time
@@ -47,6 +48,7 @@ internal fun manualReadoutCategoryColor(category: ManualReadoutItemCategory): Co
         ManualReadoutItemCategory.TIME -> colors.categoryTime
         ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
         ManualReadoutItemCategory.FORCE_FEEDBACK -> colors.categoryForceFeedback
+        ManualReadoutItemCategory.ENGINE -> colors.categoryEngine
     }
 }
 
@@ -59,6 +61,7 @@ internal fun manualReadoutCategoryIcon(category: ManualReadoutItemCategory): Sym
         ManualReadoutItemCategory.TIME -> MaterialSymbols.TIMER
         ManualReadoutItemCategory.DISTANCE -> MaterialSymbols.STRAIGHTEN
         ManualReadoutItemCategory.FORCE_FEEDBACK -> MaterialSymbols.VIBRATION
+        ManualReadoutItemCategory.ENGINE -> MaterialSymbols.CAR_REPAIR
     }
 
 @Composable
@@ -72,6 +75,7 @@ internal fun manualReadoutCategoryLabel(category: ManualReadoutItemCategory): St
             ManualReadoutItemCategory.TIME -> Res.string.manual_readout_category_time
             ManualReadoutItemCategory.DISTANCE -> Res.string.manual_readout_category_distance
             ManualReadoutItemCategory.FORCE_FEEDBACK -> Res.string.manual_readout_category_force_feedback
+            ManualReadoutItemCategory.ENGINE -> Res.string.manual_readout_category_engine
         },
     )
 

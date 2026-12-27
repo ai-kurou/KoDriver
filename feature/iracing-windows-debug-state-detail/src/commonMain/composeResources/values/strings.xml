@@ -58,4 +58,10 @@
     <string name="debug_state_car_left_right_two_left">左に2台</string>
     <string name="debug_state_car_left_right_two_right">右に2台</string>
     <string name="debug_state_car_left_right_unknown">不明</string>
+    <string name="debug_state_engine_warning_title">エンジン警告</string>
+    <string name="debug_state_engine_warning_none">警告なし</string>
+    <string name="debug_state_engine_warning_water_temperature">水温警告</string>
+    <string name="debug_state_engine_warning_fuel_pressure">燃圧警告</string>
+    <string name="debug_state_engine_warning_oil_pressure">油圧警告</string>
+    <string name="debug_state_engine_warning_oil_temperature">油温警告</string>
 </resources>

@@ -9,6 +9,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.engine.DebugReadoutText
+import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
@@ -17,6 +18,8 @@ import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
@@ -432,6 +435,44 @@ class IracingWindowsNarratorEventProcessorTest {
             coVerify(exactly = 1) { repository.saveTelemetryLog(voice) }
             coVerify(exactly = 1) { repository.saveTelemetryLog(spoken) }
             coVerify(exactly = 1) { repository.saveTelemetryLog(skipped) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `エンジン警告は直前と現在の警告をログに保存して読み上げる`() =
+        runTest {
+            val engineRoot = IracingWindowsReadoutItemKey.EngineWarning.Root
+            val event = IracingWindowsEngineWarningSpeechEvent(IracingWindowsEngineWarningType.OIL_PRESSURE)
+
+            fun log(json: String) =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    engineRoot,
+                    "油圧",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    json,
+                )
+            val first = log("""{"previousWarnings":null,"currentWarnings":["OIL_PRESSURE"],"observedAtMs":5}""")
+            val second = log("""{"previousWarnings":[],"currentWarnings":["OIL_PRESSURE"],"observedAtMs":5}""")
+            val current = IracingWindowsEngineWarningData(setOf(IracingWindowsEngineWarningType.OIL_PRESSURE))
+            coEvery { repository.saveTelemetryLog(first) } just Runs
+            coEvery { repository.saveTelemetryLog(second) } just Runs
+            val processor = processor { "油圧" }
+
+            processor.processEngineWarning(null, current, listOf(event), listOf(engineRoot), emptyMap(), 5L)
+            processor.processEngineWarning(
+                IracingWindowsEngineWarningData(emptySet()),
+                current,
+                listOf(event),
+                listOf(engineRoot),
+                emptyMap(),
+                5L,
+            )
+
+            coVerify(exactly = 1) { repository.saveTelemetryLog(first) }
+            coVerify(exactly = 1) { repository.saveTelemetryLog(second) }
             confirmVerified(repository)
         }
 }

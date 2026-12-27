@@ -50,6 +50,31 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
         }
     }
 
+    public sealed interface EngineWarning : IracingWindowsReadoutItemKey {
+        public data object Root : EngineWarning, TopLevel {
+            override val value: String = "iracing_windows_auto_engine_warning"
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
+        }
+
+        public data object WaterTemperature : EngineWarning {
+            override val value: String = "iracing_windows_auto_engine_warning_water_temperature"
+        }
+
+        public data object FuelPressure : EngineWarning {
+            override val value: String = "iracing_windows_auto_engine_warning_fuel_pressure"
+        }
+
+        public data object OilPressure : EngineWarning {
+            override val value: String = "iracing_windows_auto_engine_warning_oil_pressure"
+        }
+
+        public data object OilTemperature : EngineWarning {
+            override val value: String = "iracing_windows_auto_engine_warning_oil_temperature"
+        }
+    }
+
     public sealed interface Flag : IracingWindowsReadoutItemKey {
         public data object Root : Flag, TopLevel {
             override val value: String = "iracing_windows_auto_flag"

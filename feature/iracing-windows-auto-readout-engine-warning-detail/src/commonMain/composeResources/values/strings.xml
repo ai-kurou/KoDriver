@@ -1,0 +1,12 @@
+<resources>
+    <string name="engine_warning_description">水温・燃圧・油圧・油温のエンジン警告を音声でお知らせします。</string>
+    <string name="engine_warning_water_temperature">水温警告</string>
+    <string name="engine_warning_fuel_pressure">燃圧警告</string>
+    <string name="engine_warning_oil_pressure">油圧警告</string>
+    <string name="engine_warning_oil_temperature">油温警告</string>
+    <string name="engine_warning_text_supporting">空欄のままなら読み上げません</string>
+    <string name="engine_warning_text_unavailable">この端末では音声合成を利用できないため、自由文言の警告は読み上げません</string>
+    <string name="engine_warning_text_preview">入力した文言を再生</string>
+    <string name="engine_warning_text_selected_icon">この文言を読み上げます</string>
+    <string name="engine_warning_text_reset_to_default">デフォルトに戻す</string>
+</resources>

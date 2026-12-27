@@ -24,6 +24,7 @@ import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemTextDef
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.domain.model.Simulator
@@ -302,6 +303,17 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 invalidInput = "出力{other}",
                 invalidWarning = otherWarning,
                 deleteDescription = "FFB出力を削除",
+            ),
+            ItemTextEditCase(
+                simulator = Simulator.IracingWindows,
+                itemKey = IracingWindowsReadoutItemKey.EngineWarning.Root.value,
+                itemLabel = "エンジン警告",
+                defaultText = "{warnings}",
+                hint = "{warnings} は出ているエンジン警告の名前に置き換わります",
+                placeholder = "{warnings}",
+                invalidInput = "警告{other}",
+                invalidWarning = otherWarning,
+                deleteDescription = "エンジン警告を削除",
             ),
         )
     }
