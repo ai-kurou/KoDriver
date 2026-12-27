@@ -17,6 +17,7 @@ import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderFlow
 import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
 import kurou.kodriver.domain.debug.usecase.RequestDebugReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
@@ -54,6 +55,7 @@ internal class IracingWindowsDebugStateDetailViewModel(
             IracingWindowsDebugStateDetailUiState(
                 status = status,
                 flag = status?.let { IracingWindowsFlagData.fromSessionFlags(it.sessionFlags) },
+                engineWarning = status?.let { IracingWindowsEngineWarningData.fromEngineWarnings(it.engineWarnings) },
                 telemetry = telemetry,
                 enabledCardKeys =
                     setOfNotNull(
@@ -65,6 +67,7 @@ internal class IracingWindowsDebugStateDetailViewModel(
                         IracingWindowsDebugStateCardKey.FUEL.takeIf { telemetry != null },
                         IracingWindowsDebugStateCardKey.TRACK_STATE.takeIf { status != null },
                         IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT.takeIf { status != null },
+                        IracingWindowsDebugStateCardKey.ENGINE_WARNING.takeIf { status != null },
                     ),
                 cardOrder = cardOrder,
             )

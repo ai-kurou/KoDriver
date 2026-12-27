@@ -11,6 +11,8 @@ import kurou.kodriver.core.designsystem.DebugStateUnavailableContent
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
 import kurou.kodriver.core.designsystem.koDriverNumericTextStyle
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
@@ -29,6 +31,11 @@ import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_unknown
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_connected
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_disconnected
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_fuel_pressure
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_none
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_oil_pressure
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_oil_temperature
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_water_temperature
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_black
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_blue
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_caution
@@ -115,6 +122,26 @@ internal fun FlagContent(flag: IracingWindowsFlagData?) {
     Column {
         flag.activeFlags.forEach { type ->
             DebugStateStatusChip(text = stringResource(flagLabel(type)), accent = flagAccent(type))
+        }
+    }
+}
+
+@Composable
+internal fun EngineWarningContent(engineWarning: IracingWindowsEngineWarningData?) {
+    if (engineWarning == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    if (engineWarning.activeWarnings.isEmpty()) {
+        DebugStateStatusChip(text = stringResource(Res.string.debug_state_engine_warning_none))
+        return
+    }
+    Column {
+        engineWarning.activeWarnings.sorted().forEach { type ->
+            DebugStateStatusChip(
+                text = stringResource(engineWarningLabel(type)),
+                accent = MaterialTheme.colorScheme.error,
+            )
         }
     }
 }
@@ -246,6 +273,14 @@ private fun carLeftRightLabel(value: IracingWindowsCarLeftRight): StringResource
         IracingWindowsCarLeftRight.TWO_CARS_LEFT -> Res.string.debug_state_car_left_right_two_left
         IracingWindowsCarLeftRight.TWO_CARS_RIGHT -> Res.string.debug_state_car_left_right_two_right
         IracingWindowsCarLeftRight.UNKNOWN -> Res.string.debug_state_car_left_right_unknown
+    }
+
+private fun engineWarningLabel(type: IracingWindowsEngineWarningType): StringResource =
+    when (type) {
+        IracingWindowsEngineWarningType.WATER_TEMPERATURE -> Res.string.debug_state_engine_warning_water_temperature
+        IracingWindowsEngineWarningType.FUEL_PRESSURE -> Res.string.debug_state_engine_warning_fuel_pressure
+        IracingWindowsEngineWarningType.OIL_PRESSURE -> Res.string.debug_state_engine_warning_oil_pressure
+        IracingWindowsEngineWarningType.OIL_TEMPERATURE -> Res.string.debug_state_engine_warning_oil_temperature
     }
 
 private fun sessionStateLabel(state: IracingWindowsSessionState): StringResource =
