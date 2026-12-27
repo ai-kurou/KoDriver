@@ -11,6 +11,7 @@ import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
@@ -37,6 +38,19 @@ internal class IracingWindowsNarratorEventProcessor(
     ) {
         process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
             flagTelemetryLogJson(previous, current, observedAtMs)
+        }
+    }
+
+    suspend fun processEngineWarning(
+        previous: IracingWindowsEngineWarningData?,
+        current: IracingWindowsEngineWarningData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            engineWarningTelemetryLogJson(previous, current, observedAtMs)
         }
     }
 
@@ -217,6 +231,17 @@ internal class IracingWindowsNarratorEventProcessor(
         fun IracingWindowsFlagData?.json() =
             this?.activeFlags?.joinToString(",", "[", "]") { "\"${it.name}\"" } ?: "null"
         return """{"previousFlags":${previous.json()},"currentFlags":${current.json()},"observedAtMs":$observedAtMs}"""
+    }
+
+    private fun engineWarningTelemetryLogJson(
+        previous: IracingWindowsEngineWarningData?,
+        current: IracingWindowsEngineWarningData,
+        observedAtMs: Long,
+    ): String {
+        fun IracingWindowsEngineWarningData?.json() =
+            this?.activeWarnings?.joinToString(",", "[", "]") { "\"${it.name}\"" } ?: "null"
+        return "{\"previousWarnings\":${previous.json()},\"currentWarnings\":${current.json()}," +
+            "\"observedAtMs\":$observedAtMs}"
     }
 
     private fun vehicleApproachTelemetryLogJson(

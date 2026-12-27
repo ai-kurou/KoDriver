@@ -98,11 +98,12 @@ class IracingWindowsNarratorFlowTest {
                 )
             val detail = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
             val vehicle = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
+            val engine = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
             val merged = mutableListOf<Map<ReadoutItemKey, Boolean>>()
             val flow =
                 IracingWindowsNarratorFlow(
                     MutableStateFlow(Simulator.IracingWindows),
-                ).mergedEnabledStates(list, detail, vehicle)
+                ).mergedEnabledStates(list, detail, vehicle, engine)
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { flow.collect { merged += it } }
             runCurrent()
             detail.update {
@@ -113,6 +114,8 @@ class IracingWindowsNarratorFlowTest {
             }
             runCurrent()
             vehicle.update { mapOf(IracingWindowsReadoutItemKey.VehicleApproach.Sustained to true) }
+            runCurrent()
+            engine.update { mapOf(IracingWindowsReadoutItemKey.EngineWarning.FuelPressure to false) }
             runCurrent()
 
             assertEquals(
@@ -126,6 +129,12 @@ class IracingWindowsNarratorFlowTest {
                         IracingWindowsReadoutItemKey.Flag.Root to false,
                         IracingWindowsReadoutItemKey.Flag.GreenFlag to true,
                         IracingWindowsReadoutItemKey.VehicleApproach.Sustained to true,
+                    ),
+                    mapOf(
+                        IracingWindowsReadoutItemKey.Flag.Root to false,
+                        IracingWindowsReadoutItemKey.Flag.GreenFlag to true,
+                        IracingWindowsReadoutItemKey.VehicleApproach.Sustained to true,
+                        IracingWindowsReadoutItemKey.EngineWarning.FuelPressure to false,
                     ),
                 ),
                 merged,

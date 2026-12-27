@@ -12,16 +12,20 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrder
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsMyBestLapState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsRemainingFuelState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachState
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsEngineWarningReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningEnabledStatesUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
@@ -60,11 +64,18 @@ internal data class IracingWindowsVehicleApproachUseCases(
     val determineVehicleApproach: DetermineIracingWindowsVehicleApproachReadoutUseCase,
 )
 
+internal data class IracingWindowsEngineWarningUseCases(
+    val observeEngineWarning: ObserveIracingWindowsEngineWarningUseCase,
+    val observeEnabledStates: ObserveIracingWindowsEngineWarningEnabledStatesUseCase,
+    val determineEngineWarning: DetermineIracingWindowsEngineWarningReadoutUseCase,
+)
+
 internal data class IracingWindowsDrivingUseCases(
     val observeTelemetry: ObserveIracingWindowsTelemetryUseCase,
     val determineMyBestLap: DetermineIracingWindowsMyBestLapReadoutUseCase,
     val observeRemainingFuelThreshold: ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase,
     val determineRemainingFuel: DetermineIracingWindowsRemainingFuelReadoutUseCase,
+    val engineWarning: IracingWindowsEngineWarningUseCases,
 )
 
 internal data class IracingWindowsManualReadoutUseCases(
@@ -85,8 +96,8 @@ internal data class IracingWindowsReadoutListUseCases(
 )
 
 /**
- * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量の変化を購読して読み上げる。手動読み上げとデバッグ読み上げの依頼にも応える。
- * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグ・車両接近・自己ベストラップ・燃料残量の状態を破棄する（再選択直後の誤読を防ぐ）。
+ * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量・エンジン警告の変化を購読して読み上げる。手動読み上げとデバッグ読み上げの依頼にも応える。
+ * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告の状態を破棄する（再選択直後の誤読を防ぐ）。
  */
 @OptIn(ExperimentalTime::class)
 internal class IracingWindowsNarratorViewModel(
@@ -116,6 +127,7 @@ internal class IracingWindowsNarratorViewModel(
                 listEnabledStates,
                 flagUseCases.observeFlagEnabledStates(),
                 vehicleApproachUseCases.observeEnabledStates(),
+                drivingUseCases.engineWarning.observeEnabledStates(),
             ).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap<ReadoutItemKey, Boolean>())
 
     private val autoReadoutOrder =
@@ -148,6 +160,7 @@ internal class IracingWindowsNarratorViewModel(
             )
 
     private var previousFlag: IracingWindowsFlagData? = null
+    private var previousEngineWarning: IracingWindowsEngineWarningData? = null
     private var vehicleApproachState = IracingWindowsVehicleApproachState()
     private var myBestLapState = IracingWindowsMyBestLapState()
     private var remainingFuelState = IracingWindowsRemainingFuelState()
@@ -159,6 +172,11 @@ internal class IracingWindowsNarratorViewModel(
     private val flagFlow =
         narratorFlow
             .telemetry { flagUseCases.observeFlag() }
+            .shareIn(viewModelScope, SharingStarted.Eagerly)
+
+    private val engineWarningFlow =
+        narratorFlow
+            .telemetry { drivingUseCases.engineWarning.observeEngineWarning() }
             .shareIn(viewModelScope, SharingStarted.Eagerly)
 
     private val vehicleApproachFlow =
@@ -178,6 +196,7 @@ internal class IracingWindowsNarratorViewModel(
             .onEachCapturingErrors { simulator ->
                 if (simulator != Simulator.IracingWindows) {
                     previousFlag = null
+                    previousEngineWarning = null
                     vehicleApproachState = IracingWindowsVehicleApproachState()
                     myBestLapState = IracingWindowsMyBestLapState()
                     remainingFuelState = IracingWindowsRemainingFuelState()
@@ -261,6 +280,28 @@ internal class IracingWindowsNarratorViewModel(
                 eventProcessor.processFlag(
                     previous = previous,
                     current = flag,
+                    events = events,
+                    autoReadoutOrder = autoReadoutOrder.value,
+                    queueEnabledStates = queueEnabledStates.value,
+                    observedAtMs = currentTimeMs(),
+                )
+            }.launchIn(viewModelScope)
+
+    @Suppress("UnusedPrivateProperty")
+    private val engineWarningJob =
+        engineWarningFlow
+            .onEachCapturingErrors { engineWarning ->
+                val previous = previousEngineWarning
+                previousEngineWarning = engineWarning
+                val events =
+                    drivingUseCases.engineWarning.determineEngineWarning.determineEngineWarning(
+                        previous,
+                        engineWarning,
+                        mergedEnabledStates.value,
+                    )
+                eventProcessor.processEngineWarning(
+                    previous = previous,
+                    current = engineWarning,
                     events = events,
                     autoReadoutOrder = autoReadoutOrder.value,
                     queueEnabledStates = queueEnabledStates.value,

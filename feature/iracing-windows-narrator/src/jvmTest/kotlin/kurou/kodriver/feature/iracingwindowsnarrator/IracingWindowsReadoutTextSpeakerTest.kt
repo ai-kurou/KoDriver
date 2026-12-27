@@ -11,14 +11,17 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.DebugReadoutText
+import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
@@ -40,12 +43,14 @@ class IracingWindowsReadoutTextSpeakerTest {
     private val speakText: SpeakTextUseCase = mockk()
     private val observeMyBestLapText: ObserveIracingWindowsMyBestLapReadoutTextUseCase = mockk()
     private val observeFuelText: ObserveIracingWindowsRemainingFuelReadoutTextUseCase = mockk()
+    private val observeEngineWarningText: ObserveIracingWindowsEngineWarningReadoutTextUseCase = mockk()
     private val speaker =
         IracingWindowsReadoutTextSpeaker(
             observeFlagText,
             observeVehicleText,
             observeMyBestLapText,
             observeFuelText,
+            observeEngineWarningText,
             checkAvailable,
             speakText,
         )
@@ -194,5 +199,23 @@ class IracingWindowsReadoutTextSpeakerTest {
             coVerify(exactly = 1) { checkAvailable() }
             coVerify(exactly = 1) { speakText("本文", volume = 60) }
             confirmVerified(checkAvailable, speakText)
+        }
+
+    @Test
+    fun `エンジン警告は種類に対応する保存文言を読み上げる`() =
+        runTest {
+            val type = IracingWindowsEngineWarningType.WATER_TEMPERATURE
+            val event = IracingWindowsEngineWarningSpeechEvent(type)
+            every { observeEngineWarningText(type) } returns flowOf("水温注意")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("水温注意", volume = 60) } just Runs
+
+            assertTrue(isIracingWindowsCustomSpeakEvent(event))
+            speaker(event, 60)
+
+            verify(exactly = 1) { observeEngineWarningText(type) }
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("水温注意", volume = 60) }
+            confirmVerified(observeEngineWarningText, checkAvailable, speakText)
         }
 }
