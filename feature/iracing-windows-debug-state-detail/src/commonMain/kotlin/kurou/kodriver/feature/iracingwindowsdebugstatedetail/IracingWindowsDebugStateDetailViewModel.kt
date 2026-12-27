@@ -36,14 +36,14 @@ internal class IracingWindowsDebugStateDetailViewModel(
     private val _debugReadoutText = MutableStateFlow("")
 
     // ドラッグ操作中はローカルの並び順を即座に UI へ反映し、DataStore への保存は非同期で行う。
-    private val _localCardOrder = MutableStateFlow<List<IracingWindowsDebugStateCardKey>?>(null)
-    private val _cardOrder: StateFlow<List<IracingWindowsDebugStateCardKey>> =
+    private val cardOrderFlow =
         DebugStateCardOrderFlow(
             persistedOrder = cardOrderUseCases.observeKeys(),
-            localOrder = _localCardOrder,
             defaultOrder = IracingWindowsDebugStateCardKey.entries,
             resolveCardOrder = cardOrderUseCases.resolveCardOrder,
-        ).order.stateIn(viewModelScope, SharingStarted.Eagerly, IracingWindowsDebugStateCardKey.entries)
+        )
+    private val _cardOrder: StateFlow<List<IracingWindowsDebugStateCardKey>> =
+        cardOrderFlow.order.stateIn(viewModelScope, SharingStarted.Eagerly, IracingWindowsDebugStateCardKey.entries)
 
     private val receivedState =
         combine(
@@ -96,8 +96,8 @@ internal class IracingWindowsDebugStateDetailViewModel(
         toIndex: Int,
     ) {
         val newOrder = _cardOrder.value.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-        _localCardOrder.update { newOrder }
-        viewModelScope.launchCapturingErrors { cardOrderUseCases.saveKeys(newOrder) }
+        val save = cardOrderFlow.reorder(newOrder, cardOrderUseCases::saveKeys)
+        viewModelScope.launchCapturingErrors { save() }
     }
 
     // 状態やテレメトリが届かなくても、並び順とシミュレーター情報は表示できるようにする。

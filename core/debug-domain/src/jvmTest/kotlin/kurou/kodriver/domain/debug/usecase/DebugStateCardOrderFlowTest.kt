@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.debug.usecase
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -9,6 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DebugStateCardOrderFlowTest {
@@ -23,7 +25,6 @@ class DebugStateCardOrderFlowTest {
             val flow =
                 DebugStateCardOrderFlow(
                     persistedOrder = flowOf(persisted),
-                    localOrder = flowOf(null),
                     defaultOrder = defaultOrder,
                     resolveCardOrder = ResolveDebugStateCardOrderUseCase(),
                 )
@@ -37,7 +38,6 @@ class DebugStateCardOrderFlowTest {
             val flow =
                 DebugStateCardOrderFlow(
                     persistedOrder = flowOf(emptyList()),
-                    localOrder = flowOf(null),
                     defaultOrder = defaultOrder,
                     resolveCardOrder = ResolveDebugStateCardOrderUseCase(),
                 )
@@ -46,57 +46,64 @@ class DebugStateCardOrderFlowTest {
         }
 
     @Test
-    fun `ローカル順を補完せず優先し空リストも維持する`() =
-        runTest {
-            val local = MutableStateFlow<List<TestKey>?>(listOf(TestKey.A))
-            val flow =
-                DebugStateCardOrderFlow(
-                    persistedOrder = flowOf(defaultOrder.reversed()),
-                    localOrder = local,
-                    defaultOrder = defaultOrder,
-                    resolveCardOrder = ResolveDebugStateCardOrderUseCase(),
-                )
-
-            assertEquals(listOf(TestKey.A), flow.order.first())
-            local.update { emptyList() }
-            assertEquals(emptyList(), flow.order.first())
-        }
-
-    @Test
-    fun `保存順の更新に追従しローカル解除時は最新保存順を解決する`() =
+    fun `並べ替え結果は保存値が追いつくまで表示し追いついた後は保存値に従う`() =
         runTest {
             val persisted = MutableStateFlow(defaultOrder)
-            val local = MutableStateFlow<List<TestKey>?>(null)
-            val flow =
-                DebugStateCardOrderFlow(
-                    persistedOrder = persisted,
-                    localOrder = local,
-                    defaultOrder = defaultOrder,
-                    resolveCardOrder = ResolveDebugStateCardOrderUseCase(),
-                )
+            val flow = createFlow(persisted)
             val orders = mutableListOf<List<TestKey>>()
             backgroundScope.launch { flow.order.collect { orders.add(it) } }
             testScheduler.runCurrent()
-            assertEquals(defaultOrder, orders.last())
 
-            val reversed = defaultOrder.reversed()
-            persisted.update { reversed }
-            testScheduler.runCurrent()
-            assertEquals(reversed, orders.last())
-
-            val dragged = listOf(TestKey.A)
-            local.update { dragged }
+            val dragged = listOf(TestKey.B, TestKey.A, TestKey.C)
+            val save = flow.reorder(dragged) {}
             testScheduler.runCurrent()
             assertEquals(dragged, orders.last())
 
-            persisted.update { emptyList() }
+            save()
             testScheduler.runCurrent()
             assertEquals(dragged, orders.last())
 
-            local.update { null }
+            persisted.update { dragged }
+            testScheduler.runCurrent()
+            persisted.update { defaultOrder.reversed() }
+            testScheduler.runCurrent()
+            assertEquals(defaultOrder.reversed(), orders.last())
+        }
+
+    @Test
+    fun `保存に失敗した場合は保存値の表示に戻す`() =
+        runTest {
+            val flow = createFlow(MutableStateFlow(defaultOrder))
+            val orders = mutableListOf<List<TestKey>>()
+            backgroundScope.launch { flow.order.collect { orders.add(it) } }
+            val save = flow.reorder(defaultOrder.reversed()) { error("save failed") }
+            testScheduler.runCurrent()
+            assertEquals(defaultOrder.reversed(), orders.last())
+
+            assertFailsWith<IllegalStateException> { save() }
             testScheduler.runCurrent()
             assertEquals(defaultOrder, orders.last())
         }
+
+    @Test
+    fun `先の保存が完了しても後の並べ替え結果を表示し続ける`() =
+        runTest {
+            val flow = createFlow(MutableStateFlow(defaultOrder))
+            val first = flow.reorder(defaultOrder.reversed()) {}
+            val dragged = listOf(TestKey.B, TestKey.A, TestKey.C)
+            flow.reorder(dragged) {}
+
+            first()
+
+            assertEquals(dragged, flow.order.first())
+        }
+
+    private fun createFlow(persistedOrder: Flow<List<TestKey>>) =
+        DebugStateCardOrderFlow(
+            persistedOrder = persistedOrder,
+            defaultOrder = defaultOrder,
+            resolveCardOrder = ResolveDebugStateCardOrderUseCase(),
+        )
 
     @Test
     fun `全件並べ替え済みの保存順をそのまま返す`() =
@@ -105,7 +112,6 @@ class DebugStateCardOrderFlowTest {
             val flow =
                 DebugStateCardOrderFlow(
                     persistedOrder = flowOf(reversed),
-                    localOrder = flowOf(null),
                     defaultOrder = defaultOrder,
                     resolveCardOrder = ResolveDebugStateCardOrderUseCase(),
                 )

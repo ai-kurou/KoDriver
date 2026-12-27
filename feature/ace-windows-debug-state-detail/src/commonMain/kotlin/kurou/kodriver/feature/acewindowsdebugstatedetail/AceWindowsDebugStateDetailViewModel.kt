@@ -58,14 +58,14 @@ internal class AceWindowsDebugStateDetailViewModel(
         )
 
     // ドラッグ操作中はローカルの並び順を即座に UI へ反映し、DataStore への保存は非同期で行う。
-    private val _localCardOrder = MutableStateFlow<List<AceWindowsDebugStateCardKey>?>(null)
-    private val _cardOrder: StateFlow<List<AceWindowsDebugStateCardKey>> =
+    private val cardOrderFlow =
         DebugStateCardOrderFlow(
             persistedOrder = cardOrderUseCases.observeKeys(),
-            localOrder = _localCardOrder,
             defaultOrder = defaultDebugStateCardOrder,
             resolveCardOrder = cardOrderUseCases.resolveCardOrder,
-        ).order.stateIn(viewModelScope, SharingStarted.Eagerly, defaultDebugStateCardOrder)
+        )
+    private val _cardOrder: StateFlow<List<AceWindowsDebugStateCardKey>> =
+        cardOrderFlow.order.stateIn(viewModelScope, SharingStarted.Eagerly, defaultDebugStateCardOrder)
 
     private val detailFlow =
         AceWindowsDebugStateDetailFlow(
@@ -119,8 +119,8 @@ internal class AceWindowsDebugStateDetailViewModel(
         toIndex: Int,
     ) {
         val newOrder = _cardOrder.value.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-        _localCardOrder.update { newOrder }
-        viewModelScope.launchCapturingErrors { saveCardOrder(newOrder) }
+        val save = cardOrderFlow.reorder(newOrder, saveCardOrder)
+        viewModelScope.launchCapturingErrors { save() }
     }
 
     private fun markCardsReceived(cardKeys: Set<AceWindowsDebugStateCardKey>) {

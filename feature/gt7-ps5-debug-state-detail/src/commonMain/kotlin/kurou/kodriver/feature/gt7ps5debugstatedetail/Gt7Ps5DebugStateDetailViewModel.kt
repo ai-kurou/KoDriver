@@ -58,14 +58,14 @@ internal class Gt7Ps5DebugStateDetailViewModel(
         )
 
     // ドラッグ操作中はローカルの並び順を即座に UI へ反映し、DataStore への保存は非同期で行う。
-    private val _localCardOrder = MutableStateFlow<List<Gt7Ps5DebugStateCardKey>?>(null)
-    private val _cardOrder: StateFlow<List<Gt7Ps5DebugStateCardKey>> =
+    private val cardOrderFlow =
         DebugStateCardOrderFlow(
             persistedOrder = cardOrderUseCases.observeKeys(),
-            localOrder = _localCardOrder,
             defaultOrder = defaultDebugStateCardOrder,
             resolveCardOrder = cardOrderUseCases.resolveCardOrder,
-        ).order.stateIn(viewModelScope, SharingStarted.Eagerly, defaultDebugStateCardOrder)
+        )
+    private val _cardOrder: StateFlow<List<Gt7Ps5DebugStateCardKey>> =
+        cardOrderFlow.order.stateIn(viewModelScope, SharingStarted.Eagerly, defaultDebugStateCardOrder)
 
     private val debugStateDetailFlow =
         Gt7Ps5DebugStateDetailFlow(
@@ -118,8 +118,8 @@ internal class Gt7Ps5DebugStateDetailViewModel(
         toIndex: Int,
     ) {
         val newOrder = _cardOrder.value.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-        _localCardOrder.update { newOrder }
-        viewModelScope.launchCapturingErrors { saveCardOrder(newOrder) }
+        val save = cardOrderFlow.reorder(newOrder, saveCardOrder)
+        viewModelScope.launchCapturingErrors { save() }
     }
 
     private fun markCardsReceived(cardKeys: Set<Gt7Ps5DebugStateCardKey>) {
