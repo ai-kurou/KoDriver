@@ -1,5 +1,10 @@
 package kurou.kodriver.core.windowshotkeydata.repository
 
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -13,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.core.windowshotkeydata.GlobalHotkey
 import kurou.kodriver.core.windowshotkeydata.GlobalHotkeyEvent
 import kurou.kodriver.core.windowshotkeydata.GlobalHotkeySource
+import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreferencesRepository
 import kurou.kodriver.domain.model.HotkeyRegistrationState
@@ -256,6 +262,59 @@ class ManualReadoutHotkeyRepositoryImplTest {
             testScheduler.runCurrent()
             assertTrue(source.requested.isEmpty())
         }
+
+    @Test
+    fun `監視中の例外は記録して対象セットだけ登録失敗にし他の登録を続けて再試行で復帰する`() =
+        runTest {
+            val error = IllegalStateException("GetMessage failed")
+            mockkStatic(::captureError)
+            try {
+                every { captureError(error) } returns Unit
+                lmu.sets =
+                    MutableStateFlow(
+                        listOf(
+                            ManualReadoutSet("a", hotkeyVirtualKeyCode = 0x41),
+                            ManualReadoutSet("b", hotkeyVirtualKeyCode = 0x42),
+                        ),
+                    )
+                val source = ManualRecordingSource()
+                source.failures[0x41] = error
+                val repository =
+                    ManualReadoutHotkeyRepositoryImpl(
+                        source,
+                        mapOf(Simulator.LmuWindows to lmu),
+                        simulator,
+                        backgroundScope,
+                    )
+                val presses = mutableListOf<ManualReadoutRequest>()
+                val collector =
+                    backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                        repository.pressStream().collect { presses.add(it) }
+                    }
+                testScheduler.runCurrent()
+                assertEquals(
+                    HotkeyRegistrationState.Failed(null),
+                    repository.registrationStateStream(Simulator.LmuWindows, "a").first(),
+                )
+                source.events.emit(0x42 to GlobalHotkeyEvent.Pressed)
+                testScheduler.runCurrent()
+                assertEquals(listOf(ManualReadoutRequest(Simulator.LmuWindows, "b")), presses)
+
+                source.failures.clear()
+                repository.retryRegistration(Simulator.LmuWindows, "a")
+                testScheduler.runCurrent()
+                assertEquals(
+                    HotkeyRegistrationState.Registered,
+                    repository.registrationStateStream(Simulator.LmuWindows, "a").first(),
+                )
+                collector.cancel()
+
+                verify(exactly = 1) { captureError(error) }
+                confirmVerified()
+            } finally {
+                unmockkStatic(::captureError)
+            }
+        }
 }
 
 private class ManualRecordingSource(
@@ -265,6 +324,7 @@ private class ManualRecordingSource(
     val hotkeys = mutableListOf<GlobalHotkey>()
     val requested = mutableListOf<Int>()
     val released = mutableListOf<Int>()
+    val failures = mutableMapOf<Int, Exception>()
 
     override fun observe(hotkey: GlobalHotkey): Flow<GlobalHotkeyEvent> =
         flow {
@@ -272,6 +332,8 @@ private class ManualRecordingSource(
             requested.add(hotkey.virtualKeyCode)
             try {
                 emit(GlobalHotkeyEvent.Registration(state))
+                // 実際の GetMessage 失敗と同じく、登録結果を流した後に例外を投げる。
+                failures[hotkey.virtualKeyCode]?.let { throw it }
                 events.collect { (key, event) -> if (key == hotkey.virtualKeyCode) emit(event) }
             } finally {
                 released.add(hotkey.virtualKeyCode)

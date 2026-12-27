@@ -132,6 +132,10 @@ class OtherWakeWordHotkeyDetailWiringTest {
         rule.onNodeWithText("の「レース用」で使用中のため割り当てできません", substring = true).assertIsDisplayed()
 
         states.value =
+            states.value.copy(hotkeyRegistrationState = HotkeyRegistrationState.Failed(null))
+        rule.onNodeWithText("登録に失敗しました").assertIsDisplayed()
+
+        states.value =
             states.value.copy(
                 hotkeyRegistrationState = HotkeyRegistrationState.Registering,
                 hotkeyConflict = OtherWakeWordHotkeyConflict("lmu_windows", 2),

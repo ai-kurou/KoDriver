@@ -98,6 +98,7 @@ class ManualReadoutSetDetailPaneHotkeyTest {
                 HotkeyRegistrationState.Registered to "登録済み",
                 HotkeyRegistrationState.Conflict to "他のアプリが使用中のため登録できません",
                 HotkeyRegistrationState.Failed(5) to "登録に失敗しました（エラーコード: 5）",
+                HotkeyRegistrationState.Failed(null) to "登録に失敗しました",
             )
         states.forEach { (registration, text) ->
             rule.runOnIdle { state.value = state.value.copy(hotkeyRegistrationState = registration) }
@@ -109,10 +110,10 @@ class ManualReadoutSetDetailPaneHotkeyTest {
             }
         }
         rule.runOnIdle {
-            assertEquals(2, retries)
+            assertEquals(3, retries)
             state.value = state.value.copy(hotkeyVirtualKeyCode = null)
         }
-        rule.onNodeWithText("登録に失敗しました（エラーコード: 5）").assertDoesNotExist()
+        rule.onNodeWithText("登録に失敗しました").assertDoesNotExist()
         rule.onNodeWithText("再試行").assertDoesNotExist()
     }
 
