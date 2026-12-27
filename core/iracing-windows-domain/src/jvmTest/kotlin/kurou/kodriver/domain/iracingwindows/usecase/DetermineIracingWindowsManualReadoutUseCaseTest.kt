@@ -1,6 +1,8 @@
 package kurou.kodriver.domain.iracingwindows.usecase
 
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_NO_ITEMS_TEXT
@@ -17,6 +19,8 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
     private val key = IracingWindowsReadoutItemKey.MyBestLap.Root
     private val fuelKey = IracingWindowsReadoutItemKey.RemainingFuel.Root
 
+    private val engineKey = IracingWindowsReadoutItemKey.EngineWarning.Root
+
     private fun telemetry(
         best: Float = 0f,
         fuel: Float = 0f,
@@ -28,7 +32,7 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
         template: String? = null,
     ): String {
         val set = ManualReadoutSet("set", itemKeys, itemTexts = template?.let { mapOf(key.value to it) }.orEmpty())
-        val result = useCase.determineManualReadout(set, best?.let { telemetry(best = it) }, null)
+        val result = useCase.determineManualReadout(set, best?.let { telemetry(best = it) }, null, null)
         assertEquals(IracingWindowsManualReadoutText(result.text, key), result)
         return result.text
     }
@@ -44,7 +48,8 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
                 itemTexts = template?.let { mapOf(fuelKey.value to it) }.orEmpty(),
             )
         // 鮮度切れの値は燃料に使わないことを確かめるため、最後の受信値には常に有効な残量を入れる。
-        val result = useCase.determineManualReadout(set, telemetry(fuel = 0.9f), fuel?.let { telemetry(fuel = it) })
+        val result =
+            useCase.determineManualReadout(set, telemetry(fuel = 0.9f), fuel?.let { telemetry(fuel = it) }, null)
         assertEquals(IracingWindowsManualReadoutText(result.text, fuelKey), result)
         return result.text
     }
@@ -82,19 +87,56 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
 
         assertEquals(
             IracingWindowsManualReadoutText("自己ベストラップ 1分23秒456、燃料は残り50%", key),
-            useCase.determineManualReadout(set, data, data),
+            useCase.determineManualReadout(set, data, data, null),
         )
         assertEquals(
             IracingWindowsManualReadoutText("燃料は残り50%、自己ベストラップ 1分23秒456", fuelKey),
-            useCase.determineManualReadout(set.copy(itemKeys = listOf(fuelKey.value, key.value)), data, data),
+            useCase.determineManualReadout(set.copy(itemKeys = listOf(fuelKey.value, key.value)), data, data, null),
         )
+    }
+
+    @Test
+    fun `エンジン警告は出ている警告の名前を定義順に読み上げる`() {
+        fun engineText(
+            warnings: Set<IracingWindowsEngineWarningType>?,
+            fresh: Boolean = true,
+            template: String? = null,
+        ): String {
+            val set =
+                ManualReadoutSet(
+                    "set",
+                    listOf(engineKey.value),
+                    itemTexts = template?.let { mapOf(engineKey.value to it) }.orEmpty(),
+                )
+            val result =
+                useCase.determineManualReadout(
+                    set,
+                    telemetry(),
+                    telemetry().takeIf { fresh },
+                    warnings?.let { IracingWindowsEngineWarningData(it) },
+                )
+            assertEquals(IracingWindowsManualReadoutText(result.text, engineKey), result)
+            return result.text
+        }
+        val all = IracingWindowsEngineWarningType.entries.reversed().toSet()
+        val noData = manualReadoutNoDataText("エンジン警告")
+
+        assertEquals("水温警告、燃圧警告、油圧警告、油温警告", engineText(all))
+        assertEquals(
+            "警告は油圧警告",
+            engineText(setOf(IracingWindowsEngineWarningType.OIL_PRESSURE), template = "警告は{warnings}"),
+        )
+        assertEquals("エンジン警告はありません", engineText(emptySet()))
+        assertEquals(noData, engineText(null))
+        assertEquals(noData, engineText(all, fresh = false))
+        assertEquals("", engineText(all, template = " "))
     }
 
     @Test
     fun `対応する項目がなければ燃料残量のキーで項目なしの文言にする`() {
         assertEquals(
             IracingWindowsManualReadoutText(MANUAL_READOUT_NO_ITEMS_TEXT, fuelKey),
-            useCase.determineManualReadout(ManualReadoutSet("set", listOf("unknown")), null, null),
+            useCase.determineManualReadout(ManualReadoutSet("set", listOf("unknown")), null, null, null),
         )
     }
 
@@ -104,8 +146,11 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
         val definitions =
             ReadoutItemKeyRegistry.manualReadoutSpecOf(Simulator.IracingWindows.id)?.itemDefinitions.orEmpty()
 
-        assertEquals(listOf(fuelKey.value, key.value), definitions.keys.toList())
+        assertEquals(listOf(fuelKey.value, key.value, engineKey.value), definitions.keys.toList())
         assertEquals("ベスト 1分23秒456", definitions.getValue(key.value).previewFormatter("ベスト {laptime}"))
         assertEquals("残量50", definitions.getValue(fuelKey.value).previewFormatter("残量{percent}"))
+        val engine = definitions.getValue(engineKey.value)
+        assertEquals("注意、水温警告、油圧警告", engine.previewFormatter("注意、{warnings}"))
+        assertEquals(listOf("{percent}"), engine.findUnknownPlaceholders("{warnings}{percent}"))
     }
 }

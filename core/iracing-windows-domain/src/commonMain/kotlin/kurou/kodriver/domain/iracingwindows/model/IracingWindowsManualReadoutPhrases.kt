@@ -12,4 +12,6 @@ internal val iracingWindowsManualReadoutItemPhrases: Map<String, List<String>> =
             listOf("ガソリン", "燃料残量", "燃料の残量", "ガソリン残量"),
         IracingWindowsReadoutItemKey.MyBestLap.Root.value to
             listOf("自己ベスト", "ベストラップ", "ベストタイム", "自己ベストラップ"),
+        IracingWindowsReadoutItemKey.EngineWarning.Root.value to
+            listOf("エンジン警告", "エンジンの警告", "エンジンの状態"),
     )

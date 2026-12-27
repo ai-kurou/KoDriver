@@ -67,11 +67,13 @@ GT7 PS5 の補足は次のとおり。
 - 空欄テンプレートなら、0周以下やデータ無しでも読まない。
 - GT7 と LMU のキーはそれぞれ `gt7_ps5_`・`lmu_windows_` 接頭辞を持ち衝突しない。
 
-### iRacing Windows（2項目）
+### iRacing Windows（3項目）
 
 「燃料残量」（`IracingWindowsReadoutItemKey.RemainingFuel.Root`、`iracing_windows_auto_remaining_fuel`）は、受信から5秒以内のテレメトリの `fuelLevelPercent`（残量の割合）を四捨五入した整数％で読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT`「燃料は残り{percent}%」）を使う。未受信・鮮度切れ・0以下・100%超・非有限は「燃料残量はデータがありません」を読む。音声認識の語句（「ガソリン」「燃料残量」「燃料の残量」「ガソリン残量」）による依頼は既定文言を開始音なしで読む。
 
 「自己ベストラップ」（`IracingWindowsReadoutItemKey.MyBestLap.Root`、`iracing_windows_auto_my_best_lap`）は、最後に受信したテレメトリの `bestLapTimeSeconds` をミリ秒に丸めて読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`「自己ベストラップ {laptime}」）を使う。未受信・0以下は「自己ベストラップはデータがありません」を読む。鮮度は判定せず、iRacing の選択が外れたら値を破棄する。音声認識の語句（「自己ベスト」「ベストラップ」「ベストタイム」「自己ベストラップ」、正は `iracingWindowsManualReadoutItemPhrases`）による依頼は既定文言を開始音なしで読み、音声タブの一覧にもこの語句が出る。
+
+「エンジン警告」（`IracingWindowsReadoutItemKey.EngineWarning.Root`、`iracing_windows_auto_engine_warning`）は、最後に受信した警告の名前を種類の定義順に「、」で連結して読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_ENGINE_WARNING_TEXT_DEFAULT`「{warnings}」）を使う。警告は変化するまで再通知されないため警告自体の鮮度は判定せず、テレメトリが未受信・受信から5秒超なら「エンジン警告はデータがありません」、警告がなければ「エンジン警告はありません」と読む。警告名は自動読み上げの詳細ペインで編集した文言ではなく既定の名称を使う。
 
 ### ACR Windows（3項目）
 

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
@@ -54,6 +55,31 @@ class ManualReadoutListPaneCategoryChipTest {
             rule.onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed()
         }
         rule.onNodeWithText("unknown", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `iRacingのエンジン警告はエンジンのチップに数える`() {
+        rule.setContent {
+            KoDriverTheme {
+                ManualReadoutListPaneContent(
+                    uiState =
+                        ManualReadoutListUiState(
+                            sets =
+                                listOf(
+                                    ManualReadoutSet(
+                                        "engine",
+                                        itemKeys = listOf(IracingWindowsReadoutItemKey.EngineWarning.Root.value),
+                                    ),
+                                ),
+                        ),
+                    simulator = Simulator.IracingWindows,
+                    simulatorName = "iRacing",
+                    onAddSet = {},
+                    onReadSet = {},
+                )
+            }
+        }
+        rule.onNodeWithText("エンジン 1", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
