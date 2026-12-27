@@ -207,9 +207,14 @@ class ManualReadoutHotkeyRepositoryImplTest {
             testScheduler.runCurrent()
             assertEquals(listOf(0x41, 0x41), source.requested)
             assertEquals(HotkeyRegistrationState.Registered, states.last())
-            second.cancel()
+            // 手動セットの Repository がないシミュレーターへ切り替えると、登録をすべて解除する。
+            simulator.selected.value = Simulator.AceWindows
             testScheduler.runCurrent()
             assertEquals(listOf(0x41, 0x41), source.released)
+            assertEquals(HotkeyRegistrationState.Unsupported, states.last())
+            second.cancel()
+            testScheduler.runCurrent()
+            assertEquals(listOf(0x41, 0x41), source.requested)
         }
 
     @Test

@@ -292,7 +292,7 @@ internal class IracingWindowsNarratorViewModel(
             manualReadoutUseCases.observeRequests(),
             manualReadoutUseCases.observeHotkeyPresses(),
         ).onEachCapturingErrors { request ->
-            // ホットキーは選択に関係なく全シミュレーター分が登録されるため、非選択中は読まない。
+            // シミュレーターの切り替え直後に届いた依頼もあり得るため、非選択中は読まない。
             if (request.simulator == Simulator.IracingWindows && selectedSimulator.value == request.simulator) {
                 val set = manualReadoutUseCases.observeSets().first().find { it.id == request.setId }
                 if (set != null) readManualReadout(set)

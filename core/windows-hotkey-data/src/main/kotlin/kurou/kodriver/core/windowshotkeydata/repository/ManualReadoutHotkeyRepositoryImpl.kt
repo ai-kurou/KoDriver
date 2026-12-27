@@ -57,14 +57,19 @@ internal class ManualReadoutHotkeyRepositoryImpl(
             .selectedSimulator()
             .distinctUntilChanged()
             .flatMapLatest { simulator ->
-                setRepositories[simulator]?.observeSets()?.map { sets ->
-                    sets
-                        .mapNotNull { set ->
-                            set.hotkeyVirtualKeyCode?.let {
-                                ManualReadoutRequest(simulator, set.id) to (it to set.hotkeyModifiers)
-                            }
-                        }.toMap()
-                } ?: flowOf(emptyMap())
+                val repository = setRepositories[simulator]
+                if (repository == null) {
+                    flowOf(emptyMap())
+                } else {
+                    repository.observeSets().map { sets ->
+                        sets
+                            .mapNotNull { set ->
+                                set.hotkeyVirtualKeyCode?.let {
+                                    ManualReadoutRequest(simulator, set.id) to (it to set.hotkeyModifiers)
+                                }
+                            }.toMap()
+                    }
+                }
             }
 
     // 状態購読と押下購読で全セットの登録を共有し、押下は再配信しない。
