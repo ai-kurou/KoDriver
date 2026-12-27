@@ -21,6 +21,7 @@ class DetermineIracingWindowsEngineWarningReadoutUseCaseTest {
         )
         assertEquals(emptyList(), useCase.determineEngineWarning(null, all, emptyMap()))
         assertEquals(emptyList(), useCase.determineEngineWarning(all, all, emptyMap()))
+        assertEquals(emptyList(), useCase.determineEngineWarning(all, none, emptyMap()))
     }
 
     @Test
