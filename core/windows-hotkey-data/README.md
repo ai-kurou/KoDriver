@@ -22,6 +22,7 @@ Windowsグローバルホットキーを検出するJVM専用のI/O基盤です�
 `windowsHotkeyDataModule` が全シミュレーターの名前付き設定 Repository と結び付けます。
 
 Flowの購読中だけ専用メッセージループスレッドで `RegisterHotKey` / `GetMessage` を実行します。
+監視中に例外が起きた場合は Sentry へ記録し、その登録だけをエラーコードなしの `Failed` にします。他の登録は継続し、再試行で登録し直せます。
 `MOD_NOREPEAT` で長押しによる連続通知を防ぎます。登録に失敗した場合は Sentry へ記録し、GetLastError が 1409 なら `Conflict`、それ以外は `Failed(errorCode)` を通知します。
 キャンセル時はキューの準備を待って `PostThreadMessage(WM_QUIT)` を呼び、登録したスレッドで
 `UnregisterHotKey` を実行してからスレッドの終了を待ちます。

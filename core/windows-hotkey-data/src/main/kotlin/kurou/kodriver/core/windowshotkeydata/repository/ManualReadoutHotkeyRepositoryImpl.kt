@@ -95,7 +95,8 @@ internal class ManualReadoutHotkeyRepositoryImpl(
                                         emit(
                                             GlobalHotkeyEvent.Registration(HotkeyRegistrationState.Registering),
                                         )
-                                    }.collect { event ->
+                                    }.catchAsRegistrationFailure()
+                                    .collect { event ->
                                         when (event) {
                                             is GlobalHotkeyEvent.Registration -> {
                                                 states.update { it + (request to event.state) }

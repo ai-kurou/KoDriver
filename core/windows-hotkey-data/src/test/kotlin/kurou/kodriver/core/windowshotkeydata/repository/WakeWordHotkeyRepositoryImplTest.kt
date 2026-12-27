@@ -1,5 +1,10 @@
 package kurou.kodriver.core.windowshotkeydata.repository
 
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.core.windowshotkeydata.GlobalHotkey
 import kurou.kodriver.core.windowshotkeydata.GlobalHotkeyEvent
 import kurou.kodriver.core.windowshotkeydata.GlobalHotkeySource
+import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
 import kurou.kodriver.domain.speechrecognition.model.WakeWordHotkey
@@ -112,6 +118,37 @@ class WakeWordHotkeyRepositoryImplTest {
                 testScheduler.runCurrent()
             }
         }
+
+    @Test
+    fun `監視中の例外は記録して登録失敗にし再試行で復帰する`() =
+        runTest {
+            val error = IllegalStateException("GetMessage failed")
+            mockkStatic(::captureError)
+            try {
+                every { captureError(error) } returns Unit
+                preferences.hotkey.value = WakeWordHotkey(0x41)
+                source.failure = error
+                val repository = WakeWordHotkeyRepositoryImpl(source, preferences, backgroundScope)
+                val states = mutableListOf<HotkeyRegistrationState>()
+                val collector =
+                    backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                        repository.registrationStateStream().collect { states.add(it) }
+                    }
+                testScheduler.runCurrent()
+                assertEquals(HotkeyRegistrationState.Failed(null), states.last())
+
+                source.failure = null
+                repository.retryRegistration()
+                testScheduler.runCurrent()
+                assertEquals(HotkeyRegistrationState.Registered, states.last())
+                collector.cancel()
+
+                verify(exactly = 1) { captureError(error) }
+                confirmVerified()
+            } finally {
+                unmockkStatic(::captureError)
+            }
+        }
 }
 
 private class FakePreferencesRepository : WakeWordHotkeyPreferencesRepository {
@@ -130,10 +167,12 @@ private class RecordingSource(
     val requested = mutableListOf<GlobalHotkey>()
     val released = mutableListOf<GlobalHotkey>()
     val events = MutableSharedFlow<GlobalHotkeyEvent>()
+    var failure: Exception? = null
 
     override fun observe(hotkey: GlobalHotkey): Flow<GlobalHotkeyEvent> =
         flow {
             requested.add(hotkey)
+            failure?.let { throw it }
             try {
                 emit(GlobalHotkeyEvent.Registration(state))
                 events.collect { emit(it) }

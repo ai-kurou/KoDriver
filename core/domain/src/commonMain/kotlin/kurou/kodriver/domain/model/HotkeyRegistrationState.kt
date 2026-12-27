@@ -13,7 +13,8 @@ public sealed interface HotkeyRegistrationState {
 
     public data object Conflict : HotkeyRegistrationState
 
+    /** [errorCode] は OS のエラーコード。監視中の例外で停止した場合など、コードがないときは null。 */
     public data class Failed(
-        val errorCode: Int,
+        val errorCode: Int?,
     ) : HotkeyRegistrationState
 }

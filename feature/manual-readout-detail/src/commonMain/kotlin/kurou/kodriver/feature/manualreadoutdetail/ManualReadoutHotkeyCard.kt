@@ -18,6 +18,7 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_hotkey_other_set_named
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_hotkey_registration_conflict
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_hotkey_registration_failed
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_hotkey_registration_failed_without_code
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_hotkey_registration_registered
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_hotkey_registration_registering
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_hotkey_registration_retry
@@ -121,10 +122,9 @@ private fun manualReadoutHotkeyRegistration(registration: HotkeyRegistrationStat
         is HotkeyRegistrationState.Failed -> {
             KoDriverHotkeyRegistration(
                 text =
-                    stringResource(
-                        Res.string.manual_readout_hotkey_registration_failed,
-                        registration.errorCode,
-                    ),
+                    registration.errorCode?.let {
+                        stringResource(Res.string.manual_readout_hotkey_registration_failed, it)
+                    } ?: stringResource(Res.string.manual_readout_hotkey_registration_failed_without_code),
                 canRetry = true,
             )
         }
