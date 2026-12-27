@@ -507,6 +507,8 @@ class IracingWindowsNarratorViewModelTest {
             coEvery { processor.processEngineWarning(none, water, listOf(event), order, queue, 1234L) } just Runs
             coEvery { processor.processEngineWarning(water, waterOil, emptyList(), order, queue, 1234L) } just Runs
             coEvery { processor.processEngineWarning(null, water, emptyList(), order, queue, 1234L) } just Runs
+            // 既定はOFFのため、一覧側でエンジン警告の項目全体を有効にしておく。
+            listStates.value = mapOf(IracingWindowsReadoutItemKey.EngineWarning.Root to true)
             createViewModel()
 
             engineWarnings.emit(none)

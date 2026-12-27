@@ -98,7 +98,7 @@ class IracingWindowsReadoutItemKeyTest {
             },
         )
         assertEquals(
-            Triple(true, true, true),
+            Triple(false, true, false),
             IracingWindowsReadoutItemKey.EngineWarning.Root.let {
                 Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
             },
