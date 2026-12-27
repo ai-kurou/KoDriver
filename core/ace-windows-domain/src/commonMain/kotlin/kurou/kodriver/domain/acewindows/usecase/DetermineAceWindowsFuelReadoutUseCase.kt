@@ -48,12 +48,14 @@ public class DetermineAceWindowsFuelReadoutUseCase {
         // 消費実績がない間は 0（または非有限値）のため、燃料切れと区別できず判定しない。
         if (!remaining.isFinite() || remaining <= 0f) return AceWindowsNarratorReadoutDecision(state, emptyList())
         val laps = floor(remaining).toInt()
-        if (laps > settings.remainingFuelLapsThreshold) {
-            return AceWindowsNarratorReadoutDecision(state.copy(lastRemainingFuelLaps = null), emptyList())
-        }
         val last = state.lastRemainingFuelLaps
+        val refueled = last != null && remaining >= last + 1 + REFUEL_HYSTERESIS_LAPS
+        if (laps > settings.remainingFuelLapsThreshold) {
+            // 閾値をまたぐ揺れで読み直さないよう、給油とみなせる増加があるまで基準を残す。
+            val nextState = if (refueled) state.copy(lastRemainingFuelLaps = null) else state
+            return AceWindowsNarratorReadoutDecision(nextState, emptyList())
+        }
         if (last != null && laps >= last) {
-            val refueled = remaining >= last + 1 + REFUEL_HYSTERESIS_LAPS
             val nextState = if (refueled) state.copy(lastRemainingFuelLaps = laps) else state
             return AceWindowsNarratorReadoutDecision(nextState, emptyList())
         }
