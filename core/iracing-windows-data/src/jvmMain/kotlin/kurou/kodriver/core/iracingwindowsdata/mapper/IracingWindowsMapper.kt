@@ -17,6 +17,7 @@ internal object IracingWindowsMapper {
     private const val VAR_ON_PIT_ROAD = "OnPitRoad"
     private const val VAR_SESSION_FLAGS = "SessionFlags"
     private const val VAR_CAR_LEFT_RIGHT = "CarLeftRight"
+    private const val VAR_ENGINE_WARNINGS = "EngineWarnings"
     private const val VAR_SPEED = "Speed"
     private const val VAR_RPM = "RPM"
     private const val VAR_GEAR = "Gear"
@@ -37,6 +38,7 @@ internal object IracingWindowsMapper {
             onPitRoad = frame.getBoolean(VAR_ON_PIT_ROAD) ?: false,
             sessionFlags = frame.getBitField(VAR_SESSION_FLAGS) ?: 0,
             carLeftRight = IracingWindowsCarLeftRight.fromRaw(frame.getInt(VAR_CAR_LEFT_RIGHT) ?: 0),
+            engineWarnings = frame.getBitField(VAR_ENGINE_WARNINGS) ?: 0,
         )
 
     fun mapTelemetry(frame: IracingWindowsFrame): IracingWindowsTelemetryData =

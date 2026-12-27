@@ -771,6 +771,7 @@ KoDriver サーバーは、共有メモリから次の2つを読み取って Web
 | `onPitRoad` | `OnPitRoad` | |
 | `sessionFlags` | `SessionFlags`（`irsdk_Flags`） | ビット値そのまま |
 | `carLeftRight` | `CarLeftRight`（`irsdk_CarLeftRight`） | `OFF`・`CLEAR`・`CAR_LEFT`・`CAR_RIGHT`・`CAR_LEFT_RIGHT`・`TWO_CARS_LEFT`・`TWO_CARS_RIGHT`。未定義の値は `UNKNOWN`。旧版のサーバーは配信しないため、受信側は `OFF` として扱う |
+| `engineWarnings` | `EngineWarnings`（`irsdk_EngineWarnings`） | ビット値そのまま。旧版のサーバーは配信しないため、受信側は 0 として扱う |
 
 ### telemetry（`IracingWindowsTelemetryData`）
 
