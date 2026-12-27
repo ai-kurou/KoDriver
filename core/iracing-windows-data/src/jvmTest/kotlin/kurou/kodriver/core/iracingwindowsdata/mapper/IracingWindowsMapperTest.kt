@@ -30,6 +30,9 @@ class IracingWindowsMapperTest {
                 sessionFlags = 0x0001_0004,
                 carLeftRight = IracingWindowsCarLeftRight.CAR_LEFT_RIGHT,
                 engineWarnings = 0x0011,
+                myIncidentCount = 5,
+                driverIncidentCount = 6,
+                teamIncidentCount = 7,
             ),
             IracingWindowsMapper.mapStatus(frame),
         )
@@ -80,6 +83,9 @@ class IracingWindowsMapperTest {
                 sessionFlags = 0,
                 carLeftRight = IracingWindowsCarLeftRight.OFF,
                 engineWarnings = 0,
+                myIncidentCount = 0,
+                driverIncidentCount = 0,
+                teamIncidentCount = 0,
             ),
             IracingWindowsMapper.mapStatus(frame),
         )
