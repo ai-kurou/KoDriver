@@ -19,7 +19,9 @@ jobs:
   # 途中で失敗しても残りの依存とビルドキャッシュを保存できるよう、各ステップは --continue と !cancelled() で続行する。
   cache-warmup:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # ジョブが上限を超えるとキャンセル扱いになり、setup-gradle がキャッシュを保存しない。
+    # ステップの上限超過は失敗扱いで保存されるため、各ステップに上限を付け、合計（105分）より長くする。
+    timeout-minutes: 130
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,19 +33,23 @@ jobs:
           cache-read-only: 'false'
 
       - name: Static analysis
+        timeout-minutes: 25
         run: ./gradlew detekt ktlintCheck :app:androidApp:lintDebug lintAndroidMain assertModuleGraph assertArchitectureDocModuleList --continue
 
       - name: Unit tests
+        timeout-minutes: 35
         if: ${{ !cancelled() }}
         run: ./gradlew :koverXmlReport :build-logic:test -PexcludeScreenshotTests=true --continue
 
       - name: Screenshot tests
+        timeout-minutes: 20
         if: ${{ !cancelled() }}
         run: ./gradlew verifyRoborazziJvmTests verifyRoborazziAndroidHostTests --continue
 
       - name: Build apps and documents
+        timeout-minutes: 25
         if: ${{ !cancelled() }}
-        run: ./gradlew :app:androidApp:assembleDebug assembleDebugAndroidTest :app:desktopApp:jar :dokkaGenerate --continue
+        run: ./gradlew :app:androidApp:assembleDebug :app:androidApp:assembleRelease assembleDebugAndroidTest :app:desktopApp:jar :dokkaGenerate --continue
 
   detekt-ktlint:
     uses: ./.github/workflows/_gradle-check.yml
