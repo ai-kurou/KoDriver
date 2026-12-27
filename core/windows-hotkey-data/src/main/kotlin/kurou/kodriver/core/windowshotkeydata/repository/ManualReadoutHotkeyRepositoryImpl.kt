@@ -2,6 +2,7 @@ package kurou.kodriver.core.windowshotkeydata.repository
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -30,10 +32,12 @@ import kurou.kodriver.domain.manualreadout.repository.ManualReadoutSetPreference
 import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 
 internal class ManualReadoutHotkeyRepositoryImpl(
     private val source: GlobalHotkeySource,
     setRepositories: Map<Simulator, ManualReadoutSetPreferencesRepository>,
+    simulatorRepository: SimulatorPreferencesRepository,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) : ManualReadoutHotkeyRepository {
     private data class Registration(
@@ -44,28 +48,23 @@ internal class ManualReadoutHotkeyRepositoryImpl(
 
     private val states = MutableStateFlow<Map<ManualReadoutRequest, HotkeyRegistrationState>>(emptyMap())
     private val retries = MutableStateFlow<Map<ManualReadoutRequest, Int>>(emptyMap())
+
+    // OS のホットキーは他アプリと共有するため、選択中のシミュレーターのセットだけを登録する。
+    // これによりシミュレーター間で同じ組み合わせを割り当てられる。
+    @OptIn(ExperimentalCoroutinesApi::class)
     private val assignments =
-        setRepositories
-            .map { (simulator, repository) ->
-                repository.observeSets().map { sets ->
+        simulatorRepository
+            .selectedSimulator()
+            .distinctUntilChanged()
+            .flatMapLatest { simulator ->
+                setRepositories[simulator]?.observeSets()?.map { sets ->
                     sets
                         .mapNotNull { set ->
                             set.hotkeyVirtualKeyCode?.let {
                                 ManualReadoutRequest(simulator, set.id) to (it to set.hotkeyModifiers)
                             }
                         }.toMap()
-                }
-            }.let { streams ->
-                if (streams.isEmpty()) {
-                    flowOf(emptyMap())
-                } else {
-                    combine(streams) {
-                        it
-                            .flatMap { keys ->
-                                keys.entries
-                            }.associate { it.toPair() }
-                    }
-                }
+                } ?: flowOf(emptyMap())
             }
 
     // 状態購読と押下購読で全セットの登録を共有し、押下は再配信しない。
