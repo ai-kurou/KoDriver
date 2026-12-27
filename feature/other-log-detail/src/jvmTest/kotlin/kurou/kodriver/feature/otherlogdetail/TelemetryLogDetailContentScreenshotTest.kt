@@ -13,34 +13,45 @@ import org.junit.Test
 
 class TelemetryLogDetailContentScreenshotTest {
     @Test
-    fun `デフォルト`() =
-        composeScreenshotTest {
-            setContent {
-                KoDriverTheme {
-                    Surface {
-                        Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
-                            TelemetryLogDetailContent(
-                                uiState =
-                                    TelemetryLogDetailUiState(
-                                        narratedText = "イエローフラッグ",
-                                        items =
-                                            listOf(
-                                                TelemetryLogDetailItemUiState(
-                                                    kind = TelemetryLogDetailItemKind.SELECTED,
-                                                    telemetryJson = """{"speed":120,"gear":4}""",
-                                                ),
-                                                TelemetryLogDetailItemUiState(
-                                                    kind = TelemetryLogDetailItemKind.PREVIOUS,
-                                                    telemetryJson = """{"speed":118,"gear":4}""",
-                                                ),
+    fun `デフォルト`() = capture(narratedText = "イエローフラッグ")
+
+    @Test
+    fun `読み上げなし_ほかの読み上げを優先`() = capture(narratedText = "イエローフラッグ", skipReason = TelemetryLogDetailSkipReason.PRIORITY)
+
+    @Test
+    fun `読み上げなし_文言がないか音声合成が使えない`() = capture(narratedText = null, skipReason = TelemetryLogDetailSkipReason.NO_TEXT)
+
+    private fun capture(
+        narratedText: String?,
+        skipReason: TelemetryLogDetailSkipReason? = null,
+    ) = composeScreenshotTest {
+        setContent {
+            KoDriverTheme {
+                Surface {
+                    Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                        TelemetryLogDetailContent(
+                            uiState =
+                                TelemetryLogDetailUiState(
+                                    skipReason = skipReason,
+                                    narratedText = narratedText,
+                                    items =
+                                        listOf(
+                                            TelemetryLogDetailItemUiState(
+                                                kind = TelemetryLogDetailItemKind.SELECTED,
+                                                telemetryJson = """{"speed":120,"gear":4}""",
                                             ),
-                                    ),
-                            )
-                        }
+                                            TelemetryLogDetailItemUiState(
+                                                kind = TelemetryLogDetailItemKind.PREVIOUS,
+                                                telemetryJson = """{"speed":118,"gear":4}""",
+                                            ),
+                                        ),
+                                ),
+                        )
                     }
                 }
             }
-
-            onRoot().captureRoboImage()
         }
+
+        onRoot().captureRoboImage()
+    }
 }

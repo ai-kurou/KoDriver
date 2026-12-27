@@ -190,6 +190,28 @@ class TelemetryLogDetailFlowTest {
             verify(exactly = 1) { repository.observeTelemetryLogDetail(2L) }
             confirmVerified(repository)
         }
+
+    @Test
+    fun `読み上げなしのログは文言の有無で理由を判別する`() =
+        runTest {
+            val skipped =
+                telemetryLog(id = 1L, createdAt = 100L, telemetryJson = "{}")
+                    .copy(narrationOutcome = NarrationOutcome.SKIPPED)
+            every { repository.observeTelemetryLogDetail(1L) } returns
+                flowOf(TelemetryLogDetail(current = skipped, previous = null))
+            every { repository.observeTelemetryLogDetail(2L) } returns
+                flowOf(TelemetryLogDetail(current = skipped.copy(id = 2L, narratedText = ""), previous = null))
+            val selectedLogId = MutableStateFlow<Long?>(1L)
+            val flow = TelemetryLogDetailFlow(selectedLogId, ObserveTelemetryLogDetailUseCase(repository))
+
+            assertEquals(TelemetryLogDetailSkipReason.PRIORITY, flow.uiState.first().skipReason)
+            selectedLogId.update { 2L }
+            assertEquals(TelemetryLogDetailSkipReason.NO_TEXT, flow.uiState.first().skipReason)
+
+            verify(exactly = 1) { repository.observeTelemetryLogDetail(1L) }
+            verify(exactly = 1) { repository.observeTelemetryLogDetail(2L) }
+            confirmVerified(repository)
+        }
 }
 
 private fun telemetryLog(
