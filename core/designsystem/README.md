@@ -155,6 +155,10 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 
 `KoDriverCollapsibleVisibility` は、高さを伸縮させながらフェードして出入りする（表示300ms・非表示200ms）。親の `Arrangement.spacedBy` の間隔が残らないよう、非表示中は子要素を配置しない。伸縮の基準は `expandFrom`（既定は上端）で指定する。手動読み上げ詳細のホットキー設定まわりは下端、手動読み上げ一覧のホットキーチップと音声認識カードの履歴は上端を使う。
 
+## 状態カード
+
+`DetailPaneStatusCard` は、詳細ペインで表示中の項目の状態をアイコン・見出し・説明で知らせる、操作を持たない色付き（`tertiaryContainer`）のカード。文字列とアイコンは呼び出し側で解決して渡す。読み上げ履歴の詳細が、読み上げなしの理由の表示に使う。
+
 ## ホットキーカード
 
 `KoDriverHotkeyCard` は、修飾キーのドロップダウンとキー入力欄でホットキーを割り当てるカード。割り当ての解除、エラー文言、登録状態と再試行、操作の説明、案内リンクを表示する。固定文言は `KoDriverHotkeyCardTexts`、登録状態は `KoDriverHotkeyRegistration` で渡し、どちらも呼び出し側で解決する。domain に依存しないため、修飾キーは任意の型で受け取り、表示名は `modifierLabel` で解決する。保存・重複判定・ホットキー登録・案内の遷移先は呼び出し側が担う。
