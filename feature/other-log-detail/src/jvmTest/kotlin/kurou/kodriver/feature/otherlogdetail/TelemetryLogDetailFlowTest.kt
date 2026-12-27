@@ -73,6 +73,7 @@ class TelemetryLogDetailFlowTest {
             assertEquals(
                 TelemetryLogDetailUiState(
                     items = listOf(TelemetryLogDetailItemUiState(TelemetryLogDetailItemKind.SELECTED, "新ログの更新")),
+                    narratedText = "イエローフラッグ",
                 ),
                 states.last(),
             )
@@ -110,6 +111,7 @@ class TelemetryLogDetailFlowTest {
 
             assertEquals(
                 TelemetryLogDetailUiState(
+                    narratedText = "イエローフラッグ",
                     items =
                         listOf(
                             TelemetryLogDetailItemUiState(
@@ -156,7 +158,7 @@ class TelemetryLogDetailFlowTest {
                     createdAt = 200L,
                     telemetryJson = """{"remainingFuelLiters":8.2}""",
                     simulator = Simulator.AceWindows,
-                )
+                ).copy(narratedText = "")
             val previous =
                 telemetryLog(
                     id = 1L,

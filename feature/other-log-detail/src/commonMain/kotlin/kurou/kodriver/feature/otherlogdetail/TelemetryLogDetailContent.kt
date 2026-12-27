@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.koDriverMonospaceTextStyle
 import kurou.kodriver.feature.otherlogdetail.generated.resources.Res
+import kurou.kodriver.feature.otherlogdetail.generated.resources.telemetry_log_detail_narrated_text
 import kurou.kodriver.feature.otherlogdetail.generated.resources.telemetry_log_detail_previous
 import kurou.kodriver.feature.otherlogdetail.generated.resources.telemetry_log_detail_selected
 import org.jetbrains.compose.resources.stringResource
@@ -49,11 +50,29 @@ internal fun TelemetryLogDetailContent(
     LazyColumn(
         modifier = modifier.fillMaxSize(),
     ) {
+        uiState.narratedText?.let { text ->
+            item(key = "NARRATED_TEXT") {
+                TelemetryLogDetailNarratedText(text = text)
+                HorizontalDivider()
+            }
+        }
         items(uiState.items, key = { it.kind.name }) { item ->
             TelemetryLogDetailItem(item = item)
             HorizontalDivider()
         }
     }
+}
+
+@Composable
+private fun TelemetryLogDetailNarratedText(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    ListItem(
+        content = { Text(stringResource(Res.string.telemetry_log_detail_narrated_text)) },
+        supportingContent = { Text(text) },
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -91,6 +110,7 @@ private fun TelemetryLogDetailContentPreview() {
         TelemetryLogDetailContent(
             uiState =
                 TelemetryLogDetailUiState(
+                    narratedText = "イエローフラッグ",
                     items =
                         listOf(
                             TelemetryLogDetailItemUiState(

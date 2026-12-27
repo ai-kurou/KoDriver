@@ -25,6 +25,7 @@ class TelemetryLogDetailContentTest {
             TelemetryLogDetailContent(
                 uiState =
                     TelemetryLogDetailUiState(
+                        narratedText = "イエローフラッグ",
                         items =
                             listOf(
                                 TelemetryLogDetailItemUiState(
@@ -40,6 +41,8 @@ class TelemetryLogDetailContentTest {
             )
         }
 
+        rule.onNodeWithText("読み上げた文言").assertExists()
+        rule.onNodeWithText("イエローフラッグ").assertExists()
         rule.onNodeWithText("選択したログ").assertExists()
         rule.onNodeWithText("""{"speed":120}""").assertExists()
         rule.onNodeWithText("一つ前のログ").assertExists()
