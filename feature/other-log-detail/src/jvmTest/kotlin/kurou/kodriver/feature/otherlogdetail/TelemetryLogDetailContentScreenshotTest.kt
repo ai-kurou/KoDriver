@@ -22,6 +22,7 @@ class TelemetryLogDetailContentScreenshotTest {
                             TelemetryLogDetailContent(
                                 uiState =
                                     TelemetryLogDetailUiState(
+                                        skipReason = TelemetryLogDetailSkipReason.PRIORITY,
                                         narratedText = "イエローフラッグ",
                                         items =
                                             listOf(

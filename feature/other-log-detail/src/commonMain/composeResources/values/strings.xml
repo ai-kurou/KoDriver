@@ -2,4 +2,8 @@
     <string name="telemetry_log_detail_narrated_text">読み上げ文言</string>
     <string name="telemetry_log_detail_selected">選択したログ</string>
     <string name="telemetry_log_detail_previous">一つ前のログ</string>
+    <string name="telemetry_log_detail_skip_priority_title">読み上げなし：優先度が低いため</string>
+    <string name="telemetry_log_detail_skip_priority_description">より優先する読み上げの再生中でした。</string>
+    <string name="telemetry_log_detail_skip_no_text_title">読み上げなし：文言がないため</string>
+    <string name="telemetry_log_detail_skip_no_text_description">読み上げ文言の設定を確認してください。</string>
 </resources>
