@@ -20,6 +20,10 @@ jobs:
   startup-check:
     runs-on: windows-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [ui-exception, no-jna-keep, no-netty-ktor-keep, no-room-sqlite-keep]
 
     steps:
       # Roborazzi のスナップショットファイル名が Windows のパス長上限を超えることがある。
@@ -30,6 +34,39 @@ jobs:
           persist-credentials: false
 
       - uses: ./.github/actions/setup
+
+      # 検証用: わざと壊して、起動確認が失敗することを確かめる（マージしない）
+      - name: Break the app on purpose
+        shell: bash
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          python - <<'PY'
+          import os, re
+          scenario = os.environ["SCENARIO"]
+          if scenario == "ui-exception":
+              path = "app/desktopApp/src/main/kotlin/kurou/kodriver/Main.kt"
+              text = open(path, encoding="utf-8").read()
+              anchor = "        SideEffect { window.minimumSize = Dimension(600, 500) }\n"
+              assert text.count(anchor) == 1
+              text = text.replace(anchor, anchor + '        SideEffect { error("startup-check verification") }\n')
+          else:
+              path = "app/desktopApp/proguard-rules.pro"
+              text = open(path, encoding="utf-8").read()
+              pattern = {
+                  "no-jna-keep": r"com\.sun\.jna",
+                  "no-netty-ktor-keep": r"io\.(netty|ktor)\.",
+                  "no-room-sqlite-keep": r"androidx\.(room|sqlite)|_Impl",
+              }[scenario]
+              lines = text.split("\n")
+              kept = [l for l in lines if not (l.startswith("-keep") and re.search(pattern, l))]
+              removed = len(lines) - len(kept)
+              assert removed > 0
+              print(f"removed {removed} keep rules")
+              text = "\n".join(kept)
+          open(path, "w", encoding="utf-8").write(text)
+          PY
+          git diff
 
       - name: Build release distributable
         run: ./gradlew :app:desktopApp:createReleaseDistributable
@@ -77,7 +114,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: desktop-startup-logs
+          name: desktop-startup-logs-${{ matrix.scenario }}
           path: startup-logs/
           if-no-files-found: ignore
           retention-days: 7
