@@ -24,9 +24,12 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStates
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_INCIDENT_POINT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointTarget
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsIncidentPointReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsIncidentPointTargetUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -52,6 +55,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
     private val playStartSound: PlayStartSoundForKeyUseCase = mockk()
     private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
     private val observeVolume: ObserveSoundVolumeUseCase = mockk()
+    private val targetFlow = MutableStateFlow(IracingWindowsIncidentPointTarget.TEAM)
     private val textFlow = MutableStateFlow(IRACING_WINDOWS_INCIDENT_POINT_READOUT_TEXT_DEFAULT)
 
     @BeforeTest
@@ -70,6 +74,8 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
                 IncidentPointUseCases(
                     observeEnabledStates = ObserveAutoReadoutEnabledStatesUseCase(enabledRepository),
                     saveEnabledState = SaveAutoReadoutEnabledStateUseCase(enabledRepository),
+                    observeTarget = ObserveIracingWindowsIncidentPointTargetUseCase(repository),
+                    saveTarget = SaveIracingWindowsIncidentPointTargetUseCase(repository),
                 ),
             readout =
                 IncidentPointReadoutUseCases(
@@ -86,6 +92,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
     fun `初期状態はデフォルト値のUiStateを返す`() =
         runTest {
             every { repository.observeReadoutText() } returns textFlow
+            every { repository.observeTarget() } returns targetFlow
             coEvery { checkAvailable() } returns false
             every {
                 enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
@@ -95,6 +102,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
             assertEquals(IracingWindowsAutoReadoutIncidentPointDetailUiState(), viewModel.uiState.first())
             verify(exactly = 1) { enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id) }
             verify(exactly = 1) { repository.observeReadoutText() }
+            verify(exactly = 1) { repository.observeTarget() }
             confirmVerified(repository, enabledRepository)
         }
 
@@ -102,6 +110,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
     fun `onEnabledChangedを呼ぶとuiStateのenabledが更新される`() =
         runTest {
             every { repository.observeReadoutText() } returns textFlow
+            every { repository.observeTarget() } returns targetFlow
             coEvery { checkAvailable() } returns false
             val enabledStatesFlow = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
             every { enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id) } returns
@@ -129,6 +138,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
                 )
             }
             verify(exactly = 1) { repository.observeReadoutText() }
+            verify(exactly = 1) { repository.observeTarget() }
             confirmVerified(repository, enabledRepository)
         }
 
@@ -139,6 +149,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
                 enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
             } returns MutableStateFlow(emptyMap())
             every { repository.observeReadoutText() } returns textFlow
+            every { repository.observeTarget() } returns targetFlow
             coEvery { checkAvailable() } returns true
             coEvery { repository.saveReadoutText("更新{points}") } answers
                 { textFlow.update { "更新{points}" } }
@@ -148,6 +159,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
             viewModel.onReadoutTextChanged(" 更新{points} ")
             assertEquals("更新{points}", viewModel.uiState.first().readoutText)
             verify(exactly = 1) { repository.observeReadoutText() }
+            verify(exactly = 1) { repository.observeTarget() }
             coVerify(exactly = 1) { repository.saveReadoutText("更新{points}") }
             verify(exactly = 1) { enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id) }
             confirmVerified(repository, enabledRepository)
@@ -160,6 +172,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
                 enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
             } returns MutableStateFlow(emptyMap())
             every { repository.observeReadoutText() } returns textFlow
+            every { repository.observeTarget() } returns targetFlow
             coEvery { checkAvailable() } returns true
             every { observeVolume() } returns MutableStateFlow(60)
             coEvery { playStartSound(IracingWindowsReadoutItemKey.IncidentPoint.Root) } returns Unit
@@ -182,6 +195,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
                 enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
             } returns MutableStateFlow(emptyMap())
             every { repository.observeReadoutText() } returns textFlow
+            every { repository.observeTarget() } returns targetFlow
             coEvery { checkAvailable() } returns false
             val viewModel = createViewModel()
             assertEquals(false, viewModel.uiState.first().isTextToSpeechAvailable)
@@ -199,6 +213,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
                 enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
             } returns MutableStateFlow(emptyMap())
             every { repository.observeReadoutText() } returns textFlow
+            every { repository.observeTarget() } returns targetFlow
             coEvery { checkAvailable() } returns true
             every { observeVolume() } returns MutableStateFlow(60)
             val viewModel = createViewModel()
@@ -226,11 +241,13 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
                     enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
                 } returns MutableStateFlow(emptyMap())
                 every { repository.observeReadoutText() } returns textFlow
+                every { repository.observeTarget() } returns targetFlow
                 coEvery { checkAvailable() } returns true
                 coEvery { repository.saveReadoutText("更新{points}") } throws error
                 val viewModel = createViewModel()
                 viewModel.onReadoutTextChanged(" 更新{points} ")
                 verify(exactly = 1) { repository.observeReadoutText() }
+                verify(exactly = 1) { repository.observeTarget() }
                 coVerify(exactly = 1) { repository.saveReadoutText("更新{points}") }
                 verify(exactly = 1) { enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id) }
                 verify(exactly = 1) { captureError(error) }
@@ -238,5 +255,28 @@ class IracingWindowsAutoReadoutIncidentPointDetailViewModelTest {
             } finally {
                 unmockkStatic(errorCapture)
             }
+        }
+
+    @Test
+    fun `対象を選ぶと保存してUiStateに反映する`() =
+        runTest {
+            val target = IracingWindowsIncidentPointTarget.MY
+            every {
+                enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
+            } returns MutableStateFlow(emptyMap())
+            every { repository.observeReadoutText() } returns textFlow
+            every { repository.observeTarget() } returns targetFlow
+            coEvery { checkAvailable() } returns false
+            coEvery { repository.saveTarget(target) } answers { targetFlow.update { target } }
+            val viewModel = createViewModel()
+
+            viewModel.onTargetSelected(target)
+
+            assertEquals(target, viewModel.uiState.first().target)
+            verify(exactly = 1) { repository.observeReadoutText() }
+            verify(exactly = 1) { repository.observeTarget() }
+            coVerify(exactly = 1) { repository.saveTarget(target) }
+            verify(exactly = 1) { enabledRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id) }
+            confirmVerified(repository, enabledRepository)
         }
 }

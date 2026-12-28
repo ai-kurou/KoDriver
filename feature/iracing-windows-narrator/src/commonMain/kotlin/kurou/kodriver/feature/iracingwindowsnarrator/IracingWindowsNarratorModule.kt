@@ -28,6 +28,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagRea
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase
@@ -96,7 +97,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         }
         factory { IracingWindowsDrivingUseCases(get(), get(), get(), get(), get(), get(), get()) }
         factory { IracingWindowsRemainingFuelLapsUseCases(get(), get(), get()) }
-        factory { IracingWindowsIncidentPointUseCases(get(), get()) }
+        factory { IracingWindowsIncidentPointUseCases(get(), get(), get()) }
         factory { IracingWindowsEngineWarningUseCases(get(), get(), get()) }
         factory { IracingWindowsVehicleApproachUseCases(get(), get(), get(), get()) }
         factory { IracingWindowsFlagUseCases(get(), get(), get()) }
@@ -118,6 +119,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         factory { ObserveIracingWindowsEngineWarningEnabledStatesUseCase(get()) }
         factory { DetermineIracingWindowsIncidentPointReadoutUseCase() }
         factory { ObserveIracingWindowsIncidentCountUseCase(get()) }
+        factory { ObserveIracingWindowsIncidentPointTargetUseCase(get()) }
         factory { DetermineIracingWindowsVehicleApproachReadoutUseCase() }
         factory { ObserveIracingWindowsVehicleApproachUseCase(get()) }
         factory { ObserveIracingWindowsVehicleApproachEnabledStatesUseCase(get()) }

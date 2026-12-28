@@ -12,6 +12,7 @@ import javax.inject.Inject
 
 /**
  * モジュール依存図（SVG）を`docs/graphs/`へ生成し、ルートと各モジュールの`README.md`を更新する。
+ * 生成されなくなった依存図は削除する。
  *
  * 生成物を作業ツリーへ直接書き込むため出力を宣言せず、毎回実行する。
  */
@@ -59,9 +60,13 @@ abstract class GenerateModuleGraphImagesTask
             }
 
             render("full-graph", buildOverviewGraph(edges.get()))
-            buildModuleGraphs(edges.get()).forEach { (module, content) ->
+            val moduleGraphs = buildModuleGraphs(edges.get())
+            moduleGraphs.forEach { (module, content) ->
                 render(moduleGraphFileName(module), content)
             }
+
+            val generatedNames = moduleGraphs.map { (module, _) -> moduleGraphFileName(module) }.toSet() + "full-graph"
+            deleteStaleModuleGraphs(graphsDir, generatedNames).forEach { println("Deleted: docs/graphs/$it") }
 
             upsertModuleGraphReadme(
                 rootDir.resolve("README.md"),

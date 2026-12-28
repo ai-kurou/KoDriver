@@ -9,6 +9,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -16,12 +18,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import kurou.kodriver.buildlogic.screenshottest.assertEditableTextEquals
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_INCIDENT_POINT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointTarget
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import org.junit.Rule
 import org.junit.Test
@@ -79,11 +83,11 @@ class IracingWindowsAutoReadoutIncidentPointDetailPaneTest {
                 )
             }
         }
-        rule.onNodeWithText("インシデントポイント加算").assertIsDisplayed()
-        rule.onNodeWithText("インシデントポイントの文言").assertIsDisplayed()
-        rule.onNodeWithText(DEFAULT_TEXT).assertIsDisplayed()
-        rule.onNodeWithText("{points} は現在の累計インシデントポイントに置き換わります（例: 4）").assertIsDisplayed()
-        rule.onNodeWithText("{points}を挿入").assertIsEnabled()
+        rule.onNodeWithText("インシデントポイント加算").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("インシデントポイントの文言").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(DEFAULT_TEXT).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("{points} は選んだ対象の累計インシデントポイントに置き換わります（例: 4）").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("{points}を挿入").performScrollTo().assertIsEnabled()
     }
 
     @Test
@@ -154,6 +158,31 @@ class IracingWindowsAutoReadoutIncidentPointDetailPaneTest {
         rule.onNode(hasSetTextAction()).assertEditableTextEquals(DEFAULT_TEXT)
         rule.onAllNodesWithContentDescription("デフォルトに戻す")[0].assertIsNotEnabled()
         assertEquals(listOf("編集済み文言", DEFAULT_TEXT), changes)
+    }
+
+    @Test
+    fun `読み上げる対象を3択で表示して選択を通知する`() {
+        val selected = mutableListOf<IracingWindowsIncidentPointTarget>()
+        rule.setContent {
+            KoDriverTheme {
+                IracingWindowsAutoReadoutIncidentPointDetailPaneContent(
+                    onTargetSelected = { selected += it },
+                )
+            }
+        }
+
+        rule.onNodeWithText("チーム").assertIsSelected()
+        rule
+            .onNodeWithText("自分")
+            .assertIsNotSelected()
+            .performScrollTo()
+            .performClick()
+        rule.onNodeWithText("現在のドライバー").performScrollTo().performClick()
+
+        assertEquals(
+            listOf(IracingWindowsIncidentPointTarget.MY, IracingWindowsIncidentPointTarget.CURRENT_DRIVER),
+            selected,
+        )
     }
 
     private fun setResetTestContent(

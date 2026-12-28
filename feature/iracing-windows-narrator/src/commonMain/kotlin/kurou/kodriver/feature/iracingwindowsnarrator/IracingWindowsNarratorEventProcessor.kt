@@ -63,7 +63,9 @@ internal class IracingWindowsNarratorEventProcessor(
         observedAtMs: Long,
     ) {
         process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
-            "{\"teamIncidentCount\":${current.teamIncidentCount},\"observedAtMs\":$observedAtMs}"
+            "{\"myIncidentCount\":${current.myIncidentCount}," +
+                "\"driverIncidentCount\":${current.driverIncidentCount}," +
+                "\"teamIncidentCount\":${current.teamIncidentCount},\"observedAtMs\":$observedAtMs}"
         }
     }
 

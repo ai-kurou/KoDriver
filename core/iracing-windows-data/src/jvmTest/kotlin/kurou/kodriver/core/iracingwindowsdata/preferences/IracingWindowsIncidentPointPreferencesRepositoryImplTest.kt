@@ -10,6 +10,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_INCIDENT_POINT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointTarget
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -53,6 +54,16 @@ class IracingWindowsIncidentPointPreferencesRepositoryImplTest {
             repository.saveReadoutText("更新{points}")
             repository.saveReadoutText(IRACING_WINDOWS_INCIDENT_POINT_READOUT_TEXT_DEFAULT)
             assertEquals(IRACING_WINDOWS_INCIDENT_POINT_READOUT_TEXT_DEFAULT, repository.observeReadoutText().first())
+        }
+
+    @Test
+    fun `対象は既定がチームで保存した値を取得でき未知の値は既定に戻す`() =
+        runTest {
+            assertEquals(IracingWindowsIncidentPointTarget.TEAM, repository.observeTarget().first())
+            repository.saveTarget(IracingWindowsIncidentPointTarget.MY)
+            assertEquals(IracingWindowsIncidentPointTarget.MY, repository.observeTarget().first())
+            dataStore.updateData { it.copy(target = "UNKNOWN") }
+            assertEquals(IracingWindowsIncidentPointTarget.TEAM, repository.observeTarget().first())
         }
 
     @Test

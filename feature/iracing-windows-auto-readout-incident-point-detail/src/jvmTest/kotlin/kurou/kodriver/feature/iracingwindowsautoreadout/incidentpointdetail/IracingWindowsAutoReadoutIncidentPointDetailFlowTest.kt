@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_INCIDENT_POINT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointTarget
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kotlin.test.Test
@@ -31,7 +32,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailFlowTest {
         }
 
     @Test
-    fun `3入力の更新と詳細有効キーの有効無効を反映する`() =
+    fun `4入力の更新と詳細有効キーの有効無効を反映する`() =
         runTest {
             val inputs = Inputs()
             val states = mutableListOf<IracingWindowsAutoReadoutIncidentPointDetailUiState>()
@@ -61,6 +62,11 @@ class IracingWindowsAutoReadoutIncidentPointDetailFlowTest {
             assertEquals(true, state.isTextToSpeechAvailable)
             assertEquals(false, state.enabled)
 
+            inputs.target.update { IracingWindowsIncidentPointTarget.MY }
+            testScheduler.runCurrent()
+            expected = expected.copy(target = IracingWindowsIncidentPointTarget.MY)
+            assertEquals(expected, states.last())
+
             inputs.enabledStates.update { mapOf(key to true) }
             testScheduler.runCurrent()
             assertEquals(expected.copy(enabled = true), states.last())
@@ -75,7 +81,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailFlowTest {
 
             val collector = backgroundScope.launch { flow.collect {} }
             testScheduler.runCurrent()
-            assertEquals(3, inputs.activeSubscriptions)
+            assertEquals(4, inputs.activeSubscriptions)
 
             collector.cancel()
             testScheduler.runCurrent()
@@ -93,6 +99,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailFlowTest {
         val enabledStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
         val readoutText = MutableStateFlow(IRACING_WINDOWS_INCIDENT_POINT_READOUT_TEXT_DEFAULT)
         val isTextToSpeechAvailable = MutableStateFlow(false)
+        val target = MutableStateFlow(IracingWindowsIncidentPointTarget.TEAM)
         var activeSubscriptions = 0
             private set
 
@@ -101,6 +108,7 @@ class IracingWindowsAutoReadoutIncidentPointDetailFlowTest {
                 enabledStates = enabledStates.tracked(),
                 readoutText = readoutText.tracked(),
                 isTextToSpeechAvailable = isTextToSpeechAvailable.tracked(),
+                target = target.tracked(),
             ).uiState
 
         private fun <T> Flow<T>.tracked(): Flow<T> =

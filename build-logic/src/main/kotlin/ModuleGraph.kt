@@ -150,6 +150,23 @@ private fun allModules(edges: List<Pair<String, String>>): Set<String> =
 /** `docs/graphs/` に出力するモジュールのファイル名（拡張子なし）。 */
 internal fun moduleGraphFileName(module: String): String = module.removePrefix(":").replace(":", "-")
 
+/**
+ * [graphsDir] の依存図（`.gv` と `.svg`）のうち、名前が [generatedNames] にないものを削除し、削除したファイル名を返す。
+ *
+ * モジュールの削除や改名で生成されなくなった図が残り続けないようにする。
+ */
+internal fun deleteStaleModuleGraphs(
+    graphsDir: File,
+    generatedNames: Set<String>,
+): List<String> =
+    graphsDir
+        .listFiles()
+        .orEmpty()
+        .filter { it.extension in setOf("gv", "svg") && it.nameWithoutExtension !in generatedNames }
+        .sortedBy { it.name }
+        .onEach { check(it.delete()) { "削除できませんでした: $it" } }
+        .map { it.name }
+
 /** 全体図の `.gv`。[edges] は依存元と依存先のモジュールパスの組。 */
 internal fun buildOverviewGraph(edges: List<Pair<String, String>>): String {
     // まとめたノードごとのモジュール数

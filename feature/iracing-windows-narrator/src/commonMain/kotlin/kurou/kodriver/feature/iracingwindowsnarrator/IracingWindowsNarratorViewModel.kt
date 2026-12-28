@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_INCIDENT_POINT_TARGET_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
@@ -22,6 +23,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsRemainingFuelSta
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachState
+import kurou.kodriver.domain.iracingwindows.model.pointsFor
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsEngineWarningReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
@@ -35,6 +37,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineW
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
@@ -82,6 +85,7 @@ internal data class IracingWindowsEngineWarningUseCases(
 internal data class IracingWindowsIncidentPointUseCases(
     val observeIncidentCount: ObserveIracingWindowsIncidentCountUseCase,
     val determineIncidentPoint: DetermineIracingWindowsIncidentPointReadoutUseCase,
+    val observeTarget: ObserveIracingWindowsIncidentPointTargetUseCase,
 )
 
 internal data class IracingWindowsRemainingFuelLapsUseCases(
@@ -185,6 +189,10 @@ internal class IracingWindowsNarratorViewModel(
         drivingUseCases.remainingFuelLaps
             .observeThreshold()
             .stateIn(viewModelScope, SharingStarted.Eagerly, IRACING_WINDOWS_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT)
+    private val incidentPointTarget =
+        drivingUseCases.incidentPoint
+            .observeTarget()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, IRACING_WINDOWS_INCIDENT_POINT_TARGET_DEFAULT)
 
     private var previousFlag: IracingWindowsFlagData? = null
     private var previousEngineWarning: IracingWindowsEngineWarningData? = null
@@ -401,6 +409,7 @@ internal class IracingWindowsNarratorViewModel(
                         state = incidentPointState,
                         incidentCount = incidentCount,
                         enabledStates = mergedEnabledStates.value,
+                        target = incidentPointTarget.value,
                     )
                 incidentPointState = decision.state
                 eventProcessor.processIncidentPoint(
@@ -477,7 +486,7 @@ internal class IracingWindowsNarratorViewModel(
                     telemetry,
                     freshTelemetry,
                     previousEngineWarning,
-                    incidentPointState.previousPoints,
+                    incidentPointState.previousCount?.pointsFor(incidentPointTarget.value),
                     remainingFuelLapsState.consumptionLiters,
                 ),
             current = telemetry,

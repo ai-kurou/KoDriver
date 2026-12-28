@@ -117,4 +117,15 @@ class ModuleGraphTest {
         upsertModuleGraphReadme(readme, svg, "## C")
         assertEquals("# 説明\n\n${block("## C")}\n\n後続\n", readme.readText())
     }
+
+    @Test
+    fun `生成対象にない依存図だけを削除する`() {
+        listOf("full-graph.gv", "full-graph.svg", "feature-removed.gv", "feature-removed.svg", "memo.md")
+            .forEach { directory.resolve(it).writeText("") }
+
+        val deleted = deleteStaleModuleGraphs(directory, setOf("full-graph"))
+
+        assertEquals(listOf("feature-removed.gv", "feature-removed.svg"), deleted)
+        assertEquals(listOf("full-graph.gv", "full-graph.svg", "memo.md"), directory.list().orEmpty().sorted())
+    }
 }
