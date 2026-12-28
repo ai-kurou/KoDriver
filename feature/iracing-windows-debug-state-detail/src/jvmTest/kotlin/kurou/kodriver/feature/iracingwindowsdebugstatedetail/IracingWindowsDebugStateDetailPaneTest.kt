@@ -233,6 +233,31 @@ class IracingWindowsDebugStateDetailPaneTest {
     }
 
     @Test
+    fun `インシデントカードはチームと現ドライバーと自分の数を表示する`() {
+        rule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                    IracingWindowsDebugStateDetailPaneContent(
+                        uiState =
+                            filledUiState(
+                                status =
+                                    status().copy(
+                                        myIncidentCount = 1,
+                                        driverIncidentCount = 2,
+                                        teamIncidentCount = 3,
+                                    ),
+                            ).copy(cardOrder = listOf(IracingWindowsDebugStateCardKey.INCIDENT)),
+                        canNavigateBack = false,
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        listOf("チーム: 3 x", "ドライバー: 2 x", "自分: 1 x").forEach { rule.onNodeWithText(it).assertExists() }
+    }
+
+    @Test
     fun `Koinモジュールから解決したViewModelで画面を表示する`() {
         val statusRepository = FakeIracingWindowsStatusRepository()
         val telemetryRepository = FakeIracingWindowsTelemetryRepository()

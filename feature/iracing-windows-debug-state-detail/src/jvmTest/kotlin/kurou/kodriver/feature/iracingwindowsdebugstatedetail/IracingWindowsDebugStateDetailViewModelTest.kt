@@ -66,6 +66,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
                     IracingWindowsDebugStateCardKey.TRACK_STATE,
                     IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT,
                     IracingWindowsDebugStateCardKey.ENGINE_WARNING,
+                    IracingWindowsDebugStateCardKey.INCIDENT,
                 ),
                 viewModel.uiState.value.enabledCardKeys,
             )
@@ -120,6 +121,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
                     IracingWindowsDebugStateCardKey.TRACK_STATE,
                     IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT,
                     IracingWindowsDebugStateCardKey.ENGINE_WARNING,
+                    IracingWindowsDebugStateCardKey.INCIDENT,
                 )
             assertEquals(expected, viewModel.uiState.value.cardOrder)
             assertEquals(expected.map { it.name }, cardOrderRepository.order.value)
