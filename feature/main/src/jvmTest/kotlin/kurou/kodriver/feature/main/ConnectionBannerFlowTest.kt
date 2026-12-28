@@ -26,10 +26,10 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ConnectionBannerFlowTest {
-    private val lmuChecker: LmuBannerConnectionChecker = mockk()
-    private val aceChecker: AceBannerConnectionChecker = mockk()
-    private val acrChecker: AcrBannerConnectionChecker = mockk()
-    private val iracingChecker: IracingBannerConnectionChecker = mockk()
+    private val lmuChecker: LmuWindowsBannerConnectionChecker = mockk()
+    private val aceChecker: AceWindowsBannerConnectionChecker = mockk()
+    private val acrChecker: AcrWindowsBannerConnectionChecker = mockk()
+    private val iracingChecker: IracingWindowsBannerConnectionChecker = mockk()
 
     @Test
     fun `購読時だけ選択中のステータスを監視し切り替え時に旧購読を解除する`() =

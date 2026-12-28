@@ -117,11 +117,11 @@ public data class LmuWindowsNarratorReadoutSettings(
     /** 車両クラスを受信するまでは null。null の間はタイヤ過熱を判定しない。 */
     val tyreTemperatureHighThresholdCelsius: Celsius?,
     val tyreTemperatureLowWarningPhases: Set<SessionPhase>,
-    val tyreWearThresholdPercentage: Int,
+    val tyreWearThresholdPercent: Int,
     val brakeTemperatureHighThresholdCelsius: Celsius,
     val brakeWearLowThresholdPercent: Int,
-    val remainingVirtualEnergyThresholdPercentage: Int,
-    val remainingFuelThresholdPercentage: Int,
+    val remainingVirtualEnergyThresholdPercent: Int,
+    val remainingFuelThresholdPercent: Int,
     /** 車両クラスを受信するまでは null。null の間はエネルギー源に依存する警告を出さない。 */
     val energySource: LmuWindowsEnergySource?,
     val pitTimingVirtualEnergyLapsThreshold: Int,

@@ -79,7 +79,7 @@ public class DetermineAceWindowsFuelReadoutUseCase {
     ): AceWindowsNarratorReadoutDecision {
         val isLow =
             data.remainingPercent.value > 0.0 &&
-                data.remainingPercent.value <= settings.remainingFuelThresholdPercentage
+                data.remainingPercent.value <= settings.remainingFuelThresholdPercent
         val shouldAnnounce =
             !state.remainingFuelWarned && isLow &&
                 settings.enabledStates.readoutEnabled(AceWindowsReadoutItemKey.RemainingFuel.Root) &&

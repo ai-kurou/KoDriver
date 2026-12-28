@@ -31,7 +31,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingVirtua
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRedFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsSectorYellowFlagReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase
@@ -70,7 +70,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
     private val observeBrakeWearText: ObserveLmuWindowsBrakeWearReadoutTextUseCase = mockk()
     private val observeTyreWearText: ObserveLmuWindowsTyreWearReadoutTextUseCase = mockk()
     private val observeTyreOverheatReadoutText: ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase = mockk()
-    private val observeTyreColdReadoutText: ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase = mockk()
+    private val observeTyreLowReadoutText: ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase = mockk()
     private val observeOverheatReadoutText: ObserveLmuWindowsVehicleDamageOverheatReadoutTextUseCase = mockk()
     private val observePartDetachedReadoutText: ObserveLmuWindowsVehicleDamagePartDetachedReadoutTextUseCase = mockk()
     private val observeTyreDetachedReadoutText: ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase = mockk()
@@ -109,7 +109,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
                         LmuWindowsTyreReadoutTextUseCases(
                             wear = observeTyreWearText,
                             overheat = observeTyreOverheatReadoutText,
-                            cold = observeTyreColdReadoutText,
+                            cold = observeTyreLowReadoutText,
                         ),
                     vehicleDamage =
                         LmuWindowsVehicleDamageReadoutTextUseCases(
@@ -152,7 +152,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
             observeBrakeWearText,
             observeTyreWearText,
             observeTyreOverheatReadoutText,
-            observeTyreColdReadoutText,
+            observeTyreLowReadoutText,
             observeOverheatReadoutText,
             observePartDetachedReadoutText,
             observeTyreDetachedReadoutText,

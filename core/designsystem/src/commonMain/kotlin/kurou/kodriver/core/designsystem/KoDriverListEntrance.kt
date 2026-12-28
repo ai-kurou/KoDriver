@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
-private const val LIST_ENTRANCE_MILLIS = 200
+private const val LIST_ENTRANCE_MS = 200
 private val ListEntranceOffset = 12.dp
 
 /** 一覧を開いたときに、少し下からスライドしながらフェードインさせる。 */
@@ -28,8 +28,8 @@ public fun KoDriverListEntrance(
         enter =
             slideInVertically(
                 initialOffsetY = { entryOffset },
-                animationSpec = tween(durationMillis = LIST_ENTRANCE_MILLIS),
-            ) + fadeIn(animationSpec = tween(durationMillis = LIST_ENTRANCE_MILLIS)),
+                animationSpec = tween(durationMillis = LIST_ENTRANCE_MS),
+            ) + fadeIn(animationSpec = tween(durationMillis = LIST_ENTRANCE_MS)),
         modifier = modifier,
         content = content,
     )

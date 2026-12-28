@@ -13,10 +13,10 @@ internal class LmuWindowsRemainingFuelPreferencesRepositoryImpl(
         dataStore.updateData { LmuWindowsRemainingFuelPreferences() }
     }
 
-    override fun observeThresholdPercentage(): Flow<Int> = dataStore.observeProperty { it.thresholdPercentage }
+    override fun observeThresholdPercent(): Flow<Int> = dataStore.observeProperty { it.thresholdPercent }
 
-    override suspend fun saveThresholdPercentage(percentage: Int) {
-        dataStore.saveProperty(percentage) { prefs, item -> prefs.copy(thresholdPercentage = item) }
+    override suspend fun saveThresholdPercent(percent: Int) {
+        dataStore.saveProperty(percent) { prefs, item -> prefs.copy(thresholdPercent = item) }
     }
 
     override fun observeReadoutText(): Flow<String> = dataStore.observeProperty { it.readoutText }

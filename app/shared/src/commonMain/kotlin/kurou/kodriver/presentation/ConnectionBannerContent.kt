@@ -41,7 +41,7 @@ import dev.vicart.compose.material.symbols.SymbolIcon
 import kurou.kodriver.feature.main.MainExtendedColors
 import kurou.kodriver.feature.main.MainSpacing
 
-private const val ICON_PULSE_DURATION_MILLIS = 700
+private const val ICON_PULSE_DURATION_MS = 700
 private const val ICON_PULSE_MIN_SCALE = 0.85f
 private const val ICON_PULSE_MIN_ALPHA = 0.45f
 
@@ -104,7 +104,7 @@ private fun Modifier.pulseWhile(enabled: Boolean): Modifier {
         targetValue = 1f,
         animationSpec =
             infiniteRepeatable(
-                animation = tween(durationMillis = ICON_PULSE_DURATION_MILLIS, easing = LinearEasing),
+                animation = tween(durationMillis = ICON_PULSE_DURATION_MS, easing = LinearEasing),
                 repeatMode = RepeatMode.Reverse,
             ),
         label = "connectionBannerIconPulseProgress",
@@ -124,9 +124,9 @@ internal fun ConnectionBannerContent(
     val haptic = LocalHapticFeedback.current
     val colors = bannerColors(uiState.status)
     val backgroundColor by
-        animateColorAsState(targetValue = colors.background, animationSpec = tween(BANNER_ENTER_MILLIS))
+        animateColorAsState(targetValue = colors.background, animationSpec = tween(BANNER_ENTER_MS))
     val contentColor by
-        animateColorAsState(targetValue = colors.content, animationSpec = tween(BANNER_ENTER_MILLIS))
+        animateColorAsState(targetValue = colors.content, animationSpec = tween(BANNER_ENTER_MS))
     val icon = bannerIcon(uiState.iconType, uiState.isConnected)
     val currentOnClick = onClick
     val isTappable = uiState.isTappable && currentOnClick != null
@@ -172,8 +172,8 @@ internal fun ConnectionBannerContent(
         }
         AnimatedVisibility(
             visible = isTappable,
-            enter = fadeIn(tween(BANNER_ENTER_MILLIS)),
-            exit = fadeOut(tween(BANNER_EXIT_MILLIS)),
+            enter = fadeIn(tween(BANNER_ENTER_MS)),
+            exit = fadeOut(tween(BANNER_EXIT_MS)),
             modifier = Modifier.align(Alignment.CenterEnd),
         ) {
             AppSymbol(

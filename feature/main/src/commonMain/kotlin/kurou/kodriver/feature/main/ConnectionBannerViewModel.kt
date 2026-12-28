@@ -13,10 +13,10 @@ import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
  * ConnectionBanner 画面の状態管理とユーザー操作を扱う ViewModel。
  */
 public class ConnectionBannerViewModel internal constructor(
-    checkLmuConnection: LmuBannerConnectionChecker,
-    checkAceConnection: AceBannerConnectionChecker,
-    checkAcrConnection: AcrBannerConnectionChecker,
-    checkIracingConnection: IracingBannerConnectionChecker,
+    checkLmuConnection: LmuWindowsBannerConnectionChecker,
+    checkAceConnection: AceWindowsBannerConnectionChecker,
+    checkAcrConnection: AcrWindowsBannerConnectionChecker,
+    checkIracingConnection: IracingWindowsBannerConnectionChecker,
     checkGt7Ps5Connection: CheckGt7Ps5ConnectionUseCase,
     observeConsoleAddress: ObserveConsoleAddressUseCase,
     observeSelectedSimulator: ObserveSelectedSimulatorUseCase,

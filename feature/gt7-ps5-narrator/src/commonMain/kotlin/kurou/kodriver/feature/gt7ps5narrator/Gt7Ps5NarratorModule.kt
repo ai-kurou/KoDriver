@@ -17,9 +17,9 @@ import kurou.kodriver.domain.gt7ps5.usecase.DetermineGt7Ps5NarratorReadoutUseCas
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5MyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureOverheatReadoutTextUseCase
@@ -121,8 +121,8 @@ public val gt7Ps5NarratorModule: Module =
         factory { ResolveAutoReadoutOrderUseCase() }
         factory { ObserveResolvedAutoReadoutOrderUseCase(get(), get()) }
         factory { ObserveSelectedSimulatorUseCase(get()) }
-        factory { ObserveGt7Ps5RemainingFuelLapsUseCase(get()) }
-        factory { ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase(get()) }
+        factory { ObserveGt7Ps5RemainingFuelLapsThresholdUseCase(get()) }
+        factory { ObserveGt7Ps5RemainingFuelThresholdPercentUseCase(get()) }
         factory { ObserveGt7Ps5TyreTemperatureHighThresholdUseCase(get()) }
         factory { ObserveGt7Ps5TyreTemperatureEnabledStatesUseCase(get()) }
         factory { ObserveQueueEnabledStatesUseCase(get()) }

@@ -27,8 +27,8 @@ class Gt7Ps5RemainingFuelLapsPreferencesRepositoryFactoryTest {
                     directory = tempDir.absolutePath,
                 )
 
-            repository.saveRemainingFuelLaps(5)
+            repository.saveThresholdLaps(5)
 
-            assertEquals(5, repository.observeRemainingFuelLaps().first())
+            assertEquals(5, repository.observeThresholdLaps().first())
         }
 }

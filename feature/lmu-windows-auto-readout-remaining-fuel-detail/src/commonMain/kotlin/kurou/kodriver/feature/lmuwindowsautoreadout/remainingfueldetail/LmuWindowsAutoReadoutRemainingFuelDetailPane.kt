@@ -44,9 +44,9 @@ import kurou.kodriver.core.designsystem.generated.resources.class_p2
 import kurou.kodriver.core.designsystem.generated.resources.class_p3
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MAX
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MIN
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MAX
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MIN
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEnergySource
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
 import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsRemainingFuelReadoutPlaceholders
@@ -77,8 +77,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 import kurou.kodriver.core.designsystem.generated.resources.Res as DesignSystemRes
 
-private const val THRESHOLD_MIN = LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MIN.toFloat()
-private const val THRESHOLD_MAX = LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MAX.toFloat()
+private const val THRESHOLD_MIN = LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MIN.toFloat()
+private const val THRESHOLD_MAX = LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MAX.toFloat()
 
 /**
  * LmuWindowsAutoReadoutRemainingFuelDetail の画面を表示する Composable。
@@ -215,15 +215,15 @@ internal fun LmuWindowsAutoReadoutRemainingFuelDetailPaneContent(
                     DetailPaneBodyText(
                         text =
                             stringResource(Res.string.remaining_fuel_threshold_description)
-                                .formatSliderLabel(uiState.thresholdPercentage),
+                                .formatSliderLabel(uiState.thresholdPercent),
                     )
                     ThresholdSlider(
-                        value = uiState.thresholdPercentage.toFloat(),
+                        value = uiState.thresholdPercent.toFloat(),
                         valueRange = THRESHOLD_MIN..THRESHOLD_MAX,
                         steps = (THRESHOLD_MAX - THRESHOLD_MIN).toInt() - 1,
                         labelFormatter = { thresholdLabelTemplate.formatSliderLabel(it.roundToInt()) },
                         onValueChangeFinished = { onThresholdChanged(it.roundToInt()) },
-                        defaultValue = LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT.toFloat(),
+                        defaultValue = LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT.toFloat(),
                         onResetToDefault = onThresholdReset,
                         resetContentDescription = stringResource(Res.string.remaining_fuel_threshold_reset),
                     )

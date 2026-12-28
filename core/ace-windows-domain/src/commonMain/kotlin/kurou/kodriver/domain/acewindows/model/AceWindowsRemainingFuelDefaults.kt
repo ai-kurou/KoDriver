@@ -6,13 +6,13 @@ package kurou.kodriver.domain.acewindows.model
  * DataStore のデフォルト値（AceWindowsRemainingFuelPreferences）・詳細設定画面のリセット値・
  * Narrator の購読初期値が同じ値を参照できるよう、この一箇所にのみ定義する。
  */
-public const val ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT: Int = 30
+public const val ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT: Int = 30
 
 /** ACE の燃料残量警告の閾値（%）の設定可能な下限。 */
-public const val ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MIN: Int = 5
+public const val ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MIN: Int = 5
 
 /** ACE の燃料残量警告の閾値（%）の設定可能な上限。 */
-public const val ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MAX: Int = 90
+public const val ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MAX: Int = 90
 
 /** ACE の燃料残量警告のデフォルト読み上げ文言。 */
 public const val ACE_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT: String = "燃料は残り{percent}%"

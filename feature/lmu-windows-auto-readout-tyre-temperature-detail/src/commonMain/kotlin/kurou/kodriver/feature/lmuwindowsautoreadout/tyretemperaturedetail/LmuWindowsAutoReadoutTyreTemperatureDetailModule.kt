@@ -1,13 +1,13 @@
 package kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail
 
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureEnabledStatesUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowWarningPhasesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleClassTyreTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleClassTyreTemperatureSelectionUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureColdReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureEnabledStateUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureLowWarningPhasesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleClassTyreTemperatureHighThresholdUseCase
@@ -59,9 +59,9 @@ public val lmuWindowsAutoReadoutTyreTemperatureDetailModule: Module =
             )
         }
         factoryOf(::ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase)
-        factoryOf(::ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase)
+        factoryOf(::ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase)
         factoryOf(::SaveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase)
-        factoryOf(::SaveLmuWindowsTyreTemperatureColdReadoutTextUseCase)
+        factoryOf(::SaveLmuWindowsTyreTemperatureLowReadoutTextUseCase)
         factoryOf(::CheckTextToSpeechAvailableUseCase)
         factoryOf(::ObserveSoundVolumeUseCase)
         factoryOf(::ObserveLmuWindowsTyreTemperatureEnabledStatesUseCase)

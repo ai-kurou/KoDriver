@@ -172,11 +172,11 @@ class LmuWindowsSaveReadoutTextUseCasesTest {
         )
 
         assertSaves<LmuWindowsTyreTemperatureReadoutTextPreferencesRepository>(
-            useCaseName = "SaveLmuWindowsTyreTemperatureColdReadoutTextUseCase",
+            useCaseName = "SaveLmuWindowsTyreTemperatureLowReadoutTextUseCase",
             input = "  タイヤが冷えています  ",
             expected = "タイヤが冷えています",
-            save = { saveColdReadoutText(it) },
-            useCase = { repository, text -> SaveLmuWindowsTyreTemperatureColdReadoutTextUseCase(repository)(text) },
+            save = { saveLowReadoutText(it) },
+            useCase = { repository, text -> SaveLmuWindowsTyreTemperatureLowReadoutTextUseCase(repository)(text) },
         )
     }
 

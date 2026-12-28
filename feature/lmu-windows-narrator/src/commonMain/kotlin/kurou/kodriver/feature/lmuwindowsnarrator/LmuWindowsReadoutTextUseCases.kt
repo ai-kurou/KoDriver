@@ -16,7 +16,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRedFlagReadoutT
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsSectorYellowFlagReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase
@@ -53,7 +53,7 @@ internal data class LmuWindowsPitTimingReadoutTextUseCases(
 internal data class LmuWindowsTyreReadoutTextUseCases(
     val wear: ObserveLmuWindowsTyreWearReadoutTextUseCase,
     val overheat: ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase,
-    val cold: ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase,
+    val cold: ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase,
 )
 
 internal data class LmuWindowsVehicleDamageReadoutTextUseCases(

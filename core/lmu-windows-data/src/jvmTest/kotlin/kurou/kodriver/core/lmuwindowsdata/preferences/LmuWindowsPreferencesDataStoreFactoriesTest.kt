@@ -45,11 +45,11 @@ class LmuWindowsPreferencesDataStoreFactoriesTest {
             }
             assertWritesTo("lmu_windows_auto_remaining_fuel_preferences.pb") { dir ->
                 val dataStore = createLmuWindowsRemainingFuelPreferencesDataStore(dir)
-                dataStore.updateData { it.copy(thresholdPercentage = 50) }
+                dataStore.updateData { it.copy(thresholdPercent = 50) }
             }
             assertWritesTo("lmu_windows_auto_remaining_virtual_energy_preferences.pb") { dir ->
                 val dataStore = createLmuWindowsRemainingVirtualEnergyPreferencesDataStore(dir)
-                dataStore.updateData { it.copy(thresholdPercentage = 50) }
+                dataStore.updateData { it.copy(thresholdPercent = 50) }
             }
             assertWritesTo("lmu_windows_auto_tyre_temperature_preferences.pb") { dir ->
                 val dataStore = createLmuWindowsTyreTemperaturePreferencesDataStore(dir)
@@ -57,7 +57,7 @@ class LmuWindowsPreferencesDataStoreFactoriesTest {
             }
             assertWritesTo("lmu_windows_auto_tyre_wear_preferences.pb") { dir ->
                 val dataStore = createLmuWindowsTyreWearPreferencesDataStore(dir)
-                dataStore.updateData { it.copy(thresholdPercentage = 50) }
+                dataStore.updateData { it.copy(thresholdPercent = 50) }
             }
             assertWritesTo("lmu_windows_auto_vehicle_approach_preferences.pb") { dir ->
                 val dataStore = createLmuWindowsVehicleApproachPreferencesDataStore(dir)

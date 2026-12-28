@@ -6,7 +6,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.model.WheelIndex
 import org.junit.Rule
@@ -31,10 +31,10 @@ class LmuWindowsAutoReadoutTyreWearDetailPaneNarratedTextConsistencyTest {
             formatLmuWindowsTyreWearWarningReadoutText(
                 LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT,
                 WheelIndex.FRONT_LEFT,
-                LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT,
+                LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT,
             ),
             LmuWindowsTyreWearWarning(
-                LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT,
+                LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT,
                 WheelIndex.FRONT_LEFT,
             ).narratedText,
         )

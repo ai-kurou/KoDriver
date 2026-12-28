@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import org.junit.Rule
 import org.junit.Test
 
@@ -22,7 +22,7 @@ class DebugStateBestLapCardTest {
                             cardOrder = listOf(AceWindowsDebugStateCardKey.BEST_LAP),
                             aceWindows =
                                 AceWindowsDebugState(
-                                    bestLapTime = sampleAceWindowsBestLapTime(bestLapTimeMs = 95_123),
+                                    bestLapTime = sampleAceWindowsMyBestLap(bestLapTimeMs = 95_123),
                                 ),
                         ),
                     canNavigateBack = true,
@@ -46,7 +46,7 @@ class DebugStateBestLapCardTest {
                                 cardOrder = listOf(AceWindowsDebugStateCardKey.BEST_LAP),
                                 aceWindows =
                                     AceWindowsDebugState(
-                                        bestLapTime = sampleAceWindowsBestLapTime(bestLapTimeMs = bestLapTimeMs),
+                                        bestLapTime = sampleAceWindowsMyBestLap(bestLapTimeMs = bestLapTimeMs),
                                     ),
                             ),
                         canNavigateBack = true,
@@ -61,7 +61,7 @@ class DebugStateBestLapCardTest {
     }
 
     @Test
-    fun `ACEでaceWindowsBestLapTimeがnullの場合は未取得の文言を表示する`() {
+    fun `ACEでaceWindowsMyBestLapがnullの場合は未取得の文言を表示する`() {
         rule.setContent {
             MaterialTheme {
                 AceWindowsDebugStateDetailPaneContent(
@@ -83,6 +83,5 @@ class DebugStateBestLapCardTest {
         rule.onNodeWithText("未取得").assertIsDisplayed()
     }
 
-    private fun sampleAceWindowsBestLapTime(bestLapTimeMs: Int) =
-        AceWindowsBestLapTimeData(bestLapTimeMs = bestLapTimeMs)
+    private fun sampleAceWindowsMyBestLap(bestLapTimeMs: Int) = AceWindowsMyBestLapData(bestLapTimeMs = bestLapTimeMs)
 }

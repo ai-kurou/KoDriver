@@ -22,8 +22,8 @@ import kurou.kodriver.domain.engine.LmuWindowsRemainingFuelWarning
 import kurou.kodriver.domain.engine.LmuWindowsRemainingVirtualEnergyWarning
 import kurou.kodriver.domain.engine.LmuWindowsSpeechEvent
 import kurou.kodriver.domain.engine.LmuWindowsThresholdWarningSpeechEvent
-import kurou.kodriver.domain.engine.LmuWindowsTyreCold
 import kurou.kodriver.domain.engine.LmuWindowsTyreDetached
+import kurou.kodriver.domain.engine.LmuWindowsTyreLow
 import kurou.kodriver.domain.engine.LmuWindowsTyreOverheat
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.engine.LmuWindowsVehicleApproachSpeechEvent
@@ -37,7 +37,7 @@ import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutTe
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsPitTimingReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingVirtualEnergyReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreColdReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreLowReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
@@ -54,7 +54,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * - [LmuWindowsMyBestLap] : 自己ベストラップ更新（`{laptime}` は更新後のタイム）
  * - [LmuWindowsFfbClipping] : FFBクリッピング発生
  * - [LmuWindowsTyreOverheat] : タイヤ過熱警告（`{wheel}` は最も高温の輪名、`{celsius}` はその輪の判定時カーカス温度）
- * - [LmuWindowsTyreCold] : タイヤ低温警告（`{wheel}` は最も低温の輪名、`{celsius}` はその輪の判定時カーカス温度）
+ * - [LmuWindowsTyreLow] : タイヤ低温警告（`{wheel}` は最も低温の輪名、`{celsius}` はその輪の判定時カーカス温度）
  * - [LmuWindowsYellowFlag] : セクターイエロー
  * - [LmuWindowsBlueFlag] : ブルー
  * - [LmuWindowsFullCourseYellow] : フルコースイエロー
@@ -161,8 +161,8 @@ internal class LmuWindowsReadoutTextSpeaker(
                 )
             }
 
-            is LmuWindowsTyreCold -> {
-                formatLmuWindowsTyreColdReadoutText(readoutTexts.tyre.cold().first(), event.wheel, event.celsius)
+            is LmuWindowsTyreLow -> {
+                formatLmuWindowsTyreLowReadoutText(readoutTexts.tyre.cold().first(), event.wheel, event.celsius)
             }
 
             is LmuWindowsRemainingVirtualEnergyWarning -> {
@@ -170,7 +170,7 @@ internal class LmuWindowsReadoutTextSpeaker(
             }
 
             is LmuWindowsRemainingFuelWarning -> {
-                formatLmuWindowsRemainingFuelReadoutText(readoutTexts.remainingFuel().first(), event.percentage)
+                formatLmuWindowsRemainingFuelReadoutText(readoutTexts.remainingFuel().first(), event.percent)
             }
 
             is LmuWindowsBrakeOverheat -> {
@@ -199,7 +199,7 @@ internal class LmuWindowsReadoutTextSpeaker(
     private suspend fun remainingVirtualEnergyText(event: LmuWindowsRemainingVirtualEnergyWarning): String =
         formatLmuWindowsRemainingVirtualEnergyReadoutText(
             readoutTexts.remainingVirtualEnergy().first(),
-            event.percentage,
+            event.percent,
         )
 
     private suspend fun brakeTemperatureText(event: LmuWindowsBrakeOverheat): String =
@@ -220,7 +220,7 @@ internal class LmuWindowsReadoutTextSpeaker(
         formatLmuWindowsTyreWearWarningReadoutText(
             readoutTexts.tyre.wear().first(),
             event.wheel,
-            event.percentage,
+            event.percent,
         )
 
     private suspend fun pitTimingText(event: LmuWindowsPitTimingWarning): String {

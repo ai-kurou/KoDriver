@@ -17,7 +17,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 
 private const val VALUE_CHANGE_HIGHLIGHT_ALPHA = 0.3f
-private const val VALUE_CHANGE_HIGHLIGHT_MILLIS = 800
+private const val VALUE_CHANGE_HIGHLIGHT_MS = 800
 
 /** [text] が変わった瞬間だけ背景を一瞬光らせる。未取得（null）から最初の値が届いたときは光らせない。 */
 @Composable
@@ -29,7 +29,7 @@ private fun Modifier.valueChangeHighlight(text: String?): Modifier {
         if (text != null) {
             if (hasShownValue[0]) {
                 alpha.snapTo(VALUE_CHANGE_HIGHLIGHT_ALPHA)
-                alpha.animateTo(0f, tween(VALUE_CHANGE_HIGHLIGHT_MILLIS))
+                alpha.animateTo(0f, tween(VALUE_CHANGE_HIGHLIGHT_MS))
             }
             hasShownValue[0] = true
         }

@@ -1,9 +1,9 @@
 package kurou.kodriver.feature.acewindowsautoreadout.remainingfueldetail
 
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
 import kurou.kodriver.domain.model.Simulator
@@ -46,8 +46,8 @@ public val aceWindowsAutoReadoutRemainingFuelDetailModule: Module =
         factoryOf(::SaveAceWindowsRemainingFuelReadoutTextUseCase)
         factoryOf(::CheckTextToSpeechAvailableUseCase)
         factoryOf(::ObserveSoundVolumeUseCase)
-        factoryOf(::ObserveAceWindowsRemainingFuelThresholdPercentageUseCase)
-        factoryOf(::SaveAceWindowsRemainingFuelThresholdPercentageUseCase)
+        factoryOf(::ObserveAceWindowsRemainingFuelThresholdPercentUseCase)
+        factoryOf(::SaveAceWindowsRemainingFuelThresholdPercentUseCase)
         factoryOf(::ObserveAutoReadoutEnabledStatesUseCase)
         factoryOf(::SaveAutoReadoutEnabledStateUseCase)
         factory { RemainingFuelUseCases(get(), get(), get(), get()) }

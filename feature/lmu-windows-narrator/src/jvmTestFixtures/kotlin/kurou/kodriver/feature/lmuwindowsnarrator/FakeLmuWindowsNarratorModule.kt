@@ -10,7 +10,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_READ
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_START_LEFT_READOUT_TEXT_DEFAULT
@@ -299,7 +299,7 @@ class FakeLmuWindowsTyreTemperaturePreferencesRepository : LmuWindowsTyreTempera
 class FakeLmuWindowsTyreTemperatureReadoutTextPreferencesRepository :
     LmuWindowsTyreTemperatureReadoutTextPreferencesRepository {
     private val overheatReadoutTextFlow = MutableStateFlow(LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT)
-    private val coldReadoutTextFlow = MutableStateFlow(LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT)
+    private val lowReadoutTextFlow = MutableStateFlow(LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT)
 
     override fun observeOverheatReadoutText(): Flow<String> = overheatReadoutTextFlow
 
@@ -307,10 +307,10 @@ class FakeLmuWindowsTyreTemperatureReadoutTextPreferencesRepository :
         overheatReadoutTextFlow.update { text }
     }
 
-    override fun observeColdReadoutText(): Flow<String> = coldReadoutTextFlow
+    override fun observeLowReadoutText(): Flow<String> = lowReadoutTextFlow
 
-    override suspend fun saveColdReadoutText(text: String) {
-        coldReadoutTextFlow.update { text }
+    override suspend fun saveLowReadoutText(text: String) {
+        lowReadoutTextFlow.update { text }
     }
 }
 
@@ -330,10 +330,10 @@ class FakeLmuWindowsTyreWearPreferencesRepository : LmuWindowsTyreWearPreference
         this.text.update { text }
     }
 
-    override fun observeThresholdPercentage(): Flow<Int> = flow
+    override fun observeThresholdPercent(): Flow<Int> = flow
 
-    override suspend fun saveThresholdPercentage(percentage: Int) {
-        flow.update { percentage }
+    override suspend fun saveThresholdPercent(percent: Int) {
+        flow.update { percent }
     }
 }
 

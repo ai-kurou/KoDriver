@@ -28,7 +28,7 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 - `iracingWindowsDataModule`（Koin）: 状態・テレメトリの Repository を登録する。両者は同じ `IracingWindowsSharedMemorySource` を共有し、共有メモリの読み取りを重複させない。Desktop の `Main.kt` で登録する。
 
 - `IracingWindowsSharedMemorySource`: `Local\IRSDKMemMapFileName` を `SharedMemoryPollingSource` でポーリングし、最新バッファの `tickCount` が変わるたびにバッファを配信する（変化判定は `IracingWindowsHeaderReader.latestTickCount`）。`sharedMappedFlow` で、変換を購読の数によらず1回にまとめる。
-- 接続判定（`isConnected()`）: `SharedMemoryConnectionMonitor` に最新バッファの `tickCount` を読ませ、`IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS` 以上変化しなければ切断とみなす。さらにヘッダーの `status` の接続ビットが立っていることを条件にする。共有メモリが開けない場合（Windows 以外を含む）は false になる。
+- 接続判定（`isConnected()`）: `SharedMemoryConnectionMonitor` に最新バッファの `tickCount` を読ませ、`IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MS` 以上変化しなければ切断とみなす。さらにヘッダーの `status` の接続ビットが立っていることを条件にする。共有メモリが開けない場合（Windows 以外を含む）は false になる。
 - `IracingWindowsMapper`: パーサの `IracingWindowsFrame` を `IracingWindowsStatusData` / `IracingWindowsTelemetryData` に変換する。変数が見つからない・型が違う場合は初期値（false・0）にする。
 - `IracingWindowsStatusRepositoryImpl` / `IracingWindowsTelemetryRepositoryImpl`: それぞれ専用のパーサ（変数表のキャッシュを持つ）で変換する。
 - セッション情報（YAML の `sessionInfo`）は読まない。

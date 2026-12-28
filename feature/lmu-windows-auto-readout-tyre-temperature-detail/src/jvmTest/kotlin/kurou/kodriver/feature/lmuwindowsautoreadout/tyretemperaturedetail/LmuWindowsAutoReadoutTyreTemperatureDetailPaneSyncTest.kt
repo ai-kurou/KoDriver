@@ -22,7 +22,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneSyncTest {
         var savedState by mutableStateOf(
             LmuWindowsAutoReadoutTyreTemperatureDetailUiState(
                 overheatReadoutText = "初期0",
-                coldReadoutText = "初期1",
+                lowReadoutText = "初期1",
                 isTextToSpeechAvailable = true,
             ),
         )
@@ -39,7 +39,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneSyncTest {
                 ) -> LmuWindowsAutoReadoutTyreTemperatureDetailUiState,
             >(
                 { state, value -> state.copy(overheatReadoutText = value) },
-                { state, value -> state.copy(coldReadoutText = value) },
+                { state, value -> state.copy(lowReadoutText = value) },
             )
         updates.forEachIndexed { index, update ->
             rule
@@ -65,7 +65,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneSyncTest {
         var savedState by mutableStateOf(
             LmuWindowsAutoReadoutTyreTemperatureDetailUiState(
                 overheatReadoutText = "初期0",
-                coldReadoutText = "初期1",
+                lowReadoutText = "初期1",
                 isTextToSpeechAvailable = true,
             ),
         )
@@ -82,7 +82,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneSyncTest {
                 ) -> LmuWindowsAutoReadoutTyreTemperatureDetailUiState,
             >(
                 { state, value -> state.copy(overheatReadoutText = value) },
-                { state, value -> state.copy(coldReadoutText = value) },
+                { state, value -> state.copy(lowReadoutText = value) },
             )
         updates.forEachIndexed { index, update ->
             rule

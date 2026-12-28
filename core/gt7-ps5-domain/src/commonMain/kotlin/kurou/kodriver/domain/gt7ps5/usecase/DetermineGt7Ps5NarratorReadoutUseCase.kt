@@ -65,7 +65,7 @@ public data class Gt7Ps5FuelTrackingState(
 public data class Gt7Ps5NarratorReadoutSettings(
     val enabledStates: Map<ReadoutItemKey, Boolean>,
     val remainingFuelLapsThreshold: Int,
-    val remainingFuelThresholdPercentage: Int,
+    val remainingFuelThresholdPercent: Int,
     val tyreTemperatureHighThresholdCelsius: Celsius,
 )
 
@@ -235,7 +235,7 @@ public class DetermineGt7Ps5NarratorReadoutUseCase {
         telemetry: Gt7Ps5TelemetryData,
         settings: Gt7Ps5NarratorReadoutSettings,
     ): Gt7Ps5NarratorReadoutDecision {
-        val isLow = isLowRemainingFuel(telemetry, settings.remainingFuelThresholdPercentage)
+        val isLow = isLowRemainingFuel(telemetry, settings.remainingFuelThresholdPercent)
         val shouldAnnounce =
             !state.remainingFuelWarned &&
                 isLow &&
@@ -334,13 +334,13 @@ public class DetermineGt7Ps5NarratorReadoutUseCase {
 
     private fun isLowRemainingFuel(
         telemetry: Gt7Ps5TelemetryData,
-        thresholdPercentage: Int,
+        thresholdPercent: Int,
     ): Boolean =
         telemetry.gasLevel.value.isFinite() &&
             telemetry.gasCapacity.value.isFinite() &&
             telemetry.gasLevel > Gt7Ps5FuelUnit(0f) &&
             telemetry.gasCapacity > Gt7Ps5FuelUnit(0f) &&
-            telemetry.gasLevel.value * 100f <= thresholdPercentage * telemetry.gasCapacity.value
+            telemetry.gasLevel.value * 100f <= thresholdPercent * telemetry.gasCapacity.value
 
     private companion object {
         private const val MY_BEST_LAP_SKIP_LAP_COUNT_DELTA = 2

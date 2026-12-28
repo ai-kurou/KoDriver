@@ -20,7 +20,7 @@ import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acrwindows.usecase.AcrWindowsNarratorState
-import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeTemperatureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsRemainingDistanceReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsStageProgressMilestoneUseCase
@@ -58,7 +58,7 @@ internal data class BrakeTemperatureUseCases(
     val observeVehicle: ObserveAcrWindowsVehicleUseCase,
     val observeHighThreshold: ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase,
     val observeEnabledStates: ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase,
-    val determineReadout: DetermineAcrWindowsBrakeReadoutUseCase,
+    val determineReadout: DetermineAcrWindowsBrakeTemperatureReadoutUseCase,
 )
 
 internal data class TyrePressureUseCases(

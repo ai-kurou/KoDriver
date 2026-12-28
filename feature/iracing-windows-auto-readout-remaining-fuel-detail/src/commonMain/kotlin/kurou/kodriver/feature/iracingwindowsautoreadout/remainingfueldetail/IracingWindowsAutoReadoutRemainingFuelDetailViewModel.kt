@@ -7,12 +7,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
-import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -23,8 +23,8 @@ import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
 internal data class RemainingFuelUseCases(
-    val observeThresholdPercentage: ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase,
-    val saveThresholdPercentage: SaveIracingWindowsRemainingFuelThresholdPercentageUseCase,
+    val observeThresholdPercent: ObserveIracingWindowsRemainingFuelThresholdPercentUseCase,
+    val saveThresholdPercent: SaveIracingWindowsRemainingFuelThresholdPercentUseCase,
     val observeAutoReadoutEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
     val saveAutoReadoutEnabledState: SaveAutoReadoutEnabledStateUseCase,
 )
@@ -53,7 +53,7 @@ internal class IracingWindowsAutoReadoutRemainingFuelDetailViewModel(
 
     val uiState: StateFlow<IracingWindowsAutoReadoutRemainingFuelDetailUiState> =
         IracingWindowsAutoReadoutRemainingFuelDetailFlow(
-            thresholdPercentage = remainingFuelUseCases.observeThresholdPercentage(),
+            thresholdPercent = remainingFuelUseCases.observeThresholdPercent(),
             enabledStates = remainingFuelUseCases.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id),
             readoutText = readout.observeText(),
             isTextToSpeechAvailable = preview.textToSpeechAvailable,
@@ -79,12 +79,12 @@ internal class IracingWindowsAutoReadoutRemainingFuelDetailViewModel(
         preview.onPreviewClicked(resolvedText, IracingWindowsReadoutItemKey.RemainingFuel.Root)
     }
 
-    fun onThresholdChanged(percentage: Int) {
-        viewModelScope.launchCapturingErrors { remainingFuelUseCases.saveThresholdPercentage(percentage) }
+    fun onThresholdChanged(percent: Int) {
+        viewModelScope.launchCapturingErrors { remainingFuelUseCases.saveThresholdPercent(percent) }
     }
 
     fun onThresholdReset() {
-        onThresholdChanged(IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
+        onThresholdChanged(IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT)
     }
 
     fun onEnabledChanged(enabled: Boolean) {

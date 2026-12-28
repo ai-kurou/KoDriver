@@ -60,8 +60,8 @@ private val previewGt7Ps5TelemetryLogs: List<TelemetryLog> =
         ),
     )
 
-internal val previewTelemetryLogListUiState =
-    TelemetryLogListUiState(
+internal val previewOtherLogListUiState =
+    OtherLogListUiState(
         logs =
             (previewAceWindowsTelemetryLogs + previewLmuWindowsTelemetryLogs + previewGt7Ps5TelemetryLogs)
                 .sortedByDescending { it.createdAt },

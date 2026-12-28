@@ -16,11 +16,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsNearbyVehicleData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
@@ -1896,7 +1896,7 @@ class AceWindowsNarratorEventProcessorTest {
 
     private fun flag(flagType: AceWindowsFlagType) = AceWindowsFlagData(flag = flagType)
 
-    private fun bestLapTime(bestLapTimeMs: Int) = AceWindowsBestLapTimeData(bestLapTimeMs = bestLapTimeMs)
+    private fun bestLapTime(bestLapTimeMs: Int) = AceWindowsMyBestLapData(bestLapTimeMs = bestLapTimeMs)
 
     @Test
     fun `文言解決に失敗しても同じ入力の後続イベントと次回処理を継続する`() =
@@ -2304,7 +2304,7 @@ class AceWindowsNarratorEventProcessorTest {
             settings =
                 AceWindowsNarratorReadoutSettings(
                     enabledStates = emptyMap(),
-                    remainingFuelThresholdPercentage = 0,
+                    remainingFuelThresholdPercent = 0,
                 ),
             finalState = AceWindowsNarratorState(),
         )

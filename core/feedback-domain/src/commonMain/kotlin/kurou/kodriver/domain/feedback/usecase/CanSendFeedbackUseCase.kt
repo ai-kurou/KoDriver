@@ -5,7 +5,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.transformLatest
-import kurou.kodriver.domain.feedback.model.FEEDBACK_COOLDOWN_DURATION_MILLIS_DEFAULT
+import kurou.kodriver.domain.feedback.model.FEEDBACK_COOLDOWN_DURATION_MS_DEFAULT
 import kurou.kodriver.domain.feedback.repository.FeedbackCooldownPreferencesRepository
 import kotlin.time.Clock
 
@@ -24,7 +24,7 @@ public class CanSendFeedbackUseCase(
                     while (remainingMillis > 0) {
                         emit(false)
                         // delay は端末のスリープ中に進まないことがあるため、一定間隔で現在時刻を確認し直す。
-                        delay(minOf(remainingMillis, RECHECK_INTERVAL_MILLIS))
+                        delay(minOf(remainingMillis, RECHECK_INTERVAL_MS))
                         remainingMillis = remainingCooldownMillis(lastSentAtEpochMillis)
                     }
                 }
@@ -32,9 +32,9 @@ public class CanSendFeedbackUseCase(
             }.distinctUntilChanged()
 
     private fun remainingCooldownMillis(lastSentAtEpochMillis: Long): Long =
-        lastSentAtEpochMillis + FEEDBACK_COOLDOWN_DURATION_MILLIS_DEFAULT - currentTimeMs()
+        lastSentAtEpochMillis + FEEDBACK_COOLDOWN_DURATION_MS_DEFAULT - currentTimeMs()
 
     private companion object {
-        const val RECHECK_INTERVAL_MILLIS = 60_000L
+        const val RECHECK_INTERVAL_MS = 60_000L
     }
 }

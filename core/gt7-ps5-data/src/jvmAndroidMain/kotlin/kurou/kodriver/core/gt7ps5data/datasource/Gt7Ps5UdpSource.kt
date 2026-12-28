@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.yield
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_SOCKET_TIMEOUT_MILLIS
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_SOCKET_TIMEOUT_MS
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_UDP_PORT_DEFAULT
 import java.net.DatagramPacket
 import java.nio.ByteBuffer
@@ -48,7 +48,7 @@ internal class Gt7Ps5UdpSource(
     private val listenPortFlow: Flow<Int> = flowOf(LISTEN_PORT),
     private val sendPort: Int = SEND_PORT,
     private val socketFactory: (Int) -> UdpSocket = { port ->
-        RealUdpSocket(listenPort = port, timeoutMs = GT7_PS5_SOCKET_TIMEOUT_MILLIS)
+        RealUdpSocket(listenPort = port, timeoutMs = GT7_PS5_SOCKET_TIMEOUT_MS)
     },
     scope: CoroutineScope,
     private val currentTimeMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -109,7 +109,7 @@ internal class Gt7Ps5UdpSource(
                 if (packet == null) {
                     // 不正パケットは emit しないためキャンセルを検知できない。ここで確認しないと購読解除・ポート変更が効かない
                     currentCoroutineContext().ensureActive()
-                    if (currentTimeMillis() - lastHeartbeatAt >= HEARTBEAT_INTERVAL_MILLIS) sendHeartbeat()
+                    if (currentTimeMillis() - lastHeartbeatAt >= HEARTBEAT_INTERVAL_MS) sendHeartbeat()
                     continue
                 }
                 _lastPacketReceivedAt.set(currentTimeMillis())
@@ -165,7 +165,7 @@ internal class Gt7Ps5UdpSource(
         const val HEARTBEAT_INTERVAL_PACKETS = 100
 
         /** 不正パケットだけが続く間に、前回送信からこの時間経過したらハートビートを再送する。 */
-        const val HEARTBEAT_INTERVAL_MILLIS = GT7_PS5_SOCKET_TIMEOUT_MILLIS.toLong()
+        const val HEARTBEAT_INTERVAL_MS = GT7_PS5_SOCKET_TIMEOUT_MS.toLong()
         const val BIND_RETRY_DELAY_MS = 1_000L
 
         /** 再接続待ちの上限。attempt は再接続に成功しても戻らないため、上限がないと待ちが延び続ける。 */

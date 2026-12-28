@@ -7,12 +7,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelReadoutText
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -23,8 +23,8 @@ import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
 internal data class RemainingFuelUseCases(
-    val observeThresholdPercentage: ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase,
-    val saveThresholdPercentage: SaveGt7Ps5RemainingFuelThresholdPercentageUseCase,
+    val observeThresholdPercent: ObserveGt7Ps5RemainingFuelThresholdPercentUseCase,
+    val saveThresholdPercent: SaveGt7Ps5RemainingFuelThresholdPercentUseCase,
     val observeAutoReadoutEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
     val saveAutoReadoutEnabledState: SaveAutoReadoutEnabledStateUseCase,
 )
@@ -53,7 +53,7 @@ internal class Gt7Ps5AutoReadoutRemainingFuelDetailViewModel(
 
     val uiState: StateFlow<Gt7Ps5AutoReadoutRemainingFuelDetailUiState> =
         Gt7Ps5AutoReadoutRemainingFuelDetailFlow(
-            thresholdPercentage = remainingFuelUseCases.observeThresholdPercentage(),
+            thresholdPercent = remainingFuelUseCases.observeThresholdPercent(),
             enabledStates = remainingFuelUseCases.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id),
             readoutText = readout.observeText(),
             isTextToSpeechAvailable = preview.textToSpeechAvailable,
@@ -72,7 +72,7 @@ internal class Gt7Ps5AutoReadoutRemainingFuelDetailViewModel(
 
     /** 現在の閾値に置換し、空白文言・TTS利用不可・音量ゼロでは再生しない。 */
     fun onReadoutTextPreviewClicked(text: String) {
-        val formattedText = formatGt7Ps5RemainingFuelReadoutText(text, uiState.value.thresholdPercentage)
+        val formattedText = formatGt7Ps5RemainingFuelReadoutText(text, uiState.value.thresholdPercent)
         previewText(formattedText)
     }
 
@@ -80,12 +80,12 @@ internal class Gt7Ps5AutoReadoutRemainingFuelDetailViewModel(
         preview.onPreviewClicked(text, Gt7Ps5ReadoutItemKey.RemainingFuel.Root)
     }
 
-    fun onThresholdChanged(percentage: Int) {
-        viewModelScope.launchCapturingErrors { remainingFuelUseCases.saveThresholdPercentage(percentage) }
+    fun onThresholdChanged(percent: Int) {
+        viewModelScope.launchCapturingErrors { remainingFuelUseCases.saveThresholdPercent(percent) }
     }
 
     fun onThresholdReset() {
-        onThresholdChanged(GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
+        onThresholdChanged(GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT)
     }
 
     fun onEnabledChanged(enabled: Boolean) {

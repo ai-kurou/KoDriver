@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kurou.kodriver.domain.model.HotkeyRegistrationState
-import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabledRepository
+import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionStateRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyRepository
 import kurou.kodriver.domain.speechrecognition.usecase.ObserveWakeWordHotkeyPressesUseCase
 import kurou.kodriver.domain.speechrecognition.usecase.ReportSpeechRecognitionEnabledUseCase
@@ -21,7 +21,7 @@ class FakeWakeWordHotkeyRepository : WakeWordHotkeyRepository {
     override suspend fun retryRegistration() = Unit
 }
 
-class FakeSpeechRecognitionEnabledRepository : SpeechRecognitionEnabledRepository {
+class FakeSpeechRecognitionStateRepository : SpeechRecognitionStateRepository {
     private val state = MutableStateFlow(false)
     override val enabled: StateFlow<Boolean> = state
 
@@ -32,5 +32,4 @@ class FakeSpeechRecognitionEnabledRepository : SpeechRecognitionEnabledRepositor
 
 fun fakeObserveWakeWordHotkeyPresses() = ObserveWakeWordHotkeyPressesUseCase(FakeWakeWordHotkeyRepository())
 
-fun fakeReportSpeechRecognitionEnabled() =
-    ReportSpeechRecognitionEnabledUseCase(FakeSpeechRecognitionEnabledRepository())
+fun fakeReportSpeechRecognitionEnabled() = ReportSpeechRecognitionEnabledUseCase(FakeSpeechRecognitionStateRepository())

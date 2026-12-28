@@ -17,17 +17,17 @@ import kurou.kodriver.domain.microphone.model.MicrophoneAudioEvent
 import kurou.kodriver.domain.microphone.repository.MicrophoneRepository
 
 private const val MILLIS_PER_SECOND = 1_000
-private const val CHUNK_MILLIS = 100
+private const val CHUNK_MS = 100
 
 /** 読み取りは成功するのに全サンプルが0のままこの時間続いたら、ミュートやOS側のアクセス拒否等とみなし、NoSignal を知らせる。 */
-private const val SILENCE_LIMIT_MILLIS = 5_000
+private const val SILENCE_LIMIT_MS = 5_000
 
 /** 0バイトの読み込みがこの回数続いたら、デバイスが使えなくなったとみなす（待機なしの空回りを防ぐ）。 */
 private const val MAX_EMPTY_READS = 100
 private const val BYTES_PER_SECOND =
     MICROPHONE_SAMPLE_RATE_HZ * MICROPHONE_CHANNEL_COUNT * MICROPHONE_SAMPLE_SIZE_BITS / Byte.SIZE_BITS
-private const val CHUNK_BYTES = BYTES_PER_SECOND * CHUNK_MILLIS / MILLIS_PER_SECOND
-private const val SILENCE_LIMIT_BYTES = BYTES_PER_SECOND * SILENCE_LIMIT_MILLIS / MILLIS_PER_SECOND
+private const val CHUNK_BYTES = BYTES_PER_SECOND * CHUNK_MS / MILLIS_PER_SECOND
+private const val SILENCE_LIMIT_BYTES = BYTES_PER_SECOND * SILENCE_LIMIT_MS / MILLIS_PER_SECOND
 
 /**
  * [AudioInputSource] から読み込んだPCMを100ミリ秒ごとの断片にして流す [MicrophoneRepository]。

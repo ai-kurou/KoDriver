@@ -307,7 +307,7 @@ class JvmSpeechRecognitionRepositoryTest {
                 listOf<AudioInputDevice?>(AudioInputDevice("Mic B"), AudioInputDevice("Mic B")),
                 microphone.requestedDevices,
             )
-            assertEquals(VOSK_RETRY_INITIAL_DELAY_MILLIS, testScheduler.currentTime)
+            assertEquals(VOSK_RETRY_INITIAL_DELAY_MS, testScheduler.currentTime)
             assertEquals(
                 listOf(SpeechRecognitionEvent.NoSignal, SpeechRecognitionEvent.SignalRestored),
                 events.filter {
@@ -345,7 +345,7 @@ class JvmSpeechRecognitionRepositoryTest {
             repository.observeRecognition().toList()
 
             assertEquals(listOf<AudioInputDevice?>(null, null, null), microphone.requestedDevices)
-            assertEquals(VOSK_RETRY_INITIAL_DELAY_MILLIS * 2, testScheduler.currentTime)
+            assertEquals(VOSK_RETRY_INITIAL_DELAY_MS * 2, testScheduler.currentTime)
         }
 
     @Test

@@ -5,12 +5,12 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
-import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabledRepository
+import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionStateRepository
 import kotlin.test.Test
 import kotlin.test.assertSame
 
 class SpeechRecognitionEnabledUseCasesTest {
-    private val repository: SpeechRecognitionEnabledRepository = mockk()
+    private val repository: SpeechRecognitionStateRepository = mockk()
 
     @Test
     fun `ObserveはRepositoryの状態をそのまま返す`() {

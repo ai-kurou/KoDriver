@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kotlin.test.Test
@@ -37,9 +37,9 @@ class IracingWindowsAutoReadoutRemainingFuelDetailFlowTest {
             var expected = IracingWindowsAutoReadoutRemainingFuelDetailUiState()
             assertEquals(expected, states.last())
 
-            inputs.thresholdPercentage.update { 45 }
+            inputs.thresholdPercent.update { 45 }
             testScheduler.runCurrent()
-            expected = expected.copy(thresholdPercentage = 45)
+            expected = expected.copy(thresholdPercent = 45)
             assertEquals(expected, states.last())
 
             inputs.readoutText.update { "更新{percent}" }
@@ -88,7 +88,7 @@ class IracingWindowsAutoReadoutRemainingFuelDetailFlowTest {
         }
 
     private class Inputs {
-        val thresholdPercentage = MutableStateFlow(IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
+        val thresholdPercent = MutableStateFlow(IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT)
         val enabledStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
         val readoutText = MutableStateFlow(IRACING_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT)
         val isTextToSpeechAvailable = MutableStateFlow(false)
@@ -97,7 +97,7 @@ class IracingWindowsAutoReadoutRemainingFuelDetailFlowTest {
 
         fun flow(): Flow<IracingWindowsAutoReadoutRemainingFuelDetailUiState> =
             IracingWindowsAutoReadoutRemainingFuelDetailFlow(
-                thresholdPercentage = thresholdPercentage.tracked(),
+                thresholdPercent = thresholdPercent.tracked(),
                 enabledStates = enabledStates.tracked(),
                 readoutText = readoutText.tracked(),
                 isTextToSpeechAvailable = isTextToSpeechAvailable.tracked(),

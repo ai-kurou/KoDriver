@@ -11,7 +11,7 @@ import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
 import kurou.kodriver.domain.captureError
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_ET_STALE_THRESHOLD_MS
 import java.nio.ByteBuffer
 
 internal class LmuWindowsSharedMemorySource(
@@ -42,7 +42,7 @@ internal class LmuWindowsSharedMemorySource(
     private val connectionMonitor =
         SharedMemoryConnectionMonitor(
             pollingSource = pollingSource,
-            staleThresholdMillis = LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS,
+            staleThresholdMillis = LMU_WINDOWS_ET_STALE_THRESHOLD_MS,
             readKey = { it.getDouble(CURRENT_ET_OFFSET) },
             currentTimeMs = currentTimeMs,
         )
@@ -96,7 +96,7 @@ internal class LmuWindowsSharedMemorySource(
     /**
      * 存在確認の前に自分のマッピングを解放する（LMU 終了後は自分の MapViewOfFile が最後の参照になるため）。
      * OpenFileMappingA が成功しても Steam など別プロセスがセクションを保持し続ける場合があるため、
-     * mCurrentET が [LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS] の間変化しなければ LMU は起動していないとみなす。
+     * mCurrentET が [LMU_WINDOWS_ET_STALE_THRESHOLD_MS] の間変化しなければ LMU は起動していないとみなす。
      */
     suspend fun isConnected(): Boolean = connectionMonitor.isConnected()
 

@@ -28,7 +28,7 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeWearRepository
  */
 internal class LmuWindowsRestApiBrakeWearRepository(
     private val dataSource: LmuWindowsRestApiRepairAndRefuelDataSource,
-    private val pollIntervalMillis: Long = POLL_INTERVAL_MILLIS,
+    private val pollIntervalMillis: Long = POLL_INTERVAL_MS,
 ) : LmuWindowsBrakeWearRepository {
     override fun brakeWearStream(): Flow<LmuWindowsBrakeWearData?> =
         flow {
@@ -83,6 +83,6 @@ internal class LmuWindowsRestApiBrakeWearRepository(
     private class LmuWindowsRestApiUnexpectedResponseException : Exception()
 
     private companion object {
-        const val POLL_INTERVAL_MILLIS = 3_000L
+        const val POLL_INTERVAL_MS = 3_000L
     }
 }

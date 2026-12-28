@@ -55,33 +55,32 @@ import kurou.kodriver.core.designsystem.generated.resources.class_lmgte
 import kurou.kodriver.core.designsystem.generated.resources.class_p2
 import kurou.kodriver.core.designsystem.generated.resources.class_p3
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_CELSIUS_PLACEHOLDER
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MAX
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_MIN
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_WHEEL_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
-import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsTyreColdReadoutPlaceholders
+import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsTyreLowReadoutPlaceholders
 import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsTyreOverheatReadoutPlaceholders
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.Res
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_carcass_card_title
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_celsius_insert
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_celsius_placeholder_hint
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_text_label
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_text_preview
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_text_reset
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_text_selected_icon
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_text_supporting
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_text_unavailable
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_text_unknown_placeholders
-import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_cold_wheel_insert
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_description
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_high_threshold_label
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_high_threshold_reset
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_high_threshold_subtitle
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_celsius_insert
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_celsius_placeholder_hint
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_text_label
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_text_preview
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_text_reset
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_text_selected_icon
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_text_supporting
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_text_unavailable
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_text_unknown_placeholders
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_warning_card_title
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_warning_phase_formation
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_warning_phase_garage
@@ -90,6 +89,7 @@ import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.genera
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_warning_phases_help_description
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_warning_phases_help_icon_content_description
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_warning_phases_subtitle
+import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_low_wheel_insert
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_overheat_celsius_insert
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_overheat_celsius_placeholder_hint
 import kurou.kodriver.feature.lmuwindowsautoreadout.tyretemperaturedetail.generated.resources.tyre_temperature_overheat_text_label
@@ -124,7 +124,7 @@ public fun LmuWindowsAutoReadoutTyreTemperatureDetailPane(modifier: Modifier = M
         onOverheatWarningEnabledChanged = viewModel::onOverheatWarningEnabledChanged,
         onOverheatReadoutTextChanged = viewModel::onOverheatReadoutTextChanged,
         onOverheatReadoutTextPreviewClicked = viewModel::onOverheatReadoutTextPreviewClicked,
-        onColdReadoutTextChanged = viewModel::onColdReadoutTextChanged,
+        onLowReadoutTextChanged = viewModel::onLowReadoutTextChanged,
         onLowWarningEnabledChanged = viewModel::onLowWarningEnabledChanged,
         onLowWarningPhaseToggled = viewModel::onLowWarningPhaseToggled,
         onLowWarningPreviewClicked = viewModel::onLowWarningPreviewClicked,
@@ -144,7 +144,7 @@ internal fun LmuWindowsAutoReadoutTyreTemperatureDetailPaneContent(
     onOverheatReadoutTextPreviewClicked: (String, Int) -> Unit = { _, _ -> },
     onLowWarningEnabledChanged: (Boolean) -> Unit = {},
     onLowWarningPhaseToggled: (SessionPhase) -> Unit = {},
-    onColdReadoutTextChanged: (String) -> Unit = {},
+    onLowReadoutTextChanged: (String) -> Unit = {},
     onLowWarningPreviewClicked: (String) -> Unit = {},
     onVehicleClassSelected: (LmuWindowsVehicleClassData) -> Unit = {},
     onVehicleClassHighThresholdChanged: (LmuWindowsVehicleClassData, Int) -> Unit = { _, _ -> },
@@ -315,34 +315,34 @@ internal fun LmuWindowsAutoReadoutTyreTemperatureDetailPaneContent(
             bottomContent = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     PlaceholderReadoutTextField(
-                        label = stringResource(Res.string.tyre_temperature_cold_text_label),
-                        savedText = uiState.coldReadoutText,
-                        defaultText = LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT,
+                        label = stringResource(Res.string.tyre_temperature_low_text_label),
+                        savedText = uiState.lowReadoutText,
+                        defaultText = LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT,
                         maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
                         isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
-                        onTextChanged = onColdReadoutTextChanged,
+                        onTextChanged = onLowReadoutTextChanged,
                         onPreviewClick = onLowWarningPreviewClicked,
                         placeholder = LMU_WINDOWS_TYRE_TEMPERATURE_CELSIUS_PLACEHOLDER,
-                        insertLabel = stringResource(Res.string.tyre_temperature_cold_celsius_insert),
-                        placeholderHint = stringResource(Res.string.tyre_temperature_cold_celsius_placeholder_hint),
-                        resetContentDescription = stringResource(Res.string.tyre_temperature_cold_text_reset),
-                        previewContentDescription = stringResource(Res.string.tyre_temperature_cold_text_preview),
+                        insertLabel = stringResource(Res.string.tyre_temperature_low_celsius_insert),
+                        placeholderHint = stringResource(Res.string.tyre_temperature_low_celsius_placeholder_hint),
+                        resetContentDescription = stringResource(Res.string.tyre_temperature_low_text_reset),
+                        previewContentDescription = stringResource(Res.string.tyre_temperature_low_text_preview),
                         selectedContentDescription =
-                            stringResource(Res.string.tyre_temperature_cold_text_selected_icon),
-                        unavailableText = stringResource(Res.string.tyre_temperature_cold_text_unavailable),
-                        supportingText = stringResource(Res.string.tyre_temperature_cold_text_supporting),
+                            stringResource(Res.string.tyre_temperature_low_text_selected_icon),
+                        unavailableText = stringResource(Res.string.tyre_temperature_low_text_unavailable),
+                        supportingText = stringResource(Res.string.tyre_temperature_low_text_supporting),
                         leadingChips =
                             listOf(
                                 PlaceholderInsertChip(
                                     placeholder = LMU_WINDOWS_TYRE_TEMPERATURE_WHEEL_PLACEHOLDER,
-                                    label = stringResource(Res.string.tyre_temperature_cold_wheel_insert),
+                                    label = stringResource(Res.string.tyre_temperature_low_wheel_insert),
                                 ),
                             ),
                         unknownPlaceholdersText = { currentText ->
-                            findUnknownLmuWindowsTyreColdReadoutPlaceholders(currentText)
+                            findUnknownLmuWindowsTyreLowReadoutPlaceholders(currentText)
                                 .joinToString("、")
                                 .takeIf { it.isNotEmpty() }
-                                ?.let { stringResource(Res.string.tyre_temperature_cold_text_unknown_placeholders, it) }
+                                ?.let { stringResource(Res.string.tyre_temperature_low_text_unknown_placeholders, it) }
                         },
                     )
                     HorizontalDivider(

@@ -36,7 +36,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
@@ -462,7 +462,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
                             lowWarningEnabled = false,
                             isTextToSpeechAvailable = true,
                         ),
-                    onColdReadoutTextChanged = { changed += it },
+                    onLowReadoutTextChanged = { changed += it },
                     onLowWarningPreviewClicked = { previews += it },
                 )
             }
@@ -485,10 +485,10 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
                 LmuWindowsAutoReadoutTyreTemperatureDetailPaneContent(
                     uiState =
                         LmuWindowsAutoReadoutTyreTemperatureDetailUiState(
-                            coldReadoutText = savedText,
+                            lowReadoutText = savedText,
                             isTextToSpeechAvailable = true,
                         ),
-                    onColdReadoutTextChanged = {},
+                    onLowReadoutTextChanged = {},
                 )
             }
         }
@@ -502,7 +502,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
 
     @Test
     fun `低温文言の編集とリセットは過熱文言を変更しない`() {
-        val coldChanges = mutableListOf<String>()
+        val lowChanges = mutableListOf<String>()
         val overheatChanges = mutableListOf<String>()
         rule.setContent {
             KoDriverTheme {
@@ -510,39 +510,39 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
                     uiState =
                         LmuWindowsAutoReadoutTyreTemperatureDetailUiState(
                             overheatReadoutText = "冷やして",
-                            coldReadoutText = "温めて",
+                            lowReadoutText = "温めて",
                             isTextToSpeechAvailable = true,
                         ),
-                    onColdReadoutTextChanged = { coldChanges += it },
+                    onLowReadoutTextChanged = { lowChanges += it },
                     onOverheatReadoutTextChanged = { overheatChanges += it },
                 )
             }
         }
         rule.onAllNodes(hasSetTextAction())[1].performScrollTo().performTextReplacement("低温注意")
         rule.onNodeWithContentDescription("低温警告の文言をデフォルトに戻す").performScrollTo().performClick()
-        assertEquals(listOf("低温注意", LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT), coldChanges)
+        assertEquals(listOf("低温注意", LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT), lowChanges)
         assertEquals(emptyList<String>(), overheatChanges)
         rule.onNode(hasSetTextAction() and hasText("冷やして")).assertExists()
         rule
-            .onNode(hasSetTextAction() and hasText(LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT))
+            .onNode(hasSetTextAction() and hasText(LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT))
             .assertExists()
     }
 
     @Test
     fun `温度チップは入力末尾に追加して過熱と低温の保存コールバックへ渡す`() {
         val overheatChanges = mutableListOf<String>()
-        val coldChanges = mutableListOf<String>()
+        val lowChanges = mutableListOf<String>()
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutTyreTemperatureDetailPaneContent(
                     uiState =
                         LmuWindowsAutoReadoutTyreTemperatureDetailUiState(
                             overheatReadoutText = "過熱",
-                            coldReadoutText = "低温",
+                            lowReadoutText = "低温",
                             isTextToSpeechAvailable = true,
                         ),
                     onOverheatReadoutTextChanged = { overheatChanges += it },
-                    onColdReadoutTextChanged = { coldChanges += it },
+                    onLowReadoutTextChanged = { lowChanges += it },
                 )
             }
         }
@@ -555,7 +555,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
         rule.onAllNodesWithText("{celsius}を挿入")[1].performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(listOf("過熱{wheel}", "過熱{wheel}{celsius}"), overheatChanges)
-        assertEquals(listOf("低温{wheel}", "低温{wheel}{celsius}"), coldChanges)
+        assertEquals(listOf("低温{wheel}", "低温{wheel}{celsius}"), lowChanges)
         rule.onNode(hasSetTextAction() and hasText("過熱{wheel}{celsius}")).assertExists()
         rule.onNode(hasSetTextAction() and hasText("低温{wheel}{celsius}")).assertExists()
     }
@@ -568,7 +568,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneTest {
                     uiState =
                         LmuWindowsAutoReadoutTyreTemperatureDetailUiState(
                             overheatReadoutText = "{celsius}{wheel}{x}{wheel}",
-                            coldReadoutText = "{celsius}{wheel}{x}{wheel}",
+                            lowReadoutText = "{celsius}{wheel}{x}{wheel}",
                             isTextToSpeechAvailable = true,
                         ),
                 )

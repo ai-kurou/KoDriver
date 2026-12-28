@@ -18,7 +18,7 @@ class DetermineIracingWindowsRemainingFuelReadoutUseCaseTest {
     ) = useCase.determineRemainingFuel(
         state = IracingWindowsRemainingFuelState(warned),
         telemetry = IracingWindowsTelemetryData(0f, 0f, 0, 0, 0, 0f, 0f, 0f, ratio),
-        thresholdPercentage = 30,
+        thresholdPercent = 30,
         enabledStates = enabledStates,
     )
 

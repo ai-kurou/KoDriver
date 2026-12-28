@@ -13,7 +13,7 @@ import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
 import kurou.kodriver.domain.captureError
-import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MS
 import java.nio.ByteBuffer
 
 /**
@@ -50,7 +50,7 @@ internal class IracingWindowsSharedMemorySource(
     private val connectionMonitor =
         SharedMemoryConnectionMonitor(
             pollingSource = pollingSource,
-            staleThresholdMillis = IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS,
+            staleThresholdMillis = IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MS,
             readKey = { buffer ->
                 statusConnected = IracingWindowsHeaderReader.isStatusConnected(buffer)
                 IracingWindowsHeaderReader.latestTickCount(buffer)

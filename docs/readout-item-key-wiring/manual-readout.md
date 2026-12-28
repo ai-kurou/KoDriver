@@ -47,7 +47,7 @@ LMU の補足は次のとおり。
 - 残り周回数（バーチャルエネルギー・タイヤ摩耗・燃料）は、現在値（`currentValue`）を `lastValidLapConsumption` で割り、整数へ切り捨てる。1,000周（`LMU_WINDOWS_MANUAL_READOUT_REMAINING_LAPS_MAX`）を超える算出結果はデータ無しとする。ただし丸め誤差の範囲（1e-9 以内）の超過だけは1,000周に丸める。
 - 0周の固定文言は表の定数を読む。空欄テンプレートなら0周でも空文字にする。1周以上は `formatLmuWindowsPitTimingReadoutText` で `{laps}` を置換する。
 - 開始音・ログ・優先度のキーは先頭の対応項目から決まる。`PitTiming.VirtualEnergy`・`PitTiming.TyreWear` は `PitTiming.Root`、`RemainingFuel.Laps` は `RemainingFuel.Root`、`ClassCarGap.Root` は `VehicleApproach.Root` とする。それ以外は先頭項目自身の Root を使い、対応項目がない場合は `RemainingVirtualEnergy.Root` を使う。
-- 比率から整数％への四捨五入は `determineManualReadout` に集約し、既存の `PERCENTAGE_SCALE` を使う。
+- 比率から整数％への四捨五入は `determineManualReadout` に集約し、既存の `PERCENT_SCALE` を使う。
 
 ### GT7 PS5（4項目）
 
@@ -98,7 +98,7 @@ GT7 PS5 の補足は次のとおり。
 | 自己ベストラップ | `MyBestLap.Root.value`（`ace_windows_auto_my_best_lap`） | 最新ベストラップ（ms）。受信からの経過時間によらず、正値のときだけ渡す | `ACE_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`（「自己ベストラップ {laptime}」） | 未受信・0以下はデータ無し | 既定文言を `formatAceWindowsMyBestLapReadoutText` で整形する。 |
 | タイヤ温度 | `TyreTemperature.Root.value`（`ace_windows_auto_tyre_temperature`） | `AceWindowsTyreCarcassTemperatureData.wheels` の有限かつ0より大きい最高値の輪と、その温度を四捨五入した整数℃（`currentMaxTyreTemperature`、`ManualReadoutValue.WheelCelsius`） | `ACE_WINDOWS_MANUAL_READOUT_TYRE_TEMPERATURE_TEXT_DEFAULT`（「{wheel}のタイヤ温度は{celsius}℃」） | 未受信・鮮度切れ・有効な温度なし・ACE以外への切り替え後は「タイヤ温度はデータがありません」 | 自動過熱警告と同じ `formatAceWindowsTyreOverheatReadoutText` と `findUnknownAceWindowsTyreOverheatReadoutPlaceholders` を使い、`{wheel}`（最高温の輪名）と `{celsius}` を置換する。詳細画面のカテゴリはタイヤ、プレビューはフロントレフト90℃。自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。 |
 | ブレーキ温度 | `BrakeTemperature.Root.value`（`ace_windows_auto_brake_temperature`） | `AceWindowsBrakeTemperatureData.wheels` の有限かつ0より大きい最高値の輪と、その温度を四捨五入した整数℃（`currentMaxBrakeTemperature`、`ManualReadoutValue.WheelCelsius`） | `ACE_WINDOWS_MANUAL_READOUT_BRAKE_TEMPERATURE_TEXT_DEFAULT`（「{wheel}のブレーキ温度は{celsius}℃」） | 未受信・鮮度切れ・有効な温度なし・ACE以外への切り替え後は「ブレーキ温度はデータがありません」 | 自動過熱警告と同じ `formatAceWindowsBrakeOverheatReadoutText` と `findUnknownAceWindowsBrakeOverheatReadoutPlaceholders` を使い、`{wheel}`（最高温の輪名）と `{celsius}` を置換する。詳細画面のカテゴリはブレーキ、プレビューはフロントレフト500℃。自動過熱警告のしきい値・ヒステリシス・スイッチ判定は適用せず、警告状態も変更しない。開始音・ログは先頭の対応項目から決まるため、先頭が「ブレーキ温度」なら `BrakeTemperature.Root`。 |
-| 前後車ギャップ | `CarGap.Root.value`（`ace_windows_auto_car_gap`） | `AceWindowsGapData`（前車・後車との符号付き秒数）。5秒以内のものを `AceWindowsManualReadoutItem.gap` に渡す | `ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT`（「前方{ahead}秒、後方{behind}秒」） | 未受信・鮮度切れ・ACE以外への切り替え後は「前後車とのギャップはデータがありません」 | 手動専用で自動スイッチなし。`{ahead}`は単位なしの数値「1.5」、`{behind}`は「2.3」（絶対値・小数1桁）。0・非有限値は節ごと「前方車なし」「後方車なし」に置換し、節を含まない文言では「なし」に置換する。読み上げ時の開始音・ログ・試聴の開始音はどちらも `VehicleApproach.Root`（定義の `eventKey`）。プレビューは1.5秒・2.3秒。 |
+| 前後車ギャップ | `CarGap.Root.value`（`ace_windows_auto_car_gap`） | `AceWindowsCarGapData`（前車・後車との符号付き秒数）。5秒以内のものを `AceWindowsManualReadoutItem.gap` に渡す | `ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT`（「前方{ahead}秒、後方{behind}秒」） | 未受信・鮮度切れ・ACE以外への切り替え後は「前後車とのギャップはデータがありません」 | 手動専用で自動スイッチなし。`{ahead}`は単位なしの数値「1.5」、`{behind}`は「2.3」（絶対値・小数1桁）。0・非有限値は節ごと「前方車なし」「後方車なし」に置換し、節を含まない文言では「なし」に置換する。読み上げ時の開始音・ログ・試聴の開始音はどちらも `VehicleApproach.Root`（定義の `eventKey`）。プレビューは1.5秒・2.3秒。 |
 
 ACE Windows の補足は次のとおり。
 

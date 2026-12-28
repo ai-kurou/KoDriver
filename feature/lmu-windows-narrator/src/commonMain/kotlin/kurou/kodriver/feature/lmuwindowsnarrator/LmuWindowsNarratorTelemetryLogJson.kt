@@ -251,7 +251,7 @@ internal fun buildTelemetryLogJson(
 
 /**
  * バーチャルエネルギー残量判定入力（[LmuWindowsVirtualEnergyData]）は判定ロジック（
- * [kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsVirtualEnergyReadoutUseCase.determineRemainingVirtualEnergy]）と
+ * [kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRemainingVirtualEnergyReadoutUseCase.determineRemainingVirtualEnergy]）と
  * 共有しているため、フィールドを手動で選ばず [TelemetryLogJson] でシリアライズしてそのまま記録する。
  * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
  */
@@ -332,7 +332,7 @@ internal fun buildPitTimingTelemetryLogJson(
 
 /**
  * フラッグ判定入力（[LmuWindowsRaceFlagsData]）は判定ロジック（
- * [kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRaceFlagReadoutUseCase.determineRaceFlags]）と
+ * [kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFlagReadoutUseCase.determineRaceFlags]）と
  * 共有しているため、フィールドを手動で選ばず [TelemetryLogJson] でシリアライズしてそのまま記録する。
  * これにより判定に使う入力が増えても記録側の更新漏れが構造的に起こらない。
  */

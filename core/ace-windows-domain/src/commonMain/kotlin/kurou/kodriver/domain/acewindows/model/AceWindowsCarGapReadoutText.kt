@@ -18,7 +18,7 @@ private val CAR_GAP_PLACEHOLDERS =
  */
 internal fun formatAceWindowsCarGapReadoutText(
     template: String,
-    data: AceWindowsGapData,
+    data: AceWindowsCarGapData,
 ): String {
     val ahead = carGapSeconds(data.gapAheadSeconds)
     val behind = carGapSeconds(data.gapBehindSeconds)

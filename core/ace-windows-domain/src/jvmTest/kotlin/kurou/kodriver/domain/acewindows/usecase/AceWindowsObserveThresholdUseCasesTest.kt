@@ -38,10 +38,10 @@ class AceWindowsObserveThresholdUseCasesTest {
             useCase = { ObserveAceWindowsRemainingFuelLapsThresholdUseCase(it)() },
         )
         assertObserves<AceWindowsRemainingFuelPreferencesRepository, _>(
-            "ObserveAceWindowsRemainingFuelThresholdPercentageUseCase",
+            "ObserveAceWindowsRemainingFuelThresholdPercentUseCase",
             30,
-            observe = { observeThresholdPercentage() },
-            useCase = { ObserveAceWindowsRemainingFuelThresholdPercentageUseCase(it)() },
+            observe = { observeThresholdPercent() },
+            useCase = { ObserveAceWindowsRemainingFuelThresholdPercentUseCase(it)() },
         )
     }
 

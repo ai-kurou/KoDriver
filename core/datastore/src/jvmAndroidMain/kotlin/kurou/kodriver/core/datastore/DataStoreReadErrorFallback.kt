@@ -11,8 +11,8 @@ import java.io.IOException
  *
  * 読み取りに失敗した Flow をそのまま流すと購読側へ値が1つも届かず、UI が設定待ちのまま固まる。
  * 一方、デフォルト値を流して完了させると、ストレージが回復しても購読中の画面が保存値に更新されない。
- * そのため完了させずに再購読する。間隔は [READ_RETRY_INITIAL_DELAY_MILLIS] から倍々に延ばし、
- * [READ_RETRY_MAX_DELAY_MILLIS] を上限とする。
+ * そのため完了させずに再購読する。間隔は [READ_RETRY_INITIAL_DELAY_MS] から倍々に延ばし、
+ * [READ_RETRY_MAX_DELAY_MS] を上限とする。
  * [defaultValue] の emit と [onError] での記録は、同じ失敗を繰り返し流さないよう購読ごとに最初の失敗時だけ行う。
  * [IOException] 以外の例外はこれまでどおり伝播させる。
  */
@@ -27,12 +27,12 @@ public fun <T> Flow<T>.fallbackOnReadError(
             emit(defaultValue)
         }
         val doublings = attempt.coerceAtMost(READ_RETRY_MAX_DOUBLINGS).toInt()
-        delay((READ_RETRY_INITIAL_DELAY_MILLIS shl doublings).coerceAtMost(READ_RETRY_MAX_DELAY_MILLIS))
+        delay((READ_RETRY_INITIAL_DELAY_MS shl doublings).coerceAtMost(READ_RETRY_MAX_DELAY_MS))
         true
     }
 
-private const val READ_RETRY_INITIAL_DELAY_MILLIS = 1_000L
-private const val READ_RETRY_MAX_DELAY_MILLIS = 30_000L
+private const val READ_RETRY_INITIAL_DELAY_MS = 1_000L
+private const val READ_RETRY_MAX_DELAY_MS = 30_000L
 private const val READ_RETRY_MAX_DOUBLINGS = 5L
 
 /**

@@ -25,7 +25,7 @@ import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.speechrecognition.model.WakeWordHotkey
-import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabledRepository
+import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionStateRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyPreferencesRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyRepository
 import kurou.kodriver.domain.speechrecognition.usecase.ObserveSpeechRecognitionEnabledUseCase
@@ -45,7 +45,7 @@ class OtherWakeWordHotkeyDetailViewModelTest {
     private val hotkeyRepository: WakeWordHotkeyRepository = mockk()
     private val lmuRepository: ManualReadoutSetPreferencesRepository = mockk()
     private val gt7Repository: ManualReadoutSetPreferencesRepository = mockk()
-    private val enabledRepository: SpeechRecognitionEnabledRepository = mockk()
+    private val enabledRepository: SpeechRecognitionStateRepository = mockk()
     private val speechRecognitionEnabled = MutableStateFlow(false)
     private val dispatcher = UnconfinedTestDispatcher()
     private val hotkey = MutableStateFlow(WakeWordHotkey())

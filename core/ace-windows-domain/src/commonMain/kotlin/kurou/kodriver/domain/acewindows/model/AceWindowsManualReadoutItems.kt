@@ -80,7 +80,7 @@ public val aceWindowsManualReadoutItemDefinitions: Map<String, ManualReadoutItem
             {
                 formatAceWindowsCarGapReadoutText(
                     it,
-                    AceWindowsGapData(PREVIEW_CAR_GAP_AHEAD_SECONDS, PREVIEW_CAR_GAP_BEHIND_SECONDS),
+                    AceWindowsCarGapData(PREVIEW_CAR_GAP_AHEAD_SECONDS, PREVIEW_CAR_GAP_BEHIND_SECONDS),
                 )
             },
             AceWindowsReadoutItemKey.VehicleApproach.Root,
