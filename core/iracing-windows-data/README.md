@@ -36,7 +36,7 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 
 ## パーサ（`parser` パッケージ）
 
-- `IracingWindowsLayoutParser`: `ByteBuffer`（共有メモリ全体）からヘッダーと変数ヘッダーを読み、`IracingWindowsFrame` を返す。ヘッダーが範囲外などで読めない場合は null。変数名からオフセットへの表は、`numVars` と `varHeaderOffset` が変わったときだけ作り直す（インスタンスは状態を持つので、共有メモリごとに1つ使う）。
+- `IracingWindowsLayoutParser`: `ByteBuffer`（共有メモリ全体）からヘッダーと変数ヘッダーを読み、`IracingWindowsFrame` を返す。ヘッダーが範囲外などで読めない場合は null。変数名からオフセットへの表は、変数ヘッダー領域の内容が前回から変わったときだけ作り直す（数と開始位置が同じまま並びが変わっても追従する）（インスタンスは状態を持つので、共有メモリごとに1つ使う）。
 - `IracingWindowsFrame`: `tickCount` が最大のバッファから、`getInt` / `getBitField` / `getFloat` / `getDouble` / `getBoolean` で名前を指定して値を読む。見つからない・型が違う・配列の範囲外・バッファからはみ出す場合は null（iRacing のバージョンで変数が増減するため）。`read { ... }` で包むと、読み取り中に最新バッファの `tickCount` が変わった場合に結果を捨てる。
 - バイトオーダーは渡された `ByteBuffer` の設定にかかわらずリトルエンディアンとして読む。
 - 共有メモリのサイズ（`IRACING_SHARED_MEMORY_SIZE_BYTES = 1164 * 1024`）は pyirsdk などの実装が使う値で、公式 SDK（`irsdk_defines.h`）と実機での確認は未実施。

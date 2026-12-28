@@ -5,7 +5,7 @@ package kurou.kodriver.domain.speechrecognition.model
  * 「コドライバー」「このドライバー」だけを検出する。認識モデル(vosk-model-small-ja)の語彙にはこれらが1語として無く、
  * 空白は認識結果の側で除去されるので、空白を除いた形で持つ。「ドライバー」の表記ゆれ(「ドライバ」「ドライヴァー」)も含める。
  */
-public val SPEECH_RECOGNITION_WAKE_WORDS: List<String> =
+private val SPEECH_RECOGNITION_WAKE_WORDS: List<String> =
     listOf("コ", "この").flatMap { prefix ->
         listOf("ドライバー", "ドライバ", "ドライヴァー").map { prefix + it }
     }

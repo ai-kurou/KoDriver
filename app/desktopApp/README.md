@@ -8,6 +8,7 @@
 
 `configureSentry` で、release（`kurou.kodriver.desktop@<バージョン>`）と environment（`desktop`）を設定する。
 送信するのは配布版（`jpackage.app-path` がある場合）だけで、開発環境で実行したときはエラーもフィードバックも送らない。
+配布版でも環境変数 `KODRIVER_DISABLE_SENTRY=true` を指定すると送らない（CI の起動確認で使う）。
 
 ## リリースビルドの ProGuard
 
