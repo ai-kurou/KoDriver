@@ -1,6 +1,7 @@
 name: Desktop Startup Check
 
-# release の配布物（ProGuard 適用後）が Windows で起動することを確認する（試作。#4256）。
+# release の配布物（ProGuard 適用後）が Windows で起動することを確認する。
+# PR のほか、on-main-merge.yml と release-apps.yml から呼び出す。
 on:
   pull_request:
     paths:
@@ -8,9 +9,16 @@ on:
       - 'app/desktopApp/**'
       - 'gradle/libs.versions.toml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'ビルド対象のブランチ・タグ・コミットSHA（省略時は呼び出し元のコミット）'
+        type: string
+        required: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # 呼び出し元の concurrency と衝突しないよう固定の接頭辞を使う。PR 以外は実行ごとに分け、互いにキャンセルしない
+  group: desktop-startup-check-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -27,6 +35,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - uses: ./.github/actions/setup

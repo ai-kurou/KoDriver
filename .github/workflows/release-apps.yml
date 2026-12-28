@@ -64,6 +64,13 @@ jobs:
     with:
       ref: main
 
+  # release の配布物が起動できない場合はリリースを作らない
+  desktop-startup-check:
+    needs: version-bump
+    uses: ./.github/workflows/desktop-startup-check.yml
+    with:
+      ref: main
+
   generate-baseline-profile:
     needs: version-bump
     runs-on: ubuntu-latest
@@ -148,7 +155,7 @@ jobs:
     secrets: inherit
 
   create-release:
-    needs: [version-bump, build-msi, build-apk]
+    needs: [version-bump, build-msi, build-apk, desktop-startup-check]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
