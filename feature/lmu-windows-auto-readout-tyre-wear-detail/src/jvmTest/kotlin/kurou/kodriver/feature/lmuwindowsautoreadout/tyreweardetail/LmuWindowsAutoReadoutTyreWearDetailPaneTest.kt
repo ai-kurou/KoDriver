@@ -124,7 +124,7 @@ class LmuWindowsAutoReadoutTyreWearDetailPaneTest {
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutTyreWearDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutTyreWearDetailUiState(thresholdPercentage = 70),
+                    uiState = LmuWindowsAutoReadoutTyreWearDetailUiState(thresholdPercent = 70),
                     onThresholdReset = { resetCalled = true },
                 )
             }

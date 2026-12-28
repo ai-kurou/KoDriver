@@ -28,9 +28,9 @@ class LmuWindowsAutoReadoutRemainingFuelDetailFlowTest {
             var expected = LmuWindowsAutoReadoutRemainingFuelDetailUiState()
             assertEquals(expected, states.last())
 
-            inputs.thresholdPercentages.update { 45 }
+            inputs.thresholdPercents.update { 45 }
             testScheduler.runCurrent()
-            expected = expected.copy(thresholdPercentage = 45)
+            expected = expected.copy(thresholdPercent = 45)
             assertEquals(expected, states.last())
 
             inputs.readoutTexts.update { "燃料残り{percent}%" }
@@ -67,13 +67,13 @@ class LmuWindowsAutoReadoutRemainingFuelDetailFlowTest {
             testScheduler.runCurrent()
             assertEquals(0, inputs.activeSubscriptions)
 
-            inputs.thresholdPercentages.update { 60 }
-            assertEquals(60, flow.first().thresholdPercentage)
+            inputs.thresholdPercents.update { 60 }
+            assertEquals(60, flow.first().thresholdPercent)
             assertEquals(0, inputs.activeSubscriptions)
         }
 
     private class Inputs {
-        val thresholdPercentages = MutableStateFlow(30)
+        val thresholdPercents = MutableStateFlow(30)
         val enabledStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
         val readoutTexts = MutableStateFlow(LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT)
         val isTextToSpeechAvailable = MutableStateFlow(false)
@@ -82,7 +82,7 @@ class LmuWindowsAutoReadoutRemainingFuelDetailFlowTest {
 
         fun flow(): Flow<LmuWindowsAutoReadoutRemainingFuelDetailUiState> =
             LmuWindowsAutoReadoutRemainingFuelDetailFlow(
-                thresholdPercentages = thresholdPercentages.tracked(),
+                thresholdPercents = thresholdPercents.tracked(),
                 enabledStates = enabledStates.tracked(),
                 readoutTexts = readoutTexts.tracked(),
                 isTextToSpeechAvailable = isTextToSpeechAvailable.tracked(),

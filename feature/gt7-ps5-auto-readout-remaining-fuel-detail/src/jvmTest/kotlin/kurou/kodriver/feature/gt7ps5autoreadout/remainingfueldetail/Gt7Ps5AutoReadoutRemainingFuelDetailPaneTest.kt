@@ -151,7 +151,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailPaneTest {
         rule.setContent {
             KoDriverTheme {
                 Gt7Ps5AutoReadoutRemainingFuelDetailPaneContent(
-                    uiState = Gt7Ps5AutoReadoutRemainingFuelDetailUiState(thresholdPercentage = 50),
+                    uiState = Gt7Ps5AutoReadoutRemainingFuelDetailUiState(thresholdPercent = 50),
                     onThresholdReset = { resetCalled = true },
                 )
             }
@@ -193,11 +193,11 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailPaneTest {
 
     @Test
     fun `スライダーの値を確定するとonThresholdChangedが呼ばれる`() {
-        var changedPercentage: Int? = null
+        var changedPercent: Int? = null
         rule.setContent {
             KoDriverTheme {
                 Gt7Ps5AutoReadoutRemainingFuelDetailPaneContent(
-                    onThresholdChanged = { changedPercentage = it },
+                    onThresholdChanged = { changedPercent = it },
                 )
             }
         }
@@ -210,7 +210,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailPaneTest {
                 it(60f)
             }
 
-        assertEquals(60, changedPercentage)
+        assertEquals(60, changedPercent)
     }
 
     private fun setResetTestContent(

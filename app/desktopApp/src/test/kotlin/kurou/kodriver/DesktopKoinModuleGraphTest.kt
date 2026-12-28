@@ -20,23 +20,23 @@ import kurou.kodriver.core.texttospeechdata.textToSpeechDataModule
 import kurou.kodriver.core.windowshotkeydata.windowsHotkeyDataModule
 import kurou.kodriver.core.windowsstartupdata.windowsStartupDataModule
 import kurou.kodriver.data.desktopDataModule
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
-import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsCarGapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
-import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsOverallPositionRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsStatusRepository
@@ -424,9 +424,9 @@ class DesktopKoinModuleGraphTest {
                                 override fun statusStream() = emptyFlow<AceWindowsStatusData>()
                             }
                         }
-                        single<AceWindowsBestLapTimeRepository> {
-                            object : AceWindowsBestLapTimeRepository {
-                                override fun bestLapTimeStream() = emptyFlow<AceWindowsBestLapTimeData>()
+                        single<AceWindowsMyBestLapRepository> {
+                            object : AceWindowsMyBestLapRepository {
+                                override fun myBestLapStream() = emptyFlow<AceWindowsMyBestLapData>()
                             }
                         }
                         single<AceWindowsFfbClippingRepository> {
@@ -434,9 +434,9 @@ class DesktopKoinModuleGraphTest {
                                 override fun ffbClippingStream() = emptyFlow<AceWindowsFfbClippingData>()
                             }
                         }
-                        single<AceWindowsGapRepository> {
-                            object : AceWindowsGapRepository {
-                                override fun gapStream() = emptyFlow<AceWindowsGapData>()
+                        single<AceWindowsCarGapRepository> {
+                            object : AceWindowsCarGapRepository {
+                                override fun carGapStream() = emptyFlow<AceWindowsCarGapData>()
                             }
                         }
                         single<AceWindowsOverallPositionRepository> {

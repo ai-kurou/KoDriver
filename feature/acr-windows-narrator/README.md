@@ -2,7 +2,7 @@
 
 ACR（Assetto Corsa Rally）向けの読み上げ判定とアナウンス制御。
 
-`AcrWindowsNarratorViewModel` は ACR 選択中だけ車両データを購読し、`DetermineAcrWindowsBrakeReadoutUseCase` の判定結果を
+`AcrWindowsNarratorViewModel` は ACR 選択中だけ車両データを購読し、`DetermineAcrWindowsBrakeTemperatureReadoutUseCase` の判定結果を
 `AcrWindowsNarratorEventProcessor` が優先度・キューに従って読み上げ、テレメトリログに保存する。本文は
 `AcrWindowsReadoutTextSpeaker` が保存済みの自由文言をOS標準TTSで読み上げる（WAV は開始音のみ。空白・TTS利用不可なら `SKIPPED`）。
 

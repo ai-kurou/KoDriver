@@ -6,7 +6,7 @@ import kurou.kodriver.core.narrator.NarratorEngine
 import kurou.kodriver.core.narrator.WavResources
 import kurou.kodriver.core.narrator.platformSoundModule
 import kurou.kodriver.core.narrator.readStartSoundBytes
-import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeTemperatureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsRemainingDistanceReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsStageProgressMilestoneUseCase
@@ -86,7 +86,7 @@ public val acrWindowsNarratorModule: org.koin.core.module.Module =
                                 ObserveAcrWindowsVehicleUseCase(get()),
                                 ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase(get()),
                                 ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(get()),
-                                DetermineAcrWindowsBrakeReadoutUseCase(),
+                                DetermineAcrWindowsBrakeTemperatureReadoutUseCase(),
                             ),
                         tyrePressure =
                             TyrePressureUseCases(

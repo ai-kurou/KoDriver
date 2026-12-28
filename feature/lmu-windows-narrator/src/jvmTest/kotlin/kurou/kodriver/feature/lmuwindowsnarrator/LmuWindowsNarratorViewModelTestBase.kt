@@ -40,13 +40,13 @@ import kurou.kodriver.domain.engine.LmuWindowsPartDetached
 import kurou.kodriver.domain.engine.LmuWindowsPitTimingWarning
 import kurou.kodriver.domain.engine.LmuWindowsRemainingFuelWarning
 import kurou.kodriver.domain.engine.LmuWindowsRemainingVirtualEnergyWarning
-import kurou.kodriver.domain.engine.LmuWindowsTyreCold
 import kurou.kodriver.domain.engine.LmuWindowsTyreDetached
+import kurou.kodriver.domain.engine.LmuWindowsTyreLow
 import kurou.kodriver.domain.engine.LmuWindowsTyreOverheat
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_LATERAL_THRESHOLD_METERS_MAX
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_LONGITUDINAL_THRESHOLD_METERS_MAX
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
@@ -110,14 +110,14 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleDamageReposi
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVirtualEnergyRepository
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFfbClippingReadoutUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFuelReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsManualReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsPitTimingReadoutUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRaceFlagReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRemainingFuelReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRemainingVirtualEnergyReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsTyreReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsVehicleReadoutUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsVirtualEnergyReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearRemainingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsClassCarGapUseCase
@@ -129,13 +129,13 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingFuelLa
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingTyreWearLapsUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingVirtualEnergyLapsUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRaceFlagsUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreCarcassTemperatureUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreDetachedUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowWarningPhasesUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachEnabledStatesUseCase
@@ -205,13 +205,13 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
     /** 判定時に解決済みの文言を持つ状態で TTS エンジンへ渡される残量警告。 */
     protected val resolvedFuelWarning =
         LmuWindowsRemainingFuelWarning(
-            percentage = 20,
+            percent = 20,
             resolvedText = LmuWindowsRemainingFuelWarning(20).narratedText,
         )
 
     protected val resolvedWarning =
         LmuWindowsRemainingVirtualEnergyWarning(
-            percentage = 50,
+            percent = 50,
             resolvedText = LmuWindowsRemainingVirtualEnergyWarning(50).narratedText,
         )
 
@@ -340,9 +340,9 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
         tyreTemperatureOverheatWarningEnabled: Boolean,
         tyreTemperatureLowWarningEnabled: Boolean,
         tyreTemperatureLowWarningPhasesOverride: Map<SessionPhase, Boolean>,
-        tyreWearThresholdPercentage: Int,
-        remainingVirtualEnergyThresholdPercentage: Int,
-        remainingFuelThresholdPercentage: Int,
+        tyreWearThresholdPercent: Int,
+        remainingVirtualEnergyThresholdPercent: Int,
+        remainingFuelThresholdPercent: Int,
         pitTimingVirtualEnergyLapsThreshold: Int,
         pitTimingTyreWearLapsThreshold: Int,
         simulator: Simulator,
@@ -405,8 +405,8 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
         every { tyreTemperaturePreferencesRepository.observeLowWarningPhases() } returns
             MutableStateFlow(tyreTemperatureLowWarningPhasesOverride)
         every { tyreWearRepository.tyreWearStream() } returns tyreWearChannel.receiveAsFlow()
-        every { tyreWearPreferencesRepository.observeThresholdPercentage() } returns
-            MutableStateFlow(tyreWearThresholdPercentage)
+        every { tyreWearPreferencesRepository.observeThresholdPercent() } returns
+            MutableStateFlow(tyreWearThresholdPercent)
         every { brakeTemperatureRepository.brakeTemperatureStream() } returns brakeTemperatureChannel.receiveAsFlow()
         every { vehicleClassBrakeTemperaturePreferencesRepository.observeHighThresholdCelsius() } returns
             MutableStateFlow(
@@ -425,10 +425,10 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
             )
         every { virtualEnergyRepository.virtualEnergyStream() } returns
             remainingVirtualEnergyChannel.receiveAsFlow()
-        every { remainingVirtualEnergyPreferencesRepository.observeThresholdPercentage() } returns
-            MutableStateFlow(remainingVirtualEnergyThresholdPercentage)
-        every { remainingFuelPreferencesRepository.observeThresholdPercentage() } returns
-            MutableStateFlow(remainingFuelThresholdPercentage)
+        every { remainingVirtualEnergyPreferencesRepository.observeThresholdPercent() } returns
+            MutableStateFlow(remainingVirtualEnergyThresholdPercent)
+        every { remainingFuelPreferencesRepository.observeThresholdPercent() } returns
+            MutableStateFlow(remainingFuelThresholdPercent)
         every { pitTimingPreferencesRepository.observeVirtualEnergyLaps() } returns
             MutableStateFlow(pitTimingVirtualEnergyLapsThreshold)
         every { pitTimingPreferencesRepository.observeTyreWearLaps() } returns
@@ -473,7 +473,7 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
         sustainedReadoutEnabled: Boolean = true,
         sustainedApproachDurationSeconds: Int = LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT,
         tyreOverheatReadoutText: String? = "タイヤを冷やして",
-        tyreColdReadoutText: String? = "タイヤを温めて",
+        tyreLowReadoutText: String? = "タイヤを温めて",
         myBestLapReadoutText: String? = LMU_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT,
         overheatReadoutText: String? = "オーバーヒート",
         partDetachedReadoutText: String? = "部品脱落",
@@ -484,9 +484,9 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
         tyreTemperatureOverheatWarningEnabled: Boolean = true,
         tyreTemperatureLowWarningEnabled: Boolean = true,
         tyreTemperatureLowWarningPhasesOverride: Map<SessionPhase, Boolean> = emptyMap(),
-        tyreWearThresholdPercentage: Int = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT,
-        remainingVirtualEnergyThresholdPercentage: Int = 30,
-        remainingFuelThresholdPercentage: Int = 20,
+        tyreWearThresholdPercent: Int = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT,
+        remainingVirtualEnergyThresholdPercent: Int = 30,
+        remainingFuelThresholdPercent: Int = 20,
         pitTimingVirtualEnergyLapsThreshold: Int = 3,
         pitTimingTyreWearLapsThreshold: Int = 3,
         simulator: Simulator = Simulator.LmuWindows,
@@ -524,9 +524,9 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
             tyreTemperatureOverheatWarningEnabled = tyreTemperatureOverheatWarningEnabled,
             tyreTemperatureLowWarningEnabled = tyreTemperatureLowWarningEnabled,
             tyreTemperatureLowWarningPhasesOverride = tyreTemperatureLowWarningPhasesOverride,
-            tyreWearThresholdPercentage = tyreWearThresholdPercentage,
-            remainingVirtualEnergyThresholdPercentage = remainingVirtualEnergyThresholdPercentage,
-            remainingFuelThresholdPercentage = remainingFuelThresholdPercentage,
+            tyreWearThresholdPercent = tyreWearThresholdPercent,
+            remainingVirtualEnergyThresholdPercent = remainingVirtualEnergyThresholdPercent,
+            remainingFuelThresholdPercent = remainingFuelThresholdPercent,
             pitTimingVirtualEnergyLapsThreshold = pitTimingVirtualEnergyLapsThreshold,
             pitTimingTyreWearLapsThreshold = pitTimingTyreWearLapsThreshold,
             simulator = simulator,
@@ -618,8 +618,8 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
             tyreWearUseCases =
                 TyreWearUseCases(
                     observeTyreWear = ObserveLmuWindowsTyreWearUseCase(tyreWearRepository),
-                    observeThresholdPercentage =
-                        ObserveLmuWindowsTyreWearThresholdPercentageUseCase(
+                    observeThresholdPercent =
+                        ObserveLmuWindowsTyreWearThresholdPercentUseCase(
                             tyreWearPreferencesRepository,
                         ),
                 ),
@@ -654,15 +654,15 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
                         ),
                     notifyManualReadoutItemSpoken = NotifyManualReadoutItemSpokenUseCase(manualItemSpokenRepository),
                     observeManualReadoutSets = ObserveManualReadoutSetsUseCase(manualSetRepository),
-                    observeThresholdPercentage =
-                        ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase(
+                    observeThresholdPercent =
+                        ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase(
                             remainingVirtualEnergyPreferencesRepository,
                         ),
                 ),
             remainingFuelUseCases =
                 RemainingFuelUseCases(
                     ObserveLmuWindowsFuelUseCase(lmuWindowsRepository),
-                    ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase(remainingFuelPreferencesRepository),
+                    ObserveLmuWindowsRemainingFuelThresholdPercentUseCase(remainingFuelPreferencesRepository),
                 ),
             classCarGapUseCases = ClassCarGapUseCases(ObserveLmuWindowsClassCarGapUseCase(classCarGapRepository)),
             ffbClippingUseCases = FfbClippingUseCases(ObserveLmuWindowsFfbClippingUseCase(ffbClippingRepository)),
@@ -714,8 +714,8 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
                                     tyreOverheatReadoutText
                                 }
 
-                                is LmuWindowsTyreCold -> {
-                                    tyreColdReadoutText
+                                is LmuWindowsTyreLow -> {
+                                    tyreLowReadoutText
                                 }
 
                                 is LmuWindowsPitTimingWarning -> {
@@ -735,11 +735,11 @@ internal abstract class LmuWindowsNarratorViewModelTestBase {
                     vehicleReadout = DetermineLmuWindowsVehicleReadoutUseCase(),
                     tyreReadout = DetermineLmuWindowsTyreReadoutUseCase(),
                     brakeReadout = DetermineLmuWindowsBrakeReadoutUseCase(),
-                    virtualEnergyReadout = DetermineLmuWindowsVirtualEnergyReadoutUseCase(),
-                    fuelReadout = DetermineLmuWindowsFuelReadoutUseCase(),
+                    virtualEnergyReadout = DetermineLmuWindowsRemainingVirtualEnergyReadoutUseCase(),
+                    fuelReadout = DetermineLmuWindowsRemainingFuelReadoutUseCase(),
                     manualReadout = DetermineLmuWindowsManualReadoutUseCase(),
                     pitTimingReadout = DetermineLmuWindowsPitTimingReadoutUseCase(),
-                    raceFlagReadout = DetermineLmuWindowsRaceFlagReadoutUseCase(),
+                    raceFlagReadout = DetermineLmuWindowsFlagReadoutUseCase(),
                 ),
             currentTimeMs = currentTimeMs,
         )

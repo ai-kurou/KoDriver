@@ -23,7 +23,7 @@
 
 **`/navigation/getReferrer`** — `{"referrer": ""}` のみ。遷移元 URL/画面の識別子と推測されるが実測は空文字列。
 
-**`/navigation/state`** — `loadingStatus`（`loading`(bool)/`loadingData`(内部状態を表す JSON 文字列、実測は `loading:false` のため空に近い断片)/`percentage`(実測 `-1` = ロード中でない)/`track`）+ `state`（`appBuild`(実測 `14130`、ビルド番号)/`gamePhase`/`gameSession`/`gameState`(`"GSTATE_DYN"`)/`internalStateCode`(`"OP_RAN_REALTIME_PASS"`)/`navigationState`(`"NAV_REALTIME"`)/`settingMode`(`"SETTING_GRANDPRIX"`)/`steamBetaBranchName`/`user`(`admin`(bool)/`userState`)）。アプリのビルド番号・内部状態遷移を把握できる、デバッグ用途寄りのエンドポイント。
+**`/navigation/state`** — `loadingStatus`（`loading`(bool)/`loadingData`(内部状態を表す JSON 文字列、実測は `loading:false` のため空に近い断片)/`percent`(実測 `-1` = ロード中でない)/`track`）+ `state`（`appBuild`(実測 `14130`、ビルド番号)/`gamePhase`/`gameSession`/`gameState`(`"GSTATE_DYN"`)/`internalStateCode`(`"OP_RAN_REALTIME_PASS"`)/`navigationState`(`"NAV_REALTIME"`)/`settingMode`(`"SETTING_GRANDPRIX"`)/`steamBetaBranchName`/`user`(`admin`(bool)/`userState`)）。アプリのビルド番号・内部状態遷移を把握できる、デバッグ用途寄りのエンドポイント。
 
 **`/rest/chat/`** — `[]`。チャットメッセージの配列と推測されるが実測は未発言のため空。
 

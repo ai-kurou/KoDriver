@@ -80,17 +80,17 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
                 settings =
                     AceWindowsNarratorReadoutSettings(
                         enabledStates = emptyMap(),
-                        remainingFuelThresholdPercentage = 30,
+                        remainingFuelThresholdPercent = 30,
                     ),
             )
         val flagDecision =
-            DetermineAceWindowsRaceFlagReadoutUseCase().determineFlag(
+            DetermineAceWindowsFlagReadoutUseCase().determineFlag(
                 state = AceWindowsNarratorState(previousFlag = AceWindowsFlagType.NO_FLAG),
                 data = flag(AceWindowsFlagType.BLUE_FLAG),
                 settings =
                     AceWindowsNarratorReadoutSettings(
                         enabledStates = emptyMap(),
-                        remainingFuelThresholdPercentage = 0,
+                        remainingFuelThresholdPercent = 0,
                     ),
             )
 
@@ -104,7 +104,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
             useCase.determineRemainingFuel(
                 state = AceWindowsNarratorState(),
                 data = fuel(remainingPercent = 20.0),
-                settings = settings(thresholdPercentage = 30),
+                settings = settings(thresholdPercent = 30),
             )
 
         assertEquals(listOf(AceWindowsRemainingFuelWarning(20)), decision.events)
@@ -117,7 +117,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
             useCase.determineRemainingFuel(
                 state = AceWindowsNarratorState(),
                 data = fuel(remainingPercent = 30.0),
-                settings = settings(thresholdPercentage = 30),
+                settings = settings(thresholdPercent = 30),
             )
 
         assertEquals(listOf(AceWindowsRemainingFuelWarning(30)), decision.events)
@@ -131,7 +131,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
             useCase.determineRemainingFuel(
                 state = state,
                 data = fuel(remainingPercent = 20.0),
-                settings = settings(thresholdPercentage = 30),
+                settings = settings(thresholdPercent = 30),
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
@@ -145,7 +145,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
                 .determineRemainingFuel(
                     state = AceWindowsNarratorState(),
                     data = fuel(remainingPercent = 20.0),
-                    settings = settings(thresholdPercentage = 30),
+                    settings = settings(thresholdPercent = 30),
                 ).state
 
         val recoveredState =
@@ -153,14 +153,14 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
                 .determineRemainingFuel(
                     state = warnedState,
                     data = fuel(remainingPercent = 50.0),
-                    settings = settings(thresholdPercentage = 30),
+                    settings = settings(thresholdPercent = 30),
                 ).state
 
         val rewarnedDecision =
             useCase.determineRemainingFuel(
                 state = recoveredState,
                 data = fuel(remainingPercent = 20.0),
-                settings = settings(thresholdPercentage = 30),
+                settings = settings(thresholdPercent = 30),
             )
 
         assertEquals(false, recoveredState.remainingFuelWarned)
@@ -173,7 +173,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
             useCase.determineRemainingFuel(
                 state = AceWindowsNarratorState(),
                 data = fuel(remainingPercent = 0.0),
-                settings = settings(thresholdPercentage = 30),
+                settings = settings(thresholdPercent = 30),
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
@@ -188,7 +188,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
                 data = fuel(remainingPercent = 20.0),
                 settings =
                     settings(
-                        thresholdPercentage = 30,
+                        thresholdPercent = 30,
                         enabledStates = mapOf(AceWindowsReadoutItemKey.RemainingFuel.Root to false),
                     ),
             )
@@ -205,7 +205,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
                 data = fuel(remainingPercent = 20.0),
                 settings =
                     settings(
-                        thresholdPercentage = 30,
+                        thresholdPercent = 30,
                         enabledStates =
                             mapOf(
                                 AceWindowsReadoutItemKey.RemainingFuel.Root to true,
@@ -351,7 +351,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
                 useCase.determineRemainingFuel(
                     state = AceWindowsNarratorState(),
                     data = fuel(remainingPercent = remaining),
-                    settings = settings(thresholdPercentage = 30),
+                    settings = settings(thresholdPercent = 30),
                 )
             assertEquals(listOf(AceWindowsRemainingFuelWarning(percent)), decision.events)
             assertEquals(true, decision.state.remainingFuelWarned)
@@ -365,7 +365,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
                 useCase.determineRemainingFuel(
                     state = AceWindowsNarratorState(),
                     data = fuel(remainingPercent = remaining),
-                    settings = settings(thresholdPercentage = 101),
+                    settings = settings(thresholdPercent = 101),
                 )
             assertEquals(listOf(AceWindowsRemainingFuelWarning(100)), decision.events)
         }
@@ -374,11 +374,11 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
     private fun fuel(remainingPercent: Double) = AceWindowsFuelData(remainingPercent = FuelPercent(remainingPercent))
 
     private fun settings(
-        thresholdPercentage: Int,
+        thresholdPercent: Int,
         enabledStates: Map<ReadoutItemKey, Boolean> = mapOf(AceWindowsReadoutItemKey.RemainingFuel.Root to true),
     ) = AceWindowsNarratorReadoutSettings(
         enabledStates = enabledStates,
-        remainingFuelThresholdPercentage = thresholdPercentage,
+        remainingFuelThresholdPercent = thresholdPercent,
     )
 
     private fun remainingFuelLaps(
@@ -392,7 +392,7 @@ class DetermineAceWindowsFuelReadoutUseCaseTest {
         settings =
             AceWindowsNarratorReadoutSettings(
                 enabledStates = enabledStates,
-                remainingFuelThresholdPercentage = 0,
+                remainingFuelThresholdPercent = 0,
                 remainingFuelLapsThreshold = 3,
             ),
     )

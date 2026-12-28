@@ -23,9 +23,9 @@ import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutPreferencesRepository
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
@@ -73,10 +73,10 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
         AceWindowsAutoReadoutRemainingFuelDetailViewModel(
             remainingFuelUseCases =
                 RemainingFuelUseCases(
-                    observeThresholdPercentage =
-                        ObserveAceWindowsRemainingFuelThresholdPercentageUseCase(repository),
-                    saveThresholdPercentage =
-                        SaveAceWindowsRemainingFuelThresholdPercentageUseCase(repository),
+                    observeThresholdPercent =
+                        ObserveAceWindowsRemainingFuelThresholdPercentUseCase(repository),
+                    saveThresholdPercent =
+                        SaveAceWindowsRemainingFuelThresholdPercentUseCase(repository),
                     observeAutoReadoutEnabledStates =
                         ObserveAutoReadoutEnabledStatesUseCase(autoReadoutPreferencesRepository),
                     saveAutoReadoutEnabledState =
@@ -100,13 +100,13 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(30)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(30)
             val viewModel = createViewModel()
             assertEquals(AceWindowsAutoReadoutRemainingFuelDetailUiState(), viewModel.uiState.value)
 
             assertEquals(
                 AceWindowsAutoReadoutRemainingFuelDetailUiState(
-                    thresholdPercentage = 30,
+                    thresholdPercent = 30,
                     enabled = true,
                     readoutText = ACE_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT,
                     isTextToSpeechAvailable = true,
@@ -114,7 +114,7 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 viewModel.uiState.first(),
             )
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.AceWindows.id)
             }
@@ -122,50 +122,50 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
         }
 
     @Test
-    fun `onThresholdChangedを呼ぶとuiStateのthresholdPercentageが更新される`() =
+    fun `onThresholdChangedを呼ぶとuiStateのthresholdPercentが更新される`() =
         runTest {
             every { autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.AceWindows.id) } returns
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val thresholdFlow = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns thresholdFlow
-            coEvery { repository.saveThresholdPercentage(30) } answers { thresholdFlow.update { 30 } }
+            every { repository.observeThresholdPercent() } returns thresholdFlow
+            coEvery { repository.saveThresholdPercent(30) } answers { thresholdFlow.update { 30 } }
             val viewModel = createViewModel()
 
             viewModel.onThresholdChanged(30)
 
-            assertEquals(30, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(30, viewModel.uiState.first().thresholdPercent)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.AceWindows.id)
             }
-            coVerify(exactly = 1) { repository.saveThresholdPercentage(30) }
+            coVerify(exactly = 1) { repository.saveThresholdPercent(30) }
             confirmVerified(repository, autoReadoutPreferencesRepository)
         }
 
     @Test
-    fun `onThresholdResetを呼ぶとthresholdPercentageがデフォルト値30に戻る`() =
+    fun `onThresholdResetを呼ぶとthresholdPercentがデフォルト値30に戻る`() =
         runTest {
             every { autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.AceWindows.id) } returns
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val thresholdFlow = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns thresholdFlow
-            coEvery { repository.saveThresholdPercentage(30) } answers { thresholdFlow.update { 30 } }
+            every { repository.observeThresholdPercent() } returns thresholdFlow
+            coEvery { repository.saveThresholdPercent(30) } answers { thresholdFlow.update { 30 } }
             val viewModel = createViewModel()
 
             viewModel.onThresholdReset()
 
-            assertEquals(30, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(30, viewModel.uiState.first().thresholdPercent)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.AceWindows.id)
             }
-            coVerify(exactly = 1) { repository.saveThresholdPercentage(30) }
+            coVerify(exactly = 1) { repository.saveThresholdPercent(30) }
             confirmVerified(repository, autoReadoutPreferencesRepository)
         }
 
@@ -176,7 +176,7 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(30)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(30)
             coEvery {
                 autoReadoutPreferencesRepository.saveAutoReadoutEnabledState(
                     Simulator.AceWindows.id,
@@ -194,7 +194,7 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
 
             assertEquals(false, viewModel.uiState.first().enabled)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.AceWindows.id)
             }
@@ -215,14 +215,14 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(50)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(50)
             coEvery { repository.saveReadoutText("残り{percent}%") } answers { textFlow.update { "残り{percent}%" } }
             val viewModel = createViewModel()
             assertEquals(ACE_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT, viewModel.uiState.first().readoutText)
             viewModel.onReadoutTextChanged(" 残り{percent}% ")
             assertEquals("残り{percent}%", viewModel.uiState.first().readoutText)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             coVerify(exactly = 1) { repository.saveReadoutText("残り{percent}%") }
             confirmVerified(repository)
         }
@@ -235,7 +235,7 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val threshold = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns threshold
+            every { repository.observeThresholdPercent() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
             coEvery { playStartSound(AceWindowsReadoutItemKey.RemainingFuel.Root) } returns Unit
             coEvery { speakText("残り50%", volume = 60) } returns Unit
@@ -245,7 +245,7 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 backgroundScope.launch(
                     UnconfinedTestDispatcher(testScheduler),
                 ) { viewModel.uiState.collect {} }
-            assertEquals(50, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(50, viewModel.uiState.first().thresholdPercent)
             viewModel.onReadoutTextPreviewClicked("残り{percent}%", 50)
             // 保存値は50のままでも、画面から渡した70を試聴に使う。
             viewModel.onReadoutTextPreviewClicked("残り{percent}%", 70)
@@ -270,7 +270,7 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns false
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(50)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(50)
             val viewModel = createViewModel()
             assertEquals(false, viewModel.uiState.first().isTextToSpeechAvailable)
             viewModel.onReadoutTextPreviewClicked("注意", 50)
@@ -288,14 +288,14 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val threshold = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns threshold
+            every { repository.observeThresholdPercent() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
             val viewModel = createViewModel()
             val collection =
                 backgroundScope.launch(
                     UnconfinedTestDispatcher(testScheduler),
                 ) { viewModel.uiState.collect {} }
-            assertEquals(50, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(50, viewModel.uiState.first().thresholdPercent)
             val pendingStartSound = CompletableDeferred<Unit>()
             coEvery { playStartSound(AceWindowsReadoutItemKey.RemainingFuel.Root) } coAnswers
                 { pendingStartSound.await() }
@@ -323,18 +323,18 @@ class AceWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 every { repository.observeReadoutText() } returns textFlow
                 coEvery { checkAvailable() } returns true
                 val thresholdFlow = MutableStateFlow(50)
-                every { repository.observeThresholdPercentage() } returns thresholdFlow
-                coEvery { repository.saveThresholdPercentage(30) } throws error
+                every { repository.observeThresholdPercent() } returns thresholdFlow
+                coEvery { repository.saveThresholdPercent(30) } throws error
                 val viewModel = createViewModel()
 
                 viewModel.onThresholdChanged(30)
 
                 verify(exactly = 1) { repository.observeReadoutText() }
-                verify(exactly = 1) { repository.observeThresholdPercentage() }
+                verify(exactly = 1) { repository.observeThresholdPercent() }
                 verify(exactly = 1) {
                     autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.AceWindows.id)
                 }
-                coVerify(exactly = 1) { repository.saveThresholdPercentage(30) }
+                coVerify(exactly = 1) { repository.saveThresholdPercent(30) }
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture, repository, autoReadoutPreferencesRepository)
             } finally {

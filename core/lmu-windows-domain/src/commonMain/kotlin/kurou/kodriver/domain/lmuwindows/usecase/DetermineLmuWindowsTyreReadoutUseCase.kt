@@ -1,6 +1,6 @@
 package kurou.kodriver.domain.lmuwindows.usecase
 
-import kurou.kodriver.domain.engine.LmuWindowsTyreCold
+import kurou.kodriver.domain.engine.LmuWindowsTyreLow
 import kurou.kodriver.domain.engine.LmuWindowsTyreOverheat
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWearData
@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
 
 private const val TYRE_LOW_WARNING_THRESHOLD_CELSIUS = 60f
 private const val TYRE_OVERHEAT_HYSTERESIS_CELSIUS = 5f
-private const val LMU_WINDOWS_PERCENTAGE_SCALE = 100.0
+private const val LMU_WINDOWS_PERCENT_SCALE = 100.0
 
 public class DetermineLmuWindowsTyreReadoutUseCase {
     public fun determineTyreTemperatureOverheat(
@@ -81,7 +81,7 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
             events =
                 if (shouldAnnounce) {
                     listOf(
-                        LmuWindowsTyreCold(celsius = coldest.value.value.roundToInt(), wheel = coldest.key),
+                        LmuWindowsTyreLow(celsius = coldest.value.value.roundToInt(), wheel = coldest.key),
                     )
                 } else {
                     emptyList()
@@ -98,7 +98,7 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
         val wornWheel =
             data.wheels.entries
                 .minByOrNull { it.value.value }
-                ?.takeIf { it.value.value * LMU_WINDOWS_PERCENTAGE_SCALE <= settings.tyreWearThresholdPercentage }
+                ?.takeIf { it.value.value * LMU_WINDOWS_PERCENT_SCALE <= settings.tyreWearThresholdPercent }
         val anyWorn = wornWheel != null
         val shouldAnnounce =
             !state.tyreWearWarned && anyWorn &&
@@ -111,7 +111,7 @@ public class DetermineLmuWindowsTyreReadoutUseCase {
                 listOfNotNull(
                     wornWheel?.takeIf { shouldAnnounce }?.let {
                         LmuWindowsTyreWearWarning(
-                            percentage = (it.value.value * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt(),
+                            percent = (it.value.value * LMU_WINDOWS_PERCENT_SCALE).roundToInt(),
                             wheel = it.key,
                         )
                     },

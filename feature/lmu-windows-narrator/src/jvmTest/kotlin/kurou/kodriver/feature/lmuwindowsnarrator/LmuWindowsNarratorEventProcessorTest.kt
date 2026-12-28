@@ -42,8 +42,8 @@ import kurou.kodriver.domain.engine.LmuWindowsPitTimingWarning
 import kurou.kodriver.domain.engine.LmuWindowsRedFlag
 import kurou.kodriver.domain.engine.LmuWindowsRemainingFuelWarning
 import kurou.kodriver.domain.engine.LmuWindowsRemainingVirtualEnergyWarning
-import kurou.kodriver.domain.engine.LmuWindowsTyreCold
 import kurou.kodriver.domain.engine.LmuWindowsTyreDetached
+import kurou.kodriver.domain.engine.LmuWindowsTyreLow
 import kurou.kodriver.domain.engine.LmuWindowsTyreOverheat
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -92,7 +92,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRedFlagReadoutT
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsSectorYellowFlagReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase
@@ -154,7 +154,7 @@ class LmuWindowsNarratorEventProcessorTest {
     private val observeBrakeWearText: ObserveLmuWindowsBrakeWearReadoutTextUseCase = mockk()
     private val observeTyreWearText: ObserveLmuWindowsTyreWearReadoutTextUseCase = mockk()
     private val observeTyreOverheatReadoutText: ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase = mockk()
-    private val observeTyreColdReadoutText: ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase = mockk()
+    private val observeTyreLowReadoutText: ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase = mockk()
     private val observeOverheatReadoutText: ObserveLmuWindowsVehicleDamageOverheatReadoutTextUseCase = mockk()
     private val observePartDetachedReadoutText: ObserveLmuWindowsVehicleDamagePartDetachedReadoutTextUseCase = mockk()
     private val observeTyreDetachedReadoutText: ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase = mockk()
@@ -193,7 +193,7 @@ class LmuWindowsNarratorEventProcessorTest {
                         LmuWindowsTyreReadoutTextUseCases(
                             wear = observeTyreWearText,
                             overheat = observeTyreOverheatReadoutText,
-                            cold = observeTyreColdReadoutText,
+                            cold = observeTyreLowReadoutText,
                         ),
                     vehicleDamage =
                         LmuWindowsVehicleDamageReadoutTextUseCases(
@@ -2213,7 +2213,7 @@ class LmuWindowsNarratorEventProcessorTest {
         runTest {
             val telemetryJsonSlot = slot<String>()
             every { ttsEngine.currentReadoutItemKey } returns null
-            every { ttsEngine.speak(LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT, "タイヤを温めて"), queue = false) } just Runs
+            every { ttsEngine.speak(LmuWindowsTyreLow(60, WheelIndex.FRONT_LEFT, "タイヤを温めて"), queue = false) } just Runs
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     match {
@@ -2242,7 +2242,7 @@ class LmuWindowsNarratorEventProcessorTest {
                             ),
                         raceFlags = raceFlags(PrimaryFlag.GREEN),
                     ),
-                events = listOf(LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT)),
+                events = listOf(LmuWindowsTyreLow(60, WheelIndex.FRONT_LEFT)),
                 autoReadoutOrder = listOf(LmuWindowsReadoutItemKey.TyreTemperature.Root),
                 queueEnabledStates = emptyMap(),
                 observedAtMs = 200L,
@@ -2256,7 +2256,7 @@ class LmuWindowsNarratorEventProcessorTest {
             )
             assertContains(telemetryJsonSlot.captured, "\"observedAtMs\":200")
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
-            verify(exactly = 1) { ttsEngine.speak(LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT, "タイヤを温めて"), false) }
+            verify(exactly = 1) { ttsEngine.speak(LmuWindowsTyreLow(60, WheelIndex.FRONT_LEFT, "タイヤを温めて"), false) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(
                     NewTelemetryLog(
@@ -2283,15 +2283,15 @@ class LmuWindowsNarratorEventProcessorTest {
             val events =
                 listOf(
                     LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT),
-                    LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT),
+                    LmuWindowsTyreLow(60, WheelIndex.FRONT_LEFT),
                 )
             val resolvedEvents =
                 listOf(
                     LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT, "警告100℃"),
-                    LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT, "警告60℃"),
+                    LmuWindowsTyreLow(60, WheelIndex.FRONT_LEFT, "警告60℃"),
                 )
             every { observeTyreOverheatReadoutText() } returns template
-            every { observeTyreColdReadoutText() } returns template
+            every { observeTyreLowReadoutText() } returns template
             coEvery { checkTextToSpeechAvailable() } returns true
             resolvedEvents.forEach { event ->
                 every { ttsEngine.speak(event, queue = true) } answers { queuedEvents += event }
@@ -2342,7 +2342,7 @@ class LmuWindowsNarratorEventProcessorTest {
             assertEquals<List<SpeechEvent>>(resolvedEvents, queuedEvents)
             queuedEvents.forEach { speaker(it, 40) }
             verify(exactly = 1) { observeTyreOverheatReadoutText() }
-            verify(exactly = 1) { observeTyreColdReadoutText() }
+            verify(exactly = 1) { observeTyreLowReadoutText() }
             verify(exactly = 0) { ttsEngine.currentReadoutItemKey }
             resolvedEvents.forEach { event ->
                 verify(exactly = 1) { ttsEngine.speak(event, queue = true) }
@@ -2368,7 +2368,7 @@ class LmuWindowsNarratorEventProcessorTest {
                 ttsEngine,
                 telemetryLogRepository,
                 observeTyreOverheatReadoutText,
-                observeTyreColdReadoutText,
+                observeTyreLowReadoutText,
                 checkTextToSpeechAvailable,
                 speakText,
             )
@@ -3237,11 +3237,11 @@ private fun logContext() =
                 vehicleApproachSustainedApproachDurationSeconds = 7,
                 tyreTemperatureHighThresholdCelsius = Celsius(95),
                 tyreTemperatureLowWarningPhases = emptySet(),
-                tyreWearThresholdPercentage = 50,
+                tyreWearThresholdPercent = 50,
                 brakeTemperatureHighThresholdCelsius = Celsius(700),
                 brakeWearLowThresholdPercent = 20,
-                remainingVirtualEnergyThresholdPercentage = 50,
-                remainingFuelThresholdPercentage = 20,
+                remainingVirtualEnergyThresholdPercent = 50,
+                remainingFuelThresholdPercent = 20,
                 energySource = LmuWindowsEnergySource.Fuel,
                 pitTimingVirtualEnergyLapsThreshold = 3,
                 pitTimingTyreWearLapsThreshold = 3,
@@ -3313,11 +3313,11 @@ private fun pitTimingLogContext() =
                 vehicleApproachSustainedApproachDurationSeconds = 7,
                 tyreTemperatureHighThresholdCelsius = Celsius(95),
                 tyreTemperatureLowWarningPhases = emptySet(),
-                tyreWearThresholdPercentage = 50,
+                tyreWearThresholdPercent = 50,
                 brakeTemperatureHighThresholdCelsius = Celsius(700),
                 brakeWearLowThresholdPercent = 20,
-                remainingVirtualEnergyThresholdPercentage = 50,
-                remainingFuelThresholdPercentage = 20,
+                remainingVirtualEnergyThresholdPercent = 50,
+                remainingFuelThresholdPercent = 20,
                 energySource = LmuWindowsEnergySource.Fuel,
                 pitTimingVirtualEnergyLapsThreshold = 3,
                 pitTimingTyreWearLapsThreshold = 3,

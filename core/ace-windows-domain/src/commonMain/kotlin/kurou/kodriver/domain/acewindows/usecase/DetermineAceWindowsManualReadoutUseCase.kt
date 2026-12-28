@@ -1,7 +1,7 @@
 package kurou.kodriver.domain.acewindows.usecase
 
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemName
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeOverheatReadoutText
@@ -127,7 +127,7 @@ public class DetermineAceWindowsManualReadoutUseCase {
         val data = item.gap
         val event =
             AceWindowsCarGapCurrentValue(
-                data ?: AceWindowsGapData(0f, 0f),
+                data ?: AceWindowsCarGapData(0f, 0f),
                 data?.let { formatAceWindowsCarGapReadoutText(item.textTemplate, it) },
             )
         return withManualNoDataText(item, event, data != null)

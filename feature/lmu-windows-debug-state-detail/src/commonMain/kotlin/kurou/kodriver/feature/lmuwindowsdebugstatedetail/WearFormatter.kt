@@ -4,12 +4,12 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreWheelData
 import kurou.kodriver.domain.model.WheelIndex
 import kotlin.math.round
 
-private const val PERCENTAGE_SCALE = 100
+private const val PERCENT_SCALE = 100
 
 internal fun wheelWearPercentText(
     wheels: Map<WheelIndex, LmuWindowsTyreWheelData>,
     wheelIndex: WheelIndex,
-): String = wheels[wheelIndex]?.let { formatPercent(it.wear.value * PERCENTAGE_SCALE) } ?: "-"
+): String = wheels[wheelIndex]?.let { formatPercent(it.wear.value * PERCENT_SCALE) } ?: "-"
 
 private fun formatPercent(value: Double): String {
     val rounded = round(value * 10) / 10

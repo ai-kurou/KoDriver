@@ -13,7 +13,7 @@ public val LMU_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         LmuWindowsReadoutItemKey.Flag.Root,
         LmuWindowsReadoutItemKey.Flag.BlueFlag,
         LmuWindowsReadoutItemKey.Flag.SectorYellowFlag,
-        LmuWindowsReadoutItemKey.Flag.FullCourseYellow,
+        LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag,
         LmuWindowsReadoutItemKey.Flag.RedFlag,
         LmuWindowsReadoutItemKey.VehicleDamage.Root,
         LmuWindowsReadoutItemKey.VehicleDamage.Overheat,

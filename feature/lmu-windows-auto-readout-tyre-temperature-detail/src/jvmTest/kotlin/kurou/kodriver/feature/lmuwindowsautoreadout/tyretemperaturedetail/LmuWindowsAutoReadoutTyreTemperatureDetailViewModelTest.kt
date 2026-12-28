@@ -21,21 +21,21 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.captureError
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsTyreTemperaturePreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsTyreTemperatureReadoutTextPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleClassTyreTemperaturePreferencesRepository
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureEnabledStatesUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowWarningPhasesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleClassTyreTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleClassTyreTemperatureSelectionUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureColdReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureEnabledStateUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureLowWarningPhasesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleClassTyreTemperatureHighThresholdUseCase
@@ -65,8 +65,8 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailViewModelTest {
 
     private val observeText: ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase = mockk()
     private val saveText: SaveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase = mockk()
-    private val observeColdText: ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase = mockk()
-    private val saveColdText: SaveLmuWindowsTyreTemperatureColdReadoutTextUseCase = mockk()
+    private val observeLowText: ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase = mockk()
+    private val saveLowText: SaveLmuWindowsTyreTemperatureLowReadoutTextUseCase = mockk()
     private val speakText: SpeakTextUseCase = mockk()
     private val playStartSound: PlayStartSoundForKeyUseCase = mockk()
     private val checkAvailable: CheckTextToSpeechAvailableUseCase = mockk()
@@ -103,8 +103,8 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailViewModelTest {
                 TyreTemperatureReadoutUseCases(
                     observeText,
                     saveText,
-                    observeColdText,
-                    saveColdText,
+                    observeLowText,
+                    saveLowText,
                     speakText,
                     playStartSound,
                     checkAvailable,
@@ -388,11 +388,11 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailViewModelTest {
 
     private val textFlow = MutableStateFlow(LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT)
 
-    private val coldTextFlow = MutableStateFlow(LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT)
+    private val lowTextFlow = MutableStateFlow(LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT)
 
     private fun stubReadout(available: Boolean = false) {
         every { observeText() } returns textFlow
-        every { observeColdText() } returns coldTextFlow
+        every { observeLowText() } returns lowTextFlow
         coEvery { checkAvailable() } returns available
     }
 
@@ -461,17 +461,17 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailViewModelTest {
         runTest {
             stubSettings()
             stubReadout(available = true)
-            coEvery { saveColdText(" 注意 ") } answers { coldTextFlow.update { "注意" } }
+            coEvery { saveLowText(" 注意 ") } answers { lowTextFlow.update { "注意" } }
             val viewModel = createViewModel()
             assertEquals(
-                LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT,
-                viewModel.uiState.first().coldReadoutText,
+                LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT,
+                viewModel.uiState.first().lowReadoutText,
             )
-            viewModel.onColdReadoutTextChanged(" 注意 ")
-            assertEquals("注意", viewModel.uiState.first().coldReadoutText)
-            verify(exactly = 1) { observeColdText() }
-            coVerify(exactly = 1) { saveColdText(" 注意 ") }
-            confirmVerified(observeColdText, saveColdText)
+            viewModel.onLowReadoutTextChanged(" 注意 ")
+            assertEquals("注意", viewModel.uiState.first().lowReadoutText)
+            verify(exactly = 1) { observeLowText() }
+            coVerify(exactly = 1) { saveLowText(" 注意 ") }
+            confirmVerified(observeLowText, saveLowText)
         }
 
     @Test
@@ -514,19 +514,19 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailViewModelTest {
             stubSettings()
             stubReadout(available = true)
             coEvery { saveText("冷やして") } answers { textFlow.update { "冷やして" } }
-            coEvery { saveColdText("温めて") } answers { coldTextFlow.update { "温めて" } }
+            coEvery { saveLowText("温めて") } answers { lowTextFlow.update { "温めて" } }
             val viewModel = createViewModel()
             viewModel.onOverheatReadoutTextChanged("冷やして")
             assertEquals(
-                LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT,
-                viewModel.uiState.first().coldReadoutText,
+                LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT,
+                viewModel.uiState.first().lowReadoutText,
             )
-            viewModel.onColdReadoutTextChanged("温めて")
+            viewModel.onLowReadoutTextChanged("温めて")
             assertEquals("冷やして", viewModel.uiState.first().overheatReadoutText)
-            assertEquals("温めて", viewModel.uiState.first().coldReadoutText)
+            assertEquals("温めて", viewModel.uiState.first().lowReadoutText)
             coVerify(exactly = 1) { saveText("冷やして") }
-            coVerify(exactly = 1) { saveColdText("温めて") }
-            confirmVerified(saveText, saveColdText)
+            coVerify(exactly = 1) { saveLowText("温めて") }
+            confirmVerified(saveText, saveLowText)
         }
 
     @Test

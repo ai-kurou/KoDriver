@@ -8,20 +8,20 @@ import kurou.kodriver.domain.model.readoutEnabled
 
 /** UI 状態の合成だけを担う cold Flow。共有・初期値は ViewModel が管理する。 */
 internal class IracingWindowsAutoReadoutRemainingFuelDetailFlow(
-    thresholdPercentage: Flow<Int>,
+    thresholdPercent: Flow<Int>,
     enabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
     readoutText: Flow<String>,
     isTextToSpeechAvailable: Flow<Boolean>,
 ) {
     val uiState: Flow<IracingWindowsAutoReadoutRemainingFuelDetailUiState> =
         combine(
-            thresholdPercentage,
+            thresholdPercent,
             enabledStates,
             readoutText,
             isTextToSpeechAvailable,
-        ) { thresholdPercentage, enabledStates, text, available ->
+        ) { thresholdPercent, enabledStates, text, available ->
             IracingWindowsAutoReadoutRemainingFuelDetailUiState(
-                thresholdPercentage = thresholdPercentage,
+                thresholdPercent = thresholdPercent,
                 readoutText = text,
                 isTextToSpeechAvailable = available,
                 enabled = enabledStates.readoutEnabled(IracingWindowsReadoutItemKey.RemainingFuel.DetailEnabled),

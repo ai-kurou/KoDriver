@@ -13,7 +13,7 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_RED_YELLOW_STRIPES_FLA
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_VEHICLE_APPROACH_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_WHITE_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_YELLOW_FLAG_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.WheelIndex
 import kurou.kodriver.domain.model.registerAceWindowsReadoutItemKeys
@@ -57,7 +57,7 @@ class AceWindowsSpeechEventTest {
 
     @Test
     fun `ACEの手動前後車ギャップは車両接近のキーと既定文言と解決済み本文を持つ`() {
-        val gap = AceWindowsGapData(1.5f, -2.3f)
+        val gap = AceWindowsCarGapData(1.5f, -2.3f)
         val event = AceWindowsCarGapCurrentValue(gap)
 
         assertEquals(AceWindowsReadoutItemKey.VehicleApproach.Root, event.readoutItemKey)

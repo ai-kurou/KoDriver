@@ -7,28 +7,28 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorState
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsCarGapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreCarcassTemperatureUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreTemperatureHighThresholdUseCase
@@ -64,12 +64,12 @@ internal data class ManualReadoutUseCases(
 )
 
 internal data class MyBestLapUseCases(
-    val observeBestLapTime: ObserveAceWindowsBestLapTimeUseCase,
+    val observeBestLapTime: ObserveAceWindowsMyBestLapUseCase,
 )
 
 internal data class RemainingFuelUseCases(
     val observeAceWindowsFuel: ObserveAceWindowsFuelUseCase,
-    val observeThresholdPercentage: ObserveAceWindowsRemainingFuelThresholdPercentageUseCase,
+    val observeThresholdPercent: ObserveAceWindowsRemainingFuelThresholdPercentUseCase,
 )
 
 internal data class RemainingFuelLapsUseCases(
@@ -105,7 +105,7 @@ internal data class FfbClippingUseCases(
 )
 
 internal data class CarGapUseCases(
-    val observeGap: ObserveAceWindowsGapUseCase,
+    val observeGap: ObserveAceWindowsCarGapUseCase,
 )
 
 internal data class SimulatorUseCases(
@@ -194,8 +194,8 @@ internal class AceWindowsNarratorViewModel(
     private var latestFuelLaps = AceWindowsReceivedValue<AceWindowsRemainingFuelLapsData>()
     private var latestTyreTemperature = AceWindowsReceivedValue<AceWindowsTyreCarcassTemperatureData>()
     private var latestBrakeTemperature = AceWindowsReceivedValue<AceWindowsBrakeTemperatureData>()
-    private var latestGap = AceWindowsReceivedValue<AceWindowsGapData>()
-    private var latestBestLap: AceWindowsBestLapTimeData? = null
+    private var latestGap = AceWindowsReceivedValue<AceWindowsCarGapData>()
+    private var latestBestLap: AceWindowsMyBestLapData? = null
 
     // 以下の `...Job` は参照しないが、初期化時に `launchIn(viewModelScope)` で購読を開始するために保持している（削除すると購読が始まらない）。
     @Suppress("UnusedPrivateProperty")

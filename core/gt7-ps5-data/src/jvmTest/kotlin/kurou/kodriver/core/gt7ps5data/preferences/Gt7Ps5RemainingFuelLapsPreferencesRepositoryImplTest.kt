@@ -9,9 +9,9 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -42,24 +42,24 @@ class Gt7Ps5RemainingFuelLapsPreferencesRepositoryImplTest {
     @Test
     fun `初期値は3周`() =
         runTest {
-            assertEquals(GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT, repository.observeRemainingFuelLaps().first())
+            assertEquals(GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT, repository.observeThresholdLaps().first())
         }
 
     @Test
     fun `保存した燃料残り周回数を取得できる`() =
         runTest {
-            repository.saveRemainingFuelLaps(1)
+            repository.saveThresholdLaps(1)
 
-            assertEquals(1, repository.observeRemainingFuelLaps().first())
+            assertEquals(1, repository.observeThresholdLaps().first())
         }
 
     @Test
     fun `燃料残り周回数を上書き保存できる`() =
         runTest {
-            repository.saveRemainingFuelLaps(1)
-            repository.saveRemainingFuelLaps(5)
+            repository.saveThresholdLaps(1)
+            repository.saveThresholdLaps(5)
 
-            assertEquals(5, repository.observeRemainingFuelLaps().first())
+            assertEquals(5, repository.observeThresholdLaps().first())
         }
 
     @Test
@@ -75,7 +75,7 @@ class Gt7Ps5RemainingFuelLapsPreferencesRepositoryImplTest {
     @Test
     fun `文言を独立して上書き保存でき空欄も維持する`() =
         runTest {
-            repository.saveRemainingFuelLaps(5)
+            repository.saveThresholdLaps(5)
             repository.saveReadoutText("残り{laps}周")
             repository.saveEmptyReadoutText("燃料なし")
             assertEquals("残り{laps}周", repository.observeReadoutText().first())
@@ -85,17 +85,17 @@ class Gt7Ps5RemainingFuelLapsPreferencesRepositoryImplTest {
             assertEquals("燃料なし", repository.observeEmptyReadoutText().first())
             repository.saveEmptyReadoutText("")
             assertEquals("", repository.observeEmptyReadoutText().first())
-            assertEquals(5, repository.observeRemainingFuelLaps().first())
+            assertEquals(5, repository.observeThresholdLaps().first())
         }
 
     @Test
     fun `保存した設定をすべて既定値に戻せる`() =
         runTest {
-            val defaultRemainingFuelLaps = repository.observeRemainingFuelLaps().first()
+            val defaultRemainingFuelLaps = repository.observeThresholdLaps().first()
             val defaultReadoutText = repository.observeReadoutText().first()
             val defaultEmptyReadoutText = repository.observeEmptyReadoutText().first()
 
-            repository.saveRemainingFuelLaps(7)
+            repository.saveThresholdLaps(7)
             repository.saveReadoutText("変更した文言")
             repository.saveEmptyReadoutText("変更した文言")
 
@@ -109,7 +109,7 @@ class Gt7Ps5RemainingFuelLapsPreferencesRepositoryImplTest {
                 Gt7Ps5RemainingFuelLapsPreferencesSerializer.defaultValue,
                 remainingFuelLapsDataStore.data.first(),
             )
-            assertEquals(defaultRemainingFuelLaps, repository.observeRemainingFuelLaps().first())
+            assertEquals(defaultRemainingFuelLaps, repository.observeThresholdLaps().first())
             assertEquals(defaultReadoutText, repository.observeReadoutText().first())
             assertEquals(defaultEmptyReadoutText, repository.observeEmptyReadoutText().first())
         }

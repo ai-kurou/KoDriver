@@ -101,7 +101,7 @@ class AceWindowsAutoReadoutRemainingFuelDetailPaneTest {
                     uiState =
                         AceWindowsAutoReadoutRemainingFuelDetailUiState(
                             enabled = false,
-                            thresholdPercentage = 70,
+                            thresholdPercent = 70,
                             isTextToSpeechAvailable = true,
                         ),
                     onReadoutTextChanged = { changed += it },
@@ -152,7 +152,7 @@ class AceWindowsAutoReadoutRemainingFuelDetailPaneTest {
         rule.setContent {
             KoDriverTheme {
                 AceWindowsAutoReadoutRemainingFuelDetailPaneContent(
-                    uiState = AceWindowsAutoReadoutRemainingFuelDetailUiState(thresholdPercentage = 50),
+                    uiState = AceWindowsAutoReadoutRemainingFuelDetailUiState(thresholdPercent = 50),
                     onThresholdReset = { resetCalled = true },
                 )
             }
@@ -194,11 +194,11 @@ class AceWindowsAutoReadoutRemainingFuelDetailPaneTest {
 
     @Test
     fun `スライダーの値を確定するとonThresholdChangedが呼ばれる`() {
-        var changedPercentage: Int? = null
+        var changedPercent: Int? = null
         rule.setContent {
             KoDriverTheme {
                 AceWindowsAutoReadoutRemainingFuelDetailPaneContent(
-                    onThresholdChanged = { changedPercentage = it },
+                    onThresholdChanged = { changedPercent = it },
                 )
             }
         }
@@ -211,7 +211,7 @@ class AceWindowsAutoReadoutRemainingFuelDetailPaneTest {
                 it(60f)
             }
 
-        assertEquals(60, changedPercentage)
+        assertEquals(60, changedPercent)
     }
 
     private fun setResetTestContent(

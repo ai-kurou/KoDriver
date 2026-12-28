@@ -33,6 +33,6 @@ internal class WebSocketAcrWindowsVehicleRepository(
             }
 
     // 接続確認バナー（ConnectionBannerViewModel）は KoDriver サーバーへの疎通確認
-    // (AcrServerBannerConnectionChecker) を別途行うため、ここでは常に false を返す。
+    // (AcrWindowsServerBannerConnectionChecker) を別途行うため、ここでは常に false を返す。
     override suspend fun isConnected(): Boolean = false
 }

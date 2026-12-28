@@ -24,7 +24,7 @@ import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_OVERH
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_VEHICLE_APPROACH_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_WHITE_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_YELLOW_FLAG_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeOverheatReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsBrakeTemperatureReadoutText
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsCarGapReadoutText
@@ -327,7 +327,7 @@ public data class AceWindowsBrakeTemperatureCurrentValue(
 
 /** ACE の前後車ギャップ現在値。手動読み上げではセット内の文言を優先する。開始音・優先度は車両接近と同じキーを使う。 */
 public data class AceWindowsCarGapCurrentValue(
-    val gap: AceWindowsGapData,
+    val gap: AceWindowsCarGapData,
     override val resolvedText: String? = null,
 ) : AceWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AceWindowsReadoutItemKey.VehicleApproach.Root

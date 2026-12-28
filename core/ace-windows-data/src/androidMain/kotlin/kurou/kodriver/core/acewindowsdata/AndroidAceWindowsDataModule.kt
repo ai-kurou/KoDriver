@@ -10,28 +10,28 @@ import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsRemainingF
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsTyreTemperaturePreferencesRepository
 import kurou.kodriver.core.acewindowsdata.preferences.createAceWindowsVehicleApproachPreferencesRepository
-import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsBestLapTimeRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsBrakeTemperatureRepository
+import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsCarGapRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsFfbClippingRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsFlagRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsFuelRepository
-import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsGapRepository
+import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsMyBestLapRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsOverallPositionRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsRemainingFuelLapsRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsStatusRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsTyreCarcassTemperatureRepository
 import kurou.kodriver.core.acewindowsdata.websocket.WebSocketAceWindowsVehicleApproachRepository
-import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperaturePreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsCarGapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
-import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapPreferencesRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsOverallPositionRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsRepository
@@ -88,14 +88,14 @@ public fun androidAceWindowsDataModule(context: Context): Module =
         single<AceWindowsVehicleApproachRepository> {
             WebSocketAceWindowsVehicleApproachRepository(serverIpRepository = get(), client = get())
         }
-        single<AceWindowsBestLapTimeRepository> {
-            WebSocketAceWindowsBestLapTimeRepository(serverIpRepository = get(), client = get())
+        single<AceWindowsMyBestLapRepository> {
+            WebSocketAceWindowsMyBestLapRepository(serverIpRepository = get(), client = get())
         }
         single<AceWindowsRemainingFuelLapsRepository> {
             WebSocketAceWindowsRemainingFuelLapsRepository(serverIpRepository = get(), client = get())
         }
-        single<AceWindowsGapRepository> {
-            WebSocketAceWindowsGapRepository(serverIpRepository = get(), client = get())
+        single<AceWindowsCarGapRepository> {
+            WebSocketAceWindowsCarGapRepository(serverIpRepository = get(), client = get())
         }
         single<AceWindowsOverallPositionRepository> {
             WebSocketAceWindowsOverallPositionRepository(serverIpRepository = get(), client = get())

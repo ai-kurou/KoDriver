@@ -24,8 +24,8 @@ import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-private const val FADE_MIDWAY_MILLIS = 75L
-private const val FADE_COMPLETE_MILLIS = 300L
+private const val FADE_MIDWAY_MS = 75L
+private const val FADE_COMPLETE_MS = 300L
 private const val CENTER_TOLERANCE_DP = 1f
 
 class NarratorOverlayContentTest {
@@ -57,7 +57,7 @@ class NarratorOverlayContentTest {
         rule.setContent { NarratorOverlayContent(uiState = state.value) }
         rule.mainClock.autoAdvance = false
         rule.runOnIdle { state.value = NarratorOverlayUiState(latestTelemetryLog = telemetryLog("新しい長めの読み上げ内容")) }
-        rule.mainClock.advanceTimeBy(FADE_MIDWAY_MILLIS)
+        rule.mainClock.advanceTimeBy(FADE_MIDWAY_MS)
         rule.onAllNodesWithText("旧").assertCountEquals(1)
         rule.onAllNodesWithText("新しい長めの読み上げ内容").assertCountEquals(1)
         val oldBounds = rule.onNodeWithText("旧").getBoundsInRoot()
@@ -67,7 +67,7 @@ class NarratorOverlayContentTest {
             (newBounds.left.value + newBounds.right.value) / 2,
             CENTER_TOLERANCE_DP,
         )
-        rule.mainClock.advanceTimeBy(FADE_COMPLETE_MILLIS)
+        rule.mainClock.advanceTimeBy(FADE_COMPLETE_MS)
         rule.onAllNodesWithText("旧").assertCountEquals(0)
         rule.onAllNodesWithText("新しい長めの読み上げ内容").assertCountEquals(1)
     }
@@ -81,9 +81,9 @@ class NarratorOverlayContentTest {
         rule.runOnIdle {
             state.value = state.value.copy(speechRecognitionTranscript = SpeechRecognitionTranscript("", "燃料"))
         }
-        rule.mainClock.advanceTimeBy(FADE_MIDWAY_MILLIS)
+        rule.mainClock.advanceTimeBy(FADE_MIDWAY_MS)
         val midwayTop = narratedTop()
-        rule.mainClock.advanceTimeBy(FADE_COMPLETE_MILLIS)
+        rule.mainClock.advanceTimeBy(FADE_COMPLETE_MS)
         val finalTop = narratedTop()
         assertTrue(midwayTop < initialTop)
         assertTrue(finalTop < midwayTop)
@@ -102,10 +102,10 @@ class NarratorOverlayContentTest {
         val initialTop = narratedTop()
         rule.mainClock.autoAdvance = false
         rule.runOnIdle { state.value = state.value.copy(speechRecognitionTranscript = SpeechRecognitionTranscript()) }
-        rule.mainClock.advanceTimeBy(FADE_MIDWAY_MILLIS)
+        rule.mainClock.advanceTimeBy(FADE_MIDWAY_MS)
         rule.onAllNodesWithText("燃料").assertCountEquals(1)
         val midwayTop = narratedTop()
-        rule.mainClock.advanceTimeBy(FADE_COMPLETE_MILLIS)
+        rule.mainClock.advanceTimeBy(FADE_COMPLETE_MS)
         rule.onAllNodesWithText("燃料").assertCountEquals(0)
         val finalTop = narratedTop()
         assertTrue(initialTop < midwayTop)

@@ -62,14 +62,14 @@ class DesktopSplashScreenTest {
             }
         }
 
-        rule.mainClock.advanceTimeBy(SHINE_DURATION_MILLIS * 2L)
+        rule.mainClock.advanceTimeBy(SHINE_DURATION_MS * 2L)
         assertEquals(0, finishedCount)
 
         step = DesktopSplashStep.READY
-        rule.mainClock.advanceTimeBy(SHINE_DURATION_MILLIS / 2L)
+        rule.mainClock.advanceTimeBy(SHINE_DURATION_MS / 2L)
         assertEquals(0, finishedCount)
 
-        rule.mainClock.advanceTimeBy(SHINE_DURATION_MILLIS * 2L)
+        rule.mainClock.advanceTimeBy(SHINE_DURATION_MS * 2L)
         assertEquals(1, finishedCount)
     }
 

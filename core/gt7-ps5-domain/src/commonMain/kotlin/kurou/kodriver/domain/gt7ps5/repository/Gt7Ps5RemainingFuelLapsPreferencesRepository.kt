@@ -5,9 +5,9 @@ import kotlinx.coroutines.flow.Flow
 public interface Gt7Ps5RemainingFuelLapsPreferencesRepository {
     public suspend fun resetToDefault()
 
-    public fun observeRemainingFuelLaps(): Flow<Int>
+    public fun observeThresholdLaps(): Flow<Int>
 
-    public suspend fun saveRemainingFuelLaps(laps: Int)
+    public suspend fun saveThresholdLaps(laps: Int)
 
     public fun observeReadoutText(): Flow<String>
 

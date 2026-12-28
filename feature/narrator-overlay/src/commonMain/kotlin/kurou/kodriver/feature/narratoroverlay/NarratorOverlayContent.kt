@@ -58,7 +58,7 @@ private val NarratorOverlayTextShadow =
 /**
  * 読み上げ内容の切り替えと、マイク文言の出現・消去にかける時間（ミリ秒）。ゲーム中の視認性を優先し、短く保つ。
  */
-private const val NARRATOR_OVERLAY_TEXT_FADE_DURATION_MILLIS = 150
+private const val NARRATOR_OVERLAY_TEXT_FADE_DURATION_MS = 150
 
 /** Voskが語彙に無い音を表す記号。そのまま見せると分かりにくいため、表示時に置き換える。 */
 private const val VOSK_UNKNOWN_WORD = "[unk]"
@@ -101,8 +101,8 @@ internal fun NarratorOverlayContent(
                     targetState = uiState.latestTelemetryLog?.narratedText.orEmpty(),
                     transitionSpec = {
                         (
-                            fadeIn(tween(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MILLIS)) togetherWith
-                                fadeOut(tween(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MILLIS))
+                            fadeIn(tween(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MS)) togetherWith
+                                fadeOut(tween(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MS))
                         ).using(SizeTransform(clip = false) { _, _ -> snap() })
                     },
                     contentAlignment = Alignment.Center,
@@ -143,15 +143,15 @@ private fun NarratorOverlayTranscript(uiState: NarratorOverlayUiState) {
             )
         }
     val transition = updateTransition(targetState = content, label = "narratorOverlayTranscript")
-    val animationSpec = tween<IntSize>(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MILLIS)
+    val animationSpec = tween<IntSize>(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MS)
     // 影が切れないように、高さの変化中も切り抜かない（clip = false）。
     transition.AnimatedVisibility(
         visible = { it != null },
         enter =
-            fadeIn(tween(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MILLIS)) +
+            fadeIn(tween(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MS)) +
                 expandVertically(animationSpec = animationSpec, expandFrom = Alignment.Top, clip = false),
         exit =
-            fadeOut(tween(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MILLIS)) +
+            fadeOut(tween(NARRATOR_OVERLAY_TEXT_FADE_DURATION_MS)) +
                 shrinkVertically(animationSpec = animationSpec, shrinkTowards = Alignment.Top, clip = false),
     ) {
         // 消去中は新しい状態が null になるため、直前まで表示していた文言を描き続ける。

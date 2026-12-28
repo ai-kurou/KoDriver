@@ -12,8 +12,8 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagReadoutTextKey
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagReadoutTextUseCase
@@ -129,7 +129,7 @@ class AceWindowsReadoutTextSpeakerTest {
             listOf(
                 AceWindowsTyreTemperatureCurrentValue(90, WheelIndex.FRONT_LEFT),
                 AceWindowsBrakeTemperatureCurrentValue(500, WheelIndex.FRONT_LEFT),
-                AceWindowsCarGapCurrentValue(AceWindowsGapData(1.5f, 2.3f)),
+                AceWindowsCarGapCurrentValue(AceWindowsCarGapData(1.5f, 2.3f)),
                 AceWindowsMyBestLapCurrentValue(83_456),
                 AceWindowsRemainingFuelCurrentValue(42),
             ).forEach { event ->

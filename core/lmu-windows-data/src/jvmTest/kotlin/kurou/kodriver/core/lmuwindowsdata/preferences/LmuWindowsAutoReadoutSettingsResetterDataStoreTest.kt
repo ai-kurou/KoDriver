@@ -319,7 +319,7 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
     private suspend fun changeRemainingFuelSettings() {
         remainingFuelDataStore.updateData {
             it.copy(
-                thresholdPercentage = it.thresholdPercentage + 1,
+                thresholdPercent = it.thresholdPercent + 1,
                 readoutText = "変更した文言",
             )
         }
@@ -328,7 +328,7 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
     private suspend fun changeRemainingVirtualEnergySettings() {
         remainingVirtualEnergyDataStore.updateData {
             it.copy(
-                thresholdPercentage = it.thresholdPercentage + 1,
+                thresholdPercent = it.thresholdPercent + 1,
                 readoutText = "変更した文言",
             )
         }
@@ -340,7 +340,7 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
                 enabledStates = mapOf("saved_key" to false),
                 lowWarningPhases = mapOf(1 to false),
                 overheatReadoutText = "変更した文言",
-                coldReadoutText = "変更した文言",
+                lowReadoutText = "変更した文言",
             )
         }
     }
@@ -348,7 +348,7 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
     private suspend fun changeTyreWearSettings() {
         tyreWearDataStore.updateData {
             it.copy(
-                thresholdPercentage = it.thresholdPercentage + 1,
+                thresholdPercent = it.thresholdPercent + 1,
                 readoutText = "変更した文言",
             )
         }

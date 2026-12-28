@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.core.acewindowsdata.datasource.AceWindowsGraphicsSharedMemorySource
 import kurou.kodriver.core.windowssharedmemory.datasource.FakeWindowsSharedMemoryReader
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.model.CelsiusReading
 import kurou.kodriver.domain.model.WheelIndex
@@ -34,16 +34,16 @@ class AceWindowsGraphicsRepositoryImplsTest {
         runTest {
             AceWindowsFlagRepositoryImpl(source = makeSource()).flagStream().first()
             AceWindowsStatusRepositoryImpl(source = makeSource()).statusStream().first()
-            AceWindowsBestLapTimeRepositoryImpl(source = makeSource()).bestLapTimeStream().first()
+            AceWindowsMyBestLapRepositoryImpl(source = makeSource()).myBestLapStream().first()
             AceWindowsRemainingFuelLapsRepositoryImpl(source = makeSource()).remainingFuelLapsStream().first()
         }
 
     @Test
     fun `Gapはreaderがopen済みのときデータをemitする`() =
         runTest {
-            val repo = AceWindowsGapRepositoryImpl(source = makeSource())
+            val repo = AceWindowsCarGapRepositoryImpl(source = makeSource())
 
-            assertEquals(AceWindowsGapData(0f, 0f, 0, List(13) { 0 }), repo.gapStream().first())
+            assertEquals(AceWindowsCarGapData(0f, 0f, 0, List(13) { 0 }), repo.carGapStream().first())
         }
 
     @Test

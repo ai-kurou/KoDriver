@@ -56,7 +56,7 @@ class AceWindowsManualReadoutItemsTest {
         val definition = aceWindowsManualReadoutItemDefinitions.getValue(AceWindowsReadoutItemKey.CarGap.Root.value)
         assertEquals("前後車とのギャップ", definition.name)
         assertEquals("前方1.5秒、後方2.3秒", definition.previewFormatter(definition.textDefault))
-        val gap = AceWindowsGapData(1f, 2f)
+        val gap = AceWindowsCarGapData(1f, 2f)
         assertEquals(gap, AceWindowsManualReadoutItem("key", "text", null, gap).gap)
         assertEquals(null, AceWindowsManualReadoutItem("key", "text", null).gap)
     }

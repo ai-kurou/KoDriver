@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kotlin.test.Test
@@ -37,9 +37,9 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailFlowTest {
             var expected = Gt7Ps5AutoReadoutRemainingFuelDetailUiState()
             assertEquals(expected, states.last())
 
-            inputs.thresholdPercentage.update { 45 }
+            inputs.thresholdPercent.update { 45 }
             testScheduler.runCurrent()
-            expected = expected.copy(thresholdPercentage = 45)
+            expected = expected.copy(thresholdPercent = 45)
             assertEquals(expected, states.last())
 
             inputs.readoutText.update { "更新{percent}" }
@@ -69,13 +69,13 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailFlowTest {
         runTest {
             val inputs = Inputs()
             inputs.enabledStates.update { mapOf(Gt7Ps5ReadoutItemKey.RemainingFuel.Root to false) }
-            inputs.thresholdPercentage.update { 0 }
+            inputs.thresholdPercent.update { 0 }
             inputs.readoutText.update { "" }
             inputs.isTextToSpeechAvailable.update { true }
 
             assertEquals(
                 Gt7Ps5AutoReadoutRemainingFuelDetailUiState(
-                    thresholdPercentage = 0,
+                    thresholdPercent = 0,
                     readoutText = "",
                     isTextToSpeechAvailable = true,
                     enabled = true,
@@ -108,7 +108,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailFlowTest {
         }
 
     private class Inputs {
-        val thresholdPercentage = MutableStateFlow(GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
+        val thresholdPercent = MutableStateFlow(GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT)
         val enabledStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
         val readoutText = MutableStateFlow(GT7_PS5_REMAINING_FUEL_READOUT_TEXT_DEFAULT)
         val isTextToSpeechAvailable = MutableStateFlow(false)
@@ -117,7 +117,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailFlowTest {
 
         fun flow(): Flow<Gt7Ps5AutoReadoutRemainingFuelDetailUiState> =
             Gt7Ps5AutoReadoutRemainingFuelDetailFlow(
-                thresholdPercentage = thresholdPercentage.tracked(),
+                thresholdPercent = thresholdPercent.tracked(),
                 enabledStates = enabledStates.tracked(),
                 readoutText = readoutText.tracked(),
                 isTextToSpeechAvailable = isTextToSpeechAvailable.tracked(),

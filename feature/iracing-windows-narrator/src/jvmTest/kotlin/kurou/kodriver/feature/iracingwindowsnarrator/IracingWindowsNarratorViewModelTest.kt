@@ -50,7 +50,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineW
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
-import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
@@ -93,7 +93,7 @@ class IracingWindowsNarratorViewModelTest {
     private val telemetry = MutableSharedFlow<IracingWindowsTelemetryData>()
     private val observeTelemetry: ObserveIracingWindowsTelemetryUseCase = mockk()
 
-    private val observeFuelThreshold: ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase = mockk()
+    private val observeFuelThreshold: ObserveIracingWindowsRemainingFuelThresholdPercentUseCase = mockk()
 
     private val observeSelected: ObserveSelectedSimulatorUseCase = mockk()
     private val requests = MutableSharedFlow<ManualReadoutRequest>()

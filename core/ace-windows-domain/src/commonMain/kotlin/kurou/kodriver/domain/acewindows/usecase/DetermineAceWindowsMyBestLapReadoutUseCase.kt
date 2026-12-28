@@ -1,6 +1,6 @@
 package kurou.kodriver.domain.acewindows.usecase
 
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.engine.AceWindowsMyBestLap
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.MyBestLapState
@@ -10,18 +10,18 @@ import kurou.kodriver.domain.usecase.determineMyBestLapState
 /**
  * ACE の自己ベストラップ更新から、今回読み上げるべき音声イベントを決定する UseCase。
  *
- * 自己ベストラップ（[AceWindowsReadoutItemKey.MyBestLap.Root]）は [AceWindowsBestLapTimeData.bestLapTimeMs] の
+ * 自己ベストラップ（[AceWindowsReadoutItemKey.MyBestLap.Root]）は [AceWindowsMyBestLapData.bestLapTimeMs] の
  * 更新を [determineMyBestLap] で判定する。GT7（[DetermineGt7Ps5NarratorReadoutUseCase.determineMyBestLap]）と
  * 同じく、共有メモリのベストラップタイムは Int（milliseconds）でセッション内の値を都度返すため、
  * 観測した最速値（[AceWindowsNarratorState.personalBestMs]）より速い値だけを読み上げる。
  */
 public class DetermineAceWindowsMyBestLapReadoutUseCase {
     /** 未受信または未計測の自己ベストラップは手動読み上げのデータなしとして扱う。 */
-    public fun currentBestLapTimeMs(data: AceWindowsBestLapTimeData?): Int? = data?.bestLapTimeMs?.takeIf { it > 0 }
+    public fun currentBestLapTimeMs(data: AceWindowsMyBestLapData?): Int? = data?.bestLapTimeMs?.takeIf { it > 0 }
 
     public fun determineMyBestLap(
         state: AceWindowsNarratorState,
-        data: AceWindowsBestLapTimeData,
+        data: AceWindowsMyBestLapData,
         settings: AceWindowsNarratorReadoutSettings,
     ): AceWindowsNarratorReadoutDecision {
         val current = data.bestLapTimeMs

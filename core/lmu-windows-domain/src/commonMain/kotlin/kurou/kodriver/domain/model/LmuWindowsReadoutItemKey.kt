@@ -53,7 +53,7 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
             override val value: String = "lmu_windows_auto_sector_yellow_flag"
         }
 
-        public data object FullCourseYellow : Flag {
+        public data object FullCourseYellowFlag : Flag {
             override val value: String = "lmu_windows_auto_full_course_yellow"
         }
 

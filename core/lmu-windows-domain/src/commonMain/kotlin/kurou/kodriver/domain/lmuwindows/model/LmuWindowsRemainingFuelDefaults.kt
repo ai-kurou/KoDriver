@@ -1,10 +1,10 @@
 package kurou.kodriver.domain.lmuwindows.model
 
-public const val LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT: Int = 30
+public const val LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT: Int = 30
 
 /** 燃料残量警告の閾値（残量 %）として設定できる範囲。 */
-public const val LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MIN: Int = 10
-public const val LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MAX: Int = 90
+public const val LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MIN: Int = 10
+public const val LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MAX: Int = 90
 
 public const val LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT: String = "燃料は残り{percent}%"
 public const val LMU_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER: String = "{percent}"

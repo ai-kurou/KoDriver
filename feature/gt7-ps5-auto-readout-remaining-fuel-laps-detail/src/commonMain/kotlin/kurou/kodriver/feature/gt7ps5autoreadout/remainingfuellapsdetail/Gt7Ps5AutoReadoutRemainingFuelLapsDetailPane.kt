@@ -24,12 +24,12 @@ import kurou.kodriver.core.designsystem.formatSliderLabel
 import kurou.kodriver.core.designsystem.rememberPendingText
 import kurou.kodriver.core.designsystem.rememberPendingThreshold
 import kurou.kodriver.core.designsystem.rememberTextInsertState
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_MAX
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_MIN
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_PLACEHOLDER
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_MAX
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_MIN
 import kurou.kodriver.domain.gt7ps5.model.findUnknownGt7Ps5RemainingFuelLapsReadoutPlaceholders
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.gt7ps5autoreadout.remainingfuellapsdetail.generated.resources.Res
@@ -51,8 +51,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 
-private const val THRESHOLD_MIN = GT7_PS5_REMAINING_FUEL_LAPS_MIN.toFloat()
-private const val THRESHOLD_MAX = GT7_PS5_REMAINING_FUEL_LAPS_MAX.toFloat()
+private const val THRESHOLD_MIN = GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_MIN.toFloat()
+private const val THRESHOLD_MAX = GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_MAX.toFloat()
 
 /**
  * Gt7Ps5AutoReadoutRemainingFuelLapsDetail の画面を表示する Composable。
@@ -168,9 +168,9 @@ internal fun Gt7Ps5AutoReadoutRemainingFuelLapsDetailPaneContent(
                             thresholdState.finishChange(laps)
                             onRemainingFuelLapsChanged(laps)
                         },
-                        defaultValue = GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT.toFloat(),
+                        defaultValue = GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT.toFloat(),
                         onResetToDefault = {
-                            thresholdState.finishChange(GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT)
+                            thresholdState.finishChange(GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT)
                             onResetRemainingFuelLaps()
                         },
                         onValueChange = { thresholdState.change(it.roundToInt()) },

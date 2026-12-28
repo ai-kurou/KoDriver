@@ -81,7 +81,7 @@ LMU のバーチャルエネルギー残量・燃料残量・タイヤ摩耗・�
 
 手動タイヤ摩耗は4輪のうち残存率が最小の輪と、その残存率×100を四捨五入した整数%を、既定文言「{wheel}のタイヤは残り{percent}%」へ置換する（`{wheel}` は輪名）。未受信・鮮度切れ・空の wheels はデータ無しとして扱う。自動警告の閾値・状態は変更しない。
 
-LMU の手動セットは鮮度判定済みの残存率・摂氏温度・ラップタイム・バーチャルエネルギーの残り周回数を `LmuWindowsManualReadoutItem` で受け取り、`determineManualReadout` 内で残存率は既存の `PERCENTAGE_SCALE` を使って整数%へ、温度は整数℃へ四捨五入する。各項目の文を保存順に「、」で連結し、`LmuWindowsManualReadoutText` の1イベントで読み上げる。項目のデータが無い場合は `manualReadoutItemName` の日本語名を使った「<項目名>はデータがありません」を連結する。保存データが3件を超えても先頭 `MANUAL_READOUT_SET_ITEM_MAX`（3件）までを読む。対象項目なしは「読み上げる項目がありません」を維持する。
+LMU の手動セットは鮮度判定済みの残存率・摂氏温度・ラップタイム・バーチャルエネルギーの残り周回数を `LmuWindowsManualReadoutItem` で受け取り、`determineManualReadout` 内で残存率は既存の `PERCENT_SCALE` を使って整数%へ、温度は整数℃へ四捨五入する。各項目の文を保存順に「、」で連結し、`LmuWindowsManualReadoutText` の1イベントで読み上げる。項目のデータが無い場合は `manualReadoutItemName` の日本語名を使った「<項目名>はデータがありません」を連結する。保存データが3件を超えても先頭 `MANUAL_READOUT_SET_ITEM_MAX`（3件）までを読む。対象項目なしは「読み上げる項目がありません」を維持する。
 
 LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/README.md`](../../feature/lmu-windows-narrator/README.md) を参照。
 
@@ -163,7 +163,7 @@ ACE の手動読み上げは、一覧の ▶ と Windows のセットホット�
 `manualReadoutItemKeys(Simulator.AceWindows.id)` は続けて既存の `AceWindowsReadoutItemKey.RemainingFuelLaps.Root.value`（`ace_windows_auto_remaining_fuel_laps`）を返し、手動の「燃料残り周回数」を選択できる。
 `currentRemainingFuelLaps(data)` は `AceWindowsRemainingFuelLapsData.remainingLaps` の整数部を返し、未受信・受信から5秒超・非有限・負値・1,000周超は null（データなし）とする。ちょうど0と1周未満の正数は整数部へ切り捨てて0周を返し、手動読み上げは固定文言「燃料は残り1周未満」を読む。
 手動専用の `ACE_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT`（「燃料は残り約{laps}周」）を `formatAceWindowsRemainingFuelLapsReadoutText` で置換し、値が null の項目は「燃料残り周回数はデータがありません」を読む。
-`AceWindowsReadoutItemKey.MyBestLap.Root` も手動項目に含め、最新の `AceWindowsBestLapTimeData.bestLapTimeMs` を、正値の場合に（Android ではサーバーが値の変化時しか送らないため鮮度判定はしない） `formatAceWindowsMyBestLapReadoutText` で整形する。既定文言は `ACE_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`（「自己ベストラップ {laptime}」）。
+`AceWindowsReadoutItemKey.MyBestLap.Root` も手動項目に含め、最新の `AceWindowsMyBestLapData.bestLapTimeMs` を、正値の場合に（Android ではサーバーが値の変化時しか送らないため鮮度判定はしない） `formatAceWindowsMyBestLapReadoutText` で整形する。既定文言は `ACE_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`（「自己ベストラップ {laptime}」）。
 
 ## エネルギーの日本語表記
 
@@ -191,7 +191,7 @@ ACE の手動項目は `RemainingFuel`、`RemainingFuelLaps`、`MyBestLap`、`Ty
 
 手動「前後車ギャップ」は新設の `AceWindowsReadoutItemKey.CarGap.Root`（`ace_windows_auto_car_gap`）を使う手動専用の1項目で、
 自動読み上げのスイッチ・保存設定は持たない（LMU の `ClassCarGap.Root` と同様に前後を1項目にまとめる）。
-`AceWindowsGapRepository` の `AceWindowsGapData`（前車・後車との符号付き秒数）を `ObserveAceWindowsGapUseCase` 経由で受信し、
+`AceWindowsCarGapRepository` の `AceWindowsCarGapData`（前車・後車との符号付き秒数）を `ObserveAceWindowsCarGapUseCase` 経由で受信し、
 受信から5秒以内のものを `AceWindowsManualReadoutItem.gap` に渡す。未受信・鮮度切れ・ACE以外への切り替え後は
 「前後車とのギャップはデータがありません」を読む。既定文言は `ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT`
 （「前方{ahead}秒、後方{behind}秒」）で、`formatAceWindowsCarGapReadoutText` が `{ahead}` `{behind}` を単位なしの数値（例「1.5」「2.3」）に置換する。

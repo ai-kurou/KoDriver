@@ -8,7 +8,7 @@ public interface LmuWindowsTyreTemperatureReadoutTextPreferencesRepository {
 
     public suspend fun saveOverheatReadoutText(text: String)
 
-    public fun observeColdReadoutText(): Flow<String>
+    public fun observeLowReadoutText(): Flow<String>
 
-    public suspend fun saveColdReadoutText(text: String)
+    public suspend fun saveLowReadoutText(text: String)
 }

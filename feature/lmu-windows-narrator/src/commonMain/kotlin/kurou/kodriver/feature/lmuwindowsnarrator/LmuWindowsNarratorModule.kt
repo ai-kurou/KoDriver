@@ -14,14 +14,14 @@ import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFfbClippingReadoutUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFuelReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsManualReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsPitTimingReadoutUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRaceFlagReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRemainingFuelReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRemainingVirtualEnergyReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsTyreReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsVehicleReadoutUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsVirtualEnergyReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureUseCase
@@ -47,17 +47,17 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingVirtua
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRaceFlagsUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRedFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsSectorYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreCarcassTemperatureUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreDetachedUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureEnabledStatesUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachEnabledStatesUseCase
@@ -196,10 +196,10 @@ public val lmuWindowsNarratorModule: Module =
         factory { DetermineLmuWindowsVehicleReadoutUseCase() }
         factory { DetermineLmuWindowsTyreReadoutUseCase() }
         factory { DetermineLmuWindowsBrakeReadoutUseCase() }
-        factory { DetermineLmuWindowsVirtualEnergyReadoutUseCase() }
+        factory { DetermineLmuWindowsRemainingVirtualEnergyReadoutUseCase() }
         factory { DetermineLmuWindowsManualReadoutUseCase() }
         factory { DetermineLmuWindowsPitTimingReadoutUseCase() }
-        factory { DetermineLmuWindowsRaceFlagReadoutUseCase() }
+        factory { DetermineLmuWindowsFlagReadoutUseCase() }
         factory { ObserveManualReadoutRequestsUseCase(get()) }
         factory { ObserveManualReadoutItemRequestsUseCase(get()) }
         factory { NotifyManualReadoutItemSpokenUseCase(get()) }
@@ -227,15 +227,15 @@ public val lmuWindowsNarratorModule: Module =
         factory { ObserveLmuWindowsVehicleClassUseCase(get()) }
         factory { ObserveLmuWindowsTyreTemperatureEnabledStatesUseCase(get()) }
         factory { ObserveLmuWindowsTyreWearUseCase(get()) }
-        factory { ObserveLmuWindowsTyreWearThresholdPercentageUseCase(get()) }
+        factory { ObserveLmuWindowsTyreWearThresholdPercentUseCase(get()) }
         factory { ObserveLmuWindowsBrakeTemperatureUseCase(get()) }
         factory { ObserveLmuWindowsVehicleClassBrakeTemperatureHighThresholdUseCase(get()) }
         factory { ObserveLmuWindowsBrakeWearRemainingUseCase(get(), get()) }
         factory { ObserveLmuWindowsVehicleClassBrakeWearLowThresholdUseCase(get()) }
         factory { ObserveLmuWindowsVirtualEnergyUseCase(get()) }
-        factory { DetermineLmuWindowsFuelReadoutUseCase() }
-        factory { ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase(get()) }
-        factory { ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase(get()) }
+        factory { DetermineLmuWindowsRemainingFuelReadoutUseCase() }
+        factory { ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase(get()) }
+        factory { ObserveLmuWindowsRemainingFuelThresholdPercentUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsRemainingFuelReadoutTextUseCase(get()) }
         factory { ObserveLmuWindowsPitTimingVirtualEnergyLapsUseCase(get()) }
         factory { ObserveLmuWindowsPitTimingTyreWearLapsUseCase(get()) }
@@ -285,7 +285,7 @@ public val lmuWindowsNarratorModule: Module =
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsBrakeTemperatureReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsBrakeWearReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase(get()) }
-        factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase(get()) }
+        factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsVehicleDamageOverheatReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsVehicleDamagePartDetachedReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase(get()) }

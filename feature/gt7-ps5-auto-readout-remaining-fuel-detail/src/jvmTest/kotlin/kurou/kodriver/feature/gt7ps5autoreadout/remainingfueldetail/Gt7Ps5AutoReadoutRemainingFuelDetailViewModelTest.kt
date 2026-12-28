@@ -27,9 +27,9 @@ import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.gt7ps5.repository.Gt7Ps5RemainingFuelPreferencesRepository
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -73,10 +73,10 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
         Gt7Ps5AutoReadoutRemainingFuelDetailViewModel(
             remainingFuelUseCases =
                 RemainingFuelUseCases(
-                    observeThresholdPercentage =
-                        ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase(repository),
-                    saveThresholdPercentage =
-                        SaveGt7Ps5RemainingFuelThresholdPercentageUseCase(repository),
+                    observeThresholdPercent =
+                        ObserveGt7Ps5RemainingFuelThresholdPercentUseCase(repository),
+                    saveThresholdPercent =
+                        SaveGt7Ps5RemainingFuelThresholdPercentUseCase(repository),
                     observeAutoReadoutEnabledStates =
                         ObserveAutoReadoutEnabledStatesUseCase(autoReadoutPreferencesRepository),
                     saveAutoReadoutEnabledState =
@@ -100,13 +100,13 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(30)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(30)
             val viewModel = createViewModel()
             assertEquals(Gt7Ps5AutoReadoutRemainingFuelDetailUiState(), viewModel.uiState.value)
 
             assertEquals(
                 Gt7Ps5AutoReadoutRemainingFuelDetailUiState(
-                    thresholdPercentage = 30,
+                    thresholdPercent = 30,
                     enabled = true,
                     readoutText = GT7_PS5_REMAINING_FUEL_READOUT_TEXT_DEFAULT,
                     isTextToSpeechAvailable = true,
@@ -114,7 +114,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
                 viewModel.uiState.first(),
             )
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
             }
@@ -122,50 +122,50 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
         }
 
     @Test
-    fun `onThresholdChangedを呼ぶとuiStateのthresholdPercentageが更新される`() =
+    fun `onThresholdChangedを呼ぶとuiStateのthresholdPercentが更新される`() =
         runTest {
             every { autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id) } returns
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val thresholdFlow = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns thresholdFlow
-            coEvery { repository.saveThresholdPercentage(30) } answers { thresholdFlow.update { 30 } }
+            every { repository.observeThresholdPercent() } returns thresholdFlow
+            coEvery { repository.saveThresholdPercent(30) } answers { thresholdFlow.update { 30 } }
             val viewModel = createViewModel()
 
             viewModel.onThresholdChanged(30)
 
-            assertEquals(30, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(30, viewModel.uiState.first().thresholdPercent)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
             }
-            coVerify(exactly = 1) { repository.saveThresholdPercentage(30) }
+            coVerify(exactly = 1) { repository.saveThresholdPercent(30) }
             confirmVerified(repository, autoReadoutPreferencesRepository)
         }
 
     @Test
-    fun `onThresholdResetを呼ぶとthresholdPercentageがデフォルト値30に戻る`() =
+    fun `onThresholdResetを呼ぶとthresholdPercentがデフォルト値30に戻る`() =
         runTest {
             every { autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id) } returns
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val thresholdFlow = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns thresholdFlow
-            coEvery { repository.saveThresholdPercentage(30) } answers { thresholdFlow.update { 30 } }
+            every { repository.observeThresholdPercent() } returns thresholdFlow
+            coEvery { repository.saveThresholdPercent(30) } answers { thresholdFlow.update { 30 } }
             val viewModel = createViewModel()
 
             viewModel.onThresholdReset()
 
-            assertEquals(30, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(30, viewModel.uiState.first().thresholdPercent)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
             }
-            coVerify(exactly = 1) { repository.saveThresholdPercentage(30) }
+            coVerify(exactly = 1) { repository.saveThresholdPercent(30) }
             confirmVerified(repository, autoReadoutPreferencesRepository)
         }
 
@@ -176,7 +176,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(30)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(30)
             coEvery {
                 autoReadoutPreferencesRepository.saveAutoReadoutEnabledState(
                     Simulator.Gt7Ps5.id,
@@ -194,7 +194,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
 
             assertEquals(false, viewModel.uiState.first().enabled)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
             }
@@ -215,14 +215,14 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(50)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(50)
             coEvery { repository.saveReadoutText("残り{percent}%") } answers { textFlow.update { "残り{percent}%" } }
             val viewModel = createViewModel()
             assertEquals(GT7_PS5_REMAINING_FUEL_READOUT_TEXT_DEFAULT, viewModel.uiState.first().readoutText)
             viewModel.onReadoutTextChanged(" 残り{percent}% ")
             assertEquals("残り{percent}%", viewModel.uiState.first().readoutText)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             coVerify(exactly = 1) { repository.saveReadoutText("残り{percent}%") }
             confirmVerified(repository)
         }
@@ -235,7 +235,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val threshold = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns threshold
+            every { repository.observeThresholdPercent() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
             coEvery { playStartSound(Gt7Ps5ReadoutItemKey.RemainingFuel.Root) } returns Unit
             coEvery { speakText("残り50%", volume = 60) } returns Unit
@@ -245,7 +245,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
                 backgroundScope.launch(
                     UnconfinedTestDispatcher(testScheduler),
                 ) { viewModel.uiState.collect {} }
-            assertEquals(50, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(50, viewModel.uiState.first().thresholdPercent)
             viewModel.onReadoutTextPreviewClicked("残り{percent}%")
             threshold.update { 70 }
             viewModel.onReadoutTextPreviewClicked("残り{percent}%")
@@ -270,7 +270,7 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns false
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(50)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(50)
             val viewModel = createViewModel()
             assertEquals(false, viewModel.uiState.first().isTextToSpeechAvailable)
             viewModel.onReadoutTextPreviewClicked("注意")
@@ -288,14 +288,14 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val threshold = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns threshold
+            every { repository.observeThresholdPercent() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
             val viewModel = createViewModel()
             val collection =
                 backgroundScope.launch(
                     UnconfinedTestDispatcher(testScheduler),
                 ) { viewModel.uiState.collect {} }
-            assertEquals(50, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(50, viewModel.uiState.first().thresholdPercent)
             val pendingStartSound = CompletableDeferred<Unit>()
             coEvery { playStartSound(Gt7Ps5ReadoutItemKey.RemainingFuel.Root) } coAnswers
                 { pendingStartSound.await() }
@@ -322,18 +322,18 @@ class Gt7Ps5AutoReadoutRemainingFuelDetailViewModelTest {
                 every { repository.observeReadoutText() } returns textFlow
                 coEvery { checkAvailable() } returns true
                 val thresholdFlow = MutableStateFlow(50)
-                every { repository.observeThresholdPercentage() } returns thresholdFlow
-                coEvery { repository.saveThresholdPercentage(30) } throws error
+                every { repository.observeThresholdPercent() } returns thresholdFlow
+                coEvery { repository.saveThresholdPercent(30) } throws error
                 val viewModel = createViewModel()
 
                 viewModel.onThresholdChanged(30)
 
                 verify(exactly = 1) { repository.observeReadoutText() }
-                verify(exactly = 1) { repository.observeThresholdPercentage() }
+                verify(exactly = 1) { repository.observeThresholdPercent() }
                 verify(exactly = 1) {
                     autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
                 }
-                coVerify(exactly = 1) { repository.saveThresholdPercentage(30) }
+                coVerify(exactly = 1) { repository.saveThresholdPercent(30) }
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture, repository, autoReadoutPreferencesRepository)
             } finally {

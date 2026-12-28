@@ -15,7 +15,7 @@ import org.koin.dsl.module
 /**
  * ウェイクワードホットキー詳細の ViewModel を提供する。
  * 消費: WakeWordHotkeyPreferencesRepository、WakeWordHotkeyRepository、
- * SpeechRecognitionEnabledRepository、named(simulatorId) の ManualReadoutSetPreferencesRepository。
+ * SpeechRecognitionStateRepository、named(simulatorId) の ManualReadoutSetPreferencesRepository。
  */
 public val otherWakeWordHotkeyDetailModule: Module =
     module {

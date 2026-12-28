@@ -11,7 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 
-internal const val PENDING_THRESHOLD_TIMEOUT_MILLIS_DEFAULT = 3000L
+internal const val PENDING_THRESHOLD_TIMEOUT_MS_DEFAULT = 3000L
 
 /** 操作中と保存待ちの閾値を保持し、途中の保存通知による巻き戻りを防ぐ。 */
 @Stable
@@ -67,7 +67,7 @@ public class PendingThresholdState internal constructor(
 @Composable
 public fun rememberPendingThreshold(
     savedValue: Int,
-    pendingTimeoutMillis: Long = PENDING_THRESHOLD_TIMEOUT_MILLIS_DEFAULT,
+    pendingTimeoutMillis: Long = PENDING_THRESHOLD_TIMEOUT_MS_DEFAULT,
 ): PendingThresholdState {
     val state = remember { PendingThresholdState(savedValue) }
     SideEffect(savedValue) {

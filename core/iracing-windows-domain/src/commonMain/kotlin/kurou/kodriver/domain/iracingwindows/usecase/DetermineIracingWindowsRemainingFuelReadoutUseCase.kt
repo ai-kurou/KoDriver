@@ -26,7 +26,7 @@ public class DetermineIracingWindowsRemainingFuelReadoutUseCase {
     public fun determineRemainingFuel(
         state: IracingWindowsRemainingFuelState,
         telemetry: IracingWindowsTelemetryData,
-        thresholdPercentage: Int,
+        thresholdPercent: Int,
         enabledStates: Map<ReadoutItemKey, Boolean>,
     ): IracingWindowsRemainingFuelReadoutDecision {
         val percent = telemetry.fuelLevelPercent * PERCENT_PER_RATIO
@@ -34,7 +34,7 @@ public class DetermineIracingWindowsRemainingFuelReadoutUseCase {
             return IracingWindowsRemainingFuelReadoutDecision(state, emptyList())
         }
         // %へ掛け戻すと丸め誤差で境界値（30%ちょうど等）が閾値を超えるため、割合同士で比較する。
-        val isLow = telemetry.fuelLevelPercent <= thresholdPercentage / PERCENT_PER_RATIO
+        val isLow = telemetry.fuelLevelPercent <= thresholdPercent / PERCENT_PER_RATIO
         val enabled =
             enabledStates.readoutEnabled(IracingWindowsReadoutItemKey.RemainingFuel.Root) &&
                 enabledStates.readoutEnabled(IracingWindowsReadoutItemKey.RemainingFuel.DetailEnabled)

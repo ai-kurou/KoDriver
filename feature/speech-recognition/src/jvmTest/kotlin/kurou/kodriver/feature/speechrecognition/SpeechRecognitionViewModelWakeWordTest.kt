@@ -55,7 +55,7 @@ class SpeechRecognitionViewModelWakeWordTest {
     private val chimePlayer = FakeSpeechRecognitionChimePlayer()
     private val events = MutableSharedFlow<SpeechRecognitionEvent>(extraBufferCapacity = 16)
     private val hotkeyRepository = FakeWakeWordHotkeyRepository()
-    private val enabledRepository = FakeSpeechRecognitionEnabledRepository()
+    private val enabledRepository = FakeSpeechRecognitionStateRepository()
     private val dispatcher = UnconfinedTestDispatcher()
     private var viewModel: SpeechRecognitionViewModel? = null
 

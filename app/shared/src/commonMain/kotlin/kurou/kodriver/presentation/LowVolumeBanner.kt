@@ -126,7 +126,7 @@ internal fun LowVolumeBanner(
                             } else {
                                 MaterialSymbols.VOLUME_OFF
                             },
-                        animationSpec = tween(BANNER_ENTER_MILLIS),
+                        animationSpec = tween(BANNER_ENTER_MS),
                         label = "lowVolumeBannerIcon",
                     ) { icon ->
                         AppSymbol(

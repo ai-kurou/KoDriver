@@ -28,9 +28,9 @@ class TelemetryLogNarrationOutcomeTest {
             )
         var outcome by mutableStateOf(NarrationOutcome.QUEUED)
         rule.setContent {
-            TelemetryLogListPane(
+            OtherLogListPane(
                 uiState =
-                    TelemetryLogListUiState(
+                    OtherLogListUiState(
                         logs = listOf(createTelemetryLog(id = 1, narrationOutcome = outcome)),
                     ),
             )

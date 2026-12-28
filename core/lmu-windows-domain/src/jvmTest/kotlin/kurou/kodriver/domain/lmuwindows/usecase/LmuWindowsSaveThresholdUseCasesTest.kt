@@ -18,19 +18,19 @@ class LmuWindowsSaveThresholdUseCasesTest {
     @Test
     fun `閾値のSave系UseCaseはリポジトリの保存メソッドへ委譲する`() {
         assertSaves<LmuWindowsTyreWearPreferencesRepository>(
-            "SaveLmuWindowsTyreWearThresholdPercentageUseCase",
-            save = { saveThresholdPercentage(30) },
-            useCase = { SaveLmuWindowsTyreWearThresholdPercentageUseCase(it)(30) },
+            "SaveLmuWindowsTyreWearThresholdPercentUseCase",
+            save = { saveThresholdPercent(30) },
+            useCase = { SaveLmuWindowsTyreWearThresholdPercentUseCase(it)(30) },
         )
         assertSaves<LmuWindowsRemainingVirtualEnergyPreferencesRepository>(
-            "SaveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase",
-            save = { saveThresholdPercentage(20) },
-            useCase = { SaveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase(it)(20) },
+            "SaveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase",
+            save = { saveThresholdPercent(20) },
+            useCase = { SaveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase(it)(20) },
         )
         assertSaves<LmuWindowsRemainingFuelPreferencesRepository>(
-            "SaveLmuWindowsRemainingFuelThresholdPercentageUseCase",
-            save = { saveThresholdPercentage(20) },
-            useCase = { SaveLmuWindowsRemainingFuelThresholdPercentageUseCase(it)(20) },
+            "SaveLmuWindowsRemainingFuelThresholdPercentUseCase",
+            save = { saveThresholdPercent(20) },
+            useCase = { SaveLmuWindowsRemainingFuelThresholdPercentUseCase(it)(20) },
         )
         assertSaves<LmuWindowsVehicleClassBrakeWearPreferencesRepository>(
             "SaveLmuWindowsVehicleClassBrakeWearLowThresholdUseCase",

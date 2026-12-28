@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.Gt7Ps5TelemetryData
 import kurou.kodriver.domain.gt7ps5.model.gt7Ps5ManualReadoutItemTextDefault
@@ -19,8 +19,8 @@ import kurou.kodriver.domain.gt7ps5.usecase.DetermineGt7Ps5NarratorReadoutUseCas
 import kurou.kodriver.domain.gt7ps5.usecase.Gt7Ps5FuelTrackingState
 import kurou.kodriver.domain.gt7ps5.usecase.Gt7Ps5NarratorReadoutSettings
 import kurou.kodriver.domain.gt7ps5.usecase.Gt7Ps5NarratorState
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsThresholdUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
@@ -68,11 +68,11 @@ internal data class ReadoutListUseCases(
 )
 
 internal data class RemainingFuelLapsUseCases(
-    val observeRemainingFuelLapsThreshold: ObserveGt7Ps5RemainingFuelLapsUseCase,
+    val observeRemainingFuelLapsThreshold: ObserveGt7Ps5RemainingFuelLapsThresholdUseCase,
 )
 
 internal data class RemainingFuelUseCases(
-    val observeRemainingFuelThresholdPercentage: ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase,
+    val observeRemainingFuelThresholdPercent: ObserveGt7Ps5RemainingFuelThresholdPercentUseCase,
 )
 
 internal data class TyreTemperatureUseCases(
@@ -126,12 +126,12 @@ internal class Gt7Ps5NarratorViewModel(
     private val fuelThreshold =
         remainingFuelLapsUseCases
             .observeRemainingFuelLapsThreshold()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT)
 
     private val remainingFuelThreshold =
         remainingFuelUseCases
-            .observeRemainingFuelThresholdPercentage()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
+            .observeRemainingFuelThresholdPercent()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT)
 
     private val tyreTemperatureHighThreshold =
         tyreTemperatureUseCases
@@ -408,7 +408,7 @@ internal class Gt7Ps5NarratorViewModel(
             Gt7Ps5NarratorReadoutSettings(
                 enabledStates = mergedEnabledStates.value,
                 remainingFuelLapsThreshold = fuelThreshold.value,
-                remainingFuelThresholdPercentage = remainingFuelThreshold.value,
+                remainingFuelThresholdPercent = remainingFuelThreshold.value,
                 tyreTemperatureHighThresholdCelsius = tyreTemperatureHighThreshold.value,
             )
 }

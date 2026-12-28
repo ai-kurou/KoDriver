@@ -23,22 +23,22 @@ class LmuWindowsObserveThresholdUseCasesTest {
     @Test
     fun `閾値のObserve系UseCaseはリポジトリの値をそのまま返す`() {
         assertObserves<LmuWindowsTyreWearPreferencesRepository, _>(
-            "ObserveLmuWindowsTyreWearThresholdPercentageUseCase",
+            "ObserveLmuWindowsTyreWearThresholdPercentUseCase",
             50,
-            observe = { observeThresholdPercentage() },
-            useCase = { ObserveLmuWindowsTyreWearThresholdPercentageUseCase(it)() },
+            observe = { observeThresholdPercent() },
+            useCase = { ObserveLmuWindowsTyreWearThresholdPercentUseCase(it)() },
         )
         assertObserves<LmuWindowsRemainingVirtualEnergyPreferencesRepository, _>(
-            "ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase",
+            "ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase",
             20,
-            observe = { observeThresholdPercentage() },
-            useCase = { ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase(it)() },
+            observe = { observeThresholdPercent() },
+            useCase = { ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase(it)() },
         )
         assertObserves<LmuWindowsRemainingFuelPreferencesRepository, _>(
-            "ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase",
+            "ObserveLmuWindowsRemainingFuelThresholdPercentUseCase",
             20,
-            observe = { observeThresholdPercentage() },
-            useCase = { ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase(it)() },
+            observe = { observeThresholdPercent() },
+            useCase = { ObserveLmuWindowsRemainingFuelThresholdPercentUseCase(it)() },
         )
         assertObserves<LmuWindowsVehicleClassBrakeWearPreferencesRepository, _>(
             "ObserveLmuWindowsVehicleClassBrakeWearLowThresholdUseCase",

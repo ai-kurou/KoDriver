@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_SELECTED_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
@@ -93,9 +93,9 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailFlowTest {
             expected = expected.copy(overheatReadoutText = "過熱 {celsius}度")
             assertEquals(expected, states.last())
 
-            inputs.coldReadoutText.update { "低温 {celsius}度" }
+            inputs.lowReadoutText.update { "低温 {celsius}度" }
             testScheduler.runCurrent()
-            expected = expected.copy(coldReadoutText = "低温 {celsius}度")
+            expected = expected.copy(lowReadoutText = "低温 {celsius}度")
             assertEquals(expected, states.last())
 
             inputs.isTextToSpeechAvailable.update { true }
@@ -134,8 +134,8 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailFlowTest {
             testScheduler.runCurrent()
             assertEquals(0, inputs.activeSubscriptions)
 
-            inputs.coldReadoutText.update { "再購読" }
-            assertEquals(LmuWindowsAutoReadoutTyreTemperatureDetailUiState(coldReadoutText = "再購読"), flow.first())
+            inputs.lowReadoutText.update { "再購読" }
+            assertEquals(LmuWindowsAutoReadoutTyreTemperatureDetailUiState(lowReadoutText = "再購読"), flow.first())
             assertEquals(0, inputs.activeSubscriptions)
         }
 
@@ -151,7 +151,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailFlowTest {
         val vehicleClassHighThreshold = MutableStateFlow<Map<LmuWindowsVehicleClassData, Celsius>>(emptyMap())
         val vehicleClassSelection = MutableStateFlow(LMU_WINDOWS_VEHICLE_CLASS_TYRE_TEMPERATURE_SELECTED_DEFAULT)
         val overheatReadoutText = MutableStateFlow(LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT)
-        val coldReadoutText = MutableStateFlow(LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT)
+        val lowReadoutText = MutableStateFlow(LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT)
         val isTextToSpeechAvailable = MutableStateFlow(false)
         var activeSubscriptions = 0
             private set
@@ -163,7 +163,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailFlowTest {
                 vehicleClassHighThreshold = vehicleClassHighThreshold.tracked(),
                 vehicleClassSelection = vehicleClassSelection.tracked(),
                 overheatReadoutText = overheatReadoutText.tracked(),
-                coldReadoutText = coldReadoutText.tracked(),
+                lowReadoutText = lowReadoutText.tracked(),
                 isTextToSpeechAvailable = isTextToSpeechAvailable.tracked(),
             ).uiState
 

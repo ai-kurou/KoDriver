@@ -34,10 +34,10 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /** 光が画面を横切るのにかける時間（ミリ秒）。 */
-internal const val ANDROID_SPLASH_SHINE_MILLIS = 700
+internal const val ANDROID_SPLASH_SHINE_MS = 700
 
 /** 光が終わってからオーバーレイが消えるまでの時間（ミリ秒）。 */
-internal const val ANDROID_SPLASH_FADE_MILLIS = 300
+internal const val ANDROID_SPLASH_FADE_MS = 300
 
 /**
  * OS のスプラッシュの背景色（`:app:androidApp` の `splash_background`）。オーバーレイの出だしをこの色にして、
@@ -99,8 +99,8 @@ public fun AndroidSplashOverlay(
         if (!started) return@LaunchedEffect
         // 起動直後の重い処理でフレームが進まないうちに演出が終わらないよう、最初のフレームが描かれてから始める。
         withFrameNanos { }
-        shineProgress.animateTo(1f, tween(ANDROID_SPLASH_SHINE_MILLIS, easing = LinearOutSlowInEasing))
-        overlayAlpha.animateTo(0f, tween(ANDROID_SPLASH_FADE_MILLIS))
+        shineProgress.animateTo(1f, tween(ANDROID_SPLASH_SHINE_MS, easing = LinearOutSlowInEasing))
+        overlayAlpha.animateTo(0f, tween(ANDROID_SPLASH_FADE_MS))
         currentOnFinished()
     }
     AndroidSplashOverlayContent(

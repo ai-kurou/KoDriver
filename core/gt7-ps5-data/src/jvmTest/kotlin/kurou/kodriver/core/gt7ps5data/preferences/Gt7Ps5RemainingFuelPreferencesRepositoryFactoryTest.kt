@@ -23,8 +23,8 @@ class Gt7Ps5RemainingFuelPreferencesRepositoryFactoryTest {
                     directory = tempDir.absolutePath,
                 )
 
-            repository.saveThresholdPercentage(45)
+            repository.saveThresholdPercent(45)
 
-            assertEquals(45, repository.observeThresholdPercentage().first())
+            assertEquals(45, repository.observeThresholdPercent().first())
         }
 }

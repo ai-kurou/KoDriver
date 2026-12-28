@@ -119,7 +119,7 @@ class Gt7Ps5AutoReadoutSettingsResetterDataStoreTest {
     private suspend fun changeRemainingFuelSettings() {
         remainingFuelDataStore.updateData {
             it.copy(
-                thresholdPercentage = it.thresholdPercentage + 1,
+                thresholdPercent = it.thresholdPercent + 1,
                 readoutText = "変更した文言",
             )
         }

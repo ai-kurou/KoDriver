@@ -6,23 +6,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsCarGapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsOverallPositionUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
@@ -35,9 +35,9 @@ internal data class AceWindowsDebugStateUseCases(
     val observeStatus: ObserveAceWindowsStatusUseCase,
     val observeTyreCarcassTemperature: ObserveAceWindowsTyreCarcassTemperatureUseCase,
     val observeVehicleApproach: ObserveAceWindowsVehicleApproachUseCase,
-    val observeBestLapTime: ObserveAceWindowsBestLapTimeUseCase,
+    val observeBestLapTime: ObserveAceWindowsMyBestLapUseCase,
     val observeRemainingFuelLaps: ObserveAceWindowsRemainingFuelLapsUseCase,
-    val observeGap: ObserveAceWindowsGapUseCase,
+    val observeGap: ObserveAceWindowsCarGapUseCase,
     val observeOverallPosition: ObserveAceWindowsOverallPositionUseCase,
     val observeBrakeTemperature: ObserveAceWindowsBrakeTemperatureUseCase,
     val observeFfbClipping: ObserveAceWindowsFfbClippingUseCase,
@@ -97,7 +97,7 @@ internal class AceWindowsDebugStateSource(
                 markCardsReceived(setOf(AceWindowsDebugStateCardKey.SIDE_BY_SIDE_VEHICLES))
             }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val bestLapTime: StateFlow<AceWindowsBestLapTimeData?> =
+    private val bestLapTime: StateFlow<AceWindowsMyBestLapData?> =
         useCases
             .observeBestLapTime()
             .onEach {
@@ -111,7 +111,7 @@ internal class AceWindowsDebugStateSource(
                 markCardsReceived(setOf(AceWindowsDebugStateCardKey.FUEL_CONSUMPTION))
             }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val gap: StateFlow<AceWindowsGapData?> =
+    private val gap: StateFlow<AceWindowsCarGapData?> =
         useCases
             .observeGap()
             .onEach {

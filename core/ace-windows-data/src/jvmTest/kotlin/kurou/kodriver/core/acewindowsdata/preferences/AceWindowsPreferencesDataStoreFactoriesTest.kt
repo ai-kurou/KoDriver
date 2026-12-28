@@ -41,7 +41,7 @@ class AceWindowsPreferencesDataStoreFactoriesTest {
             }
             assertWritesTo("ace_windows_auto_remaining_fuel_preferences.pb") { dir ->
                 val dataStore = createAceWindowsRemainingFuelPreferencesDataStore(dir)
-                dataStore.updateData { it.copy(thresholdPercentage = 50) }
+                dataStore.updateData { it.copy(thresholdPercent = 50) }
             }
             assertWritesTo("ace_windows_auto_tyre_temperature_preferences.pb") { dir ->
                 val dataStore = createAceWindowsTyreTemperaturePreferencesDataStore(dir)

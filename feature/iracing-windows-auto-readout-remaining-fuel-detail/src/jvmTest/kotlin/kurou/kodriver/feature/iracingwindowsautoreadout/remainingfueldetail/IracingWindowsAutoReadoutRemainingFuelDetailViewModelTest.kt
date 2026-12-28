@@ -27,9 +27,9 @@ import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -73,10 +73,10 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
         IracingWindowsAutoReadoutRemainingFuelDetailViewModel(
             remainingFuelUseCases =
                 RemainingFuelUseCases(
-                    observeThresholdPercentage =
-                        ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase(repository),
-                    saveThresholdPercentage =
-                        SaveIracingWindowsRemainingFuelThresholdPercentageUseCase(repository),
+                    observeThresholdPercent =
+                        ObserveIracingWindowsRemainingFuelThresholdPercentUseCase(repository),
+                    saveThresholdPercent =
+                        SaveIracingWindowsRemainingFuelThresholdPercentUseCase(repository),
                     observeAutoReadoutEnabledStates =
                         ObserveAutoReadoutEnabledStatesUseCase(autoReadoutPreferencesRepository),
                     saveAutoReadoutEnabledState =
@@ -104,13 +104,13 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(30)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(30)
             val viewModel = createViewModel()
             assertEquals(IracingWindowsAutoReadoutRemainingFuelDetailUiState(), viewModel.uiState.value)
 
             assertEquals(
                 IracingWindowsAutoReadoutRemainingFuelDetailUiState(
-                    thresholdPercentage = 30,
+                    thresholdPercent = 30,
                     enabled = true,
                     readoutText = IRACING_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT,
                     isTextToSpeechAvailable = true,
@@ -118,7 +118,7 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 viewModel.uiState.first(),
             )
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
             }
@@ -126,7 +126,7 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
         }
 
     @Test
-    fun `onThresholdChangedを呼ぶとuiStateのthresholdPercentageが更新される`() =
+    fun `onThresholdChangedを呼ぶとuiStateのthresholdPercentが更新される`() =
         runTest {
             every {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(
@@ -137,24 +137,24 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val thresholdFlow = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns thresholdFlow
-            coEvery { repository.saveThresholdPercentage(30) } answers { thresholdFlow.update { 30 } }
+            every { repository.observeThresholdPercent() } returns thresholdFlow
+            coEvery { repository.saveThresholdPercent(30) } answers { thresholdFlow.update { 30 } }
             val viewModel = createViewModel()
 
             viewModel.onThresholdChanged(30)
 
-            assertEquals(30, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(30, viewModel.uiState.first().thresholdPercent)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
             }
-            coVerify(exactly = 1) { repository.saveThresholdPercentage(30) }
+            coVerify(exactly = 1) { repository.saveThresholdPercent(30) }
             confirmVerified(repository, autoReadoutPreferencesRepository)
         }
 
     @Test
-    fun `onThresholdResetを呼ぶとthresholdPercentageがデフォルト値30に戻る`() =
+    fun `onThresholdResetを呼ぶとthresholdPercentがデフォルト値30に戻る`() =
         runTest {
             every {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(
@@ -165,19 +165,19 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val thresholdFlow = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns thresholdFlow
-            coEvery { repository.saveThresholdPercentage(30) } answers { thresholdFlow.update { 30 } }
+            every { repository.observeThresholdPercent() } returns thresholdFlow
+            coEvery { repository.saveThresholdPercent(30) } answers { thresholdFlow.update { 30 } }
             val viewModel = createViewModel()
 
             viewModel.onThresholdReset()
 
-            assertEquals(30, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(30, viewModel.uiState.first().thresholdPercent)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
             }
-            coVerify(exactly = 1) { repository.saveThresholdPercentage(30) }
+            coVerify(exactly = 1) { repository.saveThresholdPercent(30) }
             confirmVerified(repository, autoReadoutPreferencesRepository)
         }
 
@@ -192,7 +192,7 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(30)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(30)
             coEvery {
                 autoReadoutPreferencesRepository.saveAutoReadoutEnabledState(
                     Simulator.IracingWindows.id,
@@ -210,7 +210,7 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
 
             assertEquals(false, viewModel.uiState.first().enabled)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
             }
@@ -235,14 +235,14 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(50)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(50)
             coEvery { repository.saveReadoutText("残り{percent}%") } answers { textFlow.update { "残り{percent}%" } }
             val viewModel = createViewModel()
             assertEquals(IRACING_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT, viewModel.uiState.first().readoutText)
             viewModel.onReadoutTextChanged(" 残り{percent}% ")
             assertEquals("残り{percent}%", viewModel.uiState.first().readoutText)
             verify(exactly = 1) { repository.observeReadoutText() }
-            verify(exactly = 1) { repository.observeThresholdPercentage() }
+            verify(exactly = 1) { repository.observeThresholdPercent() }
             coVerify(exactly = 1) { repository.saveReadoutText("残り{percent}%") }
             confirmVerified(repository)
         }
@@ -259,7 +259,7 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val threshold = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns threshold
+            every { repository.observeThresholdPercent() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
             coEvery { playStartSound(IracingWindowsReadoutItemKey.RemainingFuel.Root) } returns Unit
             coEvery { speakText("残り50%", volume = 60) } returns Unit
@@ -269,7 +269,7 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 backgroundScope.launch(
                     UnconfinedTestDispatcher(testScheduler),
                 ) { viewModel.uiState.collect {} }
-            assertEquals(50, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(50, viewModel.uiState.first().thresholdPercent)
             viewModel.onReadoutTextPreviewClicked("残り{percent}%", 50)
             // 保存値は50のままでも、画面から渡した70を試聴に使う。
             viewModel.onReadoutTextPreviewClicked("残り{percent}%", 70)
@@ -298,7 +298,7 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 enabledStatesFlow
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns false
-            every { repository.observeThresholdPercentage() } returns MutableStateFlow(50)
+            every { repository.observeThresholdPercent() } returns MutableStateFlow(50)
             val viewModel = createViewModel()
             assertEquals(false, viewModel.uiState.first().isTextToSpeechAvailable)
             viewModel.onReadoutTextPreviewClicked("注意", 50)
@@ -320,14 +320,14 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             coEvery { checkAvailable() } returns true
             val threshold = MutableStateFlow(50)
-            every { repository.observeThresholdPercentage() } returns threshold
+            every { repository.observeThresholdPercent() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
             val viewModel = createViewModel()
             val collection =
                 backgroundScope.launch(
                     UnconfinedTestDispatcher(testScheduler),
                 ) { viewModel.uiState.collect {} }
-            assertEquals(50, viewModel.uiState.first().thresholdPercentage)
+            assertEquals(50, viewModel.uiState.first().thresholdPercent)
             val pendingStartSound = CompletableDeferred<Unit>()
             coEvery { playStartSound(IracingWindowsReadoutItemKey.RemainingFuel.Root) } coAnswers
                 { pendingStartSound.await() }
@@ -355,18 +355,18 @@ class IracingWindowsAutoReadoutRemainingFuelDetailViewModelTest {
                 every { repository.observeReadoutText() } returns textFlow
                 coEvery { checkAvailable() } returns true
                 val thresholdFlow = MutableStateFlow(50)
-                every { repository.observeThresholdPercentage() } returns thresholdFlow
-                coEvery { repository.saveThresholdPercentage(30) } throws error
+                every { repository.observeThresholdPercent() } returns thresholdFlow
+                coEvery { repository.saveThresholdPercent(30) } throws error
                 val viewModel = createViewModel()
 
                 viewModel.onThresholdChanged(30)
 
                 verify(exactly = 1) { repository.observeReadoutText() }
-                verify(exactly = 1) { repository.observeThresholdPercentage() }
+                verify(exactly = 1) { repository.observeThresholdPercent() }
                 verify(exactly = 1) {
                     autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.IracingWindows.id)
                 }
-                coVerify(exactly = 1) { repository.saveThresholdPercentage(30) }
+                coVerify(exactly = 1) { repository.saveThresholdPercent(30) }
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture, repository, autoReadoutPreferencesRepository)
             } finally {

@@ -8,20 +8,20 @@ import kurou.kodriver.domain.model.readoutEnabled
 
 /** UI 状態の合成だけを担う cold Flow。共有・初期値は ViewModel が管理する。 */
 internal class LmuWindowsAutoReadoutTyreWearDetailFlow(
-    thresholdPercentages: Flow<Int>,
+    thresholdPercents: Flow<Int>,
     enabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
     readoutTexts: Flow<String>,
     isTextToSpeechAvailable: Flow<Boolean>,
 ) {
     val uiState: Flow<LmuWindowsAutoReadoutTyreWearDetailUiState> =
         combine(
-            thresholdPercentages,
+            thresholdPercents,
             enabledStates,
             readoutTexts,
             isTextToSpeechAvailable,
-        ) { thresholdPercentage, states, text, isAvailable ->
+        ) { thresholdPercent, states, text, isAvailable ->
             LmuWindowsAutoReadoutTyreWearDetailUiState(
-                thresholdPercentage = thresholdPercentage,
+                thresholdPercent = thresholdPercent,
                 readoutText = text,
                 isTextToSpeechAvailable = isAvailable,
                 enabled = states.readoutEnabled(LmuWindowsReadoutItemKey.TyreWear.WarningReadout),

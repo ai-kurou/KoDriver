@@ -13,7 +13,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.feedback.model.FEEDBACK_COOLDOWN_DURATION_MILLIS_DEFAULT
+import kurou.kodriver.domain.feedback.model.FEEDBACK_COOLDOWN_DURATION_MS_DEFAULT
 import kurou.kodriver.domain.feedback.repository.FeedbackCooldownPreferencesRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,7 +43,7 @@ class CanSendFeedbackUseCaseTest {
             val useCase =
                 CanSendFeedbackUseCase(
                     repository,
-                    currentTimeMs = { lastSentAt + FEEDBACK_COOLDOWN_DURATION_MILLIS_DEFAULT },
+                    currentTimeMs = { lastSentAt + FEEDBACK_COOLDOWN_DURATION_MS_DEFAULT },
                 )
 
             assertTrue(useCase().first())
@@ -59,7 +59,7 @@ class CanSendFeedbackUseCaseTest {
             val useCase =
                 CanSendFeedbackUseCase(
                     repository,
-                    currentTimeMs = { lastSentAt + FEEDBACK_COOLDOWN_DURATION_MILLIS_DEFAULT - 1 },
+                    currentTimeMs = { lastSentAt + FEEDBACK_COOLDOWN_DURATION_MS_DEFAULT - 1 },
                 )
 
             assertFalse(useCase().first())
@@ -76,7 +76,7 @@ class CanSendFeedbackUseCaseTest {
             val results = mutableListOf<Boolean>()
             backgroundScope.launch { useCase().collect { results.add(it) } }
 
-            advanceTimeBy(FEEDBACK_COOLDOWN_DURATION_MILLIS_DEFAULT)
+            advanceTimeBy(FEEDBACK_COOLDOWN_DURATION_MS_DEFAULT)
             assertEquals(listOf(false), results)
 
             runCurrent()
@@ -97,7 +97,7 @@ class CanSendFeedbackUseCaseTest {
             runCurrent()
 
             // 端末のスリープで、待機時間より実時刻が大きく進んだ状況を再現する。
-            now = lastSentAt + FEEDBACK_COOLDOWN_DURATION_MILLIS_DEFAULT
+            now = lastSentAt + FEEDBACK_COOLDOWN_DURATION_MS_DEFAULT
             advanceTimeBy(60_000L)
             runCurrent()
 
@@ -118,7 +118,7 @@ class CanSendFeedbackUseCaseTest {
 
             advanceTimeBy(60_000L)
             lastSentAt.value = startAt + 60_000L
-            advanceTimeBy(FEEDBACK_COOLDOWN_DURATION_MILLIS_DEFAULT)
+            advanceTimeBy(FEEDBACK_COOLDOWN_DURATION_MS_DEFAULT)
             assertEquals(listOf(false), results)
 
             runCurrent()

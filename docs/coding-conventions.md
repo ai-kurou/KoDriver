@@ -73,6 +73,13 @@ Energy の日本語表記は「エネルギー」に統一する。LMU の Virtu
 - **設定保存用**（DataStore による永続化）は必ず `XxxPreferencesRepository`（複数値・任意型の設定）または `XxxEnabledRepository`（単一の有効/無効フラグ）の接尾辞を付ける（例: `ThemePreferencesRepository`, `ConsoleAddressPreferencesRepository`, `ServerIpPreferencesRepository`, `KeepScreenOnEnabledRepository`）。設定保存用を素の `XxxRepository` にしてはならない。
 - **送信・実行用**（外部サービスへの送信など、取得・永続化を伴わない書き込み専用のアクション実行）は必ず `XxxSenderRepository` の接尾辞を付ける（例: `FeedbackSenderRepository`）。送信・実行用を素の `XxxRepository` にしてはならない。
 
+## 単位・UseCase の命名規則
+
+- ミリ秒は `Ms` / `_MS` を使う（外部APIの名前、例 `durationMillis`、`delayMillis` は除く）。
+- 割合（0〜100）は `Percent` / `_PERCENT` を使う。
+- `Determine…ReadoutUseCase` は、1項目だけを判定するなら項目名を付ける（例 `DetermineLmuWindowsRemainingFuelReadoutUseCase`）。複数項目をまとめて判定するなら、まとまりの名前を付ける（例 `DetermineLmuWindowsTyreReadoutUseCase`）。
+- 設定の閾値を扱う UseCase・定数・Repository メソッドには `Threshold` を付け、実測値と区別する（例 `ObserveGt7Ps5RemainingFuelLapsThresholdUseCase`）。
+
 ## ViewModel の設計規則
 
 - **`uiState: StateFlow<XxxUiState>` を唯一の公開状態にすること。** 個別の `StateFlow`（例: `selectedSimulator`）を `public` で追加してはならない。UI は `uiState` だけを参照すれば済む設計にする。

@@ -43,9 +43,9 @@ class TelemetryLogNarrationSourceTest {
         var current by mutableStateOf(cases.first())
         rule.setContent {
             KoDriverTheme {
-                TelemetryLogListPane(
+                OtherLogListPane(
                     uiState =
-                        TelemetryLogListUiState(
+                        OtherLogListUiState(
                             logs =
                                 listOf(
                                     createTelemetryLog(
@@ -82,7 +82,7 @@ class TelemetryLogNarrationSourceTest {
     fun `読み上げ結果ヘルプから経路ごとの説明を確認できる`() {
         rule.setContent {
             KoDriverTheme {
-                TelemetryLogListPane(uiState = TelemetryLogListUiState(logs = listOf(createTelemetryLog(id = 1))))
+                OtherLogListPane(uiState = OtherLogListUiState(logs = listOf(createTelemetryLog(id = 1))))
             }
         }
 

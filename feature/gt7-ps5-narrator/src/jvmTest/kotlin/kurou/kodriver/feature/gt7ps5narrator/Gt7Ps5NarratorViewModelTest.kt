@@ -58,8 +58,8 @@ import kurou.kodriver.domain.gt7ps5.repository.Gt7Ps5RemainingFuelLapsPreference
 import kurou.kodriver.domain.gt7ps5.repository.Gt7Ps5RemainingFuelPreferencesRepository
 import kurou.kodriver.domain.gt7ps5.repository.Gt7Ps5Repository
 import kurou.kodriver.domain.gt7ps5.repository.Gt7Ps5TyreTemperaturePreferencesRepository
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsThresholdUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5TyreTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5UseCase
@@ -201,12 +201,12 @@ class Gt7Ps5NarratorViewModelTest {
             remainingFuelLapsUseCases =
                 RemainingFuelLapsUseCases(
                     observeRemainingFuelLapsThreshold =
-                        ObserveGt7Ps5RemainingFuelLapsUseCase(remainingFuelLapsPreferencesRepository),
+                        ObserveGt7Ps5RemainingFuelLapsThresholdUseCase(remainingFuelLapsPreferencesRepository),
                 ),
             remainingFuelUseCases =
                 RemainingFuelUseCases(
-                    observeRemainingFuelThresholdPercentage =
-                        ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase(remainingFuelPreferencesRepository),
+                    observeRemainingFuelThresholdPercent =
+                        ObserveGt7Ps5RemainingFuelThresholdPercentUseCase(remainingFuelPreferencesRepository),
                 ),
             tyreTemperatureUseCases =
                 TyreTemperatureUseCases(
@@ -1287,7 +1287,7 @@ class Gt7Ps5NarratorViewModelTest {
             val channel = Channel<Gt7Ps5TelemetryData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(remainingFuelThresholdPercentage = 30)
+            stubReadoutDefaults(remainingFuelThresholdPercent = 30)
             createViewModel(telemetryChannel = channel, ttsEngine = ttsEngine)
 
             channel.send(gt7Telemetry(lapCount = 1, gasLevel = 31f, gasCapacity = 100f))
@@ -1309,7 +1309,7 @@ class Gt7Ps5NarratorViewModelTest {
             every { ttsEngine.currentReadoutItemKey } returns Gt7Ps5ReadoutItemKey.MyBestLap.Root
             every { ttsEngine.currentIsManual } returns true
             stubReadoutDefaults(
-                remainingFuelThresholdPercentage = 30,
+                remainingFuelThresholdPercent = 30,
                 queueEnabledOverrides = mapOf(Gt7Ps5ReadoutItemKey.RemainingFuel.Root to false),
             )
             createViewModel(telemetryChannel = channel, ttsEngine = ttsEngine)
@@ -1336,7 +1336,7 @@ class Gt7Ps5NarratorViewModelTest {
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
                 enabledOverrides = mapOf(Gt7Ps5ReadoutItemKey.RemainingFuel.Root to false),
-                remainingFuelThresholdPercentage = 30,
+                remainingFuelThresholdPercent = 30,
             )
             createViewModel(telemetryChannel = channel, ttsEngine = ttsEngine)
 
@@ -1352,7 +1352,7 @@ class Gt7Ps5NarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val telemetryJsons = mutableListOf<String>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(remainingFuelThresholdPercentage = 30)
+            stubReadoutDefaults(remainingFuelThresholdPercent = 30)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     match {
@@ -1785,8 +1785,8 @@ class Gt7Ps5NarratorViewModelTest {
             every {
                 autoReadoutPreferencesRepository.observeAutoReadoutOrder(Simulator.Gt7Ps5.id)
             } returns MutableStateFlow(listOf(Gt7Ps5ReadoutItemKey.MyBestLap.Root))
-            every { remainingFuelLapsPreferencesRepository.observeRemainingFuelLaps() } returns MutableStateFlow(3)
-            every { remainingFuelPreferencesRepository.observeThresholdPercentage() } returns MutableStateFlow(0)
+            every { remainingFuelLapsPreferencesRepository.observeThresholdLaps() } returns MutableStateFlow(3)
+            every { remainingFuelPreferencesRepository.observeThresholdPercent() } returns MutableStateFlow(0)
             every {
                 tyreTemperaturePreferencesRepository.observeHighThresholdCelsius()
             } returns MutableStateFlow(Celsius(95))
@@ -1825,8 +1825,8 @@ class Gt7Ps5NarratorViewModelTest {
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutOrder(Simulator.Gt7Ps5.id)
             }
-            verify(exactly = 1) { remainingFuelLapsPreferencesRepository.observeRemainingFuelLaps() }
-            verify(exactly = 1) { remainingFuelPreferencesRepository.observeThresholdPercentage() }
+            verify(exactly = 1) { remainingFuelLapsPreferencesRepository.observeThresholdLaps() }
+            verify(exactly = 1) { remainingFuelPreferencesRepository.observeThresholdPercent() }
             verify(exactly = 1) { tyreTemperaturePreferencesRepository.observeHighThresholdCelsius() }
             verify(exactly = 1) { tyreTemperaturePreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { queuePreferencesRepository.observeQueueEnabledStates() }
@@ -1864,7 +1864,7 @@ class Gt7Ps5NarratorViewModelTest {
         enabledOverrides: Map<ReadoutItemKey, Boolean> = emptyMap(),
         orderOverride: List<ReadoutItemKey> = listOf(Gt7Ps5ReadoutItemKey.MyBestLap.Root),
         fuelThreshold: Int = 3,
-        remainingFuelThresholdPercentage: Int = 0,
+        remainingFuelThresholdPercent: Int = 0,
         tyreTemperatureHighThresholdCelsius: Int = 95,
         tyreTemperatureEnabledOverrides: Map<ReadoutItemKey, Boolean> = emptyMap(),
         queueEnabledOverrides: Map<ReadoutItemKey, Boolean> = emptyMap(),
@@ -1877,11 +1877,11 @@ class Gt7Ps5NarratorViewModelTest {
             autoReadoutPreferencesRepository.observeAutoReadoutOrder(Simulator.Gt7Ps5.id)
         } returns MutableStateFlow(orderOverride)
         every {
-            remainingFuelLapsPreferencesRepository.observeRemainingFuelLaps()
+            remainingFuelLapsPreferencesRepository.observeThresholdLaps()
         } returns MutableStateFlow(fuelThreshold)
         every {
-            remainingFuelPreferencesRepository.observeThresholdPercentage()
-        } returns MutableStateFlow(remainingFuelThresholdPercentage)
+            remainingFuelPreferencesRepository.observeThresholdPercent()
+        } returns MutableStateFlow(remainingFuelThresholdPercent)
         every {
             tyreTemperaturePreferencesRepository.observeHighThresholdCelsius()
         } returns MutableStateFlow(Celsius(tyreTemperatureHighThresholdCelsius))

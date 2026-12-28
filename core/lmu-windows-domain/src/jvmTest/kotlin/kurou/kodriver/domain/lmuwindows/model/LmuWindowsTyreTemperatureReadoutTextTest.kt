@@ -15,12 +15,12 @@ class LmuWindowsTyreTemperatureReadoutTextTest {
 
     @Test
     fun `低温の既定文言は輪名と温度のプレースホルダーを含み輪名と温度に置換する`() {
-        val template = LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
+        val template = LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT
 
         assertEquals("タイヤ低温 {wheel} {celsius}℃", template)
-        assertEquals(emptyList(), findUnknownLmuWindowsTyreColdReadoutPlaceholders(template))
-        assertEquals(listOf("{x}"), findUnknownLmuWindowsTyreColdReadoutPlaceholders("{wheel}{x}{celsius}"))
-        assertEquals("タイヤ低温 リアライト 30℃", formatLmuWindowsTyreColdReadoutText(template, WheelIndex.REAR_RIGHT, 30))
+        assertEquals(emptyList(), findUnknownLmuWindowsTyreLowReadoutPlaceholders(template))
+        assertEquals(listOf("{x}"), findUnknownLmuWindowsTyreLowReadoutPlaceholders("{wheel}{x}{celsius}"))
+        assertEquals("タイヤ低温 リアライト 30℃", formatLmuWindowsTyreLowReadoutText(template, WheelIndex.REAR_RIGHT, 30))
     }
 
     @Test

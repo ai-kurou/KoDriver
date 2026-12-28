@@ -18,10 +18,10 @@ class Gt7Ps5ObserveThresholdUseCasesTest {
     @Test
     fun `閾値のObserve系UseCaseはリポジトリの値をそのまま返す`() {
         assertObserves<Gt7Ps5RemainingFuelPreferencesRepository, _>(
-            "ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase",
+            "ObserveGt7Ps5RemainingFuelThresholdPercentUseCase",
             30,
-            observe = { observeThresholdPercentage() },
-            useCase = { ObserveGt7Ps5RemainingFuelThresholdPercentageUseCase(it)() },
+            observe = { observeThresholdPercent() },
+            useCase = { ObserveGt7Ps5RemainingFuelThresholdPercentUseCase(it)() },
         )
         assertObserves<Gt7Ps5TyreTemperaturePreferencesRepository, _>(
             "ObserveGt7Ps5TyreTemperatureHighThresholdUseCase",
