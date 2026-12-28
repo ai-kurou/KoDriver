@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
@@ -55,13 +56,14 @@ internal class IracingWindowsDebugStateDetailViewModel(
         cardOrderFlow.order.stateIn(viewModelScope, SharingStarted.Eagerly, IracingWindowsDebugStateCardKey.entries)
 
     // 消費量は Narrator の読み上げと同じ UseCase で求める。画面を開いている間の観測だけを使う。
+    // 受信時刻はテレメトリの到着時に記録する。状態だけの更新で取り直すと、テレメトリの途絶を見逃す。
     private val readings =
         combine(
             observeStatus().orNullUnlessFresh(),
-            observeTelemetry().orNullUnlessFresh(),
+            observeTelemetry().map { it to currentTimeMs() }.orNullUnlessFresh(),
             ::Pair,
-        ).scan(Readings()) { previous, (status, telemetry) ->
-            Readings(status, telemetry, nextFuelState(previous.fuelState, status, telemetry))
+        ).scan(Readings()) { previous, (status, received) ->
+            Readings(status, received?.first, nextFuelState(previous.fuelState, status, received))
         }
 
     private val receivedState =
@@ -123,11 +125,11 @@ internal class IracingWindowsDebugStateDetailViewModel(
     private fun nextFuelState(
         state: IracingWindowsRemainingFuelLapsState,
         status: IracingWindowsStatusData?,
-        telemetry: IracingWindowsTelemetryData?,
+        received: Pair<IracingWindowsTelemetryData, Long>?,
     ): IracingWindowsRemainingFuelLapsState {
-        if (telemetry == null) return state
+        val (telemetry, receivedAtMs) = received ?: return state
         return determineRemainingFuelLaps
-            .determineRemainingFuelLaps(state, telemetry, status, 0, emptyMap(), currentTimeMs())
+            .determineRemainingFuelLaps(state, telemetry, status, 0, emptyMap(), receivedAtMs)
             .state
     }
 
