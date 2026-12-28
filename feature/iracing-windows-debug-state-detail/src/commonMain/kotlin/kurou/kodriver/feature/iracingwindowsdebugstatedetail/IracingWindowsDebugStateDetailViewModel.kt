@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
@@ -19,18 +20,25 @@ import kurou.kodriver.domain.debug.usecase.DebugStateCardOrderUseCases
 import kurou.kodriver.domain.debug.usecase.RequestDebugReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsRemainingFuelLapsState
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelLapsReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.IRACING_WINDOWS_READOUT_ITEM_KEYS
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kotlin.time.Clock
 
 internal class IracingWindowsDebugStateDetailViewModel(
     observeStatus: ObserveIracingWindowsStatusUseCase,
     observeTelemetry: ObserveIracingWindowsTelemetryUseCase,
     private val cardOrderUseCases: DebugStateCardOrderUseCases<IracingWindowsDebugStateCardKey>,
     private val requestDebugReadout: RequestDebugReadoutUseCase,
+    private val determineRemainingFuelLaps: DetermineIracingWindowsRemainingFuelLapsReadoutUseCase,
+    private val currentTimeMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : ViewModel() {
     private val readoutItemKeys = IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>()
     private val _selectedReadoutItemKey = MutableStateFlow(readoutItemKeys.first())
@@ -46,17 +54,24 @@ internal class IracingWindowsDebugStateDetailViewModel(
     private val _cardOrder: StateFlow<List<IracingWindowsDebugStateCardKey>> =
         cardOrderFlow.order.stateIn(viewModelScope, SharingStarted.Eagerly, IracingWindowsDebugStateCardKey.entries)
 
-    private val receivedState =
+    // 消費量は Narrator の読み上げと同じ UseCase で求める。画面を開いている間の観測だけを使う。
+    private val readings =
         combine(
-            _cardOrder,
             observeStatus().orNullUnlessFresh(),
             observeTelemetry().orNullUnlessFresh(),
-        ) { cardOrder, status, telemetry ->
+            ::Pair,
+        ).scan(Readings()) { previous, (status, telemetry) ->
+            Readings(status, telemetry, nextFuelState(previous.fuelState, status, telemetry))
+        }
+
+    private val receivedState =
+        combine(_cardOrder, readings) { cardOrder, (status, telemetry, fuelState) ->
             IracingWindowsDebugStateDetailUiState(
                 status = status,
                 flag = status?.let { IracingWindowsFlagData.fromSessionFlags(it.sessionFlags) },
                 engineWarning = status?.let { IracingWindowsEngineWarningData.fromEngineWarnings(it.engineWarnings) },
                 telemetry = telemetry,
+                fuelConsumptionLiters = fuelState.consumptionLiters,
                 enabledCardKeys =
                     setOfNotNull(
                         IracingWindowsDebugStateCardKey.SIMULATOR,
@@ -103,6 +118,24 @@ internal class IracingWindowsDebugStateDetailViewModel(
         val save = cardOrderFlow.reorder(newOrder, cardOrderUseCases::saveKeys)
         viewModelScope.launchCapturingErrors { save() }
     }
+
+    // 閾値と有効状態は読み上げだけに関わるため、消費量の計算には渡さない。
+    private fun nextFuelState(
+        state: IracingWindowsRemainingFuelLapsState,
+        status: IracingWindowsStatusData?,
+        telemetry: IracingWindowsTelemetryData?,
+    ): IracingWindowsRemainingFuelLapsState {
+        if (telemetry == null) return state
+        return determineRemainingFuelLaps
+            .determineRemainingFuelLaps(state, telemetry, status, 0, emptyMap(), currentTimeMs())
+            .state
+    }
+
+    private data class Readings(
+        val status: IracingWindowsStatusData? = null,
+        val telemetry: IracingWindowsTelemetryData? = null,
+        val fuelState: IracingWindowsRemainingFuelLapsState = IracingWindowsRemainingFuelLapsState(),
+    )
 
     // 状態やテレメトリが届かなくても、並び順とシミュレーター情報は表示できるようにする。
     // 共有メモリの読み取りは 100ms 間隔で、iRacing が終了するか配信が止まると値が届かなくなる。

@@ -50,8 +50,10 @@ import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_white
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_yellow
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_yellow_waving
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_consumption_per_lap_liters
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_level
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_percent
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_remaining_laps
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_in_garage
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_incident_driver
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_incident_my
@@ -187,7 +189,10 @@ internal fun LapContent(telemetry: IracingWindowsTelemetryData?) {
 }
 
 @Composable
-internal fun FuelContent(telemetry: IracingWindowsTelemetryData?) {
+internal fun FuelContent(
+    telemetry: IracingWindowsTelemetryData?,
+    consumptionLiters: Float?,
+) {
     if (telemetry == null) {
         DebugStateUnavailableContent()
         return
@@ -207,6 +212,20 @@ internal fun FuelContent(telemetry: IracingWindowsTelemetryData?) {
                 formatOneDecimal(telemetry.fuelLevelPercent * PERCENT),
             ),
         )
+        if (consumptionLiters != null) {
+            NumericText(
+                stringResource(
+                    Res.string.debug_state_fuel_consumption_per_lap_liters,
+                    formatOneDecimal(consumptionLiters.toDouble()),
+                ),
+            )
+            NumericText(
+                stringResource(
+                    Res.string.debug_state_fuel_remaining_laps,
+                    formatOneDecimal((telemetry.fuelLevelLiters / consumptionLiters).toDouble()),
+                ),
+            )
+        }
     }
 }
 

@@ -106,6 +106,8 @@ class IracingWindowsDebugStateDetailPaneTest {
             "ベスト: 1:31.500",
             "残量: 42.5 L",
             "残量: 42.5 %",
+            "消費: 2.5 L/周",
+            "残り: 17.0 周",
             "コース上: はい",
             "ガレージ: いいえ",
             "ピットロード: いいえ",
@@ -298,6 +300,7 @@ class IracingWindowsDebugStateDetailPaneTest {
         flag = IracingWindowsFlagData.fromSessionFlags(status.sessionFlags),
         engineWarning = IracingWindowsEngineWarningData.fromEngineWarnings(status.engineWarnings),
         telemetry = telemetry,
+        fuelConsumptionLiters = 2.5f,
         enabledCardKeys = IracingWindowsDebugStateCardKey.entries.toSet(),
     )
 }

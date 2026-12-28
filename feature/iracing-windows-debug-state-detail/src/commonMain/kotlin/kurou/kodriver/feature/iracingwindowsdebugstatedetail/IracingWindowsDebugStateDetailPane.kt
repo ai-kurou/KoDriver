@@ -144,7 +144,8 @@ private val debugStateCardContents:
         IracingWindowsDebugStateCardKey.FLAG to { uiState -> FlagContent(uiState.flag) },
         IracingWindowsDebugStateCardKey.VEHICLE to { uiState -> VehicleContent(uiState.telemetry) },
         IracingWindowsDebugStateCardKey.LAP to { uiState -> LapContent(uiState.telemetry) },
-        IracingWindowsDebugStateCardKey.FUEL to { uiState -> FuelContent(uiState.telemetry) },
+        IracingWindowsDebugStateCardKey.FUEL to
+            { uiState -> FuelContent(uiState.telemetry, uiState.fuelConsumptionLiters) },
         IracingWindowsDebugStateCardKey.TRACK_STATE to { uiState -> TrackStateContent(uiState.status) },
         IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT to { uiState -> CarLeftRightContent(uiState.status) },
         IracingWindowsDebugStateCardKey.ENGINE_WARNING to { uiState -> EngineWarningContent(uiState.engineWarning) },
