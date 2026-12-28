@@ -356,6 +356,14 @@ class AppTest {
         )
         scrollToItem("車両接近")
         clickItemAndVerifyDescription("車両接近", "並走する車両が現れた際に音声でお知らせします。")
+        scrollToItem("エンジン警告")
+        clickItemAndVerifyDescription("エンジン警告", "水温・燃圧・油圧・油温のエンジン警告を音声でお知らせします。")
+        scrollToItem("燃料残量")
+        clickItemAndVerifyDescription(
+            "燃料残量",
+            "燃料残量が設定した閾値以下になった場合に、音声でお知らせします。\n" +
+                "読み上げる文言は下の欄で設定できます。",
+        )
         scrollToItem("自己ベストラップ")
         clickItemAndVerifyDescription(
             "自己ベストラップ",
