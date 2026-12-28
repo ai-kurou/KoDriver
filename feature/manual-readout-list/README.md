@@ -73,6 +73,7 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 | ACR Windows | タイヤ空気圧 | `TyrePressure.Root` | `TyrePressure.Root` |
 | ACR Windows | 残り距離 | `RemainingDistance.Root` | `RemainingDistance.Root` |
 | iRacing Windows | 燃料残量 | `RemainingFuel.Root` | `RemainingFuel.Root` |
+| iRacing Windows | 燃料残り周回数 | `RemainingFuelLaps.Root` | `RemainingFuelLaps.Root` |
 | iRacing Windows | 自己ベストラップ | `MyBestLap.Root` | `MyBestLap.Root` |
 | iRacing Windows | エンジン警告 | `EngineWarning.Root` | `EngineWarning.Root` |
 | iRacing Windows | インシデントポイント | `IncidentPoint.Root` | `IncidentPoint.Root` |

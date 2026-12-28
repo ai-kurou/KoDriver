@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.iracingwindows.model
 
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
 import kurou.kodriver.domain.model.ManualReadoutValueKind
@@ -10,6 +11,7 @@ import kurou.kodriver.domain.model.manualReadoutItemDefinitionOf
 private const val PREVIEW_BEST_LAP_TIME_MS = 83456
 private const val PREVIEW_REMAINING_FUEL_PERCENT = 50
 private const val PREVIEW_INCIDENT_POINTS = 4
+private const val PREVIEW_REMAINING_FUEL_LAPS = 3
 private val PREVIEW_ENGINE_WARNINGS =
     setOf(IracingWindowsEngineWarningType.WATER_TEMPERATURE, IracingWindowsEngineWarningType.OIL_PRESSURE)
 
@@ -24,6 +26,17 @@ internal val iracingWindowsManualReadoutItemDefinitions: Map<String, ManualReado
             IRACING_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER,
             ::findUnknownIracingWindowsRemainingFuelReadoutPlaceholders,
             { formatIracingWindowsRemainingFuelReadoutText(it, PREVIEW_REMAINING_FUEL_PERCENT) },
+        ),
+        manualReadoutItemDefinitionOf(
+            IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
+            ManualReadoutItemCategory.FUEL,
+            ManualReadoutValueKind.LAPS_FUEL,
+            "燃料残り周回数",
+            IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT,
+            IRACING_WINDOWS_REMAINING_FUEL_LAPS_PLACEHOLDER,
+            ::findUnknownIracingWindowsRemainingFuelLapsReadoutPlaceholders,
+            { formatIracingWindowsRemainingFuelLapsReadoutText(it, PREVIEW_REMAINING_FUEL_LAPS) },
+            lapEstimateNote = LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT,
         ),
         manualReadoutItemDefinitionOf(
             IracingWindowsReadoutItemKey.MyBestLap.Root,
