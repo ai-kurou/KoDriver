@@ -27,7 +27,8 @@ internal class LmuWindowsFfbClippingRepositoryImpl(
                 source.ffbTorqueSampleFlow.collect { torque ->
                     samples.add(Sample(torque, timeSource.markNow()))
                     // 配信がない間に溜まり続けないよう、古いサンプルはここでも捨てる。
-                    while (samples.peek()?.isExpired() == true) samples.poll()
+                    // 配信側も同じキューから取り出すため、先頭を確認してから取り出すと有効な値を捨てることがある。
+                    samples.removeIf { it.isExpired() }
                 }
             }
             source.bufferFlow.collect { buffer ->
