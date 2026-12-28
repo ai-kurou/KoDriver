@@ -97,6 +97,26 @@ public class SharedMemoryPollingSource(
             .shareIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
             .mapNotNull { mapped -> mapped?.takeUnless { it.run.isStopped }?.result?.getOrThrow() }
 
+    /**
+     * 全体をコピーせずに、共有メモリの一部の値を [intervalMs] 間隔で読み取る Flow を返す。
+     * [bufferFlow] のポーリングより短い間隔で、一瞬だけ現れる値を拾うために使う。
+     * reader の open/close はしないので、値を受け取るには [bufferFlow] などを同時に購読すること。開いていない間は配信しない。
+     * [read] には共有メモリを直接指すバッファを渡すため、位置指定で読み取った値だけを返し、バッファを保持しないこと。
+     * 返す Flow ごとに共有するため、呼び出し側は戻り値を保持して使い回すこと。
+     */
+    public fun <T : Any> sampledFlow(
+        intervalMs: Long,
+        read: (ByteBuffer) -> T,
+    ): Flow<T> =
+        flow {
+            while (true) {
+                val value = readerMutex.withLock { if (reader.isOpen()) reader.readBuffer()?.let(read) else null }
+                value?.let { emit(it) }
+                delay(intervalMs)
+            }
+        }.flowOn(Dispatchers.IO)
+            .shareIn(scope, SharingStarted.WhileSubscribed())
+
     private class PollingRun {
         @Volatile
         var isStopped = false

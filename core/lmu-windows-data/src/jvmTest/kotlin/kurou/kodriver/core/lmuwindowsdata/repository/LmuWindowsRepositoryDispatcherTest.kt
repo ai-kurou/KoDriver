@@ -7,6 +7,7 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -59,6 +60,9 @@ class LmuWindowsRepositoryDispatcherTest {
                     "scoringBufferFlow" -> every { source.scoringBufferFlow } returns dispatcherRecordingFlow()
                     else -> every { source.bufferFlow } returns dispatcherRecordingFlow()
                 }
+                // FFB クリッピングは短い間隔の読み取りも購読する。
+                val isFfbClipping = name == "FfbClipping"
+                if (isFfbClipping) every { source.ffbTorqueSampleFlow } returns emptyFlow()
 
                 stream(source).toList()
 
@@ -68,6 +72,7 @@ class LmuWindowsRepositoryDispatcherTest {
                     "scoringBufferFlow" -> verify(exactly = 1) { source.scoringBufferFlow }
                     else -> verify(exactly = 1) { source.bufferFlow }
                 }
+                if (isFfbClipping) verify(exactly = 1) { source.ffbTorqueSampleFlow }
                 confirmVerified(source)
             }
         }
