@@ -64,4 +64,8 @@
     <string name="debug_state_engine_warning_fuel_pressure">燃圧警告</string>
     <string name="debug_state_engine_warning_oil_pressure">油圧警告</string>
     <string name="debug_state_engine_warning_oil_temperature">油温警告</string>
+    <string name="debug_state_incident_title">インシデントポイント</string>
+    <string name="debug_state_incident_team">チーム: %1$s x</string>
+    <string name="debug_state_incident_driver">ドライバー: %1$s x</string>
+    <string name="debug_state_incident_my">自分: %1$s x</string>
 </resources>

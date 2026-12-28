@@ -53,6 +53,9 @@ import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_level
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_percent
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_in_garage
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_incident_driver
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_incident_my
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_incident_team
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_best
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_completed
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_current
@@ -236,6 +239,22 @@ internal fun CarLeftRightContent(status: IracingWindowsStatusData?) {
         return
     }
     DebugStateStatusChip(text = stringResource(carLeftRightLabel(status.carLeftRight)))
+}
+
+@Composable
+internal fun IncidentContent(status: IracingWindowsStatusData?) {
+    if (status == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    Column {
+        NumericText(
+            text = stringResource(Res.string.debug_state_incident_team, status.teamIncidentCount.toString()),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        NumericText(stringResource(Res.string.debug_state_incident_driver, status.driverIncidentCount.toString()))
+        NumericText(stringResource(Res.string.debug_state_incident_my, status.myIncidentCount.toString()))
+    }
 }
 
 @Composable
