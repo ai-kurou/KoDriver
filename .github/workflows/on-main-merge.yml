@@ -130,7 +130,7 @@ jobs:
       - run: ./gradlew :app:desktopApp:jar
 
   desktop-startup-check:
-    uses: ./.github/workflows/desktop-startup-check.yml
+    uses: ./.github/workflows/_desktop-startup-check.yml
 
   dokka-pages:
     runs-on: ubuntu-latest

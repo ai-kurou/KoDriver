@@ -67,7 +67,7 @@ jobs:
   # release の配布物が起動できない場合はリリースを作らない
   desktop-startup-check:
     needs: version-bump
-    uses: ./.github/workflows/desktop-startup-check.yml
+    uses: ./.github/workflows/_desktop-startup-check.yml
     with:
       ref: main
 

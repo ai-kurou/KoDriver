@@ -31,6 +31,9 @@ jobs:
       command: "./gradlew :build-logic:test"
       timeoutMinutes: 10
 
+  desktop-startup-check:
+    uses: ./.github/workflows/_desktop-startup-check.yml
+
   update-module-graph:
     runs-on: ubuntu-latest
     timeout-minutes: 10
