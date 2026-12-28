@@ -315,6 +315,17 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 invalidWarning = otherWarning,
                 deleteDescription = "エンジン警告を削除",
             ),
+            ItemTextEditCase(
+                simulator = Simulator.IracingWindows,
+                itemKey = IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
+                itemLabel = "インシデントポイント",
+                defaultText = "インシデント {points}ポイント",
+                hint = "{points} はチームのインシデントポイントの累計に置き換わります",
+                placeholder = "{points}",
+                invalidInput = "点数{other}",
+                invalidWarning = otherWarning,
+                deleteDescription = "インシデントポイントを削除",
+            ),
         )
     }
 
