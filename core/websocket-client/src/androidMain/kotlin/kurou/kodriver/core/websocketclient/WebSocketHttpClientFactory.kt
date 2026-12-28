@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
  * Wi-Fi 瞬断などで TCP がサイレントに切れた（half-open になった）接続を検知するために使う。
  * pong がこの間隔内に返らないと OkHttp が接続を失敗として扱い、再接続できるようになる。
  */
-public const val WEB_SOCKET_PING_INTERVAL_MS: Long = 15_000L
+internal const val WEB_SOCKET_PING_INTERVAL_MS: Long = 15_000L
 
 /**
  * WebSocket 用の [HttpClient] を生成する。

@@ -21,7 +21,7 @@ public const val ACR_WINDOWS_STAGE_PROGRESS_PLACEHOLDER: String = "{progress}"
  * コースの [numerator]/[denominator] を、約分したうえで読み上げ用の表現にする。半分だけは「半分」と読む。
  * 例: 1/2・2/4 は「半分」、1/3 は「3分の1」。
  */
-public fun spokenAcrWindowsStageProgress(
+private fun spokenAcrWindowsStageProgress(
     numerator: Int,
     denominator: Int,
 ): String {

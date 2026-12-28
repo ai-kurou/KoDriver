@@ -4,14 +4,14 @@ import kurou.kodriver.domain.model.SinglePlaceholderTemplate
 import kurou.kodriver.domain.model.WheelIndex
 
 /** ACR のブレーキ温度警告文言の摂氏温度プレースホルダーを置換する。 */
-public fun formatAcrWindowsBrakeTemperatureReadoutText(
+internal fun formatAcrWindowsBrakeTemperatureReadoutText(
     template: String,
     celsius: Int,
 ): String =
     SinglePlaceholderTemplate(ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER).format(template, celsius.toString())
 
 /** 文言内の `{...}` のうち、`{celsius}` 以外のトークンを出現順・重複なしで返す。 */
-public fun findUnknownAcrWindowsBrakeTemperatureReadoutPlaceholders(template: String): List<String> =
+internal fun findUnknownAcrWindowsBrakeTemperatureReadoutPlaceholders(template: String): List<String> =
     SinglePlaceholderTemplate(ACR_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER).findUnknown(template)
 
 /** ACR のブレーキ過熱警告文言の `{wheel}`（輪名）と `{celsius}`（摂氏温度）を置換する。 */
