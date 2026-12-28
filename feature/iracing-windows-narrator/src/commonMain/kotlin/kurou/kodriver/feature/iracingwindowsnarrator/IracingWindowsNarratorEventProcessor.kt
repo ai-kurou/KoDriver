@@ -13,6 +13,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentCountData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -51,6 +52,18 @@ internal class IracingWindowsNarratorEventProcessor(
     ) {
         process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
             engineWarningTelemetryLogJson(previous, current, observedAtMs)
+        }
+    }
+
+    suspend fun processIncidentPoint(
+        current: IracingWindowsIncidentCountData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            "{\"teamIncidentCount\":${current.teamIncidentCount},\"observedAtMs\":$observedAtMs}"
         }
     }
 

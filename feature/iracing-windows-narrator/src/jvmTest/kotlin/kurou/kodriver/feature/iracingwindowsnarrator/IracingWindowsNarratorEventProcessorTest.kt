@@ -11,6 +11,7 @@ import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
@@ -23,6 +24,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningTyp
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentCountData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
@@ -435,6 +437,34 @@ class IracingWindowsNarratorEventProcessorTest {
             coVerify(exactly = 1) { repository.saveTelemetryLog(voice) }
             coVerify(exactly = 1) { repository.saveTelemetryLog(spoken) }
             coVerify(exactly = 1) { repository.saveTelemetryLog(skipped) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `インシデントポイントはチームの累計をログに保存して読み上げる`() =
+        runTest {
+            val incidentRoot = IracingWindowsReadoutItemKey.IncidentPoint.Root
+            val log =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    incidentRoot,
+                    "4ポイント",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    """{"teamIncidentCount":4,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(log) } just Runs
+
+            processor { "4ポイント" }.processIncidentPoint(
+                IracingWindowsIncidentCountData(1, 2, 4),
+                listOf(IracingWindowsIncidentPointSpeechEvent(4)),
+                listOf(incidentRoot),
+                emptyMap(),
+                5L,
+            )
+
+            coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
             confirmVerified(repository)
         }
 
