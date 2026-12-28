@@ -78,7 +78,7 @@ Energy の日本語表記は「エネルギー」に統一する。LMU の Virtu
 - ミリ秒は `Ms` / `_MS` を使う（外部APIの名前、例 `durationMillis`、`delayMillis` は除く）。
 - 割合（0〜100）は `Percent` / `_PERCENT` を使う。
 - `Determine…ReadoutUseCase` は、1項目だけを判定するなら項目名を付ける（例 `DetermineLmuWindowsRemainingFuelReadoutUseCase`）。複数項目をまとめて判定するなら、まとまりの名前を付ける（例 `DetermineLmuWindowsTyreReadoutUseCase`）。
-- 設定の閾値を扱う UseCase・定数・Repository メソッドには `Threshold` を付け、実測値と区別する（例 `ObserveGt7Ps5RemainingFuelLapsThresholdUseCase`）。
+- 設定の閾値が実測値と同じ名前になる UseCase・定数・Repository メソッドには `Threshold` を付けて区別する（例 `ObserveGt7Ps5RemainingFuelLapsThresholdUseCase`）。
 
 ## ViewModel の設計規則
 
