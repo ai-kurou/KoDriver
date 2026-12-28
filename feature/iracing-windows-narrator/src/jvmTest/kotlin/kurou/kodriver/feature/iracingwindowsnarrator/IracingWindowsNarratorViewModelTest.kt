@@ -600,7 +600,8 @@ class IracingWindowsNarratorViewModelTest {
             val events = listOf(IracingWindowsRemainingFuelLapsSpeechEvent(3))
             val announced = data(3, 7f)
             val samples = listOf(data(1, 11f), data(2, 10f), data(2, 8f), announced)
-            samples.forEach { sample ->
+            val afterReselect = data(4, 5f)
+            (samples + afterReselect).forEach { sample ->
                 coEvery { processor.processMyBestLap(sample, emptyList(), order, queue, 1234L) } just Runs
                 coEvery { processor.processRemainingFuel(sample, emptyList(), order, queue, 1234L) } just Runs
             }
@@ -611,20 +612,60 @@ class IracingWindowsNarratorViewModelTest {
             samples.forEach { telemetry.emit(it) }
             selected.value = Simulator.LmuWindows
             selected.value = Simulator.IracingWindows
-            telemetry.emit(announced)
+            telemetry.emit(afterReselect)
 
             coVerify(exactly = 1) {
                 processor.processRemainingFuelLaps(announced, 2f, events, order, queue, 1234L)
             }
             // 再選択後は消費量を持たないので読み上げない。
-            samples.forEach { sample ->
-                val times = if (sample == announced) 2 else 1
-                coVerify(exactly = times) {
+            (samples + afterReselect).forEach { sample ->
+                coVerify(exactly = 1) {
                     processor.processMyBestLap(sample, emptyList(), order, queue, 1234L)
                 }
-                coVerify(exactly = times) {
+                coVerify(exactly = 1) {
                     processor.processRemainingFuel(sample, emptyList(), order, queue, 1234L)
                 }
+            }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `状態の受信が途絶えた周は燃料の消費量にしない`() =
+        runTest {
+            val status =
+                IracingWindowsStatusData(
+                    isConnected = true,
+                    tickCount = 1,
+                    sessionState = IracingWindowsSessionState.RACING,
+                    isOnTrack = true,
+                    isInGarage = false,
+                    onPitRoad = false,
+                    sessionFlags = 0,
+                )
+
+            fun data(
+                lap: Int,
+                fuel: Float,
+            ) = IracingWindowsTelemetryData(0f, 0f, 0, lap, 0, 0f, 30f, fuel, 0f)
+            val samples = listOf(data(1, 11f), data(2, 10f), data(2, 8f), data(3, 7f))
+            val times = listOf(1000L, 4000L, 7000L, 10_000L)
+            samples.zip(times).forEach { (sample, time) ->
+                coEvery { processor.processMyBestLap(sample, emptyList(), order, queue, time) } just Runs
+                coEvery { processor.processRemainingFuel(sample, emptyList(), order, queue, time) } just Runs
+            }
+            nowMs = 1000L
+            createViewModel()
+
+            statuses.emit(status)
+            samples.zip(times).forEach { (sample, time) ->
+                nowMs = time
+                telemetry.emit(sample)
+            }
+
+            // 3周目に入っても消費量がないので、読み上げない。
+            samples.zip(times).forEach { (sample, time) ->
+                coVerify(exactly = 1) { processor.processMyBestLap(sample, emptyList(), order, queue, time) }
+                coVerify(exactly = 1) { processor.processRemainingFuel(sample, emptyList(), order, queue, time) }
             }
             confirmVerified(processor)
         }

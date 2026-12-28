@@ -196,6 +196,7 @@ internal class IracingWindowsNarratorViewModel(
 
     // 燃料の消費量を計測する周から、コーション・ピットロードの周を除くために使う。
     private var latestStatus: IracingWindowsStatusData? = null
+    private var latestStatusReceivedAtMs = 0L
 
     // 手動読み上げで現在値として読む、最後に受信したテレメトリ。
     private var latestTelemetry: IracingWindowsTelemetryData? = null
@@ -314,19 +315,26 @@ internal class IracingWindowsNarratorViewModel(
     private val statusJob =
         narratorFlow
             .telemetry { drivingUseCases.remainingFuelLaps.observeStatus() }
-            .onEachCapturingErrors { status -> latestStatus = status }
-            .launchIn(viewModelScope)
+            .onEachCapturingErrors { status ->
+                latestStatus = status
+                latestStatusReceivedAtMs = currentTimeMs()
+            }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")
     private val remainingFuelLapsJob =
         telemetryFlow
             .onEachCapturingErrors { telemetry ->
                 val observedAtMs = currentTimeMs()
+                // 状態の受信が途絶えた場合は、コーションなどを判断できないため渡さない。
+                val freshStatus =
+                    latestStatus?.takeIf {
+                        observedAtMs - latestStatusReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS
+                    }
                 val decision =
                     drivingUseCases.remainingFuelLaps.determineRemainingFuelLaps.determineRemainingFuelLaps(
                         state = remainingFuelLapsState,
                         telemetry = telemetry,
-                        status = latestStatus,
+                        status = freshStatus,
                         thresholdLaps = remainingFuelLapsThreshold.value,
                         enabledStates = mergedEnabledStates.value,
                         observedAtMs = observedAtMs,
