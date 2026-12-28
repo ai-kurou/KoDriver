@@ -75,6 +75,7 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 | iRacing Windows | 燃料残量 | `RemainingFuel.Root` | `RemainingFuel.Root` |
 | iRacing Windows | 自己ベストラップ | `MyBestLap.Root` | `MyBestLap.Root` |
 | iRacing Windows | エンジン警告 | `EngineWarning.Root` | `EngineWarning.Root` |
+| iRacing Windows | インシデントポイント | `IncidentPoint.Root` | `IncidentPoint.Root` |
 
 - LMU の開始音・優先度・ログのキーは、先頭の対応項目から決まる。`PitTiming.VirtualEnergy`・`PitTiming.TyreWear` は `PitTiming.Root`、`RemainingFuel.Laps` は `RemainingFuel.Root`、`ClassCarGap.Root` は `VehicleApproach.Root` を使う。それ以外は先頭項目自身の `Root` を使い、対応項目がない場合は `RemainingVirtualEnergy.Root` を使う。
 - ACE と ACR も LMU と同様に、先頭の対応項目から決まる（表の「開始音・優先度・ログのキー」列。ACE の `CarGap.Root` は `VehicleApproach.Root`、それ以外は項目自身の `Root`）。対応項目がない場合は、ACE は `RemainingFuel.Root`、ACR は `BrakeTemperature.Root` を使う。ACR の「残り距離」の仕様は `docs/readout-item-key-wiring/manual-readout.md` を参照。
