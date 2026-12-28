@@ -12,7 +12,9 @@ import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsEngineWarni
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelLapsPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsStatusRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kurou.kodriver.domain.manualreadout.repository.ManualReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.model.ReadoutStartSoundType
@@ -75,6 +77,8 @@ class IracingWindowsNarratorModuleTest {
                         single<IracingWindowsIncidentPointPreferencesRepository> { mockk() }
                         single<IracingWindowsMyBestLapPreferencesRepository> { mockk() }
                         single<IracingWindowsRemainingFuelPreferencesRepository> { mockk() }
+                        single<IracingWindowsStatusRepository> { mockk() }
+                        single<IracingWindowsRemainingFuelLapsPreferencesRepository> { mockk() }
                         single<IracingWindowsVehicleApproachReadoutTextPreferencesRepository> { mockk() }
                     },
                 )

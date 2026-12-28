@@ -270,7 +270,10 @@ private fun bestLapAndFuelDisplayName(readoutItemKeyValue: String): String? =
             stringResource(Res.string.readout_item_my_best_lap)
         }
 
-        "gt7_ps5_auto_remaining_fuel_laps", "ace_windows_auto_remaining_fuel_laps" -> {
+        "gt7_ps5_auto_remaining_fuel_laps",
+        "ace_windows_auto_remaining_fuel_laps",
+        "iracing_windows_auto_remaining_fuel_laps",
+        -> {
             stringResource(Res.string.readout_item_remaining_fuel_laps)
         }
 

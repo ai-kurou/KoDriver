@@ -16,6 +16,7 @@ import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelLapsSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -26,6 +27,8 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineW
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
@@ -47,6 +50,8 @@ class IracingWindowsReadoutTextSpeakerTest {
     private val observeFuelText: ObserveIracingWindowsRemainingFuelReadoutTextUseCase = mockk()
     private val observeEngineWarningText: ObserveIracingWindowsEngineWarningReadoutTextUseCase = mockk()
     private val observeIncidentText: ObserveIracingWindowsIncidentPointReadoutTextUseCase = mockk()
+    private val observeFuelLapsText: ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase = mockk()
+    private val observeFuelLapsEmptyText: ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase = mockk()
     private val speaker =
         IracingWindowsReadoutTextSpeaker(
             observeFlagText,
@@ -55,6 +60,8 @@ class IracingWindowsReadoutTextSpeakerTest {
             observeFuelText,
             observeEngineWarningText,
             observeIncidentText,
+            observeFuelLapsText,
+            observeFuelLapsEmptyText,
             checkAvailable,
             speakText,
         )
@@ -238,5 +245,27 @@ class IracingWindowsReadoutTextSpeakerTest {
             coVerify(exactly = 1) { checkAvailable() }
             coVerify(exactly = 1) { speakText("合計8", volume = 60) }
             confirmVerified(observeIncidentText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `燃料の残り周回数は周回数を展開し0周は専用の文言を読み上げる`() =
+        runTest {
+            val event = IracingWindowsRemainingFuelLapsSpeechEvent(2)
+            every { observeFuelLapsText() } returns flowOf("あと{laps}周")
+            every { observeFuelLapsEmptyText() } returns flowOf("1周未満")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("あと2周", volume = 60) } just Runs
+            coEvery { speakText("1周未満", volume = 60) } just Runs
+
+            assertTrue(isIracingWindowsCustomSpeakEvent(event))
+            speaker(event, 60)
+            speaker(IracingWindowsRemainingFuelLapsSpeechEvent(0), 60)
+
+            verify(exactly = 1) { observeFuelLapsText() }
+            verify(exactly = 1) { observeFuelLapsEmptyText() }
+            coVerify(exactly = 2) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("あと2周", volume = 60) }
+            coVerify(exactly = 1) { speakText("1周未満", volume = 60) }
+            confirmVerified(observeFuelLapsText, observeFuelLapsEmptyText, checkAvailable, speakText)
         }
 }

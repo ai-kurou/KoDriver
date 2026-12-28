@@ -17,6 +17,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagR
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelLapsReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningEnabledStatesUseCase
@@ -28,8 +29,12 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUse
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
@@ -89,7 +94,8 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
                 ObserveDebugReadoutRequestUseCase(get()),
             )
         }
-        factory { IracingWindowsDrivingUseCases(get(), get(), get(), get(), get(), get()) }
+        factory { IracingWindowsDrivingUseCases(get(), get(), get(), get(), get(), get(), get()) }
+        factory { IracingWindowsRemainingFuelLapsUseCases(get(), get(), get()) }
         factory { IracingWindowsIncidentPointUseCases(get(), get()) }
         factory { IracingWindowsEngineWarningUseCases(get(), get(), get()) }
         factory { IracingWindowsVehicleApproachUseCases(get(), get(), get(), get()) }
@@ -120,6 +126,9 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         factory { ObserveIracingWindowsTelemetryUseCase(get()) }
         factory { DetermineIracingWindowsRemainingFuelReadoutUseCase() }
         factory { ObserveIracingWindowsRemainingFuelThresholdPercentUseCase(get()) }
+        factory { DetermineIracingWindowsRemainingFuelLapsReadoutUseCase() }
+        factory { ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase(get()) }
+        factory { ObserveIracingWindowsStatusUseCase(get()) }
         factory { SaveTelemetryLogUseCase(get()) }
         factory { ObserveAutoReadoutEnabledStatesUseCase(get()) }
         factory { ObserveAutoReadoutOrderUseCase(get()) }
@@ -135,6 +144,8 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         factory(iracing) { ObserveIracingWindowsRemainingFuelReadoutTextUseCase(get()) }
         factory(iracing) { ObserveIracingWindowsEngineWarningReadoutTextUseCase(get()) }
         factory(iracing) { ObserveIracingWindowsIncidentPointReadoutTextUseCase(get()) }
+        factory(iracing) { ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase(get()) }
+        factory(iracing) { ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase(get()) }
         factory(iracing) { CheckTextToSpeechAvailableUseCase(get()) }
         factory(iracing) {
             SpeakTextUseCase(
@@ -152,6 +163,8 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
                 observeRemainingFuelText = get(iracing),
                 observeEngineWarningText = get(iracing),
                 observeIncidentPointText = get(iracing),
+                observeRemainingFuelLapsText = get(iracing),
+                observeRemainingFuelLapsEmptyText = get(iracing),
                 checkTextToSpeechAvailable = get(iracing),
                 speakText = get(iracing),
             )

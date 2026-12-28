@@ -80,6 +80,8 @@ private fun iracingWindowsItemCategory(itemId: IracingWindowsReadoutItemKey): Ma
 
         is IracingWindowsReadoutItemKey.RemainingFuel -> ManualReadoutItemCategory.FUEL
 
+        is IracingWindowsReadoutItemKey.RemainingFuelLaps -> ManualReadoutItemCategory.FUEL
+
         is IracingWindowsReadoutItemKey.EngineWarning -> ManualReadoutItemCategory.ENGINE
 
         is IracingWindowsReadoutItemKey.IncidentPoint -> ManualReadoutItemCategory.INCIDENT

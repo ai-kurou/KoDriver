@@ -70,6 +70,7 @@ class ObserveReadoutStartSoundEnabledStatesUseCaseTest {
                     IracingWindowsReadoutItemKey.VehicleApproach.Root to false,
                     IracingWindowsReadoutItemKey.MyBestLap.Root to true,
                     IracingWindowsReadoutItemKey.RemainingFuel.Root to true,
+                    IracingWindowsReadoutItemKey.RemainingFuelLaps.Root to true,
                     IracingWindowsReadoutItemKey.EngineWarning.Root to true,
                 ),
                 useCase().first(),

@@ -28,6 +28,10 @@ internal fun IracingWindowsAutoReadoutItemDetailContent(itemType: IracingWindows
             IracingWindowsAutoReadoutRemainingFuelDetailPane()
         }
 
+        IracingWindowsAutoReadoutListItemType.RemainingFuelLaps -> {
+            // 詳細ペインは未実装。
+        }
+
         IracingWindowsAutoReadoutListItemType.EngineWarning -> {
             IracingWindowsAutoReadoutEngineWarningDetailPane()
         }
