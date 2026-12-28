@@ -64,6 +64,10 @@ jobs:
             # 起動直後に落ちないことを確認する
             Start-Sleep -Seconds 30
             if ($app.HasExited) { throw "応答後にアプリが終了した（終了コード $($app.ExitCode)）" }
+            # 画面の例外はエラーダイアログを出したままプロセスが残るため、標準エラーで検出する
+            if (Select-String -Path startup-logs/stderr.log -Pattern 'Exception in thread' -Quiet) {
+              throw '捕捉されない例外が発生した'
+            }
           } finally {
             if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
             Get-Content startup-logs/stdout.log, startup-logs/stderr.log -ErrorAction SilentlyContinue

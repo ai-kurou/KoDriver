@@ -85,6 +85,12 @@ private fun initSentry() {
     }
 }
 
+/** 起動中の失敗は、Sentry を無効にしていても原因を追えるよう標準エラーにも出す。 */
+private fun reportStartupError(throwable: Throwable) {
+    System.err.println(throwable.stackTraceToString())
+    Sentry.captureException(throwable)
+}
+
 /**
  * 多重起動するとサーバーのポート・ホットキー・読み上げが競合するため、2つ目以降は何もせず終了させる。
  * 起動を続ける場合は確保したロックを返し、続行できなければ `null` を返す。
@@ -240,9 +246,9 @@ public fun main(args: Array<String>) {
                             server = startKoDriverServer(requireNotNull(koin))
                         },
                         onFinished = { splashFinished = true },
-                        onServerStartError = { Sentry.captureException(it) },
+                        onServerStartError = { reportStartupError(it) },
                         onError = { throwable ->
-                            Sentry.captureException(throwable)
+                            reportStartupError(throwable)
                             exitApplication()
                         },
                     )
