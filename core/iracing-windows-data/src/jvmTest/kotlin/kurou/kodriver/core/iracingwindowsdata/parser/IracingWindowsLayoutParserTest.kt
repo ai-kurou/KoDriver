@@ -220,40 +220,34 @@ class IracingWindowsLayoutParserTest {
     }
 
     @Test
-    fun `変数表はnumVarsとvarHeaderOffsetが変わったときだけ作り直す`() {
+    fun `変数の数と開始位置が同じでも変数ヘッダーの内容が変われば変数表を作り直す`() {
         val parser = IracingWindowsLayoutParser()
-        val memory = iracingMemory(variables)
-        assertNotNull(parser.parse(memory)?.getFloat("Speed"))
+        val memory =
+            iracingMemory(
+                listOf(
+                    TestVariable("Speed", IracingWindowsVariableType.FLOAT, offset = 0),
+                    TestVariable("Lap", IracingWindowsVariableType.INT, offset = 4),
+                ),
+            )
+        memory.putInt(memory.bufferStart(3), 99)
+        memory.putInt(memory.bufferStart(3) + 4, 7)
+        assertEquals(7, parser.parse(memory)?.getInt("Lap"))
+        // 値だけが変わった場合は、同じ表で新しい値を読む。
+        memory.putInt(memory.bufferStart(3) + 4, 8)
+        assertEquals(8, parser.parse(memory)?.getInt("Lap"))
 
-        // 同じ numVars・varHeaderOffset のまま名前を書き換えても、作り直さないので以前の表のまま引く。
+        // 並びだけが変わり、Lap の値の位置が入れ替わる。
         memory.putVariableHeader(
             TEST_VAR_HEADER_OFFSET,
             0,
-            TestVariable("Renamed", IracingWindowsVariableType.FLOAT, offset = 0),
+            TestVariable("Lap", IracingWindowsVariableType.INT, offset = 0),
         )
-        val stale = assertNotNull(parser.parse(memory))
-        assertNotNull(stale.getFloat("Speed"))
-        assertNull(stale.getFloat("Renamed"))
+        memory.putVariableHeader(
+            TEST_VAR_HEADER_OFFSET,
+            1,
+            TestVariable("Speed", IracingWindowsVariableType.FLOAT, offset = 4),
+        )
 
-        // numVars が変わると作り直す。
-        val grown = iracingMemory(variables + TestVariable("Extra", IracingWindowsVariableType.INT, offset = 40))
-        val rebuilt = assertNotNull(parser.parse(grown))
-        assertNotNull(rebuilt.getInt("Extra"))
-
-        // varHeaderOffset が変わると、同じ numVars でも作り直す。
-        val moved =
-            iracingMemory(
-                variables + TestVariable("Extra", IracingWindowsVariableType.INT, offset = 40),
-                varHeaderOffset = TEST_VAR_HEADER_OFFSET * 2,
-            ).also {
-                it.putVariableHeader(
-                    TEST_VAR_HEADER_OFFSET * 2,
-                    0,
-                    TestVariable("Renamed", IracingWindowsVariableType.FLOAT, offset = 0),
-                )
-            }
-        val movedFrame = assertNotNull(parser.parse(moved))
-        assertNotNull(movedFrame.getFloat("Renamed"))
-        assertNull(movedFrame.getFloat("Speed"))
+        assertEquals(99, parser.parse(memory)?.getInt("Lap"))
     }
 }
