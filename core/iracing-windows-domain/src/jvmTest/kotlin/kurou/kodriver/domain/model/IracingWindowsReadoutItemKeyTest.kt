@@ -35,8 +35,7 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(25, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
-        assertEquals(IracingWindowsReadoutItemKey.Flag.Root, IRACING_WINDOWS_READOUT_ITEM_KEYS.first())
+        assertEquals(26, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
@@ -66,6 +65,7 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_vehicle_approach_start_readout",
                 "iracing_windows_auto_vehicle_approach_sustained",
                 "iracing_windows_auto_incident_point",
+                "iracing_windows_auto_incident_point_detail_enabled",
                 "iracing_windows_auto_engine_warning",
                 "iracing_windows_auto_engine_warning_water_temperature",
                 "iracing_windows_auto_engine_warning_fuel_pressure",
@@ -144,5 +144,9 @@ class IracingWindowsReadoutItemKeyTest {
             },
         )
         assertEquals("iracing_windows_auto_incident_point", IracingWindowsReadoutItemKey.IncidentPoint.Root.value)
+        assertEquals(
+            "iracing_windows_auto_incident_point_detail_enabled",
+            IracingWindowsReadoutItemKey.IncidentPoint.DetailEnabled.value,
+        )
     }
 }

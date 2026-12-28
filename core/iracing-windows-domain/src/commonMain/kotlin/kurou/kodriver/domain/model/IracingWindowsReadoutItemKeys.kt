@@ -21,6 +21,7 @@ public val IRACING_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         IracingWindowsReadoutItemKey.VehicleApproach.StartReadout,
         IracingWindowsReadoutItemKey.VehicleApproach.Sustained,
         IracingWindowsReadoutItemKey.IncidentPoint.Root,
+        IracingWindowsReadoutItemKey.IncidentPoint.DetailEnabled,
         IracingWindowsReadoutItemKey.EngineWarning.Root,
         IracingWindowsReadoutItemKey.EngineWarning.WaterTemperature,
         IracingWindowsReadoutItemKey.EngineWarning.FuelPressure,
