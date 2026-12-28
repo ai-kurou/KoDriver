@@ -35,6 +35,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentCountData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointTarget
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
@@ -50,6 +51,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineW
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
@@ -76,6 +78,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("TooManyFunctions")
 class IracingWindowsNarratorViewModelTest {
     private val selected = MutableStateFlow(Simulator.IracingWindows)
     private val flags = MutableSharedFlow<IracingWindowsFlagData>()
@@ -120,6 +123,9 @@ class IracingWindowsNarratorViewModelTest {
     private val incidentCounts = MutableSharedFlow<IracingWindowsIncidentCountData>()
     private val observeIncidentCount: ObserveIracingWindowsIncidentCountUseCase = mockk()
 
+    private val incidentTarget = MutableStateFlow(IracingWindowsIncidentPointTarget.TEAM)
+    private val observeIncidentTarget: ObserveIracingWindowsIncidentPointTargetUseCase = mockk()
+
     private fun flagData(vararg types: IracingWindowsFlagType) = IracingWindowsFlagData(types.toSet())
 
     @BeforeTest
@@ -137,6 +143,7 @@ class IracingWindowsNarratorViewModelTest {
         every { observeEngineWarning() } returns engineWarnings
         every { observeEngineWarningStates() } returns engineWarningStates
         every { observeIncidentCount() } returns incidentCounts
+        every { observeIncidentTarget() } returns incidentTarget
         every { observeVehicle() } returns vehicleApproaches
         every { observeVehicleStates() } returns vehicleStates
         every { observeDuration() } returns flowOf(4)
@@ -182,6 +189,7 @@ class IracingWindowsNarratorViewModelTest {
                     IracingWindowsIncidentPointUseCases(
                         observeIncidentCount,
                         DetermineIracingWindowsIncidentPointReadoutUseCase(),
+                        observeIncidentTarget,
                     ),
                 ),
             readoutListUseCases =
@@ -558,6 +566,29 @@ class IracingWindowsNarratorViewModelTest {
             coVerify(exactly = 1) { processor.processIncidentPoint(data(0), emptyList(), order, queue, 1234L) }
             coVerify(exactly = 1) { processor.processIncidentPoint(data(4), listOf(event), order, queue, 1234L) }
             coVerify(exactly = 1) { processor.processIncidentPoint(data(6), emptyList(), order, queue, 1234L) }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `インシデントポイントは選んだ対象の増加を読み切り替えだけでは読まない`() =
+        runTest {
+            val first = IracingWindowsIncidentCountData(1, 0, 9)
+            val second = IracingWindowsIncidentCountData(1, 0, 10)
+            val third = IracingWindowsIncidentCountData(2, 0, 10)
+            val event = IracingWindowsIncidentPointSpeechEvent(2)
+            coEvery { processor.processIncidentPoint(first, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(second, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(third, listOf(event), order, queue, 1234L) } just Runs
+            createViewModel()
+
+            incidentCounts.emit(first)
+            incidentTarget.value = IracingWindowsIncidentPointTarget.MY
+            incidentCounts.emit(second)
+            incidentCounts.emit(third)
+
+            coVerify(exactly = 1) { processor.processIncidentPoint(first, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(second, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(third, listOf(event), order, queue, 1234L) }
             confirmVerified(processor)
         }
 }

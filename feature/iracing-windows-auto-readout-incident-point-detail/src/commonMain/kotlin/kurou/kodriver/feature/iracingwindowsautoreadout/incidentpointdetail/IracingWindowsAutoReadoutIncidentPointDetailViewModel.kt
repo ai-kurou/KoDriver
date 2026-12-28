@@ -7,9 +7,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointTarget
 import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsIncidentPointReadoutText
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsIncidentPointReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsIncidentPointTargetUseCase
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -22,11 +25,13 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
 /**
  * iRacing インシデントポイントアナウンス詳細設定の ViewModel。
  *
- * インシデントポイント加算の有効/無効・文言はいずれも DataStore に永続化される。
+ * インシデントポイント加算の有効/無効・読み上げる対象・文言はいずれも DataStore に永続化される。
  */
 internal data class IncidentPointUseCases(
     val observeEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
     val saveEnabledState: SaveAutoReadoutEnabledStateUseCase,
+    val observeTarget: ObserveIracingWindowsIncidentPointTargetUseCase,
+    val saveTarget: SaveIracingWindowsIncidentPointTargetUseCase,
 )
 
 internal data class IncidentPointReadoutUseCases(
@@ -56,6 +61,7 @@ internal class IracingWindowsAutoReadoutIncidentPointDetailViewModel(
             incidentPointUseCases.observeEnabledStates(Simulator.IracingWindows.id),
             readout.observeText(),
             preview.textToSpeechAvailable,
+            incidentPointUseCases.observeTarget(),
         ).uiState.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
@@ -73,6 +79,10 @@ internal class IracingWindowsAutoReadoutIncidentPointDetailViewModel(
                 enabled,
             )
         }
+    }
+
+    fun onTargetSelected(target: IracingWindowsIncidentPointTarget) {
+        viewModelScope.launchCapturingErrors { incidentPointUseCases.saveTarget(target) }
     }
 
     fun onReadoutTextChanged(text: String) {
