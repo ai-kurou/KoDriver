@@ -441,7 +441,7 @@ class IracingWindowsNarratorEventProcessorTest {
         }
 
     @Test
-    fun `インシデントポイントはチームの累計をログに保存して読み上げる`() =
+    fun `インシデントポイントは全対象の累計をログに保存して読み上げる`() =
         runTest {
             val incidentRoot = IracingWindowsReadoutItemKey.IncidentPoint.Root
             val log =
@@ -452,7 +452,8 @@ class IracingWindowsNarratorEventProcessorTest {
                     "4ポイント",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
-                    """{"teamIncidentCount":4,"observedAtMs":5}""",
+                    """{"myIncidentCount":1,"driverIncidentCount":2,"teamIncidentCount":4,""" +
+                        """"observedAtMs":5}""",
                 )
             coEvery { repository.saveTelemetryLog(log) } just Runs
 

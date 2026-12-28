@@ -75,7 +75,7 @@ GT7 PS5 の補足は次のとおり。
 
 「エンジン警告」（`IracingWindowsReadoutItemKey.EngineWarning.Root`、`iracing_windows_auto_engine_warning`）は、最後に受信した警告の名前を種類の定義順に「、」で連結して読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_ENGINE_WARNING_TEXT_DEFAULT`「{warnings}」）を使う。警告は変化するまで再通知されないため警告自体の鮮度は判定せず、テレメトリが未受信・受信から5秒超なら「エンジン警告はデータがありません」、警告がなければ「エンジン警告はありません」と読む。警告名は自動読み上げの詳細ペインで編集した文言ではなく既定の名称を使う。
 
-「インシデントポイント」（`IracingWindowsReadoutItemKey.IncidentPoint.Root`、`iracing_windows_auto_incident_point`）は、最後に受信したチームの累計（`teamIncidentCount`）を読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_INCIDENT_POINT_TEXT_DEFAULT`「インシデント {points}ポイント」）を使う。累計は変化するまで再通知されないため累計自体の鮮度は判定せず、テレメトリが未受信・受信から5秒超なら「インシデントポイントはデータがありません」と読む。音声認識の語句は「インシデント」「インシデントポイント」「インシデント数」。
+「インシデントポイント」（`IracingWindowsReadoutItemKey.IncidentPoint.Root`、`iracing_windows_auto_incident_point`）は、詳細ペインで選んだ対象（`IracingWindowsIncidentPointTarget`。既定はチームの `teamIncidentCount`）の最後に受信した累計を読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_INCIDENT_POINT_TEXT_DEFAULT`「インシデント {points}ポイント」）を使う。累計は変化するまで再通知されないため累計自体の鮮度は判定せず、テレメトリが未受信・受信から5秒超なら「インシデントポイントはデータがありません」と読む。音声認識の語句は「インシデント」「インシデントポイント」「インシデント数」。
 
 ### ACR Windows（3項目）
 

@@ -5,10 +5,17 @@
     <string name="incident_point_text_reset_to_default">デフォルトに戻す</string>
     <string name="incident_point_text_label">インシデントポイントの文言</string>
     <string name="incident_point_points_insert">{points}を挿入</string>
-    <string name="incident_point_points_placeholder_hint">{points} は現在の累計インシデントポイントに置き換わります（例: 4）</string>
+    <string name="incident_point_points_placeholder_hint">{points} は選んだ対象の累計インシデントポイントに置き換わります（例: 4）</string>
     <string name="incident_point_text_supporting">空欄のままなら読み上げません</string>
     <string name="incident_point_text_unavailable">この端末では音声合成を利用できないため、読み上げません</string>
     <string name="incident_point_text_preview">入力した文言を再生</string>
     <string name="incident_point_text_selected_icon">この文言を読み上げます</string>
     <string name="incident_point_text_unknown_placeholders">%1$s は置き換えられません。{points} を使用してください</string>
+    <string name="incident_point_target_label">読み上げる対象</string>
+    <string name="incident_point_target_my">自分</string>
+    <string name="incident_point_target_my_description">自分が受けたポイントだけ</string>
+    <string name="incident_point_target_driver">現在のドライバー</string>
+    <string name="incident_point_target_driver_description">いまチームの車を運転している人のポイント</string>
+    <string name="incident_point_target_team">チーム</string>
+    <string name="incident_point_target_team_description">チーム全員の合計</string>
 </resources>
