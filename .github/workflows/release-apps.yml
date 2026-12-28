@@ -25,6 +25,7 @@ jobs:
       contents: write
     outputs:
       version: ${{ steps.set-version.outputs.version }}
+      sha: ${{ steps.commit.outputs.sha }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,18 +52,28 @@ jobs:
           sed -i "s/^androidVersionCode=.*/androidVersionCode=$NEW_CODE/" gradle.properties
 
       - name: Commit version bump
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add gradle.properties
           git commit -m "chore: bump version to $VERSION_NAME [skip ci]"
           git push origin main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+  # MSI と起動確認の対象が食い違わないよう、どちらもバージョンバンプのコミットに固定する
   build-msi:
     needs: version-bump
     uses: ./.github/workflows/_build-windows-msi.yml
     with:
-      ref: main
+      ref: ${{ needs.version-bump.outputs.sha }}
+
+  # release の配布物が起動できない場合はリリースを作らない
+  desktop-startup-check:
+    needs: version-bump
+    uses: ./.github/workflows/_desktop-startup-check.yml
+    with:
+      ref: ${{ needs.version-bump.outputs.sha }}
 
   generate-baseline-profile:
     needs: version-bump
@@ -148,7 +159,7 @@ jobs:
     secrets: inherit
 
   create-release:
-    needs: [version-bump, build-msi, build-apk]
+    needs: [version-bump, build-msi, build-apk, desktop-startup-check]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
