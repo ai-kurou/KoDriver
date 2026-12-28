@@ -10,6 +10,7 @@ public enum class ManualReadoutItemCategory {
     DISTANCE,
     FORCE_FEEDBACK,
     ENGINE,
+    INCIDENT,
 }
 
 /**
@@ -55,6 +56,9 @@ public enum class ManualReadoutValueKind {
 
     /** 出ているエンジン警告の名前。 */
     ENGINE_WARNINGS,
+
+    /** チームのインシデントポイントの累計。 */
+    INCIDENT_POINTS,
 }
 
 /**

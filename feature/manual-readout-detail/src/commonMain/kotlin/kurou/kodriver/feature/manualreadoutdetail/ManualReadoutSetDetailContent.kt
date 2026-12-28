@@ -68,6 +68,8 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_no_items
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_percent_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_percent_insert
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_points_hint
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_points_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_set_missing
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_set_title
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_text_blank
@@ -311,6 +313,7 @@ private fun ManualReadoutValueKind.readsWheel(): Boolean =
         ManualReadoutValueKind.DISTANCE,
         ManualReadoutValueKind.FFB_OUTPUT,
         ManualReadoutValueKind.ENGINE_WARNINGS,
+        ManualReadoutValueKind.INCIDENT_POINTS,
         -> false
     }
 
@@ -339,8 +342,11 @@ private fun ManualReadoutValueKind.insertLabelResource(): StringResource =
         ManualReadoutValueKind.DISTANCE -> Res.string.manual_readout_distance_insert
 
         ManualReadoutValueKind.ENGINE_WARNINGS -> Res.string.manual_readout_engine_warnings_insert
+
+        ManualReadoutValueKind.INCIDENT_POINTS -> Res.string.manual_readout_points_insert
     }
 
+@Suppress("CyclomaticComplexMethod")
 private fun ManualReadoutValueKind.hintResource(): StringResource =
     when (this) {
         ManualReadoutValueKind.PERCENT -> Res.string.manual_readout_percent_hint
@@ -356,6 +362,7 @@ private fun ManualReadoutValueKind.hintResource(): StringResource =
         ManualReadoutValueKind.DISTANCE -> Res.string.manual_readout_distance_hint
         ManualReadoutValueKind.FFB_OUTPUT -> Res.string.manual_readout_ffb_output_hint
         ManualReadoutValueKind.ENGINE_WARNINGS -> Res.string.manual_readout_engine_warnings_hint
+        ManualReadoutValueKind.INCIDENT_POINTS -> Res.string.manual_readout_points_hint
     }
 
 @Composable

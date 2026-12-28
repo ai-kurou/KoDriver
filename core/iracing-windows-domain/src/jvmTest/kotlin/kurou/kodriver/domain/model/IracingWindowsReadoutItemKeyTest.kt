@@ -117,21 +117,26 @@ class IracingWindowsReadoutItemKeyTest {
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
             )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
+        assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)
+        assertEquals(
+            IracingWindowsReadoutItemKey.Flag.Root,
+            ReadoutItemKey.fromValue("iracing_windows_auto_flag"),
+        )
+    }
+
+    @Test
+    fun `手動読み上げ項目は定義順に登録される`() {
         assertEquals(
             listOf(
                 IracingWindowsReadoutItemKey.RemainingFuel.Root.value,
                 IracingWindowsReadoutItemKey.MyBestLap.Root.value,
                 IracingWindowsReadoutItemKey.EngineWarning.Root.value,
+                IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
             ),
             iracingWindowsReadoutSpec.manualReadout
                 ?.itemDefinitions
                 ?.keys
                 ?.toList(),
-        )
-        assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)
-        assertEquals(
-            IracingWindowsReadoutItemKey.Flag.Root,
-            ReadoutItemKey.fromValue("iracing_windows_auto_flag"),
         )
     }
 

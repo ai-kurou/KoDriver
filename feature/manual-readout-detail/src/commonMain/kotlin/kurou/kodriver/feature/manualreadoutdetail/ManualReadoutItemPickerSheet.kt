@@ -44,6 +44,7 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_engine
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_force_feedback
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_fuel
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_incident
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_time
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_tyre
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_category_virtual_energy
@@ -64,6 +65,7 @@ private fun ManualReadoutItemCategory.icon(): SymbolIcon =
         ManualReadoutItemCategory.DISTANCE -> MaterialSymbols.STRAIGHTEN
         ManualReadoutItemCategory.FORCE_FEEDBACK -> MaterialSymbols.VIBRATION
         ManualReadoutItemCategory.ENGINE -> MaterialSymbols.CAR_REPAIR
+        ManualReadoutItemCategory.INCIDENT -> MaterialSymbols.REPORT
     }
 
 internal fun ManualReadoutItemCategory.label(): StringResource =
@@ -76,6 +78,7 @@ internal fun ManualReadoutItemCategory.label(): StringResource =
         ManualReadoutItemCategory.DISTANCE -> Res.string.manual_readout_category_distance
         ManualReadoutItemCategory.FORCE_FEEDBACK -> Res.string.manual_readout_category_force_feedback
         ManualReadoutItemCategory.ENGINE -> Res.string.manual_readout_category_engine
+        ManualReadoutItemCategory.INCIDENT -> Res.string.manual_readout_category_incident
     }
 
 private fun manualReadoutItemDefinition(itemKey: String): ManualReadoutItemDefinition? =

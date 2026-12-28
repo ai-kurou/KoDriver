@@ -129,6 +129,7 @@ class AutoReadoutItemCategoryTest {
                 categoryDistance = Color(0xFF000006),
                 categoryForceFeedback = Color(0xFF000007),
                 categoryEngine = Color(0xFF000008),
+                categoryIncident = Color(0xFF000009),
             )
 
         val expected =
@@ -141,6 +142,7 @@ class AutoReadoutItemCategoryTest {
                 ManualReadoutItemCategory.DISTANCE to colors.categoryDistance,
                 ManualReadoutItemCategory.FORCE_FEEDBACK to colors.categoryForceFeedback,
                 ManualReadoutItemCategory.ENGINE to colors.categoryEngine,
+                ManualReadoutItemCategory.INCIDENT to colors.categoryIncident,
             )
         for ((category, color) in expected) {
             assertEquals(color, autoReadoutCategoryColor(category, colors), category.name)
@@ -159,7 +161,10 @@ class AutoReadoutItemCategoryTest {
         )
         assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.VehicleApproach.Root))
         assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.Flag.Root))
-        assertNull(autoReadoutItemCategory(IracingWindowsReadoutItemKey.IncidentPoint.Root))
+        assertEquals(
+            ManualReadoutItemCategory.INCIDENT,
+            autoReadoutItemCategory(IracingWindowsReadoutItemKey.IncidentPoint.Root),
+        )
         assertEquals(
             ManualReadoutItemCategory.ENGINE,
             autoReadoutItemCategory(IracingWindowsReadoutItemKey.EngineWarning.Root),
