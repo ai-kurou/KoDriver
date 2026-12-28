@@ -232,6 +232,9 @@ class IracingWindowsLayoutParserTest {
         memory.putInt(memory.bufferStart(3), 99)
         memory.putInt(memory.bufferStart(3) + 4, 7)
         assertEquals(7, parser.parse(memory)?.getInt("Lap"))
+        // 値だけが変わった場合は、同じ表で新しい値を読む。
+        memory.putInt(memory.bufferStart(3) + 4, 8)
+        assertEquals(8, parser.parse(memory)?.getInt("Lap"))
 
         // 並びだけが変わり、Lap の値の位置が入れ替わる。
         memory.putVariableHeader(
