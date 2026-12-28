@@ -591,4 +591,34 @@ class IracingWindowsNarratorViewModelTest {
             coVerify(exactly = 1) { processor.processIncidentPoint(third, listOf(event), order, queue, 1234L) }
             confirmVerified(processor)
         }
+
+    @Test
+    fun `手動のインシデントポイントは選んだ対象の最後に受信した値を読む`() =
+        runTest {
+            val key = IracingWindowsReadoutItemKey.IncidentPoint.Root
+            val data = IracingWindowsTelemetryData(0f, 0f, 0, 2, 1, 0f, 83f, 0f, 0.5f)
+            val incidents = IracingWindowsIncidentCountData(3, 0, 9)
+            val event = IracingWindowsManualReadoutText("インシデント 3ポイント", key)
+            val request = ManualReadoutItemRequest(Simulator.IracingWindows, key.value, playStartSound = false)
+            coEvery { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(incidents, emptyList(), order, queue, 1234L) } just Runs
+            coEvery {
+                processor.processManualReadout(event, data, 1234L, false, NarrationSource.VOICE)
+            } returns false
+            incidentTarget.value = IracingWindowsIncidentPointTarget.MY
+            createViewModel()
+
+            telemetry.emit(data)
+            incidentCounts.emit(incidents)
+            itemRequests.emit(request)
+
+            coVerify(exactly = 1) { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(incidents, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) {
+                processor.processManualReadout(event, data, 1234L, false, NarrationSource.VOICE)
+            }
+            confirmVerified(processor)
+        }
 }
