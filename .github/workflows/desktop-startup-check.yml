@@ -1,0 +1,79 @@
+name: Desktop Startup Check
+
+# release の配布物（ProGuard 適用後）が Windows で起動することを確認する（試作。#4256）。
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/desktop-startup-check.yml'
+      - 'app/desktopApp/**'
+      - 'gradle/libs.versions.toml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  startup-check:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      # Roborazzi のスナップショットファイル名が Windows のパス長上限を超えることがある。
+      - run: git config --global core.longpaths true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Build release distributable
+        run: ./gradlew :app:desktopApp:createReleaseDistributable
+
+      - name: Launch and check the app
+        shell: pwsh
+        timeout-minutes: 5
+        env:
+          # CI のエラーを本番の Sentry へ送らない
+          KODRIVER_DISABLE_SENTRY: 'true'
+          # ランナーには GPU がない
+          SKIKO_RENDER_API: SOFTWARE_FAST
+        run: |
+          New-Item -ItemType Directory -Force startup-logs | Out-Null
+          $app = Start-Process -PassThru `
+            -FilePath app/desktopApp/build/compose/binaries/main-release/app/KoDriver/KoDriver.exe `
+            -RedirectStandardOutput startup-logs/stdout.log `
+            -RedirectStandardError startup-logs/stderr.log
+          try {
+            $deadline = (Get-Date).AddSeconds(120)
+            $response = $null
+            while (-not $response) {
+              if ($app.HasExited) { throw "アプリが終了した（終了コード $($app.ExitCode)）" }
+              if ((Get-Date) -gt $deadline) { throw '120秒以内にサーバーが応答しなかった' }
+              try {
+                $response = Invoke-RestMethod -Uri http://127.0.0.1:8080/version -TimeoutSec 5
+              } catch {
+                Start-Sleep -Seconds 2
+              }
+            }
+            Write-Host "応答: version=$($response.version)"
+            # 起動直後に落ちないことを確認する
+            Start-Sleep -Seconds 30
+            if ($app.HasExited) { throw "応答後にアプリが終了した（終了コード $($app.ExitCode)）" }
+          } finally {
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+            Get-Content startup-logs/stdout.log, startup-logs/stderr.log -ErrorAction SilentlyContinue
+          }
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-startup-logs
+          path: startup-logs/
+          if-no-files-found: ignore
+          retention-days: 7

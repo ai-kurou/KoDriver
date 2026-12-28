@@ -74,6 +74,17 @@ private suspend fun startKoDriverServer(koin: Koin): KoDriverServer =
         server
     }
 
+private fun initSentry() {
+    Sentry.init { options ->
+        configureSentry(
+            options,
+            appPath = System.getProperty("jpackage.app-path"),
+            appVersion = APP_VERSION,
+            disableSentry = System.getenv("KODRIVER_DISABLE_SENTRY"),
+        )
+    }
+}
+
 /**
  * 多重起動するとサーバーのポート・ホットキー・読み上げが競合するため、2つ目以降は何もせず終了させる。
  * 起動を続ける場合は確保したロックを返し、続行できなければ `null` を返す。
@@ -143,9 +154,7 @@ private fun MainWindow(
 @OptIn(ExperimentalComposeUiApi::class)
 public fun main(args: Array<String>) {
     registerReadoutItemKeys()
-    Sentry.init { options ->
-        configureSentry(options, appPath = System.getProperty("jpackage.app-path"), appVersion = APP_VERSION)
-    }
+    initSentry()
     val singleInstanceLock = acquireSingleInstanceLock() ?: return
     // 二重起動した側が更新中のファイルを消さないよう、ロックの取得後に削除する
     cleanupStaleAppUpdateFiles()
