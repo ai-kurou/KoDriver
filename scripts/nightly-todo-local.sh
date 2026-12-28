@@ -144,10 +144,10 @@ schema='{"type":"object","additionalProperties":false,"properties":{"status":{"t
 
 exit_code=0
 # 実行するMacのユーザー設定（~/.claude/settings.json 等）・claude.ai コネクタを無人バッチに持ち込まないため、
-# プロジェクト・ローカルの設定源のみ読み込み、MCP は --mcp-config 指定のもの以外を使わない。
+# プロジェクトの設定源のみ読み込み（local はメインの作業ツリーの settings.local.json の許可ルールを引き継ぐため含めない）、MCP は --mcp-config 指定のもの以外を使わない。
 # CLAUDE.md と自動メモリは重複起票の判断に使うため --safe-mode は使わない。
 claude -p "${prompt}" \
-  --setting-sources project,local \
+  --setting-sources project \
   --strict-mcp-config \
   --allowedTools "${allowed_tools}" \
   --disallowedTools "Edit,Write,RemoteTrigger,CronCreate,SendMessage" \
