@@ -236,7 +236,7 @@ private class BannerFakes(
 private class FakeLmuBannerConnectionChecker(
     var isConnected: Boolean,
     var throwCount: Int = 0,
-) : LmuBannerConnectionChecker {
+) : LmuWindowsBannerConnectionChecker {
     override fun statusFlow() =
         flow {
             while (true) {
@@ -258,7 +258,7 @@ private class FakeLmuBannerConnectionChecker(
 private class FakeAceBannerConnectionChecker(
     var isConnected: Boolean,
     var throwCount: Int = 0,
-) : AceBannerConnectionChecker {
+) : AceWindowsBannerConnectionChecker {
     override fun statusFlow() =
         flow {
             while (true) {
@@ -280,7 +280,7 @@ private class FakeAceBannerConnectionChecker(
 private class FakeAcrBannerConnectionChecker(
     var isConnected: Boolean,
     var throwCount: Int = 0,
-) : AcrBannerConnectionChecker {
+) : AcrWindowsBannerConnectionChecker {
     override fun statusFlow() =
         flow {
             while (true) {
@@ -302,7 +302,7 @@ private class FakeAcrBannerConnectionChecker(
 private class FakeIracingBannerConnectionChecker(
     var isConnected: Boolean,
     var throwCount: Int = 0,
-) : IracingBannerConnectionChecker {
+) : IracingWindowsBannerConnectionChecker {
     override fun statusFlow() =
         flow {
             while (true) {

@@ -8,7 +8,7 @@ import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryPollingSou
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_PACKET_ID_STALE_THRESHOLD_MILLIS
+import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_PACKET_ID_STALE_THRESHOLD_MS
 import kurou.kodriver.domain.captureError
 import java.nio.ByteBuffer
 
@@ -45,7 +45,7 @@ internal class AceWindowsGraphicsSharedMemorySource(
     private val connectionMonitor =
         SharedMemoryConnectionMonitor(
             pollingSource = pollingSource,
-            staleThresholdMillis = ACE_WINDOWS_PACKET_ID_STALE_THRESHOLD_MILLIS,
+            staleThresholdMillis = ACE_WINDOWS_PACKET_ID_STALE_THRESHOLD_MS,
             readKey = { it.getInt(PACKET_ID_OFFSET) },
             currentTimeMs = currentTimeMs,
         )

@@ -127,7 +127,7 @@ internal class LmuWindowsManualReadoutComposer(
             }
 
             key == LmuWindowsReadoutItemKey.RemainingFuel.Root.value -> {
-                fuel?.exactPercent?.let { it / PERCENTAGE_SCALE }
+                fuel?.exactPercent?.let { it / PERCENT_SCALE }
             }
 
             else -> {
@@ -175,7 +175,7 @@ internal class LmuWindowsManualReadoutComposer(
     ): LmuWindowsManualReadoutValue? =
         worstTyreWheel(key, tyreWear)?.let { LmuWindowsManualReadoutValue.WheelRatio(it.value.value, it.key) }
             ?: worstBrakeWheel(key, brakeWear)?.let {
-                LmuWindowsManualReadoutValue.WheelRatio(it.value.remainingPercent / PERCENTAGE_SCALE, it.key)
+                LmuWindowsManualReadoutValue.WheelRatio(it.value.remainingPercent / PERCENT_SCALE, it.key)
             }
             ?: hottestTemperatureWheel(key, tyreTemperature, brakeTemperature)?.let {
                 LmuWindowsManualReadoutValue.WheelCelsius(it.value.value, it.key)
@@ -228,4 +228,4 @@ internal class LmuWindowsManualReadoutComposer(
         wheels.entries.filter { it.value.value.isFinite() }.maxByOrNull { it.value.value }
 }
 
-private const val PERCENTAGE_SCALE = 100.0
+private const val PERCENT_SCALE = 100.0

@@ -67,7 +67,7 @@ class AndroidSplashHostTest {
             }
         }
 
-        rule.mainClock.advanceTimeBy(ANDROID_SPLASH_START_TIMEOUT_MILLIS - 100)
+        rule.mainClock.advanceTimeBy(ANDROID_SPLASH_START_TIMEOUT_MS - 100)
         rule.onNodeWithContentDescription("KoDriver").assertIsDisplayed()
 
         rule.mainClock.advanceTimeBy(2_000)

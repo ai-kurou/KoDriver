@@ -20,12 +20,12 @@ class AceWindowsCarGapReadoutTextTest {
             "前方1.5秒、後方2.3秒",
             formatAceWindowsCarGapReadoutText(
                 ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT,
-                AceWindowsGapData(1.5f, 2.26f),
+                AceWindowsCarGapData(1.5f, 2.26f),
             ),
         )
         assertEquals(
             "前方12.0秒",
-            formatAceWindowsCarGapReadoutText(ACE_WINDOWS_CAR_GAP_AHEAD_CLAUSE, AceWindowsGapData(11.96f, 0.5f)),
+            formatAceWindowsCarGapReadoutText(ACE_WINDOWS_CAR_GAP_AHEAD_CLAUSE, AceWindowsCarGapData(11.96f, 0.5f)),
         )
     }
 
@@ -33,7 +33,7 @@ class AceWindowsCarGapReadoutTextTest {
     fun `節を含まない文言では数値のみを置換する`() {
         assertEquals(
             "1.5と2.3",
-            formatAceWindowsCarGapReadoutText("{ahead}と{behind}", AceWindowsGapData(1.5f, 2.3f)),
+            formatAceWindowsCarGapReadoutText("{ahead}と{behind}", AceWindowsCarGapData(1.5f, 2.3f)),
         )
     }
 
@@ -43,7 +43,7 @@ class AceWindowsCarGapReadoutTextTest {
             "前方1.5秒、後方2.3秒",
             formatAceWindowsCarGapReadoutText(
                 ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT,
-                AceWindowsGapData(-1.5f, -2.3f),
+                AceWindowsCarGapData(-1.5f, -2.3f),
             ),
         )
     }
@@ -55,7 +55,7 @@ class AceWindowsCarGapReadoutTextTest {
                 "前方車なし、後方車なし",
                 formatAceWindowsCarGapReadoutText(
                     ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT,
-                    AceWindowsGapData(value, value),
+                    AceWindowsCarGapData(value, value),
                 ),
             )
         }
@@ -65,15 +65,15 @@ class AceWindowsCarGapReadoutTextTest {
     fun `車なしの節を含まないプレースホルダーは なし に置換する`() {
         assertEquals(
             "なしと2.3",
-            formatAceWindowsCarGapReadoutText("{ahead}と{behind}", AceWindowsGapData(0f, 2.3f)),
+            formatAceWindowsCarGapReadoutText("{ahead}と{behind}", AceWindowsCarGapData(0f, 2.3f)),
         )
         assertEquals(
             "1.5となし",
-            formatAceWindowsCarGapReadoutText("{ahead}と{behind}", AceWindowsGapData(1.5f, Float.NaN)),
+            formatAceWindowsCarGapReadoutText("{ahead}と{behind}", AceWindowsCarGapData(1.5f, Float.NaN)),
         )
         assertEquals(
             "なしとなし",
-            formatAceWindowsCarGapReadoutText("{ahead}と{behind}", AceWindowsGapData(0f, 0f)),
+            formatAceWindowsCarGapReadoutText("{ahead}と{behind}", AceWindowsCarGapData(0f, 0f)),
         )
     }
 
@@ -83,14 +83,14 @@ class AceWindowsCarGapReadoutTextTest {
             "前方車なし、後方3.0秒",
             formatAceWindowsCarGapReadoutText(
                 ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT,
-                AceWindowsGapData(0f, 3f),
+                AceWindowsCarGapData(0f, 3f),
             ),
         )
         assertEquals(
             "前方3.0秒、後方車なし",
             formatAceWindowsCarGapReadoutText(
                 ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT,
-                AceWindowsGapData(3f, 0f),
+                AceWindowsCarGapData(3f, 0f),
             ),
         )
     }
@@ -99,7 +99,7 @@ class AceWindowsCarGapReadoutTextTest {
     fun `前後以外のトークンは置換せず未知プレースホルダーとして重複なしで返す`() {
         assertEquals(
             "前方1.0秒 {other} {other} {seconds}",
-            formatAceWindowsCarGapReadoutText("前方{ahead}秒 {other} {other} {seconds}", AceWindowsGapData(1f, 2f)),
+            formatAceWindowsCarGapReadoutText("前方{ahead}秒 {other} {other} {seconds}", AceWindowsCarGapData(1f, 2f)),
         )
         assertEquals(
             listOf("{other}", "{seconds}"),

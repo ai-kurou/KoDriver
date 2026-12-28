@@ -15,9 +15,9 @@ internal class LmuWindowsTyreTemperatureReadoutTextPreferencesRepositoryImpl(
         dataStore.saveProperty(text) { prefs, value -> prefs.copy(overheatReadoutText = value) }
     }
 
-    override fun observeColdReadoutText(): Flow<String> = dataStore.observeProperty { it.coldReadoutText }
+    override fun observeLowReadoutText(): Flow<String> = dataStore.observeProperty { it.lowReadoutText }
 
-    override suspend fun saveColdReadoutText(text: String) {
-        dataStore.saveProperty(text) { prefs, value -> prefs.copy(coldReadoutText = value) }
+    override suspend fun saveLowReadoutText(text: String) {
+        dataStore.saveProperty(text) { prefs, value -> prefs.copy(lowReadoutText = value) }
     }
 }

@@ -21,7 +21,7 @@ public fun shouldShowAndroidSplash(
 ): Boolean = shouldShowAndroidSplashOverlay(isRestored, alreadyShown, animatorDurationScale)
 
 /** OS のスプラッシュが外れた通知が届かなくても、この時間が過ぎたら演出を始める。 */
-internal const val ANDROID_SPLASH_START_TIMEOUT_MILLIS = 2_000L
+internal const val ANDROID_SPLASH_START_TIMEOUT_MS = 2_000L
 
 /**
  * Android アプリで、メイン画面の上に重ねるスプラッシュのオーバーレイ。[AppScreen] の `overlayContent` に渡す。
@@ -32,7 +32,7 @@ internal const val ANDROID_SPLASH_START_TIMEOUT_MILLIS = 2_000L
  *
  * 演出は [osSplashRemoved]（OS のスプラッシュが外れた）が true になってから始める。OS のスプラッシュは
  * メイン画面の初回描画後もしばらく残るため、先に始めると見えないまま終わってしまう。通知が届かない場合に備え、
- * [ANDROID_SPLASH_START_TIMEOUT_MILLIS] 後には始める。
+ * [ANDROID_SPLASH_START_TIMEOUT_MS] 後には始める。
  */
 @Composable
 public fun AndroidSplashHost(
@@ -44,7 +44,7 @@ public fun AndroidSplashHost(
     var timedOut by remember { mutableStateOf(false) }
     LaunchedEffect(show) {
         if (show) {
-            delay(ANDROID_SPLASH_START_TIMEOUT_MILLIS)
+            delay(ANDROID_SPLASH_START_TIMEOUT_MS)
             timedOut = true
         }
     }

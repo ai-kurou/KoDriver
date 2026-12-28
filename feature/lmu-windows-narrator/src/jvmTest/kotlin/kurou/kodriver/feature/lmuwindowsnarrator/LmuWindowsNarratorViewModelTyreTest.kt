@@ -5,7 +5,7 @@ package kurou.kodriver.feature.lmuwindowsnarrator
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.engine.LmuWindowsTyreCold
+import kurou.kodriver.domain.engine.LmuWindowsTyreLow
 import kurou.kodriver.domain.engine.LmuWindowsTyreOverheat
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -197,7 +197,7 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
             createViewModel(
                 tyreWearChannel = channel,
                 ttsEngine = tts,
-                tyreWearThresholdPercentage = 50,
+                tyreWearThresholdPercent = 50,
                 enabledOverrides = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to true),
             )
 
@@ -221,7 +221,7 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
             createViewModel(
                 tyreWearChannel = channel,
                 ttsEngine = tts,
-                tyreWearThresholdPercentage = 50,
+                tyreWearThresholdPercent = 50,
                 enabledOverrides = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to true),
             )
 
@@ -247,7 +247,7 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
             createViewModel(
                 tyreWearChannel = channel,
                 ttsEngine = tts,
-                tyreWearThresholdPercentage = 50,
+                tyreWearThresholdPercent = 50,
                 enabledOverrides = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to false),
             )
 
@@ -266,7 +266,7 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
             createViewModel(
                 tyreWearChannel = channel,
                 ttsEngine = tts,
-                tyreWearThresholdPercentage = 50,
+                tyreWearThresholdPercent = 50,
                 enabledOverrides = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to true),
                 currentTimeMs = { 123L },
             )
@@ -288,7 +288,7 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
         }
 
     @Test
-    fun `ガレージに遷移した瞬間に低温タイヤがあるとTyreColdを読み上げる`() =
+    fun `ガレージに遷移した瞬間に低温タイヤがあるとTyreLowを読み上げる`() =
         runTest(testDispatcher) {
             val channel = Channel<LmuWindowsTyreCarcassTemperatureData>(Channel.UNLIMITED)
             val flagChannel = Channel<LmuWindowsRaceFlagsData>(Channel.UNLIMITED)
@@ -306,7 +306,7 @@ internal class LmuWindowsNarratorViewModelTyreTest : LmuWindowsNarratorViewModel
 
             flagChannel.send(clearFlags(gamePhase = SessionPhase.GARAGE))
 
-            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreCold(55, WheelIndex.FRONT_LEFT, "タイヤを温めて")), spokenTexts)
+            assertEquals(listOf<SpeechEvent>(LmuWindowsTyreLow(55, WheelIndex.FRONT_LEFT, "タイヤを温めて")), spokenTexts)
         }
 
     @Test

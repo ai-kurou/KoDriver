@@ -13,13 +13,13 @@ LMUの4種類のフラッグ本文と車両接近開始時・継続時の左右�
 | フラッグ（4種） | `Flag.Root` / `Flag.BlueFlag` ほか | `LMU_WINDOWS_BLUE_FLAG_READOUT_TEXT_DEFAULT`（「ブルーフラッグ」）ほか3種 | なし | なし | 種別の有効状態 |
 | 車両接近 開始時（左右） | `VehicleApproach.Root` / `StartReadout` | `LMU_WINDOWS_VEHICLE_APPROACH_START_LEFT_READOUT_TEXT_DEFAULT`（「カーレフト」）、`..._START_RIGHT_...`（「カーライト」） | なし | `LMU_WINDOWS_VEHICLE_APPROACH_LONGITUDINAL_THRESHOLD_METERS_DEFAULT`（5.0m）、`..._LATERAL_THRESHOLD_METERS_DEFAULT`（5.0m）、`..._LATERAL_MINIMUM_METERS_DEFAULT`（1.0m）、`..._SKIP_FIRST_LAP_DEFAULT`（true） | 接近判定の距離条件 |
 | 車両接近 継続時（左右） | `VehicleApproach.Root` / `Sustained` | `LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAULT`（「キープライト」）、`..._SUSTAINED_RIGHT_...`（「キープレフト」） | なし | `LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT`（7秒） | 左側車両は左文言、右側車両は右文言 |
-| バーチャルエネルギー残量 | `RemainingVirtualEnergy.Root` / `WarningReadout` | `LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_READOUT_TEXT_DEFAULT`（「バーチャルエネルギーは残り{percent}%以下」） | `{percent}`（判定時の設定閾値に置換） | `LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_THRESHOLD_PERCENTAGE_DEFAULT`（30） | VEクラスのみ判定 |
-| 燃料残量 | `RemainingFuel.Root` / `WarningReadout` | `LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT`（「燃料は残り{percent}%」） | `{percent}`（判定時の設定閾値に置換） | `LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT`（30） | 燃料クラスのみ判定 |
-| タイヤ摩耗 | `TyreWear.Root` / `WarningReadout` | `LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT`（「タイヤ摩耗 {wheel} 残り{percent}%」） | `{wheel}`（最も摩耗した輪の輪名）・`{percent}`（その輪の実測残存率） | `LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT`（30） | 残存率が閾値以下 |
+| バーチャルエネルギー残量 | `RemainingVirtualEnergy.Root` / `WarningReadout` | `LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_READOUT_TEXT_DEFAULT`（「バーチャルエネルギーは残り{percent}%以下」） | `{percent}`（判定時の設定閾値に置換） | `LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_THRESHOLD_PERCENT_DEFAULT`（30） | VEクラスのみ判定 |
+| 燃料残量 | `RemainingFuel.Root` / `WarningReadout` | `LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT`（「燃料は残り{percent}%」） | `{percent}`（判定時の設定閾値に置換） | `LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT`（30） | 燃料クラスのみ判定 |
+| タイヤ摩耗 | `TyreWear.Root` / `WarningReadout` | `LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT`（「タイヤ摩耗 {wheel} 残り{percent}%」） | `{wheel}`（最も摩耗した輪の輪名）・`{percent}`（その輪の実測残存率） | `LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT`（30） | 残存率が閾値以下 |
 | ブレーキ摩耗 | `BrakeWear.Root` / `WarningReadout` | `LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT`（「ブレーキ摩耗 {wheel} 残り{percent}%」） | `{wheel}`（最も摩耗した輪の輪名）・`{percent}`（その輪の実測残量、四捨五入） | `LMU_WINDOWS_VEHICLE_CLASS_BRAKE_WEAR_LOW_THRESHOLD_PERCENT_*_DEFAULT`（各20） | いずれかの輪が閾値以下で1回。全輪が閾値超で再武装 |
 | ブレーキ過熱 | `BrakeTemperature.Root` / `WarningReadout` | `LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT`（「ブレーキ過熱 {wheel} {celsius}度」） | `{wheel}`（最も高温のブレーキの輪名）・`{celsius}`（その温度の四捨五入） | `LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_*_DEFAULT`（クラス別） | 全クラス共通の文言 |
 | タイヤ過熱 | `TyreTemperature.Root` / `OverheatWarning` | `LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT`（「タイヤ過熱 {wheel} {celsius}℃」） | `{wheel}`（判定時に最も高温の輪名）・`{celsius}`（その輪のカーカス温度を四捨五入） | 保存済みの高温閾値 | 過熱・解除判定は従来どおり |
-| タイヤ低温 | `TyreTemperature.Root` / `LowWarning` | `LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT`（「タイヤ低温 {wheel} {celsius}℃」） | `{wheel}`（判定時に最も低温の輪名）・`{celsius}`（その輪のカーカス温度を四捨五入） | 試聴は輪名「フロントレフト」・60℃固定 | 低温判定は従来どおり |
+| タイヤ低温 | `TyreTemperature.Root` / `LowWarning` | `LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT`（「タイヤ低温 {wheel} {celsius}℃」） | `{wheel}`（判定時に最も低温の輪名）・`{celsius}`（その輪のカーカス温度を四捨五入） | 試聴は輪名「フロントレフト」・60℃固定 | 低温判定は従来どおり |
 | 車両故障 オーバーヒート | `VehicleDamage.Root` / `Overheat` | `LMU_WINDOWS_VEHICLE_DAMAGE_OVERHEAT_READOUT_TEXT_DEFAULT`（「オーバーヒート」） | なし | なし | `Root` と `Overheat` の有効状態 |
 | 車両故障 部品脱落 | `VehicleDamage.Root` / `PartDetached` | `LMU_WINDOWS_VEHICLE_DAMAGE_PART_DETACHED_READOUT_TEXT_DEFAULT`（「部品脱落」） | なし | なし | `Root` と `PartDetached` の有効状態 |
 | 車両故障 タイヤ脱落 | `VehicleDamage.Root` / `TyreDetached` | `LMU_WINDOWS_VEHICLE_DAMAGE_TYRE_DETACHED_READOUT_TEXT_DEFAULT`（「タイヤ脱落」） | なし | なし | `Root` と `TyreDetached` の有効状態 |
@@ -113,7 +113,7 @@ JVM テストで未受信・項目無効の要求の発話とログ保存、別�
 手動判定時に `{percent}` を四捨五入した現在残量、`{celsius}` を四捨五入した項目ごとの最高温度、`{laptime}` をセッションの自己ベストラップタイム、`{laps}` をエネルギー・タイヤ摩耗の残り周回数へ置換し、イベントの `resolvedText` と `narratedText` に反映する。
 キュー待機中も解決済み文言を維持し、発話とテレメトリログは同じ文言になる。空白文言は発話せずスキップとしてログに残す。
 `readManualReadout` が最新値と受信から5秒以内の鮮度を確認し、項目キー・テンプレート・残存率・摂氏温度・ラップタイムms（データ無しは null）を
-`determineManualReadout` へ渡し、同UseCase内で既存の `PERCENTAGE_SCALE` により整数%へ四捨五入して連結する。
+`determineManualReadout` へ渡し、同UseCase内で既存の `PERCENT_SCALE` により整数%へ四捨五入して連結する。
 連結イベントを `processManualReadout` へ1回だけ渡す。先頭の対応項目のキーをイベントに使い、そのキーのキュー設定を true にする。
 手動はタブの操作・セットホットキー押下ともに自動読み上げスイッチを無視し、ユーザーのキュー設定に関係なく手動優先で読み上げる。自動の再生中は停止して先に読み、手動の再生中は末尾に並べる。手動の再生中に来た自動読み上げは、キュー無効なら破棄し、有効なら手動の後ろに並べる（優先度比較はしない）。
 開始音・文言・テレメトリログは既存経路を使い、自動警告の読み上げ済み状態は変えない。

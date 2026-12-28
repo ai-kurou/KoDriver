@@ -30,9 +30,9 @@ class AceWindowsSaveThresholdUseCasesTest {
             useCase = { SaveAceWindowsRemainingFuelLapsThresholdUseCase(it)(1) },
         )
         assertSaves<AceWindowsRemainingFuelPreferencesRepository>(
-            "SaveAceWindowsRemainingFuelThresholdPercentageUseCase",
-            save = { saveThresholdPercentage(45) },
-            useCase = { SaveAceWindowsRemainingFuelThresholdPercentageUseCase(it)(45) },
+            "SaveAceWindowsRemainingFuelThresholdPercentUseCase",
+            save = { saveThresholdPercent(45) },
+            useCase = { SaveAceWindowsRemainingFuelThresholdPercentUseCase(it)(45) },
         )
     }
 

@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
-import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
@@ -31,7 +31,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineW
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
-import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
@@ -81,7 +81,7 @@ internal data class IracingWindowsIncidentPointUseCases(
 internal data class IracingWindowsDrivingUseCases(
     val observeTelemetry: ObserveIracingWindowsTelemetryUseCase,
     val determineMyBestLap: DetermineIracingWindowsMyBestLapReadoutUseCase,
-    val observeRemainingFuelThreshold: ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase,
+    val observeRemainingFuelThreshold: ObserveIracingWindowsRemainingFuelThresholdPercentUseCase,
     val determineRemainingFuel: DetermineIracingWindowsRemainingFuelReadoutUseCase,
     val engineWarning: IracingWindowsEngineWarningUseCases,
     val incidentPoint: IracingWindowsIncidentPointUseCases,
@@ -159,13 +159,13 @@ internal class IracingWindowsNarratorViewModel(
                 IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT,
             )
 
-    private val remainingFuelThresholdPercentage =
+    private val remainingFuelThresholdPercent =
         drivingUseCases
             .observeRemainingFuelThreshold()
             .stateIn(
                 viewModelScope,
                 SharingStarted.Eagerly,
-                IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT,
+                IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT,
             )
 
     private var previousFlag: IracingWindowsFlagData? = null
@@ -273,7 +273,7 @@ internal class IracingWindowsNarratorViewModel(
                     drivingUseCases.determineRemainingFuel.determineRemainingFuel(
                         state = remainingFuelState,
                         telemetry = telemetry,
-                        thresholdPercentage = remainingFuelThresholdPercentage.value,
+                        thresholdPercent = remainingFuelThresholdPercent.value,
                         enabledStates = mergedEnabledStates.value,
                     )
                 remainingFuelState = decision.state

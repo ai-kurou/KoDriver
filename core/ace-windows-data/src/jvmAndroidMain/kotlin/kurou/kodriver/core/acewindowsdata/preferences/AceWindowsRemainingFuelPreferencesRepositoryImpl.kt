@@ -13,10 +13,10 @@ internal class AceWindowsRemainingFuelPreferencesRepositoryImpl(
         dataStore.updateData { AceWindowsRemainingFuelPreferences() }
     }
 
-    override fun observeThresholdPercentage(): Flow<Int> = dataStore.observeProperty { it.thresholdPercentage }
+    override fun observeThresholdPercent(): Flow<Int> = dataStore.observeProperty { it.thresholdPercent }
 
-    override suspend fun saveThresholdPercentage(percentage: Int) {
-        dataStore.saveProperty(percentage) { prefs, value -> prefs.copy(thresholdPercentage = value) }
+    override suspend fun saveThresholdPercent(percent: Int) {
+        dataStore.saveProperty(percent) { prefs, value -> prefs.copy(thresholdPercent = value) }
     }
 
     override fun observeReadoutText(): Flow<String> = dataStore.observeProperty { it.readoutText }

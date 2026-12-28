@@ -36,8 +36,8 @@ class TelemetryLogListPaneScreenshotTest {
                 KoDriverTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
-                            TelemetryLogListPane(
-                                uiState = previewTelemetryLogListUiState,
+                            OtherLogListPane(
+                                uiState = previewOtherLogListUiState,
                             )
                         }
                     }
@@ -54,8 +54,8 @@ class TelemetryLogListPaneScreenshotTest {
                 KoDriverTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
-                            TelemetryLogListPane(
-                                uiState = previewTelemetryLogListUiState,
+                            OtherLogListPane(
+                                uiState = previewOtherLogListUiState,
                             )
                         }
                     }
@@ -74,8 +74,8 @@ class TelemetryLogListPaneScreenshotTest {
                 KoDriverTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(360.dp, 480.dp)) {
-                            TelemetryLogListPane(
-                                uiState = TelemetryLogListUiState(logs = narrationSourceTelemetryLogs),
+                            OtherLogListPane(
+                                uiState = OtherLogListUiState(logs = narrationSourceTelemetryLogs),
                             )
                         }
                     }
@@ -92,7 +92,7 @@ class TelemetryLogListPaneScreenshotTest {
                 KoDriverTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
-                            TelemetryLogListPane()
+                            OtherLogListPane()
                         }
                     }
                 }
@@ -122,23 +122,23 @@ class TelemetryLogListPaneScreenshotTest {
     fun `新着ログボタン表示`() =
         composeScreenshotTest {
             mainClock.autoAdvance = false
-            val uiState = mutableStateOf(TelemetryLogListUiState(logs = manyTelemetryLogs))
+            val uiState = mutableStateOf(OtherLogListUiState(logs = manyTelemetryLogs))
             setContent {
                 KoDriverTheme {
                     Surface {
                         Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
-                            TelemetryLogListPane(
+                            OtherLogListPane(
                                 uiState = uiState.value,
                             )
                         }
                     }
                 }
             }
-            mainClock.advanceTimeBy(NEW_LOGS_BUTTON_ANIMATION_DURATION_MILLIS)
+            mainClock.advanceTimeBy(NEW_LOGS_BUTTON_ANIMATION_DURATION_MS)
             waitForIdle()
 
             onNodeWithTag(TELEMETRY_LOG_LIST_TEST_TAG).performScrollToIndex(SCROLL_TARGET_INDEX)
-            mainClock.advanceTimeBy(NEW_LOGS_BUTTON_ANIMATION_DURATION_MILLIS)
+            mainClock.advanceTimeBy(NEW_LOGS_BUTTON_ANIMATION_DURATION_MS)
             waitForIdle()
 
             uiState.value =
@@ -152,14 +152,14 @@ class TelemetryLogListPaneScreenshotTest {
                         ) + manyTelemetryLogs,
                 )
             waitForIdle()
-            mainClock.advanceTimeBy(NEW_LOGS_BUTTON_ANIMATION_DURATION_MILLIS)
+            mainClock.advanceTimeBy(NEW_LOGS_BUTTON_ANIMATION_DURATION_MS)
             waitForIdle()
 
             onRoot().captureRoboImage()
         }
 }
 
-private const val NEW_LOGS_BUTTON_ANIMATION_DURATION_MILLIS = 500L
+private const val NEW_LOGS_BUTTON_ANIMATION_DURATION_MS = 500L
 private const val NEW_LOG_ID = 100L
 private const val SCROLL_TARGET_INDEX = 15
 

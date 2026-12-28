@@ -1,6 +1,6 @@
 package kurou.kodriver.domain.acewindows.usecase
 
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemName
 import kurou.kodriver.domain.engine.AceWindowsManualReadoutText
 import kurou.kodriver.domain.model.AceWindowsManualReadoutItem
@@ -68,14 +68,14 @@ class DetermineAceWindowsManualReadoutUseCaseTest {
     fun `手動前後車ギャップは文言とデータなしと空欄を扱い状態を維持する`() {
         val key = AceWindowsReadoutItemKey.CarGap.Root.value
         val state = AceWindowsNarratorState(vehicleApproaching = true)
-        val gap = AceWindowsGapData(1.5f, -2.34f)
+        val gap = AceWindowsCarGapData(1.5f, -2.34f)
         listOf(
             AceWindowsManualReadoutItem(key, "前方{ahead}秒、後方{behind}秒 {other}", null, gap) to "前方1.5秒、後方2.3秒 {other}",
             AceWindowsManualReadoutItem(
                 key,
                 "前方{ahead}秒、後方{behind}秒",
                 null,
-                AceWindowsGapData(0f, 0f),
+                AceWindowsCarGapData(0f, 0f),
             ) to "前方車なし、後方車なし",
             AceWindowsManualReadoutItem(key, "前方{ahead}秒、後方{behind}秒", null, null) to "前後車とのギャップはデータがありません",
             AceWindowsManualReadoutItem(key, "", null, null) to "",

@@ -63,7 +63,7 @@ class AndroidSplashOverlayTest {
         rule.onNodeWithContentDescription("KoDriver").assertExists()
         assertEquals(0, finishedCount)
 
-        rule.mainClock.advanceTimeBy((ANDROID_SPLASH_SHINE_MILLIS + ANDROID_SPLASH_FADE_MILLIS + 100).toLong())
+        rule.mainClock.advanceTimeBy((ANDROID_SPLASH_SHINE_MS + ANDROID_SPLASH_FADE_MS + 100).toLong())
         rule.waitForIdle()
 
         assertEquals(1, finishedCount)

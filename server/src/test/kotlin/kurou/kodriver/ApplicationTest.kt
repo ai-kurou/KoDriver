@@ -17,13 +17,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.withTimeout
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsNearbyVehicleData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
@@ -31,23 +31,23 @@ import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusType
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
-import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsCarGapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
-import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsOverallPositionRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsStatusRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsTyreCarcassTemperatureRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsCarGapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsOverallPositionUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
@@ -1795,7 +1795,7 @@ class ApplicationTest {
     @Test
     fun `ACE自己ベストラップをJSONでWebSocketへ送信する`() =
         testApplication {
-            val repository = FakeAceWindowsBestLapTimeRepository()
+            val repository = FakeAceWindowsMyBestLapRepository()
             application {
                 module(
                     KoDriverServerUseCases(
@@ -1855,7 +1855,7 @@ class ApplicationTest {
                         iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
-                                observeAceWindowsBestLapTime = ObserveAceWindowsBestLapTimeUseCase(repository),
+                                observeAceWindowsMyBestLap = ObserveAceWindowsMyBestLapUseCase(repository),
                             ),
                     ),
                 )
@@ -1963,7 +1963,7 @@ class ApplicationTest {
     @Test
     fun `ACEの前後ギャップをJSONでWebSocketへ送信する`() =
         testApplication {
-            val repository = FakeAceWindowsGapRepository()
+            val repository = FakeAceWindowsCarGapRepository()
             application {
                 module(
                     KoDriverServerUseCases(
@@ -2023,7 +2023,7 @@ class ApplicationTest {
                         iracingWindows = emptyIracingWindowsServerUseCases(),
                         aceWindows =
                             emptyAceWindowsServerUseCases().copy(
-                                observeAceWindowsGap = ObserveAceWindowsGapUseCase(repository),
+                                observeAceWindowsCarGap = ObserveAceWindowsCarGapUseCase(repository),
                             ),
                     ),
                 )
@@ -2033,8 +2033,8 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/ace_windows/car_gap") {
-                    repository.emit(aceGapData)
-                    repository.emit(aceGapData)
+                    repository.emit(aceCarGapData)
+                    repository.emit(aceCarGapData)
 
                     val message = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
                     val repeatedMessage = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
@@ -2685,8 +2685,8 @@ class ApplicationTest {
                             EmptyAceWindowsTyreCarcassTemperatureRepository
                         }
                         single<AceWindowsVehicleApproachRepository> { EmptyAceWindowsVehicleApproachRepository }
-                        single<AceWindowsBestLapTimeRepository> { EmptyAceWindowsBestLapTimeRepository }
-                        single<AceWindowsGapRepository> { EmptyAceWindowsGapRepository }
+                        single<AceWindowsMyBestLapRepository> { EmptyAceWindowsMyBestLapRepository }
+                        single<AceWindowsCarGapRepository> { EmptyAceWindowsCarGapRepository }
                         single<AceWindowsOverallPositionRepository> { EmptyAceWindowsOverallPositionRepository }
                         single<AceWindowsFfbClippingRepository> { EmptyAceWindowsFfbClippingRepository }
                         single<AceWindowsRemainingFuelLapsRepository> {
@@ -3170,8 +3170,8 @@ private object EmptyAceWindowsVehicleApproachRepository : AceWindowsVehicleAppro
     override fun vehicleApproachStream(): Flow<AceWindowsVehicleApproachData> = emptyFlow()
 }
 
-private object EmptyAceWindowsBestLapTimeRepository : AceWindowsBestLapTimeRepository {
-    override fun bestLapTimeStream(): Flow<AceWindowsBestLapTimeData> = emptyFlow()
+private object EmptyAceWindowsMyBestLapRepository : AceWindowsMyBestLapRepository {
+    override fun myBestLapStream(): Flow<AceWindowsMyBestLapData> = emptyFlow()
 }
 
 private object EmptyAceWindowsRemainingFuelLapsRepository : AceWindowsRemainingFuelLapsRepository {
@@ -3193,17 +3193,17 @@ private val aceVehicleApproachData =
 
 private const val ACE_VEHICLE_APPROACH_JSON = """{"nearbyVehicles":[{"distanceMeters":12.5}]}"""
 
-private class FakeAceWindowsBestLapTimeRepository : AceWindowsBestLapTimeRepository {
-    private val channel = Channel<AceWindowsBestLapTimeData>(capacity = Channel.UNLIMITED)
+private class FakeAceWindowsMyBestLapRepository : AceWindowsMyBestLapRepository {
+    private val channel = Channel<AceWindowsMyBestLapData>(capacity = Channel.UNLIMITED)
 
-    override fun bestLapTimeStream(): Flow<AceWindowsBestLapTimeData> = channel.receiveAsFlow()
+    override fun myBestLapStream(): Flow<AceWindowsMyBestLapData> = channel.receiveAsFlow()
 
-    fun emit(data: AceWindowsBestLapTimeData) {
+    fun emit(data: AceWindowsMyBestLapData) {
         channel.trySend(data).getOrThrow()
     }
 }
 
-private val aceBestLapTimeData = AceWindowsBestLapTimeData(bestLapTimeMs = 95_123, currentLap = 3)
+private val aceBestLapTimeData = AceWindowsMyBestLapData(bestLapTimeMs = 95_123, currentLap = 3)
 
 private const val ACE_BEST_LAP_TIME_JSON = """{"bestLapTimeMs":95123,"currentLap":3}"""
 
@@ -3340,8 +3340,8 @@ private const val CLASS_CAR_GAP_JSON_1 =
 private const val CLASS_CAR_GAP_JSON_2 =
     """{"gapAheadSeconds":null,"gapBehindSeconds":3.0,"classPosition":1,"classVehicleCount":4}"""
 
-private object EmptyAceWindowsGapRepository : AceWindowsGapRepository {
-    override fun gapStream(): Flow<AceWindowsGapData> = emptyFlow()
+private object EmptyAceWindowsCarGapRepository : AceWindowsCarGapRepository {
+    override fun carGapStream(): Flow<AceWindowsCarGapData> = emptyFlow()
 }
 
 private object EmptyAceWindowsOverallPositionRepository : AceWindowsOverallPositionRepository {
@@ -3362,17 +3362,17 @@ private class FakeAceWindowsFfbClippingRepository : AceWindowsFfbClippingReposit
     }
 }
 
-private class FakeAceWindowsGapRepository : AceWindowsGapRepository {
-    private val channel = Channel<AceWindowsGapData>(capacity = Channel.UNLIMITED)
+private class FakeAceWindowsCarGapRepository : AceWindowsCarGapRepository {
+    private val channel = Channel<AceWindowsCarGapData>(capacity = Channel.UNLIMITED)
 
-    override fun gapStream(): Flow<AceWindowsGapData> = channel.receiveAsFlow()
+    override fun carGapStream(): Flow<AceWindowsCarGapData> = channel.receiveAsFlow()
 
-    fun emit(data: AceWindowsGapData) {
+    fun emit(data: AceWindowsCarGapData) {
         channel.trySend(data).getOrThrow()
     }
 }
 
-private val aceGapData = AceWindowsGapData(gapAheadSeconds = -1.5f, gapBehindSeconds = 2.25f)
+private val aceCarGapData = AceWindowsCarGapData(gapAheadSeconds = -1.5f, gapBehindSeconds = 2.25f)
 
 private const val ACE_GAP_JSON =
     """{"gapAheadSeconds":-1.5,"gapBehindSeconds":2.25,"debugActiveCars":null,"debugRawWords":[]}"""

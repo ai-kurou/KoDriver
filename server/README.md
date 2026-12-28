@@ -38,9 +38,9 @@ Android の `WebSocketLmuWindowsRepository` は `/ws/lmu_windows/telemetry` か�
 | `/ws/ace_windows/brake_temperature` | `ObserveAceWindowsBrakeTemperatureUseCase`（`AceWindowsBrakeTemperatureRepository`） | `AceWindowsBrakeTemperatureData`（同一値も継続配信） |
 | `/ws/ace_windows/tyre_carcass_temperature` | `ObserveAceWindowsTyreCarcassTemperatureUseCase`（`AceWindowsTyreCarcassTemperatureRepository`） | `AceWindowsTyreCarcassTemperatureData`（同一値も継続配信） |
 | `/ws/ace_windows/vehicle_approach` | `ObserveAceWindowsVehicleApproachUseCase`（`AceWindowsVehicleApproachRepository`） | `AceWindowsVehicleApproachData` |
-| `/ws/ace_windows/my_best_lap` | `ObserveAceWindowsBestLapTimeUseCase`（`AceWindowsBestLapTimeRepository`） | `AceWindowsBestLapTimeData` |
+| `/ws/ace_windows/my_best_lap` | `ObserveAceWindowsMyBestLapUseCase`（`AceWindowsMyBestLapRepository`） | `AceWindowsMyBestLapData` |
 | `/ws/ace_windows/remaining_fuel_laps` | `ObserveAceWindowsRemainingFuelLapsUseCase`（`AceWindowsRemainingFuelLapsRepository`） | `AceWindowsRemainingFuelLapsData`（同一値も継続配信） |
-| `/ws/ace_windows/car_gap` | `ObserveAceWindowsGapUseCase`（`AceWindowsGapRepository`） | `AceWindowsGapData`（同一値も継続配信） |
+| `/ws/ace_windows/car_gap` | `ObserveAceWindowsCarGapUseCase`（`AceWindowsCarGapRepository`） | `AceWindowsCarGapData`（同一値も継続配信） |
 | `/ws/ace_windows/overall_position` | `ObserveAceWindowsOverallPositionUseCase`（`AceWindowsOverallPositionRepository`） | `AceWindowsOverallPositionData`（同一値も継続配信） |
 | `/ws/ace_windows/ffb_clipping` | `ObserveAceWindowsFfbClippingUseCase`（`AceWindowsFfbClippingRepository`） | `AceWindowsFfbClippingData` |
 

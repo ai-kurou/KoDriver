@@ -1,6 +1,6 @@
 package kurou.kodriver.domain.acewindows.usecase
 
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.engine.AceWindowsMyBestLap
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
@@ -172,8 +172,8 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
     @Test
     fun `手動自己ベストラップの現在値は未受信と未計測をデータなしとして扱う`() {
         assertEquals(null, useCase.currentBestLapTimeMs(null))
-        assertEquals(null, useCase.currentBestLapTimeMs(AceWindowsBestLapTimeData(0)))
-        assertEquals(83_456, useCase.currentBestLapTimeMs(AceWindowsBestLapTimeData(83_456)))
+        assertEquals(null, useCase.currentBestLapTimeMs(AceWindowsMyBestLapData(0)))
+        assertEquals(83_456, useCase.currentBestLapTimeMs(AceWindowsMyBestLapData(83_456)))
     }
 
     @Test
@@ -191,11 +191,11 @@ class DetermineAceWindowsMyBestLapReadoutUseCaseTest {
     private fun bestLapTime(
         bestLapTimeMs: Int,
         currentLap: Int = 0,
-    ) = AceWindowsBestLapTimeData(bestLapTimeMs = bestLapTimeMs, currentLap = currentLap)
+    ) = AceWindowsMyBestLapData(bestLapTimeMs = bestLapTimeMs, currentLap = currentLap)
 
     private fun myBestLapSettings(enabledOverrides: Map<ReadoutItemKey, Boolean> = emptyMap()) =
         AceWindowsNarratorReadoutSettings(
             enabledStates = mapOf(AceWindowsReadoutItemKey.MyBestLap.Root to true) + enabledOverrides,
-            remainingFuelThresholdPercentage = 0,
+            remainingFuelThresholdPercent = 0,
         )
 }

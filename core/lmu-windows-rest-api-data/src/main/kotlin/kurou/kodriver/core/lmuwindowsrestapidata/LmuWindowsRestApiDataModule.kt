@@ -10,7 +10,7 @@ import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
-private const val REQUEST_TIMEOUT_MILLIS = 2_000L
+private const val REQUEST_TIMEOUT_MS = 2_000L
 
 /** LMU 内蔵 REST API 用の HttpClient を他の HttpClient と区別するための Koin 修飾子。 */
 private val lmuRestApiHttpClient = named("lmuWindowsRestApiHttpClient")
@@ -28,7 +28,7 @@ public val lmuWindowsRestApiDataModule: Module =
         single(lmuRestApiHttpClient) {
             HttpClient(OkHttp) {
                 install(HttpTimeout) {
-                    requestTimeoutMillis = REQUEST_TIMEOUT_MILLIS
+                    requestTimeoutMillis = REQUEST_TIMEOUT_MS
                 }
             }
         }

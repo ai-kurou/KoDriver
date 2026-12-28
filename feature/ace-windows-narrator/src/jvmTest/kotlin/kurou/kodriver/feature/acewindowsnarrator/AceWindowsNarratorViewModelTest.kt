@@ -34,27 +34,27 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsNearbyVehicleData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemTextDefault
-import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperaturePreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsCarGapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
-import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelPreferencesRepository
@@ -63,26 +63,26 @@ import kurou.kodriver.domain.acewindows.repository.AceWindowsTyreTemperaturePref
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachPreferencesRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeTemperatureReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFfbClippingReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsRaceFlagReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsVehicleReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreTemperatureReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsCarGapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreCarcassTemperatureUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreTemperatureHighThresholdUseCase
@@ -183,7 +183,7 @@ class AceWindowsNarratorViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    private val bestLapTimeRepository: AceWindowsBestLapTimeRepository = mockk()
+    private val bestLapTimeRepository: AceWindowsMyBestLapRepository = mockk()
 
     private val fuelRepository: AceWindowsFuelRepository = mockk()
 
@@ -217,7 +217,7 @@ class AceWindowsNarratorViewModelTest {
 
     private val vehicleApproachRepository: AceWindowsVehicleApproachRepository = mockk()
 
-    private val gapRepository: AceWindowsGapRepository = mockk()
+    private val gapRepository: AceWindowsCarGapRepository = mockk()
 
     private val vehicleApproachPreferencesRepository: AceWindowsVehicleApproachPreferencesRepository = mockk()
 
@@ -237,10 +237,10 @@ class AceWindowsNarratorViewModelTest {
         NarratorUseCases(
             DetermineAceWindowsMyBestLapReadoutUseCase(),
             DetermineAceWindowsFuelReadoutUseCase(),
-            DetermineAceWindowsRaceFlagReadoutUseCase(),
-            DetermineAceWindowsTyreReadoutUseCase(),
-            DetermineAceWindowsBrakeReadoutUseCase(),
-            DetermineAceWindowsVehicleReadoutUseCase(),
+            DetermineAceWindowsFlagReadoutUseCase(),
+            DetermineAceWindowsTyreTemperatureReadoutUseCase(),
+            DetermineAceWindowsBrakeTemperatureReadoutUseCase(),
+            DetermineAceWindowsVehicleApproachReadoutUseCase(),
             DetermineAceWindowsFfbClippingReadoutUseCase(),
             DetermineAceWindowsManualReadoutUseCase(),
         )
@@ -252,8 +252,8 @@ class AceWindowsNarratorViewModelTest {
         flagChannel: Channel<AceWindowsFlagData> = Channel(Channel.UNLIMITED),
         tyreCarcassTemperatureChannel: Channel<AceWindowsTyreCarcassTemperatureData> = Channel(Channel.UNLIMITED),
         vehicleApproachChannel: Channel<AceWindowsVehicleApproachData> = Channel(Channel.UNLIMITED),
-        gapChannel: Channel<AceWindowsGapData> = Channel(Channel.UNLIMITED),
-        bestLapTimeChannel: Channel<AceWindowsBestLapTimeData> = Channel(Channel.UNLIMITED),
+        gapChannel: Channel<AceWindowsCarGapData> = Channel(Channel.UNLIMITED),
+        bestLapTimeChannel: Channel<AceWindowsMyBestLapData> = Channel(Channel.UNLIMITED),
         remainingFuelLapsChannel: Channel<AceWindowsRemainingFuelLapsData> = Channel(Channel.UNLIMITED),
         brakeTemperatureChannel: Channel<AceWindowsBrakeTemperatureData> = Channel(Channel.UNLIMITED),
         ffbClippingChannel: Channel<AceWindowsFfbClippingData> = Channel(Channel.UNLIMITED),
@@ -272,8 +272,8 @@ class AceWindowsNarratorViewModelTest {
             brakeTemperatureRepository.brakeTemperatureStream()
         } returns brakeTemperatureChannel.receiveAsFlow()
         every { ffbClippingRepository.ffbClippingStream() } returns ffbClippingChannel.receiveAsFlow()
-        every { gapRepository.gapStream() } returns gapChannel.receiveAsFlow()
-        every { bestLapTimeRepository.bestLapTimeStream() } returns bestLapTimeChannel.receiveAsFlow()
+        every { gapRepository.carGapStream() } returns gapChannel.receiveAsFlow()
+        every { bestLapTimeRepository.myBestLapStream() } returns bestLapTimeChannel.receiveAsFlow()
         every {
             remainingFuelLapsRepository.remainingFuelLapsStream()
         } returns remainingFuelLapsChannel.receiveAsFlow()
@@ -295,13 +295,13 @@ class AceWindowsNarratorViewModelTest {
             narratorUseCases = narratorUseCases(),
             myBestLapUseCases =
                 MyBestLapUseCases(
-                    observeBestLapTime = ObserveAceWindowsBestLapTimeUseCase(bestLapTimeRepository),
+                    observeBestLapTime = ObserveAceWindowsMyBestLapUseCase(bestLapTimeRepository),
                 ),
             remainingFuelUseCases =
                 RemainingFuelUseCases(
                     observeAceWindowsFuel = ObserveAceWindowsFuelUseCase(fuelRepository),
-                    observeThresholdPercentage =
-                        ObserveAceWindowsRemainingFuelThresholdPercentageUseCase(remainingFuelPreferencesRepository),
+                    observeThresholdPercent =
+                        ObserveAceWindowsRemainingFuelThresholdPercentUseCase(remainingFuelPreferencesRepository),
                 ),
             remainingFuelLapsUseCases =
                 RemainingFuelLapsUseCases(
@@ -344,7 +344,7 @@ class AceWindowsNarratorViewModelTest {
                         ObserveAceWindowsVehicleApproachEnabledStatesUseCase(vehicleApproachPreferencesRepository),
                     thresholds = AceWindowsVehicleApproachThresholdsUseCases(vehicleApproachPreferencesRepository),
                 ),
-            carGapUseCases = CarGapUseCases(ObserveAceWindowsGapUseCase(gapRepository)),
+            carGapUseCases = CarGapUseCases(ObserveAceWindowsCarGapUseCase(gapRepository)),
             brakeTemperatureUseCases = createBrakeTemperatureUseCases(),
             ffbClippingUseCases = FfbClippingUseCases(ObserveAceWindowsFfbClippingUseCase(ffbClippingRepository)),
             eventProcessor =
@@ -369,7 +369,7 @@ class AceWindowsNarratorViewModelTest {
     @Test
     fun `ViewModelのスコープ終了で手動とデバッグの要求購読を解除する`() =
         runTest(testDispatcher) {
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             val viewModel = createViewModel(Channel(Channel.UNLIMITED), ttsEngine)
             try {
                 runCurrent()
@@ -406,7 +406,7 @@ class AceWindowsNarratorViewModelTest {
             val event = AceWindowsManualReadoutText(key, text, text)
             val json = slot<String>()
             manualSets.update { emptyList() }
-            stubReadoutDefaults(thresholdPercentage = 30, queueEnabledOverrides = mapOf(key to false))
+            stubReadoutDefaults(thresholdPercent = 30, queueEnabledOverrides = mapOf(key to false))
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(event, false, true) } just Runs
             coEvery {
@@ -427,7 +427,7 @@ class AceWindowsNarratorViewModelTest {
             } answers {
                 json.captured = firstArg<NewTelemetryLog>().telemetryJson
             }
-            val bestLapChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
+            val bestLapChannel = Channel<AceWindowsMyBestLapData>(Channel.UNLIMITED)
             val viewModel =
                 createViewModel(
                     Channel(Channel.UNLIMITED),
@@ -437,7 +437,7 @@ class AceWindowsNarratorViewModelTest {
                 )
             try {
                 runCurrent()
-                bestLapChannel.send(AceWindowsBestLapTimeData(83_456))
+                bestLapChannel.send(AceWindowsMyBestLapData(83_456))
                 runCurrent()
                 manualItemRequests.emit(ManualReadoutItemRequest(Simulator.AceWindows, itemKey.value))
                 runCurrent()
@@ -471,7 +471,7 @@ class AceWindowsNarratorViewModelTest {
             val event = AceWindowsManualReadoutText(key, text, text)
             val json = slot<String>()
             manualSets.update { emptyList() }
-            stubReadoutDefaults(thresholdPercentage = 30, queueEnabledOverrides = mapOf(key to false))
+            stubReadoutDefaults(thresholdPercent = 30, queueEnabledOverrides = mapOf(key to false))
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(event, false, true, false) } just Runs
             coEvery {
@@ -492,7 +492,7 @@ class AceWindowsNarratorViewModelTest {
             } answers {
                 json.captured = firstArg<NewTelemetryLog>().telemetryJson
             }
-            val bestLapChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
+            val bestLapChannel = Channel<AceWindowsMyBestLapData>(Channel.UNLIMITED)
             val viewModel =
                 createViewModel(
                     Channel(Channel.UNLIMITED),
@@ -502,7 +502,7 @@ class AceWindowsNarratorViewModelTest {
                 )
             try {
                 runCurrent()
-                bestLapChannel.send(AceWindowsBestLapTimeData(83_456))
+                bestLapChannel.send(AceWindowsMyBestLapData(83_456))
                 runCurrent()
                 val request =
                     ManualReadoutItemRequest(
@@ -538,13 +538,13 @@ class AceWindowsNarratorViewModelTest {
     @Test
     fun `音声の項目依頼はACE以外のシミュレーター宛てなら読まない`() =
         runTest(testDispatcher) {
-            val bestLapChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
-            stubReadoutDefaults(thresholdPercentage = 30)
+            val bestLapChannel = Channel<AceWindowsMyBestLapData>(Channel.UNLIMITED)
+            stubReadoutDefaults(thresholdPercent = 30)
             val viewModel =
                 createViewModel(Channel(Channel.UNLIMITED), ttsEngine, bestLapTimeChannel = bestLapChannel)
             try {
                 runCurrent()
-                bestLapChannel.send(AceWindowsBestLapTimeData(83_456))
+                bestLapChannel.send(AceWindowsMyBestLapData(83_456))
                 runCurrent()
                 manualItemRequests.emit(
                     ManualReadoutItemRequest(Simulator.LmuWindows, AceWindowsReadoutItemKey.MyBestLap.Root.value),
@@ -565,7 +565,7 @@ class AceWindowsNarratorViewModelTest {
             val text = aceWindowsManualReadoutItemTextDefault(itemKey.value).replace("{laptime}", "1分23秒456")
             val event = AceWindowsManualReadoutText(key, text, text)
             val json = slot<String>()
-            stubReadoutDefaults(thresholdPercentage = 30, queueEnabledOverrides = mapOf(key to false))
+            stubReadoutDefaults(thresholdPercent = 30, queueEnabledOverrides = mapOf(key to false))
             var failing = true
             every { ttsEngine.currentReadoutItemKey } returns null
             every { ttsEngine.speak(event, false, true) } answers {
@@ -593,7 +593,7 @@ class AceWindowsNarratorViewModelTest {
             val captured = slot<Throwable>()
             mockkStatic(errorCapture)
             every { captureError(capture(captured)) } returns Unit
-            val bestLapChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
+            val bestLapChannel = Channel<AceWindowsMyBestLapData>(Channel.UNLIMITED)
             val viewModel =
                 createViewModel(
                     Channel(Channel.UNLIMITED),
@@ -603,7 +603,7 @@ class AceWindowsNarratorViewModelTest {
                 )
             try {
                 runCurrent()
-                bestLapChannel.send(AceWindowsBestLapTimeData(83_456))
+                bestLapChannel.send(AceWindowsMyBestLapData(83_456))
                 runCurrent()
                 manualItemRequests.emit(ManualReadoutItemRequest(Simulator.AceWindows, itemKey.value))
                 runCurrent()
@@ -892,7 +892,7 @@ class AceWindowsNarratorViewModelTest {
             }
         }
         val json = slot<String>()
-        stubReadoutDefaults(thresholdPercentage = 30, queueEnabledOverrides = mapOf(key to false))
+        stubReadoutDefaults(thresholdPercent = 30, queueEnabledOverrides = mapOf(key to false))
         every { ttsEngine.currentReadoutItemKey } returns null
         every { ttsEngine.speak(event, false, true) } just Runs
         coEvery {
@@ -922,9 +922,9 @@ class AceWindowsNarratorViewModelTest {
         var nowMs = 100L - (fuelAgeMs ?: 0L)
         val fuelChannel = Channel<AceWindowsFuelData>(Channel.UNLIMITED)
         val lapsChannel = Channel<AceWindowsRemainingFuelLapsData>(Channel.UNLIMITED)
-        val bestLapChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
+        val bestLapChannel = Channel<AceWindowsMyBestLapData>(Channel.UNLIMITED)
         val tyreChannel = Channel<AceWindowsTyreCarcassTemperatureData>(Channel.UNLIMITED)
-        val gapChannel = Channel<AceWindowsGapData>(Channel.UNLIMITED)
+        val gapChannel = Channel<AceWindowsCarGapData>(Channel.UNLIMITED)
         val brakeChannel = Channel<AceWindowsBrakeTemperatureData>(Channel.UNLIMITED)
         val viewModel =
             createViewModel(
@@ -972,10 +972,10 @@ class AceWindowsNarratorViewModelTest {
     }
 
     private class ManualValueChannels(
-        val bestLap: Channel<AceWindowsBestLapTimeData>,
+        val bestLap: Channel<AceWindowsMyBestLapData>,
         val tyre: Channel<AceWindowsTyreCarcassTemperatureData>,
         val brake: Channel<AceWindowsBrakeTemperatureData>,
-        val gap: Channel<AceWindowsGapData>,
+        val gap: Channel<AceWindowsCarGapData>,
         val laps: Channel<AceWindowsRemainingFuelLapsData>,
     )
 
@@ -985,7 +985,7 @@ class AceWindowsNarratorViewModelTest {
     ) {
         when {
             AceWindowsReadoutItemKey.MyBestLap.Root.value in items -> {
-                channels.bestLap.send(AceWindowsBestLapTimeData(83_456))
+                channels.bestLap.send(AceWindowsMyBestLapData(83_456))
             }
 
             AceWindowsReadoutItemKey.TyreTemperature.Root.value in items -> {
@@ -997,7 +997,7 @@ class AceWindowsNarratorViewModelTest {
             }
 
             AceWindowsReadoutItemKey.CarGap.Root.value in items -> {
-                channels.gap.send(AceWindowsGapData(1.5f, -2.34f))
+                channels.gap.send(AceWindowsCarGapData(1.5f, -2.34f))
             }
 
             else -> {
@@ -1044,7 +1044,7 @@ class AceWindowsNarratorViewModelTest {
     fun `別シミュレーター宛てとセットなしとACE未選択の依頼は読み上げない`() =
         runTest(testDispatcher) {
             val selected = MutableStateFlow<Simulator>(Simulator.AceWindows)
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             every { simulatorPreferencesRepository.selectedSimulator() } returns selected
             every {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.LmuWindows.id)
@@ -1087,7 +1087,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val tts = mockTts(spokenTexts)
             val key = AceWindowsReadoutItemKey.Flag.Root
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             val skippedJson = slot<String>()
             val spokenJson = slot<String>()
             coEvery {
@@ -1178,7 +1178,7 @@ class AceWindowsNarratorViewModelTest {
             val channel = Channel<AceWindowsFuelData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             createViewModel(fuelChannel = channel, ttsEngine = ttsEngine, readoutText = { "残り20%" })
 
             channel.send(fuel(50.0))
@@ -1199,7 +1199,7 @@ class AceWindowsNarratorViewModelTest {
             every { ttsEngine.currentReadoutItemKey } returns AceWindowsReadoutItemKey.MyBestLap.Root
             every { ttsEngine.currentIsManual } returns true
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 queueEnabledOverrides = mapOf(AceWindowsReadoutItemKey.RemainingFuel.Root to false),
             )
             createViewModel(fuelChannel = channel, ttsEngine = ttsEngine)
@@ -1224,7 +1224,7 @@ class AceWindowsNarratorViewModelTest {
             val channel = Channel<AceWindowsFuelData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             createViewModel(fuelChannel = channel, ttsEngine = ttsEngine)
 
             channel.send(fuel(50.0))
@@ -1249,7 +1249,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val telemetryJsonSlot = slot<String>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     match {
@@ -1301,7 +1301,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.RemainingFuel.Root to false),
             )
             createViewModel(fuelChannel = channel, ttsEngine = ttsEngine)
@@ -1318,7 +1318,7 @@ class AceWindowsNarratorViewModelTest {
             val remainingFuelLapsChannel = Channel<AceWindowsRemainingFuelLapsData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30, remainingFuelLapsThreshold = 2)
+            stubReadoutDefaults(thresholdPercent = 30, remainingFuelLapsThreshold = 2)
             stubRemainingFuelLapsTelemetryLog()
             createViewModel(
                 fuelChannel = Channel(Channel.UNLIMITED),
@@ -1346,7 +1346,7 @@ class AceWindowsNarratorViewModelTest {
             val remainingFuelLapsChannel = Channel<AceWindowsRemainingFuelLapsData>(Channel.UNLIMITED)
             val telemetryJsonSlot = slot<String>()
             val ttsEngine = mockTts(mutableListOf())
-            stubReadoutDefaults(thresholdPercentage = 30, remainingFuelLapsThreshold = 3)
+            stubReadoutDefaults(thresholdPercent = 30, remainingFuelLapsThreshold = 3)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     match {
@@ -1405,7 +1405,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.RemainingFuelLaps.Root to false),
             )
             createViewModel(
@@ -1441,7 +1441,7 @@ class AceWindowsNarratorViewModelTest {
      */
     @Suppress("LongParameterList")
     private fun stubReadoutDefaults(
-        thresholdPercentage: Int,
+        thresholdPercent: Int,
         enabledOverrides: Map<ReadoutItemKey, Boolean> = emptyMap(),
         orderOverride: List<ReadoutItemKey> = listOf(AceWindowsReadoutItemKey.RemainingFuel.Root),
         flagEnabledOverrides: Map<ReadoutItemKey, Boolean> = emptyMap(),
@@ -1473,8 +1473,8 @@ class AceWindowsNarratorViewModelTest {
             autoReadoutPreferencesRepository.observeAutoReadoutOrder(selectedSimulator.id)
         } returns MutableStateFlow(orderOverride)
         every {
-            remainingFuelPreferencesRepository.observeThresholdPercentage()
-        } returns MutableStateFlow(thresholdPercentage)
+            remainingFuelPreferencesRepository.observeThresholdPercent()
+        } returns MutableStateFlow(thresholdPercent)
         every {
             remainingFuelLapsPreferencesRepository.observeThresholdLaps()
         } returns MutableStateFlow(remainingFuelLapsThreshold)
@@ -1517,12 +1517,12 @@ class AceWindowsNarratorViewModelTest {
             val tyreCarcassTemperatureChannel = Channel<AceWindowsTyreCarcassTemperatureData>(Channel.UNLIMITED)
             val vehicleApproachChannel = Channel<AceWindowsVehicleApproachData>(Channel.UNLIMITED)
             val brakeTemperatureChannel = Channel<AceWindowsBrakeTemperatureData>(Channel.UNLIMITED)
-            val bestLapTimeChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
+            val bestLapTimeChannel = Channel<AceWindowsMyBestLapData>(Channel.UNLIMITED)
             val remainingFuelLapsChannel = Channel<AceWindowsRemainingFuelLapsData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides =
                     mapOf(
                         AceWindowsReadoutItemKey.MyBestLap.Root to true,
@@ -1575,7 +1575,7 @@ class AceWindowsNarratorViewModelTest {
             val flagChannel = Channel<AceWindowsFlagData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             createViewModel(fuelChannel = fuelChannel, ttsEngine = ttsEngine, flagChannel = flagChannel)
 
             flagChannel.send(flag(AceWindowsFlagType.NO_FLAG))
@@ -1617,7 +1617,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.Flag.Root to false),
             )
             createViewModel(fuelChannel = fuelChannel, ttsEngine = ttsEngine, flagChannel = flagChannel)
@@ -1648,7 +1648,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 flagEnabledOverrides =
                     mapOf(
                         AceWindowsReadoutItemKey.Flag.WhiteFlag to false,
@@ -1689,7 +1689,7 @@ class AceWindowsNarratorViewModelTest {
             val tyreCarcassTemperatureChannel = Channel<AceWindowsTyreCarcassTemperatureData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30, tyreTemperatureHighThresholdCelsius = 90)
+            stubReadoutDefaults(thresholdPercent = 30, tyreTemperatureHighThresholdCelsius = 90)
             createViewModel(
                 fuelChannel = fuelChannel,
                 ttsEngine = ttsEngine,
@@ -1714,7 +1714,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.TyreTemperature.Root to false),
                 tyreTemperatureHighThresholdCelsius = 90,
             )
@@ -1737,7 +1737,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.BrakeTemperature.Root to true),
                 brakeTemperatureHighThresholdCelsius = 700,
             )
@@ -1784,7 +1784,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.FfbClipping.Root to true),
                 queueEnabledOverrides = mapOf(AceWindowsReadoutItemKey.FfbClipping.Root to true),
             )
@@ -1841,7 +1841,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.FfbClipping.Root to false),
             )
             createViewModel(
@@ -1862,7 +1862,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.BrakeTemperature.Root to false),
             )
             createViewModel(
@@ -1883,7 +1883,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.BrakeTemperature.Root to true),
                 brakeTemperatureEnabledOverrides =
                     mapOf(AceWindowsReadoutItemKey.BrakeTemperature.OverheatWarning to false),
@@ -1907,7 +1907,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 tyreTemperatureHighThresholdCelsius = 90,
                 tyreTemperatureEnabledOverrides =
                     mapOf(AceWindowsReadoutItemKey.TyreTemperature.OverheatWarning to false),
@@ -1932,7 +1932,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val telemetryJsonSlot = slot<String>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30, tyreTemperatureHighThresholdCelsius = 90)
+            stubReadoutDefaults(thresholdPercent = 30, tyreTemperatureHighThresholdCelsius = 90)
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     match {
@@ -1998,7 +1998,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 orderOverride = listOf(AceWindowsReadoutItemKey.VehicleApproach.Root),
             )
             createViewModel(
@@ -2020,7 +2020,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 orderOverride = listOf(AceWindowsReadoutItemKey.VehicleApproach.Root),
             )
             val json = slot<String>()
@@ -2078,7 +2078,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 vehicleApproachEnabledOverrides = mapOf(AceWindowsReadoutItemKey.VehicleApproach.Root to false),
             )
             createViewModel(
@@ -2100,7 +2100,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 vehicleApproachEnabledOverrides =
                     mapOf(
                         AceWindowsReadoutItemKey.VehicleApproach.Root to true,
@@ -2125,7 +2125,7 @@ class AceWindowsNarratorViewModelTest {
             val vehicleApproachChannel = Channel<AceWindowsVehicleApproachData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             createViewModel(
                 fuelChannel = fuelChannel,
                 ttsEngine = ttsEngine,
@@ -2144,7 +2144,7 @@ class AceWindowsNarratorViewModelTest {
             val vehicleApproachChannel = Channel<AceWindowsVehicleApproachData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             createViewModel(
                 fuelChannel = fuelChannel,
                 ttsEngine = ttsEngine,
@@ -2164,7 +2164,7 @@ class AceWindowsNarratorViewModelTest {
             val vehicleApproachChannel = Channel<AceWindowsVehicleApproachData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
-            stubReadoutDefaults(thresholdPercentage = 30)
+            stubReadoutDefaults(thresholdPercent = 30)
             createViewModel(
                 fuelChannel = fuelChannel,
                 ttsEngine = ttsEngine,
@@ -2193,7 +2193,7 @@ class AceWindowsNarratorViewModelTest {
             val telemetryJsons = mutableListOf<String>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 orderOverride = listOf(AceWindowsReadoutItemKey.VehicleApproach.Root),
             )
             coEvery {
@@ -2256,11 +2256,11 @@ class AceWindowsNarratorViewModelTest {
     fun `自己ベストが更新されると読み上げる`() =
         runTest(testDispatcher) {
             val fuelChannel = Channel<AceWindowsFuelData>(Channel.UNLIMITED)
-            val bestLapTimeChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
+            val bestLapTimeChannel = Channel<AceWindowsMyBestLapData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.MyBestLap.Root to true),
                 orderOverride = listOf(AceWindowsReadoutItemKey.MyBestLap.Root),
             )
@@ -2283,11 +2283,11 @@ class AceWindowsNarratorViewModelTest {
     fun `自己ベストラップ項目が無効のときは読み上げない`() =
         runTest(testDispatcher) {
             val fuelChannel = Channel<AceWindowsFuelData>(Channel.UNLIMITED)
-            val bestLapTimeChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
+            val bestLapTimeChannel = Channel<AceWindowsMyBestLapData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.MyBestLap.Root to false),
             )
             createViewModel(
@@ -2306,12 +2306,12 @@ class AceWindowsNarratorViewModelTest {
     fun `読み上げが発生したら現在と直前のベストラップデータを保存する`() =
         runTest(testDispatcher) {
             val fuelChannel = Channel<AceWindowsFuelData>(Channel.UNLIMITED)
-            val bestLapTimeChannel = Channel<AceWindowsBestLapTimeData>(Channel.UNLIMITED)
+            val bestLapTimeChannel = Channel<AceWindowsMyBestLapData>(Channel.UNLIMITED)
             val spokenTexts = mutableListOf<SpeechEvent>()
             val telemetryJsons = mutableListOf<String>()
             val ttsEngine = mockTts(spokenTexts)
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(AceWindowsReadoutItemKey.MyBestLap.Root to true),
                 orderOverride = listOf(AceWindowsReadoutItemKey.MyBestLap.Root),
             )
@@ -2369,7 +2369,7 @@ class AceWindowsNarratorViewModelTest {
             confirmVerified(telemetryLogRepository)
         }
 
-    private fun bestLapTime(bestLapTimeMs: Int) = AceWindowsBestLapTimeData(bestLapTimeMs = bestLapTimeMs)
+    private fun bestLapTime(bestLapTimeMs: Int) = AceWindowsMyBestLapData(bestLapTimeMs = bestLapTimeMs)
 
     private fun vehicleApproach(distanceMeters: Double) =
         AceWindowsVehicleApproachData(nearbyVehicles = listOf(AceWindowsNearbyVehicleData(distanceMeters)))
@@ -2407,7 +2407,7 @@ class AceWindowsNarratorViewModelTest {
             val spokenJson = slot<String>()
             val skippedJson = slot<String>()
             stubReadoutDefaults(
-                thresholdPercentage = 30,
+                thresholdPercent = 30,
                 enabledOverrides = mapOf(key to false),
                 vehicleApproachEnabledOverrides = mapOf(key to false),
             )

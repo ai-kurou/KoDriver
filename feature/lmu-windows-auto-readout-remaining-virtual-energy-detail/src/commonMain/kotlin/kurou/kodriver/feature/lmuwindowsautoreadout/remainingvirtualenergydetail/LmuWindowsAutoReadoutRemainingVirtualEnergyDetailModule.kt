@@ -3,9 +3,9 @@ package kurou.kodriver.feature.lmuwindowsautoreadout.remainingvirtualenergydetai
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRemainingVirtualEnergyReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
@@ -45,8 +45,8 @@ public val lmuWindowsAutoReadoutRemainingVirtualEnergyDetailModule: Module =
         factoryOf(::SaveLmuWindowsRemainingVirtualEnergyReadoutTextUseCase)
         factoryOf(::CheckTextToSpeechAvailableUseCase)
         factoryOf(::ObserveSoundVolumeUseCase)
-        factoryOf(::ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase)
-        factoryOf(::SaveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase)
+        factoryOf(::ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase)
+        factoryOf(::SaveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase)
         factoryOf(::ObserveAutoReadoutEnabledStatesUseCase)
         factoryOf(::SaveAutoReadoutEnabledStateUseCase)
         factory { RemainingVirtualEnergyUseCases(get(), get(), get(), get()) }

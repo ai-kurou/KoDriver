@@ -13,7 +13,7 @@ internal fun formatOverallPosition(value: Int?): String = value?.takeIf { it > 0
  * デバッグ用: 4 バイトの生値を「+オフセット float値 / 0x16進」の1行に整形する（オフセット検証用の一時表示）。
  *
  * ACE の前後車ギャップが実機で常に 0.0 秒になる原因（オフセットずれ・ゲーム側が未出力・条件付き出力）を切り分けるための調査用表示（#3161）。
- * 原因が判明したら、この関数・`AceWindowsGapData` の調査用フィールド・Mapper の読み取り・デバッグカードの表示をまとめて削除する。
+ * 原因が判明したら、この関数・`AceWindowsCarGapData` の調査用フィールド・Mapper の読み取り・デバッグカードの表示をまとめて削除する。
  */
 internal fun formatGapDebugWord(
     offset: Int,

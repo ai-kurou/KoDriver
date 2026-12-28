@@ -9,12 +9,12 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStates
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.launchCapturingErrors
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreWearReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreWearThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreWearThresholdPercentUseCase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.model.WheelIndex
@@ -28,8 +28,8 @@ import kurou.kodriver.domain.usecase.StopSpeechUseCase
 private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 
 internal data class TyreWearUseCases(
-    val observeThresholdPercentage: ObserveLmuWindowsTyreWearThresholdPercentageUseCase,
-    val saveThresholdPercentage: SaveLmuWindowsTyreWearThresholdPercentageUseCase,
+    val observeThresholdPercent: ObserveLmuWindowsTyreWearThresholdPercentUseCase,
+    val saveThresholdPercent: SaveLmuWindowsTyreWearThresholdPercentUseCase,
     val observeAutoReadoutEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
     val saveAutoReadoutEnabledState: SaveAutoReadoutEnabledStateUseCase,
     val observeText: ObserveLmuWindowsTyreWearReadoutTextUseCase,
@@ -61,7 +61,7 @@ internal class LmuWindowsAutoReadoutTyreWearDetailViewModel(
 
     val uiState: StateFlow<LmuWindowsAutoReadoutTyreWearDetailUiState> =
         LmuWindowsAutoReadoutTyreWearDetailFlow(
-            thresholdPercentages = tyreWearUseCases.observeThresholdPercentage(),
+            thresholdPercents = tyreWearUseCases.observeThresholdPercent(),
             enabledStates = tyreWearUseCases.observeAutoReadoutEnabledStates(Simulator.LmuWindows.id),
             readoutTexts = tyreWearUseCases.observeText(),
             isTextToSpeechAvailable = previewHelper.textToSpeechAvailable,
@@ -77,13 +77,13 @@ internal class LmuWindowsAutoReadoutTyreWearDetailViewModel(
 
     /** 現在の閾値と代表の輪名に置換し、空白文言・TTS利用不可・音量ゼロでは再生しない。 */
     fun onReadoutTextPreviewClicked(text: String) {
-        val percentage = uiState.value.thresholdPercentage
-        val formattedText = formatLmuWindowsTyreWearWarningReadoutText(text, PREVIEW_WHEEL, percentage)
+        val percent = uiState.value.thresholdPercent
+        val formattedText = formatLmuWindowsTyreWearWarningReadoutText(text, PREVIEW_WHEEL, percent)
         viewModelScope.launchCapturingErrors {
             previewHelper.preview(
                 formattedText,
                 LmuWindowsTyreWearWarning(
-                    percentage = percentage,
+                    percent = percent,
                     wheel = PREVIEW_WHEEL,
                     resolvedText = formattedText,
                 ),
@@ -91,14 +91,14 @@ internal class LmuWindowsAutoReadoutTyreWearDetailViewModel(
         }
     }
 
-    fun onThresholdChanged(percentage: Int) {
-        viewModelScope.launchCapturingErrors { tyreWearUseCases.saveThresholdPercentage(percentage) }
+    fun onThresholdChanged(percent: Int) {
+        viewModelScope.launchCapturingErrors { tyreWearUseCases.saveThresholdPercent(percent) }
     }
 
     fun onThresholdReset() {
         viewModelScope.launchCapturingErrors {
-            tyreWearUseCases.saveThresholdPercentage(
-                LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT,
+            tyreWearUseCases.saveThresholdPercent(
+                LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT,
             )
         }
     }

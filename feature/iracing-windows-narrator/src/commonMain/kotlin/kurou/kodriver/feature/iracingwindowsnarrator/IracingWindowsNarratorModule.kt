@@ -29,7 +29,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsInciden
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
@@ -119,7 +119,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         factory { DetermineIracingWindowsMyBestLapReadoutUseCase() }
         factory { ObserveIracingWindowsTelemetryUseCase(get()) }
         factory { DetermineIracingWindowsRemainingFuelReadoutUseCase() }
-        factory { ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase(get()) }
+        factory { ObserveIracingWindowsRemainingFuelThresholdPercentUseCase(get()) }
         factory { SaveTelemetryLogUseCase(get()) }
         factory { ObserveAutoReadoutEnabledStatesUseCase(get()) }
         factory { ObserveAutoReadoutOrderUseCase(get()) }

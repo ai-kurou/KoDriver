@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kurou.kodriver.core.devicevolumedata.DEVICE_VOLUME_POLLING_INTERVAL_MILLIS
+import kurou.kodriver.core.devicevolumedata.DEVICE_VOLUME_POLLING_INTERVAL_MS
 import kurou.kodriver.domain.model.SilentOutputCause
 import kurou.kodriver.domain.repository.AudioOutputStatusRepository
 
@@ -22,7 +22,7 @@ internal class AndroidAudioOutputStatusRepository(
         flow {
             while (true) {
                 emit(currentCause())
-                delay(DEVICE_VOLUME_POLLING_INTERVAL_MILLIS)
+                delay(DEVICE_VOLUME_POLLING_INTERVAL_MS)
             }
         }.distinctUntilChanged().flowOn(Dispatchers.IO)
 

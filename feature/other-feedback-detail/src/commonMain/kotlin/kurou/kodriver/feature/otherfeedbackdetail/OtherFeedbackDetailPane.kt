@@ -95,8 +95,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private const val SENTRY_URL = "https://sentry.io/"
 private const val SENTRY_LINK_ICON_ID = "sentry-link-icon"
-private const val STATUS_ENTER_MILLIS = 300
-private const val STATUS_EXIT_MILLIS = 200
+private const val STATUS_ENTER_MS = 300
+private const val STATUS_EXIT_MS = 200
 
 /**
  * OtherFeedbackDetail の画面を表示する Composable。
@@ -442,7 +442,7 @@ private fun FeedbackStatus(uiState: OtherFeedbackDetailUiState) {
     AnimatedContent(
         targetState = showCooldown to uiState.sendStatus,
         transitionSpec = {
-            fadeIn(tween(STATUS_ENTER_MILLIS)) togetherWith fadeOut(tween(STATUS_EXIT_MILLIS))
+            fadeIn(tween(STATUS_ENTER_MS)) togetherWith fadeOut(tween(STATUS_EXIT_MS))
         },
         label = "feedbackStatus",
     ) { (animatedShowCooldown, animatedSendStatus) ->

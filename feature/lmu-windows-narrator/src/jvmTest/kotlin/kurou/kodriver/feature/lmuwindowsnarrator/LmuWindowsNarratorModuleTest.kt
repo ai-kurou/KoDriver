@@ -16,10 +16,10 @@ import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFfbClippingData
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFfbClippingRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsRepository
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFuelReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRemainingFuelReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVirtualEnergyUseCase
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutItemRequest
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutRequest
@@ -45,8 +45,8 @@ class LmuWindowsNarratorModuleTest {
     private val itemSpokenRepository: ManualReadoutItemSpokenRepository = mockk()
     private val lmuWindowsRepository: LmuWindowsRepository = mockk()
     private val observeEnergy: ObserveLmuWindowsVirtualEnergyUseCase = mockk()
-    private val observeThreshold: ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase = mockk()
-    private val observeFuelThreshold: ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase = mockk()
+    private val observeThreshold: ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase = mockk()
+    private val observeFuelThreshold: ObserveLmuWindowsRemainingFuelThresholdPercentUseCase = mockk()
     private val observeFuelText: ObserveLmuWindowsRemainingFuelReadoutTextUseCase = mockk()
 
     @Test
@@ -84,15 +84,15 @@ class LmuWindowsNarratorModuleTest {
                 val useCases = application.koin.get<RemainingVirtualEnergyUseCases>()
                 val fuelUseCases = application.koin.get<RemainingFuelUseCases>()
                 assertSame(observeEnergy, useCases.observeRemainingVirtualEnergy)
-                assertSame(observeThreshold, useCases.observeThresholdPercentage)
-                assertSame(observeFuelThreshold, fuelUseCases.observeThresholdPercentage)
+                assertSame(observeThreshold, useCases.observeThresholdPercent)
+                assertSame(observeFuelThreshold, fuelUseCases.observeThresholdPercent)
                 assertSame(
                     observeFuelText,
                     application.koin.get<ObserveLmuWindowsRemainingFuelReadoutTextUseCase>(
                         named(Simulator.LmuWindows.id),
                     ),
                 )
-                application.koin.get<DetermineLmuWindowsFuelReadoutUseCase>()
+                application.koin.get<DetermineLmuWindowsRemainingFuelReadoutUseCase>()
                 assertEquals(listOf(request), useCases.observeManualReadoutRequests().toList())
                 assertEquals(listOf(itemRequest), useCases.observeManualReadoutItemRequests().toList())
                 useCases.notifyManualReadoutItemSpoken(itemRequest)

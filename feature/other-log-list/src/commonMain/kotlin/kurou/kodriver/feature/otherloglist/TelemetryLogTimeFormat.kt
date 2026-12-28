@@ -8,7 +8,7 @@ import kurou.kodriver.domain.util.padStartZero
 internal fun formatTelemetryLogTime(createdAt: Long): String = formatTimeOfDay(createdAt)
 
 private fun formatTimeOfDay(milliseconds: Long): String {
-    val millisInDay = (milliseconds + JST_OFFSET_MILLIS).floorMod(MILLISECONDS_PER_DAY)
+    val millisInDay = (milliseconds + JST_OFFSET_MS).floorMod(MILLISECONDS_PER_DAY)
     return formatDuration(millisInDay)
 }
 
@@ -20,4 +20,4 @@ private fun formatDuration(milliseconds: Long): String {
 
 private fun Long.floorMod(other: Long): Long = ((this % other) + other) % other
 
-private const val JST_OFFSET_MILLIS = 9 * MILLISECONDS_PER_HOUR
+private const val JST_OFFSET_MS = 9 * MILLISECONDS_PER_HOUR

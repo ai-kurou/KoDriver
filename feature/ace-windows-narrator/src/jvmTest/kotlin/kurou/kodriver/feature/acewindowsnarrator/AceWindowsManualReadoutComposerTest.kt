@@ -1,16 +1,16 @@
 package kurou.kodriver.feature.acewindowsnarrator
 
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemTextDefault
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeTemperatureReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreTemperatureReadoutUseCase
 import kurou.kodriver.domain.model.AceWindowsManualReadoutItem
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.CelsiusReading
@@ -27,8 +27,8 @@ class AceWindowsManualReadoutComposerTest {
     private val composer =
         AceWindowsManualReadoutComposer(
             DetermineAceWindowsFuelReadoutUseCase(),
-            DetermineAceWindowsTyreReadoutUseCase(),
-            DetermineAceWindowsBrakeReadoutUseCase(),
+            DetermineAceWindowsTyreTemperatureReadoutUseCase(),
+            DetermineAceWindowsBrakeTemperatureReadoutUseCase(),
             DetermineAceWindowsMyBestLapReadoutUseCase(),
         )
 
@@ -40,7 +40,7 @@ class AceWindowsManualReadoutComposerTest {
     private val gapKey = AceWindowsReadoutItemKey.CarGap.Root.value
     private val allKeys = listOf(fuelKey, fuelLapsKey, bestLapKey, tyreKey, brakeKey, gapKey)
 
-    private val gap = AceWindowsGapData(gapAheadSeconds = 1.5f, gapBehindSeconds = 2.5f)
+    private val gap = AceWindowsCarGapData(gapAheadSeconds = 1.5f, gapBehindSeconds = 2.5f)
     private val observedAtMs = 100_000L
 
     private fun snapshot(receivedAtMs: Long) =
@@ -58,7 +58,7 @@ class AceWindowsManualReadoutComposerTest {
                     receivedAtMs,
                 ),
             gap = AceWindowsReceivedValue(gap, receivedAtMs),
-            bestLap = AceWindowsBestLapTimeData(bestLapTimeMs = 83_456),
+            bestLap = AceWindowsMyBestLapData(bestLapTimeMs = 83_456),
         )
 
     private val emptySnapshot =
@@ -74,7 +74,7 @@ class AceWindowsManualReadoutComposerTest {
     private fun item(
         key: String,
         value: ManualReadoutValue?,
-        gap: AceWindowsGapData? = null,
+        gap: AceWindowsCarGapData? = null,
         text: String = aceWindowsManualReadoutItemTextDefault(key),
     ) = AceWindowsManualReadoutItem(key, text, value, gap)
 

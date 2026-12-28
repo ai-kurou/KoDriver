@@ -49,7 +49,7 @@ import kurou.kodriver.feature.main.fakeMainModule
 import kurou.kodriver.feature.otherconsoleipdetail.fakeOtherConsoleIpDetailModule
 import kurou.kodriver.feature.otherlist.fakeOtherListModule
 import kurou.kodriver.feature.otherlist.fakeSpeechSettingsSenderRepository
-import kurou.kodriver.feature.otherloglist.fakeTelemetryLogListModule
+import kurou.kodriver.feature.otherloglist.fakeOtherLogListModule
 import kurou.kodriver.feature.otherloglist.fakeTelemetryLogRepository
 import kurou.kodriver.feature.otheroverlaytextcolordetail.fakeOtherOverlayTextColorDetailModule
 import kurou.kodriver.feature.otherreadoutstartsounddetail.fakeOtherReadoutStartSoundDetailModule
@@ -112,7 +112,7 @@ class AppTest {
                             fakeGt7Ps5DataModule,
                             fakeLmuWindowsNarratorModule,
                             fakeAutoReadoutListModule,
-                            fakeTelemetryLogListModule,
+                            fakeOtherLogListModule,
                             fakeMainModule,
                             fakeSpeechRecognitionModule,
                             fakeOtherThemeDetailModule,

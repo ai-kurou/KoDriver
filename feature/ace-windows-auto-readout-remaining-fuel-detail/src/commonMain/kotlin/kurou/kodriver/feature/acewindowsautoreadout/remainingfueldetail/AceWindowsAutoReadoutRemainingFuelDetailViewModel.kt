@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.formatAceWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.acewindows.usecase.SaveAceWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
 import kurou.kodriver.domain.launchCapturingErrors
@@ -23,8 +23,8 @@ import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
 internal data class RemainingFuelUseCases(
-    val observeThresholdPercentage: ObserveAceWindowsRemainingFuelThresholdPercentageUseCase,
-    val saveThresholdPercentage: SaveAceWindowsRemainingFuelThresholdPercentageUseCase,
+    val observeThresholdPercent: ObserveAceWindowsRemainingFuelThresholdPercentUseCase,
+    val saveThresholdPercent: SaveAceWindowsRemainingFuelThresholdPercentUseCase,
     val observeAutoReadoutEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
     val saveAutoReadoutEnabledState: SaveAutoReadoutEnabledStateUseCase,
 )
@@ -53,7 +53,7 @@ internal class AceWindowsAutoReadoutRemainingFuelDetailViewModel(
 
     val uiState: StateFlow<AceWindowsAutoReadoutRemainingFuelDetailUiState> =
         AceWindowsAutoReadoutRemainingFuelDetailFlow(
-            thresholdPercentage = remainingFuelUseCases.observeThresholdPercentage(),
+            thresholdPercent = remainingFuelUseCases.observeThresholdPercent(),
             enabledStates = remainingFuelUseCases.observeAutoReadoutEnabledStates(Simulator.AceWindows.id),
             readoutText = readout.observeText(),
             isTextToSpeechAvailable = preview.textToSpeechAvailable,
@@ -79,12 +79,12 @@ internal class AceWindowsAutoReadoutRemainingFuelDetailViewModel(
         preview.onPreviewClicked(resolvedText, AceWindowsReadoutItemKey.RemainingFuel.Root)
     }
 
-    fun onThresholdChanged(percentage: Int) {
-        viewModelScope.launchCapturingErrors { remainingFuelUseCases.saveThresholdPercentage(percentage) }
+    fun onThresholdChanged(percent: Int) {
+        viewModelScope.launchCapturingErrors { remainingFuelUseCases.saveThresholdPercent(percent) }
     }
 
     fun onThresholdReset() {
-        onThresholdChanged(ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
+        onThresholdChanged(ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT)
     }
 
     fun onEnabledChanged(enabled: Boolean) {

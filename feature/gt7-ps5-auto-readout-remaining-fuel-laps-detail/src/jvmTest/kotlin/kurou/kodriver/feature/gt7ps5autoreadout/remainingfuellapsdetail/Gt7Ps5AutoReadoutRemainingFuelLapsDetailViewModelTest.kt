@@ -29,10 +29,10 @@ import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_READOUT_TE
 import kurou.kodriver.domain.gt7ps5.repository.Gt7Ps5RemainingFuelLapsPreferencesRepository
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -78,10 +78,10 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
         Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModel(
             remainingFuelLapsUseCases =
                 RemainingFuelLapsUseCases(
-                    observeRemainingFuelLaps =
-                        ObserveGt7Ps5RemainingFuelLapsUseCase(repository),
-                    saveRemainingFuelLaps =
-                        SaveGt7Ps5RemainingFuelLapsUseCase(repository),
+                    observeRemainingFuelLapsThreshold =
+                        ObserveGt7Ps5RemainingFuelLapsThresholdUseCase(repository),
+                    saveRemainingFuelLapsThreshold =
+                        SaveGt7Ps5RemainingFuelLapsThresholdUseCase(repository),
                     observeAutoReadoutEnabledStates =
                         ObserveAutoReadoutEnabledStatesUseCase(autoReadoutPreferencesRepository),
                     saveAutoReadoutEnabledState =
@@ -108,7 +108,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeRemainingFuelLaps() } returns MutableStateFlow(3)
+            every { repository.observeThresholdLaps() } returns MutableStateFlow(3)
             val viewModel = createViewModel()
             assertEquals(Gt7Ps5AutoReadoutRemainingFuelLapsDetailUiState(), viewModel.uiState.value)
 
@@ -123,7 +123,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             )
             verify(exactly = 1) { repository.observeReadoutText() }
             verify(exactly = 1) { repository.observeEmptyReadoutText() }
-            verify(exactly = 1) { repository.observeRemainingFuelLaps() }
+            verify(exactly = 1) { repository.observeThresholdLaps() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
             }
@@ -139,8 +139,8 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns true
             val thresholdFlow = MutableStateFlow(4)
-            every { repository.observeRemainingFuelLaps() } returns thresholdFlow
-            coEvery { repository.saveRemainingFuelLaps(3) } answers { thresholdFlow.update { 3 } }
+            every { repository.observeThresholdLaps() } returns thresholdFlow
+            coEvery { repository.saveThresholdLaps(3) } answers { thresholdFlow.update { 3 } }
             val viewModel = createViewModel()
 
             viewModel.onRemainingFuelLapsChanged(3)
@@ -148,11 +148,11 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             assertEquals(3, viewModel.uiState.first().remainingFuelLaps)
             verify(exactly = 1) { repository.observeReadoutText() }
             verify(exactly = 1) { repository.observeEmptyReadoutText() }
-            verify(exactly = 1) { repository.observeRemainingFuelLaps() }
+            verify(exactly = 1) { repository.observeThresholdLaps() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
             }
-            coVerify(exactly = 1) { repository.saveRemainingFuelLaps(3) }
+            coVerify(exactly = 1) { repository.saveThresholdLaps(3) }
             confirmVerified(repository, autoReadoutPreferencesRepository)
         }
 
@@ -165,8 +165,8 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns true
             val thresholdFlow = MutableStateFlow(4)
-            every { repository.observeRemainingFuelLaps() } returns thresholdFlow
-            coEvery { repository.saveRemainingFuelLaps(3) } answers { thresholdFlow.update { 3 } }
+            every { repository.observeThresholdLaps() } returns thresholdFlow
+            coEvery { repository.saveThresholdLaps(3) } answers { thresholdFlow.update { 3 } }
             val viewModel = createViewModel()
 
             viewModel.onResetRemainingFuelLaps()
@@ -174,11 +174,11 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             assertEquals(3, viewModel.uiState.first().remainingFuelLaps)
             verify(exactly = 1) { repository.observeReadoutText() }
             verify(exactly = 1) { repository.observeEmptyReadoutText() }
-            verify(exactly = 1) { repository.observeRemainingFuelLaps() }
+            verify(exactly = 1) { repository.observeThresholdLaps() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
             }
-            coVerify(exactly = 1) { repository.saveRemainingFuelLaps(3) }
+            coVerify(exactly = 1) { repository.saveThresholdLaps(3) }
             confirmVerified(repository, autoReadoutPreferencesRepository)
         }
 
@@ -190,7 +190,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeRemainingFuelLaps() } returns MutableStateFlow(3)
+            every { repository.observeThresholdLaps() } returns MutableStateFlow(3)
             coEvery {
                 autoReadoutPreferencesRepository.saveAutoReadoutEnabledState(
                     Simulator.Gt7Ps5.id,
@@ -209,7 +209,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             assertEquals(false, viewModel.uiState.first().enabled)
             verify(exactly = 1) { repository.observeReadoutText() }
             verify(exactly = 1) { repository.observeEmptyReadoutText() }
-            verify(exactly = 1) { repository.observeRemainingFuelLaps() }
+            verify(exactly = 1) { repository.observeThresholdLaps() }
             verify(exactly = 1) {
                 autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
             }
@@ -231,7 +231,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeRemainingFuelLaps() } returns MutableStateFlow(4)
+            every { repository.observeThresholdLaps() } returns MutableStateFlow(4)
             coEvery { repository.saveReadoutText("残り{laps}周") } answers { textFlow.update { "残り{laps}周" } }
             val viewModel = createViewModel()
             assertEquals(GT7_PS5_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT, viewModel.uiState.first().readoutText)
@@ -239,7 +239,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             assertEquals("残り{laps}周", viewModel.uiState.first().readoutText)
             verify(exactly = 1) { repository.observeReadoutText() }
             verify(exactly = 1) { repository.observeEmptyReadoutText() }
-            verify(exactly = 1) { repository.observeRemainingFuelLaps() }
+            verify(exactly = 1) { repository.observeThresholdLaps() }
             coVerify(exactly = 1) { repository.saveReadoutText("残り{laps}周") }
             confirmVerified(repository)
         }
@@ -253,7 +253,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns true
             val threshold = MutableStateFlow(4)
-            every { repository.observeRemainingFuelLaps() } returns threshold
+            every { repository.observeThresholdLaps() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
             coEvery { playStartSound(Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root) } returns Unit
             coEvery { speakText("残り4周", volume = 60) } returns Unit
@@ -290,7 +290,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns false
-            every { repository.observeRemainingFuelLaps() } returns MutableStateFlow(4)
+            every { repository.observeThresholdLaps() } returns MutableStateFlow(4)
             val viewModel = createViewModel()
             assertEquals(false, viewModel.uiState.first().isTextToSpeechAvailable)
             viewModel.onReadoutTextPreviewClicked("注意", 4)
@@ -309,7 +309,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeRemainingFuelLaps() } returns MutableStateFlow(3)
+            every { repository.observeThresholdLaps() } returns MutableStateFlow(3)
             coEvery { repository.saveEmptyReadoutText("燃料切れ") } answers { emptyTextFlow.update { "燃料切れ" } }
             val viewModel = createViewModel()
             assertEquals("燃料は残り1周未満", viewModel.uiState.first().emptyReadoutText)
@@ -317,7 +317,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             assertEquals("燃料切れ", viewModel.uiState.first().emptyReadoutText)
             verify(exactly = 1) { repository.observeReadoutText() }
             verify(exactly = 1) { repository.observeEmptyReadoutText() }
-            verify(exactly = 1) { repository.observeRemainingFuelLaps() }
+            verify(exactly = 1) { repository.observeThresholdLaps() }
             coVerify(exactly = 1) { repository.saveEmptyReadoutText("燃料切れ") }
             confirmVerified(repository)
         }
@@ -330,7 +330,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeReadoutText() } returns textFlow
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns true
-            every { repository.observeRemainingFuelLaps() } returns MutableStateFlow(3)
+            every { repository.observeThresholdLaps() } returns MutableStateFlow(3)
             every { observeVolume() } returns MutableStateFlow(60)
             coEvery { playStartSound(Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root) } returns Unit
             coEvery { speakText("燃料なし{laps}", volume = 60) } returns Unit
@@ -354,7 +354,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
             every { repository.observeEmptyReadoutText() } returns emptyTextFlow
             coEvery { checkAvailable() } returns true
             val threshold = MutableStateFlow(4)
-            every { repository.observeRemainingFuelLaps() } returns threshold
+            every { repository.observeThresholdLaps() } returns threshold
             every { observeVolume() } returns MutableStateFlow(60)
             val viewModel = createViewModel()
             val collection =
@@ -389,19 +389,19 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModelTest {
                 every { repository.observeEmptyReadoutText() } returns emptyTextFlow
                 coEvery { checkAvailable() } returns true
                 val thresholdFlow = MutableStateFlow(4)
-                every { repository.observeRemainingFuelLaps() } returns thresholdFlow
-                coEvery { repository.saveRemainingFuelLaps(3) } throws error
+                every { repository.observeThresholdLaps() } returns thresholdFlow
+                coEvery { repository.saveThresholdLaps(3) } throws error
                 val viewModel = createViewModel()
 
                 viewModel.onRemainingFuelLapsChanged(3)
 
                 verify(exactly = 1) { repository.observeReadoutText() }
                 verify(exactly = 1) { repository.observeEmptyReadoutText() }
-                verify(exactly = 1) { repository.observeRemainingFuelLaps() }
+                verify(exactly = 1) { repository.observeThresholdLaps() }
                 verify(exactly = 1) {
                     autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id)
                 }
-                coVerify(exactly = 1) { repository.saveRemainingFuelLaps(3) }
+                coVerify(exactly = 1) { repository.saveThresholdLaps(3) }
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture, repository, autoReadoutPreferencesRepository)
             } finally {

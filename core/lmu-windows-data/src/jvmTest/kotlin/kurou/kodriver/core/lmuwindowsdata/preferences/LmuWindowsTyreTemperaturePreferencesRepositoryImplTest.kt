@@ -148,7 +148,7 @@ class LmuWindowsTyreTemperaturePreferencesRepositoryImplTest {
         runTest {
             val readoutTextRepository = LmuWindowsTyreTemperatureReadoutTextPreferencesRepositoryImpl(dataStore)
             val defaultOverheatReadoutText = readoutTextRepository.observeOverheatReadoutText().first()
-            val defaultColdReadoutText = readoutTextRepository.observeColdReadoutText().first()
+            val defaultLowReadoutText = readoutTextRepository.observeLowReadoutText().first()
             val defaultEnabledStates = repository.observeEnabledStates().first()
             val defaultLowWarningPhases = repository.observeLowWarningPhases().first()
 
@@ -156,7 +156,7 @@ class LmuWindowsTyreTemperaturePreferencesRepositoryImplTest {
             repository.saveLowWarningPhases(emptySet())
 
             readoutTextRepository.saveOverheatReadoutText("変更した文言")
-            readoutTextRepository.saveColdReadoutText("変更した文言")
+            readoutTextRepository.saveLowReadoutText("変更した文言")
 
             assertNotEquals(LmuWindowsTyreTemperaturePreferencesSerializer.defaultValue, dataStore.data.first())
             repository.resetToDefault()
@@ -165,6 +165,6 @@ class LmuWindowsTyreTemperaturePreferencesRepositoryImplTest {
             assertEquals(defaultEnabledStates, repository.observeEnabledStates().first())
             assertEquals(defaultLowWarningPhases, repository.observeLowWarningPhases().first())
             assertEquals(defaultOverheatReadoutText, readoutTextRepository.observeOverheatReadoutText().first())
-            assertEquals(defaultColdReadoutText, readoutTextRepository.observeColdReadoutText().first())
+            assertEquals(defaultLowReadoutText, readoutTextRepository.observeLowReadoutText().first())
         }
 }

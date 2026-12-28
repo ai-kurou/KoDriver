@@ -64,8 +64,8 @@ class SpeechRecognitionModuleTest {
                         single<kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyRepository> {
                             FakeWakeWordHotkeyRepository()
                         }
-                        single<kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabledRepository> {
-                            FakeSpeechRecognitionEnabledRepository()
+                        single<kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionStateRepository> {
+                            FakeSpeechRecognitionStateRepository()
                         }
                         single<SimulatorPreferencesRepository> { FakeSelectedSimulatorRepository() }
                         single<SpeechRecognitionChimePlayer> { FakeSpeechRecognitionChimePlayer() }
@@ -111,8 +111,8 @@ class SpeechRecognitionModuleTest {
                         single<kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyRepository> {
                             FakeWakeWordHotkeyRepository()
                         }
-                        single<kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabledRepository> {
-                            FakeSpeechRecognitionEnabledRepository()
+                        single<kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionStateRepository> {
+                            FakeSpeechRecognitionStateRepository()
                         }
                         single<SimulatorPreferencesRepository> { FakeSelectedSimulatorRepository() }
                         single<SpeechRecognitionChimePlayer> { FakeSpeechRecognitionChimePlayer() }

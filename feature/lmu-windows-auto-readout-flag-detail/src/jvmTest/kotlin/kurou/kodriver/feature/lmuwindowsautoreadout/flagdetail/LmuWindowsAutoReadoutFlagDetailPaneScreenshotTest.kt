@@ -23,7 +23,7 @@ class LmuWindowsAutoReadoutFlagDetailPaneScreenshotTest {
                     mapOf(
                         LmuWindowsReadoutItemKey.Flag.BlueFlag to true,
                         LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
-                        LmuWindowsReadoutItemKey.Flag.FullCourseYellow to true,
+                        LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
                         LmuWindowsReadoutItemKey.Flag.RedFlag to true,
                     ),
             )
@@ -37,7 +37,7 @@ class LmuWindowsAutoReadoutFlagDetailPaneScreenshotTest {
                     mapOf(
                         LmuWindowsReadoutItemKey.Flag.BlueFlag to true,
                         LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
-                        LmuWindowsReadoutItemKey.Flag.FullCourseYellow to true,
+                        LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
                         LmuWindowsReadoutItemKey.Flag.RedFlag to true,
                     ),
                 // カスタム文言の入力欄を持つ全項目に文言を入力した状態にする。

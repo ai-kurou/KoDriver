@@ -23,12 +23,12 @@ class AceWindowsRepositoryDispatcherTest {
     fun `各 Repository の変換は Default ディスパッチャで実行する`() =
         runTest {
             listOf(
-                case("BestLapTime") { AceWindowsBestLapTimeRepositoryImpl(it).bestLapTimeStream() },
+                case("BestLapTime") { AceWindowsMyBestLapRepositoryImpl(it).myBestLapStream() },
                 case("BrakeTemperature") { AceWindowsBrakeTemperatureRepositoryImpl(it).brakeTemperatureStream() },
                 case("Flag") { AceWindowsFlagRepositoryImpl(it).flagStream() },
                 case("FfbClipping") { AceWindowsFfbClippingRepositoryImpl(it).ffbClippingStream() },
                 case("Fuel") { AceWindowsFuelRepositoryImpl(it).fuelStream() },
-                case("Gap") { AceWindowsGapRepositoryImpl(it).gapStream() },
+                case("Gap") { AceWindowsCarGapRepositoryImpl(it).carGapStream() },
                 case("OverallPosition") { AceWindowsOverallPositionRepositoryImpl(it).overallPositionStream() },
                 case("RemainingFuelLaps") { AceWindowsRemainingFuelLapsRepositoryImpl(it).remainingFuelLapsStream() },
                 case("Status") { AceWindowsStatusRepositoryImpl(it).statusStream() },

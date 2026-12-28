@@ -113,7 +113,7 @@ class AutoReadoutContentBackTransitionTest {
                 LmuWindowsReadoutItemKey.Flag.Root,
                 LmuWindowsReadoutItemKey.Flag.BlueFlag,
                 LmuWindowsReadoutItemKey.Flag.SectorYellowFlag,
-                LmuWindowsReadoutItemKey.Flag.FullCourseYellow,
+                LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag,
                 LmuWindowsReadoutItemKey.Flag.RedFlag,
                 LmuWindowsReadoutItemKey.VehicleApproach.Root,
                 LmuWindowsReadoutItemKey.VehicleDamage.Root,

@@ -26,10 +26,10 @@ class Gt7Ps5PreferencesUseCasesTest {
     fun `燃料残り周回数を監視するUseCaseはリポジトリの監視Flowを返す`() =
         runTest {
             val repository: Gt7Ps5RemainingFuelLapsPreferencesRepository = mockk()
-            every { repository.observeRemainingFuelLaps() } returns flowOf(5)
+            every { repository.observeThresholdLaps() } returns flowOf(5)
 
-            assertEquals(5, ObserveGt7Ps5RemainingFuelLapsUseCase(repository)().first())
-            verify(exactly = 1) { repository.observeRemainingFuelLaps() }
+            assertEquals(5, ObserveGt7Ps5RemainingFuelLapsThresholdUseCase(repository)().first())
+            verify(exactly = 1) { repository.observeThresholdLaps() }
             confirmVerified(repository)
         }
 
@@ -38,9 +38,9 @@ class Gt7Ps5PreferencesUseCasesTest {
         runTest {
             val repository: Gt7Ps5RemainingFuelLapsPreferencesRepository = mockk(relaxUnitFun = true)
 
-            SaveGt7Ps5RemainingFuelLapsUseCase(repository)(1)
+            SaveGt7Ps5RemainingFuelLapsThresholdUseCase(repository)(1)
 
-            coVerify(exactly = 1) { repository.saveRemainingFuelLaps(1) }
+            coVerify(exactly = 1) { repository.saveThresholdLaps(1) }
             confirmVerified(repository)
         }
 

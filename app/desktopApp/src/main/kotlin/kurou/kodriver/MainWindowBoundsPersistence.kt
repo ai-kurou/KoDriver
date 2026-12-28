@@ -28,7 +28,7 @@ internal val MAIN_WINDOW_MIN_SIZE = DpSize(600.dp, 500.dp)
 private const val TITLE_BAR_STRIP_HEIGHT = 40
 
 /** ドラッグ・リサイズ中は座標が連続で変化するため、操作が落ち着いてから一度だけ保存するまでの待ち時間。 */
-private const val BOUNDS_SAVE_DEBOUNCE_MILLIS = 500L
+private const val BOUNDS_SAVE_DEBOUNCE_MS = 500L
 
 /**
  * 保存値から復元するメインウィンドウの状態。[position] が `null` の場合は位置を変えず、OS 任せの既定位置のままにする。
@@ -105,7 +105,7 @@ internal fun MainWindowBoundsPersistence(
                 null
             }
         }.distinctUntilChanged()
-            .debounce(BOUNDS_SAVE_DEBOUNCE_MILLIS)
+            .debounce(BOUNDS_SAVE_DEBOUNCE_MS)
             .filterNotNull()
             .collect { (x, y, width, height) -> onBoundsChange(x, y, width, height) }
     }

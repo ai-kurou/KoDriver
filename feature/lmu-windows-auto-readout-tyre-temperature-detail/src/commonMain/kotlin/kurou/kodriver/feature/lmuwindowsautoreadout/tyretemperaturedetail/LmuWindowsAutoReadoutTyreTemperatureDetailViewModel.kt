@@ -8,17 +8,17 @@ import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleClassData
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreColdReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreLowReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureEnabledStatesUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowWarningPhasesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleClassTyreTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleClassTyreTemperatureSelectionUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureColdReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureEnabledStateUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureLowWarningPhasesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleClassTyreTemperatureHighThresholdUseCase
@@ -46,8 +46,8 @@ internal data class TyreTemperatureUseCases(
 internal data class TyreTemperatureReadoutUseCases(
     val observeText: ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase,
     val saveText: SaveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase,
-    val observeColdText: ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase,
-    val saveColdText: SaveLmuWindowsTyreTemperatureColdReadoutTextUseCase,
+    val observeLowText: ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase,
+    val saveLowText: SaveLmuWindowsTyreTemperatureLowReadoutTextUseCase,
     val speakText: SpeakTextUseCase,
     val playStartSoundForKey: PlayStartSoundForKeyUseCase,
     val checkTextToSpeechAvailable: CheckTextToSpeechAvailableUseCase,
@@ -74,7 +74,7 @@ internal class LmuWindowsAutoReadoutTyreTemperatureDetailViewModel(
             vehicleClassHighThreshold = tyreTemperatureUseCases.observeVehicleClassHighThreshold(),
             vehicleClassSelection = tyreTemperatureUseCases.observeVehicleClassSelection(),
             overheatReadoutText = readout.observeText(),
-            coldReadoutText = readout.observeColdText(),
+            lowReadoutText = readout.observeLowText(),
             isTextToSpeechAvailable = preview.textToSpeechAvailable,
         ).uiState.stateIn(
             viewModelScope,
@@ -116,13 +116,13 @@ internal class LmuWindowsAutoReadoutTyreTemperatureDetailViewModel(
         }
     }
 
-    fun onColdReadoutTextChanged(text: String) {
-        viewModelScope.launchCapturingErrors { readout.saveColdText(text) }
+    fun onLowReadoutTextChanged(text: String) {
+        viewModelScope.launchCapturingErrors { readout.saveLowText(text) }
     }
 
     /** 入力中の低温文言を過熱文言と同じTTS設定で試聴する。 */
     fun onLowWarningPreviewClicked(text: String) {
-        previewReadoutText(formatLmuWindowsTyreColdReadoutText(text, PREVIEW_WHEEL, COLD_PREVIEW_CELSIUS))
+        previewReadoutText(formatLmuWindowsTyreLowReadoutText(text, PREVIEW_WHEEL, LOW_PREVIEW_CELSIUS))
     }
 
     fun onLowWarningPhaseToggled(phase: SessionPhase) {
@@ -158,4 +158,4 @@ internal class LmuWindowsAutoReadoutTyreTemperatureDetailViewModel(
 private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
 
 /** 低温文言の試聴専用の代表温度。実際の警告判定には使用しない。 */
-private const val COLD_PREVIEW_CELSIUS = 60
+private const val LOW_PREVIEW_CELSIUS = 60

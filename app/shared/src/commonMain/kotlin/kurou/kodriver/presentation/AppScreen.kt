@@ -80,10 +80,10 @@ import kurou.kodriver.feature.speechrecognitionlist.SpeechRecognitionListPane
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private const val TAB_FADE_IN_MILLIS = 300
-private const val TAB_FADE_OUT_MILLIS = 200
-private const val SIMULATOR_SELECTION_ENTER_MILLIS = 300
-private const val SIMULATOR_SELECTION_EXIT_MILLIS = 200
+private const val TAB_FADE_IN_MS = 300
+private const val TAB_FADE_OUT_MS = 200
+private const val SIMULATOR_SELECTION_ENTER_MS = 300
+private const val SIMULATOR_SELECTION_EXIT_MS = 200
 
 /** シミュレーター選択画面がスライドする距離を、画面の高さの何分の一にするか。 */
 private const val SIMULATOR_SELECTION_SLIDE_DIVISOR = 8
@@ -567,7 +567,7 @@ private fun AppScreenScaffold(
                 AnimatedContent(
                     targetState = navigationState.current,
                     transitionSpec = {
-                        fadeIn(tween(TAB_FADE_IN_MILLIS)) togetherWith fadeOut(tween(TAB_FADE_OUT_MILLIS))
+                        fadeIn(tween(TAB_FADE_IN_MS)) togetherWith fadeOut(tween(TAB_FADE_OUT_MS))
                     },
                     modifier = Modifier.weight(1f),
                 ) { destination ->
@@ -636,11 +636,11 @@ private fun SimulatorSelectionOverlay(
     AnimatedVisibility(
         visible = visible,
         enter =
-            fadeIn(tween(SIMULATOR_SELECTION_ENTER_MILLIS)) +
-                slideInVertically(tween(SIMULATOR_SELECTION_ENTER_MILLIS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
+            fadeIn(tween(SIMULATOR_SELECTION_ENTER_MS)) +
+                slideInVertically(tween(SIMULATOR_SELECTION_ENTER_MS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
         exit =
-            fadeOut(tween(SIMULATOR_SELECTION_EXIT_MILLIS)) +
-                slideOutVertically(tween(SIMULATOR_SELECTION_EXIT_MILLIS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
+            fadeOut(tween(SIMULATOR_SELECTION_EXIT_MS)) +
+                slideOutVertically(tween(SIMULATOR_SELECTION_EXIT_MS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
     ) {
         SimulatorSelectionScreen(
             selectedSimulatorId = selectedSimulatorId,

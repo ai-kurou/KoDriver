@@ -18,9 +18,9 @@ class DetermineLmuWindowsReadoutUseCasesEnabledStatesTest {
     private val myBestLapUseCase = DetermineLmuWindowsMyBestLapReadoutUseCase()
     private val vehicleUseCase = DetermineLmuWindowsVehicleReadoutUseCase()
     private val tyreUseCase = DetermineLmuWindowsTyreReadoutUseCase()
-    private val virtualEnergyUseCase = DetermineLmuWindowsVirtualEnergyReadoutUseCase()
+    private val virtualEnergyUseCase = DetermineLmuWindowsRemainingVirtualEnergyReadoutUseCase()
     private val pitTimingUseCase = DetermineLmuWindowsPitTimingReadoutUseCase()
-    private val raceFlagUseCase = DetermineLmuWindowsRaceFlagReadoutUseCase()
+    private val raceFlagUseCase = DetermineLmuWindowsFlagReadoutUseCase()
 
     @Test
     fun `enabledStatesが空でも例外にならずデフォルト値で判定する`() {
@@ -61,13 +61,13 @@ class DetermineLmuWindowsReadoutUseCasesEnabledStatesTest {
             tyreUseCase.determineTyreWear(
                 state = LmuWindowsNarratorState(),
                 data = tyreWear(fl = 0.4),
-                settings = emptySettings.copy(tyreWearThresholdPercentage = 50),
+                settings = emptySettings.copy(tyreWearThresholdPercent = 50),
             )
         val remainingVirtualEnergy =
             virtualEnergyUseCase.determineRemainingVirtualEnergy(
                 state = LmuWindowsNarratorState(),
                 data = remainingVirtualEnergy(remainingRatio = 0.4),
-                settings = emptySettings.copy(remainingVirtualEnergyThresholdPercentage = 50),
+                settings = emptySettings.copy(remainingVirtualEnergyThresholdPercent = 50),
             )
         val pitTimingVirtualEnergy =
             pitTimingUseCase.determinePitTimingVirtualEnergy(

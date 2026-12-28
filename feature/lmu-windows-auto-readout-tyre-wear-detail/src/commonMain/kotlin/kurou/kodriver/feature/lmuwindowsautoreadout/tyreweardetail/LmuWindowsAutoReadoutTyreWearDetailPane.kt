@@ -23,9 +23,9 @@ import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_PERCENT_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_MAX
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_MIN
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_MAX
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_MIN
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_WHEEL_PLACEHOLDER
 import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsTyreWearWarningReadoutPlaceholders
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
@@ -50,8 +50,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 
-private const val THRESHOLD_MIN = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_MIN.toFloat()
-private const val THRESHOLD_MAX = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_MAX.toFloat()
+private const val THRESHOLD_MIN = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_MIN.toFloat()
+private const val THRESHOLD_MAX = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_MAX.toFloat()
 
 /**
  * LmuWindowsAutoReadoutTyreWearDetail の画面を表示する Composable。
@@ -139,15 +139,15 @@ internal fun LmuWindowsAutoReadoutTyreWearDetailPaneContent(
                     DetailPaneBodyText(
                         text =
                             stringResource(Res.string.tyre_wear_threshold_description)
-                                .formatSliderLabel(uiState.thresholdPercentage),
+                                .formatSliderLabel(uiState.thresholdPercent),
                     )
                     ThresholdSlider(
-                        value = uiState.thresholdPercentage.toFloat(),
+                        value = uiState.thresholdPercent.toFloat(),
                         valueRange = THRESHOLD_MIN..THRESHOLD_MAX,
                         steps = (THRESHOLD_MAX - THRESHOLD_MIN).toInt() - 1,
                         labelFormatter = { thresholdLabelTemplate.formatSliderLabel(it.roundToInt()) },
                         onValueChangeFinished = { onThresholdChanged(it.roundToInt()) },
-                        defaultValue = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT.toFloat(),
+                        defaultValue = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT.toFloat(),
                         onResetToDefault = onThresholdReset,
                         resetContentDescription = stringResource(Res.string.tyre_wear_threshold_reset),
                     )

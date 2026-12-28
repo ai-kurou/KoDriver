@@ -30,17 +30,17 @@ import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
 // 接続バナーとTTS警告バナーの間に背景色の隙間として見せる1dp。
 private val ConnectionTtsBannerGap = 1.dp
 
-internal const val BANNER_ENTER_MILLIS = 300
-internal const val BANNER_EXIT_MILLIS = 200
+internal const val BANNER_ENTER_MS = 300
+internal const val BANNER_EXIT_MS = 200
 
 // バナーの下の画面内容が跳ねないよう、高さも伸縮させる。下端を基準にすることで、上から降りてくる見た目にする。
 internal val BannerEnterTransition: EnterTransition =
-    expandVertically(tween(durationMillis = BANNER_ENTER_MILLIS), expandFrom = Alignment.Bottom) +
-        fadeIn(animationSpec = tween(durationMillis = BANNER_ENTER_MILLIS))
+    expandVertically(tween(durationMillis = BANNER_ENTER_MS), expandFrom = Alignment.Bottom) +
+        fadeIn(animationSpec = tween(durationMillis = BANNER_ENTER_MS))
 
 internal val BannerExitTransition: ExitTransition =
-    shrinkVertically(tween(durationMillis = BANNER_EXIT_MILLIS), shrinkTowards = Alignment.Bottom) +
-        fadeOut(animationSpec = tween(durationMillis = BANNER_EXIT_MILLIS))
+    shrinkVertically(tween(durationMillis = BANNER_EXIT_MS), shrinkTowards = Alignment.Bottom) +
+        fadeOut(animationSpec = tween(durationMillis = BANNER_EXIT_MS))
 
 /** TTS警告と音量警告を表示する。TTS警告が優先され、表示中は音量警告を隠す。 */
 @Composable

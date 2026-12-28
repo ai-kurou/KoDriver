@@ -61,25 +61,25 @@ import kurou.kodriver.domain.lmuwindows.model.findUnknownLmuWindowsBrakeOverheat
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsVehicleClassBrakeTemperatureHighThresholdCelsiusDefault
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.Res
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_celsius_insert
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_celsius_placeholder_hint
 import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_description
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_text_label
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_text_preview
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_text_reset_to_default
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_text_selected_icon
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_text_supporting
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_text_unavailable
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_text_unknown_placeholders
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_threshold_description
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_threshold_help_description
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_threshold_help_icon_content_description
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_threshold_label
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_threshold_reset
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_threshold_subtitle
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_high_threshold_description
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_high_threshold_help_description
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_high_threshold_help_icon_content_description
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_high_threshold_label
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_high_threshold_reset
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_high_threshold_subtitle
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_celsius_insert
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_celsius_placeholder_hint
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_text_label
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_text_preview
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_text_reset
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_text_selected_icon
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_text_supporting
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_text_unavailable
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_text_unknown_placeholders
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_warning_card_title
+import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_overheat_wheel_insert
 import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_vehicle_class_target_subtitle
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_warning_title
-import kurou.kodriver.feature.lmuwindowsautoreadout.braketemperaturedetail.generated.resources.brake_temperature_wheel_insert
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -128,18 +128,18 @@ internal fun LmuWindowsAutoReadoutBrakeTemperatureDetailPaneContent(
         DetailPaneDescription(
             text = stringResource(Res.string.brake_temperature_description),
         )
-        val thresholdLabelTemplate = stringResource(Res.string.brake_temperature_threshold_label)
+        val thresholdLabelTemplate = stringResource(Res.string.brake_temperature_high_threshold_label)
         val helpIconContentDescription =
-            stringResource(Res.string.brake_temperature_threshold_help_icon_content_description)
+            stringResource(Res.string.brake_temperature_high_threshold_help_icon_content_description)
         DetailPaneCard(
-            title = stringResource(Res.string.brake_temperature_warning_title),
+            title = stringResource(Res.string.brake_temperature_overheat_warning_card_title),
             checked = uiState.enabled,
             onCheckedChange = onEnabledChanged,
             modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
             bottomContent = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     PlaceholderReadoutTextField(
-                        label = stringResource(Res.string.brake_temperature_text_label),
+                        label = stringResource(Res.string.brake_temperature_overheat_text_label),
                         savedText = uiState.readoutText,
                         defaultText = LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT,
                         maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
@@ -147,25 +147,32 @@ internal fun LmuWindowsAutoReadoutBrakeTemperatureDetailPaneContent(
                         onTextChanged = onReadoutTextChanged,
                         onPreviewClick = onReadoutTextPreviewClicked,
                         placeholder = LMU_WINDOWS_BRAKE_TEMPERATURE_CELSIUS_PLACEHOLDER,
-                        insertLabel = stringResource(Res.string.brake_temperature_celsius_insert),
-                        placeholderHint = stringResource(Res.string.brake_temperature_celsius_placeholder_hint),
-                        resetContentDescription = stringResource(Res.string.brake_temperature_text_reset_to_default),
-                        previewContentDescription = stringResource(Res.string.brake_temperature_text_preview),
-                        selectedContentDescription = stringResource(Res.string.brake_temperature_text_selected_icon),
-                        unavailableText = stringResource(Res.string.brake_temperature_text_unavailable),
-                        supportingText = stringResource(Res.string.brake_temperature_text_supporting),
+                        insertLabel = stringResource(Res.string.brake_temperature_overheat_celsius_insert),
+                        placeholderHint =
+                            stringResource(Res.string.brake_temperature_overheat_celsius_placeholder_hint),
+                        resetContentDescription = stringResource(Res.string.brake_temperature_overheat_text_reset),
+                        previewContentDescription = stringResource(Res.string.brake_temperature_overheat_text_preview),
+                        selectedContentDescription =
+                            stringResource(Res.string.brake_temperature_overheat_text_selected_icon),
+                        unavailableText = stringResource(Res.string.brake_temperature_overheat_text_unavailable),
+                        supportingText = stringResource(Res.string.brake_temperature_overheat_text_supporting),
                         leadingChips =
                             listOf(
                                 PlaceholderInsertChip(
                                     placeholder = LMU_WINDOWS_BRAKE_TEMPERATURE_WHEEL_PLACEHOLDER,
-                                    label = stringResource(Res.string.brake_temperature_wheel_insert),
+                                    label = stringResource(Res.string.brake_temperature_overheat_wheel_insert),
                                 ),
                             ),
                         unknownPlaceholdersText = { currentText ->
                             findUnknownLmuWindowsBrakeOverheatReadoutPlaceholders(currentText)
                                 .joinToString("、")
                                 .takeIf { it.isNotEmpty() }
-                                ?.let { stringResource(Res.string.brake_temperature_text_unknown_placeholders, it) }
+                                ?.let {
+                                    stringResource(
+                                        Res.string.brake_temperature_overheat_text_unknown_placeholders,
+                                        it,
+                                    )
+                                }
                         },
                     )
                     HorizontalDivider(
@@ -236,7 +243,7 @@ internal fun LmuWindowsAutoReadoutBrakeTemperatureDetailPaneContent(
                             ),
                     )
                     DetailPaneSubtitle(
-                        text = stringResource(Res.string.brake_temperature_threshold_subtitle),
+                        text = stringResource(Res.string.brake_temperature_high_threshold_subtitle),
                         trailingContent = {
                             HelpIconButton(
                                 contentDescription = helpIconContentDescription,
@@ -251,7 +258,7 @@ internal fun LmuWindowsAutoReadoutBrakeTemperatureDetailPaneContent(
                             )
                     DetailPaneBodyText(
                         text =
-                            stringResource(Res.string.brake_temperature_threshold_description)
+                            stringResource(Res.string.brake_temperature_high_threshold_description)
                                 .formatSliderLabel(selectedVehicleClassHighThresholdCelsius),
                     )
                     ThresholdSlider(
@@ -267,7 +274,7 @@ internal fun LmuWindowsAutoReadoutBrakeTemperatureDetailPaneContent(
                                 uiState.selectedVehicleClass,
                             ).toFloat(),
                         onResetToDefault = { onThresholdReset(uiState.selectedVehicleClass) },
-                        resetContentDescription = stringResource(Res.string.brake_temperature_threshold_reset),
+                        resetContentDescription = stringResource(Res.string.brake_temperature_high_threshold_reset),
                     )
                 }
             },
@@ -280,7 +287,7 @@ private val VEHICLE_CLASS_OPTION_WIDTH = 104.dp
 @Composable
 internal fun BrakeTemperatureThresholdHelpSheetContent(modifier: Modifier = Modifier) {
     Text(
-        text = stringResource(Res.string.brake_temperature_threshold_help_description),
+        text = stringResource(Res.string.brake_temperature_high_threshold_help_description),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.fillMaxWidth().padding(horizontal = KoDriverSpacing.large),

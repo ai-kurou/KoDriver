@@ -1,13 +1,13 @@
 package kurou.kodriver.core.acewindowsdata.mapper
 
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsCarLocation
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsNearbyVehicleData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
@@ -24,7 +24,7 @@ import kotlin.math.sqrt
 /**
  * Assetto Corsa EVO の Graphics 共有メモリ (`Local\acevo_pmf_graphics`, `SPageFileGraphicEvo`) の
  * ByteBuffer を AceWindowsFuelData / AceWindowsFlagData / AceWindowsStatusData /
- * AceWindowsVehicleApproachData / AceWindowsGapData / AceWindowsOverallPositionData に変換する。
+ * AceWindowsVehicleApproachData / AceWindowsCarGapData / AceWindowsOverallPositionData に変換する。
  * 総合順位 `current_pos` は生値が0始まりのため +1 して1始まりにし、負の生値のみ未確定の 0 とする。
  *
  * `SPageFileGraphicEvo` は `char[33]` / `bool` を含むため固定オフセットが文書化されておらず
@@ -165,8 +165,8 @@ internal object AceWindowsMapper {
                 },
         )
 
-    fun mapBestLapTime(buffer: ByteBuffer): AceWindowsBestLapTimeData =
-        AceWindowsBestLapTimeData(
+    fun mapBestLapTime(buffer: ByteBuffer): AceWindowsMyBestLapData =
+        AceWindowsMyBestLapData(
             bestLapTimeMs = buffer.getInt(OFF_BEST_LAPTIME_MS),
             currentLap = buffer.getInt(OFF_SESSION_STATE + OFF_SESSION_STATE_CURRENT_LAP),
         )
@@ -196,14 +196,14 @@ internal object AceWindowsMapper {
     fun mapFfbClipping(buffer: ByteBuffer): AceWindowsFfbClippingData =
         AceWindowsFfbClippingData(ffbStrength = buffer.getFloat(OFF_FFB_STRENGTH))
 
-    fun mapGap(buffer: ByteBuffer): AceWindowsGapData =
-        AceWindowsGapData(
+    fun mapGap(buffer: ByteBuffer): AceWindowsCarGapData =
+        AceWindowsCarGapData(
             gapAheadSeconds = buffer.getFloat(OFF_GAP_AHEAD),
             gapBehindSeconds = buffer.getFloat(OFF_GAP_BEHIND),
             debugActiveCars = buffer[OFF_ACTIVE_CARS].toInt() and BYTE_MASK,
             debugRawWords =
                 List(GAP_DEBUG_WINDOW_WORDS) {
-                    buffer.getInt(AceWindowsGapData.GAP_DEBUG_WINDOW_START_OFFSET + it * Int.SIZE_BYTES)
+                    buffer.getInt(AceWindowsCarGapData.GAP_DEBUG_WINDOW_START_OFFSET + it * Int.SIZE_BYTES)
                 },
         )
 

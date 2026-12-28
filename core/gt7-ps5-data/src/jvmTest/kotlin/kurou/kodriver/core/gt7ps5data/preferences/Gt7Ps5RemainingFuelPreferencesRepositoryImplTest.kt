@@ -10,7 +10,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -39,48 +39,48 @@ class Gt7Ps5RemainingFuelPreferencesRepositoryImplTest {
     fun `初期値は30パーセント`() =
         runTest {
             assertEquals(
-                GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT,
-                repository.observeThresholdPercentage().first(),
+                GT7_PS5_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT,
+                repository.observeThresholdPercent().first(),
             )
         }
 
     @Test
     fun `燃料残量閾値を上書き保存できる`() =
         runTest {
-            repository.saveThresholdPercentage(45)
-            repository.saveThresholdPercentage(60)
+            repository.saveThresholdPercent(45)
+            repository.saveThresholdPercent(60)
 
-            assertEquals(60, repository.observeThresholdPercentage().first())
+            assertEquals(60, repository.observeThresholdPercent().first())
         }
 
     @Test
     fun `文言の初期値は既定値で保存と空欄の上書きは閾値を維持する`() =
         runTest {
             assertEquals(GT7_PS5_REMAINING_FUEL_READOUT_TEXT_DEFAULT, repository.observeReadoutText().first())
-            repository.saveThresholdPercentage(45)
+            repository.saveThresholdPercent(45)
             repository.saveReadoutText("残り{percent}%")
             assertEquals("残り{percent}%", repository.observeReadoutText().first())
             repository.saveReadoutText("")
             assertEquals("", repository.observeReadoutText().first())
-            assertEquals(45, repository.observeThresholdPercentage().first())
-            repository.saveThresholdPercentage(60)
+            assertEquals(45, repository.observeThresholdPercent().first())
+            repository.saveThresholdPercent(60)
             assertEquals("", repository.observeReadoutText().first())
         }
 
     @Test
     fun `保存した設定をすべて既定値に戻せる`() =
         runTest {
-            val defaultThresholdPercentage = repository.observeThresholdPercentage().first()
+            val defaultThresholdPercent = repository.observeThresholdPercent().first()
             val defaultReadoutText = repository.observeReadoutText().first()
 
-            repository.saveThresholdPercentage(7)
+            repository.saveThresholdPercent(7)
             repository.saveReadoutText("変更した文言")
 
             assertNotEquals(Gt7Ps5RemainingFuelPreferencesSerializer.defaultValue, dataStore.data.first())
             repository.resetToDefault()
 
             assertEquals(Gt7Ps5RemainingFuelPreferencesSerializer.defaultValue, dataStore.data.first())
-            assertEquals(defaultThresholdPercentage, repository.observeThresholdPercentage().first())
+            assertEquals(defaultThresholdPercent, repository.observeThresholdPercent().first())
             assertEquals(defaultReadoutText, repository.observeReadoutText().first())
         }
 }

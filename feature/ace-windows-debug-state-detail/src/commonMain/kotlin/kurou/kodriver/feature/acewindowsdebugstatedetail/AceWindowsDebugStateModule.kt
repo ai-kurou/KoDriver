@@ -1,11 +1,11 @@
 package kurou.kodriver.feature.acewindowsdebugstatedetail
 
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsCarGapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsOverallPositionUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
@@ -38,9 +38,9 @@ internal fun Module.aceWindowsDebugStateDefinitions() {
     factory { ObserveAceWindowsStatusUseCase(get()) }
     factory { ObserveAceWindowsTyreCarcassTemperatureUseCase(get()) }
     factory { ObserveAceWindowsVehicleApproachUseCase(get()) }
-    factory { ObserveAceWindowsBestLapTimeUseCase(get()) }
+    factory { ObserveAceWindowsMyBestLapUseCase(get()) }
     factory { ObserveAceWindowsRemainingFuelLapsUseCase(get()) }
-    factory { ObserveAceWindowsGapUseCase(get()) }
+    factory { ObserveAceWindowsCarGapUseCase(get()) }
     factory { ObserveAceWindowsOverallPositionUseCase(get()) }
     factory { ObserveAceWindowsBrakeTemperatureUseCase(get()) }
     factory { ObserveAceWindowsFfbClippingUseCase(get()) }

@@ -13,9 +13,9 @@ class Gt7Ps5SaveThresholdUseCasesTest {
     @Test
     fun `閾値のSave系UseCaseはリポジトリの保存メソッドへ委譲する`() {
         assertSaves<Gt7Ps5RemainingFuelPreferencesRepository>(
-            "SaveGt7Ps5RemainingFuelThresholdPercentageUseCase",
-            save = { saveThresholdPercentage(45) },
-            useCase = { SaveGt7Ps5RemainingFuelThresholdPercentageUseCase(it)(45) },
+            "SaveGt7Ps5RemainingFuelThresholdPercentUseCase",
+            save = { saveThresholdPercent(45) },
+            useCase = { SaveGt7Ps5RemainingFuelThresholdPercentUseCase(it)(45) },
         )
         assertSaves<Gt7Ps5TyreTemperaturePreferencesRepository>(
             "SaveGt7Ps5TyreTemperatureHighThresholdUseCase",

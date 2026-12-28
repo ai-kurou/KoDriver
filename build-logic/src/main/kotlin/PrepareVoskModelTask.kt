@@ -104,7 +104,7 @@ abstract class PrepareVoskModelTask
                     lastError = e
                     val progress = "${attempt + 1}/$DOWNLOAD_MAX_ATTEMPTS"
                     logger.warn("Voskモデルの取得に失敗しました（${progress}回目）: ${e.javaClass.simpleName}")
-                    if (attempt < DOWNLOAD_MAX_ATTEMPTS - 1) Thread.sleep(DOWNLOAD_RETRY_DELAY_MILLIS * (attempt + 1))
+                    if (attempt < DOWNLOAD_MAX_ATTEMPTS - 1) Thread.sleep(DOWNLOAD_RETRY_DELAY_MS * (attempt + 1))
                 }
             }
             throw IllegalStateException("Voskモデルを取得できませんでした: $uri", lastError)
@@ -117,8 +117,8 @@ abstract class PrepareVoskModelTask
             // 配布元の応答が止まってもビルドが終わらなくならないよう、接続・読み取りの待ち時間に上限を設ける
             val connection =
                 uri.toURL().openConnection().apply {
-                    connectTimeout = TIMEOUT_MILLIS
-                    readTimeout = TIMEOUT_MILLIS
+                    connectTimeout = TIMEOUT_MS
+                    readTimeout = TIMEOUT_MS
                 }
             // 読み取りごとの待ち時間だけでは、少しずつ送られ続けると終わらないため、全体の期限も設ける
             val deadline = System.nanoTime() + TOTAL_TIMEOUT_NANOS
@@ -142,10 +142,10 @@ abstract class PrepareVoskModelTask
                 .joinToString("") { "%02x".format(it) }
 
         private companion object {
-            const val TIMEOUT_MILLIS = 60_000
+            const val TIMEOUT_MS = 60_000
             const val COPY_BUFFER_BYTES = 64 * 1024
             val TOTAL_TIMEOUT_NANOS = TimeUnit.MINUTES.toNanos(10)
             const val DOWNLOAD_MAX_ATTEMPTS = 3
-            const val DOWNLOAD_RETRY_DELAY_MILLIS = 5_000L
+            const val DOWNLOAD_RETRY_DELAY_MS = 5_000L
         }
     }

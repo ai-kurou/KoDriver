@@ -31,8 +31,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kurou.kodriver.core.designsystem.DEBUG_STATE_GRID_TEST_TAG
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsCarLocation
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusType
@@ -206,7 +206,7 @@ class AceWindowsDebugStateDetailPaneWiringTest {
                 it.copy(
                     aceWindows =
                         AceWindowsDebugState(
-                            gap = AceWindowsGapData(1.26f, -2.34f),
+                            gap = AceWindowsCarGapData(1.26f, -2.34f),
                             overallPosition = AceWindowsOverallPositionData(3, 20),
                         ),
                     enabledCardKeys = setOf(AceWindowsDebugStateCardKey.CAR_GAP),

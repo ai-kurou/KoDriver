@@ -15,7 +15,7 @@ internal class LmuWindowsAutoReadoutTyreTemperatureDetailFlow(
     vehicleClassHighThreshold: Flow<Map<LmuWindowsVehicleClassData, Celsius>>,
     vehicleClassSelection: Flow<LmuWindowsVehicleClassData>,
     overheatReadoutText: Flow<String>,
-    coldReadoutText: Flow<String>,
+    lowReadoutText: Flow<String>,
     isTextToSpeechAvailable: Flow<Boolean>,
 ) {
     private val temperatureSettings =
@@ -38,9 +38,9 @@ internal class LmuWindowsAutoReadoutTyreTemperatureDetailFlow(
         combine(
             temperatureSettings,
             overheatReadoutText,
-            coldReadoutText,
+            lowReadoutText,
             isTextToSpeechAvailable,
-        ) { settings, text, coldText, available ->
-            settings.copy(overheatReadoutText = text, coldReadoutText = coldText, isTextToSpeechAvailable = available)
+        ) { settings, text, lowText, available ->
+            settings.copy(overheatReadoutText = text, lowReadoutText = lowText, isTextToSpeechAvailable = available)
         }
 }

@@ -7,12 +7,12 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsCarGapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
-import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsOverallPositionRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsStatusRepository
@@ -32,9 +32,9 @@ class AceWindowsServerUseCasesTest {
     private val aceWindowsFfbClippingRepository: AceWindowsFfbClippingRepository = mockk()
     private val aceWindowsTyreCarcassTemperatureRepository: AceWindowsTyreCarcassTemperatureRepository = mockk()
     private val aceWindowsVehicleApproachRepository: AceWindowsVehicleApproachRepository = mockk()
-    private val aceWindowsBestLapTimeRepository: AceWindowsBestLapTimeRepository = mockk()
+    private val aceWindowsMyBestLapRepository: AceWindowsMyBestLapRepository = mockk()
     private val aceWindowsRemainingFuelLapsRepository: AceWindowsRemainingFuelLapsRepository = mockk()
-    private val aceWindowsGapRepository: AceWindowsGapRepository = mockk()
+    private val aceWindowsGapRepository: AceWindowsCarGapRepository = mockk()
     private val aceWindowsOverallPositionRepository: AceWindowsOverallPositionRepository = mockk()
 
     @Test
@@ -45,9 +45,9 @@ class AceWindowsServerUseCasesTest {
         every { aceWindowsBrakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
         every { aceWindowsTyreCarcassTemperatureRepository.tyreCarcassTemperatureStream() } returns emptyFlow()
         every { aceWindowsVehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-        every { aceWindowsBestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+        every { aceWindowsMyBestLapRepository.myBestLapStream() } returns emptyFlow()
         every { aceWindowsRemainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
-        every { aceWindowsGapRepository.gapStream() } returns emptyFlow()
+        every { aceWindowsGapRepository.carGapStream() } returns emptyFlow()
         every { aceWindowsOverallPositionRepository.overallPositionStream() } returns emptyFlow()
         every { aceWindowsFfbClippingRepository.ffbClippingStream() } returns emptyFlow()
         val koin =
@@ -62,9 +62,9 @@ class AceWindowsServerUseCasesTest {
                             aceWindowsTyreCarcassTemperatureRepository
                         }
                         single<AceWindowsVehicleApproachRepository> { aceWindowsVehicleApproachRepository }
-                        single<AceWindowsBestLapTimeRepository> { aceWindowsBestLapTimeRepository }
+                        single<AceWindowsMyBestLapRepository> { aceWindowsMyBestLapRepository }
                         single<AceWindowsRemainingFuelLapsRepository> { aceWindowsRemainingFuelLapsRepository }
-                        single<AceWindowsGapRepository> { aceWindowsGapRepository }
+                        single<AceWindowsCarGapRepository> { aceWindowsGapRepository }
                         single<AceWindowsOverallPositionRepository> { aceWindowsOverallPositionRepository }
                         single<AceWindowsFfbClippingRepository> { aceWindowsFfbClippingRepository }
                     },
@@ -78,9 +78,9 @@ class AceWindowsServerUseCasesTest {
             useCases.observeAceWindowsBrakeTemperature()
             useCases.observeAceWindowsTyreCarcassTemperature()
             useCases.observeAceWindowsVehicleApproach()
-            useCases.observeAceWindowsBestLapTime()
+            useCases.observeAceWindowsMyBestLap()
             useCases.observeAceWindowsRemainingFuelLaps()
-            useCases.observeAceWindowsGap()
+            useCases.observeAceWindowsCarGap()
             useCases.observeAceWindowsOverallPosition()
             useCases.observeAceWindowsFfbClipping()
             verify(exactly = 1) { aceWindowsFuelRepository.fuelStream() }
@@ -89,9 +89,9 @@ class AceWindowsServerUseCasesTest {
             verify(exactly = 1) { aceWindowsBrakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { aceWindowsTyreCarcassTemperatureRepository.tyreCarcassTemperatureStream() }
             verify(exactly = 1) { aceWindowsVehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { aceWindowsBestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { aceWindowsMyBestLapRepository.myBestLapStream() }
             verify(exactly = 1) { aceWindowsRemainingFuelLapsRepository.remainingFuelLapsStream() }
-            verify(exactly = 1) { aceWindowsGapRepository.gapStream() }
+            verify(exactly = 1) { aceWindowsGapRepository.carGapStream() }
             verify(exactly = 1) { aceWindowsOverallPositionRepository.overallPositionStream() }
             verify(exactly = 1) { aceWindowsFfbClippingRepository.ffbClippingStream() }
             confirmVerified(
@@ -101,7 +101,7 @@ class AceWindowsServerUseCasesTest {
                 aceWindowsBrakeTemperatureRepository,
                 aceWindowsTyreCarcassTemperatureRepository,
                 aceWindowsVehicleApproachRepository,
-                aceWindowsBestLapTimeRepository,
+                aceWindowsMyBestLapRepository,
                 aceWindowsRemainingFuelLapsRepository,
                 aceWindowsGapRepository,
                 aceWindowsOverallPositionRepository,
@@ -122,9 +122,9 @@ class AceWindowsServerUseCasesTest {
             assertEquals(emptyList(), useCases.observeAceWindowsBrakeTemperature().toList())
             assertEquals(emptyList(), useCases.observeAceWindowsTyreCarcassTemperature().toList())
             assertEquals(emptyList(), useCases.observeAceWindowsVehicleApproach().toList())
-            assertEquals(emptyList(), useCases.observeAceWindowsBestLapTime().toList())
+            assertEquals(emptyList(), useCases.observeAceWindowsMyBestLap().toList())
             assertEquals(emptyList(), useCases.observeAceWindowsRemainingFuelLaps().toList())
-            assertEquals(emptyList(), useCases.observeAceWindowsGap().toList())
+            assertEquals(emptyList(), useCases.observeAceWindowsCarGap().toList())
             assertEquals(emptyList(), useCases.observeAceWindowsFfbClipping().toList())
             assertEquals(emptyList(), useCases.observeAceWindowsOverallPosition().toList())
         }

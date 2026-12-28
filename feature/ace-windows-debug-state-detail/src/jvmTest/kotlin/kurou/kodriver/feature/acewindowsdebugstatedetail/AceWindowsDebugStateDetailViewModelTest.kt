@@ -20,37 +20,37 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsCarLocation
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusType
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
-import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsCarGapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
-import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsOverallPositionRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsStatusRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsTyreCarcassTemperatureRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsCarGapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsOverallPositionUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
@@ -92,7 +92,7 @@ class AceWindowsDebugStateDetailViewModelTest {
 
     private val overallPositionRepository: AceWindowsOverallPositionRepository = mockk()
 
-    private val gapRepository: AceWindowsGapRepository = mockk()
+    private val gapRepository: AceWindowsCarGapRepository = mockk()
 
     private val fuelRepository: AceWindowsFuelRepository = mockk()
 
@@ -108,7 +108,7 @@ class AceWindowsDebugStateDetailViewModelTest {
 
     private val vehicleApproachRepository: AceWindowsVehicleApproachRepository = mockk()
 
-    private val bestLapTimeRepository: AceWindowsBestLapTimeRepository = mockk()
+    private val bestLapTimeRepository: AceWindowsMyBestLapRepository = mockk()
 
     private val remainingFuelLapsRepository: AceWindowsRemainingFuelLapsRepository = mockk()
 
@@ -130,7 +130,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsFuelData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns flow
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -138,7 +138,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -172,7 +172,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 recovered.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -180,7 +180,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -212,9 +212,9 @@ class AceWindowsDebugStateDetailViewModelTest {
                             tyreCarcassTemperatureRepository,
                         ),
                     observeVehicleApproach = ObserveAceWindowsVehicleApproachUseCase(vehicleApproachRepository),
-                    observeBestLapTime = ObserveAceWindowsBestLapTimeUseCase(bestLapTimeRepository),
+                    observeBestLapTime = ObserveAceWindowsMyBestLapUseCase(bestLapTimeRepository),
                     observeRemainingFuelLaps = ObserveAceWindowsRemainingFuelLapsUseCase(remainingFuelLapsRepository),
-                    observeGap = ObserveAceWindowsGapUseCase(gapRepository),
+                    observeGap = ObserveAceWindowsCarGapUseCase(gapRepository),
                     observeOverallPosition = ObserveAceWindowsOverallPositionUseCase(overallPositionRepository),
                     observeBrakeTemperature = ObserveAceWindowsBrakeTemperatureUseCase(brakeTemperatureRepository),
                     observeFfbClipping = ObserveAceWindowsFfbClippingUseCase(ffbClippingRepository),
@@ -232,7 +232,7 @@ class AceWindowsDebugStateDetailViewModelTest {
     fun `未受信でもシミュレーターカードは常に有効になる`() =
         runTest {
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -240,7 +240,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -272,7 +272,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             assertFalse(AceWindowsDebugStateCardKey.CAR_GAP in state.enabledCardKeys)
             assertEquals(defaultDebugStateCardOrder, state.cardOrder)
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -280,7 +280,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -305,7 +305,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsFuelData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns flow
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -313,7 +313,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -331,7 +331,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 state.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -339,7 +339,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -361,9 +361,9 @@ class AceWindowsDebugStateDetailViewModelTest {
     @Test
     fun `ギャップの受信だけで対応カードを有効にして状態を反映する`() =
         runTest {
-            val flow = MutableSharedFlow<AceWindowsGapData>()
+            val flow = MutableSharedFlow<AceWindowsCarGapData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns flow
+            every { gapRepository.carGapStream() } returns flow
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -371,14 +371,14 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
             viewModel.uiState.first()
             testScheduler.runCurrent()
 
-            val data = AceWindowsGapData(1.26f, -2.34f)
+            val data = AceWindowsCarGapData(1.26f, -2.34f)
             flow.emit(data)
             testScheduler.runCurrent()
             val state = viewModel.uiState.first()
@@ -388,7 +388,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 setOf(AceWindowsDebugStateCardKey.SIMULATOR, AceWindowsDebugStateCardKey.CAR_GAP),
                 state.enabledCardKeys,
             )
-            val updated = AceWindowsGapData(0.0f, Float.NaN)
+            val updated = AceWindowsCarGapData(0.0f, Float.NaN)
             flow.emit(updated)
             testScheduler.runCurrent()
             assertEquals(
@@ -400,7 +400,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             assertTrue(AceWindowsDebugStateCardKey.CAR_GAP in viewModel.uiState.first().enabledCardKeys)
 
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -408,7 +408,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -432,7 +432,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsOverallPositionData>()
             every { overallPositionRepository.overallPositionStream() } returns flow
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -440,7 +440,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -469,7 +469,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             assertTrue(AceWindowsDebugStateCardKey.CAR_GAP in viewModel.uiState.first().enabledCardKeys)
 
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -477,7 +477,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -501,7 +501,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsFlagData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns flow
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -509,7 +509,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -527,7 +527,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 state.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -535,7 +535,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -559,7 +559,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsStatusData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns flow
@@ -567,7 +567,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -585,7 +585,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 state.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -593,7 +593,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -617,7 +617,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsTyreCarcassTemperatureData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -625,7 +625,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -643,7 +643,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 state.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -651,7 +651,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -675,7 +675,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsBrakeTemperatureData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -683,7 +683,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns flow
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -701,7 +701,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 state.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -709,7 +709,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -733,7 +733,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsFfbClippingData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -741,7 +741,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns flow
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -759,7 +759,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 state.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -767,7 +767,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -791,7 +791,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsVehicleApproachData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -799,7 +799,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns flow
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -817,7 +817,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 state.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -825,7 +825,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -847,9 +847,9 @@ class AceWindowsDebugStateDetailViewModelTest {
     @Test
     fun `ベストラップの受信だけで対応カードを有効にして状態を反映する`() =
         runTest {
-            val flow = MutableSharedFlow<AceWindowsBestLapTimeData>()
+            val flow = MutableSharedFlow<AceWindowsMyBestLapData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -857,14 +857,14 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns flow
+            every { bestLapTimeRepository.myBestLapStream() } returns flow
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
             viewModel.uiState.first()
             testScheduler.runCurrent()
 
-            val data = AceWindowsBestLapTimeData(bestLapTimeMs = 83_456)
+            val data = AceWindowsMyBestLapData(bestLapTimeMs = 83_456)
             flow.emit(data)
             testScheduler.runCurrent()
             val state = viewModel.uiState.first()
@@ -875,7 +875,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 state.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -883,7 +883,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -907,7 +907,7 @@ class AceWindowsDebugStateDetailViewModelTest {
         runTest {
             val flow = MutableSharedFlow<AceWindowsRemainingFuelLapsData>()
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -915,7 +915,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns flow
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val viewModel = createViewModel()
@@ -933,7 +933,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                 state.enabledCardKeys,
             )
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -941,7 +941,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -966,7 +966,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             val flow = MutableStateFlow(AceWindowsFuelData(remainingPercent = FuelPercent(50.0)))
             every { overallPositionRepository.overallPositionStream() } returns
                 MutableStateFlow(AceWindowsOverallPositionData(3, 20))
-            every { gapRepository.gapStream() } returns MutableStateFlow(AceWindowsGapData(1.26f, -2.34f))
+            every { gapRepository.carGapStream() } returns MutableStateFlow(AceWindowsCarGapData(1.26f, -2.34f))
             every { fuelRepository.fuelStream() } returns flow
             every { flagRepository.flagStream() } returns
                 MutableStateFlow(AceWindowsFlagData(flag = AceWindowsFlagType.GREEN_FLAG))
@@ -980,8 +980,8 @@ class AceWindowsDebugStateDetailViewModelTest {
                 MutableStateFlow(AceWindowsFfbClippingData(ffbStrength = 1.0f))
             every { vehicleApproachRepository.vehicleApproachStream() } returns
                 MutableStateFlow(AceWindowsVehicleApproachData(nearbyVehicles = emptyList()))
-            every { bestLapTimeRepository.bestLapTimeStream() } returns
-                MutableStateFlow(AceWindowsBestLapTimeData(bestLapTimeMs = 83_456))
+            every { bestLapTimeRepository.myBestLapStream() } returns
+                MutableStateFlow(AceWindowsMyBestLapData(bestLapTimeMs = 83_456))
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns
                 MutableStateFlow(AceWindowsRemainingFuelLapsData(remainingLaps = 3.5f))
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
@@ -992,7 +992,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             assertEquals(aceWindowsSupportedCardKeys, viewModel.uiState.first().enabledCardKeys)
             assertEquals(
                 AceWindowsDebugState(
-                    gap = AceWindowsGapData(1.26f, -2.34f),
+                    gap = AceWindowsCarGapData(1.26f, -2.34f),
                     overallPosition = AceWindowsOverallPositionData(3, 20),
                     fuel = AceWindowsFuelData(remainingPercent = FuelPercent(50.0)),
                     flag = AceWindowsFlagData(flag = AceWindowsFlagType.GREEN_FLAG),
@@ -1001,7 +1001,7 @@ class AceWindowsDebugStateDetailViewModelTest {
                     brakeTemperature = AceWindowsBrakeTemperatureData(wheels = emptyMap()),
                     ffbClipping = AceWindowsFfbClippingData(ffbStrength = 1.0f),
                     vehicleApproach = AceWindowsVehicleApproachData(nearbyVehicles = emptyList()),
-                    bestLapTime = AceWindowsBestLapTimeData(bestLapTimeMs = 83_456),
+                    bestLapTime = AceWindowsMyBestLapData(bestLapTimeMs = 83_456),
                     remainingFuelLaps = AceWindowsRemainingFuelLapsData(remainingLaps = 3.5f),
                 ),
                 viewModel.uiState.first().aceWindows,
@@ -1017,7 +1017,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             )
             assertEquals(aceWindowsSupportedCardKeys, viewModel.uiState.first().enabledCardKeys)
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -1025,7 +1025,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -1048,7 +1048,7 @@ class AceWindowsDebugStateDetailViewModelTest {
     fun `保存済み順序の非対応カードを除外して不足するACEカードを補完する`() =
         runTest {
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -1056,7 +1056,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             val persisted =
                 MutableStateFlow(listOf("BEST_LAP", "VEHICLE_CLASS"))
@@ -1074,7 +1074,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             testScheduler.runCurrent()
             assertEquals(defaultDebugStateCardOrder.reversed(), viewModel.uiState.first().cardOrder)
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -1082,7 +1082,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(
@@ -1105,7 +1105,7 @@ class AceWindowsDebugStateDetailViewModelTest {
     fun `moveCardは即座に順序を反映して保存し保存前の通知でも巻き戻らない`() =
         runTest {
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -1113,7 +1113,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             val persisted = MutableStateFlow(emptyList<String>())
             every { cardOrderRepository.observeCardOrder() } returns persisted
@@ -1129,7 +1129,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             testScheduler.runCurrent()
             assertEquals(expected, viewModel.uiState.first().cardOrder)
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -1137,7 +1137,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             coVerify(exactly = 1) { cardOrderRepository.saveCardOrder(expected.map { it.name }) }
@@ -1165,7 +1165,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             mockkStatic(errorCapture)
             every { captureError(error) } returns Unit
             every { overallPositionRepository.overallPositionStream() } returns emptyFlow()
-            every { gapRepository.gapStream() } returns emptyFlow()
+            every { gapRepository.carGapStream() } returns emptyFlow()
             every { fuelRepository.fuelStream() } returns emptyFlow()
             every { flagRepository.flagStream() } returns emptyFlow()
             every { statusRepository.statusStream() } returns emptyFlow()
@@ -1173,7 +1173,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             every { brakeTemperatureRepository.brakeTemperatureStream() } returns emptyFlow()
             every { ffbClippingRepository.ffbClippingStream() } returns emptyFlow()
             every { vehicleApproachRepository.vehicleApproachStream() } returns emptyFlow()
-            every { bestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+            every { bestLapTimeRepository.myBestLapStream() } returns emptyFlow()
             every { remainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
             every { cardOrderRepository.observeCardOrder() } returns MutableStateFlow(emptyList())
             val keys = ReadoutItemKey.topLevelEntriesOf(Simulator.AceWindows)
@@ -1191,7 +1191,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             }
             coVerify(exactly = 1) { requestDebugReadout(request) }
             verify(exactly = 1) { overallPositionRepository.overallPositionStream() }
-            verify(exactly = 1) { gapRepository.gapStream() }
+            verify(exactly = 1) { gapRepository.carGapStream() }
             verify(exactly = 1) { fuelRepository.fuelStream() }
             verify(exactly = 1) { flagRepository.flagStream() }
             verify(exactly = 1) { statusRepository.statusStream() }
@@ -1199,7 +1199,7 @@ class AceWindowsDebugStateDetailViewModelTest {
             verify(exactly = 1) { brakeTemperatureRepository.brakeTemperatureStream() }
             verify(exactly = 1) { ffbClippingRepository.ffbClippingStream() }
             verify(exactly = 1) { vehicleApproachRepository.vehicleApproachStream() }
-            verify(exactly = 1) { bestLapTimeRepository.bestLapTimeStream() }
+            verify(exactly = 1) { bestLapTimeRepository.myBestLapStream() }
             verify(exactly = 1) { remainingFuelLapsRepository.remainingFuelLapsStream() }
             verify(exactly = 1) { cardOrderRepository.observeCardOrder() }
             confirmVerified(

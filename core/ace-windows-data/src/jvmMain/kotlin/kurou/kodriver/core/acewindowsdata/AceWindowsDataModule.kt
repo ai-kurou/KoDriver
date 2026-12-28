@@ -5,34 +5,34 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kurou.kodriver.core.acewindowsdata.datasource.AceWindowsGraphicsSharedMemorySource
-import kurou.kodriver.core.acewindowsdata.repository.AceWindowsBestLapTimeRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsBrakeTemperatureRepositoryImpl
+import kurou.kodriver.core.acewindowsdata.repository.AceWindowsCarGapRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsFfbClippingRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsFlagRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsFuelRepositoryImpl
-import kurou.kodriver.core.acewindowsdata.repository.AceWindowsGapRepositoryImpl
+import kurou.kodriver.core.acewindowsdata.repository.AceWindowsMyBestLapRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsOverallPositionRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsRemainingFuelLapsRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsStatusRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsTyreCarcassTemperatureRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsVehicleApproachRepositoryImpl
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsStatusData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
-import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsCarGapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
-import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsOverallPositionRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsStatusRepository
@@ -71,11 +71,11 @@ public val aceWindowsDataModule: Module =
         single<AceWindowsStatusRepository> {
             if (isWindows) AceWindowsStatusRepositoryImpl(source = get()) else NoOpAceWindowsStatusRepository()
         }
-        single<AceWindowsBestLapTimeRepository> {
+        single<AceWindowsMyBestLapRepository> {
             if (isWindows) {
-                AceWindowsBestLapTimeRepositoryImpl(source = get())
+                AceWindowsMyBestLapRepositoryImpl(source = get())
             } else {
-                NoOpAceWindowsBestLapTimeRepository()
+                NoOpAceWindowsMyBestLapRepository()
             }
         }
         single<AceWindowsFfbClippingRepository> {
@@ -85,8 +85,8 @@ public val aceWindowsDataModule: Module =
                 NoOpAceWindowsFfbClippingRepository()
             }
         }
-        single<AceWindowsGapRepository> {
-            if (isWindows) AceWindowsGapRepositoryImpl(source = get()) else NoOpAceWindowsGapRepository()
+        single<AceWindowsCarGapRepository> {
+            if (isWindows) AceWindowsCarGapRepositoryImpl(source = get()) else NoOpAceWindowsCarGapRepository()
         }
         single<AceWindowsOverallPositionRepository> {
             if (isWindows) {
@@ -136,8 +136,8 @@ private class NoOpAceWindowsStatusRepository : AceWindowsStatusRepository {
     override fun statusStream(): Flow<AceWindowsStatusData> = emptyFlow()
 }
 
-private class NoOpAceWindowsBestLapTimeRepository : AceWindowsBestLapTimeRepository {
-    override fun bestLapTimeStream(): Flow<AceWindowsBestLapTimeData> = emptyFlow()
+private class NoOpAceWindowsMyBestLapRepository : AceWindowsMyBestLapRepository {
+    override fun myBestLapStream(): Flow<AceWindowsMyBestLapData> = emptyFlow()
 }
 
 private class NoOpAceWindowsTyreCarcassTemperatureRepository : AceWindowsTyreCarcassTemperatureRepository {
@@ -152,8 +152,8 @@ private class NoOpAceWindowsVehicleApproachRepository : AceWindowsVehicleApproac
     override fun vehicleApproachStream(): Flow<AceWindowsVehicleApproachData> = emptyFlow()
 }
 
-private class NoOpAceWindowsGapRepository : AceWindowsGapRepository {
-    override fun gapStream(): Flow<AceWindowsGapData> = emptyFlow()
+private class NoOpAceWindowsCarGapRepository : AceWindowsCarGapRepository {
+    override fun carGapStream(): Flow<AceWindowsCarGapData> = emptyFlow()
 }
 
 private class NoOpAceWindowsOverallPositionRepository : AceWindowsOverallPositionRepository {

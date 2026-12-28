@@ -7,33 +7,33 @@ import kurou.kodriver.core.narrator.WavResources
 import kurou.kodriver.core.narrator.platformSoundModule
 import kurou.kodriver.core.narrator.readStartSoundBytes
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsVehicleApproachThresholdsUseCases
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeTemperatureReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFfbClippingReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsRaceFlagReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsVehicleReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreTemperatureReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsCarGapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapReadoutTextUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsReadoutTextUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreCarcassTemperatureUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsTyreTemperatureHighThresholdUseCase
@@ -152,17 +152,17 @@ public val aceWindowsNarratorModule: Module =
         // ドメイン UseCase（:core:domain。get() は :core:ace-windows-data / :core:data の Repository を解決）
         factory { DetermineAceWindowsMyBestLapReadoutUseCase() }
         factory { DetermineAceWindowsFuelReadoutUseCase() }
-        factory { DetermineAceWindowsRaceFlagReadoutUseCase() }
-        factory { DetermineAceWindowsTyreReadoutUseCase() }
-        factory { DetermineAceWindowsBrakeReadoutUseCase() }
+        factory { DetermineAceWindowsFlagReadoutUseCase() }
+        factory { DetermineAceWindowsTyreTemperatureReadoutUseCase() }
+        factory { DetermineAceWindowsBrakeTemperatureReadoutUseCase() }
         factory { DetermineAceWindowsFfbClippingReadoutUseCase() }
-        factory { DetermineAceWindowsVehicleReadoutUseCase() }
+        factory { DetermineAceWindowsVehicleApproachReadoutUseCase() }
         factory { DetermineAceWindowsManualReadoutUseCase() }
         factory { SaveTelemetryLogUseCase(get()) }
-        factory { ObserveAceWindowsBestLapTimeUseCase(get()) }
+        factory { ObserveAceWindowsMyBestLapUseCase(get()) }
         factory { ObserveAceWindowsFuelUseCase(get()) }
-        factory { ObserveAceWindowsGapUseCase(get()) }
-        factory { ObserveAceWindowsRemainingFuelThresholdPercentageUseCase(get()) }
+        factory { ObserveAceWindowsCarGapUseCase(get()) }
+        factory { ObserveAceWindowsRemainingFuelThresholdPercentUseCase(get()) }
         factory { ObserveAceWindowsRemainingFuelLapsUseCase(get()) }
         factory { ObserveAceWindowsRemainingFuelLapsThresholdUseCase(get()) }
         factory { ObserveAceWindowsFlagUseCase(get()) }

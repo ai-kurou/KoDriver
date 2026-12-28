@@ -24,13 +24,13 @@ internal fun Route.aceWindowsRoutes(useCases: KoDriverServerUseCases) {
         useCases.aceWindows.observeAceWindowsVehicleApproach()
     }
     telemetryWebSocket(KoDriverServerFeature.MY_BEST_LAP, Simulator.AceWindows) {
-        useCases.aceWindows.observeAceWindowsBestLapTime()
+        useCases.aceWindows.observeAceWindowsMyBestLap()
     }
     telemetryWebSocket(KoDriverServerFeature.REMAINING_FUEL_LAPS, Simulator.AceWindows, distinct = false) {
         useCases.aceWindows.observeAceWindowsRemainingFuelLaps()
     }
     telemetryWebSocket(KoDriverServerFeature.CAR_GAP, Simulator.AceWindows, distinct = false) {
-        useCases.aceWindows.observeAceWindowsGap()
+        useCases.aceWindows.observeAceWindowsCarGap()
     }
     telemetryWebSocket(KoDriverServerFeature.OVERALL_POSITION, Simulator.AceWindows, distinct = false) {
         useCases.aceWindows.observeAceWindowsOverallPosition()

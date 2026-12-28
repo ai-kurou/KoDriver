@@ -13,14 +13,14 @@ import androidx.compose.ui.unit.dp
 import kurou.kodriver.buildlogic.screenshottest.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsCarLocation
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsNearbyVehicleData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
@@ -58,12 +58,12 @@ class AceWindowsDebugStateDetailPaneScreenshotTest {
             enabledCardKeys = defaultDebugStateCardOrder.toSet(),
             aceWindows =
                 AceWindowsDebugState(
-                    gap = AceWindowsGapData(1.26f, -2.34f),
+                    gap = AceWindowsCarGapData(1.26f, -2.34f),
                     overallPosition = AceWindowsOverallPositionData(3, 20),
                     fuel = AceWindowsFuelData(remainingPercent = FuelPercent(42.0)),
                     flag = AceWindowsFlagData(flag = AceWindowsFlagType.YELLOW_FLAG),
                     status = AceWindowsStatusData(AceWindowsStatusType.LIVE, AceWindowsCarLocation.TRACK),
-                    bestLapTime = AceWindowsBestLapTimeData(bestLapTimeMs = 83_456),
+                    bestLapTime = AceWindowsMyBestLapData(bestLapTimeMs = 83_456),
                     remainingFuelLaps = AceWindowsRemainingFuelLapsData(remainingLaps = 3.46f),
                     vehicleApproach =
                         AceWindowsVehicleApproachData(

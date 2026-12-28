@@ -74,9 +74,9 @@ private class FakeGt7Ps5RemainingFuelLapsPreferencesRepository : Gt7Ps5Remaining
     private val readoutText = MutableStateFlow(GT7_PS5_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT)
     private val emptyReadoutText = MutableStateFlow(GT7_PS5_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT)
 
-    override fun observeRemainingFuelLaps(): Flow<Int> = flow
+    override fun observeThresholdLaps(): Flow<Int> = flow
 
-    override suspend fun saveRemainingFuelLaps(laps: Int) {
+    override suspend fun saveThresholdLaps(laps: Int) {
         flow.update { laps }
     }
 
@@ -105,10 +105,10 @@ private class FakeGt7Ps5RemainingFuelPreferencesRepository : Gt7Ps5RemainingFuel
         readoutText.update { text }
     }
 
-    override fun observeThresholdPercentage(): Flow<Int> = flow
+    override fun observeThresholdPercent(): Flow<Int> = flow
 
-    override suspend fun saveThresholdPercentage(percentage: Int) {
-        flow.update { percentage }
+    override suspend fun saveThresholdPercent(percent: Int) {
+        flow.update { percent }
     }
 }
 

@@ -5,9 +5,9 @@ import kotlinx.coroutines.flow.Flow
 public interface AceWindowsRemainingFuelPreferencesRepository {
     public suspend fun resetToDefault()
 
-    public fun observeThresholdPercentage(): Flow<Int>
+    public fun observeThresholdPercent(): Flow<Int>
 
-    public suspend fun saveThresholdPercentage(percentage: Int)
+    public suspend fun saveThresholdPercent(percent: Int)
 
     public fun observeReadoutText(): Flow<String>
 
