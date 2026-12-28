@@ -67,9 +67,11 @@ GT7 PS5 の補足は次のとおり。
 - 空欄テンプレートなら、0周以下やデータ無しでも読まない。
 - GT7 と LMU のキーはそれぞれ `gt7_ps5_`・`lmu_windows_` 接頭辞を持ち衝突しない。
 
-### iRacing Windows（4項目）
+### iRacing Windows（5項目）
 
 「燃料残量」（`IracingWindowsReadoutItemKey.RemainingFuel.Root`、`iracing_windows_auto_remaining_fuel`）は、受信から5秒以内のテレメトリの `fuelLevelPercent`（残量の割合）を四捨五入した整数％で読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT`「燃料は残り{percent}%」）を使う。未受信・鮮度切れ・0以下・100%超・非有限は「燃料残量はデータがありません」を読む。音声認識の語句（「ガソリン」「燃料残量」「燃料の残量」「ガソリン残量」）による依頼は既定文言を開始音なしで読む。
+
+「燃料残り周回数」（`IracingWindowsReadoutItemKey.RemainingFuelLaps.Root`、`iracing_windows_auto_remaining_fuel_laps`）は、受信から5秒以内のテレメトリの `fuelLevelLiters` を、自動読み上げの判定（`remainingFuelLapsState`）が持つ直近の有効な1周の消費量で割り、整数へ切り捨てる。自動読み上げのスイッチが OFF でも追跡は続く。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT`「燃料は残り約{laps}周」）を使い、0周は「燃料は残り1周未満」を読む。消費量を計測できていない（丸1周を観測するまで）・未受信・鮮度切れ・残量が0以下または非有限・1,000周超は「燃料残り周回数はデータがありません」を読む。iRacing の選択が外れたら計測を破棄する。音声認識の語句は「燃料周回」「燃料残り周回」「燃料あと何周」など（正は `iracingWindowsManualReadoutItemPhrases`）。
 
 「自己ベストラップ」（`IracingWindowsReadoutItemKey.MyBestLap.Root`、`iracing_windows_auto_my_best_lap`）は、最後に受信したテレメトリの `bestLapTimeSeconds` をミリ秒に丸めて読む。一覧の ▶・ホットキーはセットの文言（未保存なら `IRACING_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT`「自己ベストラップ {laptime}」）を使う。未受信・0以下は「自己ベストラップはデータがありません」を読む。鮮度は判定せず、iRacing の選択が外れたら値を破棄する。音声認識の語句（「自己ベスト」「ベストラップ」「ベストタイム」「自己ベストラップ」、正は `iracingWindowsManualReadoutItemPhrases`）による依頼は既定文言を開始音なしで読み、音声タブの一覧にもこの語句が出る。
 

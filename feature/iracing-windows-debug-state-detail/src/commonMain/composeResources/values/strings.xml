@@ -42,6 +42,8 @@
     <string name="debug_state_fuel_title">燃料</string>
     <string name="debug_state_fuel_level">残量: %1$s L</string>
     <string name="debug_state_fuel_percent">残量: %1$s %</string>
+    <string name="debug_state_fuel_consumption_per_lap_liters">消費: %1$s L/周</string>
+    <string name="debug_state_fuel_remaining_laps">残り: %1$s 周</string>
     <string name="debug_state_track_state_title">コース上の状態</string>
     <string name="debug_state_on_track">コース上: %1$s</string>
     <string name="debug_state_in_garage">ガレージ: %1$s</string>

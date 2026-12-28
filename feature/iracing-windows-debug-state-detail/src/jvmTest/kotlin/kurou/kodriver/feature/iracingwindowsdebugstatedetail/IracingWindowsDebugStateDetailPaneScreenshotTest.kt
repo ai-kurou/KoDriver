@@ -36,6 +36,7 @@ class IracingWindowsDebugStateDetailPaneScreenshotTest {
                         ),
                     ),
                 telemetry = telemetry(),
+                fuelConsumptionLiters = 2.5f,
                 enabledCardKeys = IracingWindowsDebugStateCardKey.entries.toSet(),
             ),
         )

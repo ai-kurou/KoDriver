@@ -285,7 +285,7 @@ class ManualReadoutSetDetailPaneAddSheetTest {
     }
 
     @Test
-    fun `注記は残り周回数の4項目にだけ付き補給の説明はLMUの3項目だけに付く`() {
+    fun `注記は残り周回数の5項目にだけ付き補給の説明はLMUの3項目とiRacingの1項目に付く`() {
         val notes =
             manualReadoutItemDefinitions.values
                 .flatMap { it.values }
@@ -294,7 +294,7 @@ class ManualReadoutSetDetailPaneAddSheetTest {
             listOf(LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT, LapEstimateNote.AFTER_LAUNCH),
             notes.distinct().sortedByDescending { it.ordinal },
         )
-        assertEquals(3, notes.count { it == LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT })
+        assertEquals(4, notes.count { it == LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT })
         assertEquals(1, notes.count { it == LapEstimateNote.AFTER_LAUNCH })
     }
 }

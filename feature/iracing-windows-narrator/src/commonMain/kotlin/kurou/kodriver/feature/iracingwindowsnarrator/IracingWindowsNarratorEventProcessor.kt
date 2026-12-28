@@ -106,6 +106,20 @@ internal class IracingWindowsNarratorEventProcessor(
         }
     }
 
+    suspend fun processRemainingFuelLaps(
+        current: IracingWindowsTelemetryData,
+        consumptionLiters: Float?,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            "{\"fuelLevelLiters\":${current.fuelLevelLiters},\"consumptionLiters\":$consumptionLiters," +
+                "\"lap\":${current.lap},\"observedAtMs\":$observedAtMs}"
+        }
+    }
+
     suspend fun processDebugReadout(
         request: DebugReadoutRequest,
         autoReadoutOrder: List<ReadoutItemKey>,

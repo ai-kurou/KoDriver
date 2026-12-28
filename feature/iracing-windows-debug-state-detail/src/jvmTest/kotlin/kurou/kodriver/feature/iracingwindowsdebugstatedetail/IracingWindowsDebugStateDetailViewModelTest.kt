@@ -21,9 +21,11 @@ import kurou.kodriver.domain.debug.usecase.ObserveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.debug.usecase.RequestDebugReadoutUseCase
 import kurou.kodriver.domain.debug.usecase.ResolveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.debug.usecase.SaveDebugStateCardOrderUseCase
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelLapsReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
@@ -39,6 +41,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
     private val telemetryRepository = FakeIracingWindowsTelemetryRepository()
     private val cardOrderRepository = FakeCardOrderRepository()
     private val debugReadoutRepository: DebugReadoutRequestRepository = mockk()
+    private var nowMs = 0L
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -103,6 +106,50 @@ class IracingWindowsDebugStateDetailViewModelTest {
         }
 
     @Test
+    fun `丸1周を観測したら燃料消費量を反映しテレメトリが途絶えても保持する`() =
+        runTest {
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            statusRepository.status.emit(status())
+
+            listOf(1 to 50f, 2 to 48f, 2 to 45.5f, 3 to 45.4f).forEach { (lap, fuel) ->
+                nowMs += 1_000L
+                telemetryRepository.telemetry.emit(telemetry().copy(lap = lap, fuelLevelLiters = fuel))
+            }
+            assertEquals(2.5f, viewModel.uiState.value.fuelConsumptionLiters)
+
+            testScheduler.advanceTimeBy(3_001L)
+            assertEquals(null, viewModel.uiState.value.telemetry)
+            assertEquals(2.5f, viewModel.uiState.value.fuelConsumptionLiters)
+        }
+
+    @Test
+    fun `状態だけの更新ではテレメトリの受信時刻を更新せず途絶した周を消費量に使わない`() =
+        runTest {
+            val viewModel = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+            statusRepository.status.emit(status())
+
+            suspend fun observe(
+                lap: Int,
+                fuel: Float,
+                atMs: Long,
+            ) {
+                nowMs = atMs
+                telemetryRepository.telemetry.emit(telemetry().copy(lap = lap, fuelLevelLiters = fuel))
+            }
+
+            observe(1, 50f, 1_000L)
+            observe(2, 48f, 2_000L)
+            nowMs = 4_000L
+            statusRepository.status.emit(status(carLeftRight = IracingWindowsCarLeftRight.CAR_LEFT))
+            observe(2, 45.5f, 8_000L)
+            observe(3, 45.4f, 9_000L)
+
+            assertEquals(null, viewModel.uiState.value.fuelConsumptionLiters)
+        }
+
+    @Test
     fun `カードを移動すると並び順を反映して保存する`() =
         runTest {
             val viewModel = createViewModel()
@@ -160,5 +207,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
                 SaveDebugStateCardOrderUseCase(cardOrderRepository),
             ),
             RequestDebugReadoutUseCase(debugReadoutRepository),
+            DetermineIracingWindowsRemainingFuelLapsReadoutUseCase(),
+            currentTimeMs = { nowMs },
         )
 }

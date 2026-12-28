@@ -11,13 +11,16 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStates
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_INCIDENT_POINT_TARGET_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsMyBestLapState
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsRemainingFuelLapsState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsRemainingFuelState
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachState
 import kurou.kodriver.domain.iracingwindows.model.pointsFor
@@ -26,6 +29,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagR
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelLapsReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningEnabledStatesUseCase
@@ -34,7 +38,9 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEna
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
@@ -82,6 +88,12 @@ internal data class IracingWindowsIncidentPointUseCases(
     val observeTarget: ObserveIracingWindowsIncidentPointTargetUseCase,
 )
 
+internal data class IracingWindowsRemainingFuelLapsUseCases(
+    val observeStatus: ObserveIracingWindowsStatusUseCase,
+    val observeThreshold: ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase,
+    val determineRemainingFuelLaps: DetermineIracingWindowsRemainingFuelLapsReadoutUseCase,
+)
+
 internal data class IracingWindowsDrivingUseCases(
     val observeTelemetry: ObserveIracingWindowsTelemetryUseCase,
     val determineMyBestLap: DetermineIracingWindowsMyBestLapReadoutUseCase,
@@ -89,6 +101,7 @@ internal data class IracingWindowsDrivingUseCases(
     val determineRemainingFuel: DetermineIracingWindowsRemainingFuelReadoutUseCase,
     val engineWarning: IracingWindowsEngineWarningUseCases,
     val incidentPoint: IracingWindowsIncidentPointUseCases,
+    val remainingFuelLaps: IracingWindowsRemainingFuelLapsUseCases,
 )
 
 internal data class IracingWindowsManualReadoutUseCases(
@@ -109,7 +122,7 @@ internal data class IracingWindowsReadoutListUseCases(
 )
 
 /**
- * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量・エンジン警告・インシデントポイントの変化を購読して読み上げる。手動読み上げとデバッグ読み上げの依頼にも応える。
+ * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量・燃料残り周回数・エンジン警告・インシデントポイントの変化を購読して読み上げる。手動読み上げとデバッグ読み上げの依頼にも応える。
  * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告・インシデントポイントの状態を破棄する（再選択直後の誤読を防ぐ）。
  */
 @OptIn(ExperimentalTime::class)
@@ -172,6 +185,10 @@ internal class IracingWindowsNarratorViewModel(
                 IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT,
             )
 
+    private val remainingFuelLapsThreshold =
+        drivingUseCases.remainingFuelLaps
+            .observeThreshold()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, IRACING_WINDOWS_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT)
     private val incidentPointTarget =
         drivingUseCases.incidentPoint
             .observeTarget()
@@ -183,6 +200,11 @@ internal class IracingWindowsNarratorViewModel(
     private var myBestLapState = IracingWindowsMyBestLapState()
     private var remainingFuelState = IracingWindowsRemainingFuelState()
     private var incidentPointState = IracingWindowsIncidentPointState()
+    private var remainingFuelLapsState = IracingWindowsRemainingFuelLapsState()
+
+    // 燃料の消費量を計測する周から、コーション・ピットロードの周を除くために使う。
+    private var latestStatus: IracingWindowsStatusData? = null
+    private var latestStatusReceivedAtMs = 0L
 
     // 手動読み上げで現在値として読む、最後に受信したテレメトリ。
     private var latestTelemetry: IracingWindowsTelemetryData? = null
@@ -225,6 +247,8 @@ internal class IracingWindowsNarratorViewModel(
                     myBestLapState = IracingWindowsMyBestLapState()
                     remainingFuelState = IracingWindowsRemainingFuelState()
                     incidentPointState = IracingWindowsIncidentPointState()
+                    remainingFuelLapsState = IracingWindowsRemainingFuelLapsState()
+                    latestStatus = null
                     latestTelemetry = null
                 }
             }.launchIn(viewModelScope)
@@ -293,6 +317,48 @@ internal class IracingWindowsNarratorViewModel(
                     queueEnabledStates = queueEnabledStates.value,
                     observedAtMs = currentTimeMs(),
                 )
+            }.launchIn(viewModelScope)
+
+    @Suppress("UnusedPrivateProperty")
+    private val statusJob =
+        narratorFlow
+            .telemetry { drivingUseCases.remainingFuelLaps.observeStatus() }
+            .onEachCapturingErrors { status ->
+                latestStatus = status
+                latestStatusReceivedAtMs = currentTimeMs()
+            }.launchIn(viewModelScope)
+
+    @Suppress("UnusedPrivateProperty")
+    private val remainingFuelLapsJob =
+        telemetryFlow
+            .onEachCapturingErrors { telemetry ->
+                val observedAtMs = currentTimeMs()
+                // 状態の受信が途絶えた場合は、コーションなどを判断できないため渡さない。
+                val freshStatus =
+                    latestStatus?.takeIf {
+                        observedAtMs - latestStatusReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS
+                    }
+                val decision =
+                    drivingUseCases.remainingFuelLaps.determineRemainingFuelLaps.determineRemainingFuelLaps(
+                        state = remainingFuelLapsState,
+                        telemetry = telemetry,
+                        status = freshStatus,
+                        thresholdLaps = remainingFuelLapsThreshold.value,
+                        enabledStates = mergedEnabledStates.value,
+                        observedAtMs = observedAtMs,
+                    )
+                remainingFuelLapsState = decision.state
+                // 毎ティック判定するため、読み上げがあるときだけ処理へ渡す。
+                if (decision.events.isNotEmpty()) {
+                    eventProcessor.processRemainingFuelLaps(
+                        current = telemetry,
+                        consumptionLiters = decision.state.consumptionLiters,
+                        events = decision.events,
+                        autoReadoutOrder = autoReadoutOrder.value,
+                        queueEnabledStates = queueEnabledStates.value,
+                        observedAtMs = observedAtMs,
+                    )
+                }
             }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")
@@ -421,6 +487,7 @@ internal class IracingWindowsNarratorViewModel(
                     freshTelemetry,
                     previousEngineWarning,
                     incidentPointState.previousCount?.pointsFor(incidentPointTarget.value),
+                    remainingFuelLapsState.consumptionLiters,
                 ),
             current = telemetry,
             observedAtMs = observedAtMs,
