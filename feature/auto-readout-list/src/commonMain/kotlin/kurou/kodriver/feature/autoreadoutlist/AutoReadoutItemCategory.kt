@@ -82,9 +82,10 @@ private fun iracingWindowsItemCategory(itemId: IracingWindowsReadoutItemKey): Ma
 
         is IracingWindowsReadoutItemKey.EngineWarning -> ManualReadoutItemCategory.ENGINE
 
+        is IracingWindowsReadoutItemKey.IncidentPoint -> ManualReadoutItemCategory.INCIDENT
+
         is IracingWindowsReadoutItemKey.VehicleApproach,
         is IracingWindowsReadoutItemKey.Flag,
-        is IracingWindowsReadoutItemKey.IncidentPoint,
         -> null
     }
 
@@ -102,4 +103,5 @@ internal fun autoReadoutCategoryColor(
         ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
         ManualReadoutItemCategory.FORCE_FEEDBACK -> colors.categoryForceFeedback
         ManualReadoutItemCategory.ENGINE -> colors.categoryEngine
+        ManualReadoutItemCategory.INCIDENT -> colors.categoryIncident
     }

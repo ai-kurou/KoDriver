@@ -67,6 +67,7 @@ import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_c
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_engine
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_force_feedback
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_fuel
+import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_incident
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_time
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_tyre
 import kurou.kodriver.feature.speechrecognitionlist.generated.resources.speech_command_guide_category_virtual_energy
@@ -456,6 +457,7 @@ private fun speechCommandGuideCategoryColor(category: ManualReadoutItemCategory)
         ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
         ManualReadoutItemCategory.FORCE_FEEDBACK -> colors.categoryForceFeedback
         ManualReadoutItemCategory.ENGINE -> colors.categoryEngine
+        ManualReadoutItemCategory.INCIDENT -> colors.categoryIncident
     }
 }
 
@@ -470,6 +472,7 @@ private fun speechCommandGuideCategoryIcon(category: ManualReadoutItemCategory):
         ManualReadoutItemCategory.DISTANCE -> MaterialSymbols.STRAIGHTEN
         ManualReadoutItemCategory.FORCE_FEEDBACK -> MaterialSymbols.VIBRATION
         ManualReadoutItemCategory.ENGINE -> MaterialSymbols.CAR_REPAIR
+        ManualReadoutItemCategory.INCIDENT -> MaterialSymbols.REPORT
     }
 
 @Composable
@@ -484,6 +487,7 @@ private fun speechCommandGuideCategoryLabel(category: ManualReadoutItemCategory)
             ManualReadoutItemCategory.DISTANCE -> Res.string.speech_command_guide_category_distance
             ManualReadoutItemCategory.FORCE_FEEDBACK -> Res.string.speech_command_guide_category_force_feedback
             ManualReadoutItemCategory.ENGINE -> Res.string.speech_command_guide_category_engine
+            ManualReadoutItemCategory.INCIDENT -> Res.string.speech_command_guide_category_incident
         },
     )
 
