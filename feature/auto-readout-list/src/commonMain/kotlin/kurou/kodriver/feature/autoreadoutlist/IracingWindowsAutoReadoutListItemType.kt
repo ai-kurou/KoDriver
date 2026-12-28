@@ -20,6 +20,9 @@ public sealed class IracingWindowsAutoReadoutListItemType(
     public data object EngineWarning :
         IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.EngineWarning.Root)
 
+    public data object IncidentPoint :
+        IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.IncidentPoint.Root)
+
     public companion object {
         public fun fromId(id: ReadoutItemKey): IracingWindowsAutoReadoutListItemType? =
             if (id is IracingWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
@@ -31,6 +34,7 @@ public sealed class IracingWindowsAutoReadoutListItemType(
                 IracingWindowsReadoutItemKey.MyBestLap.Root -> MyBestLap
                 IracingWindowsReadoutItemKey.RemainingFuel.Root -> RemainingFuel
                 IracingWindowsReadoutItemKey.EngineWarning.Root -> EngineWarning
+                IracingWindowsReadoutItemKey.IncidentPoint.Root -> IncidentPoint
             }
     }
 }

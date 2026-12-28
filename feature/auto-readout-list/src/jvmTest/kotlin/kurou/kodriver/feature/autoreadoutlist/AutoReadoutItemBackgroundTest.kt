@@ -56,7 +56,8 @@ class AutoReadoutItemBackgroundTest {
                         LmuWindowsReadoutItemKey.VehicleApproach.Root,
                         AceWindowsReadoutItemKey.VehicleApproach.Root,
                     ),
-                ReadoutBackground.PIT_TIMING to listOf(LmuWindowsReadoutItemKey.PitTiming.Root),
+                ReadoutBackground.PIT_TIMING to
+                    listOf(LmuWindowsReadoutItemKey.PitTiming.Root, IracingWindowsReadoutItemKey.IncidentPoint.Root),
                 ReadoutBackground.VEHICLE_FAILURE to
                     listOf(
                         LmuWindowsReadoutItemKey.VehicleDamage.Root,
