@@ -17,6 +17,9 @@ public sealed class IracingWindowsAutoReadoutListItemType(
     public data object RemainingFuel :
         IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.RemainingFuel.Root)
 
+    public data object RemainingFuelLaps :
+        IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.RemainingFuelLaps.Root)
+
     public data object EngineWarning :
         IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.EngineWarning.Root)
 
@@ -33,6 +36,7 @@ public sealed class IracingWindowsAutoReadoutListItemType(
                 IracingWindowsReadoutItemKey.VehicleApproach.Root -> VehicleApproach
                 IracingWindowsReadoutItemKey.MyBestLap.Root -> MyBestLap
                 IracingWindowsReadoutItemKey.RemainingFuel.Root -> RemainingFuel
+                IracingWindowsReadoutItemKey.RemainingFuelLaps.Root -> RemainingFuelLaps
                 IracingWindowsReadoutItemKey.EngineWarning.Root -> EngineWarning
                 IracingWindowsReadoutItemKey.IncidentPoint.Root -> IncidentPoint
             }

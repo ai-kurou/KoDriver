@@ -35,7 +35,7 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(26, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(28, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
@@ -43,6 +43,7 @@ class IracingWindowsReadoutItemKeyTest {
                 IracingWindowsReadoutItemKey.IncidentPoint.Root,
                 IracingWindowsReadoutItemKey.EngineWarning.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
+                IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
@@ -73,6 +74,8 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_engine_warning_oil_temperature",
                 "iracing_windows_auto_remaining_fuel",
                 "iracing_windows_auto_remaining_fuel_detail_enabled",
+                "iracing_windows_auto_remaining_fuel_laps",
+                "iracing_windows_auto_remaining_fuel_laps_detail_enabled",
                 "iracing_windows_auto_my_best_lap",
                 "iracing_windows_auto_my_best_lap_detail_enabled",
             ),
@@ -100,6 +103,12 @@ class IracingWindowsReadoutItemKeyTest {
             },
         )
         assertEquals(
+            Triple(true, true, true),
+            IracingWindowsReadoutItemKey.RemainingFuelLaps.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
+        assertEquals(
             Triple(false, true, false),
             IracingWindowsReadoutItemKey.EngineWarning.Root.let {
                 Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
@@ -114,6 +123,7 @@ class IracingWindowsReadoutItemKeyTest {
                 IracingWindowsReadoutItemKey.IncidentPoint.Root,
                 IracingWindowsReadoutItemKey.EngineWarning.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
+                IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
             )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)

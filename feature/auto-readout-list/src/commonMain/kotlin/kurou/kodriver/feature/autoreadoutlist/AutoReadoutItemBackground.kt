@@ -44,6 +44,7 @@ private fun iracingWindowsBackground(item: IracingWindowsReadoutItemKey): Readou
         is IracingWindowsReadoutItemKey.IncidentPoint -> ReadoutBackground.PIT_TIMING
         is IracingWindowsReadoutItemKey.MyBestLap -> categoryBackground(item)
         is IracingWindowsReadoutItemKey.RemainingFuel -> categoryBackground(item)
+        is IracingWindowsReadoutItemKey.RemainingFuelLaps -> categoryBackground(item)
     }
 
 private fun categoryBackground(item: ReadoutItemKey): ReadoutBackground? =
