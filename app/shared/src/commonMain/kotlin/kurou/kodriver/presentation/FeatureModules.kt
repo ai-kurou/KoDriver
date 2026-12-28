@@ -27,6 +27,7 @@ import kurou.kodriver.feature.iracingwindowsautoreadout.flagdetail.iracingWindow
 import kurou.kodriver.feature.iracingwindowsautoreadout.incidentpointdetail.iracingWindowsAutoReadoutIncidentPointDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.mybestlapdetail.iracingWindowsAutoReadoutMyBestLapDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.remainingfueldetail.iracingWindowsAutoReadoutRemainingFuelDetailModule
+import kurou.kodriver.feature.iracingwindowsautoreadout.remainingfuellapsdetail.iracingWindowsAutoReadoutRemainingFuelLapsDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.iracingWindowsAutoReadoutVehicleApproachDetailModule
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.iracingWindowsDebugStateDetailModule
 import kurou.kodriver.feature.iracingwindowsnarrator.iracingWindowsNarratorModule
@@ -141,6 +142,7 @@ public val featureModules: List<Module> =
         iracingWindowsAutoReadoutMyBestLapDetailModule,
         iracingWindowsAutoReadoutIncidentPointDetailModule,
         iracingWindowsAutoReadoutRemainingFuelDetailModule,
+        iracingWindowsAutoReadoutRemainingFuelLapsDetailModule,
         iracingWindowsAutoReadoutVehicleApproachDetailModule,
         aceWindowsAutoReadoutTyreTemperatureDetailModule,
         aceWindowsAutoReadoutBrakeTemperatureDetailModule,
