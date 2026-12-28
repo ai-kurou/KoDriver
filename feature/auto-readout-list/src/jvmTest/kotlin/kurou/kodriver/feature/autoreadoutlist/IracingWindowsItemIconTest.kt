@@ -30,5 +30,9 @@ class IracingWindowsItemIconTest {
             MaterialSymbols.CAR_REPAIR,
             iracingWindowsItemIcon(IracingWindowsReadoutItemKey.EngineWarning.Root),
         )
+        assertEquals(
+            MaterialSymbols.REPORT,
+            iracingWindowsItemIcon(IracingWindowsReadoutItemKey.IncidentPoint.Root),
+        )
     }
 }

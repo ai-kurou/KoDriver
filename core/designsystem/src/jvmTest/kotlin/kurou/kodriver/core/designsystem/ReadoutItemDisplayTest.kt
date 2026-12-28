@@ -47,6 +47,7 @@ class ReadoutItemDisplayTest {
             "ace_windows_auto_flag" to "フラッグ",
             "iracing_windows_auto_flag" to "フラッグ",
             "iracing_windows_auto_my_best_lap" to "自己ベストラップ",
+            "iracing_windows_auto_incident_point" to "インシデントポイント",
             "iracing_windows_auto_checkered_flag" to "チェッカーフラッグ",
             "iracing_windows_auto_white_flag" to "ホワイトフラッグ",
             "iracing_windows_auto_green_flag" to "グリーンフラッグ",

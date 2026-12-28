@@ -32,6 +32,7 @@
     <string name="readout_item_remaining_virtual_energy">バーチャルエネルギー残量</string>
     <string name="readout_item_remaining_fuel">燃料残量</string>
     <string name="readout_item_engine_warning">エンジン警告</string>
+    <string name="readout_item_incident_point">インシデントポイント</string>
     <string name="readout_item_tyre_wear">タイヤ摩耗</string>
     <string name="readout_item_brake_temperature">ブレーキ温度</string>
     <string name="readout_item_ffb_clipping">FFBクリッピング</string>

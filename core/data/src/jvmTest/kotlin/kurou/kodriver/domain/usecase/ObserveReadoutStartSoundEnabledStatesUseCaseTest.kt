@@ -66,6 +66,7 @@ class ObserveReadoutStartSoundEnabledStatesUseCaseTest {
                     AcrWindowsReadoutItemKey.TyrePressure.Root to true,
                     AcrWindowsReadoutItemKey.RemainingDistance.Root to true,
                     IracingWindowsReadoutItemKey.Flag.Root to true,
+                    IracingWindowsReadoutItemKey.IncidentPoint.Root to true,
                     IracingWindowsReadoutItemKey.VehicleApproach.Root to false,
                     IracingWindowsReadoutItemKey.MyBestLap.Root to true,
                     IracingWindowsReadoutItemKey.RemainingFuel.Root to true,

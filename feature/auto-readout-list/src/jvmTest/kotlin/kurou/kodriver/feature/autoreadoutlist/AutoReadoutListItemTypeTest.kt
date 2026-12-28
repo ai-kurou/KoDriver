@@ -54,6 +54,10 @@ class AutoReadoutListItemTypeTest {
             IracingWindowsAutoReadoutListItemType.EngineWarning,
             AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.EngineWarning.Root),
         )
+        assertEquals(
+            IracingWindowsAutoReadoutListItemType.IncidentPoint,
+            AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.IncidentPoint.Root),
+        )
         assertNull(AutoReadoutListItemType.fromId(Simulator.IracingWindows, LmuWindowsReadoutItemKey.Flag.Root))
         assertTrue(IracingWindowsAutoReadoutListItemType.Flag.belongsTo(Simulator.IracingWindows))
     }

@@ -77,6 +77,15 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
         }
     }
 
+    public sealed interface IncidentPoint : IracingWindowsReadoutItemKey {
+        public data object Root : IncidentPoint, TopLevel {
+            override val value: String = "iracing_windows_auto_incident_point"
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
+        }
+    }
+
     public sealed interface Flag : IracingWindowsReadoutItemKey {
         public data object Root : Flag, TopLevel {
             override val value: String = "iracing_windows_auto_flag"

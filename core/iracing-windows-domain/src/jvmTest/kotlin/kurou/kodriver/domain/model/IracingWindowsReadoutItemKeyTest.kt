@@ -35,12 +35,13 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(24, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(25, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(IracingWindowsReadoutItemKey.Flag.Root, IRACING_WINDOWS_READOUT_ITEM_KEYS.first())
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.IncidentPoint.Root,
                 IracingWindowsReadoutItemKey.EngineWarning.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
@@ -64,6 +65,7 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_vehicle_approach",
                 "iracing_windows_auto_vehicle_approach_start_readout",
                 "iracing_windows_auto_vehicle_approach_sustained",
+                "iracing_windows_auto_incident_point",
                 "iracing_windows_auto_engine_warning",
                 "iracing_windows_auto_engine_warning_water_temperature",
                 "iracing_windows_auto_engine_warning_fuel_pressure",
@@ -109,6 +111,7 @@ class IracingWindowsReadoutItemKeyTest {
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.IncidentPoint.Root,
                 IracingWindowsReadoutItemKey.EngineWarning.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
@@ -130,5 +133,16 @@ class IracingWindowsReadoutItemKeyTest {
             IracingWindowsReadoutItemKey.Flag.Root,
             ReadoutItemKey.fromValue("iracing_windows_auto_flag"),
         )
+    }
+
+    @Test
+    fun `インシデントポイントのキーは永続化する値と既定値を持つ`() {
+        assertEquals(
+            Triple(true, true, true),
+            IracingWindowsReadoutItemKey.IncidentPoint.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
+        assertEquals("iracing_windows_auto_incident_point", IracingWindowsReadoutItemKey.IncidentPoint.Root.value)
     }
 }

@@ -30,5 +30,8 @@ internal fun IracingWindowsAutoReadoutItemDetailContent(itemType: IracingWindows
         IracingWindowsAutoReadoutListItemType.EngineWarning -> {
             IracingWindowsAutoReadoutEngineWarningDetailPane()
         }
+
+        // インシデントポイントの詳細設定は未実装のため、何も表示しない。
+        IracingWindowsAutoReadoutListItemType.IncidentPoint -> {}
     }
 }
