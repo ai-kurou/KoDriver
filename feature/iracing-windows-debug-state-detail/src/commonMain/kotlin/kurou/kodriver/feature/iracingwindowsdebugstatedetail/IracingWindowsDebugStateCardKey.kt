@@ -10,4 +10,5 @@ public enum class IracingWindowsDebugStateCardKey {
     TRACK_STATE,
     CAR_LEFT_RIGHT,
     ENGINE_WARNING,
+    INCIDENT,
 }

@@ -50,6 +50,8 @@
     <string name="manual_readout_distance_hint">{distance} は残りのステージ距離に置き換わります（例「2.3キロ」）</string>
     <string name="manual_readout_engine_warnings_insert">{warnings}を挿入</string>
     <string name="manual_readout_engine_warnings_hint">{warnings} は出ているエンジン警告の名前に置き換わります</string>
+    <string name="manual_readout_points_insert">{points}を挿入</string>
+    <string name="manual_readout_points_hint">{points} はチームのインシデントポイントの累計に置き換わります</string>
     <string name="manual_readout_ffb_output_hint">{percent} は現在のFFB出力（%）に置き換わります</string>
     <string name="manual_readout_kpa_insert">{kpa}を挿入</string>
     <string name="manual_readout_wheel_kpa_hint">{wheel} は最も空気圧が低い輪の名前（フロントレフトなど）、{kpa} はその空気圧（kPa）に置き換わります</string>
@@ -65,6 +67,7 @@
     <string name="manual_readout_category_distance">距離</string>
     <string name="manual_readout_category_force_feedback">FFB</string>
     <string name="manual_readout_category_engine">エンジン</string>
+    <string name="manual_readout_category_incident">インシデント</string>
     <string name="manual_readout_laptime_insert">{laptime}を挿入</string>
     <string name="manual_readout_laptime_hint">{laptime} はセッションの自己ベストラップタイムに置き換わります</string>
     <string name="manual_readout_virtual_energy_laps_hint">{laps}は残りエネルギーで走れる周回数に置き換わります。1周未満のときは「バーチャルエネルギーは残り1周未満」と読み上げます。</string>

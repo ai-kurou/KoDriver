@@ -20,6 +20,8 @@ public val IRACING_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         IracingWindowsReadoutItemKey.VehicleApproach.Root,
         IracingWindowsReadoutItemKey.VehicleApproach.StartReadout,
         IracingWindowsReadoutItemKey.VehicleApproach.Sustained,
+        IracingWindowsReadoutItemKey.IncidentPoint.Root,
+        IracingWindowsReadoutItemKey.IncidentPoint.DetailEnabled,
         IracingWindowsReadoutItemKey.EngineWarning.Root,
         IracingWindowsReadoutItemKey.EngineWarning.WaterTemperature,
         IracingWindowsReadoutItemKey.EngineWarning.FuelPressure,
@@ -42,9 +44,10 @@ private fun iracingWindowsOrderIndex(key: IracingWindowsReadoutItemKey.TopLevel)
     when (key) {
         IracingWindowsReadoutItemKey.Flag.Root -> 0
         IracingWindowsReadoutItemKey.VehicleApproach.Root -> 1
-        IracingWindowsReadoutItemKey.EngineWarning.Root -> 2
-        IracingWindowsReadoutItemKey.RemainingFuel.Root -> 3
-        IracingWindowsReadoutItemKey.MyBestLap.Root -> 4
+        IracingWindowsReadoutItemKey.IncidentPoint.Root -> 2
+        IracingWindowsReadoutItemKey.EngineWarning.Root -> 3
+        IracingWindowsReadoutItemKey.RemainingFuel.Root -> 4
+        IracingWindowsReadoutItemKey.MyBestLap.Root -> 5
     }
 
 internal val iracingWindowsReadoutSpec: SimulatorReadoutSpec

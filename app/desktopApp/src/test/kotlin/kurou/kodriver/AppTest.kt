@@ -356,6 +356,11 @@ class AppTest {
         )
         scrollToItem("車両接近")
         clickItemAndVerifyDescription("車両接近", "並走する車両が現れた際に音声でお知らせします。")
+        scrollToItem("インシデントポイント")
+        clickItemAndVerifyDescription(
+            "インシデントポイント",
+            "インシデントポイントが増えたときに音声でお知らせします。\n読み上げる文言は下の欄で設定できます。",
+        )
         scrollToItem("エンジン警告")
         clickItemAndVerifyDescription("エンジン警告", "水温・燃圧・油圧・油温のエンジン警告を音声でお知らせします。")
         scrollToItem("燃料残量")

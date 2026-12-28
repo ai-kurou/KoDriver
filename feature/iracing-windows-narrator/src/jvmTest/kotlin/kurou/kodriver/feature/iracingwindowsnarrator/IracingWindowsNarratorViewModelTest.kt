@@ -23,6 +23,7 @@ import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
@@ -33,11 +34,13 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningTyp
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentCountData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsEngineWarningReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelReadoutUseCase
@@ -46,6 +49,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineW
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
@@ -113,6 +117,9 @@ class IracingWindowsNarratorViewModelTest {
     private val observeEngineWarning: ObserveIracingWindowsEngineWarningUseCase = mockk()
     private val observeEngineWarningStates: ObserveIracingWindowsEngineWarningEnabledStatesUseCase = mockk()
 
+    private val incidentCounts = MutableSharedFlow<IracingWindowsIncidentCountData>()
+    private val observeIncidentCount: ObserveIracingWindowsIncidentCountUseCase = mockk()
+
     private fun flagData(vararg types: IracingWindowsFlagType) = IracingWindowsFlagData(types.toSet())
 
     @BeforeTest
@@ -129,6 +136,7 @@ class IracingWindowsNarratorViewModelTest {
         every { observeFlagStates() } returns detailStates
         every { observeEngineWarning() } returns engineWarnings
         every { observeEngineWarningStates() } returns engineWarningStates
+        every { observeIncidentCount() } returns incidentCounts
         every { observeVehicle() } returns vehicleApproaches
         every { observeVehicleStates() } returns vehicleStates
         every { observeDuration() } returns flowOf(4)
@@ -170,6 +178,10 @@ class IracingWindowsNarratorViewModelTest {
                         observeEngineWarning,
                         observeEngineWarningStates,
                         DetermineIracingWindowsEngineWarningReadoutUseCase(),
+                    ),
+                    IracingWindowsIncidentPointUseCases(
+                        observeIncidentCount,
+                        DetermineIracingWindowsIncidentPointReadoutUseCase(),
                     ),
                 ),
             readoutListUseCases =
@@ -524,6 +536,28 @@ class IracingWindowsNarratorViewModelTest {
             coVerify(exactly = 1) { processor.processEngineWarning(none, water, listOf(event), order, queue, 1234L) }
             coVerify(exactly = 1) { processor.processEngineWarning(water, waterOil, emptyList(), order, queue, 1234L) }
             coVerify(exactly = 1) { processor.processEngineWarning(null, water, emptyList(), order, queue, 1234L) }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `インシデントポイントの増加を処理へ渡し選択が外れると状態を破棄する`() =
+        runTest {
+            fun data(team: Int) = IracingWindowsIncidentCountData(0, 0, team)
+            val event = IracingWindowsIncidentPointSpeechEvent(4)
+            coEvery { processor.processIncidentPoint(data(0), emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(data(4), listOf(event), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(data(6), emptyList(), order, queue, 1234L) } just Runs
+            createViewModel()
+
+            incidentCounts.emit(data(0))
+            incidentCounts.emit(data(4))
+            selected.value = Simulator.LmuWindows
+            selected.value = Simulator.IracingWindows
+            incidentCounts.emit(data(6))
+
+            coVerify(exactly = 1) { processor.processIncidentPoint(data(0), emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(data(4), listOf(event), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(data(6), emptyList(), order, queue, 1234L) }
             confirmVerified(processor)
         }
 }

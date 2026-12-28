@@ -25,6 +25,10 @@ class IracingWindowsManualReadoutPhrasesTest {
             matchIracingWindowsManualReadoutPhrase(listOf("エンジン 警告"))?.itemKey,
         )
         assertEquals(
+            IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
+            matchIracingWindowsManualReadoutPhrase(listOf("インシデント ポイント"))?.itemKey,
+        )
+        assertEquals(
             iracingWindowsManualReadoutItemPhrases,
             ReadoutItemKeyRegistry.manualReadoutSpecOf(Simulator.IracingWindows.id)?.itemPhrases,
         )

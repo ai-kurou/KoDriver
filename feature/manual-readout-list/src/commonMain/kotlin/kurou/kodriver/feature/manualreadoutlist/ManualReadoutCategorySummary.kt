@@ -32,4 +32,5 @@ internal fun manualReadoutCategoryBackground(category: ManualReadoutItemCategory
         ManualReadoutItemCategory.DISTANCE -> ReadoutBackground.REMAINING_DISTANCE
         ManualReadoutItemCategory.FORCE_FEEDBACK -> ReadoutBackground.FFB
         ManualReadoutItemCategory.ENGINE -> ReadoutBackground.VEHICLE_FAILURE
+        ManualReadoutItemCategory.INCIDENT -> ReadoutBackground.PIT_TIMING
     }

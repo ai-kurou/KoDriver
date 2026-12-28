@@ -30,6 +30,7 @@ class ManualReadoutCategoryColorTest {
                         ManualReadoutItemCategory.DISTANCE to c.categoryDistance,
                         ManualReadoutItemCategory.FORCE_FEEDBACK to c.categoryForceFeedback,
                         ManualReadoutItemCategory.ENGINE to c.categoryEngine,
+                        ManualReadoutItemCategory.INCIDENT to c.categoryIncident,
                     )
                 ManualReadoutItemCategory.entries.forEach { actual[it] = manualReadoutCategoryColor(it) }
             }

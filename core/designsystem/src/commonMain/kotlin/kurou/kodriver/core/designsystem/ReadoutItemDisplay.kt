@@ -18,6 +18,7 @@ import kurou.kodriver.core.designsystem.generated.resources.readout_item_engine_
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_ffb_clipping
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_full_course_yellow
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_incident_point
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_caution_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_debris_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_disqualify_flag
@@ -246,6 +247,10 @@ private fun iracingWindowsStandaloneDisplayName(readoutItemKeyValue: String): St
     when (readoutItemKeyValue) {
         "iracing_windows_auto_engine_warning" -> {
             stringResource(Res.string.readout_item_engine_warning)
+        }
+
+        "iracing_windows_auto_incident_point" -> {
+            stringResource(Res.string.readout_item_incident_point)
         }
 
         else -> {
