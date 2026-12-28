@@ -5,6 +5,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningDat
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.MANUAL_READOUT_NO_ITEMS_TEXT
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
@@ -168,6 +169,7 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
         val lapsKey = IracingWindowsReadoutItemKey.RemainingFuelLaps.Root.value
         assertEquals(listOf(fuelKey.value, lapsKey, key.value, engineKey.value, incidentKey), definitions.keys.toList())
         val laps = definitions.getValue(lapsKey)
+        assertEquals(LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT, laps.lapEstimateNote)
         assertEquals("あと3周", laps.previewFormatter("あと{laps}周"))
         assertEquals(listOf("{percent}"), laps.findUnknownPlaceholders("{laps}{percent}"))
         assertEquals("合計4", definitions.getValue(incidentKey).previewFormatter("合計{points}"))

@@ -1,6 +1,7 @@
 package kurou.kodriver.domain.iracingwindows.model
 
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.ManualReadoutItemCategory
 import kurou.kodriver.domain.model.ManualReadoutItemDefinition
 import kurou.kodriver.domain.model.ManualReadoutValueKind
@@ -35,6 +36,7 @@ internal val iracingWindowsManualReadoutItemDefinitions: Map<String, ManualReado
             IRACING_WINDOWS_REMAINING_FUEL_LAPS_PLACEHOLDER,
             ::findUnknownIracingWindowsRemainingFuelLapsReadoutPlaceholders,
             { formatIracingWindowsRemainingFuelLapsReadoutText(it, PREVIEW_REMAINING_FUEL_LAPS) },
+            lapEstimateNote = LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT,
         ),
         manualReadoutItemDefinitionOf(
             IracingWindowsReadoutItemKey.MyBestLap.Root,
