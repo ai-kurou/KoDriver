@@ -105,6 +105,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:iracing-windows-auto-readout-engine-warning-detail` | iRacing エンジン警告の詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-engine-warning-detail.svg) |
 | `:feature:iracing-windows-auto-readout-my-best-lap-detail` | iRacing 自己ベストラップアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-my-best-lap-detail.svg) |
 | `:feature:iracing-windows-auto-readout-remaining-fuel-detail` | iRacing 燃料残量アナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-remaining-fuel-detail.svg) |
+| `:feature:iracing-windows-auto-readout-incident-point-detail` | iRacing インシデントポイントアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-incident-point-detail.svg) |
 | `:feature:iracing-windows-auto-readout-vehicle-approach-detail` | iRacing 車両接近アナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-vehicle-approach-detail.svg) |
 | `:feature:ace-windows-auto-readout-tyre-temperature-detail` | ACE タイヤ温度アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-tyre-temperature-detail.svg) |
 | `:feature:ace-windows-auto-readout-vehicle-approach-detail` | ACE 車両接近アナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-vehicle-approach-detail.svg) |

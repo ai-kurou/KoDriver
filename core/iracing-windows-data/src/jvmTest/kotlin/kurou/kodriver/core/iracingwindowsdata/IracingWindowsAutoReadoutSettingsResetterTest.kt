@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsEngineWarningPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachPreferencesRepository
@@ -24,6 +25,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
     private val myBestLapPreferencesRepository: IracingWindowsMyBestLapPreferencesRepository = mockk()
     private val remainingFuelPreferencesRepository: IracingWindowsRemainingFuelPreferencesRepository = mockk()
     private val engineWarningPreferencesRepository: IracingWindowsEngineWarningPreferencesRepository = mockk()
+    private val incidentPointPreferencesRepository: IracingWindowsIncidentPointPreferencesRepository = mockk()
     private val resetter =
         IracingWindowsAutoReadoutSettingsResetter(
             flagPreferencesRepository = flagPreferencesRepository,
@@ -33,6 +35,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             myBestLapPreferencesRepository = myBestLapPreferencesRepository,
             remainingFuelPreferencesRepository = remainingFuelPreferencesRepository,
             engineWarningPreferencesRepository = engineWarningPreferencesRepository,
+            incidentPointPreferencesRepository = incidentPointPreferencesRepository,
         )
 
     @Test
@@ -45,6 +48,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             coEvery { myBestLapPreferencesRepository.resetToDefault() } returns Unit
             coEvery { remainingFuelPreferencesRepository.resetToDefault() } returns Unit
             coEvery { engineWarningPreferencesRepository.resetToDefault() } returns Unit
+            coEvery { incidentPointPreferencesRepository.resetToDefault() } returns Unit
 
             resetter.resetToDefault()
 
@@ -55,6 +59,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             coVerify(exactly = 1) { myBestLapPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { remainingFuelPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { engineWarningPreferencesRepository.resetToDefault() }
+            coVerify(exactly = 1) { incidentPointPreferencesRepository.resetToDefault() }
             confirmVerified(
                 flagPreferencesRepository,
                 flagReadoutTextPreferencesRepository,
@@ -63,6 +68,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
                 myBestLapPreferencesRepository,
                 remainingFuelPreferencesRepository,
                 engineWarningPreferencesRepository,
+                incidentPointPreferencesRepository,
             )
         }
 
@@ -82,6 +88,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
                 myBestLapPreferencesRepository,
                 remainingFuelPreferencesRepository,
                 engineWarningPreferencesRepository,
+                incidentPointPreferencesRepository,
             )
         }
 }
