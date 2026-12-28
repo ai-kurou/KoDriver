@@ -41,6 +41,19 @@ internal fun backgroundImageSide(
 ): Float = minOf(width * BACKGROUND_IMAGE_WIDTH_FRACTION, height * BACKGROUND_IMAGE_MAX_HEIGHT_FRACTION)
 
 /**
+ * [rightAlignedBackgroundImage] の一辺（px）を返す。[fillHeight] が false のときは [backgroundImageSide] と同じ。
+ * true のときは描画領域の高さ以上にして、高さ方向に余白（白い帯）が出ないようにする。
+ */
+internal fun rightAlignedBackgroundImageSide(
+    width: Float,
+    height: Float,
+    fillHeight: Boolean,
+): Float {
+    val side = backgroundImageSide(width, height)
+    return if (fillHeight) maxOf(side, height) else side
+}
+
+/**
  * 背景画像を [count] 枚横に並べた領域の幅（px）を返す。1枚のときは [backgroundImageSide] と同じ。
  * 2枚以上は [BACKGROUND_IMAGES_WIDTH_FRACTION] を幅基準とし、1枚あたり高さ基準の上限を超えない。
  */
@@ -70,14 +83,16 @@ internal fun bottomBackgroundImageSide(
 /**
  * 正方形の [painter] を右寄せ・縦中央で描き、左端から [fadeColor]（カードの背景色）へ溶け込ませる。
  * 一辺は [backgroundImageSide] で決め、幅が広くても [BACKGROUND_IMAGE_MAX_HEIGHT_FRACTION] を超えて大きくならない。
+ * [fillHeight] が true のときは一辺を描画領域の高さ以上にし、画像の上下に白い帯（余白）が出ないようにする。
  * 縦は描画領域からはみ出す分を切り取る。
  */
 public fun Modifier.rightAlignedBackgroundImage(
     painter: Painter,
     fadeColor: Color,
+    fillHeight: Boolean = false,
 ): Modifier =
     drawBehind {
-        val side = backgroundImageSide(size.width, size.height)
+        val side = rightAlignedBackgroundImageSide(size.width, size.height, fillHeight)
         val left = size.width - side
         clipRect(left = left) {
             translate(left = left, top = (size.height - side) / 2f) {
