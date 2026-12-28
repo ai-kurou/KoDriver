@@ -478,6 +478,7 @@ internal class IracingWindowsNarratorViewModel(
                     freshTelemetry,
                     previousEngineWarning,
                     incidentPointState.previousPoints,
+                    remainingFuelLapsState.consumptionLiters,
                 ),
             current = telemetry,
             observedAtMs = observedAtMs,

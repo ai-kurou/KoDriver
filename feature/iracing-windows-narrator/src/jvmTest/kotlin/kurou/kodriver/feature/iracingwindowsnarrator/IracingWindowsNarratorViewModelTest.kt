@@ -580,7 +580,7 @@ class IracingWindowsNarratorViewModelTest {
         }
 
     @Test
-    fun `燃料の残り周回数は状態とテレメトリから判定し選択が外れると計測を破棄する`() =
+    fun `燃料の残り周回数は状態とテレメトリから判定し手動でも読み、選択が外れると計測を破棄する`() =
         runTest {
             val status =
                 IracingWindowsStatusData(
@@ -606,14 +606,32 @@ class IracingWindowsNarratorViewModelTest {
                 coEvery { processor.processRemainingFuel(sample, emptyList(), order, queue, 1234L) } just Runs
             }
             coEvery { processor.processRemainingFuelLaps(announced, 2f, events, order, queue, 1234L) } just Runs
+            val key = IracingWindowsReadoutItemKey.RemainingFuelLaps.Root
+            val manual = IracingWindowsManualReadoutText("燃料は残り約3周", key)
+            val noData = IracingWindowsManualReadoutText(manualReadoutNoDataText("燃料残り周回数"), key)
+            val request = ManualReadoutItemRequest(Simulator.IracingWindows, key.value, playStartSound = false)
+            coEvery {
+                processor.processManualReadout(manual, announced, 1234L, false, NarrationSource.VOICE)
+            } returns false
+            coEvery {
+                processor.processManualReadout(noData, afterReselect, 1234L, false, NarrationSource.VOICE)
+            } returns false
             createViewModel()
 
             statuses.emit(status)
             samples.forEach { telemetry.emit(it) }
+            itemRequests.emit(request)
             selected.value = Simulator.LmuWindows
             selected.value = Simulator.IracingWindows
             telemetry.emit(afterReselect)
+            itemRequests.emit(request)
 
+            coVerify(exactly = 1) {
+                processor.processManualReadout(manual, announced, 1234L, false, NarrationSource.VOICE)
+            }
+            coVerify(exactly = 1) {
+                processor.processManualReadout(noData, afterReselect, 1234L, false, NarrationSource.VOICE)
+            }
             coVerify(exactly = 1) {
                 processor.processRemainingFuelLaps(announced, 2f, events, order, queue, 1234L)
             }

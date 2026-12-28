@@ -17,3 +17,10 @@ public const val IRACING_WINDOWS_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT:
 
 /** iRacing の燃料残り周回数警告文言で周回数を表すプレースホルダー。 */
 public const val IRACING_WINDOWS_REMAINING_FUEL_LAPS_PLACEHOLDER: String = "{laps}"
+
+/** 手動読み上げで使う燃料残り周回数の既定文言。 */
+public const val IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT: String =
+    IRACING_WINDOWS_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT
+
+/** 手動読み上げで扱う残り周回数の上限。これを超える値は算出の異常とみなし、データ無しにする。 */
+internal const val IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_MAX = 1_000

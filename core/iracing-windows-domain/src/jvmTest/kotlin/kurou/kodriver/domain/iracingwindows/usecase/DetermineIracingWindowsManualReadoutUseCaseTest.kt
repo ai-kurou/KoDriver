@@ -32,7 +32,7 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
         template: String? = null,
     ): String {
         val set = ManualReadoutSet("set", itemKeys, itemTexts = template?.let { mapOf(key.value to it) }.orEmpty())
-        val result = useCase.determineManualReadout(set, best?.let { telemetry(best = it) }, null, null, null)
+        val result = useCase.determineManualReadout(set, best?.let { telemetry(best = it) }, null, null, null, null)
         assertEquals(IracingWindowsManualReadoutText(result.text, key), result)
         return result.text
     }
@@ -49,7 +49,15 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
             )
         // 鮮度切れの値は燃料に使わないことを確かめるため、最後の受信値には常に有効な残量を入れる。
         val result =
-            useCase.determineManualReadout(set, telemetry(fuel = 0.9f), fuel?.let { telemetry(fuel = it) }, null, null)
+            useCase
+                .determineManualReadout(
+                    set,
+                    telemetry(fuel = 0.9f),
+                    fuel?.let { telemetry(fuel = it) },
+                    null,
+                    null,
+                    null,
+                )
         assertEquals(IracingWindowsManualReadoutText(result.text, fuelKey), result)
         return result.text
     }
@@ -87,12 +95,19 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
 
         assertEquals(
             IracingWindowsManualReadoutText("自己ベストラップ 1分23秒456、燃料は残り50%", key),
-            useCase.determineManualReadout(set, data, data, null, null),
+            useCase.determineManualReadout(set, data, data, null, null, null),
         )
         assertEquals(
             IracingWindowsManualReadoutText("燃料は残り50%、自己ベストラップ 1分23秒456", fuelKey),
             useCase
-                .determineManualReadout(set.copy(itemKeys = listOf(fuelKey.value, key.value)), data, data, null, null),
+                .determineManualReadout(
+                    set.copy(itemKeys = listOf(fuelKey.value, key.value)),
+                    data,
+                    data,
+                    null,
+                    null,
+                    null,
+                ),
         )
     }
 
@@ -116,6 +131,7 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
                     telemetry().takeIf { fresh },
                     warnings?.let { IracingWindowsEngineWarningData(it) },
                     null,
+                    null,
                 )
             assertEquals(IracingWindowsManualReadoutText(result.text, engineKey), result)
             return result.text
@@ -138,7 +154,7 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
     fun `対応する項目がなければ燃料残量のキーで項目なしの文言にする`() {
         assertEquals(
             IracingWindowsManualReadoutText(MANUAL_READOUT_NO_ITEMS_TEXT, fuelKey),
-            useCase.determineManualReadout(ManualReadoutSet("set", listOf("unknown")), null, null, null, null),
+            useCase.determineManualReadout(ManualReadoutSet("set", listOf("unknown")), null, null, null, null, null),
         )
     }
 
@@ -149,7 +165,11 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
             ReadoutItemKeyRegistry.manualReadoutSpecOf(Simulator.IracingWindows.id)?.itemDefinitions.orEmpty()
 
         val incidentKey = IracingWindowsReadoutItemKey.IncidentPoint.Root.value
-        assertEquals(listOf(fuelKey.value, key.value, engineKey.value, incidentKey), definitions.keys.toList())
+        val lapsKey = IracingWindowsReadoutItemKey.RemainingFuelLaps.Root.value
+        assertEquals(listOf(fuelKey.value, lapsKey, key.value, engineKey.value, incidentKey), definitions.keys.toList())
+        val laps = definitions.getValue(lapsKey)
+        assertEquals("あと3周", laps.previewFormatter("あと{laps}周"))
+        assertEquals(listOf("{percent}"), laps.findUnknownPlaceholders("{laps}{percent}"))
         assertEquals("合計4", definitions.getValue(incidentKey).previewFormatter("合計{points}"))
         assertEquals("ベスト 1分23秒456", definitions.getValue(key.value).previewFormatter("ベスト {laptime}"))
         assertEquals("残量50", definitions.getValue(fuelKey.value).previewFormatter("残量{percent}"))
@@ -174,7 +194,7 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
                     itemTexts = template?.let { mapOf(key.value to it) }.orEmpty(),
                 )
             val data = telemetry().takeIf { fresh }
-            val result = useCase.determineManualReadout(set, data, data, null, points)
+            val result = useCase.determineManualReadout(set, data, data, null, points, null)
             assertEquals(IracingWindowsManualReadoutText(result.text, key), result)
             return result.text
         }
@@ -184,5 +204,38 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
         assertEquals("インシデントポイントはデータがありません", text(null))
         assertEquals("インシデントポイントはデータがありません", text(4, fresh = false))
         assertEquals("", text(4, template = " "))
+    }
+
+    @Test
+    fun `燃料残り周回数は残量を消費量で割って切り捨て、算出できなければデータ無しにする`() {
+        val lapsKey = IracingWindowsReadoutItemKey.RemainingFuelLaps.Root
+
+        fun text(
+            fuelLiters: Float?,
+            consumptionLiters: Float? = 2f,
+            template: String? = null,
+        ): String {
+            val set =
+                ManualReadoutSet(
+                    "set",
+                    listOf(lapsKey.value),
+                    itemTexts = template?.let { mapOf(lapsKey.value to it) }.orEmpty(),
+                )
+            val data = fuelLiters?.let { telemetry().copy(fuelLevelLiters = it) }
+            val result = useCase.determineManualReadout(set, data, data, null, null, consumptionLiters)
+            assertEquals(IracingWindowsManualReadoutText(result.text, lapsKey), result)
+            return result.text
+        }
+        val noData = manualReadoutNoDataText("燃料残り周回数")
+
+        assertEquals("燃料は残り約3周", text(7.9f))
+        assertEquals("あと1000周", text(2000f, template = "あと{laps}周"))
+        assertEquals("燃料は残り1周未満", text(1.9f))
+        assertEquals("", text(7.9f, template = " "))
+        assertEquals(noData, text(null))
+        assertEquals(noData, text(7.9f, consumptionLiters = null))
+        assertEquals(noData, text(0f))
+        assertEquals(noData, text(Float.NaN))
+        assertEquals(noData, text(2002f))
     }
 }
