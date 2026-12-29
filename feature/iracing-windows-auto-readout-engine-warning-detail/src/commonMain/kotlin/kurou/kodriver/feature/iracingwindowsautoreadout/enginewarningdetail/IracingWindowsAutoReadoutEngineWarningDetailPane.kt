@@ -8,12 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneCard
-import kurou.kodriver.core.designsystem.DetailPaneCardTextField
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
-import kurou.kodriver.core.designsystem.rememberPendingText
+import kurou.kodriver.core.designsystem.ReadoutCardTextField
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.iracingwindowsautoreadout.enginewarningdetail.generated.resources.Res
 import kurou.kodriver.feature.iracingwindowsautoreadout.enginewarningdetail.generated.resources.engine_warning_description
@@ -61,12 +60,6 @@ internal fun IracingWindowsAutoReadoutEngineWarningDetailPaneContent(
         )
         EngineWarningReadoutItem.entries.forEach { item ->
             val text = uiState.warningText(item)
-            val textState = rememberPendingText(text, READOUT_CUSTOM_TEXT_MAX_LENGTH)
-            val currentText = textState.currentText
-            val changeText: (String) -> Unit = {
-                textState.change(it)
-                onWarningTextChanged(item, it)
-            }
             val chipLabel = stringResource(item.labelRes)
             val checked = uiState.enabledStates[item.key] ?: true
             DetailPaneCard(
@@ -75,36 +68,18 @@ internal fun IracingWindowsAutoReadoutEngineWarningDetailPaneContent(
                 onCheckedChange = { enabled -> onWarningEnabledChanged(item, enabled) },
                 modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
                 bottomContent = {
-                    DetailPaneCardTextField(
-                        value = currentText,
-                        defaultValue = item.defaultText,
-                        onResetToDefault = {
-                            textState.change(item.defaultText)
-                            onWarningTextReset(item)
-                        },
-                        resetContentDescription = stringResource(Res.string.engine_warning_text_reset_to_default),
+                    ReadoutCardTextField(
+                        savedText = text,
+                        defaultText = item.defaultText,
                         placeholder = stringResource(item.labelRes),
                         maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
-                        onValueChangeFinished = changeText,
+                        isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
+                        onTextChanged = { onWarningTextChanged(item, it) },
+                        onReset = { onWarningTextReset(item) },
                         onPreviewClick = onWarningTextPreviewClicked,
-                        enabled = uiState.isTextToSpeechAvailable,
-                        selected = currentText.isNotBlank(),
-                        supportingText =
-                            when {
-                                !uiState.isTextToSpeechAvailable -> {
-                                    stringResource(
-                                        Res.string.engine_warning_text_unavailable,
-                                    )
-                                }
-
-                                currentText.isNotBlank() -> {
-                                    null
-                                }
-
-                                else -> {
-                                    stringResource(Res.string.engine_warning_text_supporting)
-                                }
-                            },
+                        unavailableText = stringResource(Res.string.engine_warning_text_unavailable),
+                        supportingText = stringResource(Res.string.engine_warning_text_supporting),
+                        resetContentDescription = stringResource(Res.string.engine_warning_text_reset_to_default),
                         previewContentDescription = stringResource(Res.string.engine_warning_text_preview),
                         selectedContentDescription = stringResource(Res.string.engine_warning_text_selected_icon),
                     )
