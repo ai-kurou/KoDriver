@@ -169,6 +169,21 @@ class ReadoutTextSettingsStateHolderTest {
         }
 
     @Test
+    fun `スリーワイド文言を既定値へ戻すと初期文言を保存する`() =
+        runTest {
+            stubObservations()
+            coEvery { saveThreeWide("スリーワイド") } returns Unit
+            val holder = createHolder()
+
+            holder.onTextReset(VehicleApproachReadoutTextSlot.ThreeWide)
+            runCurrent()
+
+            coVerify(exactly = 1) { saveThreeWide("スリーワイド") }
+            verifyObservations()
+            confirmVerified(preferences, observeSustainedLeft, observeSustainedRight, observeThreeWide, saveThreeWide)
+        }
+
+    @Test
     fun `継続左の保存が失敗しても記録して例外を伝播させない`() =
         runTest {
             val error = IOException("fail")
