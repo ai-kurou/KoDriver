@@ -361,6 +361,7 @@ class LmuWindowsAutoReadoutSettingsResetterDataStoreTest {
                 enabledStates = mapOf("saved_key" to false),
                 startLeftReadoutText = "変更した文言",
                 startRightReadoutText = "変更した文言",
+                threeWideReadoutText = "変更した文言",
                 sustainedLeftReadoutText = "変更した文言",
                 sustainedRightReadoutText = "変更した文言",
             )

@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,9 +34,11 @@ import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsVehicleApproachThresho
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachEnabledStateUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.SpeechOptions
 import kurou.kodriver.domain.model.VOICE_ID_UNSPECIFIED
@@ -116,6 +119,14 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                         SaveLmuWindowsVehicleApproachStartRightReadoutTextUseCase(
                             vehicleApproachReadoutTextPreferencesRepository,
                         ),
+                    observeThreeWideText =
+                        ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase(
+                            vehicleApproachReadoutTextPreferencesRepository,
+                        ),
+                    saveThreeWideText =
+                        SaveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase(
+                            vehicleApproachReadoutTextPreferencesRepository,
+                        ),
                     checkTextToSpeechAvailable = CheckTextToSpeechAvailableUseCase(textToSpeechRepository),
                     observeSoundVolume = ObserveSoundVolumeUseCase(volumes),
                     playStartSoundForKey = PlayStartSoundForKeyUseCase(ttsEngine),
@@ -143,6 +154,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 startLeftTextFlow
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns
                 MutableStateFlow("右注意")
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns
                 MutableStateFlow("左継続")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns
@@ -173,6 +186,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }
@@ -209,6 +223,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 MutableStateFlow("左注意")
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns
                 MutableStateFlow("右注意")
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns
                 sustainedLeft
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns
@@ -243,6 +259,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }
@@ -273,6 +290,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 MutableStateFlow("カーレフト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns
                 MutableStateFlow("カーライト")
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns
                 MutableStateFlow("キープライト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns
@@ -294,6 +313,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }
@@ -324,6 +344,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 MutableStateFlow("カーレフト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns
                 MutableStateFlow("カーライト")
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns
                 MutableStateFlow("キープライト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns
@@ -355,6 +377,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }
@@ -385,6 +408,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 MutableStateFlow("カーレフト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns
                 MutableStateFlow("カーライト")
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns
                 MutableStateFlow("キープライト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns
@@ -416,6 +441,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }
@@ -445,6 +471,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 MutableStateFlow("カーレフト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns
                 MutableStateFlow("カーライト")
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns
                 MutableStateFlow("キープライト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns
@@ -466,6 +494,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }
@@ -497,6 +526,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 )
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() } returns left
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns right
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns
                 MutableStateFlow("キープライト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns
@@ -521,6 +552,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }
@@ -552,6 +584,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 MutableStateFlow("カーレフト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns
                 MutableStateFlow("カーライト")
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns left
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns right
             coEvery { textToSpeechRepository.isAvailable() } returns true
@@ -576,6 +610,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }
@@ -605,6 +640,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 )
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() } returns left
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns right
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns
                 MutableStateFlow("キープライト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns
@@ -649,6 +686,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }
@@ -680,6 +718,8 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                 MutableStateFlow("カーレフト")
             every { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() } returns
                 MutableStateFlow("カーライト")
+            every { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() } returns
+                flowOf("スリーワイド")
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() } returns left
             every { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() } returns right
             coEvery { textToSpeechRepository.isAvailable() } returns true
@@ -722,6 +762,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             verify(exactly = 1) { vehicleApproachPreferencesRepository.observeEnabledStates() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeStartRightReadoutText() }
+            verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeThreeWideReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedLeftReadoutText() }
             verify(exactly = 1) { vehicleApproachReadoutTextPreferencesRepository.observeSustainedRightReadoutText() }
             coVerify(exactly = 1) { textToSpeechRepository.isAvailable() }

@@ -5,9 +5,11 @@ import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsVehicleApproachThresho
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachEnabledStateUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
@@ -51,6 +53,8 @@ public val lmuWindowsAutoReadoutVehicleApproachDetailModule: Module =
                 get(),
                 get(),
                 get(),
+                get(),
+                get(),
                 get(named(Simulator.LmuWindows.id)),
                 get(named(Simulator.LmuWindows.id)),
             )
@@ -66,5 +70,7 @@ public val lmuWindowsAutoReadoutVehicleApproachDetailModule: Module =
         factory { ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase(get()) }
         factory { SaveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase(get()) }
         factory { SaveLmuWindowsVehicleApproachStartRightReadoutTextUseCase(get()) }
+        factory { ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase(get()) }
+        factory { SaveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase(get()) }
         factory { SaveLmuWindowsVehicleApproachEnabledStateUseCase(get()) }
     }

@@ -34,6 +34,7 @@ internal class LmuWindowsAutoReadoutVehicleApproachDetailFlow(
                 startReadoutEnabled = enabledStates.getValue(LmuWindowsReadoutItemKey.VehicleApproach.StartReadout),
                 startLeftText = textState.startLeftText,
                 startRightText = textState.startRightText,
+                threeWideText = textState.threeWideText,
                 sustainedReadoutEnabled = enabledStates.getValue(LmuWindowsReadoutItemKey.VehicleApproach.Sustained),
                 sustainedLeftText = textState.sustainedLeftText,
                 sustainedRightText = textState.sustainedRightText,

@@ -53,6 +53,16 @@ class LmuWindowsVehicleApproachReadoutTextPreferencesRepositoryImplTest {
         }
 
     @Test
+    fun `スリーワイド文言の初期値と保存値を取得できる`() =
+        runTest {
+            assertEquals("スリーワイド", repository.observeThreeWideReadoutText().first())
+            repository.saveThreeWideReadoutText("注意")
+            assertEquals("注意", repository.observeThreeWideReadoutText().first())
+            repository.saveThreeWideReadoutText("")
+            assertEquals("", repository.observeThreeWideReadoutText().first())
+        }
+
+    @Test
     fun `継続Left文言の初期値と保存値を取得できる`() =
         runTest {
             assertEquals("キープライト", repository.observeSustainedLeftReadoutText().first())

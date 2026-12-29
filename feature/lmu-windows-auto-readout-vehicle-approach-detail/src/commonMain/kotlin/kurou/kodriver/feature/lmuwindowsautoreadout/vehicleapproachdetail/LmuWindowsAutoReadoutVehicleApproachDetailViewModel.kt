@@ -26,6 +26,8 @@ internal class LmuWindowsAutoReadoutVehicleApproachDetailViewModel(
         ReadoutTextSettingsStateHolder(
             viewModelScope,
             readoutTextUseCases.vehicleApproachPreferences,
+            readoutTextUseCases.observeThreeWideText,
+            readoutTextUseCases.saveThreeWideText,
             readoutTextUseCases.observeSustainedLeftText,
             readoutTextUseCases.observeSustainedRightText,
             readoutTextUseCases.saveStartLeftText,
