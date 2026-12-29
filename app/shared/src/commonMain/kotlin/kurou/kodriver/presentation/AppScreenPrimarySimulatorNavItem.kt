@@ -124,7 +124,7 @@ internal fun AppScreenPrimarySimulatorNavItem(
             icon = {
                 AppScreenPrimarySimulatorIcon(
                     simulatorId = selectedSimulatorId,
-                    modifier = Modifier.size(24.dp).simulatorAbsorbTarget(absorbState),
+                    modifier = Modifier.size(24.dp).simulatorAbsorbTarget(absorbState, SIMULATOR_ICON_POP_SCALE_BAR),
                 )
             },
             label = {
@@ -169,7 +169,10 @@ internal fun AppScreenPrimarySimulatorNavItem(
             ) {
                 AppScreenPrimarySimulatorIcon(
                     simulatorId = selectedSimulatorId,
-                    modifier = Modifier.size(PrimarySimulatorRailHeaderIconSize).simulatorAbsorbTarget(absorbState),
+                    modifier =
+                        Modifier
+                            .size(PrimarySimulatorRailHeaderIconSize)
+                            .simulatorAbsorbTarget(absorbState, SIMULATOR_ICON_POP_SCALE_RAIL),
                 )
                 Spacer(modifier = Modifier.height(MainSpacing.extraSmall))
                 Row(verticalAlignment = Alignment.CenterVertically) {

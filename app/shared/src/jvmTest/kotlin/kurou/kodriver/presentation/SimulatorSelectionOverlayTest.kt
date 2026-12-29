@@ -19,10 +19,10 @@ class SimulatorSelectionOverlayTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private fun openSelection() {
+    private fun openSelection(layoutType: NavigationSuiteType = NavigationSuiteType.NavigationBar) {
         rule.setContent {
             AppScreenContent(
-                layoutType = NavigationSuiteType.NavigationBar,
+                layoutType = layoutType,
                 selectedSimulatorId = "lmu_windows",
                 onSimulatorSelected = {},
             )
@@ -58,6 +58,21 @@ class SimulatorSelectionOverlayTest {
         rule.waitForIdle()
         rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()
         assertEquals(restingIconWidth, iconWidth())
+    }
+
+    @Test
+    fun `左レールでは弾んだアイコンがタップ範囲からはみ出さない`() {
+        openSelection(NavigationSuiteType.NavigationRail)
+        val restingIconWidth = iconWidth()
+        val item = rule.onNodeWithTag("primarySimulatorNavItem", useUnmergedTree = true).getBoundsInRoot()
+
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
+        rule.mainClock.advanceTimeBy(460)
+
+        val popped = rule.onNodeWithTag("primarySimulatorIcon", useUnmergedTree = true).getBoundsInRoot()
+        assertTrue(popped.width > restingIconWidth)
+        assertTrue(popped.top >= item.top)
     }
 
     @Test

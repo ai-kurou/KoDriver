@@ -46,7 +46,12 @@ private const val SIMULATOR_SELECTION_ABSORB_SCALE = 0.03f
 /** 吸い込みが終わる少し前に弾ませ、吸い込まれた勢いでアイコンが膨らんだように見せる。 */
 private const val SIMULATOR_ICON_POP_DELAY_MS = 370L
 private const val SIMULATOR_ICON_POP_GROW_MS = 90
-private const val SIMULATOR_ICON_POP_SCALE = 1.45f
+
+/** 下部バーでアイコンが弾むときの拡大率。 */
+internal const val SIMULATOR_ICON_POP_SCALE_BAR = 1.45f
+
+/** 左レールはタップ範囲の角丸で切り抜かれるため、内側の余白（4dp）に収まる拡大率にする。 */
+internal const val SIMULATOR_ICON_POP_SCALE_RAIL = 1.2f
 
 /** 決定した選択画面を、ナビゲーションのシミュレーター選択ボタンへ吸い込むアニメーションの状態。 */
 internal class SimulatorSelectionAbsorbState {
@@ -84,14 +89,17 @@ internal fun absorbTransformOrigin(
 
 /** シミュレーター選択ボタンのアイコンに付け、位置の記録と吸い込み後の弾みを行う。 */
 @Composable
-internal fun Modifier.simulatorAbsorbTarget(state: SimulatorSelectionAbsorbState): Modifier {
+internal fun Modifier.simulatorAbsorbTarget(
+    state: SimulatorSelectionAbsorbState,
+    popScale: Float,
+): Modifier {
     val scale = remember { Animatable(1f) }
     // 画面の再構成でアイコンを作り直したときは、過去の決定では弾ませない
     val initialRequest = remember { state.popRequest }
     LaunchedEffect(state.popRequest) {
         if (state.popRequest == initialRequest) return@LaunchedEffect
         delay(SIMULATOR_ICON_POP_DELAY_MS)
-        scale.animateTo(SIMULATOR_ICON_POP_SCALE, tween(SIMULATOR_ICON_POP_GROW_MS))
+        scale.animateTo(popScale, tween(SIMULATOR_ICON_POP_GROW_MS))
         scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioHighBouncy))
     }
     return onGloballyPositioned { state.iconCenter = it.boundsInRoot().center }
