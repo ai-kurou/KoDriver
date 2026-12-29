@@ -10,7 +10,6 @@ import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 
 class SimulatorLogoDisplayTest {
     @get:Rule
@@ -40,28 +39,17 @@ class SimulatorLogoDisplayTest {
     }
 
     @Test
-    fun `Windows版のシミュレーターのプラットフォーム名はWindows版を返す`() {
-        var labels: List<String?> = emptyList()
+    fun `シミュレーターごとの対応OS名とアイコンを返す`() {
+        val simulatorIds = listOf("lmu_windows", "ace_windows", "acr_windows", "iracing_windows", "gt7_ps5")
+        var labels: List<String> = emptyList()
+        var icons: List<Painter?> = emptyList()
         composeRule.setContent {
-            labels =
-                listOf(
-                    "lmu_windows",
-                    "ace_windows",
-                    "acr_windows",
-                ).map { simulatorPlatformLabel(it) }
+            labels = simulatorIds.map { simulatorPlatformLabel(it) }
+            icons = simulatorIds.map { simulatorPlatformIcon(it) }
         }
 
-        assertEquals(listOf<String?>("Windows版", "Windows版", "Windows版"), labels)
-    }
-
-    @Test
-    fun `gt7_ps5とiracing_windowsはプラットフォーム名を返さない`() {
-        var labels: List<String?> = listOf("初期値")
-        composeRule.setContent {
-            labels = listOf("gt7_ps5", "iracing_windows").map { simulatorPlatformLabel(it) }
-        }
-
-        assertEquals(listOf<String?>(null, null), labels)
+        assertEquals(listOf("Windows", "Windows", "Windows", "Windows", "PS5"), labels)
+        icons.forEachIndexed { index, icon -> assertNotNull(icon, "simulatorId: ${simulatorIds[index]}") }
     }
 
     @Test
@@ -69,6 +57,15 @@ class SimulatorLogoDisplayTest {
         assertFailsWith<IllegalStateException> {
             composeRule.setContent {
                 simulatorPlatformLabel("unknown_simulator")
+            }
+        }
+    }
+
+    @Test
+    fun `未対応のsimulatorIdを渡すと対応OSアイコンの取得で例外が発生する`() {
+        assertFailsWith<IllegalStateException> {
+            composeRule.setContent {
+                simulatorPlatformIcon("unknown_simulator")
             }
         }
     }
