@@ -17,6 +17,7 @@ import java.nio.ByteBuffer
 internal class LmuWindowsSharedMemorySource(
     pollingIntervalMs: Long = 100L,
     reconnectIntervalMs: Long = 1_000L,
+    ffbSamplingIntervalMs: Long = 10L,
     internal val reader: SharedMemoryReader =
         WindowsSharedMemoryReader(
             segmentName = "LMU_Data",
@@ -81,6 +82,13 @@ internal class LmuWindowsSharedMemorySource(
                 }
             }
         }
+
+    /**
+     * FFBTorque だけを短い間隔で読み取った値。クリッピングは一瞬のため [bufferFlow] の間隔では取りこぼす。
+     * 共有メモリは開かないので [bufferFlow] と同時に購読すること。
+     */
+    val ffbTorqueSampleFlow: Flow<Float> =
+        pollingSource.sampledFlow(ffbSamplingIntervalMs) { LmuWindowsMapper.mapFfbClipping(it).ffbTorque }
 
     /** いずれかの領域が更新された時の変換結果を、購読の数によらず1回の変換で共有する。 */
     fun <T : Any> sharedMappedFlow(transform: (ByteBuffer) -> T?): Flow<T> =

@@ -34,6 +34,24 @@ class SharedMemoryPollingSourceTest {
     )
 
     @Test
+    fun `sampledFlow は reader が開いている間だけ読み取った値を配信し、reader を開かない`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = false)
+            val values = CopyOnWriteArrayList<Int>()
+            val job = launch { makeSource(reader).sampledFlow(1L) { it.getInt(0) }.collect { values.add(it) } }
+
+            delay(50)
+            assertTrue(values.isEmpty())
+            assertTrue(!reader.isOpen())
+            reader.value = 7
+            reader.open()
+            withTimeout(5_000) { while (values.isEmpty()) delay(1) }
+            job.cancelAndJoin()
+
+            assertEquals(7, values.first())
+        }
+
+    @Test
     fun `open 成功後に bufferFlow がバッファを emit する`() =
         runBlocking<Unit> {
             val reader = FakeSharedMemoryReader(initialOpen = true)
