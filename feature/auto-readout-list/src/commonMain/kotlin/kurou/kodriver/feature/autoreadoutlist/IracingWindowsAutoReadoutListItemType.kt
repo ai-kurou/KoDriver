@@ -26,12 +26,14 @@ public sealed class IracingWindowsAutoReadoutListItemType(
     public data object IncidentPoint :
         IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.IncidentPoint.Root)
 
+    public data object FfbClipping :
+        IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.FfbClipping.Root)
+
     public companion object {
         public fun fromId(id: ReadoutItemKey): IracingWindowsAutoReadoutListItemType? =
             if (id is IracingWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
 
-        // FfbClipping は detailPane を別PRで追加するまで項目種別を持たない（null）。
-        private fun fromTopLevel(id: IracingWindowsReadoutItemKey.TopLevel): IracingWindowsAutoReadoutListItemType? =
+        private fun fromTopLevel(id: IracingWindowsReadoutItemKey.TopLevel): IracingWindowsAutoReadoutListItemType =
             when (id) {
                 IracingWindowsReadoutItemKey.Flag.Root -> Flag
                 IracingWindowsReadoutItemKey.VehicleApproach.Root -> VehicleApproach
@@ -40,7 +42,7 @@ public sealed class IracingWindowsAutoReadoutListItemType(
                 IracingWindowsReadoutItemKey.RemainingFuelLaps.Root -> RemainingFuelLaps
                 IracingWindowsReadoutItemKey.EngineWarning.Root -> EngineWarning
                 IracingWindowsReadoutItemKey.IncidentPoint.Root -> IncidentPoint
-                IracingWindowsReadoutItemKey.FfbClipping.Root -> null
+                IracingWindowsReadoutItemKey.FfbClipping.Root -> FfbClipping
             }
     }
 }

@@ -6,6 +6,7 @@ import io.mockk.confirmVerified
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsEngineWarningPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
@@ -28,6 +29,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
     private val engineWarningPreferencesRepository: IracingWindowsEngineWarningPreferencesRepository = mockk()
     private val incidentPointPreferencesRepository: IracingWindowsIncidentPointPreferencesRepository = mockk()
     private val remainingFuelLapsPreferencesRepository: IracingWindowsRemainingFuelLapsPreferencesRepository = mockk()
+    private val ffbClippingPreferencesRepository: IracingWindowsFfbClippingPreferencesRepository = mockk()
     private val resetter =
         IracingWindowsAutoReadoutSettingsResetter(
             flagPreferencesRepository = flagPreferencesRepository,
@@ -39,6 +41,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             engineWarningPreferencesRepository = engineWarningPreferencesRepository,
             incidentPointPreferencesRepository = incidentPointPreferencesRepository,
             remainingFuelLapsPreferencesRepository = remainingFuelLapsPreferencesRepository,
+            ffbClippingPreferencesRepository = ffbClippingPreferencesRepository,
         )
 
     @Test
@@ -53,6 +56,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             coEvery { engineWarningPreferencesRepository.resetToDefault() } returns Unit
             coEvery { incidentPointPreferencesRepository.resetToDefault() } returns Unit
             coEvery { remainingFuelLapsPreferencesRepository.resetToDefault() } returns Unit
+            coEvery { ffbClippingPreferencesRepository.resetToDefault() } returns Unit
 
             resetter.resetToDefault()
 
@@ -65,6 +69,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             coVerify(exactly = 1) { engineWarningPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { incidentPointPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { remainingFuelLapsPreferencesRepository.resetToDefault() }
+            coVerify(exactly = 1) { ffbClippingPreferencesRepository.resetToDefault() }
             confirmVerified(
                 flagPreferencesRepository,
                 flagReadoutTextPreferencesRepository,
@@ -75,6 +80,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
                 engineWarningPreferencesRepository,
                 incidentPointPreferencesRepository,
                 remainingFuelLapsPreferencesRepository,
+                ffbClippingPreferencesRepository,
             )
         }
 
@@ -96,6 +102,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
                 engineWarningPreferencesRepository,
                 incidentPointPreferencesRepository,
                 remainingFuelLapsPreferencesRepository,
+                ffbClippingPreferencesRepository,
             )
         }
 }
