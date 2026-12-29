@@ -15,7 +15,10 @@ import kurou.kodriver.core.designsystem.generated.resources.iracing_large
 import kurou.kodriver.core.designsystem.generated.resources.lmu
 import kurou.kodriver.core.designsystem.generated.resources.lmu_large
 import kurou.kodriver.core.designsystem.generated.resources.lmu_logo
+import kurou.kodriver.core.designsystem.generated.resources.platform_label_ps5
 import kurou.kodriver.core.designsystem.generated.resources.platform_label_windows
+import kurou.kodriver.core.designsystem.generated.resources.platform_playstation
+import kurou.kodriver.core.designsystem.generated.resources.platform_windows
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_ace_windows
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_acr_windows
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_gt7_ps5
@@ -97,18 +100,34 @@ public fun simulatorLogoImage(simulatorId: String): Painter? =
     }
 
 /**
- * ロゴ画像（ロゴがなければ背景画像）の下に添えるプラットフォーム名（「Windows版」）を返す。添える必要のないシミュレーターは `null` を返す。
+ * カードの左上などに添える対応OSのラベル（「Windows」「PS5」）を返す。
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
  */
 @Composable
-public fun simulatorPlatformLabel(simulatorId: String): String? =
+public fun simulatorPlatformLabel(simulatorId: String): String =
     when (SimulatorUiId.require(simulatorId)) {
-        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows -> {
+        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows, SimulatorUiId.IracingWindows -> {
             stringResource(Res.string.platform_label_windows)
         }
 
-        SimulatorUiId.Gt7Ps5, SimulatorUiId.IracingWindows -> {
-            null
+        SimulatorUiId.Gt7Ps5 -> {
+            stringResource(Res.string.platform_label_ps5)
+        }
+    }
+
+/**
+ * [simulatorPlatformLabel] に添える対応OSのアイコンを返す。アイコンは単色のシルエットとして描画し、呼び出し側で色を指定する想定。
+ * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
+ */
+@Composable
+public fun simulatorPlatformIcon(simulatorId: String): Painter =
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows, SimulatorUiId.IracingWindows -> {
+            painterResource(Res.drawable.platform_windows)
+        }
+
+        SimulatorUiId.Gt7Ps5 -> {
+            painterResource(Res.drawable.platform_playstation)
         }
     }
 

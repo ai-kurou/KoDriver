@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -50,6 +53,7 @@ import kurou.kodriver.core.designsystem.constrainToTabletopTopPane
 import kurou.kodriver.core.designsystem.simulatorDisplayName
 import kurou.kodriver.core.designsystem.simulatorLargeImage
 import kurou.kodriver.core.designsystem.simulatorLogoImage
+import kurou.kodriver.core.designsystem.simulatorPlatformIcon
 import kurou.kodriver.core.designsystem.simulatorPlatformLabel
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.feature.main.generated.resources.Res
@@ -64,6 +68,8 @@ private const val SIMULATOR_CARD_LOGO_SIZE_FRACTION = 0.7f
 private val SimulatorCardImageBlur = 2.dp
 private val SimulatorCardSelectedBorderWidth = 2.dp
 private val SimulatorCardCheckBadgeSize = 28.dp
+private val SimulatorCardPlatformChipIconSize = 18.dp
+private const val SIMULATOR_CARD_PLATFORM_CHIP_ALPHA = 0.72f
 
 /**
  * シミュレーターを選択する全画面の画面。呼び出し側がアプリの画面の上に重ねて表示する。
@@ -207,16 +213,14 @@ private fun SimulatorCardContent(
     selected: Boolean,
     displayName: String,
     logo: Painter?,
-    platformLabel: String?,
+    platformLabel: String,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         SimulatorCardBackground(simulatorId = simulatorId, displayName = displayName, hasLogo = logo != null)
         if (logo != null) {
             SimulatorCardLogoOverlay(logo = logo, displayName = displayName)
         }
-        if (platformLabel != null) {
-            SimulatorCardPlatformLabel(platformLabel = platformLabel)
-        }
+        SimulatorCardPlatformChip(simulatorId = simulatorId, platformLabel = platformLabel)
         if (selected) {
             SimulatorCardCheckBadge()
         }
@@ -263,17 +267,39 @@ private fun SimulatorCardLogoOverlay(
 }
 
 @Composable
-private fun BoxScope.SimulatorCardPlatformLabel(platformLabel: String) {
-    // ロゴの有無にかかわらず、プラットフォーム名はカード下端に揃えて添える。
-    Text(
-        text = platformLabel,
-        style = MaterialTheme.typography.bodyMedium,
-        color = Color.White,
+private fun BoxScope.SimulatorCardPlatformChip(
+    simulatorId: String,
+    platformLabel: String,
+) {
+    // 対応OSを左上に黒半透明の角丸ピルで示す。ロゴの有無にかかわらず同じ位置に置く。
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = KoDriverSpacing.small),
-    )
+                .align(Alignment.TopStart)
+                .padding(start = KoDriverSpacing.medium, top = KoDriverSpacing.medium)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = SIMULATOR_CARD_PLATFORM_CHIP_ALPHA))
+                .padding(
+                    start = KoDriverSpacing.medium,
+                    top = KoDriverSpacing.small,
+                    end = KoDriverSpacing.medium,
+                    bottom = KoDriverSpacing.small,
+                ),
+    ) {
+        Image(
+            painter = simulatorPlatformIcon(simulatorId),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(Color.White),
+            modifier = Modifier.size(SimulatorCardPlatformChipIconSize),
+        )
+        Spacer(modifier = Modifier.width(KoDriverSpacing.small))
+        Text(
+            text = platformLabel,
+            style = MaterialTheme.typography.labelLarge,
+            color = Color.White,
+        )
+    }
 }
 
 @Composable
