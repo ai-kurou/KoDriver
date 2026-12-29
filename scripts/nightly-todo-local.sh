@@ -52,6 +52,7 @@ notify_failure() {
 }
 
 # set -e による途中終了も捕捉するため、失敗しうる処理より前に trap を設定する。
+# シグナル用の trap は、実行中の子プロセスが終わるまで遅延するため設定しない（EXIT だけならすぐに実行される）。
 # macOS 標準の bash 3.2 は set -u のエラー時に $? が 0 になることがあるため、完了は COMPLETED で判定する。
 REPO=""
 COMPLETED=0
@@ -72,9 +73,6 @@ on_exit() {
   exit "${status}"
 }
 trap on_exit EXIT
-trap 'exit 129' HUP
-trap 'exit 130' INT
-trap 'exit 143' TERM
 
 REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 
