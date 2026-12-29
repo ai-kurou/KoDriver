@@ -55,6 +55,7 @@ internal fun iracingTelemetryMemory(
             TestVariable("PlayerCarMyIncidentCount", IracingWindowsVariableType.INT, offset = 56),
             TestVariable("PlayerCarDriverIncidentCount", IracingWindowsVariableType.INT, offset = 60),
             TestVariable("PlayerCarTeamIncidentCount", IracingWindowsVariableType.INT, offset = 64),
+            TestVariable("SteeringWheelPctTorque", IracingWindowsVariableType.FLOAT, offset = 68),
         )
     val memory = iracingMemory(variables, tickCounts = tickCounts, status = status)
     val latest = memory.bufferStart(tickCounts.indices.maxBy { tickCounts[it] })
@@ -77,5 +78,6 @@ internal fun iracingTelemetryMemory(
     memory.putInt(latest + 56, 5)
     memory.putInt(latest + 60, 6)
     memory.putInt(latest + 64, 7)
+    memory.putFloat(latest + 68, 0.75f)
     return memory
 }

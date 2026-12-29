@@ -22,6 +22,7 @@ import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_car_left_right_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_connection_session_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_title
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_ffb_clipping_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_title
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_incident_title
@@ -130,6 +131,7 @@ private val debugStateCardTitles: Map<IracingWindowsDebugStateCardKey, StringRes
         IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT to Res.string.debug_state_car_left_right_title,
         IracingWindowsDebugStateCardKey.ENGINE_WARNING to Res.string.debug_state_engine_warning_title,
         IracingWindowsDebugStateCardKey.INCIDENT to Res.string.debug_state_incident_title,
+        IracingWindowsDebugStateCardKey.FFB_CLIPPING to Res.string.debug_state_ffb_clipping_title,
     )
 
 private val debugStateCardContents:
@@ -150,6 +152,7 @@ private val debugStateCardContents:
         IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT to { uiState -> CarLeftRightContent(uiState.status) },
         IracingWindowsDebugStateCardKey.ENGINE_WARNING to { uiState -> EngineWarningContent(uiState.engineWarning) },
         IracingWindowsDebugStateCardKey.INCIDENT to { uiState -> IncidentContent(uiState.status) },
+        IracingWindowsDebugStateCardKey.FFB_CLIPPING to { uiState -> FfbClippingContent(uiState.telemetry) },
     )
 
 private val debugStateCardStyles =
@@ -164,6 +167,7 @@ private val debugStateCardStyles =
         IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT to DebugStateCardStyle("⇆", DebugStateCardAccent.PRIMARY),
         IracingWindowsDebugStateCardKey.ENGINE_WARNING to DebugStateCardStyle("⚠", DebugStateCardAccent.PRIMARY),
         IracingWindowsDebugStateCardKey.INCIDENT to DebugStateCardStyle("✕", DebugStateCardAccent.PRIMARY),
+        IracingWindowsDebugStateCardKey.FFB_CLIPPING to DebugStateCardStyle("〰", DebugStateCardAccent.WARNING),
     )
 
 @Preview(showBackground = true)

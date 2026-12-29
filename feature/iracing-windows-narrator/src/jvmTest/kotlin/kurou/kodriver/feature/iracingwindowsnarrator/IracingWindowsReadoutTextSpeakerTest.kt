@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsFfbClippingSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
@@ -24,6 +25,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningTyp
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
@@ -52,6 +54,7 @@ class IracingWindowsReadoutTextSpeakerTest {
     private val observeIncidentText: ObserveIracingWindowsIncidentPointReadoutTextUseCase = mockk()
     private val observeFuelLapsText: ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase = mockk()
     private val observeFuelLapsEmptyText: ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase = mockk()
+    private val observeFfbText: ObserveIracingWindowsFfbClippingReadoutTextUseCase = mockk()
     private val speaker =
         IracingWindowsReadoutTextSpeaker(
             observeFlagText,
@@ -62,6 +65,7 @@ class IracingWindowsReadoutTextSpeakerTest {
             observeIncidentText,
             observeFuelLapsText,
             observeFuelLapsEmptyText,
+            observeFfbText,
             checkAvailable,
             speakText,
         )
@@ -245,6 +249,23 @@ class IracingWindowsReadoutTextSpeakerTest {
             coVerify(exactly = 1) { checkAvailable() }
             coVerify(exactly = 1) { speakText("合計8", volume = 60) }
             confirmVerified(observeIncidentText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `FFBクリッピングは保存文言を読み上げる`() =
+        runTest {
+            val event = IracingWindowsFfbClippingSpeechEvent()
+            every { observeFfbText() } returns flowOf("頭打ち")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("頭打ち", volume = 60) } just Runs
+
+            assertTrue(isIracingWindowsCustomSpeakEvent(event))
+            speaker(event, 60)
+
+            verify(exactly = 1) { observeFfbText() }
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("頭打ち", volume = 60) }
+            confirmVerified(observeFfbText, checkAvailable, speakText)
         }
 
     @Test

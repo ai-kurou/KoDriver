@@ -70,4 +70,8 @@
     <string name="debug_state_incident_team">チーム: %1$s x</string>
     <string name="debug_state_incident_driver">ドライバー: %1$s x</string>
     <string name="debug_state_incident_my">自分: %1$s x</string>
+    <string name="debug_state_ffb_clipping_title">FFB</string>
+    <string name="debug_state_ffb_clipping_active">クリッピング中</string>
+    <string name="debug_state_ffb_clipping_inactive">クリッピングなし</string>
+    <string name="debug_state_ffb_clipping_strength">強度 %1$s%</string>
 </resources>

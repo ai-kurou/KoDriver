@@ -22,6 +22,7 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrder
 import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsFfbClippingSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
@@ -43,6 +44,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsEngineWarningReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
@@ -208,6 +210,7 @@ class IracingWindowsNarratorViewModelTest {
                         observeFuelLapsThreshold,
                         DetermineIracingWindowsRemainingFuelLapsReadoutUseCase(),
                     ),
+                    DetermineIracingWindowsFfbClippingReadoutUseCase(),
                 ),
             readoutListUseCases =
                 IracingWindowsReadoutListUseCases(
@@ -321,6 +324,29 @@ class IracingWindowsNarratorViewModelTest {
             coVerify(exactly = 3) { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) }
             coVerify(exactly = 2) { processor.processRemainingFuel(data, events, order, queue, 1234L) }
             coVerify(exactly = 1) { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `FFBクリッピングの発生を処理へ渡し選択が外れると状態を破棄する`() =
+        runTest {
+            val data = IracingWindowsTelemetryData(0f, 0f, 0, 2, 1, 0f, -1f, 0f, 0f, 1f)
+            val events = listOf(IracingWindowsFfbClippingSpeechEvent())
+            listStates.value = mapOf(IracingWindowsReadoutItemKey.FfbClipping.Root to true)
+            coEvery { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processFfbClipping(data, events, order, queue, 1234L) } just Runs
+            createViewModel()
+
+            telemetry.emit(data)
+            telemetry.emit(data)
+            selected.value = Simulator.LmuWindows
+            selected.value = Simulator.IracingWindows
+            telemetry.emit(data)
+
+            coVerify(exactly = 3) { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 3) { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 2) { processor.processFfbClipping(data, events, order, queue, 1234L) }
             confirmVerified(processor)
         }
 

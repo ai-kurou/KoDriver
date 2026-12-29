@@ -1,6 +1,7 @@
 package kurou.kodriver.core.iracingwindowsdata
 
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsEngineWarningPreferencesRepository
+import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFlagPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsIncidentPointPreferencesRepository
@@ -11,6 +12,7 @@ import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsVe
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsEngineWarningPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
@@ -40,10 +42,14 @@ public fun iracingWindowsPreferencesDataModule(directory: String): Module =
                 remainingFuelPreferencesRepository = get(),
                 engineWarningPreferencesRepository = get(),
                 remainingFuelLapsPreferencesRepository = get(),
+                ffbClippingPreferencesRepository = get(),
             )
         } bind AutoReadoutSettingsResetter::class
         single<IracingWindowsEngineWarningPreferencesRepository> {
             createIracingWindowsEngineWarningPreferencesRepository(directory = directory)
+        }
+        single<IracingWindowsFfbClippingPreferencesRepository> {
+            createIracingWindowsFfbClippingPreferencesRepository(directory = directory)
         }
         single<IracingWindowsFlagPreferencesRepository> {
             createIracingWindowsFlagPreferencesRepository(directory = directory)

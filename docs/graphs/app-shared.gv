@@ -27,6 +27,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-engine-warning-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-incident-point-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -143,6 +144,7 @@ digraph G {
   ":app:shared" -> ":feature:iracing-windows-auto-readout-engine-warning-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-flag-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-my-best-lap-detail"
+  ":app:shared" -> ":feature:iracing-windows-auto-readout-ffb-clipping-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-incident-point-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-remaining-fuel-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-remaining-fuel-laps-detail"
