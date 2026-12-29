@@ -778,6 +778,8 @@ class AppTest {
         rule.waitForIdle()
         node.performClick()
         rule.waitForIdle()
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
+        rule.waitForIdle()
     }
 }
 

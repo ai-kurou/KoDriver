@@ -9,6 +9,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -22,13 +23,14 @@ import kurou.kodriver.core.designsystem.KoDriverSpacing
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SimulatorSelectionScreenTest {
     @get:Rule
     val rule = createComposeRule()
 
     @Test
-    fun `テーブルトップ姿勢ではグリッドの下端をヒンジ上端までにする`() {
+    fun `テーブルトップ姿勢では大きい画像をヒンジより上に一覧を下に置く`() {
         rule.setContent {
             val hingeTopPx = with(LocalDensity.current) { 300.dp.toPx() }
             val posture =
@@ -53,7 +55,8 @@ class SimulatorSelectionScreenTest {
             )
         }
 
-        assertEquals(300.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().bottom)
+        assertTrue(rule.onNodeWithTag("simulatorHero_lmu_windows").getUnclippedBoundsInRoot().bottom <= 300.dp)
+        assertEquals(300.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().top)
     }
 
     @Test
@@ -72,45 +75,42 @@ class SimulatorSelectionScreenTest {
         ).forEach { name ->
             rule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(hasContentDescription(name))
             rule.onNode(hasContentDescription(name)).assertExists()
-            rule.onNode(hasText(name)).assertDoesNotExist()
         }
     }
 
     @Test
-    fun `高さがcompactのときはカード間隔を詰める`() {
+    fun `高さがcompactのときは間隔を詰める`() {
         assertEquals(
             KoDriverSpacing.medium,
-            simulatorCardSpacing(WindowSizeClass(minWidthDp = 800, minHeightDp = 0)),
+            simulatorSelectionSpacing(WindowSizeClass(minWidthDp = 800, minHeightDp = 0)),
         )
         assertEquals(
             KoDriverSpacing.large,
-            simulatorCardSpacing(
+            simulatorSelectionSpacing(
                 WindowSizeClass(minWidthDp = 800, minHeightDp = WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND),
             ),
         )
     }
 
     @Test
-    fun `列数はカードの最小幅を保てる最大数で最低1列`() {
-        val spacing = KoDriverSpacing.large
-        assertEquals(1, simulatorGridColumnCount(0.dp, spacing))
-        assertEquals(1, simulatorGridColumnCount(spacing * 2 + 280.dp, spacing))
-        assertEquals(2, simulatorGridColumnCount(spacing + (280.dp + spacing) * 2, spacing))
-        assertEquals(2, simulatorGridColumnCount(spacing + (280.dp + spacing) * 2 + 100.dp, spacing))
-    }
-
-    @Test
-    fun `対応OSのチップを各カードに表示する`() {
+    fun `大きい画像に選択中のシミュレーターの対応OSを表示し切り替えに追従する`() {
         rule.setContent {
             SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
         }
 
-        rule.onAllNodes(hasText("Windows")).assertCountEquals(4)
+        rule.onAllNodes(hasText("Windows")).assertCountEquals(1)
+        rule.onNodeWithTag("simulatorCard_lmu_windows").assertIsSelected()
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").performClick()
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").assertIsSelected()
+        rule.onNodeWithTag("simulatorHero_gt7_ps5").assertExists()
         rule.onAllNodes(hasText("PS5")).assertCountEquals(1)
+        rule.onAllNodes(hasText("Windows")).assertCountEquals(0)
     }
 
     @Test
-    fun `カードをタップすると選択して閉じ振動する`() {
+    fun `カードをタップして決定すると選択して閉じ振動する`() {
         val events = mutableListOf<String>()
         val feedback = mutableListOf<HapticFeedbackType>()
         val haptic =
@@ -130,6 +130,9 @@ class SimulatorSelectionScreenTest {
         }
 
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
+        rule.waitForIdle()
+        assertEquals(emptyList(), events)
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
         rule.waitForIdle()
 
         assertEquals(listOf("gt7_ps5", "dismiss"), events)
