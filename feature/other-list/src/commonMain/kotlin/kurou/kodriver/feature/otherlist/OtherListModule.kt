@@ -26,6 +26,7 @@ import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveKeepScreenOnEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveReadoutStartSoundTypeUseCase
+import kurou.kodriver.domain.usecase.ObserveSharedMemoryPollingIntervalUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.ObserveThemeModeUseCase
 import kurou.kodriver.domain.usecase.ObserveVoicePitchUseCase
@@ -84,6 +85,13 @@ public val otherListModule: Module =
                 if (OtherListItemType.ServerIp in buildOtherListItems()) get() else null,
                 get(),
                 get(),
+                // 共有メモリを読み出すのはデスクトップ版のみ。項目がないプラットフォームでは購読しない。
+                if (OtherListItemType.SharedMemoryPollingInterval in buildOtherListItems()) {
+                    // Android には Repository がないため、定義として登録せずここで組み立てる。
+                    ObserveSharedMemoryPollingIntervalUseCase(get())
+                } else {
+                    null
+                },
             )
         }
 

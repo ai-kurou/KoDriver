@@ -14,6 +14,7 @@ import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryRea
 import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MS
+import kurou.kodriver.domain.model.SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT
 import java.nio.ByteBuffer
 
 /**
@@ -22,7 +23,7 @@ import java.nio.ByteBuffer
  */
 internal class IracingWindowsSharedMemorySource(
     scope: CoroutineScope,
-    pollingIntervalMs: Long = 100L,
+    pollingIntervalMs: () -> Long = { SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT },
     reconnectIntervalMs: Long = 1_000L,
     readerFactory: (segmentName: String, sizeBytes: Int) -> SharedMemoryReader =
         { segmentName, sizeBytes ->

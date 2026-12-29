@@ -12,6 +12,7 @@ class OtherListItemsTest {
             listOf(
                 OtherListItemType.ConsoleIp,
                 OtherListItemType.AutoSwitchSimulator,
+                OtherListItemType.SharedMemoryPollingInterval,
                 OtherListItemType.Voice,
                 OtherListItemType.VoiceSpeed,
                 OtherListItemType.VoicePitch,

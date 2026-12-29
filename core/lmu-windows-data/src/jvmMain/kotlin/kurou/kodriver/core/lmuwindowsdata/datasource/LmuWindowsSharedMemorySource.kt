@@ -12,10 +12,11 @@ import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryRea
 import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_ET_STALE_THRESHOLD_MS
+import kurou.kodriver.domain.model.SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT
 import java.nio.ByteBuffer
 
 internal class LmuWindowsSharedMemorySource(
-    pollingIntervalMs: Long = 100L,
+    val pollingIntervalMs: () -> Long = { SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT },
     reconnectIntervalMs: Long = 1_000L,
     ffbSamplingIntervalMs: Long = 10L,
     internal val reader: SharedMemoryReader =

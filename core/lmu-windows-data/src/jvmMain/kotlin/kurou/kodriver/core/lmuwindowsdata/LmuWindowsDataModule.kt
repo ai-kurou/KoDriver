@@ -17,6 +17,7 @@ import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsVehicleApproachRe
 import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsVehicleClassRepositoryImpl
 import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsVehicleDamageRepositoryImpl
 import kurou.kodriver.core.lmuwindowsdata.repository.LmuWindowsVirtualEnergyRepositoryImpl
+import kurou.kodriver.core.windowssharedmemory.datasource.asIntervalProvider
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsBrakeTemperatureRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsCarGapRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsClassCarGapRepository
@@ -31,10 +32,19 @@ import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleApproachRepo
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleClassRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleDamageRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVirtualEnergyRepository
+import kurou.kodriver.domain.model.SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT
+import kurou.kodriver.domain.repository.SharedMemoryPollingIntervalPreferencesRepository
 import org.koin.core.module.Module
+import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
 private val isWindows = System.getProperty("os.name").lowercase().startsWith("windows")
+
+/** 保存されたポーリング間隔を [scope] で購読する。 */
+private fun Scope.pollingIntervalProvider(scope: CoroutineScope): () -> Long =
+    get<SharedMemoryPollingIntervalPreferencesRepository>()
+        .intervalMs()
+        .asIntervalProvider(scope, SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT)
 
 /**
  * LMU 共有メモリの Repository バインドを行う Koin モジュール（:core:lmu-windows-data。JVM 専用）。
@@ -50,7 +60,9 @@ public val lmuWindowsDataModule: Module =
     module {
         // 共有メモリのポーリングを回すスコープとデータソース
         single { CoroutineScope(SupervisorJob()) }
-        single { LmuWindowsSharedMemorySource(scope = get()) }
+        single {
+            LmuWindowsSharedMemorySource(pollingIntervalMs = pollingIntervalProvider(get()), scope = get())
+        }
 
         // 各 Repository（Windows は共有メモリ実装、非 Windows は No-Op。get() でスコープ/ソース/閾値設定を解決）
         single<LmuWindowsRepository> {

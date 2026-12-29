@@ -11,6 +11,7 @@ import kurou.kodriver.domain.model.HAPTIC_FEEDBACK_ENABLED_DEFAULT
 import kurou.kodriver.domain.model.KEEP_SCREEN_ON_ENABLED_DEFAULT
 import kurou.kodriver.domain.model.READOUT_START_SOUND_TYPE_DEFAULT
 import kurou.kodriver.domain.model.ReadoutStartSoundType
+import kurou.kodriver.domain.model.SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT
 import kurou.kodriver.domain.model.SOUND_VOLUME_DEFAULT
 import kurou.kodriver.domain.model.THEME_MODE_DEFAULT
 import kurou.kodriver.domain.model.ThemeMode
@@ -57,6 +58,7 @@ public data class OtherListUiState(
     val androidAudioUsage: AndroidAudioUsage = ANDROID_AUDIO_USAGE_DEFAULT,
     val voicePitch: Float = VOICE_PITCH_DEFAULT,
     val serverIp: String? = null,
+    val sharedMemoryPollingIntervalMs: Long = SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT,
     val consoleAddress: String? = null,
     val consolePort: Int = GT7_PS5_UDP_PORT_DEFAULT,
     val themeMode: ThemeMode = THEME_MODE_DEFAULT,

@@ -242,6 +242,8 @@ abstract class OtherListViewModelTestFixture {
                     observeServerIp = ObserveServerIpUseCase(serverIpRepository),
                     observeConsoleAddress = ObserveConsoleAddressUseCase(consoleAddressRepository),
                     observeGt7Ps5UdpPort = ObserveGt7Ps5UdpPortUseCase(consolePortRepository),
+                    // Android は共有メモリを読み出さないため購読しない。
+                    observeSharedMemoryPollingInterval = null,
                 ),
             checkHapticFeedbackAvailable = CheckHapticFeedbackAvailableUseCase(hapticFeedbackAvailabilityRepository),
             checkAccessLocalNetworkPermissionGranted =

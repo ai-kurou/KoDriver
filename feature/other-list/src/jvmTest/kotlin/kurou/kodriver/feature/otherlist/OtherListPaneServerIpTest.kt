@@ -93,6 +93,30 @@ class OtherListPaneServerIpTest {
         assertTrue(tagBounds("LMU (Win)").right < tagBounds("ACE (Win)").left)
     }
 
+    @Test
+    fun `SharedMemoryPollingInterval項目に保存中の間隔とゲーム名タグを表示する`() {
+        rule.setContent {
+            OtherListPane(
+                uiState =
+                    OtherListUiState(
+                        items = listOf(OtherListItemType.SharedMemoryPollingInterval),
+                        sharedMemoryPollingIntervalMs = 50L,
+                    ),
+                onItemClick = {},
+                onOverlayVisibleChange = {},
+                onKeepScreenOnChange = {},
+                onDynamicColorEnabledChange = {},
+                onHapticFeedbackEnabledChange = {},
+                onStartupEnabledChange = {},
+                onAutoSwitchSimulatorEnabledChange = {},
+            )
+        }
+
+        rule.onNodeWithText("共有メモリの読み出し間隔").assertExists()
+        rule.onNodeWithText("50ms").assertExists()
+        rule.onAllNodesWithText("LMU (Win)").assertCountEquals(1)
+    }
+
     private fun tagBounds(text: String) = rule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot()
 
     private fun assertServerIpLabel(

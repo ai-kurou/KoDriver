@@ -24,6 +24,7 @@ import kurou.kodriver.feature.otheroverlaytextcolordetail.OtherOverlayTextColorD
 import kurou.kodriver.feature.otheroverlaytextsizedetail.OtherOverlayTextSizeDetailDialog
 import kurou.kodriver.feature.otherreadoutstartsounddetail.OtherReadoutStartSoundDetailDialog
 import kurou.kodriver.feature.otherserveripdetail.OtherServerIpDetailPane
+import kurou.kodriver.feature.othersharedmemorypollingintervaldetail.OtherSharedMemoryPollingIntervalDetailPane
 import kurou.kodriver.feature.othersupportdetail.OtherSupportDetailPane
 import kurou.kodriver.feature.otherthemedetail.OtherThemeDetailDialog
 import kurou.kodriver.feature.otherwakewordhotkeydetail.OtherWakeWordHotkeyDetailPane
@@ -183,6 +184,10 @@ internal fun DefaultOtherDetailContent(
 
         OtherListItemType.MicrophoneCutQuietSound -> {
             OtherMicrophoneCutQuietSoundDetailPane(canNavigateBack, onBack)
+        }
+
+        OtherListItemType.SharedMemoryPollingInterval -> {
+            OtherSharedMemoryPollingIntervalDetailPane(canNavigateBack, onBack)
         }
 
         OtherListItemType.WakeWordHotkey -> {
