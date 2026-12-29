@@ -9,7 +9,9 @@ import kurou.kodriver.core.designsystem.generated.resources.Res
 import kurou.kodriver.core.designsystem.generated.resources.ace
 import kurou.kodriver.core.designsystem.generated.resources.ace_large
 import kurou.kodriver.core.designsystem.generated.resources.acr
+import kurou.kodriver.core.designsystem.generated.resources.acr_card_background
 import kurou.kodriver.core.designsystem.generated.resources.acr_large
+import kurou.kodriver.core.designsystem.generated.resources.acr_logo
 import kurou.kodriver.core.designsystem.generated.resources.gt7
 import kurou.kodriver.core.designsystem.generated.resources.gt7_large
 import kurou.kodriver.core.designsystem.generated.resources.gt7_logo
@@ -99,6 +101,18 @@ public fun simulatorLargeImage(simulatorId: String): Painter =
     }
 
 /**
+ * ロゴ（[simulatorLogoImage]）を中央に重ねる縮小表示の背景画像を返す。
+ * [simulatorLargeImage] にロゴが焼き込まれていて二重に見えるシミュレーターは、ロゴを消した画像を返す。
+ */
+@Composable
+public fun simulatorCardBackgroundImage(simulatorId: String): Painter =
+    if (SimulatorUiId.require(simulatorId) == SimulatorUiId.AcrWindows) {
+        painterResource(Res.drawable.acr_card_background)
+    } else {
+        simulatorLargeImage(simulatorId)
+    }
+
+/**
  * [simulatorLargeImage] を [androidx.compose.ui.layout.ContentScale.Crop] で切り抜くときの寄せ方を返す。
  * 画像内のロゴが中央にないシミュレーターは、横長・縦長の枠でもロゴが残るように寄せる。
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
@@ -136,7 +150,8 @@ public fun simulatorLogoImage(simulatorId: String): Painter? =
     when (SimulatorUiId.require(simulatorId)) {
         SimulatorUiId.Gt7Ps5 -> painterResource(Res.drawable.gt7_logo)
         SimulatorUiId.LmuWindows -> painterResource(Res.drawable.lmu_logo)
-        SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows, SimulatorUiId.IracingWindows -> null
+        SimulatorUiId.AcrWindows -> painterResource(Res.drawable.acr_logo)
+        SimulatorUiId.AceWindows, SimulatorUiId.IracingWindows -> null
     }
 
 /**
