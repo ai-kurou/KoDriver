@@ -37,6 +37,10 @@ class CorePreferencesDataStoreFactoriesTest {
                 val dataStore = createAutoSwitchSimulatorEnabledPreferencesDataStore(dir)
                 dataStore.updateData { it.copy(enabled = false) }
             }
+            assertWritesTo("shared_memory_polling_interval_preferences.pb") { dir ->
+                val dataStore = createSharedMemoryPollingIntervalPreferencesDataStore(dir)
+                dataStore.updateData { it.copy(intervalMs = 25L) }
+            }
             assertWritesTo("low_volume_warning_enabled_preferences.pb") { dir ->
                 val dataStore = createLowVolumeWarningEnabledPreferencesDataStore(dir)
                 dataStore.updateData { it.copy(enabled = false) }
