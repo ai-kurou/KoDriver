@@ -1,6 +1,9 @@
 package kurou.kodriver.core.designsystem
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import kurou.kodriver.core.designsystem.generated.resources.Res
 import kurou.kodriver.core.designsystem.generated.resources.ace
@@ -26,6 +29,14 @@ import kurou.kodriver.core.designsystem.generated.resources.simulator_name_iraci
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_lmu_windows
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private val AcrLargeImageAlignment = BiasAlignment(horizontalBias = 1f, verticalBias = -0.6f)
+
+private val LmuAccentColor = Color(0xFFD81B45)
+private val Gt7AccentColor = Color(0xFF1565D8)
+private val AceAccentColor = Color(0xFFC4161F)
+private val AcrAccentColor = Color(0xFFC25100)
+private val IracingAccentColor = Color(0xFF2A62C9)
 
 /**
  * このモジュールが画像・表示名を持つシミュレーター。[id] は `Simulator.id` と一致させる。
@@ -85,6 +96,35 @@ public fun simulatorLargeImage(simulatorId: String): Painter =
         SimulatorUiId.AceWindows -> painterResource(Res.drawable.ace_large)
         SimulatorUiId.AcrWindows -> painterResource(Res.drawable.acr_large)
         SimulatorUiId.IracingWindows -> painterResource(Res.drawable.iracing_large)
+    }
+
+/**
+ * [simulatorLargeImage] を [androidx.compose.ui.layout.ContentScale.Crop] で切り抜くときの寄せ方を返す。
+ * 画像内のロゴが中央にないシミュレーターは、横長・縦長の枠でもロゴが残るように寄せる。
+ * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
+ */
+public fun simulatorLargeImageAlignment(simulatorId: String): Alignment =
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.AcrWindows -> {
+            AcrLargeImageAlignment
+        }
+
+        SimulatorUiId.LmuWindows, SimulatorUiId.Gt7Ps5, SimulatorUiId.AceWindows, SimulatorUiId.IracingWindows -> {
+            Alignment.Center
+        }
+    }
+
+/**
+ * シミュレーターごとのアクセント色を返す。白い文字を重ねる前提の固定色で、アプリのライト/ダークテーマには依存しない。
+ * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
+ */
+public fun simulatorAccentColor(simulatorId: String): Color =
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.LmuWindows -> LmuAccentColor
+        SimulatorUiId.Gt7Ps5 -> Gt7AccentColor
+        SimulatorUiId.AceWindows -> AceAccentColor
+        SimulatorUiId.AcrWindows -> AcrAccentColor
+        SimulatorUiId.IracingWindows -> IracingAccentColor
     }
 
 /**

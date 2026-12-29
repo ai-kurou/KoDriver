@@ -659,6 +659,8 @@ class MainActivityTest {
         composeTestRule.waitForIdle()
         node.performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("simulatorSelectionConfirm").performClick()
+        composeTestRule.waitForIdle()
     }
 
     private fun clickContentDescription(contentDescription: String) {

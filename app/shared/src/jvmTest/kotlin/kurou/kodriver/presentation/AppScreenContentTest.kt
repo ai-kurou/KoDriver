@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.window.core.layout.WindowSizeClass
 import kurou.kodriver.feature.otherlist.TtsUnavailableGuidance
 import org.junit.Rule
@@ -372,10 +374,13 @@ class AppScreenContentTest {
 
         rule.onNode(hasText("LMU (Win)")).performClick()
         rule.waitForIdle()
-        rule.mainClock.autoAdvance = false
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
         rule.mainClock.advanceTimeBy(100)
-        rule.onNodeWithTag("simulatorCard_lmu_windows").performClick()
+        // 閉じる途中は下へスライドして決定ボタンが画面外に出るため、座標を使わずに押す
+        rule.onNodeWithTag("simulatorSelectionConfirm").performSemanticsAction(SemanticsActions.OnClick)
         rule.mainClock.advanceTimeBy(500)
 
         rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()

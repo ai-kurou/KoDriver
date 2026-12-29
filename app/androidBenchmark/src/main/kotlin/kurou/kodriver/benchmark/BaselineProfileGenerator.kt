@@ -42,6 +42,8 @@ class BaselineProfileGenerator {
             // ダイアログ内のシミュレーター項目はtextではなくcontentDescriptionとして露出する。
             device.requireObject(By.desc("Le Mans Ultimate（Windows版）"))
             device.findObject(By.desc("Le Mans Ultimate（Windows版）")).click()
+            device.requireText("決定")
+            device.findObject(By.text("決定")).click()
 
             device.requireText("フラッグ")
         }
