@@ -155,4 +155,13 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
             override val value: String = "iracing_windows_auto_repair_flag"
         }
     }
+
+    public sealed interface FfbClipping : IracingWindowsReadoutItemKey {
+        public data object Root : FfbClipping, TopLevel {
+            override val value: String = "iracing_windows_auto_ffb_clipping"
+            override val autoReadoutEnabledDefault: Boolean = false
+            override val startSoundEnabledDefault: Boolean = false
+            override val queueEnabledDefault: Boolean? = false
+        }
+    }
 }

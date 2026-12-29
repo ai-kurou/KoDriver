@@ -45,6 +45,7 @@ private fun iracingWindowsBackground(item: IracingWindowsReadoutItemKey): Readou
         is IracingWindowsReadoutItemKey.MyBestLap -> categoryBackground(item)
         is IracingWindowsReadoutItemKey.RemainingFuel -> categoryBackground(item)
         is IracingWindowsReadoutItemKey.RemainingFuelLaps -> categoryBackground(item)
+        is IracingWindowsReadoutItemKey.FfbClipping -> ReadoutBackground.FFB
     }
 
 private fun categoryBackground(item: ReadoutItemKey): ReadoutBackground? =

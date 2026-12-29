@@ -88,6 +88,7 @@ private fun iracingWindowsItemCategory(itemId: IracingWindowsReadoutItemKey): Ma
 
         is IracingWindowsReadoutItemKey.VehicleApproach,
         is IracingWindowsReadoutItemKey.Flag,
+        is IracingWindowsReadoutItemKey.FfbClipping,
         -> null
     }
 
