@@ -24,7 +24,7 @@ private val MAX_SAMPLE_AGE = 200.milliseconds
  */
 public fun Flow<ByteBuffer>.peakAbsoluteValue(
     samples: Flow<Float>,
-    timeSource: TimeSource = TimeSource.Monotonic,
+    timeSource: TimeSource,
     current: (ByteBuffer) -> Float,
 ): Flow<Float> =
     channelFlow {
