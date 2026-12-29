@@ -67,6 +67,8 @@ class ObserveLmuWindowsThreeWideUseCaseTest {
                     emptyList(),
                     // 同じ側の2台が縦列
                     listOf(2.0 to 3.0, 3.4 to -3.0),
+                    // 2台とも自車とは重なるが、互いには前後にずれている
+                    listOf(2.0 to 4.0, 4.0 to -4.0),
                     // 外側の車が内側の車から離れすぎ
                     listOf(2.0 to 0.0, 7.1 to 0.0),
                     // 内側の車がなく、2台とも閾値より遠い

@@ -43,20 +43,39 @@ public class ObserveLmuWindowsThreeWideUseCase(
         val adjacentLeft = left.hasAdjacentVehicle(lateralThresholdMeters)
         val adjacentRight = right.hasAdjacentVehicle(lateralThresholdMeters)
         return when {
-            adjacentLeft && adjacentRight -> LmuWindowsThreeWidePosition.CENTER
-            right.hasTwoAbreast(lateralThresholdMeters) -> LmuWindowsThreeWidePosition.LEFTMOST
-            left.hasTwoAbreast(lateralThresholdMeters) -> LmuWindowsThreeWidePosition.RIGHTMOST
-            else -> LmuWindowsThreeWidePosition.NONE
+            adjacentLeft && adjacentRight -> {
+                LmuWindowsThreeWidePosition.CENTER
+            }
+
+            right.hasTwoAbreast(longitudinalThresholdMeters, lateralThresholdMeters) -> {
+                LmuWindowsThreeWidePosition.LEFTMOST
+            }
+
+            left.hasTwoAbreast(longitudinalThresholdMeters, lateralThresholdMeters) -> {
+                LmuWindowsThreeWidePosition.RIGHTMOST
+            }
+
+            else -> {
+                LmuWindowsThreeWidePosition.NONE
+            }
         }
     }
 
     private fun List<LmuWindowsNearbyVehicleData>.hasAdjacentVehicle(lateralThresholdMeters: Double): Boolean =
         any { it.isAdjacent(lateralThresholdMeters) }
 
-    private fun List<LmuWindowsNearbyVehicleData>.hasTwoAbreast(lateralThresholdMeters: Double): Boolean {
+    private fun List<LmuWindowsNearbyVehicleData>.hasTwoAbreast(
+        longitudinalThresholdMeters: Double,
+        lateralThresholdMeters: Double,
+    ): Boolean {
         val separationRange = SIDE_BY_SIDE_MINIMUM_SEPARATION_METERS..lateralThresholdMeters
         return filter { it.isAdjacent(lateralThresholdMeters) }
-            .any { inner -> any { outer -> abs(outer.lateralMeters) - abs(inner.lateralMeters) in separationRange } }
+            .any { inner ->
+                any { outer ->
+                    abs(outer.lateralMeters) - abs(inner.lateralMeters) in separationRange &&
+                        abs(outer.longitudinalMeters - inner.longitudinalMeters) < longitudinalThresholdMeters
+                }
+            }
     }
 
     private fun LmuWindowsNearbyVehicleData.isAdjacent(lateralThresholdMeters: Double): Boolean =
