@@ -118,7 +118,7 @@ complexity:
       - "**/test/**"
       - "**/androidTest/**"
       # 設定保存用の interface は、設定項目ごとに observe / save が増えるため対象外にする。
-      - "**/*PreferencesRepository.kt"
+      - "**/commonMain/**/*PreferencesRepository.kt"
 
 coroutines:
   active: true

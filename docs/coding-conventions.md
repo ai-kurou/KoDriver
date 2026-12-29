@@ -73,7 +73,7 @@ Energy の日本語表記は「エネルギー」に統一する。LMU の Virtu
 - **設定保存用**（DataStore による永続化）は必ず `XxxPreferencesRepository`（複数値・任意型の設定）または `XxxEnabledRepository`（単一の有効/無効フラグ）の接尾辞を付ける（例: `ThemePreferencesRepository`, `ConsoleAddressPreferencesRepository`, `ServerIpPreferencesRepository`, `KeepScreenOnEnabledRepository`）。設定保存用を素の `XxxRepository` にしてはならない。
 - **送信・実行用**（外部サービスへの送信など、取得・永続化を伴わない書き込み専用のアクション実行）は必ず `XxxSenderRepository` の接尾辞を付ける（例: `FeedbackSenderRepository`）。送信・実行用を素の `XxxRepository` にしてはならない。
 
-設定保存用の `XxxPreferencesRepository`（interface）は、設定項目ごとに `observe` / `save` の関数が増える。関数の数を理由に interface を分割せず、`@Suppress("TooManyFunctions")` も付けない。`config/detekt/detekt.yml` で `*PreferencesRepository.kt` を `TooManyFunctions` の対象外にしている。
+設定保存用の `XxxPreferencesRepository`（interface）は、設定項目ごとに `observe` / `save` の関数が増える。関数の数を理由に interface を分割せず、`@Suppress("TooManyFunctions")` も付けない。`config/detekt/detekt.yml` で `commonMain` の `*PreferencesRepository.kt` を `TooManyFunctions` の対象外にしている。
 
 ## 単位・UseCase の命名規則
 
