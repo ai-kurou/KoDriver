@@ -24,7 +24,7 @@ class AceWindowsGraphicsSharedMemorySourceTest {
         reconnectIntervalMs: Long = 1L,
         currentTimeMs: () -> Long = System::currentTimeMillis,
     ) = AceWindowsGraphicsSharedMemorySource(
-        pollingIntervalMs = pollingIntervalMs,
+        pollingIntervalMs = { pollingIntervalMs },
         reconnectIntervalMs = reconnectIntervalMs,
         reader = reader,
         currentTimeMs = currentTimeMs,

@@ -61,7 +61,7 @@ LMUタイヤ温度設定は `:core:lmu-windows-data` に配置する。
 ## 共有メモリの読み出し間隔
 
 `SharedMemoryPollingIntervalPreferencesRepositoryImpl` は共有メモリを読み出す間隔（ミリ秒、既定100）を `shared_memory_polling_interval_preferences.pb` に保存する。
-共有メモリを読むのは Desktop だけのため、DesktopDataModule だけに登録する。各シミュレーターの共有メモリ読み取りへの反映は未実装。
+共有メモリを読むのは Desktop だけのため、DesktopDataModule だけに登録する。LMU / ACE / ACR / iRacing の各データモジュールがこの値を購読し、共有メモリの読み取り間隔に反映する。
 
 ## デバッグ読み上げ
 

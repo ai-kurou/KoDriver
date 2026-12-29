@@ -43,13 +43,19 @@ class AceWindowsRepositoryDispatcherTest {
                 every { source.bufferFlow } returns dispatcherRecordingFlow()
                 // FFB クリッピングは短い間隔の読み取りも購読する。
                 val isFfbClipping = name == "FfbClipping"
-                if (isFfbClipping) every { source.ffbStrengthSampleFlow } returns emptyFlow()
+                if (isFfbClipping) {
+                    every { source.ffbStrengthSampleFlow } returns emptyFlow()
+                    every { source.pollingIntervalMs } returns { 100L }
+                }
 
                 stream(source).toList()
 
                 assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers, name)
                 verify(exactly = 1) { source.bufferFlow }
-                if (isFfbClipping) verify(exactly = 1) { source.ffbStrengthSampleFlow }
+                if (isFfbClipping) {
+                    verify(exactly = 1) { source.ffbStrengthSampleFlow }
+                    verify(exactly = 1) { source.pollingIntervalMs }
+                }
                 confirmVerified(source)
             }
         }

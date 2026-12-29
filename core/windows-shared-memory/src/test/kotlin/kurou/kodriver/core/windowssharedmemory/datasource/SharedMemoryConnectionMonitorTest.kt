@@ -15,7 +15,7 @@ class SharedMemoryConnectionMonitorTest {
         pollingSource =
             SharedMemoryPollingSource(
                 reader = reader,
-                pollingIntervalMs = 1L,
+                pollingIntervalMs = { 1L },
                 reconnectIntervalMs = 1L,
                 changeKey = { it.getInt(0) },
                 scope = CoroutineScope(SupervisorJob()),

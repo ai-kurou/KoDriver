@@ -15,7 +15,7 @@ class AceWindowsVehicleApproachRepositoryImplTest {
         reader: FakeSharedMemoryReader,
         pollingIntervalMs: Long = 1L,
     ) = AceWindowsGraphicsSharedMemorySource(
-        pollingIntervalMs = pollingIntervalMs,
+        pollingIntervalMs = { pollingIntervalMs },
         reconnectIntervalMs = 1L,
         reader = reader,
         scope = CoroutineScope(SupervisorJob()),

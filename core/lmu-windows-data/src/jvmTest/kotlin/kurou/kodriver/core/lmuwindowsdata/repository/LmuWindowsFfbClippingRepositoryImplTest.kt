@@ -77,7 +77,7 @@ class LmuWindowsFfbClippingRepositoryImplTest {
         reader: SharedMemoryReader,
         pollingIntervalMs: Long,
     ) = LmuWindowsSharedMemorySource(
-        pollingIntervalMs = pollingIntervalMs,
+        pollingIntervalMs = { pollingIntervalMs },
         reconnectIntervalMs = 1L,
         ffbSamplingIntervalMs = 1L,
         reader = reader,

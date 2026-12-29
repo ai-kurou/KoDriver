@@ -16,6 +16,7 @@ import kurou.kodriver.core.acewindowsdata.repository.AceWindowsRemainingFuelLaps
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsStatusRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsTyreCarcassTemperatureRepositoryImpl
 import kurou.kodriver.core.acewindowsdata.repository.AceWindowsVehicleApproachRepositoryImpl
+import kurou.kodriver.core.windowssharedmemory.datasource.asIntervalProvider
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
@@ -38,10 +39,19 @@ import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsRe
 import kurou.kodriver.domain.acewindows.repository.AceWindowsStatusRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsTyreCarcassTemperatureRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
+import kurou.kodriver.domain.model.SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT
+import kurou.kodriver.domain.repository.SharedMemoryPollingIntervalPreferencesRepository
 import org.koin.core.module.Module
+import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
 private val isWindows = System.getProperty("os.name").lowercase().startsWith("windows")
+
+/** 保存されたポーリング間隔を [scope] で購読する。 */
+private fun Scope.pollingIntervalProvider(scope: CoroutineScope): () -> Long =
+    get<SharedMemoryPollingIntervalPreferencesRepository>()
+        .intervalMs()
+        .asIntervalProvider(scope, SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT)
 
 /**
  * ACE (Assetto Corsa EVO) 共有メモリの Repository バインドを行う Koin モジュール
@@ -53,7 +63,9 @@ private val isWindows = System.getProperty("os.name").lowercase().startsWith("wi
 public val aceWindowsDataModule: Module =
     module {
         single { CoroutineScope(SupervisorJob()) }
-        single { AceWindowsGraphicsSharedMemorySource(scope = get()) }
+        single {
+            AceWindowsGraphicsSharedMemorySource(pollingIntervalMs = pollingIntervalProvider(get()), scope = get())
+        }
 
         single<AceWindowsFuelRepository> {
             if (isWindows) AceWindowsFuelRepositoryImpl(source = get()) else NoOpAceWindowsFuelRepository()
