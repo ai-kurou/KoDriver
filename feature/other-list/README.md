@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | ゲーム機・SimHubへ接続するIPアドレス（ConsoleIp） | 説明文の下に横並びで「GT7」タグ | 保存済みのIPアドレスとポート（`192.168.1.100:33740` 形式）。未設定は「未設定」 | 記載なし |
 | Windows版KoDriverへ接続するIPアドレス（ServerIp） | 説明文の下に横並びで「LMU」「ACE」「ACR」「iRacing」タグ | 保存済みの接続先IPアドレス。未設定は「未設定」 | 記載なし |
-| 共有メモリの読み出し間隔（SharedMemoryPollingInterval） | デスクトップ版のみ。副テキストの下に「LMU」「ACE」「ACR」「iRacing」タグ | 保存済みの間隔（`100ms` 形式） | なし（詳細ペインは未実装） |
+| 共有メモリの読み出し間隔（SharedMemoryPollingInterval） | デスクトップ版のみ。副テキストの下に「LMU」「ACE」「ACR」「iRacing」タグ | 保存済みの間隔（`100ms` 形式） | タップで詳細ペイン（`:feature:other-shared-memory-polling-interval-detail`）を開き、25 / 50 / 100 / 200 / 500ms から選ぶ |
 | 読み上げ音声 | Windows・Android（Androidでも一覧に表示） | 保存済み音声ID。未指定は「システム既定」 | 記載なし |
 | 読み上げ速度 | 読み上げ音声の次 | 「1.0倍」形式（小数1桁） | 速度スライダーとデフォルトへのリセットを備えた詳細ペインへ遷移 |
 | 声の高さ | 読み上げ速度の次（Windows・Android） | 「1.0倍」形式（小数1桁） | 0.5〜2.0倍・0.1刻みのスライダーとリセットを備えた詳細ペインへ遷移 |
@@ -82,7 +82,7 @@ OS起動時自動起動の状態取得・変更と表示状態は `OtherListStar
 
 「接続設定」カテゴリに表示するシミュレーターの自動切り替え（`OtherListItemType.AutoSwitchSimulator`）は `OtherListDeviceSettingsFlow` が `AutoSwitchSimulatorEnabledPreferencesRepository` 経由で観測・保存する（既定はオン）。シミュレーターのプロセス起動を検出できるのは Windows デスクトップ版だけで、Android 版はサーバーが `/ws/launched_simulator` で配信する起動を受け取って切り替える（サーバー未接続の間は何も起きない）。実際の切り替えは `:feature:main` の `AppScreenViewModel` が行い、この設定が有効なときだけ起動したシミュレーターを選択する。
 
-「接続設定」カテゴリの末尾に表示する共有メモリの読み出し間隔（`OtherListItemType.SharedMemoryPollingInterval`）はデスクトップ版だけの項目で、保存済みの間隔を `OtherListConnectionFlow` が `SharedMemoryPollingIntervalPreferencesRepository` 経由で観測して「100ms」形式で表示する。詳細ペインは未実装で、タップしても選択状態は変わらない。
+「接続設定」カテゴリの末尾に表示する共有メモリの読み出し間隔（`OtherListItemType.SharedMemoryPollingInterval`）はデスクトップ版だけの項目で、保存済みの間隔を `OtherListConnectionFlow` が `SharedMemoryPollingIntervalPreferencesRepository` 経由で観測して「100ms」形式で表示する。タップすると詳細ペインを開く。
 
 TTS利用可否の判定と一覧案内項目・警告表示への反映は `OtherListTtsAvailabilityFlow` が管理し、判定処理のライフサイクルは呼び出し元の `viewModelScope` に従う。状態は `OtherListFlow` が `OtherListUiState` へ合成する。
 

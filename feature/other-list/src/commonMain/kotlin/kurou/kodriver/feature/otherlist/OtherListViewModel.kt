@@ -169,9 +169,7 @@ public class OtherListViewModel internal constructor(
             itemType == OtherListItemType.GitHubRepository ||
             itemType == OtherListItemType.ReleasePage ||
             itemType == OtherListItemType.AccessLocalNetworkPermission ||
-            itemType == OtherListItemType.RecordAudioPermission ||
-            // 詳細ペインは未実装
-            itemType == OtherListItemType.SharedMemoryPollingInterval
+            itemType == OtherListItemType.RecordAudioPermission
         ) {
             return
         }

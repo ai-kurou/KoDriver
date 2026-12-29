@@ -43,6 +43,7 @@ kotlin {
             implementation(project(":feature:other-overlay-text-size-detail"))
             implementation(project(":feature:other-overlay-background-opacity-detail"))
             implementation(project(":feature:other-microphone-cut-quiet-sound-detail"))
+            implementation(project(":feature:other-shared-memory-polling-interval-detail"))
             implementation(project(":feature:other-wake-word-hotkey-detail"))
             implementation(project(":feature:other-volume-detail"))
             implementation(project(":feature:other-voice-detail"))

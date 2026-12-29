@@ -67,6 +67,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:other-overlay-text-color-detail` | その他画面のオーバーレイ文字色設定詳細（8色のプリセット選択・既定色へのリセット・OKで保存） | [図](graphs/feature-other-overlay-text-color-detail.svg) |
 | `:feature:other-overlay-background-opacity-detail` | その他画面のオーバーレイ背景透明度設定詳細 | [図](graphs/feature-other-overlay-background-opacity-detail.svg) |
 | `:feature:other-microphone-cut-quiet-sound-detail` | その他画面のマイク設定「小さい音をカット」詳細（段階値のスライダー・既定値へのリセット） | [図](graphs/feature-other-microphone-cut-quiet-sound-detail.svg) |
+| `:feature:other-shared-memory-polling-interval-detail` | デスクトップ版のその他画面の接続設定「共有メモリの読み出し間隔」詳細（ラジオボタンで選択） | [図](graphs/feature-other-shared-memory-polling-interval-detail.svg) |
 | `:feature:other-wake-word-hotkey-detail` | その他画面のマイク設定「ウェイクワードホットキー」詳細（Windows 版はホットキーの割り当て・手動読み上げとの重複確認・登録状態の表示） | [図](graphs/feature-other-wake-word-hotkey-detail.svg) |
 | `:feature:other-voice-speed-detail` | その他画面の読み上げ速度設定詳細 | [図](graphs/feature-other-voice-speed-detail.svg) |
 | `:feature:other-voice-pitch-detail` | その他画面の声の高さ設定詳細（保存済みピッチの監視・保存、スライダー・リセット） | [図](graphs/feature-other-voice-pitch-detail.svg) |
