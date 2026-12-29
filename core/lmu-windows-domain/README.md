@@ -20,6 +20,12 @@ LMU（Le Mans Ultimate）固有のドメイン層（モデル・Repository イ�
 `LMU_WINDOWS_PIT_TIMING_LAPS_PLACEHOLDER` を挿入・検証に使う。項目一覧・ホットキーは共通の手動項目定義を参照する。
 手動の燃料読み上げは自動警告の有効状態・評価履歴を変更しない。
 
+## スリーワイド
+
+`ObserveLmuWindowsThreeWideUseCase` は、車両接近の `LmuWindowsVehicleApproachRepository`（周辺車両の位置）と距離閾値から、自車の位置を `LmuWindowsThreeWidePosition`（`NONE` / `CENTER` / `LEFTMOST` / `RIGHTMOST`）で返す。
+端の判定は、同じ側の2台が前後方向で自車と重なり、左右距離の差が 1.5m 以上かつ左右の閾値以下の場合とする。内側の車は閾値内である必要があるが、外側の車は自車から閾値より遠くてよい（周辺車両データの上限 8m まで）。
+読み上げにはまだ接続していない。
+
 ## 車両との時間差
 
 `LmuWindowsCarGapData`・`LmuWindowsCarGapRepository`・`ObserveLmuWindowsCarGapUseCase` は、前方・後方車両および前順位・後順位車両との時間差（秒）を扱う。
