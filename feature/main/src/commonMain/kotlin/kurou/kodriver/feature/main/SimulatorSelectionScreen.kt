@@ -36,7 +36,9 @@ import androidx.compose.material3.adaptive.Posture
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +50,8 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -189,22 +193,54 @@ private fun ColumnScope.SimulatorSelectionBody(
     }
     SimulatorSelectionHeader(onDismiss = onDismiss, spacing = spacing)
     if (width >= SimulatorTwoPaneMinWidth) {
-        // 縦の折り目があるときは左右を等分し、折り目をまたがないようにする
-        val heroWeight = if (windowPosture.hingeList.any { it.isVertical }) 1f else SIMULATOR_HERO_PANE_WEIGHT
-        Row(modifier = Modifier.weight(1f)) {
-            hero(Modifier.weight(heroWeight).padding(start = spacing, bottom = spacing))
-            Spacer(modifier = Modifier.width(windowPosture.hingeThickness(isVertical = true)))
-            Column(modifier = Modifier.weight(1f)) {
-                list(1, Modifier.weight(1f))
-                confirm()
-            }
-        }
+        SimulatorTwoPane(spacing = spacing, windowPosture = windowPosture, hero = hero, list = list, confirm = confirm)
     } else {
         // 低いウィンドウでも大きい画像の名前が切れないように、最小の高さを確保して一覧側を縮める
         val heroHeight = max(height * SIMULATOR_COMPACT_HERO_FRACTION, SimulatorCompactHeroMinHeight)
         hero(Modifier.height(heroHeight).padding(start = spacing, end = spacing))
         list(1, Modifier.weight(1f))
         confirm()
+    }
+}
+
+/**
+ * 左に大きい画像、右に一覧と決定ボタンを並べる。縦の折り目があるときは、中央にない場合も含めて
+ * 折り目の左端までを大きい画像、右端からを一覧にし、どちらも折り目にかからないようにする。
+ */
+@Composable
+private fun ColumnScope.SimulatorTwoPane(
+    spacing: Dp,
+    windowPosture: Posture,
+    hero: @Composable (Modifier) -> Unit,
+    list: @Composable (Int, Modifier) -> Unit,
+    confirm: @Composable () -> Unit,
+) {
+    // 折り目の座標はウィンドウ座標なので、左右の配置の開始位置を引いて使う
+    var startPx by remember { mutableFloatStateOf(0f) }
+    BoxWithConstraints(
+        modifier = Modifier.weight(1f).onGloballyPositioned { startPx = it.positionInWindow().x },
+    ) {
+        val hinge = windowPosture.hingeList.firstOrNull { it.isVertical }?.bounds
+        val heroPaneWidth =
+            hinge
+                ?.let { with(LocalDensity.current) { (it.left - startPx).toDp() } }
+                ?.takeIf { it > 0.dp && it < maxWidth }
+        Row(modifier = Modifier.fillMaxSize()) {
+            val heroModifier =
+                if (heroPaneWidth !=
+                    null
+                ) {
+                    Modifier.width(heroPaneWidth)
+                } else {
+                    Modifier.weight(SIMULATOR_HERO_PANE_WEIGHT)
+                }
+            hero(heroModifier.padding(start = spacing, bottom = spacing))
+            Spacer(modifier = Modifier.width(windowPosture.hingeThickness(isVertical = true)))
+            Column(modifier = Modifier.weight(1f)) {
+                list(1, Modifier.weight(1f))
+                confirm()
+            }
+        }
     }
 }
 

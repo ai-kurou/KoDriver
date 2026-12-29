@@ -65,7 +65,7 @@ class SimulatorSelectionScreenTest {
     }
 
     @Test
-    fun `縦の折り目があるときは大きい画像と一覧を左右に等分する`() {
+    fun `中央にない縦の折り目でも大きい画像と一覧を折り目の左右に分ける`() {
         rule.setContent {
             Box(modifier = Modifier.requiredSize(800.dp, 600.dp)) {
                 SimulatorSelectionScreen(
@@ -77,7 +77,7 @@ class SimulatorSelectionScreenTest {
                             hingeList =
                                 listOf(
                                     HingeInfo(
-                                        bounds = Rect(left = 390f, top = 0f, right = 410f, bottom = 600f),
+                                        bounds = Rect(left = 500f, top = 0f, right = 520f, bottom = 600f),
                                         isFlat = true,
                                         isVertical = true,
                                         isSeparating = false,
@@ -89,7 +89,8 @@ class SimulatorSelectionScreenTest {
             }
         }
 
-        assertEquals(410.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().left)
+        assertEquals(500.dp, rule.onNodeWithTag("simulatorHero_lmu_windows").getUnclippedBoundsInRoot().right)
+        assertEquals(520.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().left)
     }
 
     @Test
