@@ -3,6 +3,7 @@ package kurou.kodriver.presentation
 import androidx.compose.runtime.Composable
 import kurou.kodriver.feature.autoreadoutlist.IracingWindowsAutoReadoutListItemType
 import kurou.kodriver.feature.iracingwindowsautoreadout.enginewarningdetail.IracingWindowsAutoReadoutEngineWarningDetailPane
+import kurou.kodriver.feature.iracingwindowsautoreadout.ffbclippingdetail.IracingWindowsAutoReadoutFfbClippingDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.flagdetail.IracingWindowsAutoReadoutFlagDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.incidentpointdetail.IracingWindowsAutoReadoutIncidentPointDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.mybestlapdetail.IracingWindowsAutoReadoutMyBestLapDetailPane
@@ -39,6 +40,10 @@ internal fun IracingWindowsAutoReadoutItemDetailContent(itemType: IracingWindows
 
         IracingWindowsAutoReadoutListItemType.IncidentPoint -> {
             IracingWindowsAutoReadoutIncidentPointDetailPane()
+        }
+
+        IracingWindowsAutoReadoutListItemType.FfbClipping -> {
+            IracingWindowsAutoReadoutFfbClippingDetailPane()
         }
     }
 }

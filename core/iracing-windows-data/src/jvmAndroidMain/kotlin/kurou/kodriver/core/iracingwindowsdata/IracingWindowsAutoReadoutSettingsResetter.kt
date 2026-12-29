@@ -2,6 +2,7 @@ package kurou.kodriver.core.iracingwindowsdata
 
 import kurou.kodriver.domain.autoreadout.repository.AutoReadoutSettingsResetter
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsEngineWarningPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
@@ -24,6 +25,7 @@ internal class IracingWindowsAutoReadoutSettingsResetter(
     private val engineWarningPreferencesRepository: IracingWindowsEngineWarningPreferencesRepository,
     private val incidentPointPreferencesRepository: IracingWindowsIncidentPointPreferencesRepository,
     private val remainingFuelLapsPreferencesRepository: IracingWindowsRemainingFuelLapsPreferencesRepository,
+    private val ffbClippingPreferencesRepository: IracingWindowsFfbClippingPreferencesRepository,
 ) : AutoReadoutSettingsResetter {
     override suspend fun resetToDefault() {
         flagPreferencesRepository.resetToDefault()
@@ -35,5 +37,6 @@ internal class IracingWindowsAutoReadoutSettingsResetter(
         engineWarningPreferencesRepository.resetToDefault()
         incidentPointPreferencesRepository.resetToDefault()
         remainingFuelLapsPreferencesRepository.resetToDefault()
+        ffbClippingPreferencesRepository.resetToDefault()
     }
 }
