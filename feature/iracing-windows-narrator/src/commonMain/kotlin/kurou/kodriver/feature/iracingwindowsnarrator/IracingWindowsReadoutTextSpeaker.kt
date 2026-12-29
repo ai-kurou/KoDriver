@@ -3,6 +3,7 @@ package kurou.kodriver.feature.iracingwindowsnarrator
 import kotlinx.coroutines.flow.first
 import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsFfbClippingSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
@@ -17,6 +18,7 @@ import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsMyBestLapR
 import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsRemainingFuelLapsReadoutText
 import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
@@ -32,7 +34,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * 対象イベント: [IracingWindowsFlagSpeechEvent]（11種のフラッグ）・
  * [IracingWindowsVehicleApproachSpeechEvent]・[IracingWindowsMyBestLapSpeechEvent]・
  * [IracingWindowsRemainingFuelSpeechEvent]・[IracingWindowsRemainingFuelLapsSpeechEvent]・[IracingWindowsEngineWarningSpeechEvent]・
- * [IracingWindowsIncidentPointSpeechEvent]・
+ * [IracingWindowsIncidentPointSpeechEvent]・[IracingWindowsFfbClippingSpeechEvent]・
  * [IracingWindowsManualReadoutText]（手動読み上げ。本文は依頼時に確定している）・
  * [DebugReadoutText]（デバッグ読み上げ。入力した文言をそのまま読む）。
  */
@@ -46,6 +48,7 @@ internal class IracingWindowsReadoutTextSpeaker(
     private val observeIncidentPointText: ObserveIracingWindowsIncidentPointReadoutTextUseCase,
     private val observeRemainingFuelLapsText: ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase,
     private val observeRemainingFuelLapsEmptyText: ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase,
+    private val observeFfbClippingText: ObserveIracingWindowsFfbClippingReadoutTextUseCase,
     private val checkTextToSpeechAvailable: CheckTextToSpeechAvailableUseCase,
     private val speakText: SpeakTextUseCase,
 ) {
@@ -98,6 +101,10 @@ internal class IracingWindowsReadoutTextSpeaker(
                     formatIracingWindowsIncidentPointReadoutText(observeIncidentPointText().first(), event.points)
                 }
 
+                is IracingWindowsFfbClippingSpeechEvent -> {
+                    observeFfbClippingText().first()
+                }
+
                 is IracingWindowsManualReadoutText -> {
                     event.text
                 }
@@ -125,4 +132,5 @@ internal fun isIracingWindowsCustomSpeakEvent(event: SpeechEvent): Boolean =
         event is IracingWindowsRemainingFuelLapsSpeechEvent ||
         event is IracingWindowsEngineWarningSpeechEvent ||
         event is IracingWindowsIncidentPointSpeechEvent ||
+        event is IracingWindowsFfbClippingSpeechEvent ||
         event is IracingWindowsManualReadoutText

@@ -30,6 +30,7 @@ internal object IracingWindowsMapper {
     private const val VAR_BEST_LAP_TIME = "LapBestLapTime"
     private const val VAR_FUEL_LEVEL = "FuelLevel"
     private const val VAR_FUEL_LEVEL_PCT = "FuelLevelPct"
+    private const val VAR_STEERING_WHEEL_PCT_TORQUE = "SteeringWheelPctTorque"
 
     fun mapStatus(frame: IracingWindowsFrame): IracingWindowsStatusData =
         IracingWindowsStatusData(
@@ -58,5 +59,6 @@ internal object IracingWindowsMapper {
             bestLapTimeSeconds = frame.getFloat(VAR_BEST_LAP_TIME) ?: 0f,
             fuelLevelLiters = frame.getFloat(VAR_FUEL_LEVEL) ?: 0f,
             fuelLevelPercent = frame.getFloat(VAR_FUEL_LEVEL_PCT) ?: 0f,
+            steeringWheelPctTorque = frame.getFloat(VAR_STEERING_WHEEL_PCT_TORQUE) ?: 0f,
         )
 }

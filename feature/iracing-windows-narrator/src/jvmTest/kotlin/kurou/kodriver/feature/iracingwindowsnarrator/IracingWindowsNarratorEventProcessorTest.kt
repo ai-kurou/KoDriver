@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsFfbClippingSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
@@ -332,6 +333,36 @@ class IracingWindowsNarratorEventProcessorTest {
             )
 
             assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("燃料") to false), engine.spoken)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `FFBクリッピングはFFB出力の割合をログに保存して読み上げる`() =
+        runTest {
+            val root = IracingWindowsReadoutItemKey.FfbClipping.Root
+            val event = IracingWindowsFfbClippingSpeechEvent()
+            val log =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    root,
+                    "頭打ち",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    """{"steeringWheelPctTorque":1.0,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(log) } just Runs
+
+            processor { "頭打ち" }.processFfbClipping(
+                IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 0f, 0f, 0f, 0f, 1f),
+                listOf(event),
+                listOf(root),
+                emptyMap(),
+                5L,
+            )
+
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("頭打ち") to false), engine.spoken)
             coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
             confirmVerified(repository)
         }
