@@ -19,6 +19,7 @@ import java.nio.ByteBuffer
 
 /**
  * [SharedMemoryReader] を一定間隔でポーリングし、更新されたバッファを [bufferFlow] として配信する。
+ * ポーリング間隔は読み取りのたびに [pollingIntervalMs] から取得するため、変更は次の待機から反映される。
  * [changeKey] が返す値が前回コピーしたバッファと同じ間は、コピーも配信もしない。
  * [changeKey] には共有メモリを直接指すバッファも渡すため、position を変えない位置指定の読み取りだけを行うこと。
  * open/close の排他制御用に単一の [Mutex] を保持しており、[withReaderLock] を通じて
@@ -26,7 +27,7 @@ import java.nio.ByteBuffer
  */
 public class SharedMemoryPollingSource(
     private val reader: SharedMemoryReader,
-    private val pollingIntervalMs: Long,
+    private val pollingIntervalMs: () -> Long,
     private val reconnectIntervalMs: Long,
     private val changeKey: (ByteBuffer) -> Any,
     private val scope: CoroutineScope,
@@ -54,7 +55,7 @@ public class SharedMemoryPollingSource(
                         }
                     changed?.let { emit(Frame(it, run)) }
                     if (isReadable) {
-                        delay(pollingIntervalMs)
+                        delay(pollingIntervalMs())
                     } else {
                         if (copiedKey != null) {
                             // 後から購読した側に切断前のバッファが届かないよう、保持している値を置き換える。

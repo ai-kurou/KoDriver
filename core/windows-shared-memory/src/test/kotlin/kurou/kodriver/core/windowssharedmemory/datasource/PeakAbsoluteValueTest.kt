@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import java.nio.ByteBuffer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 
@@ -28,7 +29,7 @@ class PeakAbsoluteValueTest {
                 launch {
                     buffers
                         .consumeAsFlow()
-                        .peakAbsoluteValue(samples, timeSource) { it.getFloat(0) }
+                        .peakAbsoluteValue(samples, timeSource, { 100L }) { it.getFloat(0) }
                         .collect { values.add(it) }
                 }
 
@@ -51,6 +52,31 @@ class PeakAbsoluteValueTest {
         }
 
     @Test
+    fun `ポーリング間隔の2倍までの値はピークに含める`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val buffers = Channel<ByteBuffer>()
+            val samples = MutableSharedFlow<Float>()
+            val timeSource = TestTimeSource()
+            val values = mutableListOf<Float>()
+            val job =
+                launch {
+                    buffers
+                        .consumeAsFlow()
+                        .peakAbsoluteValue(samples, timeSource, { 500L }) { 0.1f }
+                        .collect { values.add(it) }
+                }
+
+            listOf(1_000, 1_001).forEach { ageMs ->
+                samples.emit(1.0f)
+                timeSource += ageMs.milliseconds
+                buffers.send(ByteBuffer.allocate(4))
+            }
+            job.cancel()
+
+            assertEquals(listOf(1.0f, 0.1f), values)
+        }
+
+    @Test
     fun `下流が止まっている間はピーク値を溜めない`() =
         runTest(UnconfinedTestDispatcher()) {
             val buffers = Channel<ByteBuffer>()
@@ -59,7 +85,7 @@ class PeakAbsoluteValueTest {
                 launch {
                     buffers
                         .consumeAsFlow()
-                        .peakAbsoluteValue(emptyFlow(), TestTimeSource()) { 0f }
+                        .peakAbsoluteValue(emptyFlow(), TestTimeSource(), { 100L }) { 0f }
                         .collect { awaitCancellation() }
                 }
             val producer =

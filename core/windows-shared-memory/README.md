@@ -6,6 +6,7 @@ Windows共有メモリからテレメトリを取得する各データモジュ�
 
 `SharedMemoryPollingSource` は、`SharedMemoryReader` を一定間隔でポーリングして `Flow<ByteBuffer>` として配信する
 共通ロジック（open/close・再接続・排他制御・heap バッファへのコピー）を提供します。
+間隔は `() -> Long` で受け取り、読み取りのたびに取得するため、変更は次の待機から反映されます。保存された間隔の Flow は `asIntervalProvider` でこの形に変換します。
 呼び出し元が渡す `changeKey`（LMU は Scoring と自車 Telemetry の経過時間、ACE は `packetId`、iRacing は最新バッファの `tickCount`）が前回コピーしたバッファと同じ間は、
 コピーも配信もしません。後から購読した側には最後にコピーしたバッファを配信し、読み取れない状態や全購読の解除後は破棄します。
 複数の購読が同じ変換を使う場合は `sharedMappedFlow` を使うと、変換は購読の数によらず1回だけ、生成時に渡したスコープのディスパッチャで実行します。`distinctKey` を渡すと、そのキーが前回配信したバッファと同じ間は変換も配信も行いません（`changeKey` より粗いキーで変換頻度を抑える用途）。読み取れない状態（null）は常に通し、再接続後は同じキーでも配信します。接続判定など reader への
@@ -13,7 +14,7 @@ Windows共有メモリからテレメトリを取得する各データモジュ�
 
 `sampledFlow` は、全体をコピーせずに一部の値だけを指定した間隔で読み取ります。ポーリングより短い間隔で一瞬の値を拾う用途（LMU と ACE の FFB クリッピング）に使います。reader の open/close はしないので、`bufferFlow` などと同時に購読します。
 
-`peakAbsoluteValue` は、バッファの値と `sampledFlow` の値を合わせ、前回の配信以降の絶対値の最大を配信します（200ms より古い値は捨てます）。LMU と ACE の FFB クリッピングが利用します。
+`peakAbsoluteValue` は、バッファの値と `sampledFlow` の値を合わせ、前回の配信以降の絶対値の最大を配信します（ポーリング間隔の2倍、最低 200ms より古い値は捨てます）。LMU と ACE の FFB クリッピングが利用します。
 
 `SharedMemoryConnectionMonitor` は、接続判定（reader を開き直して読み取り、変化の目印になる値が一定時間変わらなければ切断とみなす）を共通化します。
 既定の時刻は単調増加する `monotonicTimeMs()` で、システム時計が戻っても切断を検知できます。

@@ -9,6 +9,7 @@ import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryRea
 import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_PACKET_ID_STALE_THRESHOLD_MS
 import kurou.kodriver.domain.captureError
+import kurou.kodriver.domain.model.SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT
 import java.nio.ByteBuffer
 
 /** ACR が公開する共有メモリのブロック。[sizeBytes] は読み取るフィールドを含む実データサイズ。 */
@@ -43,7 +44,7 @@ private const val STATIC_BLOCK_SIZE_BYTES = 528
 internal class AcrWindowsSharedMemorySource(
     block: AcrWindowsSharedMemoryBlock,
     scope: CoroutineScope,
-    pollingIntervalMs: Long = 100L,
+    pollingIntervalMs: () -> Long = { SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT },
     reconnectIntervalMs: Long = 1_000L,
     readerFactory: (segmentName: String, sizeBytes: Int) -> SharedMemoryReader =
         { segmentName, sizeBytes ->
