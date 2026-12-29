@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
 private const val DESCRIPTION =
     "FFB（フォースフィードバック）クリッピングは、ステアリングに伝える力の出力が上限に達して頭打ちになった状態です。出力が上限を超えた分は切り捨てられるため、力の強弱の差が潰れ、路面やタイヤの情報が手に伝わりにくくなります。"
 private const val DETECTION_DESCRIPTION =
-    "iRacing の FFB の出力が上限に達している状態をクリッピングとみなします。検出と読み上げは今後の対応予定のため、現在はまだ読み上げません。"
+    "iRacing の FFB の出力が上限に達している状態をクリッピングとみなします。"
 private const val COUNTERMEASURE_DESCRIPTION =
     "クリッピングが続く場合は、ホイール側の FFB 強さの設定や、iRacing 側の FFB の強さを下げると、出力の頭打ちを減らせる目安になります。ホイールの設定を下げすぎると路面情報も弱くなるため、走行しながら調整してください。"
 

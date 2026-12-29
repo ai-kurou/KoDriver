@@ -53,6 +53,7 @@ class IracingWindowsMapperTest {
                 bestLapTimeSeconds = 90.5f,
                 fuelLevelLiters = 42.5f,
                 fuelLevelPercent = 0.55f,
+                steeringWheelPctTorque = 0.75f,
             ),
             IracingWindowsMapper.mapTelemetry(frame),
         )
@@ -100,6 +101,7 @@ class IracingWindowsMapperTest {
                 bestLapTimeSeconds = 0f,
                 fuelLevelLiters = 0f,
                 fuelLevelPercent = 0f,
+                steeringWheelPctTorque = 0f,
             ),
             IracingWindowsMapper.mapTelemetry(frame),
         )

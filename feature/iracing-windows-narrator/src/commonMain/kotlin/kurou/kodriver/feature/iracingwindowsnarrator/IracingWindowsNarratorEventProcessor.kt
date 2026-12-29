@@ -120,6 +120,18 @@ internal class IracingWindowsNarratorEventProcessor(
         }
     }
 
+    suspend fun processFfbClipping(
+        current: IracingWindowsTelemetryData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            "{\"steeringWheelPctTorque\":${current.steeringWheelPctTorque},\"observedAtMs\":$observedAtMs}"
+        }
+    }
+
     suspend fun processDebugReadout(
         request: DebugReadoutRequest,
         autoReadoutOrder: List<ReadoutItemKey>,
