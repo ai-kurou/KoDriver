@@ -10,11 +10,14 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_START
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_START_RIGHT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_RIGHT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsVehicleApproachPreferencesUseCases
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachStartRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.preview.ReadoutTextPreviewHelper
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
@@ -25,6 +28,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
 internal enum class VehicleApproachReadoutTextSlot {
     StartLeft,
     StartRight,
+    ThreeWide,
     SustainedLeft,
     SustainedRight,
 }
@@ -32,6 +36,7 @@ internal enum class VehicleApproachReadoutTextSlot {
 internal data class ReadoutTextSettingsUiState(
     val startLeftText: String = LMU_WINDOWS_VEHICLE_APPROACH_START_LEFT_READOUT_TEXT_DEFAULT,
     val startRightText: String = LMU_WINDOWS_VEHICLE_APPROACH_START_RIGHT_READOUT_TEXT_DEFAULT,
+    val threeWideText: String = LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT,
     val sustainedLeftText: String = LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAULT,
     val sustainedRightText: String = LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_RIGHT_READOUT_TEXT_DEFAULT,
     val isTextToSpeechAvailable: Boolean = false,
@@ -40,6 +45,8 @@ internal data class ReadoutTextSettingsUiState(
 @Suppress("LongParameterList")
 internal data class ReadoutTextSettingsUseCases(
     val vehicleApproachPreferences: LmuWindowsVehicleApproachPreferencesUseCases,
+    val observeThreeWideText: ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase,
+    val saveThreeWideText: SaveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase,
     val observeSustainedLeftText: ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase,
     val observeSustainedRightText: ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase,
     val saveStartLeftText: SaveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase,
@@ -55,6 +62,8 @@ internal data class ReadoutTextSettingsUseCases(
 internal class ReadoutTextSettingsStateHolder(
     private val scope: CoroutineScope,
     private val vehicleApproachPreferences: LmuWindowsVehicleApproachPreferencesUseCases,
+    observeThreeWideText: ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase,
+    private val saveThreeWideText: SaveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase,
     observeSustainedLeftText: ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase,
     observeSustainedRightText: ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase,
     private val saveStartLeftText: SaveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase,
@@ -77,11 +86,18 @@ internal class ReadoutTextSettingsStateHolder(
         combine(
             vehicleApproachPreferences.observeStartLeftReadoutText(),
             vehicleApproachPreferences.observeStartRightReadoutText(),
-            observeSustainedLeftText(),
-            observeSustainedRightText(),
+            observeThreeWideText(),
+            combine(observeSustainedLeftText(), observeSustainedRightText(), ::Pair),
             preview.textToSpeechAvailable,
-        ) { startLeft, startRight, sustainedLeft, sustainedRight, available ->
-            ReadoutTextSettingsUiState(startLeft, startRight, sustainedLeft, sustainedRight, available)
+        ) { startLeft, startRight, threeWide, (sustainedLeft, sustainedRight), available ->
+            ReadoutTextSettingsUiState(
+                startLeftText = startLeft,
+                startRightText = startRight,
+                threeWideText = threeWide,
+                sustainedLeftText = sustainedLeft,
+                sustainedRightText = sustainedRight,
+                isTextToSpeechAvailable = available,
+            )
         }.stateIn(scope, SharingStarted.WhileSubscribed(), ReadoutTextSettingsUiState())
 
     fun onTextChanged(
@@ -114,6 +130,10 @@ internal class ReadoutTextSettingsStateHolder(
                 scope.launchCapturingErrors { saveStartRightText(text) }
             }
 
+            VehicleApproachReadoutTextSlot.ThreeWide -> {
+                scope.launchCapturingErrors { saveThreeWideText(text) }
+            }
+
             VehicleApproachReadoutTextSlot.SustainedLeft -> {
                 scope.launchCapturingErrors { vehicleApproachPreferences.saveSustainedLeftReadoutText(text) }
             }
@@ -132,6 +152,10 @@ internal class ReadoutTextSettingsStateHolder(
 
             VehicleApproachReadoutTextSlot.StartRight -> {
                 LMU_WINDOWS_VEHICLE_APPROACH_START_RIGHT_READOUT_TEXT_DEFAULT
+            }
+
+            VehicleApproachReadoutTextSlot.ThreeWide -> {
+                LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT
             }
 
             VehicleApproachReadoutTextSlot.SustainedLeft -> {

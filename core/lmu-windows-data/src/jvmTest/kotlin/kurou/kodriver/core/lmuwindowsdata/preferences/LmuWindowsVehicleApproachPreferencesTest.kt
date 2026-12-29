@@ -13,5 +13,6 @@ class LmuWindowsVehicleApproachPreferencesTest {
         assertEquals("カーライト", preferences.startRightReadoutText)
         assertEquals("キープライト", preferences.sustainedLeftReadoutText)
         assertEquals("キープレフト", preferences.sustainedRightReadoutText)
+        assertEquals("スリーワイド", preferences.threeWideReadoutText)
     }
 }

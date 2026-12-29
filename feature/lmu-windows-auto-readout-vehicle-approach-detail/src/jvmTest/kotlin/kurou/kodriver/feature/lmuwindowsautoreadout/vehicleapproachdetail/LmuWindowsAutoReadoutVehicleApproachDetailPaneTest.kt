@@ -68,9 +68,9 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
         val fields = rule.onAllNodes(hasSetTextAction())
         val rightLabels = rule.onAllNodes(hasText("右側の読み上げ"))
         repeat(2) { index ->
-            val leftBounds = fields[index * 2].fetchSemanticsNode().boundsInRoot
+            val leftBounds = fields[index * 3].fetchSemanticsNode().boundsInRoot
             val rightLabelBounds = rightLabels[index].fetchSemanticsNode().boundsInRoot
-            val rightFieldBounds = fields[index * 2 + 1].fetchSemanticsNode().boundsInRoot
+            val rightFieldBounds = fields[index * 3 + 1].fetchSemanticsNode().boundsInRoot
             assertTrue(rightLabelBounds.top - leftBounds.bottom >= groupSpacing)
             assertEquals(labelSpacing, rightFieldBounds.top - rightLabelBounds.bottom, absoluteTolerance = 1f)
         }
@@ -289,7 +289,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
             }
         }
 
-        rule.onAllNodes(hasContentDescription("デフォルトに戻す"))[6].performScrollTo().performClick()
+        rule.onAllNodes(hasContentDescription("デフォルトに戻す"))[7].performScrollTo().performClick()
 
         assertEquals(true, resetCalled)
     }
@@ -311,7 +311,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
                 )
             }
         }
-        rule.onAllNodes(hasSetTextAction()).assertCountEquals(4)
+        rule.onAllNodes(hasSetTextAction()).assertCountEquals(5)
         rule
             .onAllNodes(hasSetTextAction())[0]
             .performScrollTo()
@@ -374,16 +374,37 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
         rule.onNode(hasText("カーライト") and isNotEnabled()).assertExists()
         rule.onAllNodes(hasContentDescription("入力した文言を再生"))[0].assertIsNotEnabled()
         rule.onAllNodes(hasContentDescription("入力した文言を再生"))[1].assertIsNotEnabled()
+        rule.onNode(hasText("スリーワイド") and isNotEnabled()).assertExists()
+        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[2].assertIsNotEnabled()
         rule
             .onAllNodes(hasText("この端末では音声合成を利用できないため、接近開始時は読み上げません"))
-            .assertCountEquals(2)
+            .assertCountEquals(3)
         rule.onNode(hasText("キープライト") and isNotEnabled()).assertExists()
         rule.onNode(hasText("キープレフト") and isNotEnabled()).assertExists()
-        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[2].assertIsNotEnabled()
         rule.onAllNodes(hasContentDescription("入力した文言を再生"))[3].assertIsNotEnabled()
+        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[4].assertIsNotEnabled()
         rule
             .onAllNodes(hasText("この端末では音声合成を利用できないため、接近継続時は読み上げません"))
             .assertCountEquals(2)
+    }
+
+    @Test
+    fun `スリーワイドの文言は編集と試聴ができる`() {
+        val changed = mutableListOf<String>()
+        val previewed = mutableListOf<String>()
+        rule.setContent {
+            MaterialTheme {
+                LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
+                    uiState = LmuWindowsAutoReadoutVehicleApproachDetailUiState(isTextToSpeechAvailable = true),
+                    onThreeWideTextChanged = { changed += it },
+                    onThreeWideTextPreviewClicked = { previewed += it },
+                )
+            }
+        }
+        rule.onAllNodes(hasSetTextAction())[2].performScrollTo().performTextReplacement("三台並び")
+        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[2].performScrollTo().performClick()
+        assertEquals(listOf("三台並び"), changed)
+        assertEquals(listOf("三台並び"), previewed)
     }
 
     @Test
@@ -404,17 +425,17 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
             }
         }
         rule
-            .onAllNodes(hasSetTextAction())[2]
-            .performScrollTo()
-            .assertIsEnabled()
-            .performTextReplacement("継続左")
-        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[2].performScrollTo().performClick()
-        rule
             .onAllNodes(hasSetTextAction())[3]
             .performScrollTo()
             .assertIsEnabled()
-            .performTextReplacement("継続右")
+            .performTextReplacement("継続左")
         rule.onAllNodes(hasContentDescription("入力した文言を再生"))[3].performScrollTo().performClick()
+        rule
+            .onAllNodes(hasSetTextAction())[4]
+            .performScrollTo()
+            .assertIsEnabled()
+            .performTextReplacement("継続右")
+        rule.onAllNodes(hasContentDescription("入力した文言を再生"))[4].performScrollTo().performClick()
         assertEquals(listOf("継続左"), sustainedLeftChanged)
         assertEquals(listOf("継続右"), sustainedRightChanged)
         assertEquals(listOf("継続左"), sustainedLeftPreview)
@@ -436,24 +457,29 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
                             sustainedReadoutEnabled = false,
                             startLeftText = "編集済みStartLeft",
                             startRightText = "編集済みStartRight",
+                            threeWideText = "編集済みThreeWide",
                             sustainedLeftText = "編集済みSustainedLeft",
                             sustainedRightText = "編集済みSustainedRight",
                         ),
                     onStartLeftTextReset = { resets += "StartLeft" },
                     onStartRightTextReset = { resets += "StartRight" },
+                    onThreeWideTextReset = { resets += "ThreeWide" },
                     onSustainedLeftTextReset = { resets += "SustainedLeft" },
                     onSustainedRightTextReset = { resets += "SustainedRight" },
                 )
             }
         }
 
-        listOf("StartLeft", "StartRight", "SustainedLeft", "SustainedRight").forEachIndexed { index, _ ->
+        listOf("StartLeft", "StartRight", "ThreeWide", "SustainedLeft", "SustainedRight").forEachIndexed { index, _ ->
             rule
                 .onAllNodes(hasContentDescription("デフォルトに戻す"))[index + 2]
                 .performScrollTo()
                 .assertIsEnabled()
                 .performClick()
-            assertEquals(listOf("StartLeft", "StartRight", "SustainedLeft", "SustainedRight").take(index + 1), resets)
+            assertEquals(
+                listOf("StartLeft", "StartRight", "ThreeWide", "SustainedLeft", "SustainedRight").take(index + 1),
+                resets,
+            )
         }
     }
 
@@ -469,13 +495,14 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
                         ),
                     onStartLeftTextReset = { resets += "StartLeft" },
                     onStartRightTextReset = { resets += "StartRight" },
+                    onThreeWideTextReset = { resets += "ThreeWide" },
                     onSustainedLeftTextReset = { resets += "SustainedLeft" },
                     onSustainedRightTextReset = { resets += "SustainedRight" },
                 )
             }
         }
 
-        listOf("StartLeft", "StartRight", "SustainedLeft", "SustainedRight").forEachIndexed { index, _ ->
+        listOf("StartLeft", "StartRight", "ThreeWide", "SustainedLeft", "SustainedRight").forEachIndexed { index, _ ->
             rule
                 .onAllNodes(hasContentDescription("デフォルトに戻す"))[index + 2]
                 .performScrollTo()
@@ -498,18 +525,20 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneTest {
                             sustainedReadoutEnabled = false,
                             startLeftText = "編集済みStartLeft",
                             startRightText = "編集済みStartRight",
+                            threeWideText = "編集済みThreeWide",
                             sustainedLeftText = "編集済みSustainedLeft",
                             sustainedRightText = "編集済みSustainedRight",
                         ),
                     onStartLeftTextReset = { resets += "StartLeft" },
                     onStartRightTextReset = { resets += "StartRight" },
+                    onThreeWideTextReset = { resets += "ThreeWide" },
                     onSustainedLeftTextReset = { resets += "SustainedLeft" },
                     onSustainedRightTextReset = { resets += "SustainedRight" },
                 )
             }
         }
 
-        listOf("StartLeft", "StartRight", "SustainedLeft", "SustainedRight").forEachIndexed { index, _ ->
+        listOf("StartLeft", "StartRight", "ThreeWide", "SustainedLeft", "SustainedRight").forEachIndexed { index, _ ->
             rule
                 .onAllNodes(hasContentDescription("デフォルトに戻す"))[index + 2]
                 .performScrollTo()

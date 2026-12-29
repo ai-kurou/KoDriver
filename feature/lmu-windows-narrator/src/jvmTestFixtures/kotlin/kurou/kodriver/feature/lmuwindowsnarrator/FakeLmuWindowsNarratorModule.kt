@@ -17,6 +17,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_START
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_START_RIGHT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_RIGHT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_CLASS_BRAKE_TEMPERATURE_SELECTED_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_CLASS_BRAKE_WEAR_SELECTED_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_DAMAGE_OVERHEAT_READOUT_TEXT_DEFAULT
@@ -152,6 +153,8 @@ class FakeLmuWindowsVehicleApproachPreferencesRepository :
         MutableStateFlow(LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAULT)
     private val sustainedRightReadoutTextFlow =
         MutableStateFlow(LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_RIGHT_READOUT_TEXT_DEFAULT)
+    private val threeWideReadoutTextFlow =
+        MutableStateFlow(LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT)
     private val enabledStatesFlow = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
 
     override fun observeSkipFirstLap(): Flow<Boolean> = skipFirstLapFlow
@@ -170,6 +173,12 @@ class FakeLmuWindowsVehicleApproachPreferencesRepository :
 
     override suspend fun saveStartRightReadoutText(text: String) {
         startRightReadoutTextFlow.update { text }
+    }
+
+    override fun observeThreeWideReadoutText(): Flow<String> = threeWideReadoutTextFlow
+
+    override suspend fun saveThreeWideReadoutText(text: String) {
+        threeWideReadoutTextFlow.update { text }
     }
 
     override fun observeSustainedLeftReadoutText(): Flow<String> = sustainedLeftReadoutTextFlow

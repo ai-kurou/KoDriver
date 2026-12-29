@@ -3,7 +3,10 @@ package kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
@@ -64,6 +67,34 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneWiringTest {
             rule.waitForIdle()
             verify(exactly = 1) { viewModel.uiState }
             verify(exactly = 1) { viewModel.readoutTextSettings }
+            verify(exactly = 1) { readoutTextSettings.onPreviewStopped() }
+            confirmVerified(viewModel, readoutTextSettings)
+        } finally {
+            stopKoin()
+        }
+    }
+
+    @Test
+    fun `スリーワイド文言の試聴ボタンを押すと試聴する`() {
+        every { viewModel.uiState } returns
+            MutableStateFlow(LmuWindowsAutoReadoutVehicleApproachDetailUiState(isTextToSpeechAvailable = true))
+        every { viewModel.readoutTextSettings } returns readoutTextSettings
+        every { readoutTextSettings.onPreviewClicked("スリーワイド") } returns Unit
+        every { readoutTextSettings.onPreviewStopped() } returns Unit
+        startKoin { modules(module { single { viewModel } }) }
+        try {
+            var showPane by mutableStateOf(true)
+            rule.setContent {
+                KoDriverTheme {
+                    if (showPane) LmuWindowsAutoReadoutVehicleApproachDetailPane()
+                }
+            }
+            rule.onAllNodes(hasContentDescription("入力した文言を再生"))[2].performScrollTo().performClick()
+            showPane = false
+            rule.waitForIdle()
+            verify(exactly = 1) { viewModel.uiState }
+            verify(exactly = 1) { viewModel.readoutTextSettings }
+            verify(exactly = 1) { readoutTextSettings.onPreviewClicked("スリーワイド") }
             verify(exactly = 1) { readoutTextSettings.onPreviewStopped() }
             confirmVerified(viewModel, readoutTextSettings)
         } finally {

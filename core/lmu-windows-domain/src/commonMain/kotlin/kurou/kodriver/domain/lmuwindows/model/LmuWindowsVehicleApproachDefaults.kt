@@ -35,3 +35,6 @@ public const val LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAUL
 
 /** LMU の右車両接近継続時の読み上げ文言の初期値。空白文言の場合は読み上げない。 */
 public const val LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_RIGHT_READOUT_TEXT_DEFAULT: String = "キープレフト"
+
+/** LMU のスリーワイド時の読み上げ文言の初期値。自車の位置によらず共通。空白文言の場合は読み上げない。 */
+public const val LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT: String = "スリーワイド"

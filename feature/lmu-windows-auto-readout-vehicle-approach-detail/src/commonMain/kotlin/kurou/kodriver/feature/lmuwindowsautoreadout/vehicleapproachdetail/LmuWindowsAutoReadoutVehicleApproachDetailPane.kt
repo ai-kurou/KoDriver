@@ -46,6 +46,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTA
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_MIN
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_RIGHT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.Res
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach
@@ -68,6 +69,7 @@ import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.genera
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_text_selected_icon
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_text_supporting
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_text_unavailable
+import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_three_wide_label
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_threshold_reset_to_default
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_threshold_subtitle
 import org.jetbrains.compose.resources.painterResource
@@ -108,6 +110,11 @@ public fun LmuWindowsAutoReadoutVehicleApproachDetailPane(modifier: Modifier = M
         onStartLeftTextReset = { readoutTextSettings.onTextReset(VehicleApproachReadoutTextSlot.StartLeft) },
         onStartRightTextChanged = { readoutTextSettings.onTextChanged(VehicleApproachReadoutTextSlot.StartRight, it) },
         onStartRightTextReset = { readoutTextSettings.onTextReset(VehicleApproachReadoutTextSlot.StartRight) },
+        onThreeWideTextChanged = { readoutTextSettings.onTextChanged(VehicleApproachReadoutTextSlot.ThreeWide, it) },
+        onThreeWideTextReset = { readoutTextSettings.onTextReset(VehicleApproachReadoutTextSlot.ThreeWide) },
+        onThreeWideTextPreviewClicked = {
+            readoutTextSettings.onPreviewClicked(it)
+        },
         onStartLeftTextPreviewClicked = {
             readoutTextSettings.onPreviewClicked(it)
         },
@@ -152,6 +159,9 @@ internal fun LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
     onStartRightTextReset: () -> Unit = {},
     onStartLeftTextPreviewClicked: (String) -> Unit = {},
     onStartRightTextPreviewClicked: (String) -> Unit = {},
+    onThreeWideTextChanged: (String) -> Unit = {},
+    onThreeWideTextReset: () -> Unit = {},
+    onThreeWideTextPreviewClicked: (String) -> Unit = {},
     onSustainedLeftTextChanged: (String) -> Unit = {},
     onSustainedLeftTextReset: () -> Unit = {},
     onSustainedRightTextChanged: (String) -> Unit = {},
@@ -257,6 +267,16 @@ internal fun LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
                         onReset = onStartRightTextReset,
                         onPreviewClick = onStartRightTextPreviewClicked,
                     )
+                    ReadoutTextField(
+                        label = stringResource(Res.string.vehicle_approach_three_wide_label),
+                        text = uiState.threeWideText,
+                        isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
+                        unavailableText = stringResource(Res.string.vehicle_approach_text_unavailable),
+                        onTextChanged = onThreeWideTextChanged,
+                        defaultText = LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT,
+                        onReset = onThreeWideTextReset,
+                        onPreviewClick = onThreeWideTextPreviewClicked,
+                    )
                 }
             },
         )
@@ -312,7 +332,7 @@ internal fun LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
     }
 }
 
-/** 左右それぞれの読み上げ文言の入力と試聴を提供する。空白の場合は読み上げない。 */
+/** 読み上げ文言1件の入力と試聴を提供する。空白の場合は読み上げない。 */
 @Composable
 private fun ReadoutTextField(
     label: String,
