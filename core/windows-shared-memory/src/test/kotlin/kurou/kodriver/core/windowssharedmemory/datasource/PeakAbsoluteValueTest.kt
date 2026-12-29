@@ -1,0 +1,50 @@
+package kurou.kodriver.core.windowssharedmemory.datasource
+
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import java.nio.ByteBuffer
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PeakAbsoluteValueTest {
+    @Test
+    fun `前回の配信以降の絶対値の最大を配信し、古い値は含めない`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val buffers = Channel<ByteBuffer>()
+            val samples = MutableSharedFlow<Float>()
+            val timeSource = TestTimeSource()
+            val values = mutableListOf<Float>()
+            val job =
+                launch {
+                    buffers
+                        .consumeAsFlow()
+                        .peakAbsoluteValue(samples, timeSource) { it.getFloat(0) }
+                        .collect { values.add(it) }
+                }
+
+            suspend fun emitBuffer(value: Float) = buffers.send(ByteBuffer.allocate(4).putFloat(0, value))
+
+            emitBuffer(0.2f)
+            listOf(Float.NaN, -1.0f, Float.NaN, 0.5f).forEach { samples.emit(it) }
+            emitBuffer(0.3f)
+            emitBuffer(Float.NaN)
+            samples.emit(1.0f)
+            timeSource += 1.seconds
+            emitBuffer(0.1f)
+            samples.emit(1.0f)
+            timeSource += 1.seconds
+            samples.emit(0.4f)
+            emitBuffer(0.1f)
+            job.cancel()
+
+            assertEquals(listOf(0.2f, -1.0f, Float.NaN, 0.1f, 0.4f), values)
+        }
+}

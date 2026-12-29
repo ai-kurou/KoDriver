@@ -3,6 +3,7 @@ package kurou.kodriver.core.acewindowsdata.datasource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kurou.kodriver.core.acewindowsdata.mapper.AceWindowsMapper
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryConnectionMonitor
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryPollingSource
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
@@ -20,6 +21,7 @@ import java.nio.ByteBuffer
 internal class AceWindowsGraphicsSharedMemorySource(
     pollingIntervalMs: Long = 100L,
     reconnectIntervalMs: Long = 1_000L,
+    ffbSamplingIntervalMs: Long = 10L,
     readerFactory: (segmentName: String, sizeBytes: Int) -> SharedMemoryReader =
         { segmentName, sizeBytes ->
             WindowsSharedMemoryReader(
@@ -53,6 +55,13 @@ internal class AceWindowsGraphicsSharedMemorySource(
     // packetId advances once per simulator frame; repeated polls of a stopped frame must not refresh telemetry.
     val bufferFlow: Flow<ByteBuffer> =
         pollingSource.bufferFlow.distinctUntilChangedBy { it.getInt(PACKET_ID_OFFSET) }
+
+    /**
+     * FFB 強度だけを短い間隔で読み取った値。クリッピングは一瞬のため [bufferFlow] の間隔では取りこぼす。
+     * 共有メモリは開かないので [bufferFlow] と同時に購読すること。
+     */
+    val ffbStrengthSampleFlow: Flow<Float> =
+        pollingSource.sampledFlow(ffbSamplingIntervalMs) { AceWindowsMapper.mapFfbClipping(it).ffbStrength }
 
     /** packetId（+0）はフレームごとに増加するカウンタ。変化が止まった場合は ACE が終了・停止したとみなす。 */
     suspend fun isConnected(): Boolean = connectionMonitor.isConnected()
