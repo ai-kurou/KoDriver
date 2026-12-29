@@ -119,6 +119,7 @@ private fun handleOtherItemClick(
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
         OtherListItemType.AutoSwitchSimulator,
+        OtherListItemType.SharedMemoryPollingInterval,
         OtherListItemType.Feedback,
         OtherListItemType.Help,
         OtherListItemType.Support,

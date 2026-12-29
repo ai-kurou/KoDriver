@@ -121,6 +121,10 @@ public sealed interface OtherListItemType {
         override val id: String = "auto_switch_simulator"
     }
 
+    public data object SharedMemoryPollingInterval : ConnectionSettings {
+        override val id: String = "shared_memory_polling_interval"
+    }
+
     public data object ShowLogs : DataLogSettings {
         override val id: String = "show_logs"
     }
@@ -173,6 +177,7 @@ public sealed interface OtherListItemType {
                 ServerIp,
                 ConsoleIp,
                 AutoSwitchSimulator,
+                SharedMemoryPollingInterval,
                 TtsEngineMissing,
                 TtsLanguageDataMissing,
                 WindowsSpeechUnavailable,
