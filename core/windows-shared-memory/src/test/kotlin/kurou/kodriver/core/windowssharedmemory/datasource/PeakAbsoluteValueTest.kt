@@ -1,9 +1,11 @@
 package kurou.kodriver.core.windowssharedmemory.datasource
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -46,5 +48,31 @@ class PeakAbsoluteValueTest {
             job.cancel()
 
             assertEquals(listOf(0.2f, -1.0f, Float.NaN, 0.1f, 0.4f), values)
+        }
+
+    @Test
+    fun `下流が止まっている間はピーク値を溜めない`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val buffers = Channel<ByteBuffer>()
+            var accepted = 0
+            val job =
+                launch {
+                    buffers
+                        .consumeAsFlow()
+                        .peakAbsoluteValue(emptyFlow(), TestTimeSource()) { 0f }
+                        .collect { awaitCancellation() }
+                }
+            val producer =
+                launch {
+                    repeat(5) {
+                        buffers.send(ByteBuffer.allocate(4))
+                        accepted++
+                    }
+                }
+
+            // 下流が受け取った1件と、配信で待っている1件だけが読み込まれる。
+            assertEquals(2, accepted)
+            producer.cancel()
+            job.cancel()
         }
 }

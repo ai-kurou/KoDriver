@@ -1,6 +1,8 @@
 package kurou.kodriver.core.windowssharedmemory.datasource
 
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
@@ -16,7 +18,9 @@ private val MAX_SAMPLE_AGE = 200.milliseconds
 /**
  * バッファを受け取るたびに、そのバッファの値 [current] と、前回の配信以降に [samples] で届いた値のうち
  * 絶対値が最大のものを配信する。ポーリングより短い間隔で読み取った [samples] で、一瞬だけ現れる値を拾う。
- * ポーズや切断の前の値が混ざらないよう、200ms より古い値は捨てる。非有限値は、他に値がない場合だけ残す。
+ * [samples] から受け取って 200ms を超えた値は捨てる。ポーズ中も同じ値を読み取り続ける場合は新しい値とみなすため、
+ * 再開後の最初の配信に含まれることがある。非有限値は、他に値がない場合だけ残す。
+ * 下流が止まっている間に古い配信が溜まらないよう、配信はバッファしない。
  */
 public fun Flow<ByteBuffer>.peakAbsoluteValue(
     samples: Flow<Float>,
@@ -41,7 +45,7 @@ public fun Flow<ByteBuffer>.peakAbsoluteValue(
             }
             send(largerAbsolute(peak, current(buffer)))
         }
-    }
+    }.buffer(Channel.RENDEZVOUS)
 
 private class Sample(
     val value: Float,
