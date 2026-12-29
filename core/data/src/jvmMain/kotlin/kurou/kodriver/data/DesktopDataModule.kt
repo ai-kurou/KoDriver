@@ -33,6 +33,7 @@ import kurou.kodriver.data.preferences.createQueuePreferencesRepository
 import kurou.kodriver.data.preferences.createReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.data.preferences.createReadoutStartSoundPreferencesRepository
 import kurou.kodriver.data.preferences.createSelectedAudioInputDevicePreferencesRepository
+import kurou.kodriver.data.preferences.createSharedMemoryPollingIntervalPreferencesRepository
 import kurou.kodriver.data.preferences.createSimulatorPreferencesRepository
 import kurou.kodriver.data.preferences.createSoundVolumePreferencesRepository
 import kurou.kodriver.data.preferences.createThemePreferencesRepository
@@ -72,6 +73,7 @@ import kurou.kodriver.domain.repository.MainWindowBoundsPreferencesRepository
 import kurou.kodriver.domain.repository.QueuePreferencesRepository
 import kurou.kodriver.domain.repository.ReadoutStartSoundEnabledPreferencesRepository
 import kurou.kodriver.domain.repository.ReadoutStartSoundPreferencesRepository
+import kurou.kodriver.domain.repository.SharedMemoryPollingIntervalPreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorProcessRepository
 import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
@@ -220,6 +222,10 @@ private fun desktopDataModuleAppPreferences(directory: String) =
         }
         single<ConsoleAddressPreferencesRepository> {
             createConsoleAddressPreferencesRepository(directory = directory)
+        }
+        // 共有メモリを読み出す間隔（共有メモリを読むのは Desktop だけのため Android には登録しない）
+        single<SharedMemoryPollingIntervalPreferencesRepository> {
+            createSharedMemoryPollingIntervalPreferencesRepository(directory = directory)
         }
         single<FeedbackCooldownPreferencesRepository> {
             createFeedbackCooldownPreferencesRepository(directory = directory)
