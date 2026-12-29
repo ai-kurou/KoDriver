@@ -33,6 +33,10 @@ class IracingWindowsManualReadoutPhrasesTest {
             matchIracingWindowsManualReadoutPhrase(listOf("インシデント ポイント"))?.itemKey,
         )
         assertEquals(
+            IracingWindowsReadoutItemKey.FfbClipping.Root.value,
+            matchIracingWindowsManualReadoutPhrase(listOf("FFB 出力"))?.itemKey,
+        )
+        assertEquals(
             iracingWindowsManualReadoutItemPhrases,
             ReadoutItemKeyRegistry.manualReadoutSpecOf(Simulator.IracingWindows.id)?.itemPhrases,
         )

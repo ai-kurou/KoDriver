@@ -12,6 +12,7 @@ private const val PREVIEW_BEST_LAP_TIME_MS = 83456
 private const val PREVIEW_REMAINING_FUEL_PERCENT = 50
 private const val PREVIEW_INCIDENT_POINTS = 4
 private const val PREVIEW_REMAINING_FUEL_LAPS = 3
+private const val PREVIEW_FFB_OUTPUT_PERCENT = 100
 private val PREVIEW_ENGINE_WARNINGS =
     setOf(IracingWindowsEngineWarningType.WATER_TEMPERATURE, IracingWindowsEngineWarningType.OIL_PRESSURE)
 
@@ -67,5 +68,15 @@ internal val iracingWindowsManualReadoutItemDefinitions: Map<String, ManualReado
             IRACING_WINDOWS_INCIDENT_POINT_POINTS_PLACEHOLDER,
             ::findUnknownIracingWindowsIncidentPointReadoutPlaceholders,
             { formatIracingWindowsIncidentPointReadoutText(it, PREVIEW_INCIDENT_POINTS) },
+        ),
+        manualReadoutItemDefinitionOf(
+            IracingWindowsReadoutItemKey.FfbClipping.Root,
+            ManualReadoutItemCategory.FORCE_FEEDBACK,
+            ManualReadoutValueKind.FFB_OUTPUT,
+            "FFB出力",
+            IRACING_WINDOWS_MANUAL_READOUT_FFB_CLIPPING_TEXT_DEFAULT,
+            IRACING_WINDOWS_FFB_OUTPUT_PERCENT_PLACEHOLDER,
+            ::findUnknownIracingWindowsFfbOutputReadoutPlaceholders,
+            { formatIracingWindowsFfbOutputReadoutText(it, PREVIEW_FFB_OUTPUT_PERCENT) },
         ),
     )
