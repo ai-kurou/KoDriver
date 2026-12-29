@@ -93,6 +93,15 @@ class SimulatorSelectionScreenTest {
     }
 
     @Test
+    fun `未知のIDが渡されたときは先頭のシミュレーターを表示する`() {
+        rule.setContent {
+            SimulatorSelectionScreen(selectedSimulatorId = "unknown", onSimulatorSelected = {}, onDismiss = {})
+        }
+
+        rule.onNodeWithTag("simulatorCard_lmu_windows").assertIsSelected()
+    }
+
+    @Test
     fun `すべてのシミュレーターのカードを表示する`() {
         rule.setContent {
             SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
