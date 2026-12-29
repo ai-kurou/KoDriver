@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.setMain
 import kurou.kodriver.domain.microphone.repository.MicrophoneCutQuietSoundPreferencesRepository
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.repository.SharedMemoryPollingIntervalPreferencesRepository
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
@@ -32,6 +33,7 @@ import kurou.kodriver.feature.otherloglist.fakeOtherLogListModule
 import kurou.kodriver.feature.otherloglist.fakeTelemetryLogRepository
 import kurou.kodriver.feature.otherloglist.otherLogListModule
 import kurou.kodriver.feature.othermicrophonecutquietsounddetail.otherMicrophoneCutQuietSoundDetailModule
+import kurou.kodriver.feature.othersharedmemorypollingintervaldetail.otherSharedMemoryPollingIntervalDetailModule
 import kurou.kodriver.feature.otherwakewordhotkeydetail.fakeOtherWakeWordHotkeyDetailModule
 import kurou.kodriver.feature.otherwakewordhotkeydetail.otherWakeWordHotkeyDetailModule
 import org.junit.Rule
@@ -59,12 +61,20 @@ class DefaultOtherDetailContentTest {
                             modules(
                                 otherAndroidAudioUsageDetailModule,
                                 otherMicrophoneCutQuietSoundDetailModule,
+                                otherSharedMemoryPollingIntervalDetailModule,
                                 fakeOtherListModule,
                                 otherWakeWordHotkeyDetailModule,
                                 fakeOtherWakeWordHotkeyDetailModule,
                                 otherLogListModule,
                                 fakeOtherLogListModule,
                                 module {
+                                    single<SharedMemoryPollingIntervalPreferencesRepository> {
+                                        object : SharedMemoryPollingIntervalPreferencesRepository {
+                                            override fun intervalMs() = flowOf(100L)
+
+                                            override suspend fun saveIntervalMs(intervalMs: Long) = Unit
+                                        }
+                                    }
                                     single<MicrophoneCutQuietSoundPreferencesRepository> {
                                         FakeCutQuietSoundRepository()
                                     }
@@ -207,6 +217,24 @@ class DefaultOtherDetailContentTest {
 
         rule.onNodeWithText("小さい音をカット").assertIsDisplayed()
         rule.onNodeWithText("レベル 6").assertIsDisplayed()
+    }
+
+    @Test
+    fun `共有メモリの読み出し間隔を選択すると間隔の選択肢を表示する`() {
+        rule.setContent {
+            MaterialTheme {
+                DefaultOtherDetailContent(
+                    itemType = OtherListItemType.SharedMemoryPollingInterval,
+                    selectedSimulatorId = "",
+                    canNavigateBack = false,
+                    onBack = {},
+                    feedbackTelemetryLogId = null,
+                    feedbackAttachRequestId = 0L,
+                )
+            }
+        }
+
+        rule.onNodeWithText("100ms（標準）").assertIsDisplayed()
     }
 
     @Test

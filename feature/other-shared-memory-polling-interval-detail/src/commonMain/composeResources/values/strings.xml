@@ -1,0 +1,8 @@
+<resources>
+    <string name="polling_interval_title">共有メモリの読み出し間隔</string>
+    <string name="polling_interval_description">シミュレーターの走行データを読み出す間隔です。短くすると一瞬の変化（FFB クリッピングなど）を拾いやすくなりますが、CPU の使用量が増えます。</string>
+    <string name="polling_interval_option">%1$dms</string>
+    <string name="polling_interval_option_fastest">%1$dms（反応を優先・CPU 使用量が多い）</string>
+    <string name="polling_interval_option_default">%1$dms（標準）</string>
+    <string name="polling_interval_option_slowest">%1$dms（CPU の負荷を抑える）</string>
+</resources>

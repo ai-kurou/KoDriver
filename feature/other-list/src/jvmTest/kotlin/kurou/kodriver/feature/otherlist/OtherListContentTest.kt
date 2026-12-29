@@ -231,9 +231,8 @@ class OtherListContentTest {
         assertFalse(detailDisplayed)
     }
 
-    // 呼び出すと、開いている詳細を閉じたときのフォーカスの戻り先がこの行へ移ってしまう
     @Test
-    fun `共有メモリの読み出し間隔をタップしても選択を通知しない`() {
+    fun `共有メモリの読み出し間隔をタップすると選択を通知する`() {
         var selected = false
         rule.setContent {
             OtherListContent(
@@ -250,7 +249,7 @@ class OtherListContentTest {
         rule.onNodeWithText("共有メモリの読み出し間隔").performTouchInput { click() }
         rule.waitForIdle()
 
-        assertFalse(selected)
+        assertTrue(selected)
     }
 
     @Test

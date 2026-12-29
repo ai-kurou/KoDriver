@@ -345,6 +345,7 @@ internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
         OtherListItemType.Support,
         OtherListItemType.License,
         OtherListItemType.DebugState,
+        OtherListItemType.SharedMemoryPollingInterval,
         -> {
             KoDriverSymbol(
                 icon = MaterialSymbols.CHEVRON_RIGHT,
@@ -374,7 +375,6 @@ internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
         OtherListItemType.HapticFeedback,
         OtherListItemType.Startup,
         OtherListItemType.AutoSwitchSimulator,
-        OtherListItemType.SharedMemoryPollingInterval,
         -> {}
 
         OtherListItemType.GitHubRepository,
