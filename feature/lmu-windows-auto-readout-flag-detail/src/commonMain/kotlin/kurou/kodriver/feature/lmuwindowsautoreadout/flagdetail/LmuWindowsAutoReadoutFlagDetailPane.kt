@@ -8,12 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneCard
-import kurou.kodriver.core.designsystem.DetailPaneCardTextField
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
-import kurou.kodriver.core.designsystem.rememberPendingText
+import kurou.kodriver.core.designsystem.ReadoutCardTextField
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail.generated.resources.Res
@@ -86,38 +85,24 @@ private fun FlagReadoutCard(
     onTextPreviewClick: (String) -> Unit,
     onFlagTextReset: () -> Unit,
 ) {
-    val textState = rememberPendingText(text, READOUT_CUSTOM_TEXT_MAX_LENGTH)
-    val currentText = textState.currentText
-    val changeText: (String) -> Unit = {
-        textState.change(it)
-        onTextChanged(it)
-    }
     DetailPaneCard(
         title = stringResource(item.labelRes),
         checked = checked,
         onCheckedChange = onCheckedChange,
         modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
         bottomContent = {
-            DetailPaneCardTextField(
-                value = currentText,
-                defaultValue = item.defaultText,
-                onResetToDefault = {
-                    textState.change(item.defaultText)
-                    onFlagTextReset()
-                },
-                resetContentDescription = stringResource(Res.string.flag_text_reset_to_default),
+            ReadoutCardTextField(
+                savedText = text,
+                defaultText = item.defaultText,
                 placeholder = stringResource(item.labelRes),
                 maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
-                onValueChangeFinished = changeText,
+                isTextToSpeechAvailable = isTextToSpeechAvailable,
+                onTextChanged = onTextChanged,
+                onReset = onFlagTextReset,
                 onPreviewClick = onTextPreviewClick,
-                enabled = isTextToSpeechAvailable,
-                selected = currentText.isNotBlank(),
-                supportingText =
-                    when {
-                        !isTextToSpeechAvailable -> stringResource(Res.string.flag_text_unavailable)
-                        currentText.isNotBlank() -> null
-                        else -> stringResource(Res.string.flag_text_supporting)
-                    },
+                unavailableText = stringResource(Res.string.flag_text_unavailable),
+                supportingText = stringResource(Res.string.flag_text_supporting),
+                resetContentDescription = stringResource(Res.string.flag_text_reset_to_default),
                 previewContentDescription = stringResource(Res.string.flag_text_preview),
                 selectedContentDescription = stringResource(Res.string.flag_text_selected_icon),
             )

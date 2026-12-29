@@ -16,13 +16,11 @@ import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.PendingReadoutTextField
 import kurou.kodriver.core.designsystem.PlaceholderReadoutTextField
-import kurou.kodriver.core.designsystem.ReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
-import kurou.kodriver.core.designsystem.rememberPendingText
 import kurou.kodriver.core.designsystem.rememberPendingThreshold
-import kurou.kodriver.core.designsystem.rememberTextInsertState
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_LAPS_PLACEHOLDER
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT
@@ -133,13 +131,21 @@ internal fun IracingWindowsAutoReadoutRemainingFuelLapsDetailPaneContent(
                                 },
                             )
                         }
-                        EmptyReadoutTextField(
+                        PendingReadoutTextField(
                             label = stringResource(Res.string.remaining_fuel_laps_empty_text_label),
+                            savedText = uiState.emptyReadoutText,
                             defaultText = IRACING_WINDOWS_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT,
-                            text = uiState.emptyReadoutText,
-                            available = uiState.isTextToSpeechAvailable,
+                            maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
+                            isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
                             onTextChanged = onEmptyReadoutTextChanged,
                             onPreviewClick = onEmptyReadoutTextPreviewClicked,
+                            unavailableText = stringResource(Res.string.remaining_fuel_laps_text_unavailable),
+                            supportingText = stringResource(Res.string.remaining_fuel_laps_text_supporting),
+                            resetContentDescription =
+                                stringResource(Res.string.remaining_fuel_laps_text_reset_to_default),
+                            previewContentDescription = stringResource(Res.string.remaining_fuel_laps_text_preview),
+                            selectedContentDescription =
+                                stringResource(Res.string.remaining_fuel_laps_text_selected_icon),
                         )
                     }
                     HorizontalDivider(
@@ -171,38 +177,6 @@ internal fun IracingWindowsAutoReadoutRemainingFuelLapsDetailPaneContent(
             },
         )
     }
-}
-
-@Suppress("LongParameterList")
-@Composable
-private fun EmptyReadoutTextField(
-    label: String,
-    defaultText: String,
-    text: String,
-    available: Boolean,
-    onTextChanged: (String) -> Unit,
-    onPreviewClick: (String) -> Unit,
-) {
-    val textState = rememberPendingText(text, READOUT_CUSTOM_TEXT_MAX_LENGTH)
-    val changeText: (String) -> Unit = {
-        textState.change(it)
-        onTextChanged(it)
-    }
-    ReadoutTextField(
-        label = label,
-        text = textState.currentText,
-        defaultText = defaultText,
-        isTextToSpeechAvailable = available,
-        onTextChanged = changeText,
-        onPreviewClick = onPreviewClick,
-        insertState = rememberTextInsertState(),
-        maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
-        resetContentDescription = stringResource(Res.string.remaining_fuel_laps_text_reset_to_default),
-        previewContentDescription = stringResource(Res.string.remaining_fuel_laps_text_preview),
-        selectedContentDescription = stringResource(Res.string.remaining_fuel_laps_text_selected_icon),
-        unavailableText = stringResource(Res.string.remaining_fuel_laps_text_unavailable),
-        supportingText = stringResource(Res.string.remaining_fuel_laps_text_supporting),
-    )
 }
 
 @Preview(showBackground = true)

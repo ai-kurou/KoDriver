@@ -8,12 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneCard
-import kurou.kodriver.core.designsystem.DetailPaneCardTextField
 import kurou.kodriver.core.designsystem.DetailPaneDescription
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
-import kurou.kodriver.core.designsystem.rememberPendingText
+import kurou.kodriver.core.designsystem.ReadoutCardTextField
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.iracingwindowsautoreadout.ffbclippingdetail.generated.resources.Res
@@ -63,45 +62,24 @@ internal fun IracingWindowsAutoReadoutFfbClippingDetailPaneContent(
         DetailPaneDescription(text = stringResource(Res.string.ffb_clipping_description))
         DetailPaneDescription(text = stringResource(Res.string.ffb_clipping_detection_description))
         DetailPaneDescription(text = stringResource(Res.string.ffb_clipping_countermeasure_description))
-        val textState = rememberPendingText(uiState.readoutText, READOUT_CUSTOM_TEXT_MAX_LENGTH)
-        val currentText = textState.currentText
         DetailPaneCard(
             title = stringResource(Res.string.ffb_clipping_enabled),
             checked = uiState.enabled,
             onCheckedChange = onEnabledChanged,
             modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
             bottomContent = {
-                DetailPaneCardTextField(
-                    value = currentText,
-                    defaultValue = IRACING_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT,
-                    onResetToDefault = {
-                        textState.change(IRACING_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT)
-                        onReadoutTextReset()
-                    },
-                    resetContentDescription = stringResource(Res.string.ffb_clipping_text_reset_to_default),
+                ReadoutCardTextField(
+                    savedText = uiState.readoutText,
+                    defaultText = IRACING_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT,
                     placeholder = IRACING_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT,
                     maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
-                    onValueChangeFinished = {
-                        textState.change(it)
-                        onReadoutTextChanged(it)
-                    },
+                    isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
+                    onTextChanged = onReadoutTextChanged,
+                    onReset = onReadoutTextReset,
                     onPreviewClick = onPreviewClicked,
-                    enabled = uiState.isTextToSpeechAvailable,
-                    selected = currentText.isNotBlank(),
-                    supportingText =
-                        when {
-                            !uiState.isTextToSpeechAvailable -> {
-                                stringResource(Res.string.ffb_clipping_text_unavailable)
-                            }
-
-                            currentText.isNotBlank() -> {
-                                null
-                            }
-
-                            else -> {
-                                stringResource(Res.string.ffb_clipping_text_supporting)
-                            }
-                        },
+                    unavailableText = stringResource(Res.string.ffb_clipping_text_unavailable),
+                    supportingText = stringResource(Res.string.ffb_clipping_text_supporting),
+                    resetContentDescription = stringResource(Res.string.ffb_clipping_text_reset_to_default),
                     previewContentDescription = stringResource(Res.string.ffb_clipping_text_preview),
                     selectedContentDescription = stringResource(Res.string.ffb_clipping_text_selected_icon),
                 )
