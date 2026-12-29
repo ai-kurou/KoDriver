@@ -44,6 +44,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_readout_start_s
 import kurou.kodriver.feature.otherlist.generated.resources.item_record_audio_permission
 import kurou.kodriver.feature.otherlist.generated.resources.item_release_page
 import kurou.kodriver.feature.otherlist.generated.resources.item_server_ip
+import kurou.kodriver.feature.otherlist.generated.resources.item_shared_memory_polling_interval
 import kurou.kodriver.feature.otherlist.generated.resources.item_show_logs
 import kurou.kodriver.feature.otherlist.generated.resources.item_startup
 import kurou.kodriver.feature.otherlist.generated.resources.item_support
@@ -98,6 +99,7 @@ internal fun OtherListItemType.section(): OtherListSection =
         OtherListItemType.ServerIp,
         OtherListItemType.ConsoleIp,
         OtherListItemType.AutoSwitchSimulator,
+        OtherListItemType.SharedMemoryPollingInterval,
         -> OtherListSection.ConnectionSettings
 
         OtherListItemType.Volume,
@@ -229,6 +231,10 @@ private fun otherConnectionSettingsItemDisplayName(itemType: OtherListItemType.C
         OtherListItemType.AutoSwitchSimulator -> {
             stringResource(Res.string.item_auto_switch_simulator)
         }
+
+        OtherListItemType.SharedMemoryPollingInterval -> {
+            stringResource(Res.string.item_shared_memory_polling_interval)
+        }
     }
 
 @Composable
@@ -339,6 +345,7 @@ internal fun OtherListItemTrailingIcon(itemType: OtherListItemType) {
         OtherListItemType.Support,
         OtherListItemType.License,
         OtherListItemType.DebugState,
+        OtherListItemType.SharedMemoryPollingInterval,
         -> {
             KoDriverSymbol(
                 icon = MaterialSymbols.CHEVRON_RIGHT,

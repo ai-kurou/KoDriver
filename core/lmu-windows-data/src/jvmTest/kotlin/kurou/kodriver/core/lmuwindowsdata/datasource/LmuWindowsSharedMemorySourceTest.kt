@@ -25,7 +25,7 @@ class LmuWindowsSharedMemorySourceTest {
         reconnectIntervalMs: Long = 1L,
         currentTimeMs: () -> Long = System::currentTimeMillis,
     ) = LmuWindowsSharedMemorySource(
-        pollingIntervalMs = pollingIntervalMs,
+        pollingIntervalMs = { pollingIntervalMs },
         reconnectIntervalMs = reconnectIntervalMs,
         reader = reader,
         currentTimeMs = currentTimeMs,

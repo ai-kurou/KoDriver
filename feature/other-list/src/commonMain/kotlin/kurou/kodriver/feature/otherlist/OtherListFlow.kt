@@ -49,6 +49,7 @@ internal class OtherListFlow(
                 serverIp = connection.serverIp,
                 consoleAddress = connection.consoleAddress,
                 consolePort = connection.consolePort,
+                sharedMemoryPollingIntervalMs = connection.sharedMemoryPollingIntervalMs,
             )
         }.combine(deviceVolume) { state, deviceVolume ->
             state.copy(deviceVolume = deviceVolume)

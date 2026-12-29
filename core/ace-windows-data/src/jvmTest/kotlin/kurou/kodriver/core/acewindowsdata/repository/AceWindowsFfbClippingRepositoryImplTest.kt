@@ -25,7 +25,7 @@ class AceWindowsFfbClippingRepositoryImplTest {
             val reader = ControlledFfbReader()
             val source =
                 AceWindowsGraphicsSharedMemorySource(
-                    pollingIntervalMs = 200L,
+                    pollingIntervalMs = { 200L },
                     reconnectIntervalMs = 1L,
                     ffbSamplingIntervalMs = 1L,
                     reader = reader,

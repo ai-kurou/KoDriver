@@ -68,6 +68,7 @@ digraph G {
   ":feature:other-overlay-text-size-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-readout-start-sound-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-server-ip-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:other-shared-memory-polling-interval-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-support-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-theme-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-voice-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -110,6 +111,7 @@ digraph G {
   ":app:shared" -> ":feature:other-overlay-text-size-detail"
   ":app:shared" -> ":feature:other-overlay-background-opacity-detail"
   ":app:shared" -> ":feature:other-microphone-cut-quiet-sound-detail"
+  ":app:shared" -> ":feature:other-shared-memory-polling-interval-detail"
   ":app:shared" -> ":feature:other-wake-word-hotkey-detail"
   ":app:shared" -> ":feature:other-volume-detail"
   ":app:shared" -> ":feature:other-voice-detail"

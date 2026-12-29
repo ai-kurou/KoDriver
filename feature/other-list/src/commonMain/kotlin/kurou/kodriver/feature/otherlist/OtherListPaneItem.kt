@@ -32,6 +32,7 @@ import kurou.kodriver.feature.otherlist.generated.resources.item_microphone_cut_
 import kurou.kodriver.feature.otherlist.generated.resources.item_microphone_cut_quiet_sound_summary_off
 import kurou.kodriver.feature.otherlist.generated.resources.item_overlay_background_opacity_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_overlay_visible_summary
+import kurou.kodriver.feature.otherlist.generated.resources.item_shared_memory_polling_interval_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_startup_disabled_by_os
 import kurou.kodriver.feature.otherlist.generated.resources.item_voice_pitch_summary
 import kurou.kodriver.feature.otherlist.generated.resources.item_voice_speed_summary
@@ -129,6 +130,13 @@ private fun otherSettingValueSupportingContent(
             { OtherMicrophoneCutQuietSoundSummary(uiState.microphoneCutQuietSoundLevel) }
         }
 
+        OtherListItemType.SharedMemoryPollingInterval -> {
+            {
+                val intervalMs = uiState.sharedMemoryPollingIntervalMs
+                Text(stringResource(Res.string.item_shared_memory_polling_interval_summary, intervalMs))
+            }
+        }
+
         else -> {
             error("unexpected item type: $item")
         }
@@ -200,6 +208,7 @@ private fun otherListItemGameTagSimulators(item: OtherListItemType): List<Simula
     when (item) {
         OtherListItemType.ServerIp,
         OtherListItemType.AutoSwitchSimulator,
+        OtherListItemType.SharedMemoryPollingInterval,
         -> Simulator.entries.filter { it.requiresKoDriverServer }
 
         OtherListItemType.ConsoleIp -> Simulator.entries.filterNot { it.requiresKoDriverServer }
@@ -268,6 +277,7 @@ private fun otherListItemSupportingContent(
         OtherListItemType.OverlayTextColor,
         OtherListItemType.OverlayBackgroundOpacity,
         OtherListItemType.MicrophoneCutQuietSound,
+        OtherListItemType.SharedMemoryPollingInterval,
         -> {
             otherSettingValueSupportingContent(item, uiState)
         }

@@ -62,7 +62,10 @@ class LmuWindowsRepositoryDispatcherTest {
                 }
                 // FFB クリッピングは短い間隔の読み取りも購読する。
                 val isFfbClipping = name == "FfbClipping"
-                if (isFfbClipping) every { source.ffbTorqueSampleFlow } returns emptyFlow()
+                if (isFfbClipping) {
+                    every { source.ffbTorqueSampleFlow } returns emptyFlow()
+                    every { source.pollingIntervalMs } returns { 100L }
+                }
 
                 stream(source).toList()
 
@@ -72,7 +75,10 @@ class LmuWindowsRepositoryDispatcherTest {
                     "scoringBufferFlow" -> verify(exactly = 1) { source.scoringBufferFlow }
                     else -> verify(exactly = 1) { source.bufferFlow }
                 }
-                if (isFfbClipping) verify(exactly = 1) { source.ffbTorqueSampleFlow }
+                if (isFfbClipping) {
+                    verify(exactly = 1) { source.ffbTorqueSampleFlow }
+                    verify(exactly = 1) { source.pollingIntervalMs }
+                }
                 confirmVerified(source)
             }
         }

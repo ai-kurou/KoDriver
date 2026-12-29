@@ -63,6 +63,7 @@ import kurou.kodriver.feature.otheroverlaytextcolordetail.otherOverlayTextColorD
 import kurou.kodriver.feature.otheroverlaytextsizedetail.otherOverlayTextSizeDetailModule
 import kurou.kodriver.feature.otherreadoutstartsounddetail.otherReadoutStartSoundDetailModule
 import kurou.kodriver.feature.otherserveripdetail.otherServerIpDetailModule
+import kurou.kodriver.feature.othersharedmemorypollingintervaldetail.otherSharedMemoryPollingIntervalDetailModule
 import kurou.kodriver.feature.otherthemedetail.otherThemeDetailModule
 import kurou.kodriver.feature.othervoicedetail.otherVoiceDetailModule
 import kurou.kodriver.feature.othervoicepitchdetail.otherVoicePitchDetailModule
@@ -110,6 +111,7 @@ public val featureModules: List<Module> =
         otherOverlayTextSizeDetailModule,
         otherOverlayBackgroundOpacityDetailModule,
         otherMicrophoneCutQuietSoundDetailModule,
+        otherSharedMemoryPollingIntervalDetailModule,
         otherServerIpDetailModule,
         otherConsoleIpDetailModule,
         otherVolumeDetailModule,

@@ -232,6 +232,27 @@ class OtherListContentTest {
     }
 
     @Test
+    fun `共有メモリの読み出し間隔をタップすると選択を通知する`() {
+        var selected = false
+        rule.setContent {
+            OtherListContent(
+                uiState = OtherListUiState(items = listOf(OtherListItemType.SharedMemoryPollingInterval)),
+                onItemSelected = { selected = true },
+                onClearSelectedItem = {},
+                scaffoldDirective = singlePaneDirective,
+                windowSizeClass = compactWindowSizeClass,
+                backHandler = { _, _, _ -> },
+                detailContent = { _, _, _, _, _, _ -> },
+            )
+        }
+
+        rule.onNodeWithText("共有メモリの読み出し間隔").performTouchInput { click() }
+        rule.waitForIdle()
+
+        assertTrue(selected)
+    }
+
+    @Test
     fun `ウェイクワードホットキーをタップすると選択して詳細ペインへ遷移する`() {
         var selectedItem by mutableStateOf<OtherListItemType?>(null)
         var backEnabled = false

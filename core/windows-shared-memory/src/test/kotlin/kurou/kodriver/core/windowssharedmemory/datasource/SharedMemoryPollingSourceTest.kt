@@ -27,7 +27,7 @@ class SharedMemoryPollingSourceTest {
         reconnectIntervalMs: Long = 1L,
     ) = SharedMemoryPollingSource(
         reader = reader,
-        pollingIntervalMs = pollingIntervalMs,
+        pollingIntervalMs = { pollingIntervalMs },
         reconnectIntervalMs = reconnectIntervalMs,
         changeKey = { it.getInt(0) },
         scope = CoroutineScope(SupervisorJob()),
@@ -49,6 +49,29 @@ class SharedMemoryPollingSourceTest {
             job.cancelAndJoin()
 
             assertEquals(7, values.first())
+        }
+
+    @Test
+    fun `ポーリング間隔の変更は購読し直さずに反映される`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val intervalReadCount = AtomicInteger()
+            val source =
+                SharedMemoryPollingSource(
+                    reader = reader,
+                    // 2回目の待機から長くする。
+                    pollingIntervalMs = { if (intervalReadCount.incrementAndGet() == 1) 1L else 60_000L },
+                    reconnectIntervalMs = 1L,
+                    changeKey = { it.getInt(0) },
+                    scope = CoroutineScope(SupervisorJob()),
+                )
+
+            val job = launch { source.bufferFlow.collect {} }
+            withTimeout(5_000) { while (intervalReadCount.get() < 2) delay(1) }
+            delay(50)
+            job.cancelAndJoin()
+
+            assertEquals(2, intervalReadCount.get())
         }
 
     @Test
@@ -118,7 +141,7 @@ class SharedMemoryPollingSourceTest {
             val source =
                 SharedMemoryPollingSource(
                     reader = reader,
-                    pollingIntervalMs = 1L,
+                    pollingIntervalMs = { 1L },
                     reconnectIntervalMs = 1L,
                     changeKey = { buffer ->
                         val key = buffer.getInt(0)

@@ -27,6 +27,7 @@ private fun otherConnectionSettingsItemLeadingSymbol(itemType: OtherListItemType
         OtherListItemType.ServerIp -> MaterialSymbols.COMPUTER
         OtherListItemType.ConsoleIp -> MaterialSymbols.SPORTS_ESPORTS
         OtherListItemType.AutoSwitchSimulator -> MaterialSymbols.SWAP_HORIZ
+        OtherListItemType.SharedMemoryPollingInterval -> MaterialSymbols.TIMER
     }
 
 private fun otherReadoutSettingsItemLeadingSymbol(itemType: OtherListItemType.ReadoutSettings): SymbolIcon =

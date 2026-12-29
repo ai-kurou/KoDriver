@@ -124,6 +124,7 @@ private fun handleOtherItemClick(
         OtherListItemType.Support,
         OtherListItemType.License,
         OtherListItemType.DebugState,
+        OtherListItemType.SharedMemoryPollingInterval,
         -> onItemSelected(itemType)
     }
 }

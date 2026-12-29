@@ -58,6 +58,11 @@ LMUタイヤ温度設定は `:core:lmu-windows-data` に配置する。
 詳細ダイアログのOKで保存し、一覧とオーバーレイが保存値のFlowを購読する。
 既定値はドメインの `OVERLAY_TEXT_COLOR_DEFAULT` を参照し、既存の保存形式は維持する。
 
+## 共有メモリの読み出し間隔
+
+`SharedMemoryPollingIntervalPreferencesRepositoryImpl` は共有メモリを読み出す間隔（ミリ秒、既定100）を `shared_memory_polling_interval_preferences.pb` に保存する。
+共有メモリを読むのは Desktop だけのため、DesktopDataModule だけに登録する。LMU / ACE / ACR / iRacing の各データモジュールがこの値を購読し、共有メモリの読み取り間隔に反映する。
+
 ## デバッグ読み上げ
 
 `jvmAndroidMain` の `InMemoryDebugReadoutRequestRepository` は replay なしの `MutableSharedFlow` で要求をプロセス内配信する。購読前の要求は保持せず、送信中の要求は現在の全購読者に渡す。DesktopDataModule と AndroidDataModule で同じ実装を single 登録する。永続化やテレメトリソースへの送信は行わない。
