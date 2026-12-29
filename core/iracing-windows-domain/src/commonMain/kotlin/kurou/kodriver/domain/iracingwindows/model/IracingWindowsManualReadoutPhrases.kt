@@ -18,4 +18,15 @@ internal val iracingWindowsManualReadoutItemPhrases: Map<String, List<String>> =
             listOf("エンジン警告", "エンジンの警告", "エンジンの状態"),
         IracingWindowsReadoutItemKey.IncidentPoint.Root.value to
             listOf("インシデント", "インシデントポイント", "インシデント数"),
+        IracingWindowsReadoutItemKey.FfbClipping.Root.value to
+            listOf(
+                "FFB",
+                "FFBクリッピング",
+                "FFB出力",
+                // 音声認識が英字で返さず、読みのカタカナで返す場合にも反応させる。
+                "エフエフビー",
+                "エフエフビークリッピング",
+                "エフエフビー出力",
+                "フォースフィードバック",
+            ),
     )

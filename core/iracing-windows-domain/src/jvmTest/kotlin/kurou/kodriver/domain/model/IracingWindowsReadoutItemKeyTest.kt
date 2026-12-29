@@ -157,6 +157,7 @@ class IracingWindowsReadoutItemKeyTest {
                 IracingWindowsReadoutItemKey.MyBestLap.Root.value,
                 IracingWindowsReadoutItemKey.EngineWarning.Root.value,
                 IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
+                IracingWindowsReadoutItemKey.FfbClipping.Root.value,
             ),
             iracingWindowsReadoutSpec.manualReadout
                 ?.itemDefinitions
