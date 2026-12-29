@@ -1,6 +1,9 @@
 package kurou.kodriver.core.designsystem
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import kurou.kodriver.core.designsystem.generated.resources.Res
 import kurou.kodriver.core.designsystem.generated.resources.ace
@@ -15,7 +18,10 @@ import kurou.kodriver.core.designsystem.generated.resources.iracing_large
 import kurou.kodriver.core.designsystem.generated.resources.lmu
 import kurou.kodriver.core.designsystem.generated.resources.lmu_large
 import kurou.kodriver.core.designsystem.generated.resources.lmu_logo
+import kurou.kodriver.core.designsystem.generated.resources.platform_label_ps5
 import kurou.kodriver.core.designsystem.generated.resources.platform_label_windows
+import kurou.kodriver.core.designsystem.generated.resources.platform_playstation
+import kurou.kodriver.core.designsystem.generated.resources.platform_windows
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_ace_windows
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_acr_windows
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_gt7_ps5
@@ -23,6 +29,14 @@ import kurou.kodriver.core.designsystem.generated.resources.simulator_name_iraci
 import kurou.kodriver.core.designsystem.generated.resources.simulator_name_lmu_windows
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private val AcrLargeImageAlignment = BiasAlignment(horizontalBias = 1f, verticalBias = -0.6f)
+
+private val LmuAccentColor = Color(0xFFD81B45)
+private val Gt7AccentColor = Color(0xFF1565D8)
+private val AceAccentColor = Color(0xFFC4161F)
+private val AcrAccentColor = Color(0xFFC25100)
+private val IracingAccentColor = Color(0xFF2A62C9)
 
 /**
  * このモジュールが画像・表示名を持つシミュレーター。[id] は `Simulator.id` と一致させる。
@@ -85,6 +99,35 @@ public fun simulatorLargeImage(simulatorId: String): Painter =
     }
 
 /**
+ * [simulatorLargeImage] を [androidx.compose.ui.layout.ContentScale.Crop] で切り抜くときの寄せ方を返す。
+ * 画像内のロゴが中央にないシミュレーターは、横長・縦長の枠でもロゴが残るように寄せる。
+ * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
+ */
+public fun simulatorLargeImageAlignment(simulatorId: String): Alignment =
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.AcrWindows -> {
+            AcrLargeImageAlignment
+        }
+
+        SimulatorUiId.LmuWindows, SimulatorUiId.Gt7Ps5, SimulatorUiId.AceWindows, SimulatorUiId.IracingWindows -> {
+            Alignment.Center
+        }
+    }
+
+/**
+ * シミュレーターごとのアクセント色を返す。白い文字を重ねる前提の固定色で、アプリのライト/ダークテーマには依存しない。
+ * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
+ */
+public fun simulatorAccentColor(simulatorId: String): Color =
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.LmuWindows -> LmuAccentColor
+        SimulatorUiId.Gt7Ps5 -> Gt7AccentColor
+        SimulatorUiId.AceWindows -> AceAccentColor
+        SimulatorUiId.AcrWindows -> AcrAccentColor
+        SimulatorUiId.IracingWindows -> IracingAccentColor
+    }
+
+/**
  * シミュレーターのロゴ画像を返す。ロゴを用意していないシミュレーターは `null` を返す（その場合は大きな背景画像自体にロゴが含まれているものとして、ぼかしや暗幕を掛けずにそのまま表示する）。
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
  */
@@ -97,18 +140,34 @@ public fun simulatorLogoImage(simulatorId: String): Painter? =
     }
 
 /**
- * ロゴ画像（ロゴがなければ背景画像）の下に添えるプラットフォーム名（「Windows版」）を返す。添える必要のないシミュレーターは `null` を返す。
+ * カードの左上などに添える対応OSのラベル（「Windows」「PS5」）を返す。
  * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
  */
 @Composable
-public fun simulatorPlatformLabel(simulatorId: String): String? =
+public fun simulatorPlatformLabel(simulatorId: String): String =
     when (SimulatorUiId.require(simulatorId)) {
-        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows -> {
+        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows, SimulatorUiId.IracingWindows -> {
             stringResource(Res.string.platform_label_windows)
         }
 
-        SimulatorUiId.Gt7Ps5, SimulatorUiId.IracingWindows -> {
-            null
+        SimulatorUiId.Gt7Ps5 -> {
+            stringResource(Res.string.platform_label_ps5)
+        }
+    }
+
+/**
+ * [simulatorPlatformLabel] に添える対応OSのアイコンを返す。アイコンは単色のシルエットとして描画し、呼び出し側で色を指定する想定。
+ * [simulatorId] は `kurou.kodriver.domain.model.Simulator.id` の値と一致させる必要がある。
+ */
+@Composable
+public fun simulatorPlatformIcon(simulatorId: String): Painter =
+    when (SimulatorUiId.require(simulatorId)) {
+        SimulatorUiId.LmuWindows, SimulatorUiId.AceWindows, SimulatorUiId.AcrWindows, SimulatorUiId.IracingWindows -> {
+            painterResource(Res.drawable.platform_windows)
+        }
+
+        SimulatorUiId.Gt7Ps5 -> {
+            painterResource(Res.drawable.platform_playstation)
         }
     }
 

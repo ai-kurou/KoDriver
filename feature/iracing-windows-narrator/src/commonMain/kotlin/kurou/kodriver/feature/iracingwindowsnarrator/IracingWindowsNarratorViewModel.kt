@@ -25,6 +25,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachState
 import kurou.kodriver.domain.iracingwindows.model.pointsFor
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsEngineWarningReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
@@ -102,6 +103,7 @@ internal data class IracingWindowsDrivingUseCases(
     val engineWarning: IracingWindowsEngineWarningUseCases,
     val incidentPoint: IracingWindowsIncidentPointUseCases,
     val remainingFuelLaps: IracingWindowsRemainingFuelLapsUseCases,
+    val determineFfbClipping: DetermineIracingWindowsFfbClippingReadoutUseCase,
 )
 
 internal data class IracingWindowsManualReadoutUseCases(
@@ -122,8 +124,8 @@ internal data class IracingWindowsReadoutListUseCases(
 )
 
 /**
- * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量・燃料残り周回数・エンジン警告・インシデントポイントの変化を購読して読み上げる。手動読み上げとデバッグ読み上げの依頼にも応える。
- * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告・インシデントポイントの状態を破棄する（再選択直後の誤読を防ぐ）。
+ * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量・燃料残り周回数・エンジン警告・インシデントポイント・FFB クリッピングの変化を購読して読み上げる。手動読み上げとデバッグ読み上げの依頼にも応える。
+ * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告・インシデントポイント・FFB クリッピングの状態を破棄する（再選択直後の誤読を防ぐ）。
  */
 @OptIn(ExperimentalTime::class)
 internal class IracingWindowsNarratorViewModel(
@@ -201,6 +203,7 @@ internal class IracingWindowsNarratorViewModel(
     private var remainingFuelState = IracingWindowsRemainingFuelState()
     private var incidentPointState = IracingWindowsIncidentPointState()
     private var remainingFuelLapsState = IracingWindowsRemainingFuelLapsState()
+    private var wasFfbClipping = false
 
     // 燃料の消費量を計測する周から、コーション・ピットロードの周を除くために使う。
     private var latestStatus: IracingWindowsStatusData? = null
@@ -248,6 +251,7 @@ internal class IracingWindowsNarratorViewModel(
                     remainingFuelState = IracingWindowsRemainingFuelState()
                     incidentPointState = IracingWindowsIncidentPointState()
                     remainingFuelLapsState = IracingWindowsRemainingFuelLapsState()
+                    wasFfbClipping = false
                     latestStatus = null
                     latestTelemetry = null
                 }
@@ -317,6 +321,29 @@ internal class IracingWindowsNarratorViewModel(
                     queueEnabledStates = queueEnabledStates.value,
                     observedAtMs = currentTimeMs(),
                 )
+            }.launchIn(viewModelScope)
+
+    @Suppress("UnusedPrivateProperty")
+    private val ffbClippingJob =
+        telemetryFlow
+            .onEachCapturingErrors { telemetry ->
+                val decision =
+                    drivingUseCases.determineFfbClipping.determineFfbClipping(
+                        wasClipping = wasFfbClipping,
+                        telemetry = telemetry,
+                        enabledStates = mergedEnabledStates.value,
+                    )
+                wasFfbClipping = decision.isClipping
+                // 毎ティック判定するため、読み上げがあるときだけ処理へ渡す。
+                if (decision.events.isNotEmpty()) {
+                    eventProcessor.processFfbClipping(
+                        current = telemetry,
+                        events = decision.events,
+                        autoReadoutOrder = autoReadoutOrder.value,
+                        queueEnabledStates = queueEnabledStates.value,
+                        observedAtMs = currentTimeMs(),
+                    )
+                }
             }.launchIn(viewModelScope)
 
     @Suppress("UnusedPrivateProperty")

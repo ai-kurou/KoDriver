@@ -375,6 +375,12 @@ class AppTest {
             "自己ベストラップ",
             "自己ベストラップを更新したときに音声でお知らせします。\n読み上げる文言は下の欄で設定できます。",
         )
+        scrollToItem("FFBクリッピング")
+        clickItemAndVerifyDescription(
+            "FFBクリッピング",
+            "FFB（フォースフィードバック）クリッピングは、ステアリングに伝える力の出力が上限に達して頭打ちになった状態です。" +
+                "出力が上限を超えた分は切り捨てられるため、力の強弱の差が潰れ、路面やタイヤの情報が手に伝わりにくくなります。",
+        )
     }
 
     @Test
@@ -777,6 +783,8 @@ class AppTest {
         node.performScrollTo()
         rule.waitForIdle()
         node.performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
         rule.waitForIdle()
     }
 }

@@ -27,6 +27,7 @@ digraph G {
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-engine-warning-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-incident-point-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -67,6 +68,7 @@ digraph G {
   ":feature:other-overlay-text-size-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-readout-start-sound-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-server-ip-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:other-shared-memory-polling-interval-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-support-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-theme-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-voice-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -109,6 +111,7 @@ digraph G {
   ":app:shared" -> ":feature:other-overlay-text-size-detail"
   ":app:shared" -> ":feature:other-overlay-background-opacity-detail"
   ":app:shared" -> ":feature:other-microphone-cut-quiet-sound-detail"
+  ":app:shared" -> ":feature:other-shared-memory-polling-interval-detail"
   ":app:shared" -> ":feature:other-wake-word-hotkey-detail"
   ":app:shared" -> ":feature:other-volume-detail"
   ":app:shared" -> ":feature:other-voice-detail"
@@ -141,6 +144,7 @@ digraph G {
   ":app:shared" -> ":feature:iracing-windows-auto-readout-engine-warning-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-flag-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-my-best-lap-detail"
+  ":app:shared" -> ":feature:iracing-windows-auto-readout-ffb-clipping-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-incident-point-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-remaining-fuel-detail"
   ":app:shared" -> ":feature:iracing-windows-auto-readout-remaining-fuel-laps-detail"

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.flowOf
 import kurou.kodriver.core.narrator.SoundPlayer
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsEngineWarningPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFfbClippingPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
@@ -73,6 +74,7 @@ class IracingWindowsNarratorModuleTest {
                         single<VoiceSpeedPreferencesRepository> { mockk() }
                         single<VoicePitchPreferencesRepository> { mockk() }
                         single<IracingWindowsEngineWarningPreferencesRepository> { mockk() }
+                        single<IracingWindowsFfbClippingPreferencesRepository> { mockk() }
                         single<IracingWindowsFlagReadoutTextPreferencesRepository> { mockk() }
                         single<IracingWindowsIncidentPointPreferencesRepository> { mockk() }
                         single<IracingWindowsMyBestLapPreferencesRepository> { mockk() }

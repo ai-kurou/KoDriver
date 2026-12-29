@@ -1,5 +1,7 @@
 package kurou.kodriver.core.designsystem
 
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import org.junit.Rule
@@ -106,5 +108,23 @@ class SimulatorDisplayTest {
         assertFailsWith<IllegalStateException> {
             simulatorShortName("unknown_simulator")
         }
+    }
+
+    @Test
+    fun `ロゴが中央にないシミュレーターの大きな画像だけを寄せる`() {
+        val centered =
+            listOf("lmu_windows", "gt7_ps5", "ace_windows", "iracing_windows").map { simulatorLargeImageAlignment(it) }
+
+        assertEquals(List(4) { Alignment.Center }, centered)
+        assertEquals(BiasAlignment(1f, -0.6f), simulatorLargeImageAlignment("acr_windows"))
+    }
+
+    @Test
+    fun `シミュレーターごとに異なるアクセント色を返し未対応のIDは例外にする`() {
+        val ids = listOf("lmu_windows", "gt7_ps5", "ace_windows", "acr_windows", "iracing_windows")
+
+        assertEquals(ids.size, ids.map { simulatorAccentColor(it) }.toSet().size)
+        assertFailsWith<IllegalStateException> { simulatorAccentColor("unknown_simulator") }
+        assertFailsWith<IllegalStateException> { simulatorLargeImageAlignment("unknown_simulator") }
     }
 }

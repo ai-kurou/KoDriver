@@ -167,7 +167,14 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
 
         val incidentKey = IracingWindowsReadoutItemKey.IncidentPoint.Root.value
         val lapsKey = IracingWindowsReadoutItemKey.RemainingFuelLaps.Root.value
-        assertEquals(listOf(fuelKey.value, lapsKey, key.value, engineKey.value, incidentKey), definitions.keys.toList())
+        val ffbKey = IracingWindowsReadoutItemKey.FfbClipping.Root.value
+        assertEquals(
+            listOf(fuelKey.value, lapsKey, key.value, engineKey.value, incidentKey, ffbKey),
+            definitions.keys.toList(),
+        )
+        val ffb = definitions.getValue(ffbKey)
+        assertEquals("出力100", ffb.previewFormatter("出力{percent}"))
+        assertEquals(listOf("{laps}"), ffb.findUnknownPlaceholders("{percent}{laps}"))
         val laps = definitions.getValue(lapsKey)
         assertEquals(LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT, laps.lapEstimateNote)
         assertEquals("あと3周", laps.previewFormatter("あと{laps}周"))
@@ -239,5 +246,38 @@ class DetermineIracingWindowsManualReadoutUseCaseTest {
         assertEquals(noData, text(0f))
         assertEquals(noData, text(Float.NaN))
         assertEquals(noData, text(2002f))
+    }
+
+    @Test
+    fun `FFB出力は現在値を整数パーセントで読み、クリッピング未満は99を上限にする`() {
+        val ffbKey = IracingWindowsReadoutItemKey.FfbClipping.Root
+
+        fun text(
+            ratio: Float?,
+            template: String? = null,
+        ): String {
+            val set =
+                ManualReadoutSet(
+                    "set",
+                    listOf(ffbKey.value),
+                    itemTexts = template?.let { mapOf(ffbKey.value to it) }.orEmpty(),
+                )
+            val data = ratio?.let { telemetry().copy(steeringWheelPctTorque = it) }
+            // 鮮度切れの値は使わないことを確かめるため、最後の受信値には常に有効な値を入れる。
+            val result = useCase.determineManualReadout(set, telemetry(), data, null, null, null)
+            assertEquals(IracingWindowsManualReadoutText(result.text, ffbKey), result)
+            return result.text
+        }
+        val noData = manualReadoutNoDataText("FFB出力")
+
+        assertEquals("FFB出力は0%", text(0f))
+        assertEquals("FFB出力は43%", text(0.426f))
+        assertEquals("FFB出力は99%", text(0.999f))
+        assertEquals("FFB出力は100%", text(1f))
+        assertEquals("出力43", text(0.426f, template = "出力{percent}"))
+        assertEquals("", text(0.426f, template = " "))
+        listOf(null, -0.1f, Float.NaN, Float.POSITIVE_INFINITY).forEach {
+            assertEquals(noData, text(it), "ratio=$it")
+        }
     }
 }

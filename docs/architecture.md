@@ -67,6 +67,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:other-overlay-text-color-detail` | その他画面のオーバーレイ文字色設定詳細（8色のプリセット選択・既定色へのリセット・OKで保存） | [図](graphs/feature-other-overlay-text-color-detail.svg) |
 | `:feature:other-overlay-background-opacity-detail` | その他画面のオーバーレイ背景透明度設定詳細 | [図](graphs/feature-other-overlay-background-opacity-detail.svg) |
 | `:feature:other-microphone-cut-quiet-sound-detail` | その他画面のマイク設定「小さい音をカット」詳細（段階値のスライダー・既定値へのリセット） | [図](graphs/feature-other-microphone-cut-quiet-sound-detail.svg) |
+| `:feature:other-shared-memory-polling-interval-detail` | デスクトップ版のその他画面の接続設定「共有メモリの読み出し間隔」詳細（ラジオボタンで選択） | [図](graphs/feature-other-shared-memory-polling-interval-detail.svg) |
 | `:feature:other-wake-word-hotkey-detail` | その他画面のマイク設定「ウェイクワードホットキー」詳細（Windows 版はホットキーの割り当て・手動読み上げとの重複確認・登録状態の表示） | [図](graphs/feature-other-wake-word-hotkey-detail.svg) |
 | `:feature:other-voice-speed-detail` | その他画面の読み上げ速度設定詳細 | [図](graphs/feature-other-voice-speed-detail.svg) |
 | `:feature:other-voice-pitch-detail` | その他画面の声の高さ設定詳細（保存済みピッチの監視・保存、スライダー・リセット） | [図](graphs/feature-other-voice-pitch-detail.svg) |
@@ -103,6 +104,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:ace-windows-auto-readout-flag-detail` | ACE フラッグアナウンスの詳細設定 UI | [図](graphs/feature-ace-windows-auto-readout-flag-detail.svg) |
 | `:feature:iracing-windows-auto-readout-flag-detail` | iRacing フラッグアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-flag-detail.svg) |
 | `:feature:iracing-windows-auto-readout-engine-warning-detail` | iRacing エンジン警告の詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-engine-warning-detail.svg) |
+| `:feature:iracing-windows-auto-readout-ffb-clipping-detail` | iRacing FFB クリッピングアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-ffb-clipping-detail.svg) |
 | `:feature:iracing-windows-auto-readout-my-best-lap-detail` | iRacing 自己ベストラップアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-my-best-lap-detail.svg) |
 | `:feature:iracing-windows-auto-readout-remaining-fuel-detail` | iRacing 燃料残量アナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-remaining-fuel-detail.svg) |
 | `:feature:iracing-windows-auto-readout-remaining-fuel-laps-detail` | iRacing 燃料残り周回数アナウンスの詳細設定 UI（有効/無効・閾値・文言・試聴） | [図](graphs/feature-iracing-windows-auto-readout-remaining-fuel-laps-detail.svg) |

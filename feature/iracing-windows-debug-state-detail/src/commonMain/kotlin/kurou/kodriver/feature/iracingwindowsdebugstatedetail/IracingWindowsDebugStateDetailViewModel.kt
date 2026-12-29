@@ -86,6 +86,7 @@ internal class IracingWindowsDebugStateDetailViewModel(
                         IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT.takeIf { status != null },
                         IracingWindowsDebugStateCardKey.ENGINE_WARNING.takeIf { status != null },
                         IracingWindowsDebugStateCardKey.INCIDENT.takeIf { status != null },
+                        IracingWindowsDebugStateCardKey.FFB_CLIPPING.takeIf { telemetry != null },
                     ),
                 cardOrder = cardOrder,
             )

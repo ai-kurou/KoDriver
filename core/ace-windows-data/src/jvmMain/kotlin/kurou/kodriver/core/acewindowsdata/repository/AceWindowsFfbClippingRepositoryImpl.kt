@@ -17,7 +17,7 @@ internal class AceWindowsFfbClippingRepositoryImpl(
     // 配信の間隔は bufferFlow のまま、前回の配信以降に短い間隔で読み取った値も含めた絶対値の最大を配信する。
     override fun ffbClippingStream(): Flow<AceWindowsFfbClippingData> =
         source.bufferFlow
-            .peakAbsoluteValue(source.ffbStrengthSampleFlow, timeSource) {
+            .peakAbsoluteValue(source.ffbStrengthSampleFlow, timeSource, source.pollingIntervalMs) {
                 AceWindowsMapper.mapFfbClipping(it).ffbStrength
             }.map { AceWindowsFfbClippingData(it) }
             .convertOnDefaultDispatcher()

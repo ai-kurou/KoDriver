@@ -18,7 +18,8 @@ internal class LmuWindowsFfbClippingRepositoryImpl(
     // 配信の間隔は bufferFlow のまま、前回の配信以降に短い間隔で読み取った値も含めた絶対値の最大を配信する。
     override fun ffbClippingStream(): Flow<LmuWindowsFfbClippingData> =
         source.bufferFlow
-            .peakAbsoluteValue(source.ffbTorqueSampleFlow, timeSource) { LmuWindowsMapper.mapFfbClipping(it).ffbTorque }
-            .map { LmuWindowsFfbClippingData(it) }
+            .peakAbsoluteValue(source.ffbTorqueSampleFlow, timeSource, source.pollingIntervalMs) {
+                LmuWindowsMapper.mapFfbClipping(it).ffbTorque
+            }.map { LmuWindowsFfbClippingData(it) }
             .convertOnDefaultDispatcher()
 }

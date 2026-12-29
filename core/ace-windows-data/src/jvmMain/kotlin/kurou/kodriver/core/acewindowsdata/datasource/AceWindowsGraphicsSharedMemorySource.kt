@@ -11,6 +11,7 @@ import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryRea
 import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_PACKET_ID_STALE_THRESHOLD_MS
 import kurou.kodriver.domain.captureError
+import kurou.kodriver.domain.model.SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT
 import java.nio.ByteBuffer
 
 /**
@@ -19,7 +20,7 @@ import java.nio.ByteBuffer
  * 余裕を持たせた [GRAPHICS_SEGMENT_SIZE_BYTES] でマッピングする。
  */
 internal class AceWindowsGraphicsSharedMemorySource(
-    pollingIntervalMs: Long = 100L,
+    val pollingIntervalMs: () -> Long = { SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT },
     reconnectIntervalMs: Long = 1_000L,
     ffbSamplingIntervalMs: Long = 10L,
     readerFactory: (segmentName: String, sizeBytes: Int) -> SharedMemoryReader =

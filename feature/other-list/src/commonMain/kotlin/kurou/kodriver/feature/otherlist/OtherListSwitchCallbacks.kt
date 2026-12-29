@@ -87,6 +87,7 @@ internal fun OtherListSwitchCallbacks.bindingFor(
         OtherListItemType.Feedback,
         OtherListItemType.Support,
         OtherListItemType.License,
+        OtherListItemType.SharedMemoryPollingInterval,
         OtherListItemType.DebugState,
         -> {
             null

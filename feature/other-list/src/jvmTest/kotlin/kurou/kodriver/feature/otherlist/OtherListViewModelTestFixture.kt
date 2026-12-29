@@ -24,6 +24,7 @@ import kurou.kodriver.domain.microphone.usecase.ObserveMicrophoneCutQuietSoundLe
 import kurou.kodriver.domain.model.ANDROID_AUDIO_USAGE_DEFAULT
 import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.READOUT_START_SOUND_TYPE_DEFAULT
+import kurou.kodriver.domain.model.SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT
 import kurou.kodriver.domain.model.THEME_MODE_DEFAULT
 import kurou.kodriver.domain.model.VOICE_PITCH_DEFAULT
 import kurou.kodriver.domain.model.VOICE_SPEED_DEFAULT
@@ -50,6 +51,7 @@ import kurou.kodriver.domain.repository.HapticFeedbackAvailabilityRepository
 import kurou.kodriver.domain.repository.HapticFeedbackEnabledRepository
 import kurou.kodriver.domain.repository.KeepScreenOnEnabledRepository
 import kurou.kodriver.domain.repository.ReadoutStartSoundPreferencesRepository
+import kurou.kodriver.domain.repository.SharedMemoryPollingIntervalPreferencesRepository
 import kurou.kodriver.domain.repository.SoundVolumePreferencesRepository
 import kurou.kodriver.domain.repository.SpeechSettingsSenderRepository
 import kurou.kodriver.domain.repository.StartupEnabledRepository
@@ -80,6 +82,7 @@ import kurou.kodriver.domain.usecase.ObserveDynamicColorEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveHapticFeedbackEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveKeepScreenOnEnabledUseCase
 import kurou.kodriver.domain.usecase.ObserveReadoutStartSoundTypeUseCase
+import kurou.kodriver.domain.usecase.ObserveSharedMemoryPollingIntervalUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.ObserveThemeModeUseCase
 import kurou.kodriver.domain.usecase.ObserveVoicePitchUseCase
@@ -256,6 +259,14 @@ abstract class OtherListViewModelTestFixture {
                     observeServerIp = if (observeServerIp) ObserveServerIpUseCase(serverIpRepository) else null,
                     observeConsoleAddress = ObserveConsoleAddressUseCase(consoleAddressRepository),
                     observeGt7Ps5UdpPort = ObserveGt7Ps5UdpPortUseCase(consolePortRepository),
+                    observeSharedMemoryPollingInterval =
+                        ObserveSharedMemoryPollingIntervalUseCase(
+                            object : SharedMemoryPollingIntervalPreferencesRepository {
+                                override fun intervalMs() = flowOf(SHARED_MEMORY_POLLING_INTERVAL_MS_DEFAULT)
+
+                                override suspend fun saveIntervalMs(intervalMs: Long) = Unit
+                            },
+                        ),
                 ),
             checkHapticFeedbackAvailable = CheckHapticFeedbackAvailableUseCase(hapticFeedbackAvailabilityRepository),
             checkAccessLocalNetworkPermissionGranted =

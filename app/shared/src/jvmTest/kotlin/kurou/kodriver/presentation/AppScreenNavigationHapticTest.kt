@@ -103,6 +103,8 @@ class AppScreenNavigationHapticTest {
         assertEquals(listOf(HapticFeedbackType.ContextClick), haptic.performedTypes)
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
         rule.waitForIdle()
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
+        rule.waitForIdle()
 
         assertEquals("gt7_ps5", selectedId)
         rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()
@@ -150,6 +152,8 @@ class AppScreenNavigationHapticTest {
         rule.waitForIdle()
         assertEquals(emptyList(), haptic.performedTypes)
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
         rule.waitForIdle()
 
         assertEquals("gt7_ps5", selectedId)
@@ -209,6 +213,8 @@ class AppScreenNavigationHapticTest {
         assertEquals(listOf(HapticFeedbackType.ContextClick), haptic.performedTypes)
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
         rule.waitForIdle()
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
+        rule.waitForIdle()
 
         assertEquals("gt7_ps5", selectedId)
         rule.onNodeWithTag("simulatorSelectionScreen").assertDoesNotExist()
@@ -256,6 +262,8 @@ class AppScreenNavigationHapticTest {
         rule.waitForIdle()
         assertEquals(emptyList(), haptic.performedTypes)
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
         rule.waitForIdle()
 
         assertEquals("gt7_ps5", selectedId)

@@ -65,7 +65,11 @@ class AutoReadoutItemBackgroundTest {
                         IracingWindowsReadoutItemKey.EngineWarning.Root,
                     ),
                 ReadoutBackground.FFB to
-                    listOf(LmuWindowsReadoutItemKey.FfbClipping.Root, AceWindowsReadoutItemKey.FfbClipping.Root),
+                    listOf(
+                        LmuWindowsReadoutItemKey.FfbClipping.Root,
+                        AceWindowsReadoutItemKey.FfbClipping.Root,
+                        IracingWindowsReadoutItemKey.FfbClipping.Root,
+                    ),
                 ReadoutBackground.REMAINING_DISTANCE to listOf(AcrWindowsReadoutItemKey.RemainingDistance.Root),
                 null to listOf(LmuWindowsReadoutItemKey.ClassCarGap.Root),
             )

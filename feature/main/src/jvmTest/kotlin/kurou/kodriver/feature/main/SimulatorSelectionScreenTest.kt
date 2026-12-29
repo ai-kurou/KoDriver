@@ -1,14 +1,18 @@
 package kurou.kodriver.feature.main
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.adaptive.HingeInfo
 import androidx.compose.material3.adaptive.Posture
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -22,22 +26,25 @@ import kurou.kodriver.core.designsystem.KoDriverSpacing
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SimulatorSelectionScreenTest {
     @get:Rule
     val rule = createComposeRule()
 
     @Test
-    fun `テーブルトップ姿勢ではグリッドの下端をヒンジ上端までにする`() {
+    fun `テーブルトップ姿勢では大きい画像をヒンジより上に一覧を下に置く`() {
         rule.setContent {
-            val hingeTopPx = with(LocalDensity.current) { 300.dp.toPx() }
+            val density = LocalDensity.current
+            val hingeTopPx = with(density) { 300.dp.toPx() }
+            val hingeBottomPx = with(density) { 340.dp.toPx() }
             val posture =
                 Posture(
                     isTabletop = true,
                     hingeList =
                         listOf(
                             HingeInfo(
-                                bounds = Rect(left = 0f, top = hingeTopPx, right = 1000f, bottom = hingeTopPx),
+                                bounds = Rect(left = 0f, top = hingeTopPx, right = 1000f, bottom = hingeBottomPx),
                                 isFlat = false,
                                 isVertical = false,
                                 isSeparating = true,
@@ -53,7 +60,46 @@ class SimulatorSelectionScreenTest {
             )
         }
 
-        assertEquals(300.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().bottom)
+        assertTrue(rule.onNodeWithTag("simulatorHero_lmu_windows").getUnclippedBoundsInRoot().bottom <= 300.dp)
+        assertEquals(340.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun `中央にない縦の折り目でも大きい画像と一覧を折り目の左右に分ける`() {
+        rule.setContent {
+            Box(modifier = Modifier.requiredSize(800.dp, 600.dp)) {
+                SimulatorSelectionScreen(
+                    selectedSimulatorId = "lmu_windows",
+                    onSimulatorSelected = {},
+                    onDismiss = {},
+                    windowPosture =
+                        Posture(
+                            hingeList =
+                                listOf(
+                                    HingeInfo(
+                                        bounds = Rect(left = 500f, top = 0f, right = 520f, bottom = 600f),
+                                        isFlat = true,
+                                        isVertical = true,
+                                        isSeparating = false,
+                                        isOccluding = false,
+                                    ),
+                                ),
+                        ),
+                )
+            }
+        }
+
+        assertEquals(500.dp, rule.onNodeWithTag("simulatorHero_lmu_windows").getUnclippedBoundsInRoot().right)
+        assertEquals(520.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().left)
+    }
+
+    @Test
+    fun `未知のIDが渡されたときは先頭のシミュレーターを表示する`() {
+        rule.setContent {
+            SimulatorSelectionScreen(selectedSimulatorId = "unknown", onSimulatorSelected = {}, onDismiss = {})
+        }
+
+        rule.onNodeWithTag("simulatorCard_lmu_windows").assertIsSelected()
     }
 
     @Test
@@ -72,44 +118,42 @@ class SimulatorSelectionScreenTest {
         ).forEach { name ->
             rule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(hasContentDescription(name))
             rule.onNode(hasContentDescription(name)).assertExists()
-            rule.onNode(hasText(name)).assertDoesNotExist()
         }
     }
 
     @Test
-    fun `高さがcompactのときはカード間隔を詰める`() {
+    fun `高さがcompactのときは間隔を詰める`() {
         assertEquals(
             KoDriverSpacing.medium,
-            simulatorCardSpacing(WindowSizeClass(minWidthDp = 800, minHeightDp = 0)),
+            simulatorSelectionSpacing(WindowSizeClass(minWidthDp = 800, minHeightDp = 0)),
         )
         assertEquals(
             KoDriverSpacing.large,
-            simulatorCardSpacing(
+            simulatorSelectionSpacing(
                 WindowSizeClass(minWidthDp = 800, minHeightDp = WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND),
             ),
         )
     }
 
     @Test
-    fun `列数はカードの最小幅を保てる最大数で最低1列`() {
-        val spacing = KoDriverSpacing.large
-        assertEquals(1, simulatorGridColumnCount(0.dp, spacing))
-        assertEquals(1, simulatorGridColumnCount(spacing * 2 + 280.dp, spacing))
-        assertEquals(2, simulatorGridColumnCount(spacing + (280.dp + spacing) * 2, spacing))
-        assertEquals(2, simulatorGridColumnCount(spacing + (280.dp + spacing) * 2 + 100.dp, spacing))
-    }
-
-    @Test
-    fun `プラットフォーム名はWindows版のカードに表示する`() {
+    fun `大きい画像に選択中のシミュレーターの対応OSを表示し切り替えに追従する`() {
         rule.setContent {
             SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
         }
 
-        rule.onAllNodes(hasText("Windows版")).assertCountEquals(3)
+        rule.onAllNodes(hasText("Windows")).assertCountEquals(1)
+        rule.onNodeWithTag("simulatorCard_lmu_windows").assertIsSelected()
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").performClick()
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").assertIsSelected()
+        rule.onNodeWithTag("simulatorHero_gt7_ps5").assertExists()
+        rule.onAllNodes(hasText("PS5")).assertCountEquals(1)
+        rule.onAllNodes(hasText("Windows")).assertCountEquals(0)
     }
 
     @Test
-    fun `カードをタップすると選択して閉じ振動する`() {
+    fun `カードをタップして決定すると選択して閉じ振動する`() {
         val events = mutableListOf<String>()
         val feedback = mutableListOf<HapticFeedbackType>()
         val haptic =
@@ -129,6 +173,9 @@ class SimulatorSelectionScreenTest {
         }
 
         rule.onNode(hasContentDescription("Gran Turismo 7（PS5）")).performClick()
+        rule.waitForIdle()
+        assertEquals(emptyList(), events)
+        rule.onNodeWithTag("simulatorSelectionConfirm").performClick()
         rule.waitForIdle()
 
         assertEquals(listOf("gt7_ps5", "dismiss"), events)

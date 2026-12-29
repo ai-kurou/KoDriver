@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 class AceWindowsGraphicsRepositoryImplsTest {
     private fun makeSource(configureBuffer: (ByteBuffer) -> Unit = {}) =
         AceWindowsGraphicsSharedMemorySource(
-            pollingIntervalMs = 1L,
+            pollingIntervalMs = { 1L },
             reconnectIntervalMs = 1L,
             reader =
                 FakeWindowsSharedMemoryReader(

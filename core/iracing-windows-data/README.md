@@ -15,11 +15,12 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 - `IracingWindowsVehicleApproachPreferences`（`iracing_windows_auto_vehicle_approach_preferences.pb`）: 車両接近の項目ごとの ON/OFF と、継続とみなす秒数。
 - `IracingWindowsVehicleApproachReadoutTextPreferences`（`iracing_windows_auto_vehicle_approach_readout_text_preferences.pb`）: 車両接近の5状況の自由文言。
 - `MyBestLapPreferences`（`iracing_windows_auto_my_best_lap_preferences.pb`）: 自己ベストラップ更新の自由文言。
+- `FfbClippingPreferences`（`iracing_windows_auto_ffb_clipping_preferences.pb`）: FFB クリッピングの自由文言。
 - `IncidentPointPreferences`（`iracing_windows_auto_incident_point_preferences.pb`）: インシデントポイントの自由文言と読み上げる対象。
 - `IracingWindowsRemainingFuelPreferences`（`iracing_windows_auto_remaining_fuel_preferences.pb`）: 燃料残量の残量閾値と自由文言。
 - `IracingWindowsRemainingFuelLapsPreferences`（`iracing_windows_auto_remaining_fuel_laps_preferences.pb`）: 燃料の残り周回数の閾値（周）と自由文言（通常・1周未満）。
 - `IracingWindowsEngineWarningPreferences`（`iracing_windows_auto_engine_warning_preferences.pb`）: エンジン警告4種の ON/OFF と自由文言。
-- `IracingWindowsAutoReadoutSettingsResetter`: 上の9つを既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
+- `IracingWindowsAutoReadoutSettingsResetter`: 上の10個を既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
 - DataStore の共通実装は `:core:datastore` を使い、`captureError` を渡す薄いラッパーを `DataStoreHelpers.kt` に置く（ACE と同じ構成）。
 
 ## 共有メモリ読み取り（JVM）
@@ -33,7 +34,7 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 - `IracingWindowsMapper`: パーサの `IracingWindowsFrame` を `IracingWindowsStatusData` / `IracingWindowsTelemetryData` に変換する。変数が見つからない・型が違う場合は初期値（false・0）にする。
 - `IracingWindowsStatusRepositoryImpl` / `IracingWindowsTelemetryRepositoryImpl`: それぞれ専用のパーサ（変数表のキャッシュを持つ）で変換する。
 - セッション情報（YAML の `sessionInfo`）は読まない。
-- 1ティックごとに共有メモリ全体（約1.1MiB）をヒープへコピーする。iRacing は 60Hz で更新され、ポーリング間隔（100ms）では毎秒最大10回、約11MiB/s になる。負荷が問題になった場合は、最新バッファだけをコピーする reader を別PRで検討する。
+- 1ティックごとに共有メモリ全体（約1.1MiB）をヒープへコピーする。iRacing は 60Hz で更新され、ポーリング間隔が既定の100msなら毎秒最大10回、約11MiB/s になる。設定で間隔を短くすると、その分増える（25msなら毎秒最大40回、約44MiB/s）。負荷が問題になった場合は、最新バッファだけをコピーする reader を別PRで検討する。
 
 ## パーサ（`parser` パッケージ）
 

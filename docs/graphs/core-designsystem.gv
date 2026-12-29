@@ -22,6 +22,7 @@ digraph G {
   ":feature:gt7-ps5-auto-readout-tyre-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-debug-state-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-engine-warning-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-flag-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-incident-point-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -60,6 +61,7 @@ digraph G {
   ":feature:other-overlay-text-size-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-readout-start-sound-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-server-ip-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:other-shared-memory-polling-interval-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-support-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-theme-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:other-voice-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -90,6 +92,7 @@ digraph G {
   ":feature:gt7-ps5-auto-readout-tyre-temperature-detail" -> ":core:designsystem"
   ":feature:gt7-ps5-debug-state-detail" -> ":core:designsystem"
   ":feature:iracing-windows-auto-readout-engine-warning-detail" -> ":core:designsystem"
+  ":feature:iracing-windows-auto-readout-ffb-clipping-detail" -> ":core:designsystem"
   ":feature:iracing-windows-auto-readout-flag-detail" -> ":core:designsystem"
   ":feature:iracing-windows-auto-readout-incident-point-detail" -> ":core:designsystem"
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:designsystem"
@@ -128,6 +131,7 @@ digraph G {
   ":feature:other-overlay-text-size-detail" -> ":core:designsystem"
   ":feature:other-readout-start-sound-detail" -> ":core:designsystem"
   ":feature:other-server-ip-detail" -> ":core:designsystem"
+  ":feature:other-shared-memory-polling-interval-detail" -> ":core:designsystem"
   ":feature:other-support-detail" -> ":core:designsystem"
   ":feature:other-theme-detail" -> ":core:designsystem"
   ":feature:other-voice-detail" -> ":core:designsystem"

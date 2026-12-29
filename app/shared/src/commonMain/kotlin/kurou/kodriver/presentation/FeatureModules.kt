@@ -23,6 +23,7 @@ import kurou.kodriver.feature.gt7ps5autoreadout.tyretemperaturedetail.gt7Ps5Auto
 import kurou.kodriver.feature.gt7ps5debugstatedetail.gt7Ps5DebugStateDetailModule
 import kurou.kodriver.feature.gt7ps5narrator.gt7Ps5NarratorModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.enginewarningdetail.iracingWindowsAutoReadoutEngineWarningDetailModule
+import kurou.kodriver.feature.iracingwindowsautoreadout.ffbclippingdetail.iracingWindowsAutoReadoutFfbClippingDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.flagdetail.iracingWindowsAutoReadoutFlagDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.incidentpointdetail.iracingWindowsAutoReadoutIncidentPointDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.mybestlapdetail.iracingWindowsAutoReadoutMyBestLapDetailModule
@@ -62,6 +63,7 @@ import kurou.kodriver.feature.otheroverlaytextcolordetail.otherOverlayTextColorD
 import kurou.kodriver.feature.otheroverlaytextsizedetail.otherOverlayTextSizeDetailModule
 import kurou.kodriver.feature.otherreadoutstartsounddetail.otherReadoutStartSoundDetailModule
 import kurou.kodriver.feature.otherserveripdetail.otherServerIpDetailModule
+import kurou.kodriver.feature.othersharedmemorypollingintervaldetail.otherSharedMemoryPollingIntervalDetailModule
 import kurou.kodriver.feature.otherthemedetail.otherThemeDetailModule
 import kurou.kodriver.feature.othervoicedetail.otherVoiceDetailModule
 import kurou.kodriver.feature.othervoicepitchdetail.otherVoicePitchDetailModule
@@ -109,6 +111,7 @@ public val featureModules: List<Module> =
         otherOverlayTextSizeDetailModule,
         otherOverlayBackgroundOpacityDetailModule,
         otherMicrophoneCutQuietSoundDetailModule,
+        otherSharedMemoryPollingIntervalDetailModule,
         otherServerIpDetailModule,
         otherConsoleIpDetailModule,
         otherVolumeDetailModule,
@@ -140,6 +143,7 @@ public val featureModules: List<Module> =
         iracingWindowsAutoReadoutEngineWarningDetailModule,
         iracingWindowsAutoReadoutFlagDetailModule,
         iracingWindowsAutoReadoutMyBestLapDetailModule,
+        iracingWindowsAutoReadoutFfbClippingDetailModule,
         iracingWindowsAutoReadoutIncidentPointDetailModule,
         iracingWindowsAutoReadoutRemainingFuelDetailModule,
         iracingWindowsAutoReadoutRemainingFuelLapsDetailModule,

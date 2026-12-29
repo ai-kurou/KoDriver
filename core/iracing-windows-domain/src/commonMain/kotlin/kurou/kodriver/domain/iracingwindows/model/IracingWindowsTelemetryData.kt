@@ -26,4 +26,9 @@ public data class IracingWindowsTelemetryData(
     val fuelLevelLiters: Float,
     /** 変数 `FuelLevelPct`（0〜1）。 */
     val fuelLevelPercent: Float,
+    /**
+     * 変数 `SteeringWheelPctTorque`。FFB の出力が最大に対して占める割合（0〜1、符号なし）。
+     * 旧版のサーバーは配信しないため、受信側は 0 として扱う。
+     */
+    val steeringWheelPctTorque: Float = 0f,
 )

@@ -12,23 +12,27 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-// 共有メモリのポーリング間隔の2倍。これより古い値は、配信が止まっていた間のものとみなす。
-private val MAX_SAMPLE_AGE = 200.milliseconds
+// ポーリング間隔が短くても、シミュレーター側の更新が遅い場合に値を捨てないための下限。
+private val MIN_SAMPLE_AGE = 200.milliseconds
 
 /**
  * バッファを受け取るたびに、そのバッファの値 [current] と、前回の配信以降に [samples] で届いた値のうち
  * 絶対値が最大のものを配信する。ポーリングより短い間隔で読み取った [samples] で、一瞬だけ現れる値を拾う。
- * [samples] から受け取って 200ms を超えた値は捨てる。ポーズ中も同じ値を読み取り続ける場合は新しい値とみなすため、
+ * [samples] から受け取って、[pollingIntervalMs] の2倍（最低 200ms）を超えた値は、配信が止まっていた間のものとみなして捨てる。ポーズ中も同じ値を読み取り続ける場合は新しい値とみなすため、
  * 再開後の最初の配信に含まれることがある。非有限値は、他に値がない場合だけ残す。
  * 下流が止まっている間に古い配信が溜まらないよう、配信はバッファしない。
  */
 public fun Flow<ByteBuffer>.peakAbsoluteValue(
     samples: Flow<Float>,
     timeSource: TimeSource,
+    pollingIntervalMs: () -> Long,
     current: (ByteBuffer) -> Float,
 ): Flow<Float> =
     channelFlow {
         val pending = ConcurrentLinkedQueue<Sample>()
+
+        fun Sample.isExpired(): Boolean =
+            readAt.elapsedNow() > maxOf(MIN_SAMPLE_AGE, (pollingIntervalMs() * 2).milliseconds)
         launch {
             samples.collect { value ->
                 pending.add(Sample(value, timeSource.markNow()))
@@ -50,9 +54,7 @@ public fun Flow<ByteBuffer>.peakAbsoluteValue(
 private class Sample(
     val value: Float,
     val readAt: TimeMark,
-) {
-    fun isExpired(): Boolean = readAt.elapsedNow() > MAX_SAMPLE_AGE
-}
+)
 
 private fun largerAbsolute(
     previous: Float?,

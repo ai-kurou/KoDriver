@@ -169,6 +169,7 @@ class IracingWindowsDebugStateDetailViewModelTest {
                     IracingWindowsDebugStateCardKey.CAR_LEFT_RIGHT,
                     IracingWindowsDebugStateCardKey.ENGINE_WARNING,
                     IracingWindowsDebugStateCardKey.INCIDENT,
+                    IracingWindowsDebugStateCardKey.FFB_CLIPPING,
                 )
             assertEquals(expected, viewModel.uiState.value.cardOrder)
             assertEquals(expected.map { it.name }, cardOrderRepository.order.value)

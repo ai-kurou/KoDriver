@@ -6,9 +6,11 @@ appId: kurou.kodriver
     timeout: 30000
 - tapOn: "LMU (Win)"
 - tapOn: "Gran Turismo 7（PS5）"
+- tapOn: "決定"
 - tapOn: "GT7"
 - scroll
 - tapOn: "Assetto Corsa EVO（Windows版）"
+- tapOn: "決定"
 - tapOn: "自動"
 - assertNotVisible: "Windows版KoDriverへ接続するIPアドレス"
 - tapOn: "手動"

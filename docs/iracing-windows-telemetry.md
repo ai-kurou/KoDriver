@@ -789,11 +789,12 @@ KoDriver サーバーは、共有メモリから次の2つを読み取って Web
 | `bestLapTimeSeconds` | `LapBestLapTime` | 秒。計測前は負の値のまま |
 | `fuelLevelLiters` | `FuelLevel` | L |
 | `fuelLevelPercent` | `FuelLevelPct` | 0〜1 |
+| `steeringWheelPctTorque` | `SteeringWheelPctTorque` | 0〜1（FFB 出力の最大比、符号なし）。旧版のサーバーは配信しないため、受信側は 0 として扱う |
 
 JSON の例（`/ws/iracing_windows/telemetry`）:
 
 ```json
-{"speedMetersPerSecond":50.0,"rpm":6500.0,"gear":3,"lap":4,"lapCompleted":3,"lastLapTimeSeconds":92.5,"bestLapTimeSeconds":91.5,"fuelLevelLiters":42.5,"fuelLevelPercent":0.425}
+{"speedMetersPerSecond":50.0,"rpm":6500.0,"gear":3,"lap":4,"lapCompleted":3,"lastLapTimeSeconds":92.5,"bestLapTimeSeconds":91.5,"fuelLevelLiters":42.5,"fuelLevelPercent":0.425,"steeringWheelPctTorque":0.8}
 ```
 
 ---

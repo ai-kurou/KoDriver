@@ -21,7 +21,7 @@ class LmuWindowsClassCarGapRepositoryImplTest {
         pollingIntervalMs: Long = 1L,
         reconnectIntervalMs: Long = 1L,
     ) = LmuWindowsSharedMemorySource(
-        pollingIntervalMs = pollingIntervalMs,
+        pollingIntervalMs = { pollingIntervalMs },
         reconnectIntervalMs = reconnectIntervalMs,
         reader = reader,
         scope = CoroutineScope(SupervisorJob()),
