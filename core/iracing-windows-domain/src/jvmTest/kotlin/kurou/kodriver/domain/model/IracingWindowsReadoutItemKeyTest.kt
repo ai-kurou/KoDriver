@@ -19,6 +19,29 @@ class IracingWindowsReadoutItemKeyTest {
                 IracingWindowsReadoutItemKey.VehicleApproach.Sustained,
             ).map { it.value },
         )
+        assertEquals("iracing_windows_auto_engine_warning", IracingWindowsReadoutItemKey.EngineWarning.Root.value)
+        assertEquals(Simulator.IracingWindows, iracingWindowsReadoutSpec.simulator)
+        val expectedOrder =
+            listOf<ReadoutItemKey>(
+                IracingWindowsReadoutItemKey.Flag.Root,
+                IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.IncidentPoint.Root,
+                IracingWindowsReadoutItemKey.EngineWarning.Root,
+                IracingWindowsReadoutItemKey.RemainingFuel.Root,
+                IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
+                IracingWindowsReadoutItemKey.MyBestLap.Root,
+                IracingWindowsReadoutItemKey.FfbClipping.Root,
+            )
+        assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
+        assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)
+        assertEquals(
+            IracingWindowsReadoutItemKey.Flag.Root,
+            ReadoutItemKey.fromValue("iracing_windows_auto_flag"),
+        )
+    }
+
+    @Test
+    fun `TopLevelのキーは自動読み上げと開始音とキューの既定値を持つ`() {
         // 自動読み上げ・開始音・キュー（非対応は null）の順。
         assertEquals(
             Triple(true, false, null),
@@ -35,7 +58,7 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(28, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(29, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
@@ -45,6 +68,7 @@ class IracingWindowsReadoutItemKeyTest {
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
                 IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
+                IracingWindowsReadoutItemKey.FfbClipping.Root,
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
         )
@@ -78,6 +102,7 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_remaining_fuel_laps_detail_enabled",
                 "iracing_windows_auto_my_best_lap",
                 "iracing_windows_auto_my_best_lap_detail_enabled",
+                "iracing_windows_auto_ffb_clipping",
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.map { it.value },
         )
@@ -114,23 +139,11 @@ class IracingWindowsReadoutItemKeyTest {
                 Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
             },
         )
-        assertEquals("iracing_windows_auto_engine_warning", IracingWindowsReadoutItemKey.EngineWarning.Root.value)
-        assertEquals(Simulator.IracingWindows, iracingWindowsReadoutSpec.simulator)
-        val expectedOrder =
-            listOf<ReadoutItemKey>(
-                IracingWindowsReadoutItemKey.Flag.Root,
-                IracingWindowsReadoutItemKey.VehicleApproach.Root,
-                IracingWindowsReadoutItemKey.IncidentPoint.Root,
-                IracingWindowsReadoutItemKey.EngineWarning.Root,
-                IracingWindowsReadoutItemKey.RemainingFuel.Root,
-                IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
-                IracingWindowsReadoutItemKey.MyBestLap.Root,
-            )
-        assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
-        assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)
         assertEquals(
-            IracingWindowsReadoutItemKey.Flag.Root,
-            ReadoutItemKey.fromValue("iracing_windows_auto_flag"),
+            Triple(false, false, false),
+            IracingWindowsReadoutItemKey.FfbClipping.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
         )
     }
 

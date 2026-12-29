@@ -69,6 +69,7 @@ class ObserveReadoutStartSoundEnabledStatesUseCaseTest {
                     IracingWindowsReadoutItemKey.IncidentPoint.Root to true,
                     IracingWindowsReadoutItemKey.VehicleApproach.Root to false,
                     IracingWindowsReadoutItemKey.MyBestLap.Root to true,
+                    IracingWindowsReadoutItemKey.FfbClipping.Root to false,
                     IracingWindowsReadoutItemKey.RemainingFuel.Root to true,
                     IracingWindowsReadoutItemKey.RemainingFuelLaps.Root to true,
                     IracingWindowsReadoutItemKey.EngineWarning.Root to true,

@@ -13,4 +13,5 @@ internal fun iracingWindowsItemIcon(itemId: IracingWindowsReadoutItemKey): Symbo
         is IracingWindowsReadoutItemKey.RemainingFuelLaps -> MaterialSymbols.LOCAL_GAS_STATION
         is IracingWindowsReadoutItemKey.EngineWarning -> MaterialSymbols.CAR_REPAIR
         is IracingWindowsReadoutItemKey.IncidentPoint -> MaterialSymbols.REPORT
+        is IracingWindowsReadoutItemKey.FfbClipping -> MaterialSymbols.VIBRATION
     }

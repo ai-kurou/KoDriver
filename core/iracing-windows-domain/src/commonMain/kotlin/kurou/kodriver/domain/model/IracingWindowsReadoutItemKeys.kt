@@ -33,6 +33,7 @@ public val IRACING_WINDOWS_READOUT_ITEM_KEYS: List<ReadoutItemKey> =
         IracingWindowsReadoutItemKey.RemainingFuelLaps.DetailEnabled,
         IracingWindowsReadoutItemKey.MyBestLap.Root,
         IracingWindowsReadoutItemKey.MyBestLap.DetailEnabled,
+        IracingWindowsReadoutItemKey.FfbClipping.Root,
     )
 
 /** 一覧画面の TopLevel 項目と Narrator が共有する読み上げ順序の初期値。 */
@@ -51,6 +52,7 @@ private fun iracingWindowsOrderIndex(key: IracingWindowsReadoutItemKey.TopLevel)
         IracingWindowsReadoutItemKey.RemainingFuel.Root -> 4
         IracingWindowsReadoutItemKey.RemainingFuelLaps.Root -> 5
         IracingWindowsReadoutItemKey.MyBestLap.Root -> 6
+        IracingWindowsReadoutItemKey.FfbClipping.Root -> 7
     }
 
 internal val iracingWindowsReadoutSpec: SimulatorReadoutSpec
