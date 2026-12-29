@@ -100,12 +100,13 @@ class SimulatorSelectionScreenTest {
     }
 
     @Test
-    fun `プラットフォーム名はWindows版のカードに表示する`() {
+    fun `対応OSのチップを各カードに表示する`() {
         rule.setContent {
             SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
         }
 
-        rule.onAllNodes(hasText("Windows版")).assertCountEquals(3)
+        rule.onAllNodes(hasText("Windows")).assertCountEquals(4)
+        rule.onAllNodes(hasText("PS5")).assertCountEquals(1)
     }
 
     @Test
