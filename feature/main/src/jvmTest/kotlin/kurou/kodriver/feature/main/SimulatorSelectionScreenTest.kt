@@ -1,8 +1,11 @@
 package kurou.kodriver.feature.main
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.adaptive.HingeInfo
 import androidx.compose.material3.adaptive.Posture
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -57,6 +60,34 @@ class SimulatorSelectionScreenTest {
 
         assertTrue(rule.onNodeWithTag("simulatorHero_lmu_windows").getUnclippedBoundsInRoot().bottom <= 300.dp)
         assertEquals(300.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun `縦の折り目があるときは大きい画像と一覧を左右に等分する`() {
+        rule.setContent {
+            Box(modifier = Modifier.requiredSize(800.dp, 600.dp)) {
+                SimulatorSelectionScreen(
+                    selectedSimulatorId = "lmu_windows",
+                    onSimulatorSelected = {},
+                    onDismiss = {},
+                    windowPosture =
+                        Posture(
+                            hingeList =
+                                listOf(
+                                    HingeInfo(
+                                        bounds = Rect(left = 400f, top = 0f, right = 400f, bottom = 600f),
+                                        isFlat = true,
+                                        isVertical = true,
+                                        isSeparating = false,
+                                        isOccluding = false,
+                                    ),
+                                ),
+                        ),
+                )
+            }
+        }
+
+        assertEquals(400.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().left)
     }
 
     @Test
