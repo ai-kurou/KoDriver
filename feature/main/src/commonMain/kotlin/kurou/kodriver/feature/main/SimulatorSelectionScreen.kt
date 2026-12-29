@@ -48,12 +48,14 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import androidx.window.core.layout.WindowSizeClass
 import dev.vicart.compose.material.symbols.MaterialSymbols
 import kurou.kodriver.core.designsystem.KoDriverSpacing
@@ -76,8 +78,8 @@ import org.jetbrains.compose.resources.stringResource
 private val SimulatorSelectionMaxWidth = 1200.dp
 private val SimulatorTwoPaneMinWidth = 600.dp
 private const val SIMULATOR_HERO_PANE_WEIGHT = 1.5f
-private const val SIMULATOR_COMPACT_HERO_WEIGHT = 1f
-private const val SIMULATOR_COMPACT_LIST_WEIGHT = 2f
+private const val SIMULATOR_COMPACT_HERO_FRACTION = 0.28f
+private val SimulatorCompactHeroMinHeight = 168.dp
 private const val SIMULATOR_TABLETOP_COLUMNS = 3
 private val SimulatorCardHeight = 76.dp
 private const val SIMULATOR_CARD_LOGO_SIZE_FRACTION = 0.7f
@@ -142,12 +144,14 @@ public fun SimulatorSelectionScreen(
     ) {
         BoxWithConstraints(contentAlignment = Alignment.TopCenter) {
             val width = maxWidth
+            val height = maxHeight
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.widthIn(max = SimulatorSelectionMaxWidth).fillMaxSize(),
             ) {
                 SimulatorSelectionBody(
                     width = width,
+                    height = height,
                     spacing = spacing,
                     windowPosture = windowPosture,
                     onDismiss = onDismiss,
@@ -164,6 +168,7 @@ public fun SimulatorSelectionScreen(
 @Composable
 private fun ColumnScope.SimulatorSelectionBody(
     width: Dp,
+    height: Dp,
     spacing: Dp,
     windowPosture: Posture,
     onDismiss: () -> Unit,
@@ -176,6 +181,8 @@ private fun ColumnScope.SimulatorSelectionBody(
             SimulatorSelectionHeader(onDismiss = onDismiss, spacing = spacing)
             hero(Modifier.weight(1f).padding(start = spacing, end = spacing, bottom = spacing))
         }
+        // 厚みのある折り目の下に一覧が隠れないように、折り目の高さだけ空ける
+        Spacer(modifier = Modifier.height(windowPosture.hingeThickness(isVertical = false)))
         list(SIMULATOR_TABLETOP_COLUMNS, Modifier.weight(1f))
         confirm()
         return
@@ -186,19 +193,28 @@ private fun ColumnScope.SimulatorSelectionBody(
         val heroWeight = if (windowPosture.hingeList.any { it.isVertical }) 1f else SIMULATOR_HERO_PANE_WEIGHT
         Row(modifier = Modifier.weight(1f)) {
             hero(Modifier.weight(heroWeight).padding(start = spacing, bottom = spacing))
+            Spacer(modifier = Modifier.width(windowPosture.hingeThickness(isVertical = true)))
             Column(modifier = Modifier.weight(1f)) {
                 list(1, Modifier.weight(1f))
                 confirm()
             }
         }
     } else {
-        hero(Modifier.weight(SIMULATOR_COMPACT_HERO_WEIGHT).padding(start = spacing, end = spacing))
-        list(1, Modifier.weight(SIMULATOR_COMPACT_LIST_WEIGHT))
+        // 低いウィンドウでも大きい画像の名前が切れないように、最小の高さを確保して一覧側を縮める
+        val heroHeight = max(height * SIMULATOR_COMPACT_HERO_FRACTION, SimulatorCompactHeroMinHeight)
+        hero(Modifier.height(heroHeight).padding(start = spacing, end = spacing))
+        list(1, Modifier.weight(1f))
         confirm()
     }
 }
 
 private fun Posture.hasTabletopHinge(): Boolean = isTabletop && hingeList.any { it.isSeparating && !it.isVertical }
+
+@Composable
+private fun Posture.hingeThickness(isVertical: Boolean): Dp {
+    val bounds = hingeList.firstOrNull { it.isVertical == isVertical }?.bounds ?: return 0.dp
+    return with(LocalDensity.current) { (if (isVertical) bounds.width else bounds.height).toDp() }
+}
 
 /** 高さが Compact（横向きのスマートフォンなど）のときは、縦の余白を詰めるため間隔を小さくする。 */
 internal fun simulatorSelectionSpacing(windowSizeClass: WindowSizeClass): Dp =

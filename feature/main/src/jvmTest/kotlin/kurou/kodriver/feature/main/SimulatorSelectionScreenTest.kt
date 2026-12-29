@@ -35,14 +35,16 @@ class SimulatorSelectionScreenTest {
     @Test
     fun `テーブルトップ姿勢では大きい画像をヒンジより上に一覧を下に置く`() {
         rule.setContent {
-            val hingeTopPx = with(LocalDensity.current) { 300.dp.toPx() }
+            val density = LocalDensity.current
+            val hingeTopPx = with(density) { 300.dp.toPx() }
+            val hingeBottomPx = with(density) { 340.dp.toPx() }
             val posture =
                 Posture(
                     isTabletop = true,
                     hingeList =
                         listOf(
                             HingeInfo(
-                                bounds = Rect(left = 0f, top = hingeTopPx, right = 1000f, bottom = hingeTopPx),
+                                bounds = Rect(left = 0f, top = hingeTopPx, right = 1000f, bottom = hingeBottomPx),
                                 isFlat = false,
                                 isVertical = false,
                                 isSeparating = true,
@@ -59,7 +61,7 @@ class SimulatorSelectionScreenTest {
         }
 
         assertTrue(rule.onNodeWithTag("simulatorHero_lmu_windows").getUnclippedBoundsInRoot().bottom <= 300.dp)
-        assertEquals(300.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().top)
+        assertEquals(340.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().top)
     }
 
     @Test
@@ -75,7 +77,7 @@ class SimulatorSelectionScreenTest {
                             hingeList =
                                 listOf(
                                     HingeInfo(
-                                        bounds = Rect(left = 400f, top = 0f, right = 400f, bottom = 600f),
+                                        bounds = Rect(left = 390f, top = 0f, right = 410f, bottom = 600f),
                                         isFlat = true,
                                         isVertical = true,
                                         isSeparating = false,
@@ -87,7 +89,7 @@ class SimulatorSelectionScreenTest {
             }
         }
 
-        assertEquals(400.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().left)
+        assertEquals(410.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().left)
     }
 
     @Test
