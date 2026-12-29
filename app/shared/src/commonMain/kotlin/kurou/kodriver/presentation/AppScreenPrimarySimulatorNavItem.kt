@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -115,6 +116,7 @@ internal fun AppScreenPrimarySimulatorNavItem(
     selectedSimulatorId: String,
     onClick: () -> Unit,
     compact: Boolean = false,
+    absorbState: SimulatorSelectionAbsorbState = remember { SimulatorSelectionAbsorbState() },
 ) {
     val haptic = LocalHapticFeedback.current
     if (resolvedLayoutType == NavigationSuiteType.NavigationBar) {
@@ -122,7 +124,7 @@ internal fun AppScreenPrimarySimulatorNavItem(
             icon = {
                 AppScreenPrimarySimulatorIcon(
                     simulatorId = selectedSimulatorId,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(24.dp).simulatorAbsorbTarget(absorbState),
                 )
             },
             label = {
@@ -167,7 +169,7 @@ internal fun AppScreenPrimarySimulatorNavItem(
             ) {
                 AppScreenPrimarySimulatorIcon(
                     simulatorId = selectedSimulatorId,
-                    modifier = Modifier.size(PrimarySimulatorRailHeaderIconSize),
+                    modifier = Modifier.size(PrimarySimulatorRailHeaderIconSize).simulatorAbsorbTarget(absorbState),
                 )
                 Spacer(modifier = Modifier.height(MainSpacing.extraSmall))
                 Row(verticalAlignment = Alignment.CenterVertically) {

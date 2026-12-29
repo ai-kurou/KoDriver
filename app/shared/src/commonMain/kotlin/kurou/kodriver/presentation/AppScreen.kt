@@ -5,8 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +40,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,7 +64,6 @@ import kurou.kodriver.feature.main.AppScreenViewModel
 import kurou.kodriver.feature.main.LowVolumeWarningUiState
 import kurou.kodriver.feature.main.LowVolumeWarningViewModel
 import kurou.kodriver.feature.main.MainSpacing
-import kurou.kodriver.feature.main.SimulatorSelectionScreen
 import kurou.kodriver.feature.main.appScreenPrimarySimulatorLabel
 import kurou.kodriver.feature.manualreadoutdetail.ManualReadoutSetDetailContent
 import kurou.kodriver.feature.manualreadoutlist.ManualReadoutContent
@@ -82,11 +81,6 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private const val TAB_FADE_IN_MS = 300
 private const val TAB_FADE_OUT_MS = 200
-private const val SIMULATOR_SELECTION_ENTER_MS = 300
-private const val SIMULATOR_SELECTION_EXIT_MS = 200
-
-/** シミュレーター選択画面がスライドする距離を、画面の高さの何分の一にするか。 */
-private const val SIMULATOR_SELECTION_SLIDE_DIVISOR = 8
 
 /** 下部ナビバー表示時に、ナビバーの直上へ重ねる要素（Snackbar・音声認識チップ）の下余白。 */
 private val NAVIGATION_BAR_OVERLAY_BOTTOM_OFFSET = 96.dp
@@ -503,12 +497,14 @@ private fun AppScreenScaffold(
     speechRecognitionScrollToTopRequest: Int,
 ) {
     var simulatorSelectionVisible by rememberSaveable { mutableStateOf(false) }
+    val absorbState = remember { SimulatorSelectionAbsorbState() }
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .safeDrawingPadding(),
+                .safeDrawingPadding()
+                .onGloballyPositioned { absorbState.containerBounds = it.boundsInRoot() },
     ) {
         NavigationSuiteScaffold(
             modifier = Modifier.hiddenBehindModal(simulatorSelectionVisible),
@@ -518,7 +514,11 @@ private fun AppScreenScaffold(
                 AppScreenPrimarySimulatorNavItem(
                     resolvedLayoutType = resolvedLayoutType,
                     selectedSimulatorId = selectedSimulatorId,
-                    onClick = { simulatorSelectionVisible = true },
+                    onClick = {
+                        absorbState.reset()
+                        simulatorSelectionVisible = true
+                    },
+                    absorbState = absorbState,
                     compact = windowPosture.isTabletop,
                 )
                 AppDestination.entries.forEach { dest ->
@@ -619,34 +619,7 @@ private fun AppScreenScaffold(
             selectedSimulatorId = selectedSimulatorId,
             onSimulatorSelected = onSimulatorSelected,
             onDismiss = { simulatorSelectionVisible = false },
-        )
-    }
-}
-
-@Composable
-private fun SimulatorSelectionOverlay(
-    visible: Boolean,
-    backHandler: AppBackHandler,
-    selectedSimulatorId: String,
-    onSimulatorSelected: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    // タブ内の画面より後に登録して、戻る操作を選択画面で先に受け取る
-    if (visible) backHandler(true, {}, onDismiss)
-    AnimatedVisibility(
-        visible = visible,
-        enter =
-            fadeIn(tween(SIMULATOR_SELECTION_ENTER_MS)) +
-                slideInVertically(tween(SIMULATOR_SELECTION_ENTER_MS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
-        exit =
-            fadeOut(tween(SIMULATOR_SELECTION_EXIT_MS)) +
-                slideOutVertically(tween(SIMULATOR_SELECTION_EXIT_MS)) { it / SIMULATOR_SELECTION_SLIDE_DIVISOR },
-    ) {
-        SimulatorSelectionScreen(
-            selectedSimulatorId = selectedSimulatorId,
-            // 閉じるアニメーション中のタップでは選択を変えない
-            onSimulatorSelected = { if (visible) onSimulatorSelected(it) },
-            onDismiss = onDismiss,
+            absorbState = absorbState,
         )
     }
 }

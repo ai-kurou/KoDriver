@@ -7,6 +7,7 @@ Android / Desktop / Web の各 `app` から共通利用される、アプリ全�
 ## 主要なファイルの役割
 
 - `AppScreen.kt` / `AppScreenEffects.kt`: アプリ全体のトップレベル画面（ボトムナビゲーション、コネクション・TTS・音量警告バナー等の配置）と副作用処理。
+- `SimulatorSelectionOverlay.kt`: シミュレーター選択画面の表示と退場。決定で閉じるときはナビゲーションの選択ボタンへ吸い込まれるように縮み、ボタンのアイコンが弾む。閉じるボタン・戻る操作では下へ流れて消える。
 - `AppNavigationState.kt`: アプリ全体のトップレベルナビゲーション状態。
 - `OtherContent.kt`: 「その他」タブの画面。ViewModel の取得と詳細画面の配線を行い、list/detail の表示（`ListDetailPaneScaffold`）は `:feature:other-list` の `OtherListContent` に任せる。
 - `FeatureModules.kt`: `:feature:*` 各モジュールの Koin モジュールを束ねた `featureModules` リスト。新しい feature モジュールを追加した際はここに追記する。
