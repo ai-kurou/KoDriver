@@ -116,16 +116,17 @@ public fun SimulatorSelectionScreen(
                         onPreview = onPreview,
                         onDismiss = onDismiss,
                     )
+                    confirm()
                 } else {
                     SimulatorSelectionHeader(onDismiss = onDismiss, spacing = spacing)
                     val listModifier = Modifier.weight(1f).fillMaxWidth()
                     if (horizontal) {
-                        SimulatorCardRow(previewId, spacing, windowPosture, onPreview, listModifier)
+                        SimulatorCardRow(previewId, spacing, windowPosture, onPreview, confirm, listModifier)
                     } else {
                         SimulatorCardColumn(previewId, spacing, onPreview, listModifier)
+                        confirm()
                     }
                 }
-                confirm()
             }
         }
     }
@@ -150,7 +151,7 @@ private fun ColumnScope.SimulatorTabletop(
         )
     }
     // 厚みのある折り目の下にカードが隠れないように、折り目の高さだけ空ける
-    Spacer(modifier = Modifier.height(windowPosture.hingeThickness(isVertical = false)))
+    Spacer(modifier = Modifier.height(windowPosture.horizontalHingeThickness()))
     val others = Simulator.entries.filter { it.id != previewId }
     BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
         val cardWidth = (maxWidth - spacing * 2 - KoDriverSpacing.small * (others.size - 1)) / others.size
@@ -174,9 +175,9 @@ private fun ColumnScope.SimulatorTabletop(
 private fun Posture.hasTabletopHinge(): Boolean = isTabletop && hingeList.any { it.isSeparating && !it.isVertical }
 
 @Composable
-private fun Posture.hingeThickness(isVertical: Boolean): Dp {
-    val bounds = hingeList.firstOrNull { it.isVertical == isVertical }?.bounds ?: return 0.dp
-    return with(LocalDensity.current) { (if (isVertical) bounds.width else bounds.height).toDp() }
+private fun Posture.horizontalHingeThickness(): Dp {
+    val bounds = hingeList.first { !it.isVertical }.bounds
+    return with(LocalDensity.current) { bounds.height.toDp() }
 }
 
 /** 高さが Compact（横向きのスマートフォンなど）のときは、縦の余白を詰めるため間隔を小さくする。 */

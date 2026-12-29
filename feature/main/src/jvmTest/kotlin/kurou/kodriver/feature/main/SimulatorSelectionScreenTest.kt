@@ -98,6 +98,7 @@ class SimulatorSelectionScreenTest {
 
         assertEquals(500.dp, rule.onNodeWithTag("simulatorCard_gt7_ps5").getUnclippedBoundsInRoot().right)
         assertEquals(520.dp, rule.onNodeWithTag("simulatorCard_ace_windows").getUnclippedBoundsInRoot().left)
+        assertTrue(rule.onNodeWithTag("simulatorSelectionConfirm").getUnclippedBoundsInRoot().left >= 520.dp)
     }
 
     @Test
@@ -134,6 +135,22 @@ class SimulatorSelectionScreenTest {
         assertEquals(collapsed.height, cardBounds("lmu_windows").height)
     }
 
+    @Test
+    fun `低いウィンドウでは広がったカードが見える位置へ送る`() {
+        rule.setContent {
+            Box(modifier = Modifier.requiredSize(360.dp, 360.dp)) {
+                SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
+            }
+        }
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").performClick()
+        rule.waitForIdle()
+
+        val grid = rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot()
+        assertTrue(cardBounds("gt7_ps5").top >= grid.top)
+        assertTrue(cardBounds("gt7_ps5").bottom <= grid.bottom)
+    }
+
     private fun cardBounds(id: String) = rule.onNodeWithTag("simulatorCard_$id").getUnclippedBoundsInRoot()
 
     @Test
@@ -159,8 +176,10 @@ class SimulatorSelectionScreenTest {
             "Assetto Corsa Rally（Windows版）",
             "iRacing",
         ).forEach { name ->
-            rule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(hasContentDescription(name))
-            rule.onNode(hasContentDescription(name)).assertExists()
+            // 選択中のカードは名前を文字で、ほかは contentDescription で読み上げる
+            val matcher = hasText(name) or hasContentDescription(name)
+            rule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(matcher)
+            rule.onNode(matcher).assertExists()
         }
     }
 
@@ -189,7 +208,6 @@ class SimulatorSelectionScreenTest {
 
         rule.onNodeWithTag("simulatorCard_gt7_ps5").performClick()
 
-        rule.onNodeWithTag("simulatorCard_gt7_ps5").assertIsSelected()
         rule.onNodeWithTag("simulatorCard_gt7_ps5").assertIsSelected()
         rule.onAllNodes(hasText("PS5")).assertCountEquals(1)
         rule.onAllNodes(hasText("Windows")).assertCountEquals(0)

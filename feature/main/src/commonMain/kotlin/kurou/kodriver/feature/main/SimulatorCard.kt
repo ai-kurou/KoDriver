@@ -69,7 +69,8 @@ internal fun SimulatorCard(
                 .testTag("simulatorCard_$simulatorId")
                 .semantics {
                     this.selected = selected
-                    contentDescription = displayName
+                    // 選択中は、対応OSも読み上げられるようにカード内の文字をそのまま使う
+                    if (!selected) contentDescription = displayName
                 },
         shape = if (selected) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.medium,
         border =
