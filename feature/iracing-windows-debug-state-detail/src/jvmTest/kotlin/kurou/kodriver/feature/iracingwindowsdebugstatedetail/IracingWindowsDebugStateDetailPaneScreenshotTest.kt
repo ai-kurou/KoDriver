@@ -35,7 +35,7 @@ class IracingWindowsDebugStateDetailPaneScreenshotTest {
                             IracingWindowsEngineWarningType.OIL_PRESSURE,
                         ),
                     ),
-                telemetry = telemetry(),
+                telemetry = telemetry().copy(steeringWheelPctTorque = 1f),
                 fuelConsumptionLiters = 2.5f,
                 enabledCardKeys = IracingWindowsDebugStateCardKey.entries.toSet(),
             ),

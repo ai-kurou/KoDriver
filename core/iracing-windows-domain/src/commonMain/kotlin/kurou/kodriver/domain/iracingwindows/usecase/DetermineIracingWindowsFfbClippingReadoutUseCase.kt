@@ -25,9 +25,9 @@ public class DetermineIracingWindowsFfbClippingReadoutUseCase {
         )
     }
 
-    private companion object {
+    public companion object {
         /** クリッピングとみなす FFB 出力の割合の下限。 */
-        const val CLIPPING_THRESHOLD = 1.0f
+        public const val CLIPPING_THRESHOLD: Float = 1.0f
     }
 }
 

@@ -1,5 +1,6 @@
 package kurou.kodriver.feature.iracingwindowsdebugstatedetail
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -9,6 +10,7 @@ import androidx.compose.ui.text.TextStyle
 import kurou.kodriver.core.designsystem.DebugStateStatusChip
 import kurou.kodriver.core.designsystem.DebugStateUnavailableContent
 import kurou.kodriver.core.designsystem.KoDriverExtendedColors
+import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.koDriverNumericTextStyle
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
@@ -18,6 +20,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.util.formatBestLapTimeMsOrNull
 import kurou.kodriver.domain.util.formatOneDecimal
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.Res
@@ -36,6 +39,9 @@ import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_oil_pressure
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_oil_temperature
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_engine_warning_water_temperature
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_ffb_clipping_active
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_ffb_clipping_inactive
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_ffb_clipping_strength
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_black
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_blue
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_caution
@@ -273,6 +279,27 @@ internal fun IncidentContent(status: IracingWindowsStatusData?) {
         )
         NumericText(stringResource(Res.string.debug_state_incident_driver, status.driverIncidentCount.toString()))
         NumericText(stringResource(Res.string.debug_state_incident_my, status.myIncidentCount.toString()))
+    }
+}
+
+/** FFB の出力割合（0〜1 を百分率で表示）と、クリッピング中かどうかを表示する。判定の下限は読み上げと同じ。 */
+@Composable
+internal fun FfbClippingContent(telemetry: IracingWindowsTelemetryData?) {
+    if (telemetry == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.small)) {
+        val torque = telemetry.steeringWheelPctTorque
+        if (torque >= DetermineIracingWindowsFfbClippingReadoutUseCase.CLIPPING_THRESHOLD) {
+            DebugStateStatusChip(
+                text = stringResource(Res.string.debug_state_ffb_clipping_active),
+                accent = MaterialTheme.colorScheme.error,
+            )
+        } else {
+            DebugStateStatusChip(text = stringResource(Res.string.debug_state_ffb_clipping_inactive))
+        }
+        NumericText(stringResource(Res.string.debug_state_ffb_clipping_strength, formatOneDecimal(torque * PERCENT)))
     }
 }
 

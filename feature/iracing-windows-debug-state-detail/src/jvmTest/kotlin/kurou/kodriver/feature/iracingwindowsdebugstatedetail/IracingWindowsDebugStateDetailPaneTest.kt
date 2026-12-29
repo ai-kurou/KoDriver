@@ -260,6 +260,29 @@ class IracingWindowsDebugStateDetailPaneTest {
     }
 
     @Test
+    fun `FFBカードは出力割合を表示し100パーセント以上ならクリッピング中にする`() {
+        val state = mutableStateOf(filledUiState(telemetry = telemetry().copy(steeringWheelPctTorque = 0.999f)))
+        rule.setContent {
+            MaterialTheme {
+                Box(modifier = Modifier.requiredSize(1560.dp, 1080.dp)) {
+                    IracingWindowsDebugStateDetailPaneContent(
+                        uiState = state.value.copy(cardOrder = listOf(IracingWindowsDebugStateCardKey.FFB_CLIPPING)),
+                        canNavigateBack = false,
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        rule.onNodeWithText("クリッピングなし").assertExists()
+        rule.onNodeWithText("強度 99.9%").assertExists()
+
+        state.value = filledUiState(telemetry = telemetry().copy(steeringWheelPctTorque = 1f))
+        rule.onNodeWithText("クリッピング中").assertExists()
+        rule.onNodeWithText("強度 100.0%").assertExists()
+    }
+
+    @Test
     fun `Koinモジュールから解決したViewModelで画面を表示する`() {
         val statusRepository = FakeIracingWindowsStatusRepository()
         val telemetryRepository = FakeIracingWindowsTelemetryRepository()

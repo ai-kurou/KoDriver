@@ -11,4 +11,5 @@ public enum class IracingWindowsDebugStateCardKey {
     CAR_LEFT_RIGHT,
     ENGINE_WARNING,
     INCIDENT,
+    FFB_CLIPPING,
 }
