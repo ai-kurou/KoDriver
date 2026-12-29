@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | ゲーム機・SimHubへ接続するIPアドレス（ConsoleIp） | 説明文の下に横並びで「GT7」タグ | 保存済みのIPアドレスとポート（`192.168.1.100:33740` 形式）。未設定は「未設定」 | 記載なし |
 | Windows版KoDriverへ接続するIPアドレス（ServerIp） | 説明文の下に横並びで「LMU」「ACE」「ACR」「iRacing」タグ | 保存済みの接続先IPアドレス。未設定は「未設定」 | 記載なし |
+| 共有メモリの読み出し間隔（SharedMemoryPollingInterval） | デスクトップ版のみ。副テキストの下に「LMU」「ACE」「ACR」「iRacing」タグ | 保存済みの間隔（`100ms` 形式） | なし（詳細ペインは未実装） |
 | 読み上げ音声 | Windows・Android（Androidでも一覧に表示） | 保存済み音声ID。未指定は「システム既定」 | 記載なし |
 | 読み上げ速度 | 読み上げ音声の次 | 「1.0倍」形式（小数1桁） | 速度スライダーとデフォルトへのリセットを備えた詳細ペインへ遷移 |
 | 声の高さ | 読み上げ速度の次（Windows・Android） | 「1.0倍」形式（小数1桁） | 0.5〜2.0倍・0.1刻みのスライダーとリセットを備えた詳細ペインへ遷移 |
@@ -67,7 +68,7 @@ TTS利用不可の案内ダイアログ `TtsUnavailableDialog` と `tts_*` の�
 
 「ローカルネットワークへのアクセス許可」と「マイクの権限」項目の副テキストに「許可済み」または「許可されていません」を表示する。未許可の場合は「タップして許可」も表示する。タップすると、未許可なら権限を要求し（恒久拒否ならアプリの設定画面を開く）、許可済みなら設定画面を開く。要求は `OtherListContent` の `onRequestAccessLocalNetworkPermission`（ローカルネットワーク）・`onRequestRecordAudioPermission`（マイク）で呼び出し側へ委ねる。設定画面からアプリへ戻ると既存の権限再確認により表示を更新する。ローカルネットワークの項目はAndroid 16以降、マイクの項目はAndroid全般で表示する（デスクトップ版では表示しない）。
 
-「Windows版KoDriverへ接続するIPアドレス」（ServerIp）項目に「LMU」「ACE」「ACR」「iRacing」、「ゲーム機・SimHubへ接続するIPアドレス」（ConsoleIp）項目に「GT7」のゲーム名タグを副テキストの下に横並びで表示する（幅が足りなければ折り返す）。シミュレーターの自動切り替え（AutoSwitchSimulator）項目にも ServerIp と同じ「LMU」「ACE」「ACR」「iRacing」のタグを横並びで表示する（プロセス起動の検出対象と同じ）。この項目は副テキストを持たず、タグは見出しの直下に表示する。他の項目にはタグを表示せず、選択中はタグの配色を切り替えて視認性を保つ。
+「Windows版KoDriverへ接続するIPアドレス」（ServerIp）項目に「LMU」「ACE」「ACR」「iRacing」、「ゲーム機・SimHubへ接続するIPアドレス」（ConsoleIp）項目に「GT7」のゲーム名タグを副テキストの下に横並びで表示する（幅が足りなければ折り返す）。シミュレーターの自動切り替え（AutoSwitchSimulator）項目にも ServerIp と同じ「LMU」「ACE」「ACR」「iRacing」のタグを横並びで表示する（プロセス起動の検出対象と同じ）。この項目は副テキストを持たず、タグは見出しの直下に表示する。共有メモリの読み出し間隔（SharedMemoryPollingInterval）項目にも同じタグを副テキストの下に表示する。他の項目にはタグを表示せず、選択中はタグの配色を切り替えて視認性を保つ。
 
 「情報」の後ろ（一覧の最下部）に「データ・ログ」カテゴリを表示し、「ログを表示」「自動タブの設定を初期化」「手動タブの設定を初期化」「ログを全て削除」をこの順に配置する。「ログを全て削除」はタップすると確認ダイアログを表示し、確認後にすべてのシミュレーターのログを削除する。選択状態や詳細ペインは変わらない。削除中は二重実行を防ぎ、成功・失敗をスナックバーで通知する。削除フローの状態・操作は `OtherListResetFlow` が管理し、実処理は `suspend () -> Unit` として渡される（ログ削除・自動タブ初期化・手動タブ初期化の3つを用途別インスタンスとして生成）。`OtherListViewModel` は `viewModelScope` で操作を実行する。
 
@@ -79,7 +80,9 @@ TTS利用不可の案内ダイアログ `TtsUnavailableDialog` と `tts_*` の�
 
 OS起動時自動起動の状態取得・変更と表示状態は `OtherListStartupRegistrationFlow` が管理し、`OtherListViewModel` は `viewModelScope` で操作を起動する。自動起動がONでもWindowsの設定（タスクマネージャーの「スタートアップ アプリ」など）で無効にされている場合は、スイッチをONのままにして項目の副テキストに理由と直し方を `error` 色で表示する。状態は画面の再開のたびに読み直す。Windows側の設定は書き換えない。
 
-「接続設定」カテゴリの末尾に表示するシミュレーターの自動切り替え（`OtherListItemType.AutoSwitchSimulator`）は `OtherListDeviceSettingsFlow` が `AutoSwitchSimulatorEnabledPreferencesRepository` 経由で観測・保存する（既定はオン）。シミュレーターのプロセス起動を検出できるのは Windows デスクトップ版だけで、Android 版はサーバーが `/ws/launched_simulator` で配信する起動を受け取って切り替える（サーバー未接続の間は何も起きない）。実際の切り替えは `:feature:main` の `AppScreenViewModel` が行い、この設定が有効なときだけ起動したシミュレーターを選択する。
+「接続設定」カテゴリに表示するシミュレーターの自動切り替え（`OtherListItemType.AutoSwitchSimulator`）は `OtherListDeviceSettingsFlow` が `AutoSwitchSimulatorEnabledPreferencesRepository` 経由で観測・保存する（既定はオン）。シミュレーターのプロセス起動を検出できるのは Windows デスクトップ版だけで、Android 版はサーバーが `/ws/launched_simulator` で配信する起動を受け取って切り替える（サーバー未接続の間は何も起きない）。実際の切り替えは `:feature:main` の `AppScreenViewModel` が行い、この設定が有効なときだけ起動したシミュレーターを選択する。
+
+「接続設定」カテゴリの末尾に表示する共有メモリの読み出し間隔（`OtherListItemType.SharedMemoryPollingInterval`）はデスクトップ版だけの項目で、保存済みの間隔を `OtherListConnectionFlow` が `SharedMemoryPollingIntervalPreferencesRepository` 経由で観測して「100ms」形式で表示する。詳細ペインは未実装で、タップしても選択状態は変わらない。
 
 TTS利用可否の判定と一覧案内項目・警告表示への反映は `OtherListTtsAvailabilityFlow` が管理し、判定処理のライフサイクルは呼び出し元の `viewModelScope` に従う。状態は `OtherListFlow` が `OtherListUiState` へ合成する。
 

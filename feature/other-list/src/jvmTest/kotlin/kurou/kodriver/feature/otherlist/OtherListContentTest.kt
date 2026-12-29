@@ -231,6 +231,28 @@ class OtherListContentTest {
         assertFalse(detailDisplayed)
     }
 
+    // 呼び出すと、開いている詳細を閉じたときのフォーカスの戻り先がこの行へ移ってしまう
+    @Test
+    fun `共有メモリの読み出し間隔をタップしても選択を通知しない`() {
+        var selected = false
+        rule.setContent {
+            OtherListContent(
+                uiState = OtherListUiState(items = listOf(OtherListItemType.SharedMemoryPollingInterval)),
+                onItemSelected = { selected = true },
+                onClearSelectedItem = {},
+                scaffoldDirective = singlePaneDirective,
+                windowSizeClass = compactWindowSizeClass,
+                backHandler = { _, _, _ -> },
+                detailContent = { _, _, _, _, _, _ -> },
+            )
+        }
+
+        rule.onNodeWithText("共有メモリの読み出し間隔").performTouchInput { click() }
+        rule.waitForIdle()
+
+        assertFalse(selected)
+    }
+
     @Test
     fun `ウェイクワードホットキーをタップすると選択して詳細ペインへ遷移する`() {
         var selectedItem by mutableStateOf<OtherListItemType?>(null)

@@ -125,6 +125,9 @@ private fun handleOtherItemClick(
         OtherListItemType.License,
         OtherListItemType.DebugState,
         -> onItemSelected(itemType)
+
+        // 詳細ペインは未実装。選択を通知すると、開いている詳細を閉じたときのフォーカスの戻り先が変わる。
+        OtherListItemType.SharedMemoryPollingInterval -> Unit
     }
 }
 

@@ -80,6 +80,7 @@ class OtherListItemTypeTest {
                 OtherListItemType.ServerIp,
                 OtherListItemType.ConsoleIp,
                 OtherListItemType.AutoSwitchSimulator,
+                OtherListItemType.SharedMemoryPollingInterval,
                 OtherListItemType.TtsEngineMissing,
                 OtherListItemType.TtsLanguageDataMissing,
                 OtherListItemType.WindowsSpeechUnavailable,
@@ -126,6 +127,7 @@ class OtherListItemTypeTest {
                 OtherListItemType.ServerIp,
                 OtherListItemType.ConsoleIp,
                 OtherListItemType.AutoSwitchSimulator,
+                OtherListItemType.SharedMemoryPollingInterval,
             ),
             OtherListItemType.entries.filterIsInstance<OtherListItemType.ConnectionSettings>().toSet(),
         )
