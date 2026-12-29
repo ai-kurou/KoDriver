@@ -16,12 +16,65 @@ cd "${REPO_ROOT}"
 LOG_FILE="/tmp/kodriver-nightly-todo-$(date '+%Y%m%d_%H%M%S').log"
 exec >> "${LOG_FILE}" 2>&1
 
-REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 LOG_PREFIX="[nightly-todo-local]"
 
 log() {
   echo "${LOG_PREFIX} $(date '+%Y-%m-%d %H:%M:%S') $*"
 }
+
+# 異常終了とスキップを、macOS の通知と GitHub Issue（未クローズの1件を作成または追記）で知らせる。
+# Issue は公開されるため、ローカルの絶対パスやログの内容は載せない。
+FAILURE_ISSUE_TITLE="夜間調査バッチが失敗またはスキップしています"
+notify_failure() {
+  local reason="$1" body number
+  osascript -e 'on run argv' \
+    -e 'display notification (item 1 of argv) with title "KoDriver 夜間調査"' \
+    -e 'end run' "${reason}" || log "macOSの通知に失敗しました。"
+
+  if [ -z "${REPO}" ]; then
+    log "リポジトリ名を取得できていないため、失敗通知のIssueは作成しません。"
+    return
+  fi
+  body="$(date '+%Y-%m-%d %H:%M:%S') ${reason}
+
+詳細は実行したMacの /tmp/${LOG_FILE##*/} を確認してください。解消したらこのIssueを閉じてください。"
+  # 一覧を取得できない場合は、重複起票を避けるため何もしない。
+  if ! number="$(gh issue list --repo "${REPO}" --state open --search "in:title ${FAILURE_ISSUE_TITLE}" \
+    --json number,title --jq "map(select(.title == \"${FAILURE_ISSUE_TITLE}\")) | .[0].number // empty")"; then
+    log "失敗通知のIssueを検索できませんでした。"
+    return
+  fi
+  if [ -n "${number}" ]; then
+    gh issue comment "${number}" --repo "${REPO}" --body "${body}" || log "失敗通知のIssueに追記できませんでした。"
+  else
+    gh issue create --repo "${REPO}" --title "${FAILURE_ISSUE_TITLE}" --body "${body}" || log "失敗通知のIssueを作成できませんでした。"
+  fi
+}
+
+# set -e による途中終了も捕捉するため、失敗しうる処理より前に trap を設定する。
+# シグナル用の trap は、実行中の子プロセスが終わるまで遅延するため設定しない（EXIT だけならすぐに実行される）。
+# macOS 標準の bash 3.2 は set -u のエラー時に $? が 0 になることがあるため、完了は COMPLETED で判定する。
+REPO=""
+COMPLETED=0
+WORKTREE_CREATED=0
+FAILURE_REASON=""
+on_exit() {
+  local status=$?
+  set +e
+  # 前回の実行が残したワークツリーは消さないよう、この実行で作成した場合だけ削除する。
+  if [ "${WORKTREE_CREATED}" -eq 1 ]; then
+    cd "${REPO_ROOT}"
+    git worktree remove --force "${WORKTREE_DIR}" 2>/dev/null
+  fi
+  if [ "${COMPLETED}" -ne 1 ] || [ "${status}" -ne 0 ]; then
+    [ "${status}" -ne 0 ] || status=1
+    notify_failure "${FAILURE_REASON:-途中で異常終了しました（終了コード: ${status}）。}"
+  fi
+  exit "${status}"
+}
+trap on_exit EXIT
+
+REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 
 JST_DATE="$(TZ=Asia/Tokyo date +%Y-%m-%d)"
 JST_WEEKDAY="$(TZ=Asia/Tokyo LC_ALL=C date +%A)"
@@ -35,15 +88,12 @@ git fetch origin main
 
 if git worktree list --porcelain | grep -qx "worktree ${WORKTREE_DIR}"; then
   log "ワークツリー ${WORKTREE_DIR} は既に存在します。前回の実行が残っている可能性があるためスキップします。"
+  FAILURE_REASON="ワークツリー .claude/worktrees/nightly-todo-run が残っているためスキップしました。実行中の夜間調査がないことを確認して git worktree remove --force で削除してください。"
   exit 1
 fi
 
 git worktree add --detach "${WORKTREE_DIR}" origin/main
-
-cleanup() {
-  git worktree remove --force "${WORKTREE_DIR}" 2>/dev/null || true
-}
-trap cleanup EXIT
+WORKTREE_CREATED=1
 
 # preSubmitChecks と同様、Gradleが必要な火・水曜のために sdk.dir のみ複製する（署名鍵の秘匿情報は渡さない）。
 if [ -f "${REPO_ROOT}/local.properties" ]; then
@@ -168,6 +218,7 @@ if [ "${exit_code}" -ne 0 ] || ! jq -e -s '
         and (.body | type == "string" and length > 0)))))
 ' "${DIAG_DIR}/response.json" > /dev/null; then
   log "夜間調査が完了しませんでした（CLI終了コード: ${exit_code}）。診断: ${DIAG_DIR}"
+  FAILURE_REASON="夜間調査が完了しませんでした（CLI終了コード: ${exit_code}）。"
   exit 1
 fi
 
@@ -175,6 +226,7 @@ fi
 changed_files="$(git status --porcelain | awk '{print $2}' | grep -v '^local\.properties$' || true)"
 if [ -n "${changed_files}" ]; then
   log "想定外のファイル変更を検出したため起票しません: ${changed_files}"
+  FAILURE_REASON="想定外のファイル変更を検出したため起票しませんでした。"
   exit 1
 fi
 
@@ -195,4 +247,8 @@ done < <(jq -c '.structured_output.issues[]' "${DIAG_DIR}/response.json")
 
 jq -r '.structured_output.summary' "${DIAG_DIR}/response.json" > "${DIAG_DIR}/summary.md"
 log "夜間調査が完了しました（起票 ${created} 件）。サマリー: ${DIAG_DIR}/summary.md"
+if [ "${failed}" -ne 0 ]; then
+  FAILURE_REASON="一部のIssueの起票に失敗しました。"
+fi
+COMPLETED=1
 exit "${failed}"
