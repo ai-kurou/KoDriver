@@ -15,6 +15,16 @@ class ReadoutBackgroundImageTest {
     }
 
     @Test
+    fun `高さを埋める指定のときの一辺は描画領域の高さ以上になる`() {
+        // 幅基準 720 * 0.55 = 396 < 高さ 405 のため高さまで広がる（白い帯が出ない）
+        assertEquals(405f, rightAlignedBackgroundImageSide(width = 720f, height = 405f, fillHeight = true))
+        // 指定なしは従来どおり幅基準の一辺
+        assertEquals(396f, rightAlignedBackgroundImageSide(width = 720f, height = 405f, fillHeight = false))
+        // 幅基準の一辺 220 がすでに高さ 200 以上なら、高さ指定でも変わらない
+        assertEquals(220f, rightAlignedBackgroundImageSide(width = 400f, height = 200f, fillHeight = true))
+    }
+
+    @Test
     fun `背景画像が1枚の領域幅は一辺と同じになる`() {
         assertEquals(backgroundImageSide(400f, 200f), backgroundImagesWidth(400f, 200f, 1))
     }

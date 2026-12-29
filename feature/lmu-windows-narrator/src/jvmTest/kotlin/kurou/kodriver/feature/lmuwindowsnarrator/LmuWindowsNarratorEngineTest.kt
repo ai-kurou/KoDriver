@@ -23,8 +23,8 @@ import kurou.kodriver.domain.engine.LmuWindowsOverheating
 import kurou.kodriver.domain.engine.LmuWindowsPartDetached
 import kurou.kodriver.domain.engine.LmuWindowsPitTimingWarning
 import kurou.kodriver.domain.engine.LmuWindowsRemainingVirtualEnergyWarning
-import kurou.kodriver.domain.engine.LmuWindowsTyreCold
 import kurou.kodriver.domain.engine.LmuWindowsTyreDetached
+import kurou.kodriver.domain.engine.LmuWindowsTyreLow
 import kurou.kodriver.domain.engine.LmuWindowsTyreOverheat
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -153,7 +153,7 @@ class LmuWindowsNarratorEngineTest {
                     { it is LmuWindowsTyreOverheat },
                     listOf(LmuWindowsTyreOverheat(100, WheelIndex.FRONT_LEFT)),
                 ),
-                CustomCase("低温警告", { it is LmuWindowsTyreCold }, listOf(LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT))),
+                CustomCase("低温警告", { it is LmuWindowsTyreLow }, listOf(LmuWindowsTyreLow(60, WheelIndex.FRONT_LEFT))),
                 CustomCase(
                     "オーバーヒート",
                     { it is LmuWindowsOverheating },

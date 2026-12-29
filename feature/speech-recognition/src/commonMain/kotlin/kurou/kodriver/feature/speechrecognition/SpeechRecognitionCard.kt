@@ -68,18 +68,18 @@ import org.jetbrains.compose.resources.stringResource
 private val HISTORY_MAX_HEIGHT = 120.dp
 
 /** 認識履歴の新しい行の出現アニメーション時間(ミリ秒)。フェードと縦方向の展開で別々に指定する。 */
-private const val RECOGNIZED_ROW_FADE_MILLIS = 180
-private const val HISTORY_ENTER_MILLIS = 300
-private const val HISTORY_EXIT_MILLIS = 200
-private const val RECOGNIZED_ROW_EXPAND_MILLIS = 220
+private const val RECOGNIZED_ROW_FADE_MS = 180
+private const val HISTORY_ENTER_MS = 300
+private const val HISTORY_EXIT_MS = 200
+private const val RECOGNIZED_ROW_EXPAND_MS = 220
 
 /** 入力音量ゲージの高さ。 */
 private val LEVEL_GAUGE_HEIGHT = 12.dp
 
 /** 入力音量ゲージの値変化を滑らかに見せるためのアニメーション時間(ミリ秒)。 */
-private const val MIC_TINT_ANIMATION_MILLIS = 200
-private const val STATUS_CROSSFADE_MILLIS = 200
-private const val LEVEL_ANIMATION_MILLIS = 100
+private const val MIC_TINT_ANIMATION_MS = 200
+private const val STATUS_CROSSFADE_MS = 200
+private const val LEVEL_ANIMATION_MS = 100
 
 /** 閾値の線の太さと、バーの上下へはみ出す長さ。 */
 private val LEVEL_THRESHOLD_LINE_WIDTH = 2.dp
@@ -151,7 +151,7 @@ private fun SpeechRecognitionCardContent(
             lastLevel?.let { level ->
                 val animatedLevel by animateFloatAsState(
                     targetValue = level,
-                    animationSpec = tween(durationMillis = LEVEL_ANIMATION_MILLIS),
+                    animationSpec = tween(durationMillis = LEVEL_ANIMATION_MS),
                 )
                 LevelGauge(
                     level = animatedLevel,
@@ -164,8 +164,8 @@ private fun SpeechRecognitionCardContent(
         // 退場アニメーション中も中身が空にならないよう、消える直前の内容のまま表示する
         CapturedAnimatedVisibility(
             visible = hasHistory,
-            enter = fadeIn(tween(HISTORY_ENTER_MILLIS)) + expandVertically(tween(HISTORY_ENTER_MILLIS)),
-            exit = fadeOut(tween(HISTORY_EXIT_MILLIS)) + shrinkVertically(tween(HISTORY_EXIT_MILLIS)),
+            enter = fadeIn(tween(HISTORY_ENTER_MS)) + expandVertically(tween(HISTORY_ENTER_MS)),
+            exit = fadeOut(tween(HISTORY_EXIT_MS)) + shrinkVertically(tween(HISTORY_EXIT_MS)),
         ) {
             SpeechRecognitionHistory(partialText = uiState.partialText, recognized = uiState.recognized)
         }
@@ -187,7 +187,7 @@ private fun SpeechRecognitionCardHeader(uiState: SpeechRecognitionUiState) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
             label = "speechRecognitionMicTint",
-            animationSpec = tween(durationMillis = MIC_TINT_ANIMATION_MILLIS),
+            animationSpec = tween(durationMillis = MIC_TINT_ANIMATION_MS),
         )
         KoDriverSymbol(icon = MaterialSymbols.MIC, contentDescription = null, tint = micTint)
         Column(modifier = Modifier.weight(1f)) {
@@ -199,7 +199,7 @@ private fun SpeechRecognitionCardHeader(uiState: SpeechRecognitionUiState) {
             // 待機中・聞き取り中・認識失敗などの切り替わりが唐突に見えないよう、状態の文言をクロスフェードする
             Crossfade(
                 targetState = uiState.displayStatus,
-                animationSpec = tween(durationMillis = STATUS_CROSSFADE_MILLIS),
+                animationSpec = tween(durationMillis = STATUS_CROSSFADE_MS),
                 label = "speechRecognitionStatus",
             ) { status ->
                 Text(
@@ -281,8 +281,8 @@ private fun RecognizedRowEntry(
     AnimatedVisibility(
         visibleState = visibleState,
         enter =
-            fadeIn(tween(RECOGNIZED_ROW_FADE_MILLIS)) +
-                expandVertically(tween(RECOGNIZED_ROW_EXPAND_MILLIS), expandFrom = Alignment.Top),
+            fadeIn(tween(RECOGNIZED_ROW_FADE_MS)) +
+                expandVertically(tween(RECOGNIZED_ROW_EXPAND_MS), expandFrom = Alignment.Top),
     ) {
         content()
     }

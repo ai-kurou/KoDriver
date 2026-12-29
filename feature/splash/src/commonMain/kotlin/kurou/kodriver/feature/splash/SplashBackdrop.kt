@@ -93,7 +93,7 @@ private fun Modifier.photoBackground(
     if (portrait) {
         bottomAlignedBackgroundImage(photo, fadeColor)
     } else {
-        rightAlignedBackgroundImage(photo, fadeColor)
+        rightAlignedBackgroundImage(photo, fadeColor, fillHeight = true)
     }
 
 /**

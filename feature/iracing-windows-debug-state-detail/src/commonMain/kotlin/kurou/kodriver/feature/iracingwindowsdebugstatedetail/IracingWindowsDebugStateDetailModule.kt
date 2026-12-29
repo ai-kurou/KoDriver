@@ -5,6 +5,7 @@ import kurou.kodriver.domain.debug.usecase.ObserveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.debug.usecase.RequestDebugReadoutUseCase
 import kurou.kodriver.domain.debug.usecase.ResolveDebugStateCardOrderUseCase
 import kurou.kodriver.domain.debug.usecase.SaveDebugStateCardOrderUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelLapsReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.model.Simulator
 import org.koin.core.module.Module
@@ -19,9 +20,10 @@ import org.koin.dsl.module
 public val iracingWindowsDebugStateDetailModule: Module =
     module {
         viewModel {
-            IracingWindowsDebugStateDetailViewModel(get(), get(), get(named(Simulator.IracingWindows.id)), get())
+            IracingWindowsDebugStateDetailViewModel(get(), get(), get(named(Simulator.IracingWindows.id)), get(), get())
         }
         factory { RequestDebugReadoutUseCase(get()) }
+        factory { DetermineIracingWindowsRemainingFuelLapsReadoutUseCase() }
         factory { ObserveIracingWindowsTelemetryUseCase(get()) }
         factory(named(Simulator.IracingWindows.id)) {
             DebugStateCardOrderUseCases(

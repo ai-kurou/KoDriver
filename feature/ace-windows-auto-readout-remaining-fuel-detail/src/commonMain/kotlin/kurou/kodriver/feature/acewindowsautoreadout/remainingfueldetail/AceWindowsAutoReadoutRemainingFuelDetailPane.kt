@@ -22,9 +22,9 @@ import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MAX
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MIN
+import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
+import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MAX
+import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MIN
 import kurou.kodriver.domain.acewindows.model.findUnknownAceWindowsRemainingFuelReadoutPlaceholders
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.acewindowsautoreadout.remainingfueldetail.generated.resources.Res
@@ -47,8 +47,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 
-private const val THRESHOLD_MIN = ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MIN.toFloat()
-private const val THRESHOLD_MAX = ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_MAX.toFloat()
+private const val THRESHOLD_MIN = ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MIN.toFloat()
+private const val THRESHOLD_MAX = ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_MAX.toFloat()
 
 /**
  * AceWindowsAutoReadoutRemainingFuelDetail の画面を表示する Composable。
@@ -100,7 +100,7 @@ internal fun AceWindowsAutoReadoutRemainingFuelDetailPaneContent(
                         maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
                         isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
                         onTextChanged = onReadoutTextChanged,
-                        onPreviewClick = { onReadoutTextPreviewClicked(it, uiState.thresholdPercentage) },
+                        onPreviewClick = { onReadoutTextPreviewClicked(it, uiState.thresholdPercent) },
                         placeholder = ACE_WINDOWS_REMAINING_FUEL_PERCENT_PLACEHOLDER,
                         insertLabel = stringResource(Res.string.remaining_fuel_percent_insert),
                         placeholderHint = stringResource(Res.string.remaining_fuel_percent_placeholder_hint),
@@ -127,15 +127,15 @@ internal fun AceWindowsAutoReadoutRemainingFuelDetailPaneContent(
                     DetailPaneBodyText(
                         text =
                             stringResource(Res.string.remaining_fuel_threshold_description)
-                                .formatSliderLabel(uiState.thresholdPercentage),
+                                .formatSliderLabel(uiState.thresholdPercent),
                     )
                     ThresholdSlider(
-                        value = uiState.thresholdPercentage.toFloat(),
+                        value = uiState.thresholdPercent.toFloat(),
                         valueRange = THRESHOLD_MIN..THRESHOLD_MAX,
                         steps = (THRESHOLD_MAX - THRESHOLD_MIN).toInt() - 1,
                         labelFormatter = { thresholdLabelTemplate.formatSliderLabel(it.roundToInt()) },
                         onValueChangeFinished = { onThresholdChanged(it.roundToInt()) },
-                        defaultValue = ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT.toFloat(),
+                        defaultValue = ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT.toFloat(),
                         onResetToDefault = onThresholdReset,
                         resetContentDescription = stringResource(Res.string.remaining_fuel_threshold_reset),
                     )

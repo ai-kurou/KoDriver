@@ -153,10 +153,10 @@ class LmuWindowsObserveReadoutTextUseCasesTest {
         )
 
         assertObserves<LmuWindowsTyreTemperatureReadoutTextPreferencesRepository>(
-            useCaseName = "ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase",
+            useCaseName = "ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase",
             expected = "タイヤが冷えています",
-            observe = { observeColdReadoutText() },
-            useCase = { ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase(it)() },
+            observe = { observeLowReadoutText() },
+            useCase = { ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase(it)() },
         )
     }
 

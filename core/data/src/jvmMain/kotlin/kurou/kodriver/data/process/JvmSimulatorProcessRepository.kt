@@ -17,7 +17,7 @@ import kurou.kodriver.domain.repository.SimulatorProcessRepository
 internal class JvmSimulatorProcessRepository(
     private val runningProcessNames: () -> Set<String> = ::listRunningProcessNames,
     private val processNames: Map<Simulator, Set<String>> = SIMULATOR_PROCESS_NAMES,
-    private val pollIntervalMillis: Long = POLL_INTERVAL_MILLIS,
+    private val pollIntervalMillis: Long = POLL_INTERVAL_MS,
 ) : SimulatorProcessRepository {
     override fun observeLaunchedSimulators(): Flow<Simulator> =
         flow {
@@ -36,7 +36,7 @@ internal class JvmSimulatorProcessRepository(
     }
 
     internal companion object {
-        const val POLL_INTERVAL_MILLIS: Long = 3_000L
+        const val POLL_INTERVAL_MS: Long = 3_000L
 
         /** 実行ファイル名（小文字）。実機での確認が必要な暫定値を含む。 */
         val SIMULATOR_PROCESS_NAMES: Map<Simulator, Set<String>> =

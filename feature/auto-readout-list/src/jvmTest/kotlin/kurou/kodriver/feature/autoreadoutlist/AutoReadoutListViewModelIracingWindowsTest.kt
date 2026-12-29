@@ -53,7 +53,7 @@ class AutoReadoutListViewModelIracingWindowsTest {
     }
 
     @Test
-    fun `iracing_windowsはフラッグと車両接近と燃料残量と自己ベストラップを表示してスイッチを保存し選択できる`() =
+    fun `iracing_windowsはフラッグと車両接近とインシデントポイントと燃料残量と燃料残り周回数と自己ベストラップを表示してスイッチを保存し選択できる`() =
         runTest {
             val key = IracingWindowsReadoutItemKey.Flag.Root
             every { simulatorRepository.selectedSimulator() } returns
@@ -78,8 +78,10 @@ class AutoReadoutListViewModelIracingWindowsTest {
                 listOf<ReadoutItemKey>(
                     key,
                     IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                    IracingWindowsReadoutItemKey.IncidentPoint.Root,
                     IracingWindowsReadoutItemKey.EngineWarning.Root,
                     IracingWindowsReadoutItemKey.RemainingFuel.Root,
+                    IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                     IracingWindowsReadoutItemKey.MyBestLap.Root,
                 ),
                 viewModel.uiState.first().items,

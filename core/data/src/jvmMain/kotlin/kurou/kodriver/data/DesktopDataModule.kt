@@ -7,7 +7,7 @@ import kurou.kodriver.data.manualreadout.InMemoryManualReadoutItemRequestReposit
 import kurou.kodriver.data.manualreadout.InMemoryManualReadoutItemSpokenRepository
 import kurou.kodriver.data.manualreadout.InMemoryManualReadoutRequestRepository
 import kurou.kodriver.data.manualreadout.InMemorySpeechPlaybackStateRepository
-import kurou.kodriver.data.manualreadout.InMemorySpeechRecognitionEnabledRepository
+import kurou.kodriver.data.manualreadout.InMemorySpeechRecognitionStateRepository
 import kurou.kodriver.data.manualreadout.InMemorySpeechRecognitionTranscriptRepository
 import kurou.kodriver.data.preferences.JvmDynamicColorEnabledRepository
 import kurou.kodriver.data.preferences.JvmHapticFeedbackEnabledRepository
@@ -82,7 +82,7 @@ import kurou.kodriver.domain.repository.VoicePreferencesRepository
 import kurou.kodriver.domain.repository.VoiceSpeedPreferencesRepository
 import kurou.kodriver.domain.serverconnection.repository.AccessLocalNetworkPermissionRepository
 import kurou.kodriver.domain.serverconnection.repository.ConsoleAddressPreferencesRepository
-import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabledRepository
+import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionStateRepository
 import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionTranscriptRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyPreferencesRepository
 import org.koin.core.module.Module
@@ -137,7 +137,7 @@ private fun desktopDataModuleInMemoryRepositories() =
         single<ManualReadoutItemRequestRepository> { InMemoryManualReadoutItemRequestRepository() }
         single<ManualReadoutItemSpokenRepository> { InMemoryManualReadoutItemSpokenRepository() }
         single<SpeechPlaybackStateRepository> { InMemorySpeechPlaybackStateRepository() }
-        single<SpeechRecognitionEnabledRepository> { InMemorySpeechRecognitionEnabledRepository() }
+        single<SpeechRecognitionStateRepository> { InMemorySpeechRecognitionStateRepository() }
         single<SpeechRecognitionTranscriptRepository> { InMemorySpeechRecognitionTranscriptRepository() }
     }
 

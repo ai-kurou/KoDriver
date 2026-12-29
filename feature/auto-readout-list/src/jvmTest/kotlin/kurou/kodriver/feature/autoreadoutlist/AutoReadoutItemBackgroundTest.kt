@@ -49,6 +49,7 @@ class AutoReadoutItemBackgroundTest {
                         AceWindowsReadoutItemKey.RemainingFuel.Root,
                         AceWindowsReadoutItemKey.RemainingFuelLaps.Root,
                         IracingWindowsReadoutItemKey.RemainingFuel.Root,
+                        IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                     ),
                 ReadoutBackground.VIRTUAL_ENERGY to listOf(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root),
                 ReadoutBackground.VEHICLE_APPROACH to
@@ -56,7 +57,8 @@ class AutoReadoutItemBackgroundTest {
                         LmuWindowsReadoutItemKey.VehicleApproach.Root,
                         AceWindowsReadoutItemKey.VehicleApproach.Root,
                     ),
-                ReadoutBackground.PIT_TIMING to listOf(LmuWindowsReadoutItemKey.PitTiming.Root),
+                ReadoutBackground.PIT_TIMING to
+                    listOf(LmuWindowsReadoutItemKey.PitTiming.Root, IracingWindowsReadoutItemKey.IncidentPoint.Root),
                 ReadoutBackground.VEHICLE_FAILURE to
                     listOf(
                         LmuWindowsReadoutItemKey.VehicleDamage.Root,

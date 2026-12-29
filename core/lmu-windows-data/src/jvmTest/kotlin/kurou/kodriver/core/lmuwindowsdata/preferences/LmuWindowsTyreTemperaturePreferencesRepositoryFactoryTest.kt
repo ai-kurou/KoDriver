@@ -38,7 +38,7 @@ class LmuWindowsTyreTemperaturePreferencesRepositoryFactoryTest {
                     enabledStates = mapOf(key.value to false),
                     lowWarningPhases = mapOf(SessionPhase.FORMATION.rawValue to true),
                     overheatReadoutText = "過熱の保存文言",
-                    coldReadoutText = "",
+                    lowReadoutText = "",
                 )
             tempDir.resolve("lmu_windows_auto_tyre_temperature_preferences.pb").outputStream().use {
                 LmuWindowsTyreTemperaturePreferencesSerializer.writeTo(original, it)
@@ -49,11 +49,11 @@ class LmuWindowsTyreTemperaturePreferencesRepositoryFactoryTest {
             assertEquals(mapOf<ReadoutItemKey, Boolean>(key to false), settings.observeEnabledStates().first())
             assertEquals(mapOf(SessionPhase.FORMATION to true), settings.observeLowWarningPhases().first())
             assertEquals("過熱の保存文言", texts.observeOverheatReadoutText().first())
-            assertEquals("", texts.observeColdReadoutText().first())
-            texts.saveColdReadoutText("低温の保存文言")
+            assertEquals("", texts.observeLowReadoutText().first())
+            texts.saveLowReadoutText("低温の保存文言")
             assertEquals(mapOf<ReadoutItemKey, Boolean>(key to false), settings.observeEnabledStates().first())
             assertEquals(mapOf(SessionPhase.FORMATION to true), settings.observeLowWarningPhases().first())
             assertEquals("過熱の保存文言", texts.observeOverheatReadoutText().first())
-            assertEquals("低温の保存文言", texts.observeColdReadoutText().first())
+            assertEquals("低温の保存文言", texts.observeLowReadoutText().first())
         }
 }

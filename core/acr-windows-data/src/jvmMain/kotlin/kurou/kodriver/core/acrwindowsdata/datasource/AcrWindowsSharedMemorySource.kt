@@ -7,7 +7,7 @@ import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryPollingSou
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
-import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_PACKET_ID_STALE_THRESHOLD_MILLIS
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_PACKET_ID_STALE_THRESHOLD_MS
 import kurou.kodriver.domain.captureError
 import java.nio.ByteBuffer
 
@@ -67,7 +67,7 @@ internal class AcrWindowsSharedMemorySource(
     private val connectionMonitor =
         SharedMemoryConnectionMonitor(
             pollingSource = pollingSource,
-            staleThresholdMillis = ACR_WINDOWS_PACKET_ID_STALE_THRESHOLD_MILLIS,
+            staleThresholdMillis = ACR_WINDOWS_PACKET_ID_STALE_THRESHOLD_MS,
             readKey = ::readPacketId,
             currentTimeMs = currentTimeMs,
         )

@@ -41,7 +41,7 @@ private const val PROGRESS_INDICATOR_WIDTH_DP = 200
 private const val SPLASH_BACKGROUND_ALPHA = 0.9f
 
 /** 起動完了時に光が画面を横切るのにかける時間（ミリ秒）。この間はスプラッシュ画面を保つ。 */
-internal const val SHINE_DURATION_MILLIS = 900
+internal const val SHINE_DURATION_MS = 900
 
 /**
  * デスクトップアプリ起動中に表示するスプラッシュ画面。
@@ -64,7 +64,7 @@ public fun DesktopSplashScreen(
     val currentOnFinished by rememberUpdatedState(onReadyAnimationFinished)
     LaunchedEffect(uiState.isReady) {
         if (uiState.isReady) {
-            shineProgress.animateTo(1f, tween(SHINE_DURATION_MILLIS, easing = LinearOutSlowInEasing))
+            shineProgress.animateTo(1f, tween(SHINE_DURATION_MS, easing = LinearOutSlowInEasing))
             currentOnFinished()
         }
     }

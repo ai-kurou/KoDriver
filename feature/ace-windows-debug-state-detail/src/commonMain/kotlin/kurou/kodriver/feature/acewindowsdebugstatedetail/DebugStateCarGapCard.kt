@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import kurou.kodriver.core.designsystem.DebugStateFadeContent
 import kurou.kodriver.core.designsystem.DebugStateUnavailableContent
 import kurou.kodriver.core.designsystem.koDriverNumericTextStyle
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.Res
 import kurou.kodriver.feature.acewindowsdebugstatedetail.generated.resources.debug_state_car_gap_car_ahead
@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun CarGapContent(
-    gap: AceWindowsGapData?,
+    gap: AceWindowsCarGapData?,
     overallPosition: AceWindowsOverallPositionData?,
 ) {
     // 未取得と取得済みの切り替えだけをフェードする。値の更新ではフェードし直さない。
@@ -33,7 +33,7 @@ internal fun CarGapContent(
 
 @Composable
 private fun CarGapBody(
-    gap: AceWindowsGapData?,
+    gap: AceWindowsCarGapData?,
     overallPosition: AceWindowsOverallPositionData?,
 ) {
     if (gap == null && overallPosition == null) {
@@ -75,7 +75,7 @@ private fun CarGapBody(
 }
 
 @Composable
-private fun GapDebugRawContent(gap: AceWindowsGapData) {
+private fun GapDebugRawContent(gap: AceWindowsCarGapData) {
     gap.debugActiveCars?.let {
         Text(
             text = stringResource(Res.string.debug_state_car_gap_debug_active_cars, it),
@@ -84,7 +84,7 @@ private fun GapDebugRawContent(gap: AceWindowsGapData) {
     }
     gap.debugRawWords.forEachIndexed { index, raw ->
         Text(
-            text = formatGapDebugWord(AceWindowsGapData.GAP_DEBUG_WINDOW_START_OFFSET + index * Int.SIZE_BYTES, raw),
+            text = formatGapDebugWord(AceWindowsCarGapData.GAP_DEBUG_WINDOW_START_OFFSET + index * Int.SIZE_BYTES, raw),
             style = MaterialTheme.typography.bodySmall,
         )
     }

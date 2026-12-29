@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kotlin.test.Test
@@ -40,7 +40,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailFlowTest {
 
             inputs.remainingFuelLaps.update { it + 1 }
             testScheduler.runCurrent()
-            expected = expected.copy(remainingFuelLaps = GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT + 1)
+            expected = expected.copy(remainingFuelLaps = GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT + 1)
             assertEquals(expected, states.last())
 
             inputs.enabledStates.update { mapOf(Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root to false) }
@@ -115,7 +115,7 @@ class Gt7Ps5AutoReadoutRemainingFuelLapsDetailFlowTest {
         }
 
     private class Inputs {
-        val remainingFuelLaps = MutableStateFlow(GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT)
+        val remainingFuelLaps = MutableStateFlow(GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT)
         val enabledStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
         val readoutText = MutableStateFlow(GT7_PS5_REMAINING_FUEL_LAPS_READOUT_TEXT_DEFAULT)
         val emptyReadoutText = MutableStateFlow(GT7_PS5_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT)

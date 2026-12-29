@@ -11,10 +11,10 @@ import org.koin.dsl.module
  */
 public actual val mainPlatformModule: Module =
     module {
-        factory<LmuBannerConnectionChecker> { LmuWindowsBannerConnectionChecker(get()) }
-        factory<AceBannerConnectionChecker> { AceWindowsBannerConnectionChecker(get()) }
-        factory<AcrBannerConnectionChecker> { AcrWindowsBannerConnectionChecker(get()) }
+        factory<LmuWindowsBannerConnectionChecker> { LmuWindowsLocalBannerConnectionChecker(get()) }
+        factory<AceWindowsBannerConnectionChecker> { AceWindowsLocalBannerConnectionChecker(get()) }
+        factory<AcrWindowsBannerConnectionChecker> { AcrWindowsLocalBannerConnectionChecker(get()) }
         // iRacing の Repository は JVM（共有メモリ）にだけあるため、UseCase もここで提供する。
         factory { CheckIracingWindowsConnectionUseCase(get()) }
-        factory<IracingBannerConnectionChecker> { IracingWindowsBannerConnectionChecker(get()) }
+        factory<IracingWindowsBannerConnectionChecker> { IracingWindowsLocalBannerConnectionChecker(get()) }
     }

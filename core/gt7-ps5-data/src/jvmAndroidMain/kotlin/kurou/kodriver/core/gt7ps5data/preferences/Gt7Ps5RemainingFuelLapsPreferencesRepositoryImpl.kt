@@ -13,9 +13,9 @@ internal class Gt7Ps5RemainingFuelLapsPreferencesRepositoryImpl(
         dataStore.updateData { Gt7Ps5RemainingFuelLapsPreferences() }
     }
 
-    override fun observeRemainingFuelLaps(): Flow<Int> = dataStore.observeProperty { it.remainingFuelLaps }
+    override fun observeThresholdLaps(): Flow<Int> = dataStore.observeProperty { it.remainingFuelLaps }
 
-    override suspend fun saveRemainingFuelLaps(laps: Int) {
+    override suspend fun saveThresholdLaps(laps: Int) {
         dataStore.saveProperty(laps) { prefs, value -> prefs.copy(remainingFuelLaps = value) }
     }
 

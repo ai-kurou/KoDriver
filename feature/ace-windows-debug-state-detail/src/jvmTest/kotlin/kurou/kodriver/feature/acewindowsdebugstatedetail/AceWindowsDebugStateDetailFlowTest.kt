@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagType
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import kurou.kodriver.domain.model.ACE_WINDOWS_READOUT_ITEM_KEYS
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -51,7 +51,7 @@ class AceWindowsDebugStateDetailFlowTest {
             val aceState =
                 AceWindowsDebugState(
                     flag = AceWindowsFlagData(AceWindowsFlagType.GREEN_FLAG),
-                    gap = AceWindowsGapData(1.26f, -2.34f),
+                    gap = AceWindowsCarGapData(1.26f, -2.34f),
                     overallPosition = AceWindowsOverallPositionData(3, 20),
                 )
             cardOrder.update { order }

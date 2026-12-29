@@ -11,8 +11,10 @@ import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelLapsSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -23,6 +25,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningTyp
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentCountData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
@@ -439,6 +442,35 @@ class IracingWindowsNarratorEventProcessorTest {
         }
 
     @Test
+    fun `インシデントポイントは全対象の累計をログに保存して読み上げる`() =
+        runTest {
+            val incidentRoot = IracingWindowsReadoutItemKey.IncidentPoint.Root
+            val log =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    incidentRoot,
+                    "4ポイント",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    """{"myIncidentCount":1,"driverIncidentCount":2,"teamIncidentCount":4,""" +
+                        """"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(log) } just Runs
+
+            processor { "4ポイント" }.processIncidentPoint(
+                IracingWindowsIncidentCountData(1, 2, 4),
+                listOf(IracingWindowsIncidentPointSpeechEvent(4)),
+                listOf(incidentRoot),
+                emptyMap(),
+                5L,
+            )
+
+            coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
+            confirmVerified(repository)
+        }
+
+    @Test
     fun `エンジン警告は直前と現在の警告をログに保存して読み上げる`() =
         runTest {
             val engineRoot = IracingWindowsReadoutItemKey.EngineWarning.Root
@@ -473,6 +505,37 @@ class IracingWindowsNarratorEventProcessorTest {
 
             coVerify(exactly = 1) { repository.saveTelemetryLog(first) }
             coVerify(exactly = 1) { repository.saveTelemetryLog(second) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `燃料の残り周回数は残量と消費量と周回をログに保存して読み上げる`() =
+        runTest {
+            val key = IracingWindowsReadoutItemKey.RemainingFuelLaps.Root
+            val event = IracingWindowsRemainingFuelLapsSpeechEvent(3)
+            val log =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    key,
+                    "周回",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    """{"fuelLevelLiters":8.0,"consumptionLiters":2.0,"lap":3,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(log) } just Runs
+
+            processor { "周回" }.processRemainingFuelLaps(
+                IracingWindowsTelemetryData(0f, 0f, 0, 3, 2, 0f, 0f, 8f, 0.2f),
+                2f,
+                listOf(event),
+                listOf(key),
+                emptyMap(),
+                5L,
+            )
+
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("周回") to false), engine.spoken)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
             confirmVerified(repository)
         }
 }

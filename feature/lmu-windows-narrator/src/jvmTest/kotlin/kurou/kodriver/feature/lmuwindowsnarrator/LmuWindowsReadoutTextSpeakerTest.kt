@@ -24,8 +24,8 @@ import kurou.kodriver.domain.engine.LmuWindowsPitTimingWarning
 import kurou.kodriver.domain.engine.LmuWindowsRedFlag
 import kurou.kodriver.domain.engine.LmuWindowsRemainingFuelWarning
 import kurou.kodriver.domain.engine.LmuWindowsRemainingVirtualEnergyWarning
-import kurou.kodriver.domain.engine.LmuWindowsTyreCold
 import kurou.kodriver.domain.engine.LmuWindowsTyreDetached
+import kurou.kodriver.domain.engine.LmuWindowsTyreLow
 import kurou.kodriver.domain.engine.LmuWindowsTyreOverheat
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.engine.LmuWindowsYellowFlag
@@ -47,7 +47,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRedFlagReadoutT
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsSectorYellowFlagReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase
@@ -103,7 +103,7 @@ class LmuWindowsReadoutTextSpeakerTest {
     private val observeBrakeWearText: ObserveLmuWindowsBrakeWearReadoutTextUseCase = mockk()
     private val observeTyreWearText: ObserveLmuWindowsTyreWearReadoutTextUseCase = mockk()
     private val observeTyreOverheatReadoutText: ObserveLmuWindowsTyreTemperatureOverheatReadoutTextUseCase = mockk()
-    private val observeTyreColdReadoutText: ObserveLmuWindowsTyreTemperatureColdReadoutTextUseCase = mockk()
+    private val observeTyreLowReadoutText: ObserveLmuWindowsTyreTemperatureLowReadoutTextUseCase = mockk()
     private val observeOverheatReadoutText: ObserveLmuWindowsVehicleDamageOverheatReadoutTextUseCase = mockk()
     private val observePartDetachedReadoutText: ObserveLmuWindowsVehicleDamagePartDetachedReadoutTextUseCase = mockk()
     private val observeTyreDetachedReadoutText: ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase = mockk()
@@ -142,7 +142,7 @@ class LmuWindowsReadoutTextSpeakerTest {
                         LmuWindowsTyreReadoutTextUseCases(
                             wear = observeTyreWearText,
                             overheat = observeTyreOverheatReadoutText,
-                            cold = observeTyreColdReadoutText,
+                            cold = observeTyreLowReadoutText,
                         ),
                     vehicleDamage =
                         LmuWindowsVehicleDamageReadoutTextUseCases(
@@ -283,11 +283,11 @@ class LmuWindowsReadoutTextSpeakerTest {
                     verifyObserved = { verify(exactly = 2) { observeTyreOverheatReadoutText() } },
                 ),
                 SpeakCase(
-                    event = LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT),
+                    event = LmuWindowsTyreLow(60, WheelIndex.FRONT_LEFT),
                     template = "{wheel}温度{celsius}℃、{unknown}",
                     expected = "フロントレフト温度60℃、{unknown}",
-                    stub = { every { observeTyreColdReadoutText() } returns flowOf(it) },
-                    verifyObserved = { verify(exactly = 2) { observeTyreColdReadoutText() } },
+                    stub = { every { observeTyreLowReadoutText() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeTyreLowReadoutText() } },
                 ),
                 SpeakCase(
                     event = LmuWindowsMyBestLap(lapTimeMs = 83_456L),
@@ -382,7 +382,7 @@ class LmuWindowsReadoutTextSpeakerTest {
             observeBrakeWearText,
             observeTyreWearText,
             observeTyreOverheatReadoutText,
-            observeTyreColdReadoutText,
+            observeTyreLowReadoutText,
             observeOverheatReadoutText,
             observePartDetachedReadoutText,
             observeTyreDetachedReadoutText,

@@ -50,9 +50,14 @@ import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_white
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_yellow
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_flag_yellow_waving
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_consumption_per_lap_liters
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_level
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_percent
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_fuel_remaining_laps
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_in_garage
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_incident_driver
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_incident_my
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_incident_team
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_best
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_completed
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_lap_current
@@ -184,7 +189,10 @@ internal fun LapContent(telemetry: IracingWindowsTelemetryData?) {
 }
 
 @Composable
-internal fun FuelContent(telemetry: IracingWindowsTelemetryData?) {
+internal fun FuelContent(
+    telemetry: IracingWindowsTelemetryData?,
+    consumptionLiters: Float?,
+) {
     if (telemetry == null) {
         DebugStateUnavailableContent()
         return
@@ -204,6 +212,20 @@ internal fun FuelContent(telemetry: IracingWindowsTelemetryData?) {
                 formatOneDecimal(telemetry.fuelLevelPercent * PERCENT),
             ),
         )
+        if (consumptionLiters != null) {
+            NumericText(
+                stringResource(
+                    Res.string.debug_state_fuel_consumption_per_lap_liters,
+                    formatOneDecimal(consumptionLiters.toDouble()),
+                ),
+            )
+            NumericText(
+                stringResource(
+                    Res.string.debug_state_fuel_remaining_laps,
+                    formatOneDecimal((telemetry.fuelLevelLiters / consumptionLiters).toDouble()),
+                ),
+            )
+        }
     }
 }
 
@@ -236,6 +258,22 @@ internal fun CarLeftRightContent(status: IracingWindowsStatusData?) {
         return
     }
     DebugStateStatusChip(text = stringResource(carLeftRightLabel(status.carLeftRight)))
+}
+
+@Composable
+internal fun IncidentContent(status: IracingWindowsStatusData?) {
+    if (status == null) {
+        DebugStateUnavailableContent()
+        return
+    }
+    Column {
+        NumericText(
+            text = stringResource(Res.string.debug_state_incident_team, status.teamIncidentCount.toString()),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        NumericText(stringResource(Res.string.debug_state_incident_driver, status.driverIncidentCount.toString()))
+        NumericText(stringResource(Res.string.debug_state_incident_my, status.myIncidentCount.toString()))
+    }
 }
 
 @Composable

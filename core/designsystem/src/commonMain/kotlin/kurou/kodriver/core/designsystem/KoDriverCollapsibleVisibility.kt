@@ -12,8 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 
-private const val COLLAPSIBLE_ENTER_MILLIS = 300
-private const val COLLAPSIBLE_EXIT_MILLIS = 200
+private const val COLLAPSIBLE_ENTER_MS = 300
+private const val COLLAPSIBLE_EXIT_MS = 200
 
 /**
  * 周囲のレイアウトが飛ばないよう、高さを伸縮させながらフェードして出入りする。非表示中は子要素を配置しない。
@@ -34,11 +34,11 @@ public fun KoDriverCollapsibleVisibility(
         AnimatedVisibility(
             visibleState = visibleState,
             enter =
-                fadeIn(tween(COLLAPSIBLE_ENTER_MILLIS)) +
-                    expandVertically(tween(COLLAPSIBLE_ENTER_MILLIS), expandFrom = expandFrom),
+                fadeIn(tween(COLLAPSIBLE_ENTER_MS)) +
+                    expandVertically(tween(COLLAPSIBLE_ENTER_MS), expandFrom = expandFrom),
             exit =
-                fadeOut(tween(COLLAPSIBLE_EXIT_MILLIS)) +
-                    shrinkVertically(tween(COLLAPSIBLE_EXIT_MILLIS), shrinkTowards = expandFrom),
+                fadeOut(tween(COLLAPSIBLE_EXIT_MS)) +
+                    shrinkVertically(tween(COLLAPSIBLE_EXIT_MS), shrinkTowards = expandFrom),
             content = content,
         )
     }

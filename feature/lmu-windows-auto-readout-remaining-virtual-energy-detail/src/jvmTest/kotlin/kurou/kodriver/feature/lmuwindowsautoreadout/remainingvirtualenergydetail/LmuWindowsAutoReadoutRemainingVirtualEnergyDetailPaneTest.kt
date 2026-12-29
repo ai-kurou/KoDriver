@@ -169,7 +169,7 @@ class LmuWindowsAutoReadoutRemainingVirtualEnergyDetailPaneTest {
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutRemainingVirtualEnergyDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutRemainingVirtualEnergyDetailUiState(thresholdPercentage = 50),
+                    uiState = LmuWindowsAutoReadoutRemainingVirtualEnergyDetailUiState(thresholdPercent = 50),
                     onThresholdReset = { resetCalled = true },
                 )
             }

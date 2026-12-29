@@ -28,6 +28,7 @@ import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_reado
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_engine
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_force_feedback
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_fuel
+import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_incident
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_time
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_tyre
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_category_virtual_energy
@@ -49,6 +50,7 @@ internal fun manualReadoutCategoryColor(category: ManualReadoutItemCategory): Co
         ManualReadoutItemCategory.DISTANCE -> colors.categoryDistance
         ManualReadoutItemCategory.FORCE_FEEDBACK -> colors.categoryForceFeedback
         ManualReadoutItemCategory.ENGINE -> colors.categoryEngine
+        ManualReadoutItemCategory.INCIDENT -> colors.categoryIncident
     }
 }
 
@@ -62,6 +64,7 @@ internal fun manualReadoutCategoryIcon(category: ManualReadoutItemCategory): Sym
         ManualReadoutItemCategory.DISTANCE -> MaterialSymbols.STRAIGHTEN
         ManualReadoutItemCategory.FORCE_FEEDBACK -> MaterialSymbols.VIBRATION
         ManualReadoutItemCategory.ENGINE -> MaterialSymbols.CAR_REPAIR
+        ManualReadoutItemCategory.INCIDENT -> MaterialSymbols.REPORT
     }
 
 @Composable
@@ -76,6 +79,7 @@ internal fun manualReadoutCategoryLabel(category: ManualReadoutItemCategory): St
             ManualReadoutItemCategory.DISTANCE -> Res.string.manual_readout_category_distance
             ManualReadoutItemCategory.FORCE_FEEDBACK -> Res.string.manual_readout_category_force_feedback
             ManualReadoutItemCategory.ENGINE -> Res.string.manual_readout_category_engine
+            ManualReadoutItemCategory.INCIDENT -> Res.string.manual_readout_category_incident
         },
     )
 

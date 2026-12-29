@@ -4,11 +4,11 @@ import kurou.kodriver.core.narrator.SpeakOutcomes
 import kurou.kodriver.core.narrator.narrateEvents
 import kurou.kodriver.core.narrator.speakWithOutcome
 import kurou.kodriver.core.narrator.toRawTelemetryLogJson
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFfbClippingData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFlagData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.AceWindowsVehicleApproachData
@@ -43,7 +43,7 @@ internal class AceWindowsNarratorEventProcessor(
     private var previousTyreCarcassTemperature: AceWindowsTyreCarcassTemperatureData? = null
     private var previousBrakeTemperature: AceWindowsBrakeTemperatureData? = null
     private var previousVehicleApproach: AceWindowsVehicleApproachData? = null
-    private var previousBestLapTime: AceWindowsBestLapTimeData? = null
+    private var previousBestLapTime: AceWindowsMyBestLapData? = null
     private var previousFfbClipping: AceWindowsFfbClippingData? = null
 
     /** 判定・テンプレート置換を通さず、通常の優先度・音声・ログ経路で処理する。 */
@@ -91,7 +91,7 @@ internal class AceWindowsNarratorEventProcessor(
     }
 
     suspend fun processMyBestLap(
-        bestLapTime: AceWindowsBestLapTimeData,
+        bestLapTime: AceWindowsMyBestLapData,
         events: List<ReadoutTextEvent>,
         autoReadoutOrder: List<ReadoutItemKey>,
         queueEnabledStates: Map<ReadoutItemKey, Boolean>,

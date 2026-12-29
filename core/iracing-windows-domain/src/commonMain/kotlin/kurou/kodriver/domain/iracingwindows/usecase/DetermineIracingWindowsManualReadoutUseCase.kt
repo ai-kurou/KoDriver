@@ -2,12 +2,18 @@ package kurou.kodriver.domain.iracingwindows.usecase
 
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_MANUAL_READOUT_ENGINE_WARNING_TEXT_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_MANUAL_READOUT_INCIDENT_POINT_TEXT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_MANUAL_READOUT_MY_BEST_LAP_TEXT_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_MAX
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_TEXT_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsEngineWarningReadoutText
+import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsIncidentPointReadoutText
 import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsMyBestLapReadoutText
+import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsRemainingFuelLapsReadoutText
 import kurou.kodriver.domain.iracingwindows.model.formatIracingWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.iracingwindows.model.iracingWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
@@ -27,6 +33,10 @@ public class DetermineIracingWindowsManualReadoutUseCase {
      * 自己ベストラップは値が変化するまで再送されない場合があるため [lastTelemetry] を使い、0以下（未計測）はデータ無しの文言にする。
      * エンジン警告は値が変化するまで再送されないため最後に受信した [engineWarning] を使い、[freshTelemetry] がないときは
      * データ無し、警告が出ていないときは「エンジン警告はありません」にする。
+     * インシデントポイントは値が変化するまで再送されないため最後に受信した累計 [incidentPoints] を使い、
+     * [freshTelemetry] がないか未受信ならデータ無しの文言にする。
+     * 燃料残り周回数は [freshTelemetry] の残量を直近の有効な1周の消費量 [fuelConsumptionLiters] で割って切り捨て、
+     * 1周未満は専用の文言にする。どちらかがないか、残量が0以下、1,000周を超える場合はデータ無しの文言にする。
      * 燃料残量は [freshTelemetry] を使い、0以下・100%超・非有限はデータ無しの文言にする。対応外の項目は含めない。
      * 開始音・ログ・優先度のキーは先頭の対応項目から決め、対応項目がなければ燃料残量のキーを使う。
      */
@@ -35,6 +45,8 @@ public class DetermineIracingWindowsManualReadoutUseCase {
         lastTelemetry: IracingWindowsTelemetryData?,
         freshTelemetry: IracingWindowsTelemetryData?,
         engineWarning: IracingWindowsEngineWarningData?,
+        incidentPoints: Int?,
+        fuelConsumptionLiters: Float?,
     ): IracingWindowsManualReadoutText {
         val supportedKeys = set.itemKeys.filter { it in iracingWindowsManualReadoutItemDefinitions }
         val texts =
@@ -49,6 +61,14 @@ public class DetermineIracingWindowsManualReadoutUseCase {
 
                         IracingWindowsReadoutItemKey.EngineWarning.Root.value -> {
                             engineWarningText(template, engineWarning.takeIf { freshTelemetry != null })
+                        }
+
+                        IracingWindowsReadoutItemKey.IncidentPoint.Root.value -> {
+                            incidentPointText(template, incidentPoints.takeIf { freshTelemetry != null })
+                        }
+
+                        IracingWindowsReadoutItemKey.RemainingFuelLaps.Root.value -> {
+                            remainingFuelLapsText(template, freshTelemetry, fuelConsumptionLiters)
                         }
 
                         else -> {
@@ -86,6 +106,44 @@ public class DetermineIracingWindowsManualReadoutUseCase {
             engineWarning == null -> manualReadoutNoDataText("エンジン警告")
             engineWarning.activeWarnings.isEmpty() -> "エンジン警告はありません"
             else -> formatIracingWindowsEngineWarningReadoutText(template, engineWarning.activeWarnings)
+        }
+    }
+
+    private fun incidentPointText(
+        savedTemplate: String?,
+        points: Int?,
+    ): String {
+        val template = savedTemplate ?: IRACING_WINDOWS_MANUAL_READOUT_INCIDENT_POINT_TEXT_DEFAULT
+        return when {
+            template.isBlank() -> ""
+            points == null -> manualReadoutNoDataText("インシデントポイント")
+            else -> formatIracingWindowsIncidentPointReadoutText(template, points)
+        }
+    }
+
+    private fun remainingFuelLapsText(
+        savedTemplate: String?,
+        telemetry: IracingWindowsTelemetryData?,
+        consumptionLiters: Float?,
+    ): String {
+        val template = savedTemplate ?: IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_TEXT_DEFAULT
+        val laps = remainingFuelLaps(telemetry, consumptionLiters)
+        return when {
+            template.isBlank() -> ""
+            laps == null -> manualReadoutNoDataText("燃料残り周回数")
+            laps == 0 -> IRACING_WINDOWS_REMAINING_FUEL_LAPS_EMPTY_READOUT_TEXT_DEFAULT
+            else -> formatIracingWindowsRemainingFuelLapsReadoutText(template, laps)
+        }
+    }
+
+    private fun remainingFuelLaps(
+        telemetry: IracingWindowsTelemetryData?,
+        consumptionLiters: Float?,
+    ): Int? {
+        val fuel = telemetry?.fuelLevelLiters?.takeIf { it.isFinite() && it > 0f }
+        if (fuel == null || consumptionLiters == null) return null
+        return (fuel / consumptionLiters).toInt().takeIf {
+            it <= IRACING_WINDOWS_MANUAL_READOUT_REMAINING_FUEL_LAPS_MAX
         }
     }
 

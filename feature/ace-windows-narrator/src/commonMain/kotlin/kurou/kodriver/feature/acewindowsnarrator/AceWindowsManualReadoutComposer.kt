@@ -1,16 +1,16 @@
 package kurou.kodriver.feature.acewindowsnarrator
 
-import kurou.kodriver.domain.acewindows.model.AceWindowsBestLapTimeData
 import kurou.kodriver.domain.acewindows.model.AceWindowsBrakeTemperatureData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsFuelData
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsMyBestLapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsRemainingFuelLapsData
 import kurou.kodriver.domain.acewindows.model.AceWindowsTyreCarcassTemperatureData
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemTextDefault
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsBrakeTemperatureReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsFuelReadoutUseCase
 import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsMyBestLapReadoutUseCase
-import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreReadoutUseCase
+import kurou.kodriver.domain.acewindows.usecase.DetermineAceWindowsTyreTemperatureReadoutUseCase
 import kurou.kodriver.domain.model.AceWindowsManualReadoutItem
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
@@ -37,15 +37,15 @@ internal data class AceWindowsManualReadoutSnapshot(
     val fuelLaps: AceWindowsReceivedValue<AceWindowsRemainingFuelLapsData>,
     val tyreTemperature: AceWindowsReceivedValue<AceWindowsTyreCarcassTemperatureData>,
     val brakeTemperature: AceWindowsReceivedValue<AceWindowsBrakeTemperatureData>,
-    val gap: AceWindowsReceivedValue<AceWindowsGapData>,
-    val bestLap: AceWindowsBestLapTimeData?,
+    val gap: AceWindowsReceivedValue<AceWindowsCarGapData>,
+    val bestLap: AceWindowsMyBestLapData?,
 )
 
 /** 手動読み上げのセットとテレメトリのスナップショットから、読み上げ項目を組み立てる。 */
 internal class AceWindowsManualReadoutComposer(
     private val fuelReadout: DetermineAceWindowsFuelReadoutUseCase,
-    private val tyreReadout: DetermineAceWindowsTyreReadoutUseCase,
-    private val brakeReadout: DetermineAceWindowsBrakeReadoutUseCase,
+    private val tyreReadout: DetermineAceWindowsTyreTemperatureReadoutUseCase,
+    private val brakeReadout: DetermineAceWindowsBrakeTemperatureReadoutUseCase,
     private val myBestLapReadout: DetermineAceWindowsMyBestLapReadoutUseCase,
 ) {
     /** 鮮度切れ・未受信の値は null（データ無し）にして、セットの項目順に返す。対応外のキーの値は null。 */

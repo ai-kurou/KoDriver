@@ -28,9 +28,9 @@ import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.feature.otherandroidaudiousagedetail.otherAndroidAudioUsageDetailModule
 import kurou.kodriver.feature.otherlist.OtherListItemType
 import kurou.kodriver.feature.otherlist.fakeOtherListModule
-import kurou.kodriver.feature.otherloglist.fakeTelemetryLogListModule
+import kurou.kodriver.feature.otherloglist.fakeOtherLogListModule
 import kurou.kodriver.feature.otherloglist.fakeTelemetryLogRepository
-import kurou.kodriver.feature.otherloglist.telemetryLogListModule
+import kurou.kodriver.feature.otherloglist.otherLogListModule
 import kurou.kodriver.feature.othermicrophonecutquietsounddetail.otherMicrophoneCutQuietSoundDetailModule
 import kurou.kodriver.feature.otherwakewordhotkeydetail.fakeOtherWakeWordHotkeyDetailModule
 import kurou.kodriver.feature.otherwakewordhotkeydetail.otherWakeWordHotkeyDetailModule
@@ -62,8 +62,8 @@ class DefaultOtherDetailContentTest {
                                 fakeOtherListModule,
                                 otherWakeWordHotkeyDetailModule,
                                 fakeOtherWakeWordHotkeyDetailModule,
-                                telemetryLogListModule,
-                                fakeTelemetryLogListModule,
+                                otherLogListModule,
+                                fakeOtherLogListModule,
                                 module {
                                     single<MicrophoneCutQuietSoundPreferencesRepository> {
                                         FakeCutQuietSoundRepository()

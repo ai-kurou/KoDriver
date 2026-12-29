@@ -35,47 +35,47 @@ class LmuWindowsRemainingFuelPreferencesRepositoryImplTest {
     }
 
     @Test
-    fun `thresholdPercentage の初期値は 30`() =
+    fun `thresholdPercent の初期値は 30`() =
         runTest {
-            assertEquals(30, repository.observeThresholdPercentage().first())
+            assertEquals(30, repository.observeThresholdPercent().first())
         }
 
     @Test
-    fun `saveThresholdPercentage を複数回呼ぶと最後の値で上書きされる`() =
+    fun `saveThresholdPercent を複数回呼ぶと最後の値で上書きされる`() =
         runTest {
-            repository.saveThresholdPercentage(80)
-            repository.saveThresholdPercentage(50)
-            assertEquals(50, repository.observeThresholdPercentage().first())
+            repository.saveThresholdPercent(80)
+            repository.saveThresholdPercent(50)
+            assertEquals(50, repository.observeThresholdPercent().first())
         }
 
     @Test
     fun `文言の既定値と保存した空文字や文言を取得できる`() =
         runTest {
             assertEquals(LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT, repository.observeReadoutText().first())
-            repository.saveThresholdPercentage(50)
+            repository.saveThresholdPercent(50)
             listOf("燃料残り{percent}%", "", " ", "燃料警告").forEach { text ->
                 repository.saveReadoutText(text)
                 assertEquals(text, repository.observeReadoutText().first())
-                assertEquals(50, repository.observeThresholdPercentage().first())
+                assertEquals(50, repository.observeThresholdPercent().first())
             }
-            repository.saveThresholdPercentage(80)
+            repository.saveThresholdPercent(80)
             assertEquals("燃料警告", repository.observeReadoutText().first())
         }
 
     @Test
     fun `保存した設定をすべて既定値に戻せる`() =
         runTest {
-            val defaultThresholdPercentage = repository.observeThresholdPercentage().first()
+            val defaultThresholdPercent = repository.observeThresholdPercent().first()
             val defaultReadoutText = repository.observeReadoutText().first()
 
-            repository.saveThresholdPercentage(7)
+            repository.saveThresholdPercent(7)
             repository.saveReadoutText("変更した文言")
 
             assertNotEquals(LmuWindowsRemainingFuelPreferencesSerializer.defaultValue, dataStore.data.first())
             repository.resetToDefault()
 
             assertEquals(LmuWindowsRemainingFuelPreferencesSerializer.defaultValue, dataStore.data.first())
-            assertEquals(defaultThresholdPercentage, repository.observeThresholdPercentage().first())
+            assertEquals(defaultThresholdPercent, repository.observeThresholdPercent().first())
             assertEquals(defaultReadoutText, repository.observeReadoutText().first())
         }
 }

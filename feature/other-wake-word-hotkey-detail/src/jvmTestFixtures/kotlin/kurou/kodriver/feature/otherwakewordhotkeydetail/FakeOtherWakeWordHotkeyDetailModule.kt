@@ -10,7 +10,7 @@ import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.speechrecognition.model.WakeWordHotkey
-import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionEnabledRepository
+import kurou.kodriver.domain.speechrecognition.repository.SpeechRecognitionStateRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyPreferencesRepository
 import kurou.kodriver.domain.speechrecognition.repository.WakeWordHotkeyRepository
 import org.koin.core.qualifier.named
@@ -21,7 +21,7 @@ val fakeOtherWakeWordHotkeyDetailModule =
     module {
         single<WakeWordHotkeyPreferencesRepository> { FakeWakeWordHotkeyPreferencesRepository() }
         single<WakeWordHotkeyRepository> { FakeWakeWordHotkeyRepository() }
-        single<SpeechRecognitionEnabledRepository> { FakeDetailSpeechRecognitionEnabledRepository() }
+        single<SpeechRecognitionStateRepository> { FakeDetailSpeechRecognitionStateRepository() }
         Simulator.entries.forEach { simulator ->
             single<ManualReadoutSetPreferencesRepository>(named(simulator.id)) {
                 FakeEmptyManualReadoutSetPreferencesRepository()
@@ -29,7 +29,7 @@ val fakeOtherWakeWordHotkeyDetailModule =
         }
     }
 
-class FakeDetailSpeechRecognitionEnabledRepository : SpeechRecognitionEnabledRepository {
+class FakeDetailSpeechRecognitionStateRepository : SpeechRecognitionStateRepository {
     private val state = MutableStateFlow(false)
     override val enabled: StateFlow<Boolean> = state
 

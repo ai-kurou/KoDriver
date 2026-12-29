@@ -50,6 +50,19 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
         }
     }
 
+    public sealed interface RemainingFuelLaps : IracingWindowsReadoutItemKey {
+        public data object Root : RemainingFuelLaps, TopLevel {
+            override val value: String = "iracing_windows_auto_remaining_fuel_laps"
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
+        }
+
+        public data object DetailEnabled : RemainingFuelLaps {
+            override val value: String = "iracing_windows_auto_remaining_fuel_laps_detail_enabled"
+        }
+    }
+
     public sealed interface EngineWarning : IracingWindowsReadoutItemKey {
         public data object Root : EngineWarning, TopLevel {
             override val value: String = "iracing_windows_auto_engine_warning"
@@ -74,6 +87,19 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
 
         public data object OilTemperature : EngineWarning {
             override val value: String = "iracing_windows_auto_engine_warning_oil_temperature"
+        }
+    }
+
+    public sealed interface IncidentPoint : IracingWindowsReadoutItemKey {
+        public data object Root : IncidentPoint, TopLevel {
+            override val value: String = "iracing_windows_auto_incident_point"
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = true
+        }
+
+        public data object DetailEnabled : IncidentPoint {
+            override val value: String = "iracing_windows_auto_incident_point_detail_enabled"
         }
     }
 

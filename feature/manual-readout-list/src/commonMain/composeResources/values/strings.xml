@@ -47,6 +47,7 @@
     <string name="manual_readout_category_distance">距離</string>
     <string name="manual_readout_category_force_feedback">FFB</string>
     <string name="manual_readout_category_engine">エンジン</string>
+    <string name="manual_readout_category_incident">インシデント</string>
     <string name="manual_readout_list_category_count">%1$s %2$d</string>
     <string name="manual_readout_list_requesting">読み上げを依頼しました</string>
 </resources>

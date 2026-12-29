@@ -23,8 +23,10 @@ import kurou.kodriver.domain.debug.model.DebugReadoutRequest
 import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.engine.IracingWindowsEngineWarningSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelLapsSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight
@@ -33,20 +35,30 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningTyp
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentCountData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointTarget
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsEngineWarningReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelLapsReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsEngineWarningUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
-import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
@@ -72,6 +84,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("TooManyFunctions")
 class IracingWindowsNarratorViewModelTest {
     private val selected = MutableStateFlow(Simulator.IracingWindows)
     private val flags = MutableSharedFlow<IracingWindowsFlagData>()
@@ -89,7 +102,11 @@ class IracingWindowsNarratorViewModelTest {
     private val telemetry = MutableSharedFlow<IracingWindowsTelemetryData>()
     private val observeTelemetry: ObserveIracingWindowsTelemetryUseCase = mockk()
 
-    private val observeFuelThreshold: ObserveIracingWindowsRemainingFuelThresholdPercentageUseCase = mockk()
+    private val observeFuelThreshold: ObserveIracingWindowsRemainingFuelThresholdPercentUseCase = mockk()
+
+    private val statuses = MutableSharedFlow<IracingWindowsStatusData>()
+    private val observeStatus: ObserveIracingWindowsStatusUseCase = mockk()
+    private val observeFuelLapsThreshold: ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase = mockk()
 
     private val observeSelected: ObserveSelectedSimulatorUseCase = mockk()
     private val requests = MutableSharedFlow<ManualReadoutRequest>()
@@ -113,6 +130,12 @@ class IracingWindowsNarratorViewModelTest {
     private val observeEngineWarning: ObserveIracingWindowsEngineWarningUseCase = mockk()
     private val observeEngineWarningStates: ObserveIracingWindowsEngineWarningEnabledStatesUseCase = mockk()
 
+    private val incidentCounts = MutableSharedFlow<IracingWindowsIncidentCountData>()
+    private val observeIncidentCount: ObserveIracingWindowsIncidentCountUseCase = mockk()
+
+    private val incidentTarget = MutableStateFlow(IracingWindowsIncidentPointTarget.TEAM)
+    private val observeIncidentTarget: ObserveIracingWindowsIncidentPointTargetUseCase = mockk()
+
     private fun flagData(vararg types: IracingWindowsFlagType) = IracingWindowsFlagData(types.toSet())
 
     @BeforeTest
@@ -127,8 +150,12 @@ class IracingWindowsNarratorViewModelTest {
         every { observeTelemetry() } returns telemetry
         every { observeFuelThreshold() } returns flowOf(30)
         every { observeFlagStates() } returns detailStates
+        every { observeStatus() } returns statuses
+        every { observeFuelLapsThreshold() } returns flowOf(3)
         every { observeEngineWarning() } returns engineWarnings
         every { observeEngineWarningStates() } returns engineWarningStates
+        every { observeIncidentCount() } returns incidentCounts
+        every { observeIncidentTarget() } returns incidentTarget
         every { observeVehicle() } returns vehicleApproaches
         every { observeVehicleStates() } returns vehicleStates
         every { observeDuration() } returns flowOf(4)
@@ -170,6 +197,16 @@ class IracingWindowsNarratorViewModelTest {
                         observeEngineWarning,
                         observeEngineWarningStates,
                         DetermineIracingWindowsEngineWarningReadoutUseCase(),
+                    ),
+                    IracingWindowsIncidentPointUseCases(
+                        observeIncidentCount,
+                        DetermineIracingWindowsIncidentPointReadoutUseCase(),
+                        observeIncidentTarget,
+                    ),
+                    IracingWindowsRemainingFuelLapsUseCases(
+                        observeStatus,
+                        observeFuelLapsThreshold,
+                        DetermineIracingWindowsRemainingFuelLapsReadoutUseCase(),
                     ),
                 ),
             readoutListUseCases =
@@ -524,6 +561,190 @@ class IracingWindowsNarratorViewModelTest {
             coVerify(exactly = 1) { processor.processEngineWarning(none, water, listOf(event), order, queue, 1234L) }
             coVerify(exactly = 1) { processor.processEngineWarning(water, waterOil, emptyList(), order, queue, 1234L) }
             coVerify(exactly = 1) { processor.processEngineWarning(null, water, emptyList(), order, queue, 1234L) }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `インシデントポイントの増加を処理へ渡し選択が外れると状態を破棄する`() =
+        runTest {
+            fun data(team: Int) = IracingWindowsIncidentCountData(0, 0, team)
+            val event = IracingWindowsIncidentPointSpeechEvent(4)
+            coEvery { processor.processIncidentPoint(data(0), emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(data(4), listOf(event), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(data(6), emptyList(), order, queue, 1234L) } just Runs
+            createViewModel()
+
+            incidentCounts.emit(data(0))
+            incidentCounts.emit(data(4))
+            selected.value = Simulator.LmuWindows
+            selected.value = Simulator.IracingWindows
+            incidentCounts.emit(data(6))
+
+            coVerify(exactly = 1) { processor.processIncidentPoint(data(0), emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(data(4), listOf(event), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(data(6), emptyList(), order, queue, 1234L) }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `燃料の残り周回数は状態とテレメトリから判定し手動でも読み、選択が外れると計測を破棄する`() =
+        runTest {
+            val status =
+                IracingWindowsStatusData(
+                    isConnected = true,
+                    tickCount = 1,
+                    sessionState = IracingWindowsSessionState.RACING,
+                    isOnTrack = true,
+                    isInGarage = false,
+                    onPitRoad = false,
+                    sessionFlags = 0,
+                )
+
+            fun data(
+                lap: Int,
+                fuel: Float,
+            ) = IracingWindowsTelemetryData(0f, 0f, 0, lap, 0, 0f, 30f, fuel, 0f)
+            val events = listOf(IracingWindowsRemainingFuelLapsSpeechEvent(3))
+            val announced = data(3, 7f)
+            val samples = listOf(data(1, 11f), data(2, 10f), data(2, 8f), announced)
+            val afterReselect = data(4, 5f)
+            (samples + afterReselect).forEach { sample ->
+                coEvery { processor.processMyBestLap(sample, emptyList(), order, queue, 1234L) } just Runs
+                coEvery { processor.processRemainingFuel(sample, emptyList(), order, queue, 1234L) } just Runs
+            }
+            coEvery { processor.processRemainingFuelLaps(announced, 2f, events, order, queue, 1234L) } just Runs
+            val key = IracingWindowsReadoutItemKey.RemainingFuelLaps.Root
+            val manual = IracingWindowsManualReadoutText("燃料は残り約3周", key)
+            val noData = IracingWindowsManualReadoutText(manualReadoutNoDataText("燃料残り周回数"), key)
+            val request = ManualReadoutItemRequest(Simulator.IracingWindows, key.value, playStartSound = false)
+            coEvery {
+                processor.processManualReadout(manual, announced, 1234L, false, NarrationSource.VOICE)
+            } returns false
+            coEvery {
+                processor.processManualReadout(noData, afterReselect, 1234L, false, NarrationSource.VOICE)
+            } returns false
+            createViewModel()
+
+            statuses.emit(status)
+            samples.forEach { telemetry.emit(it) }
+            itemRequests.emit(request)
+            selected.value = Simulator.LmuWindows
+            selected.value = Simulator.IracingWindows
+            telemetry.emit(afterReselect)
+            itemRequests.emit(request)
+
+            coVerify(exactly = 1) {
+                processor.processManualReadout(manual, announced, 1234L, false, NarrationSource.VOICE)
+            }
+            coVerify(exactly = 1) {
+                processor.processManualReadout(noData, afterReselect, 1234L, false, NarrationSource.VOICE)
+            }
+            coVerify(exactly = 1) {
+                processor.processRemainingFuelLaps(announced, 2f, events, order, queue, 1234L)
+            }
+            // 再選択後は消費量を持たないので読み上げない。
+            (samples + afterReselect).forEach { sample ->
+                coVerify(exactly = 1) {
+                    processor.processMyBestLap(sample, emptyList(), order, queue, 1234L)
+                }
+                coVerify(exactly = 1) {
+                    processor.processRemainingFuel(sample, emptyList(), order, queue, 1234L)
+                }
+            }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `状態の受信が途絶えた周は燃料の消費量にしない`() =
+        runTest {
+            val status =
+                IracingWindowsStatusData(
+                    isConnected = true,
+                    tickCount = 1,
+                    sessionState = IracingWindowsSessionState.RACING,
+                    isOnTrack = true,
+                    isInGarage = false,
+                    onPitRoad = false,
+                    sessionFlags = 0,
+                )
+
+            fun data(
+                lap: Int,
+                fuel: Float,
+            ) = IracingWindowsTelemetryData(0f, 0f, 0, lap, 0, 0f, 30f, fuel, 0f)
+            val samples = listOf(data(1, 11f), data(2, 10f), data(2, 8f), data(3, 7f))
+            val times = listOf(1000L, 4000L, 7000L, 10_000L)
+            samples.zip(times).forEach { (sample, time) ->
+                coEvery { processor.processMyBestLap(sample, emptyList(), order, queue, time) } just Runs
+                coEvery { processor.processRemainingFuel(sample, emptyList(), order, queue, time) } just Runs
+            }
+            nowMs = 1000L
+            createViewModel()
+
+            statuses.emit(status)
+            samples.zip(times).forEach { (sample, time) ->
+                nowMs = time
+                telemetry.emit(sample)
+            }
+
+            // 3周目に入っても消費量がないので、読み上げない。
+            samples.zip(times).forEach { (sample, time) ->
+                coVerify(exactly = 1) { processor.processMyBestLap(sample, emptyList(), order, queue, time) }
+                coVerify(exactly = 1) { processor.processRemainingFuel(sample, emptyList(), order, queue, time) }
+            }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `インシデントポイントは選んだ対象の増加を読み切り替えだけでは読まない`() =
+        runTest {
+            val first = IracingWindowsIncidentCountData(1, 0, 9)
+            val second = IracingWindowsIncidentCountData(1, 0, 10)
+            val third = IracingWindowsIncidentCountData(2, 0, 10)
+            val event = IracingWindowsIncidentPointSpeechEvent(2)
+            coEvery { processor.processIncidentPoint(first, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(second, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(third, listOf(event), order, queue, 1234L) } just Runs
+            createViewModel()
+
+            incidentCounts.emit(first)
+            incidentTarget.value = IracingWindowsIncidentPointTarget.MY
+            incidentCounts.emit(second)
+            incidentCounts.emit(third)
+
+            coVerify(exactly = 1) { processor.processIncidentPoint(first, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(second, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(third, listOf(event), order, queue, 1234L) }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `手動のインシデントポイントは選んだ対象の最後に受信した値を読む`() =
+        runTest {
+            val key = IracingWindowsReadoutItemKey.IncidentPoint.Root
+            val data = IracingWindowsTelemetryData(0f, 0f, 0, 2, 1, 0f, 83f, 0f, 0.5f)
+            val incidents = IracingWindowsIncidentCountData(3, 0, 9)
+            val event = IracingWindowsManualReadoutText("インシデント 3ポイント", key)
+            val request = ManualReadoutItemRequest(Simulator.IracingWindows, key.value, playStartSound = false)
+            coEvery { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) } just Runs
+            coEvery { processor.processIncidentPoint(incidents, emptyList(), order, queue, 1234L) } just Runs
+            coEvery {
+                processor.processManualReadout(event, data, 1234L, false, NarrationSource.VOICE)
+            } returns false
+            incidentTarget.value = IracingWindowsIncidentPointTarget.MY
+            createViewModel()
+
+            telemetry.emit(data)
+            incidentCounts.emit(incidents)
+            itemRequests.emit(request)
+
+            coVerify(exactly = 1) { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) { processor.processIncidentPoint(incidents, emptyList(), order, queue, 1234L) }
+            coVerify(exactly = 1) {
+                processor.processManualReadout(event, data, 1234L, false, NarrationSource.VOICE)
+            }
             confirmVerified(processor)
         }
 }

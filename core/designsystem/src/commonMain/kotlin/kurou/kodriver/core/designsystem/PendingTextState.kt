@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 
-internal const val PENDING_TEXT_TIMEOUT_MILLIS_DEFAULT = 3000L
+internal const val PENDING_TEXT_TIMEOUT_MS_DEFAULT = 3000L
 
 /**
  * 非同期保存の古い値による入力の巻き戻りを防ぐ文言の状態。
@@ -73,7 +73,7 @@ public class PendingTextState internal constructor(
 public fun rememberPendingText(
     savedText: String,
     maxLength: Int,
-    pendingTimeoutMillis: Long = PENDING_TEXT_TIMEOUT_MILLIS_DEFAULT,
+    pendingTimeoutMillis: Long = PENDING_TEXT_TIMEOUT_MS_DEFAULT,
 ): PendingTextState {
     val state = remember { PendingTextState(savedText, maxLength) }
     SideEffect(savedText) {

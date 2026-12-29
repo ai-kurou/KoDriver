@@ -1,6 +1,6 @@
 package kurou.kodriver.domain.lmuwindows.usecase
 
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEnergySource
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEngineData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsFuelData
@@ -57,7 +57,7 @@ internal val allEnabledStates: Map<ReadoutItemKey, Boolean> =
         LmuWindowsReadoutItemKey.Flag.Root to true,
         LmuWindowsReadoutItemKey.Flag.BlueFlag to true,
         LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
-        LmuWindowsReadoutItemKey.Flag.FullCourseYellow to true,
+        LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
         LmuWindowsReadoutItemKey.Flag.RedFlag to true,
     )
 
@@ -68,10 +68,10 @@ internal fun settings(
     skipFirstLap: Boolean = false,
     sustainedApproachDurationSeconds: Int = 7,
     tyreTemperatureHighThresholdCelsius: Int = 90,
-    tyreWearThresholdPercentage: Int = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT,
+    tyreWearThresholdPercent: Int = LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT,
     brakeTemperatureHighThresholdCelsius: Int = 700,
     brakeWearLowThresholdPercent: Int = 20,
-    remainingVirtualEnergyThresholdPercentage: Int = 30,
+    remainingVirtualEnergyThresholdPercent: Int = 30,
     pitTimingVirtualEnergyLapsThreshold: Int = 3,
     pitTimingTyreWearLapsThreshold: Int = 3,
     energySource: LmuWindowsEnergySource = LmuWindowsEnergySource.VirtualEnergy,
@@ -88,11 +88,11 @@ internal fun settings(
             SessionPhase.GRID_WALK,
             SessionPhase.FORMATION,
         ),
-    tyreWearThresholdPercentage = tyreWearThresholdPercentage,
+    tyreWearThresholdPercent = tyreWearThresholdPercent,
     brakeTemperatureHighThresholdCelsius = Celsius(brakeTemperatureHighThresholdCelsius),
     brakeWearLowThresholdPercent = brakeWearLowThresholdPercent,
-    remainingVirtualEnergyThresholdPercentage = remainingVirtualEnergyThresholdPercentage,
-    remainingFuelThresholdPercentage = 30,
+    remainingVirtualEnergyThresholdPercent = remainingVirtualEnergyThresholdPercent,
+    remainingFuelThresholdPercent = 30,
     pitTimingVirtualEnergyLapsThreshold = pitTimingVirtualEnergyLapsThreshold,
     pitTimingTyreWearLapsThreshold = pitTimingTyreWearLapsThreshold,
     energySource = energySource,

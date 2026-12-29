@@ -15,9 +15,11 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 - `IracingWindowsVehicleApproachPreferences`（`iracing_windows_auto_vehicle_approach_preferences.pb`）: 車両接近の項目ごとの ON/OFF と、継続とみなす秒数。
 - `IracingWindowsVehicleApproachReadoutTextPreferences`（`iracing_windows_auto_vehicle_approach_readout_text_preferences.pb`）: 車両接近の5状況の自由文言。
 - `MyBestLapPreferences`（`iracing_windows_auto_my_best_lap_preferences.pb`）: 自己ベストラップ更新の自由文言。
+- `IncidentPointPreferences`（`iracing_windows_auto_incident_point_preferences.pb`）: インシデントポイントの自由文言と読み上げる対象。
 - `IracingWindowsRemainingFuelPreferences`（`iracing_windows_auto_remaining_fuel_preferences.pb`）: 燃料残量の残量閾値と自由文言。
+- `IracingWindowsRemainingFuelLapsPreferences`（`iracing_windows_auto_remaining_fuel_laps_preferences.pb`）: 燃料の残り周回数の閾値（周）と自由文言（通常・1周未満）。
 - `IracingWindowsEngineWarningPreferences`（`iracing_windows_auto_engine_warning_preferences.pb`）: エンジン警告4種の ON/OFF と自由文言。
-- `IracingWindowsAutoReadoutSettingsResetter`: 上の7つを既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
+- `IracingWindowsAutoReadoutSettingsResetter`: 上の9つを既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
 - DataStore の共通実装は `:core:datastore` を使い、`captureError` を渡す薄いラッパーを `DataStoreHelpers.kt` に置く（ACE と同じ構成）。
 
 ## 共有メモリ読み取り（JVM）
@@ -27,7 +29,7 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 - `iracingWindowsDataModule`（Koin）: 状態・テレメトリの Repository を登録する。両者は同じ `IracingWindowsSharedMemorySource` を共有し、共有メモリの読み取りを重複させない。Desktop の `Main.kt` で登録する。
 
 - `IracingWindowsSharedMemorySource`: `Local\IRSDKMemMapFileName` を `SharedMemoryPollingSource` でポーリングし、最新バッファの `tickCount` が変わるたびにバッファを配信する（変化判定は `IracingWindowsHeaderReader.latestTickCount`）。`sharedMappedFlow` で、変換を購読の数によらず1回にまとめる。
-- 接続判定（`isConnected()`）: `SharedMemoryConnectionMonitor` に最新バッファの `tickCount` を読ませ、`IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS` 以上変化しなければ切断とみなす。さらにヘッダーの `status` の接続ビットが立っていることを条件にする。共有メモリが開けない場合（Windows 以外を含む）は false になる。
+- 接続判定（`isConnected()`）: `SharedMemoryConnectionMonitor` に最新バッファの `tickCount` を読ませ、`IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MS` 以上変化しなければ切断とみなす。さらにヘッダーの `status` の接続ビットが立っていることを条件にする。共有メモリが開けない場合（Windows 以外を含む）は false になる。
 - `IracingWindowsMapper`: パーサの `IracingWindowsFrame` を `IracingWindowsStatusData` / `IracingWindowsTelemetryData` に変換する。変数が見つからない・型が違う場合は初期値（false・0）にする。
 - `IracingWindowsStatusRepositoryImpl` / `IracingWindowsTelemetryRepositoryImpl`: それぞれ専用のパーサ（変数表のキャッシュを持つ）で変換する。
 - セッション情報（YAML の `sessionInfo`）は読まない。
@@ -35,7 +37,7 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 
 ## パーサ（`parser` パッケージ）
 
-- `IracingWindowsLayoutParser`: `ByteBuffer`（共有メモリ全体）からヘッダーと変数ヘッダーを読み、`IracingWindowsFrame` を返す。ヘッダーが範囲外などで読めない場合は null。変数名からオフセットへの表は、`numVars` と `varHeaderOffset` が変わったときだけ作り直す（インスタンスは状態を持つので、共有メモリごとに1つ使う）。
+- `IracingWindowsLayoutParser`: `ByteBuffer`（共有メモリ全体）からヘッダーと変数ヘッダーを読み、`IracingWindowsFrame` を返す。ヘッダーが範囲外などで読めない場合は null。変数名からオフセットへの表は、変数ヘッダー領域の内容が前回から変わったときだけ作り直す（数と開始位置が同じまま並びが変わっても追従する）（インスタンスは状態を持つので、共有メモリごとに1つ使う）。
 - `IracingWindowsFrame`: `tickCount` が最大のバッファから、`getInt` / `getBitField` / `getFloat` / `getDouble` / `getBoolean` で名前を指定して値を読む。見つからない・型が違う・配列の範囲外・バッファからはみ出す場合は null（iRacing のバージョンで変数が増減するため）。`read { ... }` で包むと、読み取り中に最新バッファの `tickCount` が変わった場合に結果を捨てる。
 - バイトオーダーは渡された `ByteBuffer` の設定にかかわらずリトルエンディアンとして読む。
 - 共有メモリのサイズ（`IRACING_SHARED_MEMORY_SIZE_BYTES = 1164 * 1024`）は pyirsdk などの実装が使う値で、公式 SDK（`irsdk_defines.h`）と実機での確認は未実施。

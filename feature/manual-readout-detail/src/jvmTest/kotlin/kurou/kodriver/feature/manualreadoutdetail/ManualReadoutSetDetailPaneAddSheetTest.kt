@@ -18,6 +18,7 @@ import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.acewindows.model.aceWindowsManualReadoutItemDefinitions
 import kurou.kodriver.domain.gt7ps5.model.gt7Ps5ManualReadoutItemDefinitions
 import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemKeys
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LapEstimateNote
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
@@ -95,6 +96,36 @@ class ManualReadoutSetDetailPaneAddSheetTest {
                     "ブレーキ",
                     "1",
                     "ブレーキ温度",
+                ),
+        )
+    }
+
+    @Test
+    fun `iRacingの追加候補はカテゴリ見出しの下に項目を順番に表示する`() {
+        rule.assertPickerCategories(
+            itemKeys =
+                listOf(
+                    IracingWindowsReadoutItemKey.RemainingFuel.Root.value,
+                    IracingWindowsReadoutItemKey.MyBestLap.Root.value,
+                    IracingWindowsReadoutItemKey.EngineWarning.Root.value,
+                    IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
+                ),
+            expectedTexts =
+                listOf(
+                    "読み上げる項目を選択",
+                    "あと3項目追加できます",
+                    "燃料",
+                    "1",
+                    "燃料残量",
+                    "タイム",
+                    "1",
+                    "自己ベストラップ",
+                    "エンジン",
+                    "1",
+                    "エンジン警告",
+                    "インシデント",
+                    "1",
+                    "インシデントポイント",
                 ),
         )
     }
@@ -254,7 +285,7 @@ class ManualReadoutSetDetailPaneAddSheetTest {
     }
 
     @Test
-    fun `注記は残り周回数の4項目にだけ付き補給の説明はLMUの3項目だけに付く`() {
+    fun `注記は残り周回数の5項目にだけ付き補給の説明はLMUの3項目とiRacingの1項目に付く`() {
         val notes =
             manualReadoutItemDefinitions.values
                 .flatMap { it.values }
@@ -263,7 +294,7 @@ class ManualReadoutSetDetailPaneAddSheetTest {
             listOf(LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT, LapEstimateNote.AFTER_LAUNCH),
             notes.distinct().sortedByDescending { it.ordinal },
         )
-        assertEquals(3, notes.count { it == LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT })
+        assertEquals(4, notes.count { it == LapEstimateNote.AFTER_LAUNCH_EXCLUDING_PIT })
         assertEquals(1, notes.count { it == LapEstimateNote.AFTER_LAUNCH })
     }
 }

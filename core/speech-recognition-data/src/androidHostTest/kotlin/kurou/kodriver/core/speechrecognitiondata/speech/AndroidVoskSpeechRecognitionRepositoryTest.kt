@@ -228,9 +228,9 @@ class AndroidVoskSpeechRecognitionRepositoryTest {
                 )
             val job = launch { repository.observeRecognition().collect {} }
             try {
-                withTimeout(WAIT_MILLIS) { while (transcriberFactory.acceptedPcm.isEmpty()) delay(10) }
+                withTimeout(WAIT_MS) { while (transcriberFactory.acceptedPcm.isEmpty()) delay(10) }
                 cutQuietSound.level.value = 0
-                withTimeout(WAIT_MILLIS) {
+                withTimeout(WAIT_MS) {
                     while (transcriberFactory.acceptedPcm.none { pcm -> pcm.any { it.toInt() != 0 } }) delay(10)
                 }
             } finally {
@@ -370,10 +370,10 @@ class AndroidVoskSpeechRecognitionRepositoryTest {
                 )
             val job = launch { repository.observeRecognition().collect {} }
             try {
-                withTimeout(WAIT_MILLIS) { blocking.readStarted.await() }
+                withTimeout(WAIT_MS) { blocking.readStarted.await() }
 
                 job.cancel()
-                withTimeout(WAIT_MILLIS) { job.join() }
+                withTimeout(WAIT_MS) { job.join() }
             } finally {
                 // 不具合で interrupt() が呼ばれなくても、テストが止まり続けないよう必ず解放する
                 blocking.release()
@@ -383,7 +383,7 @@ class AndroidVoskSpeechRecognitionRepositoryTest {
         }
 }
 
-private const val WAIT_MILLIS = 5_000L
+private const val WAIT_MS = 5_000L
 
 /** [read] は [interrupt] が呼ばれるまで戻らず、読み取りで固まったマイクを再現する。 */
 private class BlockingPcmRecorder : PcmRecorder {

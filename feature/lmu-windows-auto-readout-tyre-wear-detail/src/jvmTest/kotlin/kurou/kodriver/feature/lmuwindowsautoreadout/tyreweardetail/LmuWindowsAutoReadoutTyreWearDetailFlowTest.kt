@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kotlin.test.Test
@@ -37,9 +37,9 @@ class LmuWindowsAutoReadoutTyreWearDetailFlowTest {
             var expected = LmuWindowsAutoReadoutTyreWearDetailUiState()
             assertEquals(expected, states.last())
 
-            inputs.thresholdPercentages.update { 45 }
+            inputs.thresholdPercents.update { 45 }
             testScheduler.runCurrent()
-            expected = expected.copy(thresholdPercentage = 45)
+            expected = expected.copy(thresholdPercent = 45)
             assertEquals(expected, states.last())
 
             inputs.readoutTexts.update { "タイヤは残り{percent}%" }
@@ -108,13 +108,13 @@ class LmuWindowsAutoReadoutTyreWearDetailFlowTest {
             testScheduler.runCurrent()
             assertEquals(0, inputs.activeSubscriptions)
 
-            inputs.thresholdPercentages.update { 60 }
-            assertEquals(LmuWindowsAutoReadoutTyreWearDetailUiState(thresholdPercentage = 60), flow.first())
+            inputs.thresholdPercents.update { 60 }
+            assertEquals(LmuWindowsAutoReadoutTyreWearDetailUiState(thresholdPercent = 60), flow.first())
             assertEquals(0, inputs.activeSubscriptions)
         }
 
     private class Inputs {
-        val thresholdPercentages = MutableStateFlow(LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT)
+        val thresholdPercents = MutableStateFlow(LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT)
         val enabledStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
         val readoutTexts = MutableStateFlow(LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT)
         val isTextToSpeechAvailable = MutableStateFlow(false)
@@ -123,7 +123,7 @@ class LmuWindowsAutoReadoutTyreWearDetailFlowTest {
 
         fun flow(): Flow<LmuWindowsAutoReadoutTyreWearDetailUiState> =
             LmuWindowsAutoReadoutTyreWearDetailFlow(
-                thresholdPercentages = thresholdPercentages.tracked(),
+                thresholdPercents = thresholdPercents.tracked(),
                 enabledStates = enabledStates.tracked(),
                 readoutTexts = readoutTexts.tracked(),
                 isTextToSpeechAvailable = isTextToSpeechAvailable.tracked(),

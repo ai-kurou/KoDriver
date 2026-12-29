@@ -58,7 +58,7 @@ class ManualReadoutListPaneCategoryChipTest {
     }
 
     @Test
-    fun `iRacingのエンジン警告はエンジンのチップに数える`() {
+    fun `iRacingのエンジン警告とインシデントポイントはそれぞれのチップに数える`() {
         rule.setContent {
             KoDriverTheme {
                 ManualReadoutListPaneContent(
@@ -68,7 +68,11 @@ class ManualReadoutListPaneCategoryChipTest {
                                 listOf(
                                     ManualReadoutSet(
                                         "engine",
-                                        itemKeys = listOf(IracingWindowsReadoutItemKey.EngineWarning.Root.value),
+                                        itemKeys =
+                                            listOf(
+                                                IracingWindowsReadoutItemKey.EngineWarning.Root.value,
+                                                IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
+                                            ),
                                     ),
                                 ),
                         ),
@@ -80,6 +84,7 @@ class ManualReadoutListPaneCategoryChipTest {
             }
         }
         rule.onNodeWithText("エンジン 1", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("インシデント 1", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test

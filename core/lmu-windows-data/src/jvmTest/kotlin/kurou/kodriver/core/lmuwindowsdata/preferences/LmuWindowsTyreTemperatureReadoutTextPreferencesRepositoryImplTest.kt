@@ -9,7 +9,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -45,7 +45,7 @@ class LmuWindowsTyreTemperatureReadoutTextPreferencesRepositoryImplTest {
                 LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT,
                 repository.observeOverheatReadoutText().first(),
             )
-            repository.saveColdReadoutText("タイヤ低温注意")
+            repository.saveLowReadoutText("タイヤ低温注意")
             settings.saveEnabledState(LmuWindowsReadoutItemKey.TyreTemperature.OverheatWarning, false)
             settings.saveLowWarningPhases(setOf(SessionPhase.FORMATION))
             val enabledStates = settings.observeEnabledStates().first()
@@ -53,7 +53,7 @@ class LmuWindowsTyreTemperatureReadoutTextPreferencesRepositoryImplTest {
             listOf("タイヤが過熱しています", "", " ", "タイヤ過熱注意").forEach { text ->
                 repository.saveOverheatReadoutText(text)
                 assertEquals(text, repository.observeOverheatReadoutText().first())
-                assertEquals("タイヤ低温注意", repository.observeColdReadoutText().first())
+                assertEquals("タイヤ低温注意", repository.observeLowReadoutText().first())
                 assertEquals(enabledStates, settings.observeEnabledStates().first())
                 assertEquals(lowWarningPhases, settings.observeLowWarningPhases().first())
             }
@@ -66,8 +66,8 @@ class LmuWindowsTyreTemperatureReadoutTextPreferencesRepositoryImplTest {
     fun `低温警告文言の既定値と保存した空文字や文言を取得できる`() =
         runTest {
             assertEquals(
-                LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT,
-                repository.observeColdReadoutText().first(),
+                LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT,
+                repository.observeLowReadoutText().first(),
             )
             repository.saveOverheatReadoutText("タイヤ過熱注意")
             settings.saveEnabledState(LmuWindowsReadoutItemKey.TyreTemperature.LowWarning, false)
@@ -75,14 +75,14 @@ class LmuWindowsTyreTemperatureReadoutTextPreferencesRepositoryImplTest {
             val enabledStates = settings.observeEnabledStates().first()
             val lowWarningPhases = settings.observeLowWarningPhases().first()
             listOf("タイヤが冷えています", "", " ", "タイヤ低温注意").forEach { text ->
-                repository.saveColdReadoutText(text)
-                assertEquals(text, repository.observeColdReadoutText().first())
+                repository.saveLowReadoutText(text)
+                assertEquals(text, repository.observeLowReadoutText().first())
                 assertEquals("タイヤ過熱注意", repository.observeOverheatReadoutText().first())
                 assertEquals(enabledStates, settings.observeEnabledStates().first())
                 assertEquals(lowWarningPhases, settings.observeLowWarningPhases().first())
             }
             settings.saveEnabledState(LmuWindowsReadoutItemKey.TyreTemperature.LowWarning, true)
             settings.saveLowWarningPhases(emptySet())
-            assertEquals("タイヤ低温注意", repository.observeColdReadoutText().first())
+            assertEquals("タイヤ低温注意", repository.observeLowReadoutText().first())
         }
 }

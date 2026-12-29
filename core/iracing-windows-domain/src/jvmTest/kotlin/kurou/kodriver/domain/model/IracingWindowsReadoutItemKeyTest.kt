@@ -35,14 +35,15 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(24, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
-        assertEquals(IracingWindowsReadoutItemKey.Flag.Root, IRACING_WINDOWS_READOUT_ITEM_KEYS.first())
+        assertEquals(28, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.IncidentPoint.Root,
                 IracingWindowsReadoutItemKey.EngineWarning.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
+                IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
@@ -64,6 +65,8 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_vehicle_approach",
                 "iracing_windows_auto_vehicle_approach_start_readout",
                 "iracing_windows_auto_vehicle_approach_sustained",
+                "iracing_windows_auto_incident_point",
+                "iracing_windows_auto_incident_point_detail_enabled",
                 "iracing_windows_auto_engine_warning",
                 "iracing_windows_auto_engine_warning_water_temperature",
                 "iracing_windows_auto_engine_warning_fuel_pressure",
@@ -71,6 +74,8 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_engine_warning_oil_temperature",
                 "iracing_windows_auto_remaining_fuel",
                 "iracing_windows_auto_remaining_fuel_detail_enabled",
+                "iracing_windows_auto_remaining_fuel_laps",
+                "iracing_windows_auto_remaining_fuel_laps_detail_enabled",
                 "iracing_windows_auto_my_best_lap",
                 "iracing_windows_auto_my_best_lap_detail_enabled",
             ),
@@ -98,6 +103,12 @@ class IracingWindowsReadoutItemKeyTest {
             },
         )
         assertEquals(
+            Triple(true, true, true),
+            IracingWindowsReadoutItemKey.RemainingFuelLaps.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
+        assertEquals(
             Triple(false, true, false),
             IracingWindowsReadoutItemKey.EngineWarning.Root.let {
                 Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
@@ -109,26 +120,49 @@ class IracingWindowsReadoutItemKeyTest {
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
                 IracingWindowsReadoutItemKey.VehicleApproach.Root,
+                IracingWindowsReadoutItemKey.IncidentPoint.Root,
                 IracingWindowsReadoutItemKey.EngineWarning.Root,
                 IracingWindowsReadoutItemKey.RemainingFuel.Root,
+                IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
             )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
+        assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)
+        assertEquals(
+            IracingWindowsReadoutItemKey.Flag.Root,
+            ReadoutItemKey.fromValue("iracing_windows_auto_flag"),
+        )
+    }
+
+    @Test
+    fun `手動読み上げ項目は定義順に登録される`() {
         assertEquals(
             listOf(
                 IracingWindowsReadoutItemKey.RemainingFuel.Root.value,
+                IracingWindowsReadoutItemKey.RemainingFuelLaps.Root.value,
                 IracingWindowsReadoutItemKey.MyBestLap.Root.value,
                 IracingWindowsReadoutItemKey.EngineWarning.Root.value,
+                IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
             ),
             iracingWindowsReadoutSpec.manualReadout
                 ?.itemDefinitions
                 ?.keys
                 ?.toList(),
         )
-        assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)
+    }
+
+    @Test
+    fun `インシデントポイントのキーは永続化する値と既定値を持つ`() {
         assertEquals(
-            IracingWindowsReadoutItemKey.Flag.Root,
-            ReadoutItemKey.fromValue("iracing_windows_auto_flag"),
+            Triple(true, true, true),
+            IracingWindowsReadoutItemKey.IncidentPoint.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
+        assertEquals("iracing_windows_auto_incident_point", IracingWindowsReadoutItemKey.IncidentPoint.Root.value)
+        assertEquals(
+            "iracing_windows_auto_incident_point_detail_enabled",
+            IracingWindowsReadoutItemKey.IncidentPoint.DetailEnabled.value,
         )
     }
 }

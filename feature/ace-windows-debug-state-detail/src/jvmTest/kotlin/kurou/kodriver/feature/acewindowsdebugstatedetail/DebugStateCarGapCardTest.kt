@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import kurou.kodriver.domain.acewindows.model.AceWindowsGapData
+import kurou.kodriver.domain.acewindows.model.AceWindowsCarGapData
 import kurou.kodriver.domain.acewindows.model.AceWindowsOverallPositionData
 import org.junit.Rule
 import org.junit.Test
@@ -15,7 +15,7 @@ class DebugStateCarGapCardTest {
 
     @Test
     fun `前後車両との差を符号を保持して表示する`() {
-        showCarGapCard(AceWindowsGapData(1.0f, -2.34f), AceWindowsOverallPositionData(3, 20))
+        showCarGapCard(AceWindowsCarGapData(1.0f, -2.34f), AceWindowsOverallPositionData(3, 20))
 
         rule.onNodeWithText("総合順位 3 / 20").assertIsDisplayed()
 
@@ -26,7 +26,7 @@ class DebugStateCarGapCardTest {
 
     @Test
     fun `調査用にactive_carsと生ワードを表示する`() {
-        showCarGapCard(AceWindowsGapData(0f, 0f, 9, listOf(0, 1.5f.toRawBits())))
+        showCarGapCard(AceWindowsCarGapData(0f, 0f, 9, listOf(0, 1.5f.toRawBits())))
 
         rule.onNodeWithText("[調査用] active_cars(+3852): 9").assertIsDisplayed()
         rule.onNodeWithText("+3820 0.0 / 0x00000000").assertIsDisplayed()
@@ -35,14 +35,14 @@ class DebugStateCarGapCardTest {
 
     @Test
     fun `調査用のactive_carsが未提供なら表示しない`() {
-        showCarGapCard(AceWindowsGapData(0f, 0f))
+        showCarGapCard(AceWindowsCarGapData(0f, 0f))
 
         rule.onNodeWithText("[調査用] active_cars(+3852): 0").assertDoesNotExist()
     }
 
     @Test
     fun `非有限値は欠損表示にする`() {
-        showCarGapCard(AceWindowsGapData(Float.NaN, Float.POSITIVE_INFINITY))
+        showCarGapCard(AceWindowsCarGapData(Float.NaN, Float.POSITIVE_INFINITY))
 
         rule.onNodeWithText("前車との差 -- 秒").assertIsDisplayed()
         rule.onNodeWithText("後車との差 -- 秒").assertIsDisplayed()
@@ -50,7 +50,7 @@ class DebugStateCarGapCardTest {
 
     @Test
     fun `ゼロと負の無限大を表示する`() {
-        showCarGapCard(AceWindowsGapData(0.0f, Float.NEGATIVE_INFINITY))
+        showCarGapCard(AceWindowsCarGapData(0.0f, Float.NEGATIVE_INFINITY))
 
         rule.onNodeWithText("前車との差 0.0 秒").assertIsDisplayed()
         rule.onNodeWithText("後車との差 -- 秒").assertIsDisplayed()
@@ -65,7 +65,7 @@ class DebugStateCarGapCardTest {
 
     @Test
     fun `未確定の順位と総台数は欠損表示にする`() {
-        showCarGapCard(AceWindowsGapData(1.0f, 2.0f), AceWindowsOverallPositionData(0, 0))
+        showCarGapCard(AceWindowsCarGapData(1.0f, 2.0f), AceWindowsOverallPositionData(0, 0))
 
         rule.onNodeWithText("総合順位 -- / --").assertIsDisplayed()
         rule.onNodeWithText("未取得").assertDoesNotExist()
@@ -73,7 +73,7 @@ class DebugStateCarGapCardTest {
 
     @Test
     fun `順位だけ未受信なら順位を欠損表示にする`() {
-        showCarGapCard(AceWindowsGapData(1.0f, 2.0f))
+        showCarGapCard(AceWindowsCarGapData(1.0f, 2.0f))
 
         rule.onNodeWithText("総合順位 -- / --").assertIsDisplayed()
         rule.onNodeWithText("前車との差 1.0 秒").assertIsDisplayed()
@@ -92,7 +92,7 @@ class DebugStateCarGapCardTest {
     }
 
     private fun showCarGapCard(
-        gap: AceWindowsGapData?,
+        gap: AceWindowsCarGapData?,
         overallPosition: AceWindowsOverallPositionData? = null,
     ) {
         rule.setContent {

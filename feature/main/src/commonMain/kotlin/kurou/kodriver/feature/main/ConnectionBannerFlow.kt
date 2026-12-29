@@ -15,10 +15,10 @@ import kurou.kodriver.domain.model.Simulator
 internal class ConnectionBannerFlow(
     selectedSimulator: Flow<Simulator>,
     private val observeConsoleAddress: () -> Flow<String?>,
-    private val checkLmuConnection: LmuBannerConnectionChecker,
-    private val checkAceConnection: AceBannerConnectionChecker,
-    private val checkAcrConnection: AcrBannerConnectionChecker,
-    private val checkIracingConnection: IracingBannerConnectionChecker,
+    private val checkLmuConnection: LmuWindowsBannerConnectionChecker,
+    private val checkAceConnection: AceWindowsBannerConnectionChecker,
+    private val checkAcrConnection: AcrWindowsBannerConnectionChecker,
+    private val checkIracingConnection: IracingWindowsBannerConnectionChecker,
     private val checkGt7Ps5Connection: suspend () -> Boolean,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)

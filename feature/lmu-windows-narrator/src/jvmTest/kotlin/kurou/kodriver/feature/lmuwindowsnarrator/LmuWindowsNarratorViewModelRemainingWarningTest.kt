@@ -43,7 +43,7 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
             createViewModel(
                 remainingVirtualEnergyChannel = channel,
                 ttsEngine = tts,
-                remainingVirtualEnergyThresholdPercentage = 50,
+                remainingVirtualEnergyThresholdPercent = 50,
                 enabledOverrides = mapOf(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to true),
             )
 
@@ -214,7 +214,7 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
                 remainingVirtualEnergyChannel = energy,
                 ttsEngine = mockTts(spoken),
                 vehicleClass = LmuWindowsVehicleClassData.Gt3,
-                remainingVirtualEnergyThresholdPercentage = 50,
+                remainingVirtualEnergyThresholdPercent = 50,
                 enabledOverrides =
                     mapOf<ReadoutItemKey, Boolean>(
                         LmuWindowsReadoutItemKey.RemainingFuel.Root to true,
@@ -238,7 +238,7 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
             createViewModel(
                 tyreWearChannel = channel,
                 ttsEngine = tts,
-                tyreWearThresholdPercentage = 50,
+                tyreWearThresholdPercent = 50,
                 enabledOverrides = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to true),
                 queueEnabledOverrides = mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to false),
             )
@@ -302,7 +302,7 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
                 remainingVirtualEnergyChannel = energy,
                 ttsEngine = tts,
                 vehicleClass = LmuWindowsVehicleClassData.Gt3,
-                remainingVirtualEnergyThresholdPercentage = 50,
+                remainingVirtualEnergyThresholdPercent = 50,
                 enabledOverrides =
                     mapOf<ReadoutItemKey, Boolean>(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to true),
                 queueEnabledOverrides = mapOf(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to false),
@@ -374,7 +374,7 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
             createViewModel(
                 remainingVirtualEnergyChannel = channel,
                 ttsEngine = tts,
-                remainingVirtualEnergyThresholdPercentage = 50,
+                remainingVirtualEnergyThresholdPercent = 50,
                 enabledOverrides = mapOf(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to true),
             )
 
@@ -400,7 +400,7 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
             createViewModel(
                 remainingVirtualEnergyChannel = channel,
                 ttsEngine = tts,
-                remainingVirtualEnergyThresholdPercentage = 50,
+                remainingVirtualEnergyThresholdPercent = 50,
                 enabledOverrides = mapOf(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to false),
             )
 
@@ -419,7 +419,7 @@ internal class LmuWindowsNarratorViewModelRemainingWarningTest : LmuWindowsNarra
             createViewModel(
                 remainingVirtualEnergyChannel = channel,
                 ttsEngine = tts,
-                remainingVirtualEnergyThresholdPercentage = 50,
+                remainingVirtualEnergyThresholdPercent = 50,
                 enabledOverrides = mapOf(LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root to true),
                 currentTimeMs = { 123L },
             )

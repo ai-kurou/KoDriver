@@ -169,7 +169,7 @@ class LmuWindowsAutoReadoutRemainingFuelDetailPaneTest {
         rule.setContent {
             KoDriverTheme {
                 LmuWindowsAutoReadoutRemainingFuelDetailPaneContent(
-                    uiState = LmuWindowsAutoReadoutRemainingFuelDetailUiState(thresholdPercentage = 50),
+                    uiState = LmuWindowsAutoReadoutRemainingFuelDetailUiState(thresholdPercent = 50),
                     onThresholdReset = { resetCalled = true },
                 )
             }

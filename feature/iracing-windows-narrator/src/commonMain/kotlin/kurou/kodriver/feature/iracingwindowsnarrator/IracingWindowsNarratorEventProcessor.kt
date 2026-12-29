@@ -13,6 +13,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentCountData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.model.ReadoutItemKey
@@ -54,6 +55,20 @@ internal class IracingWindowsNarratorEventProcessor(
         }
     }
 
+    suspend fun processIncidentPoint(
+        current: IracingWindowsIncidentCountData,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            "{\"myIncidentCount\":${current.myIncidentCount}," +
+                "\"driverIncidentCount\":${current.driverIncidentCount}," +
+                "\"teamIncidentCount\":${current.teamIncidentCount},\"observedAtMs\":$observedAtMs}"
+        }
+    }
+
     suspend fun processVehicleApproach(
         current: IracingWindowsVehicleApproachData,
         events: List<ReadoutTextEvent>,
@@ -88,6 +103,20 @@ internal class IracingWindowsNarratorEventProcessor(
     ) {
         process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
             "{\"fuelLevelPercent\":${current.fuelLevelPercent},\"observedAtMs\":$observedAtMs}"
+        }
+    }
+
+    suspend fun processRemainingFuelLaps(
+        current: IracingWindowsTelemetryData,
+        consumptionLiters: Float?,
+        events: List<ReadoutTextEvent>,
+        autoReadoutOrder: List<ReadoutItemKey>,
+        queueEnabledStates: Map<ReadoutItemKey, Boolean>,
+        observedAtMs: Long,
+    ) {
+        process(events, autoReadoutOrder, queueEnabledStates, observedAtMs) {
+            "{\"fuelLevelLiters\":${current.fuelLevelLiters},\"consumptionLiters\":$consumptionLiters," +
+                "\"lap\":${current.lap},\"observedAtMs\":$observedAtMs}"
         }
     }
 

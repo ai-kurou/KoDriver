@@ -30,7 +30,7 @@ import kurou.kodriver.domain.model.joinManualReadoutTexts
 import kurou.kodriver.domain.model.manualReadoutNoDataText
 import kotlin.math.roundToInt
 
-private const val LMU_WINDOWS_PERCENTAGE_SCALE = 100.0
+private const val LMU_WINDOWS_PERCENT_SCALE = 100.0
 private const val FFB_OUTPUT_PERCENT_BELOW_CLIPPING_MAX = 99
 
 public class DetermineLmuWindowsManualReadoutUseCase {
@@ -174,7 +174,7 @@ public class DetermineLmuWindowsManualReadoutUseCase {
         ratio
             .takeIf { it.isFinite() && item.key == LmuWindowsReadoutItemKey.FfbClipping.Root.value }
             ?.let {
-                val percent = (it * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt()
+                val percent = (it * LMU_WINDOWS_PERCENT_SCALE).roundToInt()
                 // クリッピング未満（1.0 未満）が四捨五入で100％になり、クリッピングと区別できなくならないようにする。
                 val capped = if (it < 1.0) percent.coerceAtMost(FFB_OUTPUT_PERCENT_BELOW_CLIPPING_MAX) else percent
                 formatLmuWindowsFfbOutputReadoutText(item.textTemplate, capped)
@@ -212,7 +212,7 @@ public class DetermineLmuWindowsManualReadoutUseCase {
     ): String? =
         value.value
             .takeIf { it.isFinite() }
-            ?.let { (it * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt() }
+            ?.let { (it * LMU_WINDOWS_PERCENT_SCALE).roundToInt() }
             ?.let { percent ->
                 when (item.key) {
                     LmuWindowsReadoutItemKey.TyreWear.Root.value -> {
@@ -234,14 +234,14 @@ public class DetermineLmuWindowsManualReadoutUseCase {
         ratio: Double,
     ): String? {
         if (!ratio.isFinite()) return null
-        val percentage = (ratio * LMU_WINDOWS_PERCENTAGE_SCALE).roundToInt()
+        val percent = (ratio * LMU_WINDOWS_PERCENT_SCALE).roundToInt()
         return when (item.key) {
             LmuWindowsReadoutItemKey.RemainingFuel.Root.value -> {
-                formatLmuWindowsRemainingFuelReadoutText(item.textTemplate, percentage)
+                formatLmuWindowsRemainingFuelReadoutText(item.textTemplate, percent)
             }
 
             LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root.value -> {
-                formatLmuWindowsRemainingVirtualEnergyReadoutText(item.textTemplate, percentage)
+                formatLmuWindowsRemainingVirtualEnergyReadoutText(item.textTemplate, percent)
             }
 
             else -> {

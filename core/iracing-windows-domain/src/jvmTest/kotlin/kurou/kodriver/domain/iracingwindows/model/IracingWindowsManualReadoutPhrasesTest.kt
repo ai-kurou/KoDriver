@@ -21,8 +21,16 @@ class IracingWindowsManualReadoutPhrasesTest {
             matchIracingWindowsManualReadoutPhrase(listOf("ガソリン"))?.itemKey,
         )
         assertEquals(
+            IracingWindowsReadoutItemKey.RemainingFuelLaps.Root.value,
+            matchIracingWindowsManualReadoutPhrase(listOf("燃料 あと 何周"))?.itemKey,
+        )
+        assertEquals(
             IracingWindowsReadoutItemKey.EngineWarning.Root.value,
             matchIracingWindowsManualReadoutPhrase(listOf("エンジン 警告"))?.itemKey,
+        )
+        assertEquals(
+            IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
+            matchIracingWindowsManualReadoutPhrase(listOf("インシデント ポイント"))?.itemKey,
         )
         assertEquals(
             iracingWindowsManualReadoutItemPhrases,

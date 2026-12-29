@@ -18,4 +18,5 @@
     <string name="speech_command_guide_category_distance">距離</string>
     <string name="speech_command_guide_category_force_feedback">FFB</string>
     <string name="speech_command_guide_category_engine">エンジン</string>
+    <string name="speech_command_guide_category_incident">インシデント</string>
 </resources>

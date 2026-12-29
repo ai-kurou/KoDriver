@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_FUEL_LAPS_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_TYRE_WEAR_LAPS_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_PIT_TIMING_VIRTUAL_ENERGY_LAPS_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_THRESHOLD_PERCENTAGE_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_THRESHOLD_PERCENT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SKIP_FIRST_LAP_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_CLASS_UNKNOWN_KEY
@@ -56,10 +56,10 @@ internal class LmuWindowsNarratorReadoutThresholds(
             .observeLowWarningPhases()
             .stateIn(scope, SharingStarted.Eagerly, lmuWindowsTyreTemperatureLowWarningDefaultPhases)
 
-    private val tyreWearThresholdPercentage =
+    private val tyreWearThresholdPercent =
         tyreWearUseCases
-            .observeThresholdPercentage()
-            .stateIn(scope, SharingStarted.Eagerly, LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENTAGE_DEFAULT)
+            .observeThresholdPercent()
+            .stateIn(scope, SharingStarted.Eagerly, LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT)
 
     private val brakeTemperatureHighThresholdCelsius =
         narratorFlow
@@ -89,19 +89,19 @@ internal class LmuWindowsNarratorReadoutThresholds(
                 ),
             )
 
-    private val remainingVirtualEnergyThresholdPercentage =
+    private val remainingVirtualEnergyThresholdPercent =
         remainingVirtualEnergyUseCases
-            .observeThresholdPercentage()
+            .observeThresholdPercent()
             .stateIn(
                 scope,
                 SharingStarted.Eagerly,
-                LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_THRESHOLD_PERCENTAGE_DEFAULT,
+                LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_THRESHOLD_PERCENT_DEFAULT,
             )
 
-    private val remainingFuelThresholdPercentage =
+    private val remainingFuelThresholdPercent =
         remainingFuelUseCases
-            .observeThresholdPercentage()
-            .stateIn(scope, SharingStarted.Eagerly, LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
+            .observeThresholdPercent()
+            .stateIn(scope, SharingStarted.Eagerly, LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT)
 
     private val pitTimingVirtualEnergyLapsThreshold =
         pitTimingUseCases
@@ -144,11 +144,11 @@ internal class LmuWindowsNarratorReadoutThresholds(
             vehicleApproachSustainedApproachDurationSeconds = sustainedApproachDurationSeconds.value,
             tyreTemperatureHighThresholdCelsius = tyreHighThreshold.value,
             tyreTemperatureLowWarningPhases = tyreLowWarningPhases.value,
-            tyreWearThresholdPercentage = tyreWearThresholdPercentage.value,
+            tyreWearThresholdPercent = tyreWearThresholdPercent.value,
             brakeTemperatureHighThresholdCelsius = brakeTemperatureHighThresholdCelsius.value,
             brakeWearLowThresholdPercent = brakeWearLowThresholdPercent.value,
-            remainingVirtualEnergyThresholdPercentage = remainingVirtualEnergyThresholdPercentage.value,
-            remainingFuelThresholdPercentage = remainingFuelThresholdPercentage.value,
+            remainingVirtualEnergyThresholdPercent = remainingVirtualEnergyThresholdPercent.value,
+            remainingFuelThresholdPercent = remainingFuelThresholdPercent.value,
             energySource = energySource.value,
             pitTimingVirtualEnergyLapsThreshold = pitTimingVirtualEnergyLapsThreshold.value,
             pitTimingTyreWearLapsThreshold = pitTimingTyreWearLapsThreshold.value,

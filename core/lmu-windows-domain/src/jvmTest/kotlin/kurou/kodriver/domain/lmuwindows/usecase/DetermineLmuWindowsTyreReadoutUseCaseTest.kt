@@ -1,6 +1,6 @@
 package kurou.kodriver.domain.lmuwindows.usecase
 
-import kurou.kodriver.domain.engine.LmuWindowsTyreCold
+import kurou.kodriver.domain.engine.LmuWindowsTyreLow
 import kurou.kodriver.domain.engine.LmuWindowsTyreOverheat
 import kurou.kodriver.domain.engine.LmuWindowsTyreWearWarning
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -61,7 +61,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             )
 
         assertEquals(listOf(LmuWindowsTyreOverheat(96, WheelIndex.FRONT_LEFT)), overheat.events)
-        assertEquals(listOf(LmuWindowsTyreCold(20, WheelIndex.REAR_RIGHT)), cold.events)
+        assertEquals(listOf(LmuWindowsTyreLow(20, WheelIndex.REAR_RIGHT)), cold.events)
     }
 
     @Test
@@ -149,7 +149,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                         settings(),
                     )
                 assertEquals(listOf(LmuWindowsTyreOverheat(expected, targetWheel)), overheat.events)
-                assertEquals(listOf(LmuWindowsTyreCold(expected - 40, targetWheel)), cold.events)
+                assertEquals(listOf(LmuWindowsTyreLow(expected - 40, targetWheel)), cold.events)
             }
         }
     }
@@ -298,7 +298,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             tyreUseCase.determineTyreWear(
                 state = LmuWindowsNarratorState(),
                 data = tyreWear(fl = 0.4),
-                settings = settings(tyreWearThresholdPercentage = 50),
+                settings = settings(tyreWearThresholdPercent = 50),
             )
 
         assertEquals(listOf(LmuWindowsTyreWearWarning(40, WheelIndex.FRONT_LEFT)), decision.events)
@@ -311,7 +311,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             tyreUseCase.determineTyreWear(
                 state = LmuWindowsNarratorState(),
                 data = tyreWear(fl = 0.45, fr = 0.4, rl = 0.3149, rr = 0.9),
-                settings = settings(tyreWearThresholdPercentage = 50),
+                settings = settings(tyreWearThresholdPercent = 50),
             )
 
         assertEquals(listOf(LmuWindowsTyreWearWarning(31, WheelIndex.REAR_LEFT)), decision.events)
@@ -323,7 +323,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             tyreUseCase.determineTyreWear(
                 state = LmuWindowsNarratorState(),
                 data = LmuWindowsTyreWearData(wheels = emptyMap()),
-                settings = settings(tyreWearThresholdPercentage = 50),
+                settings = settings(tyreWearThresholdPercent = 50),
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
@@ -337,7 +337,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             tyreUseCase.determineTyreWear(
                 state = state,
                 data = tyreWear(fl = 0.4),
-                settings = settings(tyreWearThresholdPercentage = 50),
+                settings = settings(tyreWearThresholdPercent = 50),
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
@@ -351,7 +351,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 .determineTyreWear(
                     state = LmuWindowsNarratorState(),
                     data = tyreWear(fl = 0.4),
-                    settings = settings(tyreWearThresholdPercentage = 50),
+                    settings = settings(tyreWearThresholdPercent = 50),
                 ).state
 
         val recoveredState =
@@ -359,14 +359,14 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 .determineTyreWear(
                     state = warnedState,
                     data = tyreWear(fl = 0.6),
-                    settings = settings(tyreWearThresholdPercentage = 50),
+                    settings = settings(tyreWearThresholdPercent = 50),
                 ).state
 
         val rewarnedDecision =
             tyreUseCase.determineTyreWear(
                 state = recoveredState,
                 data = tyreWear(fl = 0.4),
-                settings = settings(tyreWearThresholdPercentage = 50),
+                settings = settings(tyreWearThresholdPercent = 50),
             )
 
         assertEquals(false, recoveredState.tyreWearWarned)
@@ -379,7 +379,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
             tyreUseCase.determineTyreWear(
                 state = LmuWindowsNarratorState(),
                 data = tyreWear(fl = 0.9),
-                settings = settings(tyreWearThresholdPercentage = 50),
+                settings = settings(tyreWearThresholdPercent = 50),
             )
 
         assertEquals(emptyList<SpeechEvent>(), decision.events)
@@ -394,7 +394,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 data = tyreWear(fl = 0.4),
                 settings =
                     settings(
-                        tyreWearThresholdPercentage = 50,
+                        tyreWearThresholdPercent = 50,
                         enabledStates = allEnabledStates + mapOf(LmuWindowsReadoutItemKey.TyreWear.Root to false),
                     ),
             )
@@ -411,7 +411,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 data = tyreWear(fl = 0.4),
                 settings =
                     settings(
-                        tyreWearThresholdPercentage = 50,
+                        tyreWearThresholdPercent = 50,
                         enabledStates =
                             allEnabledStates +
                                 mapOf(LmuWindowsReadoutItemKey.TyreWear.WarningReadout to false),
@@ -477,7 +477,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
     }
 
     @Test
-    fun `ガレージに遷移した瞬間に低温タイヤがあるとTyreColdを返す`() {
+    fun `ガレージに遷移した瞬間に低温タイヤがあるとTyreLowを返す`() {
         val decision =
             tyreUseCase.determineTyreTemperatureLow(
                 state = LmuWindowsNarratorState(previousGamePhaseForTyreLowWarning = SessionPhase.GREEN_FLAG),
@@ -492,7 +492,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings = settings(),
             )
 
-        assertEquals(listOf(LmuWindowsTyreCold(55, WheelIndex.FRONT_LEFT)), decision.events)
+        assertEquals(listOf(LmuWindowsTyreLow(55, WheelIndex.FRONT_LEFT)), decision.events)
     }
 
     @Test
@@ -535,7 +535,7 @@ class DetermineLmuWindowsTyreReadoutUseCaseTest {
                 settings = settings(),
             )
 
-        assertEquals(listOf(LmuWindowsTyreCold(60, WheelIndex.FRONT_LEFT)), decision.events)
+        assertEquals(listOf(LmuWindowsTyreLow(60, WheelIndex.FRONT_LEFT)), decision.events)
     }
 
     @Test

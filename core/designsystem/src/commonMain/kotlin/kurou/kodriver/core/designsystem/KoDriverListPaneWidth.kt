@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.min
 /**
  * list/detail 構成の画面で一覧ペインの初期幅として使う 400.dp。
  */
-public val KoDriverListPaneWidth: Dp = 400.dp
+internal val KoDriverListPaneWidth: Dp = 400.dp
 
 private val DetailPaneMinWidth: Dp = 360.dp
 
@@ -24,7 +24,7 @@ private val DetailPaneMinWidth: Dp = 360.dp
  * 基本は [KoDriverListPaneWidth] だが、折りたたみ端末のように幅が狭いと詳細ペインがほとんど残らないため、
  * 詳細ペインに 360.dp を確保できるまで一覧ペインを縮める。それも確保できない幅では半分ずつにする。
  */
-public fun koDriverListPaneWidth(availableWidth: Dp): Dp =
+internal fun koDriverListPaneWidth(availableWidth: Dp): Dp =
     min(KoDriverListPaneWidth, max(availableWidth - DetailPaneMinWidth, availableWidth / 2))
 
 /**

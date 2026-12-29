@@ -20,12 +20,12 @@ class LmuWindowsTyreWearPreferencesRepositoryFactoryTest {
     }
 
     @Test
-    fun `保存した thresholdPercentage を読み出せる`() =
+    fun `保存した thresholdPercent を読み出せる`() =
         runTest {
             val repository = createLmuWindowsTyreWearPreferencesRepository(tempDir.absolutePath)
 
-            repository.saveThresholdPercentage(30)
+            repository.saveThresholdPercent(30)
 
-            assertEquals(30, repository.observeThresholdPercentage().first())
+            assertEquals(30, repository.observeThresholdPercent().first())
         }
 }

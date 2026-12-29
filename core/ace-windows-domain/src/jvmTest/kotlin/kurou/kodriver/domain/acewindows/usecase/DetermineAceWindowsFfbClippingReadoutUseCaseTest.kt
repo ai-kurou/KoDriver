@@ -65,7 +65,7 @@ class DetermineAceWindowsFfbClippingReadoutUseCaseTest {
                             AceWindowsReadoutItemKey.FfbClipping.Root to enabled,
                             AceWindowsReadoutItemKey.FfbClipping.DetailEnabled to detailEnabled,
                         ),
-                    remainingFuelThresholdPercentage = 30,
+                    remainingFuelThresholdPercent = 30,
                 ),
         )
 }

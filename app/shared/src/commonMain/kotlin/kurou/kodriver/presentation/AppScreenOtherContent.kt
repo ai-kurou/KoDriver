@@ -16,8 +16,8 @@ import kurou.kodriver.feature.otherfeedbackdetail.OtherFeedbackDetailPane
 import kurou.kodriver.feature.otherhelpdetail.OtherHelpDetailPane
 import kurou.kodriver.feature.otherlicensedetail.OtherLicenseDetailPane
 import kurou.kodriver.feature.otherlist.OtherListItemType
-import kurou.kodriver.feature.otherlogdetail.TelemetryLogDetailContent
-import kurou.kodriver.feature.otherloglist.TelemetryLogListPaneHost
+import kurou.kodriver.feature.otherlogdetail.OtherLogDetailContent
+import kurou.kodriver.feature.otherloglist.OtherLogListPaneHost
 import kurou.kodriver.feature.othermicrophonecutquietsounddetail.OtherMicrophoneCutQuietSoundDetailPane
 import kurou.kodriver.feature.otheroverlaybackgroundopacitydetail.OtherOverlayBackgroundOpacityDetailPane
 import kurou.kodriver.feature.otheroverlaytextcolordetail.OtherOverlayTextColorDetailDialog
@@ -211,11 +211,11 @@ internal fun DefaultOtherDetailContent(
         }
 
         OtherListItemType.ShowLogs -> {
-            TelemetryLogListPaneHost(
+            OtherLogListPaneHost(
                 canNavigateBack = canNavigateBack,
                 onBack = onBack,
                 onFeedbackClick = onFeedbackSelected,
-                detailContent = { id -> TelemetryLogDetailContent(id = id) },
+                detailContent = { id -> OtherLogDetailContent(id = id) },
             )
         }
 

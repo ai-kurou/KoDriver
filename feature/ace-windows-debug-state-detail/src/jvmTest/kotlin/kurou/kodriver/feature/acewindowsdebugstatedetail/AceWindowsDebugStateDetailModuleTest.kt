@@ -14,23 +14,23 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kurou.kodriver.domain.acewindows.repository.AceWindowsBestLapTimeRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsBrakeTemperatureRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsCarGapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFfbClippingRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFlagRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsFuelRepository
-import kurou.kodriver.domain.acewindows.repository.AceWindowsGapRepository
+import kurou.kodriver.domain.acewindows.repository.AceWindowsMyBestLapRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsOverallPositionRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsRemainingFuelLapsRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsStatusRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsTyreCarcassTemperatureRepository
 import kurou.kodriver.domain.acewindows.repository.AceWindowsVehicleApproachRepository
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBestLapTimeUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsBrakeTemperatureUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsCarGapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFfbClippingUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFlagUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsFuelUseCase
-import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsGapUseCase
+import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsMyBestLapUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsOverallPositionUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsRemainingFuelLapsUseCase
 import kurou.kodriver.domain.acewindows.usecase.ObserveAceWindowsStatusUseCase
@@ -53,11 +53,11 @@ import kotlin.test.assertNotNull
 class AceWindowsDebugStateDetailModuleTest {
     private val debugRequestRepository: DebugReadoutRequestRepository = mockk()
 
-    private val aceWindowsBestLapTimeRepository: AceWindowsBestLapTimeRepository = mockk()
+    private val aceWindowsMyBestLapRepository: AceWindowsMyBestLapRepository = mockk()
     private val aceWindowsFlagRepository: AceWindowsFlagRepository = mockk()
     private val aceWindowsFuelRepository: AceWindowsFuelRepository = mockk()
     private val aceWindowsOverallPositionRepository: AceWindowsOverallPositionRepository = mockk()
-    private val aceWindowsGapRepository: AceWindowsGapRepository = mockk()
+    private val aceWindowsGapRepository: AceWindowsCarGapRepository = mockk()
     private val aceWindowsRemainingFuelLapsRepository: AceWindowsRemainingFuelLapsRepository = mockk()
     private val aceWindowsStatusRepository: AceWindowsStatusRepository = mockk()
     private val aceWindowsBrakeTemperatureRepository: AceWindowsBrakeTemperatureRepository = mockk()
@@ -79,10 +79,10 @@ class AceWindowsDebugStateDetailModuleTest {
 
     @Test
     fun `ViewModelとすべてのUseCaseをRepositoryから解決できる`() {
-        every { aceWindowsBestLapTimeRepository.bestLapTimeStream() } returns emptyFlow()
+        every { aceWindowsMyBestLapRepository.myBestLapStream() } returns emptyFlow()
         every { aceWindowsFlagRepository.flagStream() } returns emptyFlow()
         every { aceWindowsFuelRepository.fuelStream() } returns emptyFlow()
-        every { aceWindowsGapRepository.gapStream() } returns emptyFlow()
+        every { aceWindowsGapRepository.carGapStream() } returns emptyFlow()
         every { aceWindowsOverallPositionRepository.overallPositionStream() } returns emptyFlow()
         every { aceWindowsRemainingFuelLapsRepository.remainingFuelLapsStream() } returns emptyFlow()
         every { aceWindowsStatusRepository.statusStream() } returns emptyFlow()
@@ -97,10 +97,10 @@ class AceWindowsDebugStateDetailModuleTest {
                     aceWindowsDebugStateDetailModule,
                     module {
                         single<DebugReadoutRequestRepository> { debugRequestRepository }
-                        single<AceWindowsBestLapTimeRepository> { aceWindowsBestLapTimeRepository }
+                        single<AceWindowsMyBestLapRepository> { aceWindowsMyBestLapRepository }
                         single<AceWindowsFlagRepository> { aceWindowsFlagRepository }
                         single<AceWindowsFuelRepository> { aceWindowsFuelRepository }
-                        single<AceWindowsGapRepository> { aceWindowsGapRepository }
+                        single<AceWindowsCarGapRepository> { aceWindowsGapRepository }
                         single<AceWindowsOverallPositionRepository> { aceWindowsOverallPositionRepository }
                         single<AceWindowsRemainingFuelLapsRepository> { aceWindowsRemainingFuelLapsRepository }
                         single<AceWindowsStatusRepository> { aceWindowsStatusRepository }
@@ -123,7 +123,7 @@ class AceWindowsDebugStateDetailModuleTest {
             )
             assertNotNull(koin.get<AceWindowsDebugStateUseCases>())
             assertNotNull(koin.get<ObserveAceWindowsFuelUseCase>())
-            assertNotNull(koin.get<ObserveAceWindowsGapUseCase>())
+            assertNotNull(koin.get<ObserveAceWindowsCarGapUseCase>())
             assertNotNull(koin.get<ObserveAceWindowsOverallPositionUseCase>())
             assertNotNull(koin.get<ObserveAceWindowsFlagUseCase>())
             assertNotNull(koin.get<ObserveAceWindowsStatusUseCase>())
@@ -131,7 +131,7 @@ class AceWindowsDebugStateDetailModuleTest {
             assertNotNull(koin.get<ObserveAceWindowsFfbClippingUseCase>())
             assertNotNull(koin.get<ObserveAceWindowsTyreCarcassTemperatureUseCase>())
             assertNotNull(koin.get<ObserveAceWindowsVehicleApproachUseCase>())
-            assertNotNull(koin.get<ObserveAceWindowsBestLapTimeUseCase>())
+            assertNotNull(koin.get<ObserveAceWindowsMyBestLapUseCase>())
             assertNotNull(koin.get<ObserveAceWindowsRemainingFuelLapsUseCase>())
             val viewModel = koin.get<AceWindowsDebugStateDetailViewModel>()
             try {

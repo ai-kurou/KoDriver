@@ -10,8 +10,8 @@ import org.koin.dsl.module
  */
 public actual val mainPlatformModule: Module =
     module {
-        factory<LmuBannerConnectionChecker> { LmuServerBannerConnectionChecker(get(), get()) }
-        factory<AceBannerConnectionChecker> { AceServerBannerConnectionChecker(get(), get()) }
-        factory<AcrBannerConnectionChecker> { AcrServerBannerConnectionChecker(get(), get()) }
-        factory<IracingBannerConnectionChecker> { IracingServerBannerConnectionChecker(get(), get()) }
+        factory<LmuWindowsBannerConnectionChecker> { LmuWindowsServerBannerConnectionChecker(get(), get()) }
+        factory<AceWindowsBannerConnectionChecker> { AceWindowsServerBannerConnectionChecker(get(), get()) }
+        factory<AcrWindowsBannerConnectionChecker> { AcrWindowsServerBannerConnectionChecker(get(), get()) }
+        factory<IracingWindowsBannerConnectionChecker> { IracingWindowsServerBannerConnectionChecker(get(), get()) }
     }

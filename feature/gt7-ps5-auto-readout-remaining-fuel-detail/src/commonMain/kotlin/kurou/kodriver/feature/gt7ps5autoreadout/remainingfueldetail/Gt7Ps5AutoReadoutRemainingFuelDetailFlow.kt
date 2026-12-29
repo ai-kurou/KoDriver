@@ -8,20 +8,20 @@ import kurou.kodriver.domain.model.readoutEnabled
 
 /** UI 状態の合成だけを担う cold Flow。共有・初期値は ViewModel が管理する。 */
 internal class Gt7Ps5AutoReadoutRemainingFuelDetailFlow(
-    thresholdPercentage: Flow<Int>,
+    thresholdPercent: Flow<Int>,
     enabledStates: Flow<Map<ReadoutItemKey, Boolean>>,
     readoutText: Flow<String>,
     isTextToSpeechAvailable: Flow<Boolean>,
 ) {
     val uiState: Flow<Gt7Ps5AutoReadoutRemainingFuelDetailUiState> =
         combine(
-            thresholdPercentage,
+            thresholdPercent,
             enabledStates,
             readoutText,
             isTextToSpeechAvailable,
-        ) { thresholdPercentage, enabledStates, text, available ->
+        ) { thresholdPercent, enabledStates, text, available ->
             Gt7Ps5AutoReadoutRemainingFuelDetailUiState(
-                thresholdPercentage = thresholdPercentage,
+                thresholdPercent = thresholdPercent,
                 readoutText = text,
                 isTextToSpeechAvailable = available,
                 enabled = enabledStates.readoutEnabled(Gt7Ps5ReadoutItemKey.RemainingFuel.DetailEnabled),

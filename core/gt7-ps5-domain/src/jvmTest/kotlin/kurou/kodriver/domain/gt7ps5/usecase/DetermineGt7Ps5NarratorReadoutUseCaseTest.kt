@@ -1132,7 +1132,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             useCase.determineRemainingFuel(
                 state = Gt7Ps5NarratorState(),
                 telemetry = telemetry(gasLevel = 30f, gasCapacity = 100f),
-                settings = settings(remainingFuelThresholdPercentage = 30),
+                settings = settings(remainingFuelThresholdPercent = 30),
             )
 
         assertEquals(listOf(Gt7Ps5RemainingFuelWarning(30)), decision.events)
@@ -1146,7 +1146,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
                 useCase.determineRemainingFuel(
                     state = Gt7Ps5NarratorState(),
                     telemetry = telemetry(gasLevel = level, gasCapacity = 100f),
-                    settings = settings(remainingFuelThresholdPercentage = level.toInt().coerceAtLeast(30)),
+                    settings = settings(remainingFuelThresholdPercent = level.toInt().coerceAtLeast(30)),
                 )
 
             assertEquals(listOf(Gt7Ps5RemainingFuelWarning(percent)), decision.events)
@@ -1160,7 +1160,7 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
             useCase.determineRemainingFuel(
                 state = Gt7Ps5NarratorState(remainingFuelWarned = true),
                 telemetry = telemetry(gasLevel = 20f, gasCapacity = 100f),
-                settings = settings(remainingFuelThresholdPercentage = 30),
+                settings = settings(remainingFuelThresholdPercent = 30),
             )
 
         assertTrue(decision.events.isEmpty())
@@ -1174,20 +1174,20 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
                 .determineRemainingFuel(
                     state = Gt7Ps5NarratorState(),
                     telemetry = telemetry(gasLevel = 20f, gasCapacity = 100f),
-                    settings = settings(remainingFuelThresholdPercentage = 30),
+                    settings = settings(remainingFuelThresholdPercent = 30),
                 ).state
         val recoveredState =
             useCase
                 .determineRemainingFuel(
                     state = warnedState,
                     telemetry = telemetry(gasLevel = 50f, gasCapacity = 100f),
-                    settings = settings(remainingFuelThresholdPercentage = 30),
+                    settings = settings(remainingFuelThresholdPercent = 30),
                 ).state
         val rewarnedDecision =
             useCase.determineRemainingFuel(
                 state = recoveredState,
                 telemetry = telemetry(gasLevel = 20f, gasCapacity = 100f),
-                settings = settings(remainingFuelThresholdPercentage = 30),
+                settings = settings(remainingFuelThresholdPercent = 30),
             )
 
         assertEquals(false, recoveredState.remainingFuelWarned)
@@ -1540,12 +1540,12 @@ class DetermineGt7Ps5NarratorReadoutUseCaseTest {
     private fun settings(
         enabledStates: Map<ReadoutItemKey, Boolean> = mapOf(Gt7Ps5ReadoutItemKey.MyBestLap.Root to true),
         remainingFuelLapsThreshold: Int = 3,
-        remainingFuelThresholdPercentage: Int = 30,
+        remainingFuelThresholdPercent: Int = 30,
         tyreTemperatureHighThresholdCelsius: Celsius = GT7_PS5_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT,
     ) = Gt7Ps5NarratorReadoutSettings(
         enabledStates = enabledStates,
         remainingFuelLapsThreshold = remainingFuelLapsThreshold,
-        remainingFuelThresholdPercentage = remainingFuelThresholdPercentage,
+        remainingFuelThresholdPercent = remainingFuelThresholdPercent,
         tyreTemperatureHighThresholdCelsius = tyreTemperatureHighThresholdCelsius,
     )
 

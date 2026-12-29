@@ -4,10 +4,10 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStates
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
@@ -51,8 +51,8 @@ public val gt7Ps5AutoReadoutRemainingFuelLapsDetailModule: Module =
         factoryOf(::SaveGt7Ps5RemainingFuelLapsEmptyReadoutTextUseCase)
         factoryOf(::CheckTextToSpeechAvailableUseCase)
         factoryOf(::ObserveSoundVolumeUseCase)
-        factoryOf(::ObserveGt7Ps5RemainingFuelLapsUseCase)
-        factoryOf(::SaveGt7Ps5RemainingFuelLapsUseCase)
+        factoryOf(::ObserveGt7Ps5RemainingFuelLapsThresholdUseCase)
+        factoryOf(::SaveGt7Ps5RemainingFuelLapsThresholdUseCase)
         factoryOf(::ObserveAutoReadoutEnabledStatesUseCase)
         factoryOf(::SaveAutoReadoutEnabledStateUseCase)
         factory { RemainingFuelLapsUseCases(get(), get(), get(), get()) }

@@ -8,12 +8,12 @@ import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
 import kurou.kodriver.domain.launchCapturingErrors
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRemainingFuelReadoutTextUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRemainingFuelThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.preview.ReadoutTextPreviewHelper
@@ -23,8 +23,8 @@ import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
 internal data class RemainingFuelUseCases(
-    val observeThresholdPercentage: ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase,
-    val saveThresholdPercentage: SaveLmuWindowsRemainingFuelThresholdPercentageUseCase,
+    val observeThresholdPercent: ObserveLmuWindowsRemainingFuelThresholdPercentUseCase,
+    val saveThresholdPercent: SaveLmuWindowsRemainingFuelThresholdPercentUseCase,
     val observeAutoReadoutEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
     val saveAutoReadoutEnabledState: SaveAutoReadoutEnabledStateUseCase,
 )
@@ -53,7 +53,7 @@ internal class LmuWindowsAutoReadoutRemainingFuelDetailViewModel(
 
     val uiState: StateFlow<LmuWindowsAutoReadoutRemainingFuelDetailUiState> =
         LmuWindowsAutoReadoutRemainingFuelDetailFlow(
-            thresholdPercentages = remainingFuelUseCases.observeThresholdPercentage(),
+            thresholdPercents = remainingFuelUseCases.observeThresholdPercent(),
             enabledStates = remainingFuelUseCases.observeAutoReadoutEnabledStates(Simulator.LmuWindows.id),
             readoutTexts = readout.observeText(),
             isTextToSpeechAvailable = preview.textToSpeechAvailable,
@@ -72,18 +72,18 @@ internal class LmuWindowsAutoReadoutRemainingFuelDetailViewModel(
 
     /** 現在の閾値に置換し、空白文言・TTS利用不可・音量ゼロでは再生しない。 */
     fun onReadoutTextPreviewClicked(text: String) {
-        val formattedText = formatLmuWindowsRemainingFuelReadoutText(text, uiState.value.thresholdPercentage)
+        val formattedText = formatLmuWindowsRemainingFuelReadoutText(text, uiState.value.thresholdPercent)
         preview.onPreviewClicked(formattedText, LmuWindowsReadoutItemKey.RemainingFuel.Root)
     }
 
-    fun onThresholdChanged(percentage: Int) {
-        viewModelScope.launchCapturingErrors { remainingFuelUseCases.saveThresholdPercentage(percentage) }
+    fun onThresholdChanged(percent: Int) {
+        viewModelScope.launchCapturingErrors { remainingFuelUseCases.saveThresholdPercent(percent) }
     }
 
     fun onThresholdReset() {
         viewModelScope.launchCapturingErrors {
-            remainingFuelUseCases.saveThresholdPercentage(
-                LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT,
+            remainingFuelUseCases.saveThresholdPercent(
+                LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT,
             )
         }
     }

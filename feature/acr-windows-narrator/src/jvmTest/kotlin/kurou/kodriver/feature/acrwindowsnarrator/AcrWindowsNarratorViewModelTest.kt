@@ -24,7 +24,7 @@ import kurou.kodriver.domain.acrwindows.repository.AcrWindowsRemainingDistancePr
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsStageProgressRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsTyrePressurePreferencesRepository
 import kurou.kodriver.domain.acrwindows.repository.AcrWindowsVehicleRepository
-import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeReadoutUseCase
+import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsBrakeTemperatureReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsManualReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsRemainingDistanceReadoutUseCase
 import kurou.kodriver.domain.acrwindows.usecase.DetermineAcrWindowsStageProgressMilestoneUseCase
@@ -815,7 +815,7 @@ class AcrWindowsNarratorViewModelTest {
                             ObserveAcrWindowsVehicleUseCase(vehicleRepository),
                             ObserveAcrWindowsBrakeTemperatureHighThresholdUseCase(brakeRepository),
                             ObserveAcrWindowsBrakeTemperatureEnabledStatesUseCase(brakeRepository),
-                            DetermineAcrWindowsBrakeReadoutUseCase(),
+                            DetermineAcrWindowsBrakeTemperatureReadoutUseCase(),
                         ),
                     tyrePressure =
                         TyrePressureUseCases(

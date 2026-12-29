@@ -7,6 +7,7 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -23,12 +24,12 @@ class AceWindowsRepositoryDispatcherTest {
     fun `各 Repository の変換は Default ディスパッチャで実行する`() =
         runTest {
             listOf(
-                case("BestLapTime") { AceWindowsBestLapTimeRepositoryImpl(it).bestLapTimeStream() },
+                case("BestLapTime") { AceWindowsMyBestLapRepositoryImpl(it).myBestLapStream() },
                 case("BrakeTemperature") { AceWindowsBrakeTemperatureRepositoryImpl(it).brakeTemperatureStream() },
                 case("Flag") { AceWindowsFlagRepositoryImpl(it).flagStream() },
                 case("FfbClipping") { AceWindowsFfbClippingRepositoryImpl(it).ffbClippingStream() },
                 case("Fuel") { AceWindowsFuelRepositoryImpl(it).fuelStream() },
-                case("Gap") { AceWindowsGapRepositoryImpl(it).gapStream() },
+                case("Gap") { AceWindowsCarGapRepositoryImpl(it).carGapStream() },
                 case("OverallPosition") { AceWindowsOverallPositionRepositoryImpl(it).overallPositionStream() },
                 case("RemainingFuelLaps") { AceWindowsRemainingFuelLapsRepositoryImpl(it).remainingFuelLapsStream() },
                 case("Status") { AceWindowsStatusRepositoryImpl(it).statusStream() },
@@ -40,11 +41,15 @@ class AceWindowsRepositoryDispatcherTest {
                 upstreamDispatchers.clear()
                 val source = mockk<AceWindowsGraphicsSharedMemorySource>()
                 every { source.bufferFlow } returns dispatcherRecordingFlow()
+                // FFB クリッピングは短い間隔の読み取りも購読する。
+                val isFfbClipping = name == "FfbClipping"
+                if (isFfbClipping) every { source.ffbStrengthSampleFlow } returns emptyFlow()
 
                 stream(source).toList()
 
                 assertEquals(listOf<Any?>(Dispatchers.Default), upstreamDispatchers, name)
                 verify(exactly = 1) { source.bufferFlow }
+                if (isFfbClipping) verify(exactly = 1) { source.ffbStrengthSampleFlow }
                 confirmVerified(source)
             }
         }

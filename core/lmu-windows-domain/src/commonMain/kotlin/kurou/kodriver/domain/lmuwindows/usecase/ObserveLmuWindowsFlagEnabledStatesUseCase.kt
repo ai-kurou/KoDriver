@@ -12,7 +12,7 @@ private val flagEnabledStateDefaults: Map<ReadoutItemKey, Boolean> =
     mapOf(
         LmuWindowsReadoutItemKey.Flag.BlueFlag to true,
         LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
-        LmuWindowsReadoutItemKey.Flag.FullCourseYellow to true,
+        LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
         LmuWindowsReadoutItemKey.Flag.RedFlag to true,
     )
 

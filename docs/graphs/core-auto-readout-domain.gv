@@ -21,8 +21,10 @@ digraph G {
   ":feature:gt7-ps5-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-auto-readout-remaining-fuel-laps-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:gt7-ps5-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-incident-point-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-remaining-fuel-laps-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:lmu-windows-auto-readout-brake-wear-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -70,10 +72,14 @@ digraph G {
   ":feature:gt7-ps5-auto-readout-remaining-fuel-laps-detail" -> ":core:auto-readout-domain"
   ":feature:gt7-ps5-narrator" -> ":core:domain"
   ":feature:gt7-ps5-narrator" -> ":core:auto-readout-domain"
+  ":feature:iracing-windows-auto-readout-incident-point-detail" -> ":core:domain"
+  ":feature:iracing-windows-auto-readout-incident-point-detail" -> ":core:auto-readout-domain"
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:auto-readout-domain"
   ":feature:iracing-windows-auto-readout-remaining-fuel-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-remaining-fuel-detail" -> ":core:auto-readout-domain"
+  ":feature:iracing-windows-auto-readout-remaining-fuel-laps-detail" -> ":core:domain"
+  ":feature:iracing-windows-auto-readout-remaining-fuel-laps-detail" -> ":core:auto-readout-domain"
   ":feature:iracing-windows-narrator" -> ":core:domain"
   ":feature:iracing-windows-narrator" -> ":core:auto-readout-domain"
   ":feature:lmu-windows-auto-readout-brake-temperature-detail" -> ":core:domain"

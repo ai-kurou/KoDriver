@@ -24,7 +24,9 @@ class IracingWindowsDebugStateDetailPaneScreenshotTest {
     fun `全カードにデータ取得済み`() =
         captureScreenshot(
             IracingWindowsDebugStateDetailUiState(
-                status = status(sessionFlags = SESSION_FLAGS, carLeftRight = IracingWindowsCarLeftRight.CAR_LEFT_RIGHT),
+                status =
+                    status(sessionFlags = SESSION_FLAGS, carLeftRight = IracingWindowsCarLeftRight.CAR_LEFT_RIGHT)
+                        .copy(myIncidentCount = 4, driverIncidentCount = 6, teamIncidentCount = 10),
                 flag = IracingWindowsFlagData.fromSessionFlags(SESSION_FLAGS),
                 engineWarning =
                     IracingWindowsEngineWarningData(
@@ -34,6 +36,7 @@ class IracingWindowsDebugStateDetailPaneScreenshotTest {
                         ),
                     ),
                 telemetry = telemetry(),
+                fuelConsumptionLiters = 2.5f,
                 enabledCardKeys = IracingWindowsDebugStateCardKey.entries.toSet(),
             ),
         )

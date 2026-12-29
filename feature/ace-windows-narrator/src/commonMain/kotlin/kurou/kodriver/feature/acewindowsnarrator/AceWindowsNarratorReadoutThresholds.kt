@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_BRAKE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
-import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT
+import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_TYRE_TEMPERATURE_HIGH_THRESHOLD_CELSIUS_DEFAULT
 import kurou.kodriver.domain.acewindows.model.ACE_WINDOWS_VEHICLE_APPROACH_THRESHOLD_METERS_DEFAULT
 import kurou.kodriver.domain.acewindows.usecase.AceWindowsNarratorReadoutSettings
@@ -26,8 +26,8 @@ internal class AceWindowsNarratorReadoutThresholds(
 ) {
     private val remainingFuelThreshold =
         remainingFuelUseCases
-            .observeThresholdPercentage()
-            .stateIn(scope, SharingStarted.Eagerly, ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENTAGE_DEFAULT)
+            .observeThresholdPercent()
+            .stateIn(scope, SharingStarted.Eagerly, ACE_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT)
 
     private val remainingFuelLapsThreshold =
         remainingFuelLapsUseCases
@@ -65,7 +65,7 @@ internal class AceWindowsNarratorReadoutThresholds(
     fun toSettings(enabledStates: Map<ReadoutItemKey, Boolean>): AceWindowsNarratorReadoutSettings =
         AceWindowsNarratorReadoutSettings(
             enabledStates = enabledStates,
-            remainingFuelThresholdPercentage = remainingFuelThreshold.value,
+            remainingFuelThresholdPercent = remainingFuelThreshold.value,
             tyreTemperatureHighThresholdCelsius = tyreTemperatureHighThreshold.value,
             vehicleApproachThresholdMeters = vehicleApproachThreshold.value,
             remainingFuelLapsThreshold = remainingFuelLapsThreshold.value,

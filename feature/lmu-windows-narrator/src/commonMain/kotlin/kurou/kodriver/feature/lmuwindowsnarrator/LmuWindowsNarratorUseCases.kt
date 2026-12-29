@@ -4,14 +4,14 @@ import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStates
 import kurou.kodriver.domain.autoreadout.usecase.ObserveResolvedAutoReadoutOrderUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsBrakeReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFfbClippingReadoutUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFuelReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsFlagReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsManualReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsMyBestLapReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsPitTimingReadoutUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRaceFlagReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRemainingFuelReadoutUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsRemainingVirtualEnergyReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsTyreReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsVehicleReadoutUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.DetermineLmuWindowsVirtualEnergyReadoutUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearRemainingUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsClassCarGapUseCase
@@ -23,13 +23,13 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingFuelLa
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingTyreWearLapsUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsPitTimingVirtualEnergyLapsUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRaceFlagsUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingFuelThresholdPercentUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreCarcassTemperatureUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreDetachedUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreTemperatureLowWarningPhasesUseCase
-import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearThresholdPercentageUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearThresholdPercentUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsTyreWearUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachEnabledStatesUseCase
@@ -93,7 +93,7 @@ internal data class TyreTemperatureUseCases(
 
 internal data class TyreWearUseCases(
     val observeTyreWear: ObserveLmuWindowsTyreWearUseCase,
-    val observeThresholdPercentage: ObserveLmuWindowsTyreWearThresholdPercentageUseCase,
+    val observeThresholdPercent: ObserveLmuWindowsTyreWearThresholdPercentUseCase,
 )
 
 internal data class RemainingVirtualEnergyUseCases(
@@ -103,12 +103,12 @@ internal data class RemainingVirtualEnergyUseCases(
     val observeManualReadoutItemRequests: ObserveManualReadoutItemRequestsUseCase,
     val notifyManualReadoutItemSpoken: NotifyManualReadoutItemSpokenUseCase,
     val observeManualReadoutSets: ObserveManualReadoutSetsUseCase,
-    val observeThresholdPercentage: ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentageUseCase,
+    val observeThresholdPercent: ObserveLmuWindowsRemainingVirtualEnergyThresholdPercentUseCase,
 )
 
 internal data class RemainingFuelUseCases(
     val observeFuel: ObserveLmuWindowsFuelUseCase,
-    val observeThresholdPercentage: ObserveLmuWindowsRemainingFuelThresholdPercentageUseCase,
+    val observeThresholdPercent: ObserveLmuWindowsRemainingFuelThresholdPercentUseCase,
 )
 
 internal data class BrakeTemperatureUseCases(
@@ -142,9 +142,9 @@ internal data class NarratorUseCases(
     val vehicleReadout: DetermineLmuWindowsVehicleReadoutUseCase,
     val tyreReadout: DetermineLmuWindowsTyreReadoutUseCase,
     val brakeReadout: DetermineLmuWindowsBrakeReadoutUseCase,
-    val virtualEnergyReadout: DetermineLmuWindowsVirtualEnergyReadoutUseCase,
-    val fuelReadout: DetermineLmuWindowsFuelReadoutUseCase,
+    val virtualEnergyReadout: DetermineLmuWindowsRemainingVirtualEnergyReadoutUseCase,
+    val fuelReadout: DetermineLmuWindowsRemainingFuelReadoutUseCase,
     val manualReadout: DetermineLmuWindowsManualReadoutUseCase,
     val pitTimingReadout: DetermineLmuWindowsPitTimingReadoutUseCase,
-    val raceFlagReadout: DetermineLmuWindowsRaceFlagReadoutUseCase,
+    val raceFlagReadout: DetermineLmuWindowsFlagReadoutUseCase,
 )

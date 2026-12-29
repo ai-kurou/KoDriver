@@ -18,6 +18,7 @@ import kurou.kodriver.core.designsystem.generated.resources.readout_item_engine_
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_ffb_clipping
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_full_course_yellow
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_incident_point
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_caution_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_debris_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing_disqualify_flag
@@ -248,6 +249,10 @@ private fun iracingWindowsStandaloneDisplayName(readoutItemKeyValue: String): St
             stringResource(Res.string.readout_item_engine_warning)
         }
 
+        "iracing_windows_auto_incident_point" -> {
+            stringResource(Res.string.readout_item_incident_point)
+        }
+
         else -> {
             null
         }
@@ -265,7 +270,10 @@ private fun bestLapAndFuelDisplayName(readoutItemKeyValue: String): String? =
             stringResource(Res.string.readout_item_my_best_lap)
         }
 
-        "gt7_ps5_auto_remaining_fuel_laps", "ace_windows_auto_remaining_fuel_laps" -> {
+        "gt7_ps5_auto_remaining_fuel_laps",
+        "ace_windows_auto_remaining_fuel_laps",
+        "iracing_windows_auto_remaining_fuel_laps",
+        -> {
             stringResource(Res.string.readout_item_remaining_fuel_laps)
         }
 

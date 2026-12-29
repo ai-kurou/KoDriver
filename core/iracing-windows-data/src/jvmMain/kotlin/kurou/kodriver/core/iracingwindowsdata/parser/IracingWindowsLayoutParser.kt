@@ -13,21 +13,23 @@ internal data class IracingWindowsVariable(
 /**
  * iRacing の共有メモリ（可変レイアウト）のヘッダーと変数ヘッダーを読み取る。
  *
- * 変数名からオフセットへの表は、`numVars` と `varHeaderOffset` が変わったときだけ作り直す。
+ * 変数名からオフセットへの表は、変数ヘッダー領域の内容が前回から変わったときだけ作り直す。
  * 状態を持つので、1つの共有メモリにつき1つのインスタンスを使い、複数スレッドから同時に呼ばない。
  */
 internal class IracingWindowsLayoutParser {
-    private var cachedKey: Pair<Int, Int>? = null
+    private var cachedVarHeaders: ByteBuffer? = null
     private var cachedVariables: Map<String, IracingWindowsVariable> = emptyMap()
 
     /** ヘッダーや変数ヘッダーが範囲外などで読めない場合は null を返す。 */
     fun parse(source: ByteBuffer): IracingWindowsFrame? {
         val buffer = source.duplicate().order(ByteOrder.LITTLE_ENDIAN)
         val header = readHeader(buffer) ?: return null
-        val key = header.numVars to header.varHeaderOffset
-        if (key != cachedKey) {
+        val varHeaders = buffer.varHeaders(header)
+        // 数と開始位置が同じまま並びが変わることもあるため、内容を比べる。
+        if (varHeaders != cachedVarHeaders) {
             cachedVariables = readVariables(buffer, header)
-            cachedKey = key
+            // 共有メモリは書き換わるため、比較用には複製を持つ。
+            cachedVarHeaders = ByteBuffer.allocate(varHeaders.remaining()).put(varHeaders.duplicate()).apply { flip() }
         }
         return IracingWindowsFrame(buffer, header, cachedVariables)
     }
@@ -60,6 +62,11 @@ internal class IracingWindowsLayoutParser {
         val latestEnd = latest.offset.toLong() + bufLen
         return header.takeIf { latest.offset >= 0 && latestEnd <= buffer.limit() }
     }
+
+    private fun ByteBuffer.varHeaders(header: IracingWindowsHeader): ByteBuffer =
+        duplicate()
+            .limit(header.varHeaderOffset + header.numVars * VAR_HEADER_SIZE_BYTES)
+            .position(header.varHeaderOffset)
 
     private fun readVariables(
         buffer: ByteBuffer,

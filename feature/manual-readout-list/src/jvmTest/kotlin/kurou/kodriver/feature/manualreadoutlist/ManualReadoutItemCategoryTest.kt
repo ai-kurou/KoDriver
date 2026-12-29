@@ -100,6 +100,7 @@ class ManualReadoutItemCategoryTest {
                 ManualReadoutItemCategory.DISTANCE to ReadoutBackground.REMAINING_DISTANCE,
                 ManualReadoutItemCategory.FORCE_FEEDBACK to ReadoutBackground.FFB,
                 ManualReadoutItemCategory.ENGINE to ReadoutBackground.VEHICLE_FAILURE,
+                ManualReadoutItemCategory.INCIDENT to ReadoutBackground.PIT_TIMING,
             )
         assertEquals(ManualReadoutItemCategory.entries.toSet(), expected.keys)
         expected.forEach { (category, background) ->

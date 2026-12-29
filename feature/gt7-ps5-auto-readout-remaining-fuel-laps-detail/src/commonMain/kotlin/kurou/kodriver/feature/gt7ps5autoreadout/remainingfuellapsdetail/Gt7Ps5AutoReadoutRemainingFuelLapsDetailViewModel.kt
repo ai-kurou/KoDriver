@@ -7,14 +7,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.autoreadout.usecase.ObserveAutoReadoutEnabledStatesUseCase
 import kurou.kodriver.domain.autoreadout.usecase.SaveAutoReadoutEnabledStateUseCase
-import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT
+import kurou.kodriver.domain.gt7ps5.model.GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
 import kurou.kodriver.domain.gt7ps5.model.formatGt7Ps5RemainingFuelLapsReadoutText
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.ObserveGt7Ps5RemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsReadoutTextUseCase
-import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsUseCase
+import kurou.kodriver.domain.gt7ps5.usecase.SaveGt7Ps5RemainingFuelLapsThresholdUseCase
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
@@ -25,8 +25,8 @@ import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
 internal data class RemainingFuelLapsUseCases(
-    val observeRemainingFuelLaps: ObserveGt7Ps5RemainingFuelLapsUseCase,
-    val saveRemainingFuelLaps: SaveGt7Ps5RemainingFuelLapsUseCase,
+    val observeRemainingFuelLapsThreshold: ObserveGt7Ps5RemainingFuelLapsThresholdUseCase,
+    val saveRemainingFuelLapsThreshold: SaveGt7Ps5RemainingFuelLapsThresholdUseCase,
     val observeAutoReadoutEnabledStates: ObserveAutoReadoutEnabledStatesUseCase,
     val saveAutoReadoutEnabledState: SaveAutoReadoutEnabledStateUseCase,
 )
@@ -57,7 +57,7 @@ internal class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModel(
 
     val uiState: StateFlow<Gt7Ps5AutoReadoutRemainingFuelLapsDetailUiState> =
         Gt7Ps5AutoReadoutRemainingFuelLapsDetailFlow(
-            remainingFuelLapsUseCases.observeRemainingFuelLaps(),
+            remainingFuelLapsUseCases.observeRemainingFuelLapsThreshold(),
             remainingFuelLapsUseCases.observeAutoReadoutEnabledStates(Simulator.Gt7Ps5.id),
             readout.observeText(),
             readout.observeEmptyText(),
@@ -97,13 +97,13 @@ internal class Gt7Ps5AutoReadoutRemainingFuelLapsDetailViewModel(
     }
 
     fun onRemainingFuelLapsChanged(laps: Int) {
-        viewModelScope.launchCapturingErrors { remainingFuelLapsUseCases.saveRemainingFuelLaps(laps) }
+        viewModelScope.launchCapturingErrors { remainingFuelLapsUseCases.saveRemainingFuelLapsThreshold(laps) }
     }
 
     fun onResetRemainingFuelLaps() {
         viewModelScope.launchCapturingErrors {
-            remainingFuelLapsUseCases.saveRemainingFuelLaps(
-                GT7_PS5_REMAINING_FUEL_LAPS_DEFAULT,
+            remainingFuelLapsUseCases.saveRemainingFuelLapsThreshold(
+                GT7_PS5_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT,
             )
         }
     }

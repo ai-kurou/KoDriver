@@ -16,10 +16,11 @@ iRacing（Windows）固有のドメイン層（モデル・Repository インタ�
 - `ObserveIracingWindowsVehicleApproachUseCase`: 状態の `CarLeftRight` と `IsOnTrack` を流す。継続時間の判定に使うため、同じ値でも流す。
 - `DetermineIracingWindowsVehicleApproachReadoutUseCase`: `CarLeftRight` の変化から車両接近の読み上げイベント（`IracingWindowsVehicleApproachSpeechEvent`）を返す。接近は状況が50ms以上続いてから、継続は側ごとに数え、片側だけの状況が50ms以上続いていれば読む。通知が1秒を超えて途切れた場合は状態を破棄する。同じ側に2台いる場合は1台と同じ扱いで、両側から片側に減った場合は読まない。
 - `DetermineIracingWindowsMyBestLapReadoutUseCase`: `LapBestLapTime` の短縮から自己ベストラップの読み上げイベント（`IracingWindowsMyBestLapSpeechEvent`）を返す。初回の受信は読まず、読み上げの有無にかかわらず観測した最速値を記録する。周回番号が戻ったら状態を作り直す。
+- `DetermineIracingWindowsRemainingFuelLapsReadoutUseCase`: 燃料残量（L）と周回番号から直近の有効な1周の消費量を求め、残り周回数の読み上げイベント（`IracingWindowsRemainingFuelLapsSpeechEvent`）を返す。給油・コーション・ピットロードなどの周は消費量に使わない。閾値と文言は `IracingWindowsRemainingFuelLapsPreferencesRepository` が保存する。
 - 車両接近の設定（項目の有効状態・継続秒数・文言）の Repository と UseCase。
-- `IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MILLIS`: `tickCount` が止まったとみなすまでの時間（実機での確認は未実施）。
+- `IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MS`: `tickCount` が止まったとみなすまでの時間（実機での確認は未実施）。
 
-モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（`Flag.Root` と詳細ペインで設定するフラッグ11種、`VehicleApproach.Root`・`StartReadout`・`Sustained`、`MyBestLap.Root`・`DetailEnabled`、`RemainingFuel.Root`・`DetailEnabled`、`EngineWarning.Root` と詳細ペインで設定する `WaterTemperature`・`FuelPressure`・`OilPressure`・`OilTemperature`）で、`registerIracingWindowsReadoutItemKeys()` で登録する。フラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告は `:feature:iracing-windows-narrator` が読み上げる。残量閾値は燃料の残量割合（%）で、`IracingWindowsRemainingFuelPreferencesRepository` が保存する。エンジン警告の詳細ペインの設定は `IracingWindowsEngineWarningPreferencesRepository` が保存する。
+モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（`Flag.Root` と詳細ペインで設定するフラッグ11種、`VehicleApproach.Root`・`StartReadout`・`Sustained`、`MyBestLap.Root`・`DetailEnabled`、`RemainingFuel.Root`・`DetailEnabled`、`RemainingFuelLaps.Root`・`DetailEnabled`、`EngineWarning.Root` と詳細ペインで設定する `WaterTemperature`・`FuelPressure`・`OilPressure`・`OilTemperature`、`IncidentPoint.Root`・`DetailEnabled`）で、`registerIracingWindowsReadoutItemKeys()` で登録する。フラッグ・車両接近・自己ベストラップ・燃料残量・燃料の残り周回数・エンジン警告・インシデントポイントは `:feature:iracing-windows-narrator` が読み上げる。残量閾値は燃料の残量割合（%）で、`IracingWindowsRemainingFuelPreferencesRepository` が保存する。エンジン警告の詳細ペインの設定は `IracingWindowsEngineWarningPreferencesRepository` が保存する。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

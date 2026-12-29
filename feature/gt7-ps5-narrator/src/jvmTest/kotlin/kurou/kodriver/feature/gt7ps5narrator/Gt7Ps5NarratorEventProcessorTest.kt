@@ -483,7 +483,7 @@ class Gt7Ps5NarratorEventProcessorTest {
             assertEquals(true, telemetryJsons.single().startsWith("{\"state\":{\"raw\":"))
             assertEquals(true, telemetryJsons.single().contains("\"previousTelemetry\":null"))
             assertEquals(true, telemetryJsons.single().contains("remainingFuelLapsThreshold=3"))
-            assertEquals(true, telemetryJsons.single().contains("remainingFuelThresholdPercentage=20"))
+            assertEquals(true, telemetryJsons.single().contains("remainingFuelThresholdPercent=20"))
             assertEquals(true, telemetryJsons.single().contains("previousBestLapTimeMs=59000"))
             verify(exactly = 1) { ttsEngine.currentReadoutItemKey }
             verify(exactly = 1) { ttsEngine.speak(Gt7Ps5MyBestLap(60_000, "自己ベストラップ更新 1分0秒000"), false) }
@@ -1386,7 +1386,7 @@ class Gt7Ps5NarratorEventProcessorTest {
                 Gt7Ps5NarratorReadoutSettings(
                     enabledStates = mapOf(Gt7Ps5ReadoutItemKey.MyBestLap.Root to true),
                     remainingFuelLapsThreshold = 3,
-                    remainingFuelThresholdPercentage = 20,
+                    remainingFuelThresholdPercent = 20,
                     tyreTemperatureHighThresholdCelsius = Celsius(120),
                 ),
             finalState = Gt7Ps5NarratorState(previousBestLapTimeMs = 59_000),

@@ -11,12 +11,13 @@ import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.WindowsSharedMemoryReader
 import kurou.kodriver.core.windowssharedmemory.datasource.monotonicTimeMs
 import kurou.kodriver.domain.captureError
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_ET_STALE_THRESHOLD_MS
 import java.nio.ByteBuffer
 
 internal class LmuWindowsSharedMemorySource(
     pollingIntervalMs: Long = 100L,
     reconnectIntervalMs: Long = 1_000L,
+    ffbSamplingIntervalMs: Long = 10L,
     internal val reader: SharedMemoryReader =
         WindowsSharedMemoryReader(
             segmentName = "LMU_Data",
@@ -42,7 +43,7 @@ internal class LmuWindowsSharedMemorySource(
     private val connectionMonitor =
         SharedMemoryConnectionMonitor(
             pollingSource = pollingSource,
-            staleThresholdMillis = LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS,
+            staleThresholdMillis = LMU_WINDOWS_ET_STALE_THRESHOLD_MS,
             readKey = { it.getDouble(CURRENT_ET_OFFSET) },
             currentTimeMs = currentTimeMs,
         )
@@ -82,6 +83,13 @@ internal class LmuWindowsSharedMemorySource(
             }
         }
 
+    /**
+     * FFBTorque だけを短い間隔で読み取った値。クリッピングは一瞬のため [bufferFlow] の間隔では取りこぼす。
+     * 共有メモリは開かないので [bufferFlow] と同時に購読すること。
+     */
+    val ffbTorqueSampleFlow: Flow<Float> =
+        pollingSource.sampledFlow(ffbSamplingIntervalMs) { LmuWindowsMapper.mapFfbClipping(it).ffbTorque }
+
     /** いずれかの領域が更新された時の変換結果を、購読の数によらず1回の変換で共有する。 */
     fun <T : Any> sharedMappedFlow(transform: (ByteBuffer) -> T?): Flow<T> =
         pollingSource.sharedMappedFlow(transform = transform)
@@ -96,7 +104,7 @@ internal class LmuWindowsSharedMemorySource(
     /**
      * 存在確認の前に自分のマッピングを解放する（LMU 終了後は自分の MapViewOfFile が最後の参照になるため）。
      * OpenFileMappingA が成功しても Steam など別プロセスがセクションを保持し続ける場合があるため、
-     * mCurrentET が [LMU_WINDOWS_ET_STALE_THRESHOLD_MILLIS] の間変化しなければ LMU は起動していないとみなす。
+     * mCurrentET が [LMU_WINDOWS_ET_STALE_THRESHOLD_MS] の間変化しなければ LMU は起動していないとみなす。
      */
     suspend fun isConnected(): Boolean = connectionMonitor.isConnected()
 

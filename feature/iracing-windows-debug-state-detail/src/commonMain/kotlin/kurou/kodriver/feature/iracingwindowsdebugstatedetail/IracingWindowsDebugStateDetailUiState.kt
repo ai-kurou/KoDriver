@@ -14,6 +14,8 @@ internal data class IracingWindowsDebugStateDetailUiState(
     val flag: IracingWindowsFlagData? = null,
     val engineWarning: IracingWindowsEngineWarningData? = null,
     val telemetry: IracingWindowsTelemetryData? = null,
+    /** 直近の有効な1周の燃料消費量（L）。まだ計測できていなければ null。 */
+    val fuelConsumptionLiters: Float? = null,
     val enabledCardKeys: Set<IracingWindowsDebugStateCardKey> = setOf(IracingWindowsDebugStateCardKey.SIMULATOR),
     val cardOrder: List<IracingWindowsDebugStateCardKey> = IracingWindowsDebugStateCardKey.entries,
     val selectedReadoutItemKey: ReadoutItemKey = IracingWindowsReadoutItemKey.Flag.Root,

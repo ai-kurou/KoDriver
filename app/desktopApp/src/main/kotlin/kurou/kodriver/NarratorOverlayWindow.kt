@@ -38,7 +38,7 @@ import kotlin.math.roundToInt
  * 位置・サイズの変更を保存するまでの待ち時間。ドラッグ・リサイズ中は座標が連続で変化するため、
  * 操作が落ち着いてから一度だけ DataStore へ書き込む。
  */
-private const val BOUNDS_SAVE_DEBOUNCE_MILLIS = 500L
+private const val BOUNDS_SAVE_DEBOUNCE_MS = 500L
 
 /**
  * [WindowState] から取り出した、オーバーレイウィンドウの現在の位置とサイズ（AWT のウィンドウ座標系）。
@@ -115,7 +115,7 @@ internal fun ApplicationScope.NarratorOverlayWindow(
                     height = size.height.value.roundToInt(),
                 )
             }.distinctUntilChanged()
-            .debounce(BOUNDS_SAVE_DEBOUNCE_MILLIS)
+            .debounce(BOUNDS_SAVE_DEBOUNCE_MS)
             .collect { geometry ->
                 onBoundsChange(geometry.x, geometry.y, geometry.width, geometry.height)
             }

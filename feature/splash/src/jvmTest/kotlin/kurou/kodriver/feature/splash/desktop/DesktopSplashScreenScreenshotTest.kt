@@ -35,7 +35,7 @@ class DesktopSplashScreenScreenshotTest {
         composeScreenshotTest {
             setContent {
                 KoDriverTheme {
-                    Box(modifier = Modifier.requiredSize(600.dp, 500.dp)) {
+                    Box(modifier = Modifier.requiredSize(720.dp, 405.dp)) {
                         DesktopSplashContent(
                             appVersion = "1.0.0",
                             uiState = DesktopSplashUiState(step = DesktopSplashStep.READY),
@@ -50,7 +50,7 @@ class DesktopSplashScreenScreenshotTest {
     private fun DesktopComposeUiTest.capture(step: DesktopSplashStep) {
         setContent {
             KoDriverTheme {
-                Box(modifier = Modifier.requiredSize(600.dp, 500.dp)) {
+                Box(modifier = Modifier.requiredSize(720.dp, 405.dp)) {
                     DesktopSplashScreen(appVersion = "1.0.0", uiState = DesktopSplashUiState(step = step))
                 }
             }

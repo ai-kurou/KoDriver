@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.map
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRemainingFuelData
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsRepository
 
-private const val LMU_WINDOWS_FUEL_PERCENTAGE_SCALE = 100.0
-private const val LMU_WINDOWS_FUEL_PERCENTAGE_MAX = 100
+private const val LMU_WINDOWS_FUEL_PERCENT_SCALE = 100.0
+private const val LMU_WINDOWS_FUEL_PERCENT_MAX = 100
 
 /**
  * 燃料容量が取得できない（0以下の）テレメトリは流さない。Android のダミー値もここで除外される。
@@ -23,10 +23,10 @@ public class ObserveLmuWindowsFuelUseCase(
             .filter { it.capacityLiters.value > 0.0 }
             .filter { it.currentLiters.value.isFinite() && it.capacityLiters.value.isFinite() }
             .map { fuel ->
-                val percent = fuel.currentLiters.value / fuel.capacityLiters.value * LMU_WINDOWS_FUEL_PERCENTAGE_SCALE
-                val exactPercent = percent.coerceIn(0.0, LMU_WINDOWS_FUEL_PERCENTAGE_MAX.toDouble())
+                val percent = fuel.currentLiters.value / fuel.capacityLiters.value * LMU_WINDOWS_FUEL_PERCENT_SCALE
+                val exactPercent = percent.coerceIn(0.0, LMU_WINDOWS_FUEL_PERCENT_MAX.toDouble())
                 LmuWindowsRemainingFuelData(
-                    remainingPercent = percent.toInt().coerceIn(0, LMU_WINDOWS_FUEL_PERCENTAGE_MAX),
+                    remainingPercent = percent.toInt().coerceIn(0, LMU_WINDOWS_FUEL_PERCENT_MAX),
                     exactPercent = exactPercent,
                     receivedAtMs = fuel.receivedAtMs,
                 )

@@ -38,7 +38,7 @@ Virtual Energy を使うのは Hypercar（`Hyper`）と GT3（`GT3`）のみで�
 
 `LmuWindowsMapper` は `LmuWindowsTelemetryData.ffb` に、generic セグメントの `FFBTorque`（+68、float）とプレイヤー車両の `mSteeringShaftTorque`（車両先頭 +452、double）を生値で格納する。`mSteeringShaftTorque` の単位・範囲は実機未確認で、DebugStateDetail の FFB トルクカードで確認する。
 
-`FFBTorque` は実機で、絶対値 1.0 以上のとき FFB がクリッピングしていることを確認済み。`LmuWindowsFfbClippingRepository`（実装: `LmuWindowsFfbClippingRepositoryImpl`）は telemetry・scoring のいずれかの更新ごと（`bufferFlow`）に `LmuWindowsMapper.mapFfbClipping` で `FFBTorque` だけを `LmuWindowsFfbClippingData` として配信する（プレイヤー車両がない間も、scoring の時刻が進めば配信する）。判定は `LmuWindowsFfbClippingData.isClipping`（絶対値 1.0 以上、非有限値は false）。Android 向けの WebSocket 実装とサーバー配信は未実装で、Android の Koin には未登録。
+`FFBTorque` は実機で、絶対値 1.0 以上のとき FFB がクリッピングしていることを確認済み。`LmuWindowsFfbClippingRepository`（実装: `LmuWindowsFfbClippingRepositoryImpl`）は telemetry・scoring のいずれかの更新ごと（`bufferFlow`）に `LmuWindowsMapper.mapFfbClipping` で `FFBTorque` だけを `LmuWindowsFfbClippingData` として配信する（プレイヤー車両がない間も、scoring の時刻が進めば配信する）。クリッピングは一瞬のことがあるため、`FFBTorque` は 10ms 間隔でも読み取り（`ffbTorqueSampleFlow`）、前回の配信以降の絶対値の最大を配信する（ポーズや切断の前の値が混ざらないよう、200ms より古い値は捨てる）。判定は `LmuWindowsFfbClippingData.isClipping`（絶対値 1.0 以上、非有限値は false）。Android へは、サーバーの配信を `WebSocketLmuWindowsFfbClippingRepository` で受信する。
 
 ## 共有メモリのオフセット情報
 

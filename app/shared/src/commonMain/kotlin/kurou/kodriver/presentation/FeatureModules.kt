@@ -24,8 +24,10 @@ import kurou.kodriver.feature.gt7ps5debugstatedetail.gt7Ps5DebugStateDetailModul
 import kurou.kodriver.feature.gt7ps5narrator.gt7Ps5NarratorModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.enginewarningdetail.iracingWindowsAutoReadoutEngineWarningDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.flagdetail.iracingWindowsAutoReadoutFlagDetailModule
+import kurou.kodriver.feature.iracingwindowsautoreadout.incidentpointdetail.iracingWindowsAutoReadoutIncidentPointDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.mybestlapdetail.iracingWindowsAutoReadoutMyBestLapDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.remainingfueldetail.iracingWindowsAutoReadoutRemainingFuelDetailModule
+import kurou.kodriver.feature.iracingwindowsautoreadout.remainingfuellapsdetail.iracingWindowsAutoReadoutRemainingFuelLapsDetailModule
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.iracingWindowsAutoReadoutVehicleApproachDetailModule
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.iracingWindowsDebugStateDetailModule
 import kurou.kodriver.feature.iracingwindowsnarrator.iracingWindowsNarratorModule
@@ -52,8 +54,8 @@ import kurou.kodriver.feature.otherandroidaudiousagedetail.otherAndroidAudioUsag
 import kurou.kodriver.feature.otherconsoleipdetail.otherConsoleIpDetailModule
 import kurou.kodriver.feature.otherfeedbackdetail.otherFeedbackDetailModule
 import kurou.kodriver.feature.otherlist.otherListModule
-import kurou.kodriver.feature.otherlogdetail.telemetryLogDetailModule
-import kurou.kodriver.feature.otherloglist.telemetryLogListModule
+import kurou.kodriver.feature.otherlogdetail.otherLogDetailModule
+import kurou.kodriver.feature.otherloglist.otherLogListModule
 import kurou.kodriver.feature.othermicrophonecutquietsounddetail.otherMicrophoneCutQuietSoundDetailModule
 import kurou.kodriver.feature.otheroverlaybackgroundopacitydetail.otherOverlayBackgroundOpacityDetailModule
 import kurou.kodriver.feature.otheroverlaytextcolordetail.otherOverlayTextColorDetailModule
@@ -119,8 +121,8 @@ public val featureModules: List<Module> =
         speechRecognitionListModule,
         manualReadoutSetDetailModule,
         otherWakeWordHotkeyDetailModule,
-        telemetryLogListModule,
-        telemetryLogDetailModule,
+        otherLogListModule,
+        otherLogDetailModule,
         lmuWindowsAutoReadoutVehicleApproachDetailModule,
         lmuWindowsAutoReadoutFlagDetailModule,
         lmuWindowsAutoReadoutFfbClippingDetailModule,
@@ -138,7 +140,9 @@ public val featureModules: List<Module> =
         iracingWindowsAutoReadoutEngineWarningDetailModule,
         iracingWindowsAutoReadoutFlagDetailModule,
         iracingWindowsAutoReadoutMyBestLapDetailModule,
+        iracingWindowsAutoReadoutIncidentPointDetailModule,
         iracingWindowsAutoReadoutRemainingFuelDetailModule,
+        iracingWindowsAutoReadoutRemainingFuelLapsDetailModule,
         iracingWindowsAutoReadoutVehicleApproachDetailModule,
         aceWindowsAutoReadoutTyreTemperatureDetailModule,
         aceWindowsAutoReadoutBrakeTemperatureDetailModule,

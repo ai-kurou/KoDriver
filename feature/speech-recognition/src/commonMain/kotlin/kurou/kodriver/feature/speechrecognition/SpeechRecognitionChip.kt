@@ -86,16 +86,16 @@ private const val RING_START_ANGLE = -90f
 private const val FULL_CIRCLE_DEGREES = 360f
 private const val HALF_CIRCLE_DEGREES = 180f
 private val TICK_STROKE_WIDTH = 1.5.dp
-private const val CHIP_COLOR_ANIMATION_MILLIS = 200
-private const val RING_RISE_ANIMATION_MILLIS = 80
-private const val RING_FALL_ANIMATION_MILLIS = 250
+private const val CHIP_COLOR_ANIMATION_MS = 200
+private const val RING_RISE_ANIMATION_MS = 80
+private const val RING_FALL_ANIMATION_MS = 250
 private const val COMMAND_PULSE_COUNT = 3
-private const val CHIP_SHAPE_MORPH_MILLIS = 300
+private const val CHIP_SHAPE_MORPH_MS = 300
 private const val CHIP_CIRCLE_VERTEX_COUNT = 16
 private const val CHIP_STAR_POINT_COUNT = 8
 private const val CHIP_STAR_INNER_RADIUS = 0.72f
 private const val CHIP_STAR_ROUNDING = 0.5f
-private const val COMMAND_PULSE_MILLIS = 700
+private const val COMMAND_PULSE_MS = 700
 private const val COMMAND_PULSE_START_RADIUS_FRACTION = 0.4f
 private const val COMMAND_PULSE_START_ALPHA = 0.5f
 
@@ -114,7 +114,7 @@ internal fun volumeRingSweepAngle(step: Int): Float = FULL_CIRCLE_DEGREES * step
 
 /** 音量リングの弧を動かす長さ（ミリ秒）。伸びるときは素早く、縮むときはゆっくりにして、メーターのように見せる。 */
 internal fun volumeRingAnimationMillis(rising: Boolean): Int =
-    if (rising) RING_RISE_ANIMATION_MILLIS else RING_FALL_ANIMATION_MILLIS
+    if (rising) RING_RISE_ANIMATION_MS else RING_FALL_ANIMATION_MS
 
 /** 音量（0.0〜1.0）を、音量リングの段階（0〜[VOLUME_RING_STEPS]）へ変換する。範囲外は端に丸める。 */
 internal fun volumeRingStep(level: Float): Int = (level.coerceIn(0f, 1f) * VOLUME_RING_STEPS).roundToInt()
@@ -219,7 +219,7 @@ internal fun SpeechRecognitionChip(
         }
     }
     // 状態が切り替わったときに色が急に変わらないよう、短く補間する
-    val colorSpec = tween<Color>(durationMillis = CHIP_COLOR_ANIMATION_MILLIS)
+    val colorSpec = tween<Color>(durationMillis = CHIP_COLOR_ANIMATION_MS)
     val animatedContainerColor by animateColorAsState(containerColor, colorSpec)
     val animatedContentColor by animateColorAsState(contentColor, colorSpec)
     val ringStep = uiState.volumeRingStepOrNull()
@@ -231,12 +231,12 @@ internal fun SpeechRecognitionChip(
         if (commandWaiting) {
             repeat(COMMAND_PULSE_COUNT) {
                 commandPulse.snapTo(0f)
-                commandPulse.animateTo(1f, tween(COMMAND_PULSE_MILLIS, easing = LinearOutSlowInEasing))
+                commandPulse.animateTo(1f, tween(COMMAND_PULSE_MS, easing = LinearOutSlowInEasing))
             }
         }
     }
     // 影・クリップ・背景を同じ形に揃えるため、変形の進み具合は描画時にだけ読む
-    val shapeProgress = animateFloatAsState(chipState.shapeMorphProgress(), tween(CHIP_SHAPE_MORPH_MILLIS))
+    val shapeProgress = animateFloatAsState(chipState.shapeMorphProgress(), tween(CHIP_SHAPE_MORPH_MS))
     val chipShape = remember { chipMorphShape { shapeProgress.value } }
     // 音量リングの目盛りは星形の頂点より外に出るため、影とクリップの外に重ねて描画する
     Box(modifier = modifier.size(CHIP_SIZE), contentAlignment = Alignment.Center) {

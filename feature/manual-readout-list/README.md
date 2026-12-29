@@ -73,8 +73,10 @@ LMU の手動「燃料残量」の仕様は [`feature/lmu-windows-narrator/READM
 | ACR Windows | タイヤ空気圧 | `TyrePressure.Root` | `TyrePressure.Root` |
 | ACR Windows | 残り距離 | `RemainingDistance.Root` | `RemainingDistance.Root` |
 | iRacing Windows | 燃料残量 | `RemainingFuel.Root` | `RemainingFuel.Root` |
+| iRacing Windows | 燃料残り周回数 | `RemainingFuelLaps.Root` | `RemainingFuelLaps.Root` |
 | iRacing Windows | 自己ベストラップ | `MyBestLap.Root` | `MyBestLap.Root` |
 | iRacing Windows | エンジン警告 | `EngineWarning.Root` | `EngineWarning.Root` |
+| iRacing Windows | インシデントポイント | `IncidentPoint.Root` | `IncidentPoint.Root` |
 
 - LMU の開始音・優先度・ログのキーは、先頭の対応項目から決まる。`PitTiming.VirtualEnergy`・`PitTiming.TyreWear` は `PitTiming.Root`、`RemainingFuel.Laps` は `RemainingFuel.Root`、`ClassCarGap.Root` は `VehicleApproach.Root` を使う。それ以外は先頭項目自身の `Root` を使い、対応項目がない場合は `RemainingVirtualEnergy.Root` を使う。
 - ACE と ACR も LMU と同様に、先頭の対応項目から決まる（表の「開始音・優先度・ログのキー」列。ACE の `CarGap.Root` は `VehicleApproach.Root`、それ以外は項目自身の `Root`）。対応項目がない場合は、ACE は `RemainingFuel.Root`、ACR は `BrakeTemperature.Root` を使う。ACR の「残り距離」の仕様は `docs/readout-item-key-wiring/manual-readout.md` を参照。
@@ -159,7 +161,7 @@ ACR の手動「タイヤ空気圧」は `AcrWindowsReadoutItemKey.TyrePressure.
 
 手動「前後車ギャップ」は新設の `AceWindowsReadoutItemKey.CarGap.Root`（`ace_windows_auto_car_gap`）を使う手動専用の1項目で、
 自動読み上げのスイッチ・保存設定は持たない（LMU の `ClassCarGap.Ahead` / `Behind` とは違い前後を1項目にまとめる）。
-`AceWindowsGapRepository` の `AceWindowsGapData`（前車・後車との符号付き秒数）を `ObserveAceWindowsGapUseCase` 経由で受信し、
+`AceWindowsCarGapRepository` の `AceWindowsCarGapData`（前車・後車との符号付き秒数）を `ObserveAceWindowsCarGapUseCase` 経由で受信し、
 受信から5秒以内のものを `AceWindowsManualReadoutItem.gap` に渡す。未受信・鮮度切れ・ACE以外への切り替え後は
 「前後車とのギャップはデータがありません」を読む。既定文言は `ACE_WINDOWS_MANUAL_READOUT_CAR_GAP_TEXT_DEFAULT`
 （「前方{ahead}秒、後方{behind}秒」）で、`formatAceWindowsCarGapReadoutText` が `{ahead}` `{behind}` を単位なしの数値（例「1.5」「2.3」）に置換する。

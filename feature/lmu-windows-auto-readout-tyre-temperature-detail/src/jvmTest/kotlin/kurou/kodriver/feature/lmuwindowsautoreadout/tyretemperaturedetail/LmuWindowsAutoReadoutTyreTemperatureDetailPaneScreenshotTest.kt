@@ -153,7 +153,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneScreenshotTest {
                                     LmuWindowsAutoReadoutTyreTemperatureDetailUiState(
                                         isTextToSpeechAvailable = true,
                                         overheatReadoutText = "",
-                                        coldReadoutText = "",
+                                        lowReadoutText = "",
                                         vehicleClassHighThresholdCelsius =
                                             lmuWindowsAllVehicleClasses.associateWith { vehicleClass ->
                                                 lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault(
@@ -206,7 +206,7 @@ class LmuWindowsAutoReadoutTyreTemperatureDetailPaneScreenshotTest {
                                 uiState =
                                     LmuWindowsAutoReadoutTyreTemperatureDetailUiState(
                                         isTextToSpeechAvailable = true,
-                                        coldReadoutText = "",
+                                        lowReadoutText = "",
                                         vehicleClassHighThresholdCelsius =
                                             lmuWindowsAllVehicleClasses.associateWith { vehicleClass ->
                                                 lmuWindowsVehicleClassTyreTemperatureHighThresholdCelsiusDefault(

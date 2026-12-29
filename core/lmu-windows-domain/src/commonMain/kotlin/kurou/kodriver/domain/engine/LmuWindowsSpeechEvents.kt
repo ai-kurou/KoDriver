@@ -9,7 +9,8 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MY_BEST_LAP_READOUT_TE
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_RED_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_SECTOR_YELLOW_FLAG_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_TEMPERATURE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_START_LEFT_READOUT_TEXT_DEFAULT
@@ -19,7 +20,6 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTA
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_DAMAGE_OVERHEAT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_DAMAGE_PART_DETACHED_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_DAMAGE_TYRE_DETACHED_READOUT_TEXT_DEFAULT
-import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.PitTimingSource
 import kurou.kodriver.domain.lmuwindows.model.defaultLmuWindowsPitTimingReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeOverheatReadoutText
@@ -27,7 +27,7 @@ import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsBrakeWearWarningRe
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsMyBestLapReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingFuelReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsRemainingVirtualEnergyReadoutText
-import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreColdReadoutText
+import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreLowReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreOverheatReadoutText
 import kurou.kodriver.domain.lmuwindows.model.formatLmuWindowsTyreWearWarningReadoutText
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
@@ -101,7 +101,7 @@ public data class LmuWindowsYellowFlag(
     override val resolvedText: String? = null,
 ) : LmuWindowsFlagSpeechEvent {
     override val readoutItemKey: LmuWindowsReadoutItemKey.Flag.Root = LmuWindowsReadoutItemKey.Flag.Root
-    override val narratedText: String = LMU_WINDOWS_YELLOW_FLAG_READOUT_TEXT_DEFAULT
+    override val narratedText: String = LMU_WINDOWS_SECTOR_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 
     override fun withResolvedText(text: String): LmuWindowsYellowFlag = copy(resolvedText = text)
 }
@@ -179,7 +179,7 @@ public data class LmuWindowsTyreOverheat(
  * タイヤ低温警告。[celsius] は判定時に最も低温だった輪のカーカス温度を整数に丸めた摂氏温度、[wheel] はその輪。
  * [resolvedText] は判定時に解決済みの読み上げ文言。キュー待機中に設定が変わってもログと発話内容を一致させる。
  */
-public data class LmuWindowsTyreCold(
+public data class LmuWindowsTyreLow(
     val celsius: Int,
     val wheel: WheelIndex,
     override val resolvedText: String? = null,
@@ -187,21 +187,21 @@ public data class LmuWindowsTyreCold(
     override val readoutItemKey: LmuWindowsReadoutItemKey.TyreTemperature.Root =
         LmuWindowsReadoutItemKey.TyreTemperature.Root
     override val narratedText: String =
-        formatLmuWindowsTyreColdReadoutText(
-            LMU_WINDOWS_TYRE_TEMPERATURE_COLD_READOUT_TEXT_DEFAULT,
+        formatLmuWindowsTyreLowReadoutText(
+            LMU_WINDOWS_TYRE_TEMPERATURE_LOW_READOUT_TEXT_DEFAULT,
             wheel,
             celsius,
         )
 
-    override fun withResolvedText(text: String): LmuWindowsTyreCold = copy(resolvedText = text)
+    override fun withResolvedText(text: String): LmuWindowsTyreLow = copy(resolvedText = text)
 }
 
 /**
- * タイヤ摩耗警告。[percentage] は判定時に最も摩耗していた輪の実測残存率（%、四捨五入）、[wheel] はその輪。
+ * タイヤ摩耗警告。[percent] は判定時に最も摩耗していた輪の実測残存率（%、四捨五入）、[wheel] はその輪。
  * [resolvedText] は判定時に解決済みの読み上げ文言。キュー待機中に設定が変わっても、ログと発話内容を一致させるために使う。
  */
 public data class LmuWindowsTyreWearWarning(
-    val percentage: Int,
+    val percent: Int,
     val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : LmuWindowsThresholdWarningSpeechEvent {
@@ -210,7 +210,7 @@ public data class LmuWindowsTyreWearWarning(
         formatLmuWindowsTyreWearWarningReadoutText(
             LMU_WINDOWS_TYRE_WEAR_READOUT_TEXT_DEFAULT,
             wheel,
-            percentage,
+            percent,
         )
 
     override fun withResolvedText(text: String): LmuWindowsTyreWearWarning = copy(resolvedText = text)
@@ -258,11 +258,11 @@ public data class LmuWindowsBrakeWearLow(
 }
 
 /**
- * バーチャルエネルギー残量警告。[percentage] は実際の残量ではなく設定した閾値（%）。
+ * バーチャルエネルギー残量警告。[percent] は実際の残量ではなく設定した閾値（%）。
  * [resolvedText] は判定時に解決済みの読み上げ文言。キュー待機中に設定が変わっても、ログと発話内容を一致させるために使う。
  */
 public data class LmuWindowsRemainingVirtualEnergyWarning(
-    val percentage: Int,
+    val percent: Int,
     override val resolvedText: String? = null,
 ) : LmuWindowsThresholdWarningSpeechEvent {
     override val readoutItemKey: LmuWindowsReadoutItemKey.RemainingVirtualEnergy.Root =
@@ -270,20 +270,20 @@ public data class LmuWindowsRemainingVirtualEnergyWarning(
     override val narratedText: String =
         formatLmuWindowsRemainingVirtualEnergyReadoutText(
             LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_READOUT_TEXT_DEFAULT,
-            percentage,
+            percent,
         )
 
     override fun withResolvedText(text: String): LmuWindowsRemainingVirtualEnergyWarning = copy(resolvedText = text)
 }
 
 public data class LmuWindowsRemainingFuelWarning(
-    val percentage: Int,
+    val percent: Int,
     override val resolvedText: String? = null,
 ) : LmuWindowsThresholdWarningSpeechEvent {
     override val readoutItemKey: LmuWindowsReadoutItemKey.RemainingFuel.Root =
         LmuWindowsReadoutItemKey.RemainingFuel.Root
     override val narratedText: String =
-        formatLmuWindowsRemainingFuelReadoutText(LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT, percentage)
+        formatLmuWindowsRemainingFuelReadoutText(LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT, percent)
 
     override fun withResolvedText(text: String): LmuWindowsRemainingFuelWarning = copy(resolvedText = text)
 }

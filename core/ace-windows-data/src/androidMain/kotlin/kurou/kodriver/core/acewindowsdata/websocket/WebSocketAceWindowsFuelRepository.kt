@@ -33,7 +33,7 @@ internal class WebSocketAceWindowsFuelRepository(
             }
 
     // 接続確認バナー（ConnectionBannerViewModel）は KoDriver サーバーへの疎通確認
-    // (AceServerBannerConnectionChecker) を別途行うため、ここでは常に false を返す
+    // (AceWindowsServerBannerConnectionChecker) を別途行うため、ここでは常に false を返す
     // （LmuWindowsRepository の Android 実装と同じ扱い）。
     override suspend fun isConnected(): Boolean = false
 }

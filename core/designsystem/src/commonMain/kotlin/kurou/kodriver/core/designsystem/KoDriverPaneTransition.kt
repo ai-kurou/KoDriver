@@ -10,22 +10,22 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.ui.unit.IntRect
 
-private const val PANE_TRANSITION_MILLIS = 250
+private const val PANE_TRANSITION_MS = 250
 
 /**
  * 一覧・詳細ペインの出入りはフェードにする。
  * 既定は減衰比0.8のバネでペインを横へスライドさせるため、目標位置を行き過ぎて左右に揺れて見える。
  */
 public val KoDriverPaneEnterTransition: EnterTransition =
-    fadeIn(animationSpec = tween(durationMillis = PANE_TRANSITION_MILLIS))
+    fadeIn(animationSpec = tween(durationMillis = PANE_TRANSITION_MS))
 
 /** [KoDriverPaneEnterTransition] の対になる退出側。 */
 public val KoDriverPaneExitTransition: ExitTransition =
-    fadeOut(animationSpec = tween(durationMillis = PANE_TRANSITION_MILLIS))
+    fadeOut(animationSpec = tween(durationMillis = PANE_TRANSITION_MS))
 
 /** ペインが表示されたまま大きさや位置が変わるときの動き。既定のバネと違い、行き過ぎない。 */
 public val KoDriverPaneBoundsAnimationSpec: FiniteAnimationSpec<IntRect> =
-    tween(durationMillis = PANE_TRANSITION_MILLIS)
+    tween(durationMillis = PANE_TRANSITION_MS)
 
 /**
  * 現在のペインへ scaffold が自動でフォーカスを移す動きを止めた [PaneScaffoldDirective] を返す。
