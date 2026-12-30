@@ -4,7 +4,7 @@ iRacing（Windows）固有のドメイン層（モデル・Repository インタ�
 
 ## 提供するもの
 
-- `IracingWindowsStatusData`: 接続ビット・`tickCount`・`IracingWindowsSessionState`・コース上／ガレージ／ピットロードの状態・`SessionFlags` のビット値・左右の並走車（`CarLeftRight`。旧版のサーバーから受信した場合は `OFF`）・`EngineWarnings` のビット値（旧版のサーバーから受信した場合は 0）・自分／現ドライバー／チームのインシデント数（`PlayerCarMyIncidentCount` など。旧版のサーバーから受信した場合は 0）。
+- `IracingWindowsStatusData`: 接続ビット・`tickCount`・`IracingWindowsSessionState`・コース上／ガレージ／ピットロードの状態・`SessionFlags` のビット値・左右の並走車（`CarLeftRight`。旧版のサーバーから受信した場合は `OFF`）・`EngineWarnings` のビット値（旧版のサーバーから受信した場合は 0）・自分／現ドライバー／チームのインシデント数（`PlayerCarMyIncidentCount` など。旧版のサーバーから受信した場合は 0）・速度（m/s。旧版のサーバーから受信した場合は 0）。
 - `IracingWindowsTelemetryData`: 速度（m/s）・RPM・ギア・周回番号・完了周回数・直近／ベストのラップタイム・燃料（L・割合）。変数の選定は最小限にしている。
 - `IracingWindowsStatusRepository`（`statusStream()` と、共有メモリの接続ビットと `tickCount` の進行で判定する `isConnected()`）、`IracingWindowsTelemetryRepository`（`telemetryStream()`）。
 - `ObserveIracingWindowsStatusUseCase` / `ObserveIracingWindowsTelemetryUseCase` / `CheckIracingWindowsConnectionUseCase`。
@@ -17,10 +17,12 @@ iRacing（Windows）固有のドメイン層（モデル・Repository インタ�
 - `DetermineIracingWindowsVehicleApproachReadoutUseCase`: `CarLeftRight` の変化から車両接近の読み上げイベント（`IracingWindowsVehicleApproachSpeechEvent`）を返す。接近は状況が50ms以上続いてから、継続は側ごとに数え、片側だけの状況が50ms以上続いていれば読む。通知が1秒を超えて途切れた場合は状態を破棄する。同じ側に2台いる場合は1台と同じ扱いで、両側から片側に減った場合は読まない。
 - `DetermineIracingWindowsMyBestLapReadoutUseCase`: `LapBestLapTime` の短縮から自己ベストラップの読み上げイベント（`IracingWindowsMyBestLapSpeechEvent`）を返す。初回の受信は読まず、読み上げの有無にかかわらず観測した最速値を記録する。周回番号が戻ったら状態を作り直す。
 - `DetermineIracingWindowsRemainingFuelLapsReadoutUseCase`: 燃料残量（L）と周回番号から直近の有効な1周の消費量を求め、残り周回数の読み上げイベント（`IracingWindowsRemainingFuelLapsSpeechEvent`）を返す。給油・コーション・ピットロードなどの周は消費量に使わない。閾値と文言は `IracingWindowsRemainingFuelLapsPreferencesRepository` が保存する。
+- `ObserveIracingWindowsPitLimiterUseCase`: 状態の `IsOnTrack`・`OnPitRoad`・`pitSpeedLimiter` ビット・速度を流す（同じフレームの値）。
+- `DetermineIracingWindowsPitLimiterReadoutUseCase`: ピットロードをリミッターなしで走り出したら1回だけ知らせる。走行中にリミッターが入った後は知らせず、停車・ピットロード外・コース外で状態を戻す。文言は `IracingWindowsPitLimiterPreferencesRepository` が保存する。項目（`PitLimiter.Root`・`DetailEnabled`）が無効な間も状態は進める。`:feature:iracing-windows-narrator` が読み上げる。
 - 車両接近の設定（項目の有効状態・継続秒数・文言）の Repository と UseCase。
 - `IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MS`: `tickCount` が止まったとみなすまでの時間（実機での確認は未実施）。
 
-モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（`Flag.Root` と詳細ペインで設定するフラッグ11種、`VehicleApproach.Root`・`StartReadout`・`Sustained`、`MyBestLap.Root`・`DetailEnabled`、`RemainingFuel.Root`・`DetailEnabled`、`RemainingFuelLaps.Root`・`DetailEnabled`、`EngineWarning.Root` と詳細ペインで設定する `WaterTemperature`・`FuelPressure`・`OilPressure`・`OilTemperature`、`IncidentPoint.Root`・`DetailEnabled`）で、`registerIracingWindowsReadoutItemKeys()` で登録する。フラッグ・車両接近・自己ベストラップ・燃料残量・燃料の残り周回数・エンジン警告・インシデントポイントは `:feature:iracing-windows-narrator` が読み上げる。残量閾値は燃料の残量割合（%）で、`IracingWindowsRemainingFuelPreferencesRepository` が保存する。エンジン警告の詳細ペインの設定は `IracingWindowsEngineWarningPreferencesRepository` が保存する。
+モデルは KoDriver サーバーの配信と Android の受信で使うため `@Serializable`。読み上げ項目（`ReadoutItemKey`）は `IracingWindowsReadoutItemKey`（`Flag.Root` と詳細ペインで設定するフラッグ11種、`VehicleApproach.Root`・`StartReadout`・`Sustained`、`MyBestLap.Root`・`DetailEnabled`、`RemainingFuel.Root`・`DetailEnabled`、`RemainingFuelLaps.Root`・`DetailEnabled`、`EngineWarning.Root` と詳細ペインで設定する `WaterTemperature`・`FuelPressure`・`OilPressure`・`OilTemperature`、`IncidentPoint.Root`・`DetailEnabled`、`PitLimiter.Root`・`DetailEnabled`）で、`registerIracingWindowsReadoutItemKeys()` で登録する。フラッグ・車両接近・自己ベストラップ・燃料残量・燃料の残り周回数・エンジン警告・インシデントポイント・FFB クリッピング・ピットリミッターは `:feature:iracing-windows-narrator` が読み上げる。残量閾値は燃料の残量割合（%）で、`IracingWindowsRemainingFuelPreferencesRepository` が保存する。エンジン警告の詳細ペインの設定は `IracingWindowsEngineWarningPreferencesRepository` が保存する。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

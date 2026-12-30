@@ -17,6 +17,7 @@ import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsPitLimiterSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelLapsSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
@@ -29,6 +30,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFfbClip
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsPitLimiterReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
@@ -55,6 +57,7 @@ class IracingWindowsReadoutTextSpeakerTest {
     private val observeFuelLapsText: ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase = mockk()
     private val observeFuelLapsEmptyText: ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase = mockk()
     private val observeFfbText: ObserveIracingWindowsFfbClippingReadoutTextUseCase = mockk()
+    private val observePitLimiterText: ObserveIracingWindowsPitLimiterReadoutTextUseCase = mockk()
     private val speaker =
         IracingWindowsReadoutTextSpeaker(
             observeFlagText,
@@ -66,6 +69,7 @@ class IracingWindowsReadoutTextSpeakerTest {
             observeFuelLapsText,
             observeFuelLapsEmptyText,
             observeFfbText,
+            observePitLimiterText,
             checkAvailable,
             speakText,
         )
@@ -266,6 +270,23 @@ class IracingWindowsReadoutTextSpeakerTest {
             coVerify(exactly = 1) { checkAvailable() }
             coVerify(exactly = 1) { speakText("頭打ち", volume = 60) }
             confirmVerified(observeFfbText, checkAvailable, speakText)
+        }
+
+    @Test
+    fun `ピットリミッターは保存文言を読み上げる`() =
+        runTest {
+            val event = IracingWindowsPitLimiterSpeechEvent()
+            every { observePitLimiterText() } returns flowOf("リミッター")
+            coEvery { checkAvailable() } returns true
+            coEvery { speakText("リミッター", volume = 60) } just Runs
+
+            assertTrue(isIracingWindowsCustomSpeakEvent(event))
+            speaker(event, 60)
+
+            verify(exactly = 1) { observePitLimiterText() }
+            coVerify(exactly = 1) { checkAvailable() }
+            coVerify(exactly = 1) { speakText("リミッター", volume = 60) }
+            confirmVerified(observePitLimiterText, checkAvailable, speakText)
         }
 
     @Test

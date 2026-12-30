@@ -18,6 +18,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagR
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsPitLimiterReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelLapsReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
@@ -32,6 +33,8 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsInciden
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsPitLimiterReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsPitLimiterUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase
@@ -71,11 +74,11 @@ import org.koin.dsl.module
 /**
  * iRacing 向けの読み上げ判定とアナウンス制御の Koin モジュール。
  *
- * 提供: IracingWindowsNarratorViewModel（フラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告・インシデントポイント・FFB クリッピングの読み上げ）、IracingWindowsNarratorEventProcessor、
- *   この feature 内で定義した UseCase 集約 data class（IracingWindowsFlagUseCases・IracingWindowsVehicleApproachUseCases・IracingWindowsDrivingUseCases・IracingWindowsEngineWarningUseCases・IracingWindowsIncidentPointUseCases・IracingWindowsReadoutListUseCases）、
+ * 提供: IracingWindowsNarratorViewModel（フラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告・インシデントポイント・FFB クリッピング・ピットリミッターの読み上げ）、IracingWindowsNarratorEventProcessor、
+ *   この feature 内で定義した UseCase 集約 data class（IracingWindowsFlagUseCases・IracingWindowsVehicleApproachUseCases・IracingWindowsDrivingUseCases・IracingWindowsEngineWarningUseCases・IracingWindowsIncidentPointUseCases・IracingWindowsPitLimiterUseCases・IracingWindowsReadoutListUseCases）、
  *   それらが束ねる各ドメイン UseCase、自由文言TTSの IracingWindowsReadoutTextSpeaker、および
  *   named(Simulator.IracingWindows.id) の音声再生系（TextToSpeechEngine・PlayStartSoundForKeyUseCase・
- *   SpeakTextUseCase・CheckTextToSpeechAvailableUseCase・フラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告・インシデントポイント・FFB クリッピングの文言Observe UseCase）。
+ *   SpeakTextUseCase・CheckTextToSpeechAvailableUseCase・フラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告・インシデントポイント・FFB クリッピング・ピットリミッターの文言Observe UseCase）。
  * 消費: :core:iracing-windows-data / :core:data / :core:text-to-speech-data の Repository、
  *   SoundPlayer（[platformSoundModule]）。
  * 音声系は他シミュレーターと区別するため named(Simulator.IracingWindows.id) で登録している。
@@ -97,7 +100,8 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
                 ObserveDebugReadoutRequestUseCase(get()),
             )
         }
-        factory { IracingWindowsDrivingUseCases(get(), get(), get(), get(), get(), get(), get(), get()) }
+        factory { IracingWindowsDrivingUseCases(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        factory { IracingWindowsPitLimiterUseCases(get(), get()) }
         factory { IracingWindowsRemainingFuelLapsUseCases(get(), get(), get()) }
         factory { IracingWindowsIncidentPointUseCases(get(), get(), get()) }
         factory { IracingWindowsEngineWarningUseCases(get(), get(), get()) }
@@ -114,6 +118,8 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
 
         // ドメイン UseCase（get() は :core:iracing-windows-data / :core:data の Repository を解決）
         factory { DetermineIracingWindowsFfbClippingReadoutUseCase() }
+        factory { DetermineIracingWindowsPitLimiterReadoutUseCase() }
+        factory { ObserveIracingWindowsPitLimiterUseCase(get()) }
         factory { DetermineIracingWindowsFlagReadoutUseCase() }
         factory { ObserveIracingWindowsFlagUseCase(get()) }
         factory { ObserveIracingWindowsFlagEnabledStatesUseCase(get()) }
@@ -152,6 +158,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         factory(iracing) { ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase(get()) }
         factory(iracing) { ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase(get()) }
         factory(iracing) { ObserveIracingWindowsFfbClippingReadoutTextUseCase(get()) }
+        factory(iracing) { ObserveIracingWindowsPitLimiterReadoutTextUseCase(get()) }
         factory(iracing) { CheckTextToSpeechAvailableUseCase(get()) }
         factory(iracing) {
             SpeakTextUseCase(
@@ -172,6 +179,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
                 observeRemainingFuelLapsText = get(iracing),
                 observeRemainingFuelLapsEmptyText = get(iracing),
                 observeFfbClippingText = get(iracing),
+                observePitLimiterText = get(iracing),
                 checkTextToSpeechAvailable = get(iracing),
                 speakText = get(iracing),
             )

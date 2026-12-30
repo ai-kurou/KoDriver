@@ -13,6 +13,7 @@ import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFfbClipping
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsPitLimiterPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelLapsPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsStatusRepository
@@ -80,6 +81,7 @@ class IracingWindowsNarratorModuleTest {
                         single<IracingWindowsMyBestLapPreferencesRepository> { mockk() }
                         single<IracingWindowsRemainingFuelPreferencesRepository> { mockk() }
                         single<IracingWindowsStatusRepository> { mockk() }
+                        single<IracingWindowsPitLimiterPreferencesRepository> { mockk() }
                         single<IracingWindowsRemainingFuelLapsPreferencesRepository> { mockk() }
                         single<IracingWindowsVehicleApproachReadoutTextPreferencesRepository> { mockk() }
                     },

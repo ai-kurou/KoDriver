@@ -7,6 +7,7 @@ import kurou.kodriver.feature.iracingwindowsautoreadout.ffbclippingdetail.Iracin
 import kurou.kodriver.feature.iracingwindowsautoreadout.flagdetail.IracingWindowsAutoReadoutFlagDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.incidentpointdetail.IracingWindowsAutoReadoutIncidentPointDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.mybestlapdetail.IracingWindowsAutoReadoutMyBestLapDetailPane
+import kurou.kodriver.feature.iracingwindowsautoreadout.pitlimiterdetail.IracingWindowsAutoReadoutPitLimiterDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.remainingfueldetail.IracingWindowsAutoReadoutRemainingFuelDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.remainingfuellapsdetail.IracingWindowsAutoReadoutRemainingFuelLapsDetailPane
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.IracingWindowsAutoReadoutVehicleApproachDetailPane
@@ -44,6 +45,10 @@ internal fun IracingWindowsAutoReadoutItemDetailContent(itemType: IracingWindows
 
         IracingWindowsAutoReadoutListItemType.FfbClipping -> {
             IracingWindowsAutoReadoutFfbClippingDetailPane()
+        }
+
+        IracingWindowsAutoReadoutListItemType.PitLimiter -> {
+            IracingWindowsAutoReadoutPitLimiterDetailPane()
         }
     }
 }

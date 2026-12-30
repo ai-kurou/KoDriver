@@ -105,6 +105,7 @@ Kotlin Multiplatform + Clean Architecture のマルチモジュール構成。
 | `:feature:iracing-windows-auto-readout-flag-detail` | iRacing フラッグアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-flag-detail.svg) |
 | `:feature:iracing-windows-auto-readout-engine-warning-detail` | iRacing エンジン警告の詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-engine-warning-detail.svg) |
 | `:feature:iracing-windows-auto-readout-ffb-clipping-detail` | iRacing FFB クリッピングアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-ffb-clipping-detail.svg) |
+| `:feature:iracing-windows-auto-readout-pit-limiter-detail` | iRacing ピットリミッター入れ忘れアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-pit-limiter-detail.svg) |
 | `:feature:iracing-windows-auto-readout-my-best-lap-detail` | iRacing 自己ベストラップアナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-my-best-lap-detail.svg) |
 | `:feature:iracing-windows-auto-readout-remaining-fuel-detail` | iRacing 燃料残量アナウンスの詳細設定 UI | [図](graphs/feature-iracing-windows-auto-readout-remaining-fuel-detail.svg) |
 | `:feature:iracing-windows-auto-readout-remaining-fuel-laps-detail` | iRacing 燃料残り周回数アナウンスの詳細設定 UI（有効/無効・閾値・文言・試聴） | [図](graphs/feature-iracing-windows-auto-readout-remaining-fuel-laps-detail.svg) |
