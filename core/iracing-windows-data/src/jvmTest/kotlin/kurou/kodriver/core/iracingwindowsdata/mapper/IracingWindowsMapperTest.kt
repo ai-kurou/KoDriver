@@ -33,6 +33,7 @@ class IracingWindowsMapperTest {
                 myIncidentCount = 5,
                 driverIncidentCount = 6,
                 teamIncidentCount = 7,
+                speedMetersPerSecond = 55.5f,
             ),
             IracingWindowsMapper.mapStatus(frame),
         )
@@ -87,6 +88,7 @@ class IracingWindowsMapperTest {
                 myIncidentCount = 0,
                 driverIncidentCount = 0,
                 teamIncidentCount = 0,
+                speedMetersPerSecond = 0f,
             ),
             IracingWindowsMapper.mapStatus(frame),
         )

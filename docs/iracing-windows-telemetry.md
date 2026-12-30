@@ -775,6 +775,7 @@ KoDriver サーバーは、共有メモリから次の2つを読み取って Web
 | `myIncidentCount` | `PlayerCarMyIncidentCount` | 自分のインシデント数。旧版のサーバーは配信しないため、受信側は 0 として扱う |
 | `driverIncidentCount` | `PlayerCarDriverIncidentCount` | チームの現ドライバーのインシデント数。旧版のサーバーは配信しないため、受信側は 0 として扱う |
 | `teamIncidentCount` | `PlayerCarTeamIncidentCount` | チームのインシデント数。旧版のサーバーは配信しないため、受信側は 0 として扱う |
+| `speedMetersPerSecond` | `Speed` | m/s。ピットロードの状態と同じフレームの値。旧版のサーバーは配信しないため、受信側は 0 として扱う |
 
 ### telemetry（`IracingWindowsTelemetryData`）
 

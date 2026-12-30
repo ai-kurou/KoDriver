@@ -13,17 +13,14 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsPitLimiterData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
-import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsPitLimiterPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsStatusRepository
-import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsTelemetryRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class IracingWindowsPitLimiterUseCasesTest {
     private val preferences: IracingWindowsPitLimiterPreferencesRepository = mockk()
     private val statusRepository: IracingWindowsStatusRepository = mockk()
-    private val telemetryRepository: IracingWindowsTelemetryRepository = mockk()
 
     @Test
     fun `文言を監視し 正規化して保存する`() =
@@ -40,7 +37,7 @@ class IracingWindowsPitLimiterUseCasesTest {
         }
 
     @Test
-    fun `状態とテレメトリを組み合わせ リミッターのビットを判定する`() =
+    fun `状態から判定に使う値を取り出し リミッターのビットを判定する`() =
         runTest {
             val status =
                 IracingWindowsStatusData(
@@ -52,32 +49,15 @@ class IracingWindowsPitLimiterUseCasesTest {
                     onPitRoad = true,
                     sessionFlags = 0,
                     engineWarnings = 0x0010,
-                )
-            val telemetry =
-                IracingWindowsTelemetryData(
                     speedMetersPerSecond = 20f,
-                    rpm = 0f,
-                    gear = 1,
-                    lap = 1,
-                    lapCompleted = 0,
-                    lastLapTimeSeconds = -1f,
-                    bestLapTimeSeconds = -1f,
-                    fuelLevelLiters = 1f,
-                    fuelLevelPercent = 0.1f,
                 )
-            every { statusRepository.statusStream() } returnsMany
-                listOf(flowOf(status), flowOf(status.copy(engineWarnings = 0x0001)))
-            every { telemetryRepository.telemetryStream() } returns flowOf(telemetry)
+            every { statusRepository.statusStream() } returns flowOf(status, status.copy(engineWarnings = 0x0001))
 
-            val useCase = ObserveIracingWindowsPitLimiterUseCase(statusRepository, telemetryRepository)
-            val active = useCase().toList()
-            val inactive = useCase().toList()
+            val result = ObserveIracingWindowsPitLimiterUseCase(statusRepository)().toList()
 
             val expected = IracingWindowsPitLimiterData(true, true, true, 20f)
-            assertEquals(listOf(expected), active)
-            assertEquals(listOf(expected.copy(isLimiterActive = false)), inactive)
-            verify(exactly = 2) { statusRepository.statusStream() }
-            verify(exactly = 2) { telemetryRepository.telemetryStream() }
-            confirmVerified(statusRepository, telemetryRepository)
+            assertEquals(listOf(expected, expected.copy(isLimiterActive = false)), result)
+            verify(exactly = 1) { statusRepository.statusStream() }
+            confirmVerified(statusRepository)
         }
 }
