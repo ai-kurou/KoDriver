@@ -18,6 +18,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningDat
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsMyBestLapState
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsPitLimiterState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsRemainingFuelLapsState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsRemainingFuelState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
@@ -30,6 +31,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagR
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsPitLimiterReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelLapsReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
@@ -39,6 +41,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEna
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsPitLimiterUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
@@ -95,6 +98,11 @@ internal data class IracingWindowsRemainingFuelLapsUseCases(
     val determineRemainingFuelLaps: DetermineIracingWindowsRemainingFuelLapsReadoutUseCase,
 )
 
+internal data class IracingWindowsPitLimiterUseCases(
+    val observePitLimiter: ObserveIracingWindowsPitLimiterUseCase,
+    val determinePitLimiter: DetermineIracingWindowsPitLimiterReadoutUseCase,
+)
+
 internal data class IracingWindowsDrivingUseCases(
     val observeTelemetry: ObserveIracingWindowsTelemetryUseCase,
     val determineMyBestLap: DetermineIracingWindowsMyBestLapReadoutUseCase,
@@ -104,6 +112,7 @@ internal data class IracingWindowsDrivingUseCases(
     val incidentPoint: IracingWindowsIncidentPointUseCases,
     val remainingFuelLaps: IracingWindowsRemainingFuelLapsUseCases,
     val determineFfbClipping: DetermineIracingWindowsFfbClippingReadoutUseCase,
+    val pitLimiter: IracingWindowsPitLimiterUseCases,
 )
 
 internal data class IracingWindowsManualReadoutUseCases(
@@ -124,8 +133,8 @@ internal data class IracingWindowsReadoutListUseCases(
 )
 
 /**
- * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量・燃料残り周回数・エンジン警告・インシデントポイント・FFB クリッピングの変化を購読して読み上げる。手動読み上げとデバッグ読み上げの依頼にも応える。
- * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告・インシデントポイント・FFB クリッピングの状態を破棄する（再選択直後の誤読を防ぐ）。
+ * iRacing のフラッグ・並走車・自己ベストラップ・燃料残量・燃料残り周回数・エンジン警告・インシデントポイント・FFB クリッピング・ピットリミッターの入れ忘れの変化を購読して読み上げる。手動読み上げとデバッグ読み上げの依頼にも応える。
+ * iRacing が選択されている間だけ購読し、選択が外れたら前回のフラッグ・車両接近・自己ベストラップ・燃料残量・エンジン警告・インシデントポイント・FFB クリッピング・ピットリミッターの状態を破棄する（再選択直後の誤読を防ぐ）。
  */
 @OptIn(ExperimentalTime::class)
 internal class IracingWindowsNarratorViewModel(
@@ -204,6 +213,7 @@ internal class IracingWindowsNarratorViewModel(
     private var incidentPointState = IracingWindowsIncidentPointState()
     private var remainingFuelLapsState = IracingWindowsRemainingFuelLapsState()
     private var wasFfbClipping = false
+    private var pitLimiterState = IracingWindowsPitLimiterState()
 
     // 燃料の消費量を計測する周から、コーション・ピットロードの周を除くために使う。
     private var latestStatus: IracingWindowsStatusData? = null
@@ -252,6 +262,7 @@ internal class IracingWindowsNarratorViewModel(
                     incidentPointState = IracingWindowsIncidentPointState()
                     remainingFuelLapsState = IracingWindowsRemainingFuelLapsState()
                     wasFfbClipping = false
+                    pitLimiterState = IracingWindowsPitLimiterState()
                     latestStatus = null
                     latestTelemetry = null
                 }
@@ -338,6 +349,30 @@ internal class IracingWindowsNarratorViewModel(
                 if (decision.events.isNotEmpty()) {
                     eventProcessor.processFfbClipping(
                         current = telemetry,
+                        events = decision.events,
+                        autoReadoutOrder = autoReadoutOrder.value,
+                        queueEnabledStates = queueEnabledStates.value,
+                        observedAtMs = currentTimeMs(),
+                    )
+                }
+            }.launchIn(viewModelScope)
+
+    @Suppress("UnusedPrivateProperty")
+    private val pitLimiterJob =
+        narratorFlow
+            .telemetry { drivingUseCases.pitLimiter.observePitLimiter() }
+            .onEachCapturingErrors { data ->
+                val decision =
+                    drivingUseCases.pitLimiter.determinePitLimiter.determinePitLimiter(
+                        state = pitLimiterState,
+                        data = data,
+                        enabledStates = mergedEnabledStates.value,
+                    )
+                pitLimiterState = decision.state
+                // 毎ティック判定するため、読み上げがあるときだけ処理へ渡す。
+                if (decision.events.isNotEmpty()) {
+                    eventProcessor.processPitLimiter(
+                        current = data,
                         events = decision.events,
                         autoReadoutOrder = autoReadoutOrder.value,
                         queueEnabledStates = queueEnabledStates.value,

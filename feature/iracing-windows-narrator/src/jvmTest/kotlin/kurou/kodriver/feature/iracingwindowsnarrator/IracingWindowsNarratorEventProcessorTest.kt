@@ -15,6 +15,7 @@ import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsPitLimiterSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelLapsSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
@@ -27,6 +28,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentCountData
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsPitLimiterData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
@@ -363,6 +365,36 @@ class IracingWindowsNarratorEventProcessorTest {
             )
 
             assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("頭打ち") to false), engine.spoken)
+            coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
+            confirmVerified(repository)
+        }
+
+    @Test
+    fun `ピットリミッターは走行の値をログに保存して読み上げる`() =
+        runTest {
+            val root = IracingWindowsReadoutItemKey.PitLimiter.Root
+            val event = IracingWindowsPitLimiterSpeechEvent()
+            val log =
+                NewTelemetryLog(
+                    5L,
+                    Simulator.IracingWindows,
+                    root,
+                    "リミッター",
+                    NarrationOutcome.SPOKEN,
+                    NarrationSource.AUTO,
+                    """{"onPitRoad":true,"isLimiterActive":false,"speedMetersPerSecond":5.0,"observedAtMs":5}""",
+                )
+            coEvery { repository.saveTelemetryLog(log) } just Runs
+
+            processor { "リミッター" }.processPitLimiter(
+                IracingWindowsPitLimiterData(true, true, false, 5f),
+                listOf(event),
+                listOf(root),
+                emptyMap(),
+                5L,
+            )
+
+            assertEquals(listOf<Pair<SpeechEvent, Boolean>>(event.withResolvedText("リミッター") to false), engine.spoken)
             coVerify(exactly = 1) { repository.saveTelemetryLog(log) }
             confirmVerified(repository)
         }
