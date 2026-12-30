@@ -2,6 +2,7 @@ package kurou.kodriver.domain.iracingwindows.usecase
 
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsPitLimiterData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsPitLimiterState
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -18,9 +19,9 @@ class DetermineIracingWindowsPitLimiterReadoutUseCaseTest {
     private fun announcements(vararg samples: IracingWindowsPitLimiterData): List<Boolean> {
         var state = IracingWindowsPitLimiterState()
         return samples.map {
-            val decision = useCase.determinePitLimiter(state, it)
+            val decision = useCase.determinePitLimiter(state, it, emptyMap())
             state = decision.state
-            decision.shouldAnnounce
+            decision.events.isNotEmpty()
         }
     }
 
@@ -40,6 +41,21 @@ class DetermineIracingWindowsPitLimiterReadoutUseCaseTest {
     @Test
     fun `停車中にリミッターが入っていても切って走り出せば知らせる`() {
         assertEquals(listOf(false, true), announcements(data(isLimiterActive = true, speed = 0f), data()))
+    }
+
+    @Test
+    fun `項目が無効な間も状態を進め再有効化だけでは知らせない`() {
+        val disabled =
+            useCase.determinePitLimiter(
+                IracingWindowsPitLimiterState(),
+                data(),
+                mapOf(IracingWindowsReadoutItemKey.PitLimiter.Root to false),
+            )
+        assertEquals(IracingWindowsPitLimiterReadoutDecision(IracingWindowsPitLimiterState(isHandled = true)), disabled)
+        assertEquals(
+            emptyList(),
+            useCase.determinePitLimiter(disabled.state, data(), emptyMap()).events,
+        )
     }
 
     @Test
