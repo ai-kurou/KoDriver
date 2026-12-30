@@ -24,6 +24,7 @@ digraph G {
   ":feature:iracing-windows-auto-readout-ffb-clipping-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-incident-point-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:iracing-windows-auto-readout-pit-limiter-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-remaining-fuel-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-auto-readout-remaining-fuel-laps-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:iracing-windows-narrator" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
@@ -79,6 +80,8 @@ digraph G {
   ":feature:iracing-windows-auto-readout-incident-point-detail" -> ":core:auto-readout-domain"
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-my-best-lap-detail" -> ":core:auto-readout-domain"
+  ":feature:iracing-windows-auto-readout-pit-limiter-detail" -> ":core:domain"
+  ":feature:iracing-windows-auto-readout-pit-limiter-detail" -> ":core:auto-readout-domain"
   ":feature:iracing-windows-auto-readout-remaining-fuel-detail" -> ":core:domain"
   ":feature:iracing-windows-auto-readout-remaining-fuel-detail" -> ":core:auto-readout-domain"
   ":feature:iracing-windows-auto-readout-remaining-fuel-laps-detail" -> ":core:domain"
