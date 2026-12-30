@@ -49,6 +49,7 @@ class ReadoutItemDisplayTest {
             "iracing_windows_auto_my_best_lap" to "自己ベストラップ",
             "iracing_windows_auto_incident_point" to "インシデントポイント",
             "iracing_windows_auto_ffb_clipping" to "FFBクリッピング",
+            "iracing_windows_auto_pit_limiter" to "ピットリミッター",
             "iracing_windows_auto_remaining_fuel_laps" to "燃料残り周回数",
             "iracing_windows_auto_checkered_flag" to "チェッカーフラッグ",
             "iracing_windows_auto_white_flag" to "ホワイトフラッグ",

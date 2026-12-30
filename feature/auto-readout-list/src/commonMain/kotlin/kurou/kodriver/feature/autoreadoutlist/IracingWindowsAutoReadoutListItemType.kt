@@ -29,6 +29,9 @@ public sealed class IracingWindowsAutoReadoutListItemType(
     public data object FfbClipping :
         IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.FfbClipping.Root)
 
+    public data object PitLimiter :
+        IracingWindowsAutoReadoutListItemType(IracingWindowsReadoutItemKey.PitLimiter.Root)
+
     public companion object {
         public fun fromId(id: ReadoutItemKey): IracingWindowsAutoReadoutListItemType? =
             if (id is IracingWindowsReadoutItemKey.TopLevel) fromTopLevel(id) else null
@@ -43,6 +46,7 @@ public sealed class IracingWindowsAutoReadoutListItemType(
                 IracingWindowsReadoutItemKey.EngineWarning.Root -> EngineWarning
                 IracingWindowsReadoutItemKey.IncidentPoint.Root -> IncidentPoint
                 IracingWindowsReadoutItemKey.FfbClipping.Root -> FfbClipping
+                IracingWindowsReadoutItemKey.PitLimiter.Root -> PitLimiter
             }
     }
 }

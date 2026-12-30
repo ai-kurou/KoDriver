@@ -168,4 +168,13 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
             override val value: String = "iracing_windows_auto_ffb_clipping_detail_enabled"
         }
     }
+
+    public sealed interface PitLimiter : IracingWindowsReadoutItemKey {
+        public data object Root : PitLimiter, TopLevel {
+            override val value: String = "iracing_windows_auto_pit_limiter"
+            override val autoReadoutEnabledDefault: Boolean = true
+            override val startSoundEnabledDefault: Boolean = true
+            override val queueEnabledDefault: Boolean? = false
+        }
+    }
 }
