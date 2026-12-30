@@ -11,6 +11,7 @@ import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPrefere
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsPitLimiterPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelLapsPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachPreferencesRepository
@@ -30,6 +31,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
     private val incidentPointPreferencesRepository: IracingWindowsIncidentPointPreferencesRepository = mockk()
     private val remainingFuelLapsPreferencesRepository: IracingWindowsRemainingFuelLapsPreferencesRepository = mockk()
     private val ffbClippingPreferencesRepository: IracingWindowsFfbClippingPreferencesRepository = mockk()
+    private val pitLimiterPreferencesRepository: IracingWindowsPitLimiterPreferencesRepository = mockk()
     private val resetter =
         IracingWindowsAutoReadoutSettingsResetter(
             flagPreferencesRepository = flagPreferencesRepository,
@@ -42,6 +44,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             incidentPointPreferencesRepository = incidentPointPreferencesRepository,
             remainingFuelLapsPreferencesRepository = remainingFuelLapsPreferencesRepository,
             ffbClippingPreferencesRepository = ffbClippingPreferencesRepository,
+            pitLimiterPreferencesRepository = pitLimiterPreferencesRepository,
         )
 
     @Test
@@ -57,6 +60,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             coEvery { incidentPointPreferencesRepository.resetToDefault() } returns Unit
             coEvery { remainingFuelLapsPreferencesRepository.resetToDefault() } returns Unit
             coEvery { ffbClippingPreferencesRepository.resetToDefault() } returns Unit
+            coEvery { pitLimiterPreferencesRepository.resetToDefault() } returns Unit
 
             resetter.resetToDefault()
 
@@ -70,6 +74,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
             coVerify(exactly = 1) { incidentPointPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { remainingFuelLapsPreferencesRepository.resetToDefault() }
             coVerify(exactly = 1) { ffbClippingPreferencesRepository.resetToDefault() }
+            coVerify(exactly = 1) { pitLimiterPreferencesRepository.resetToDefault() }
             confirmVerified(
                 flagPreferencesRepository,
                 flagReadoutTextPreferencesRepository,
@@ -81,6 +86,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
                 incidentPointPreferencesRepository,
                 remainingFuelLapsPreferencesRepository,
                 ffbClippingPreferencesRepository,
+                pitLimiterPreferencesRepository,
             )
         }
 
@@ -103,6 +109,7 @@ class IracingWindowsAutoReadoutSettingsResetterTest {
                 incidentPointPreferencesRepository,
                 remainingFuelLapsPreferencesRepository,
                 ffbClippingPreferencesRepository,
+                pitLimiterPreferencesRepository,
             )
         }
 }

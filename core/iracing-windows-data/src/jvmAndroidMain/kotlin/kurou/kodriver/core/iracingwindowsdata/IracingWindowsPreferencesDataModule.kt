@@ -6,6 +6,7 @@ import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFl
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsIncidentPointPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsMyBestLapPreferencesRepository
+import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsPitLimiterPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsRemainingFuelLapsPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.core.iracingwindowsdata.preferences.createIracingWindowsVehicleApproachPreferencesRepository
@@ -17,6 +18,7 @@ import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagPrefere
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsIncidentPointPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsMyBestLapPreferencesRepository
+import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsPitLimiterPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelLapsPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsRemainingFuelPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachPreferencesRepository
@@ -43,6 +45,7 @@ public fun iracingWindowsPreferencesDataModule(directory: String): Module =
                 engineWarningPreferencesRepository = get(),
                 remainingFuelLapsPreferencesRepository = get(),
                 ffbClippingPreferencesRepository = get(),
+                pitLimiterPreferencesRepository = get(),
             )
         } bind AutoReadoutSettingsResetter::class
         single<IracingWindowsEngineWarningPreferencesRepository> {
@@ -62,6 +65,9 @@ public fun iracingWindowsPreferencesDataModule(directory: String): Module =
         }
         single<IracingWindowsMyBestLapPreferencesRepository> {
             createIracingWindowsMyBestLapPreferencesRepository(directory = directory)
+        }
+        single<IracingWindowsPitLimiterPreferencesRepository> {
+            createIracingWindowsPitLimiterPreferencesRepository(directory = directory)
         }
         single<IracingWindowsRemainingFuelLapsPreferencesRepository> {
             createIracingWindowsRemainingFuelLapsPreferencesRepository(directory = directory)
