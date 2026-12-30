@@ -176,5 +176,9 @@ public sealed interface IracingWindowsReadoutItemKey : ReadoutItemKey {
             override val startSoundEnabledDefault: Boolean = true
             override val queueEnabledDefault: Boolean? = false
         }
+
+        public data object DetailEnabled : PitLimiter {
+            override val value: String = "iracing_windows_auto_pit_limiter_detail_enabled"
+        }
     }
 }
