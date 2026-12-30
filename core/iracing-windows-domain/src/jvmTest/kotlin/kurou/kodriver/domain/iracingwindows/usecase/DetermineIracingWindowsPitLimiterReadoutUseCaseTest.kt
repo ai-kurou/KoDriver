@@ -3,6 +3,7 @@ package kurou.kodriver.domain.iracingwindows.usecase
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsPitLimiterData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsPitLimiterState
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
+import kurou.kodriver.domain.model.ReadoutItemKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -55,6 +56,12 @@ class DetermineIracingWindowsPitLimiterReadoutUseCaseTest {
         assertEquals(
             emptyList(),
             useCase.determinePitLimiter(disabled.state, data(), emptyMap()).events,
+        )
+        val detailDisabled =
+            mapOf<ReadoutItemKey, Boolean>(IracingWindowsReadoutItemKey.PitLimiter.DetailEnabled to false)
+        assertEquals(
+            emptyList(),
+            useCase.determinePitLimiter(IracingWindowsPitLimiterState(), data(), detailDisabled).events,
         )
     }
 

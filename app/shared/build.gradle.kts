@@ -77,6 +77,7 @@ kotlin {
             implementation(project(":feature:iracing-windows-auto-readout-flag-detail"))
             implementation(project(":feature:iracing-windows-auto-readout-my-best-lap-detail"))
             implementation(project(":feature:iracing-windows-auto-readout-ffb-clipping-detail"))
+            implementation(project(":feature:iracing-windows-auto-readout-pit-limiter-detail"))
             implementation(project(":feature:iracing-windows-auto-readout-incident-point-detail"))
             implementation(project(":feature:iracing-windows-auto-readout-remaining-fuel-detail"))
             implementation(project(":feature:iracing-windows-auto-readout-remaining-fuel-laps-detail"))

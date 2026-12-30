@@ -59,7 +59,7 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(31, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(32, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
@@ -107,6 +107,7 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_ffb_clipping",
                 "iracing_windows_auto_ffb_clipping_detail_enabled",
                 "iracing_windows_auto_pit_limiter",
+                "iracing_windows_auto_pit_limiter_detail_enabled",
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.map { it.value },
         )
