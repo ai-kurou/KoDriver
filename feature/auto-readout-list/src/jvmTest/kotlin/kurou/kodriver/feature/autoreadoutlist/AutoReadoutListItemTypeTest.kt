@@ -73,10 +73,6 @@ class AutoReadoutListItemTypeTest {
             IracingWindowsAutoReadoutListItemType.PitLimiter,
             AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.PitLimiter.Root),
         )
-        assertEquals(
-            IracingWindowsAutoReadoutListItemType.PitLimiter,
-            AutoReadoutListItemType.fromId(Simulator.IracingWindows, IracingWindowsReadoutItemKey.PitLimiter.Root),
-        )
         assertNull(AutoReadoutListItemType.fromId(Simulator.IracingWindows, LmuWindowsReadoutItemKey.Flag.Root))
         assertTrue(IracingWindowsAutoReadoutListItemType.Flag.belongsTo(Simulator.IracingWindows))
     }
