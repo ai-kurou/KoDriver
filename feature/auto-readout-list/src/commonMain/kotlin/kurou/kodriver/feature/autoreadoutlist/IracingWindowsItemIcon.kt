@@ -14,4 +14,5 @@ internal fun iracingWindowsItemIcon(itemId: IracingWindowsReadoutItemKey): Symbo
         is IracingWindowsReadoutItemKey.EngineWarning -> MaterialSymbols.CAR_REPAIR
         is IracingWindowsReadoutItemKey.IncidentPoint -> MaterialSymbols.REPORT
         is IracingWindowsReadoutItemKey.FfbClipping -> MaterialSymbols.VIBRATION
+        is IracingWindowsReadoutItemKey.PitLimiter -> MaterialSymbols.SPEED
     }

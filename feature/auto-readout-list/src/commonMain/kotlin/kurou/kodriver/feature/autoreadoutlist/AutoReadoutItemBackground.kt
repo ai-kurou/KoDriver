@@ -15,7 +15,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
  * バーチャルエネルギー残量（LMU）は仮想エネルギーの画像を使う。
  * 燃料関連（残量・残り周回数）は燃料缶の画像を使う。
  * 車両接近（LMU・ACE・iRacing）は接近する車両の画像を使う。
- * ピットタイミング（LMU）とインシデントポイント（iRacing）はピットの画像を使う。
+ * ピットタイミング（LMU）とインシデントポイント・ピットリミッター（iRacing）はピットの画像を使う。
  * 車両故障（LMU）とエンジン警告（iRacing）は故障した車両の画像を使う。
  * FFBクリッピング（LMU・ACE）はホイールベースの画像を使う。
  * ステージ残り距離（ACR）はサーキットの画像を使う。
@@ -46,6 +46,7 @@ private fun iracingWindowsBackground(item: IracingWindowsReadoutItemKey): Readou
         is IracingWindowsReadoutItemKey.RemainingFuel -> categoryBackground(item)
         is IracingWindowsReadoutItemKey.RemainingFuelLaps -> categoryBackground(item)
         is IracingWindowsReadoutItemKey.FfbClipping -> ReadoutBackground.FFB
+        is IracingWindowsReadoutItemKey.PitLimiter -> ReadoutBackground.PIT_TIMING
     }
 
 private fun categoryBackground(item: ReadoutItemKey): ReadoutBackground? =

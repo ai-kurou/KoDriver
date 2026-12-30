@@ -31,6 +31,7 @@ class IracingWindowsReadoutItemKeyTest {
                 IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
                 IracingWindowsReadoutItemKey.FfbClipping.Root,
+                IracingWindowsReadoutItemKey.PitLimiter.Root,
             )
         assertEquals(expectedOrder, iracingWindowsReadoutSpec.defaultAutoReadoutOrder)
         assertEquals(IRACING_WINDOWS_READOUT_ITEM_KEYS, ReadoutItemKeyRegistry.specOf(Simulator.IracingWindows).keys)
@@ -58,7 +59,7 @@ class IracingWindowsReadoutItemKeyTest {
 
     @Test
     fun `キーは既定値と順序を保ち登録後に値から復元できる`() {
-        assertEquals(30, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
+        assertEquals(31, IRACING_WINDOWS_READOUT_ITEM_KEYS.size)
         assertEquals(
             listOf<ReadoutItemKey>(
                 IracingWindowsReadoutItemKey.Flag.Root,
@@ -69,6 +70,7 @@ class IracingWindowsReadoutItemKeyTest {
                 IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                 IracingWindowsReadoutItemKey.MyBestLap.Root,
                 IracingWindowsReadoutItemKey.FfbClipping.Root,
+                IracingWindowsReadoutItemKey.PitLimiter.Root,
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.filterIsInstance<ReadoutItemKey.TopLevel>(),
         )
@@ -104,6 +106,7 @@ class IracingWindowsReadoutItemKeyTest {
                 "iracing_windows_auto_my_best_lap_detail_enabled",
                 "iracing_windows_auto_ffb_clipping",
                 "iracing_windows_auto_ffb_clipping_detail_enabled",
+                "iracing_windows_auto_pit_limiter",
             ),
             IRACING_WINDOWS_READOUT_ITEM_KEYS.map { it.value },
         )
@@ -143,6 +146,12 @@ class IracingWindowsReadoutItemKeyTest {
         assertEquals(
             Triple(false, false, false),
             IracingWindowsReadoutItemKey.FfbClipping.Root.let {
+                Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
+            },
+        )
+        assertEquals(
+            Triple(true, true, false),
+            IracingWindowsReadoutItemKey.PitLimiter.Root.let {
                 Triple(it.autoReadoutEnabledDefault, it.startSoundEnabledDefault, it.queueEnabledDefault)
             },
         )
