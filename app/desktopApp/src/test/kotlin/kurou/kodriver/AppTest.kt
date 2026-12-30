@@ -440,6 +440,13 @@ class AppTest {
 
         clickItem("その他")
         clickItem("ゲーム機・SimHubへ接続するIPアドレス")
+        // 設定が後続のテストへ影響しないよう、2回タップして元に戻す。
+        scrollToItem("シミュレーターの自動切り替え")
+        repeat(2) { clickItem("シミュレーターの自動切り替え") }
+        scrollToItem("共有メモリの読み出し間隔")
+        clickItem("共有メモリの読み出し間隔")
+        waitUntilDisplayed("シミュレーターの走行データを読み出す間隔です。", substring = true)
+        scrollToItem("読み上げ音声")
         clickItem("読み上げ音声")
         waitUntilDisplayed("テスト音声")
         clickItem("テスト音声")
@@ -475,6 +482,9 @@ class AppTest {
         scrollToItem("小さい音をカット")
         clickItem("小さい音をカット")
         waitUntilDisplayed("マイクが拾った小さい音を、ウェイクワードとして認識しないようにカットします。", substring = true)
+        scrollToItem("ウェイクワードホットキー")
+        clickItem("ウェイクワードホットキー")
+        waitUntilDisplayed("ホットキーを押すことで、ウェイクワードを話したときと同じように", substring = true)
         scrollToItem("Windowsの日本語音声を設定")
         clickItem("Windowsの日本語音声を設定")
         scrollToItem("PC起動時に自動起動")
@@ -496,6 +506,9 @@ class AppTest {
         waitUntilDisplayed("GT7 (PS5) 接続設定")
         scrollToItem("フィードバックを送信")
         clickItem("フィードバックを送信")
+        scrollToItem("開発を支援")
+        clickItem("開発を支援")
+        waitUntilDisplayed("KoDriver の開発を支援する")
         scrollToItem("ライセンス")
         clickItem("ライセンス")
     }

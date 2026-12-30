@@ -305,6 +305,9 @@ class MainActivityTest {
         }
         clickItemAndNavigateBack("Windows版KoDriverへ接続するIPアドレス")
         clickItemAndNavigateBack("ゲーム機・SimHubへ接続するIPアドレス")
+        // 設定が後続のテストへ影響しないよう、2回タップして元に戻す。
+        clickScrollableItem("シミュレーターの自動切り替え")
+        clickItem("シミュレーターの自動切り替え")
         clickItemAndNavigateBack("音量")
         clickItemAndNavigateBack("読み上げ音声")
         clickScrollableItem("読み上げ速度")
@@ -342,6 +345,9 @@ class MainActivityTest {
         waitUntilDisplayed("GT7 (PS5) 接続設定")
         navigateBack()
         clickItemAndNavigateBack("フィードバックを送信")
+        clickScrollableItem("開発を支援")
+        waitUntilDisplayed("KoDriver の開発を支援する")
+        navigateBack()
         clickItemAndNavigateBack("ライセンス")
     }
 
