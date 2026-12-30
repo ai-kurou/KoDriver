@@ -18,7 +18,7 @@ iRacing（Windows）固有のドメイン層（モデル・Repository インタ�
 - `DetermineIracingWindowsMyBestLapReadoutUseCase`: `LapBestLapTime` の短縮から自己ベストラップの読み上げイベント（`IracingWindowsMyBestLapSpeechEvent`）を返す。初回の受信は読まず、読み上げの有無にかかわらず観測した最速値を記録する。周回番号が戻ったら状態を作り直す。
 - `DetermineIracingWindowsRemainingFuelLapsReadoutUseCase`: 燃料残量（L）と周回番号から直近の有効な1周の消費量を求め、残り周回数の読み上げイベント（`IracingWindowsRemainingFuelLapsSpeechEvent`）を返す。給油・コーション・ピットロードなどの周は消費量に使わない。閾値と文言は `IracingWindowsRemainingFuelLapsPreferencesRepository` が保存する。
 - `ObserveIracingWindowsPitLimiterUseCase`: 状態の `IsOnTrack`・`OnPitRoad`・`pitSpeedLimiter` ビットと、テレメトリの速度を組み合わせて流す。
-- `DetermineIracingWindowsPitLimiterReadoutUseCase`: ピットロードをリミッターなしで走り出したら1回だけ知らせる。走行中にリミッターが入った後は知らせず、停車・ピットロード外・コース外で状態を戻す。文言は `IracingWindowsPitLimiterPreferencesRepository` が保存する。読み上げ項目と Narrator への配線は未実装。
+- `DetermineIracingWindowsPitLimiterReadoutUseCase`: ピットロードをリミッターなしで走る判定が2回続いたら1回だけ知らせる（状態と速度が別々に届くため）。走行中にリミッターが入った後は知らせず、停車・ピットロード外・コース外で状態を戻す。文言は `IracingWindowsPitLimiterPreferencesRepository` が保存する。読み上げ項目と Narrator への配線は未実装。
 - 車両接近の設定（項目の有効状態・継続秒数・文言）の Repository と UseCase。
 - `IRACING_WINDOWS_TICK_COUNT_STALE_THRESHOLD_MS`: `tickCount` が止まったとみなすまでの時間（実機での確認は未実施）。
 

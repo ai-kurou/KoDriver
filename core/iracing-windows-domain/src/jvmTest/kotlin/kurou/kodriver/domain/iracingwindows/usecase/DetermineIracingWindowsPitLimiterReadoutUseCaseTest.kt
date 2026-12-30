@@ -25,39 +25,34 @@ class DetermineIracingWindowsPitLimiterReadoutUseCaseTest {
     }
 
     @Test
-    fun `リミッターなしで走り出したら1回だけ知らせる`() {
+    fun `リミッターなしで走る判定が2回続いたら1回だけ知らせる`() {
         assertEquals(
-            listOf(false, false, true, false, false),
-            announcements(data(speed = 0f), data(speed = 0.5f), data(speed = 1f), data(), data(speed = 0.5f)),
+            listOf(false, false, false, false, true, false),
+            announcements(data(speed = 0f), data(speed = 0.5f), data(speed = 1f), data(speed = 0.5f), data(), data()),
         )
     }
 
     @Test
     fun `走行中にリミッターが入った後は切っても知らせない`() {
-        assertEquals(listOf(false, false), announcements(data(isLimiterActive = true), data()))
+        assertEquals(
+            listOf(false, false, false, false),
+            announcements(data(), data(isLimiterActive = true), data(), data()),
+        )
     }
 
     @Test
     fun `停車中にリミッターが入っていても切って走り出せば知らせる`() {
         assertEquals(
-            listOf(false, true),
-            announcements(data(isLimiterActive = true, speed = 0f), data()),
+            listOf(false, false, true),
+            announcements(data(isLimiterActive = true, speed = 0f), data(), data()),
         )
     }
 
     @Test
     fun `ピットロード外とコース外と停車で状態を戻す`() {
-        assertEquals(
-            listOf(true, false, true, false, true, false, true),
-            announcements(
-                data(),
-                data(onPitRoad = false),
-                data(),
-                data(isOnTrack = false),
-                data(),
-                data(speed = 0.1f),
-                data(),
-            ),
-        )
+        val resets = listOf(data(onPitRoad = false), data(isOnTrack = false), data(speed = 0.1f))
+        resets.forEach {
+            assertEquals(listOf(false, true, false, false, true), announcements(data(), data(), it, data(), data()))
+        }
     }
 }

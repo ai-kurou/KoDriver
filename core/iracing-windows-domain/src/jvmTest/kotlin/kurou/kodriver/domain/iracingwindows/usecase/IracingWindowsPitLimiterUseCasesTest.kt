@@ -65,15 +65,19 @@ class IracingWindowsPitLimiterUseCasesTest {
                     fuelLevelLiters = 1f,
                     fuelLevelPercent = 0.1f,
                 )
-            every { statusRepository.statusStream() } returns flowOf(status, status.copy(engineWarnings = 0x0001))
+            every { statusRepository.statusStream() } returnsMany
+                listOf(flowOf(status), flowOf(status.copy(engineWarnings = 0x0001)))
             every { telemetryRepository.telemetryStream() } returns flowOf(telemetry)
 
-            val result = ObserveIracingWindowsPitLimiterUseCase(statusRepository, telemetryRepository)().toList()
+            val useCase = ObserveIracingWindowsPitLimiterUseCase(statusRepository, telemetryRepository)
+            val active = useCase().toList()
+            val inactive = useCase().toList()
 
             val expected = IracingWindowsPitLimiterData(true, true, true, 20f)
-            assertEquals(expected.copy(isLimiterActive = false), result.last())
-            verify(exactly = 1) { statusRepository.statusStream() }
-            verify(exactly = 1) { telemetryRepository.telemetryStream() }
+            assertEquals(listOf(expected), active)
+            assertEquals(listOf(expected.copy(isLimiterActive = false)), inactive)
+            verify(exactly = 2) { statusRepository.statusStream() }
+            verify(exactly = 2) { telemetryRepository.telemetryStream() }
             confirmVerified(statusRepository, telemetryRepository)
         }
 }
