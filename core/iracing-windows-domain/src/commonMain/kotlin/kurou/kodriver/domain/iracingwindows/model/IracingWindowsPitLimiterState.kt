@@ -4,6 +4,4 @@ package kurou.kodriver.domain.iracingwindows.model
 public data class IracingWindowsPitLimiterState(
     /** ピットロードの今回の走行で、読み上げたかリミッターが入ったか。停車・ピットロード外で戻る。 */
     val isHandled: Boolean = false,
-    /** 直前の判定でも、走行中でリミッターが入っていなかったか。 */
-    val isPending: Boolean = false,
 )

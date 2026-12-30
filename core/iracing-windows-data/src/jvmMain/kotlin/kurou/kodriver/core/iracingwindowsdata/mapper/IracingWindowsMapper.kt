@@ -46,6 +46,7 @@ internal object IracingWindowsMapper {
             myIncidentCount = frame.getInt(VAR_MY_INCIDENT_COUNT) ?: 0,
             driverIncidentCount = frame.getInt(VAR_DRIVER_INCIDENT_COUNT) ?: 0,
             teamIncidentCount = frame.getInt(VAR_TEAM_INCIDENT_COUNT) ?: 0,
+            speedMetersPerSecond = frame.getFloat(VAR_SPEED) ?: 0f,
         )
 
     fun mapTelemetry(frame: IracingWindowsFrame): IracingWindowsTelemetryData =
