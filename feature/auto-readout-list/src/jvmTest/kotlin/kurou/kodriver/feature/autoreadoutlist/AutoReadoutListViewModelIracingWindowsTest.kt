@@ -84,6 +84,7 @@ class AutoReadoutListViewModelIracingWindowsTest {
                     IracingWindowsReadoutItemKey.RemainingFuelLaps.Root,
                     IracingWindowsReadoutItemKey.MyBestLap.Root,
                     IracingWindowsReadoutItemKey.FfbClipping.Root,
+                    IracingWindowsReadoutItemKey.PitLimiter.Root,
                 ),
                 viewModel.uiState.first().items,
             )

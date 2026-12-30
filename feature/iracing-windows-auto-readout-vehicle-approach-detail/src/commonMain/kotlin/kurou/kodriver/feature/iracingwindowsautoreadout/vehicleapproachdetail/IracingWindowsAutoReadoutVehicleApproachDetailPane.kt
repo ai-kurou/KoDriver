@@ -16,15 +16,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneBodyText
 import kurou.kodriver.core.designsystem.DetailPaneCard
 import kurou.kodriver.core.designsystem.DetailPaneDescription
-import kurou.kodriver.core.designsystem.DetailPaneLabeledTextField
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.HelpIconButton
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.PendingReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
-import kurou.kodriver.core.designsystem.rememberPendingText
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_MAX
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_MIN
@@ -103,15 +102,20 @@ internal fun IracingWindowsAutoReadoutVehicleApproachDetailPaneContent(
         label: String,
         unavailableText: String,
     ) {
-        ReadoutTextField(
+        PendingReadoutTextField(
             label = label,
-            text = uiState.texts.getValue(item),
+            savedText = uiState.texts.getValue(item),
             defaultText = item.defaultText,
             isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
             unavailableText = unavailableText,
             onTextChanged = { onTextChanged(item, it) },
             onReset = { onTextReset(item) },
             onPreviewClick = onPreviewClick,
+            maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
+            supportingText = stringResource(Res.string.vehicle_approach_text_supporting),
+            resetContentDescription = stringResource(Res.string.vehicle_approach_text_reset_to_default),
+            previewContentDescription = stringResource(Res.string.vehicle_approach_text_preview),
+            selectedContentDescription = stringResource(Res.string.vehicle_approach_text_selected_icon),
         )
     }
 
@@ -187,48 +191,6 @@ internal fun VehicleApproachHelpSheetContent(modifier: Modifier = Modifier) {
         DetailPaneBodyText(text = stringResource(Res.string.vehicle_approach_help_description))
         Spacer(modifier = Modifier.height(KoDriverSpacing.extraLarge))
     }
-}
-
-/** 読み上げ文言の入力と試聴を提供する。空白の場合は読み上げない。 */
-@Composable
-private fun ReadoutTextField(
-    label: String,
-    text: String,
-    defaultText: String,
-    isTextToSpeechAvailable: Boolean,
-    unavailableText: String,
-    onTextChanged: (String) -> Unit,
-    onReset: () -> Unit,
-    onPreviewClick: (String) -> Unit,
-) {
-    val textState = rememberPendingText(text, READOUT_CUSTOM_TEXT_MAX_LENGTH)
-    val currentText = textState.currentText
-    DetailPaneLabeledTextField(
-        label = label,
-        value = currentText,
-        defaultValue = defaultText,
-        onResetToDefault = {
-            textState.change(defaultText)
-            onReset()
-        },
-        resetContentDescription = stringResource(Res.string.vehicle_approach_text_reset_to_default),
-        maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
-        onValueChangeFinished = {
-            textState.change(it)
-            onTextChanged(it)
-        },
-        onPreviewClick = onPreviewClick,
-        enabled = isTextToSpeechAvailable,
-        selected = currentText.isNotBlank(),
-        supportingText =
-            when {
-                !isTextToSpeechAvailable -> unavailableText
-                currentText.isNotBlank() -> null
-                else -> stringResource(Res.string.vehicle_approach_text_supporting)
-            },
-        previewContentDescription = stringResource(Res.string.vehicle_approach_text_preview),
-        selectedContentDescription = stringResource(Res.string.vehicle_approach_text_selected_icon),
-    )
 }
 
 @Preview(showBackground = true)

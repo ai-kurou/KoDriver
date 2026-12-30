@@ -191,6 +191,13 @@ class LmuWindowsObserveReadoutTextUseCasesTest {
         )
 
         assertObserves<LmuWindowsVehicleApproachReadoutTextPreferencesRepository>(
+            useCaseName = "ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase",
+            expected = "三台注意",
+            observe = { observeThreeWideReadoutText() },
+            useCase = { ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase(it)() },
+        )
+
+        assertObserves<LmuWindowsVehicleApproachReadoutTextPreferencesRepository>(
             useCaseName = "ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase",
             expected = "左注意",
             observe = { observeSustainedLeftReadoutText() },

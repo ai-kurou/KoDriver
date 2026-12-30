@@ -225,6 +225,19 @@ class LmuWindowsSaveReadoutTextUseCasesTest {
         )
 
         assertSaves<LmuWindowsVehicleApproachReadoutTextPreferencesRepository>(
+            useCaseName = "SaveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase",
+            input = "  三台注意  ",
+            expected = "三台注意",
+            save = { saveThreeWideReadoutText(it) },
+            useCase = {
+                repository,
+                text,
+                ->
+                SaveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase(repository)(text)
+            },
+        )
+
+        assertSaves<LmuWindowsVehicleApproachReadoutTextPreferencesRepository>(
             useCaseName = "SaveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase",
             input = "  左注意  ",
             expected = "左注意",

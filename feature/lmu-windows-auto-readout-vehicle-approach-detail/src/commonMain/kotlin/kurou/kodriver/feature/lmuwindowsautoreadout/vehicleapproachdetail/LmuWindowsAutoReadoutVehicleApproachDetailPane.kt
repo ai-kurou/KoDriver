@@ -22,7 +22,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneCard
 import kurou.kodriver.core.designsystem.DetailPaneDescription
-import kurou.kodriver.core.designsystem.DetailPaneLabeledTextField
 import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.HelpIconButton
 import kurou.kodriver.core.designsystem.KoDriverHelpSheetImageContent
@@ -30,9 +29,9 @@ import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import kurou.kodriver.core.designsystem.KoDriverSwitch
 import kurou.kodriver.core.designsystem.KoDriverTheme
+import kurou.kodriver.core.designsystem.PendingReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
 import kurou.kodriver.core.designsystem.formatSliderLabel
-import kurou.kodriver.core.designsystem.rememberPendingText
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_LATERAL_THRESHOLD_METERS_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_LATERAL_THRESHOLD_METERS_MAX
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_LATERAL_THRESHOLD_METERS_MIN
@@ -46,6 +45,7 @@ import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTA
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_MIN
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_RIGHT_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.Res
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach
@@ -68,6 +68,7 @@ import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.genera
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_text_selected_icon
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_text_supporting
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_text_unavailable
+import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_three_wide_label
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_threshold_reset_to_default
 import kurou.kodriver.feature.lmuwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_threshold_subtitle
 import org.jetbrains.compose.resources.painterResource
@@ -108,6 +109,11 @@ public fun LmuWindowsAutoReadoutVehicleApproachDetailPane(modifier: Modifier = M
         onStartLeftTextReset = { readoutTextSettings.onTextReset(VehicleApproachReadoutTextSlot.StartLeft) },
         onStartRightTextChanged = { readoutTextSettings.onTextChanged(VehicleApproachReadoutTextSlot.StartRight, it) },
         onStartRightTextReset = { readoutTextSettings.onTextReset(VehicleApproachReadoutTextSlot.StartRight) },
+        onThreeWideTextChanged = { readoutTextSettings.onTextChanged(VehicleApproachReadoutTextSlot.ThreeWide, it) },
+        onThreeWideTextReset = { readoutTextSettings.onTextReset(VehicleApproachReadoutTextSlot.ThreeWide) },
+        onThreeWideTextPreviewClicked = {
+            readoutTextSettings.onPreviewClicked(it)
+        },
         onStartLeftTextPreviewClicked = {
             readoutTextSettings.onPreviewClicked(it)
         },
@@ -152,6 +158,9 @@ internal fun LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
     onStartRightTextReset: () -> Unit = {},
     onStartLeftTextPreviewClicked: (String) -> Unit = {},
     onStartRightTextPreviewClicked: (String) -> Unit = {},
+    onThreeWideTextChanged: (String) -> Unit = {},
+    onThreeWideTextReset: () -> Unit = {},
+    onThreeWideTextPreviewClicked: (String) -> Unit = {},
     onSustainedLeftTextChanged: (String) -> Unit = {},
     onSustainedLeftTextReset: () -> Unit = {},
     onSustainedRightTextChanged: (String) -> Unit = {},
@@ -237,25 +246,50 @@ internal fun LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
             modifier = Modifier.padding(horizontal = KoDriverSpacing.small, vertical = KoDriverSpacing.extraSmall),
             bottomContent = {
                 Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.large)) {
-                    ReadoutTextField(
+                    PendingReadoutTextField(
                         label = stringResource(Res.string.vehicle_approach_start_left_label),
-                        text = uiState.startLeftText,
+                        savedText = uiState.startLeftText,
                         isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
                         unavailableText = stringResource(Res.string.vehicle_approach_text_unavailable),
                         onTextChanged = onStartLeftTextChanged,
                         defaultText = LMU_WINDOWS_VEHICLE_APPROACH_START_LEFT_READOUT_TEXT_DEFAULT,
                         onReset = onStartLeftTextReset,
                         onPreviewClick = onStartLeftTextPreviewClicked,
+                        maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
+                        supportingText = stringResource(Res.string.vehicle_approach_text_supporting),
+                        resetContentDescription = stringResource(Res.string.vehicle_approach_text_reset_to_default),
+                        previewContentDescription = stringResource(Res.string.vehicle_approach_text_preview),
+                        selectedContentDescription = stringResource(Res.string.vehicle_approach_text_selected_icon),
                     )
-                    ReadoutTextField(
+                    PendingReadoutTextField(
                         label = stringResource(Res.string.vehicle_approach_start_right_label),
-                        text = uiState.startRightText,
+                        savedText = uiState.startRightText,
                         isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
                         unavailableText = stringResource(Res.string.vehicle_approach_text_unavailable),
                         onTextChanged = onStartRightTextChanged,
                         defaultText = LMU_WINDOWS_VEHICLE_APPROACH_START_RIGHT_READOUT_TEXT_DEFAULT,
                         onReset = onStartRightTextReset,
                         onPreviewClick = onStartRightTextPreviewClicked,
+                        maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
+                        supportingText = stringResource(Res.string.vehicle_approach_text_supporting),
+                        resetContentDescription = stringResource(Res.string.vehicle_approach_text_reset_to_default),
+                        previewContentDescription = stringResource(Res.string.vehicle_approach_text_preview),
+                        selectedContentDescription = stringResource(Res.string.vehicle_approach_text_selected_icon),
+                    )
+                    PendingReadoutTextField(
+                        label = stringResource(Res.string.vehicle_approach_three_wide_label),
+                        savedText = uiState.threeWideText,
+                        isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
+                        unavailableText = stringResource(Res.string.vehicle_approach_text_unavailable),
+                        onTextChanged = onThreeWideTextChanged,
+                        defaultText = LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT,
+                        onReset = onThreeWideTextReset,
+                        onPreviewClick = onThreeWideTextPreviewClicked,
+                        maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
+                        supportingText = stringResource(Res.string.vehicle_approach_text_supporting),
+                        resetContentDescription = stringResource(Res.string.vehicle_approach_text_reset_to_default),
+                        previewContentDescription = stringResource(Res.string.vehicle_approach_text_preview),
+                        selectedContentDescription = stringResource(Res.string.vehicle_approach_text_selected_icon),
                     )
                 }
             },
@@ -268,25 +302,35 @@ internal fun LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
             bottomContent = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(KoDriverSpacing.large)) {
-                        ReadoutTextField(
+                        PendingReadoutTextField(
                             label = stringResource(Res.string.vehicle_approach_start_left_label),
-                            text = uiState.sustainedLeftText,
+                            savedText = uiState.sustainedLeftText,
                             isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
                             unavailableText = stringResource(Res.string.vehicle_approach_sustained_text_unavailable),
                             onTextChanged = onSustainedLeftTextChanged,
                             defaultText = LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAULT,
                             onReset = onSustainedLeftTextReset,
                             onPreviewClick = onSustainedLeftTextPreviewClicked,
+                            maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
+                            supportingText = stringResource(Res.string.vehicle_approach_text_supporting),
+                            resetContentDescription = stringResource(Res.string.vehicle_approach_text_reset_to_default),
+                            previewContentDescription = stringResource(Res.string.vehicle_approach_text_preview),
+                            selectedContentDescription = stringResource(Res.string.vehicle_approach_text_selected_icon),
                         )
-                        ReadoutTextField(
+                        PendingReadoutTextField(
                             label = stringResource(Res.string.vehicle_approach_start_right_label),
-                            text = uiState.sustainedRightText,
+                            savedText = uiState.sustainedRightText,
                             isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
                             unavailableText = stringResource(Res.string.vehicle_approach_sustained_text_unavailable),
                             onTextChanged = onSustainedRightTextChanged,
                             defaultText = LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_RIGHT_READOUT_TEXT_DEFAULT,
                             onReset = onSustainedRightTextReset,
                             onPreviewClick = onSustainedRightTextPreviewClicked,
+                            maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
+                            supportingText = stringResource(Res.string.vehicle_approach_text_supporting),
+                            resetContentDescription = stringResource(Res.string.vehicle_approach_text_reset_to_default),
+                            previewContentDescription = stringResource(Res.string.vehicle_approach_text_preview),
+                            selectedContentDescription = stringResource(Res.string.vehicle_approach_text_selected_icon),
                         )
                     }
                     HorizontalDivider(
@@ -310,49 +354,6 @@ internal fun LmuWindowsAutoReadoutVehicleApproachDetailPaneContent(
             },
         )
     }
-}
-
-/** 左右それぞれの読み上げ文言の入力と試聴を提供する。空白の場合は読み上げない。 */
-@Composable
-private fun ReadoutTextField(
-    label: String,
-    text: String,
-    defaultText: String,
-    onReset: () -> Unit,
-    isTextToSpeechAvailable: Boolean,
-    unavailableText: String,
-    onTextChanged: (String) -> Unit,
-    onPreviewClick: (String) -> Unit,
-) {
-    val textState = rememberPendingText(text, READOUT_CUSTOM_TEXT_MAX_LENGTH)
-    val currentText = textState.currentText
-    val changeText: (String) -> Unit = {
-        textState.change(it)
-        onTextChanged(it)
-    }
-    DetailPaneLabeledTextField(
-        label = label,
-        value = currentText,
-        defaultValue = defaultText,
-        onResetToDefault = {
-            textState.change(defaultText)
-            onReset()
-        },
-        resetContentDescription = stringResource(Res.string.vehicle_approach_text_reset_to_default),
-        maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
-        onValueChangeFinished = changeText,
-        onPreviewClick = onPreviewClick,
-        enabled = isTextToSpeechAvailable,
-        selected = currentText.isNotBlank(),
-        supportingText =
-            when {
-                !isTextToSpeechAvailable -> unavailableText
-                currentText.isNotBlank() -> null
-                else -> stringResource(Res.string.vehicle_approach_text_supporting)
-            },
-        previewContentDescription = stringResource(Res.string.vehicle_approach_text_preview),
-        selectedContentDescription = stringResource(Res.string.vehicle_approach_text_selected_icon),
-    )
 }
 
 @Composable

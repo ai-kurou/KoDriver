@@ -17,10 +17,11 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 - `MyBestLapPreferences`（`iracing_windows_auto_my_best_lap_preferences.pb`）: 自己ベストラップ更新の自由文言。
 - `FfbClippingPreferences`（`iracing_windows_auto_ffb_clipping_preferences.pb`）: FFB クリッピングの自由文言。
 - `IncidentPointPreferences`（`iracing_windows_auto_incident_point_preferences.pb`）: インシデントポイントの自由文言と読み上げる対象。
+- `PitLimiterPreferences`（`iracing_windows_auto_pit_limiter_preferences.pb`）: ピットリミッターの入れ忘れの自由文言。
 - `IracingWindowsRemainingFuelPreferences`（`iracing_windows_auto_remaining_fuel_preferences.pb`）: 燃料残量の残量閾値と自由文言。
 - `IracingWindowsRemainingFuelLapsPreferences`（`iracing_windows_auto_remaining_fuel_laps_preferences.pb`）: 燃料の残り周回数の閾値（周）と自由文言（通常・1周未満）。
 - `IracingWindowsEngineWarningPreferences`（`iracing_windows_auto_engine_warning_preferences.pb`）: エンジン警告4種の ON/OFF と自由文言。
-- `IracingWindowsAutoReadoutSettingsResetter`: 上の10個を既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
+- `IracingWindowsAutoReadoutSettingsResetter`: 上の11個を既定値へ戻し、`AutoReadoutSettingsResetter` として登録する。
 - DataStore の共通実装は `:core:datastore` を使い、`captureError` を渡す薄いラッパーを `DataStoreHelpers.kt` に置く（ACE と同じ構成）。
 
 ## 共有メモリ読み取り（JVM）

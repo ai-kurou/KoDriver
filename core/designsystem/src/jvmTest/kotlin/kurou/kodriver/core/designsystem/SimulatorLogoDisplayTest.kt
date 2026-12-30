@@ -16,8 +16,8 @@ class SimulatorLogoDisplayTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `gt7_ps5とlmu_windowsのロゴ画像を返す`() {
-        val simulatorIds = listOf("gt7_ps5", "lmu_windows")
+    fun `gt7_ps5とlmu_windowsとacr_windowsのロゴ画像を返す`() {
+        val simulatorIds = listOf("gt7_ps5", "lmu_windows", "acr_windows")
         var logos: List<Painter?> = emptyList()
         composeRule.setContent {
             logos = simulatorIds.map { simulatorLogoImage(it) }
@@ -29,13 +29,24 @@ class SimulatorLogoDisplayTest {
     }
 
     @Test
-    fun `ace_windowsとacr_windowsとiracing_windowsはロゴ画像がないためnullを返す`() {
+    fun `ace_windowsとiracing_windowsはロゴ画像がないためnullを返す`() {
         var logos: List<Painter?> = emptyList()
         composeRule.setContent {
-            logos = listOf("ace_windows", "acr_windows", "iracing_windows").map { simulatorLogoImage(it) }
+            logos = listOf("ace_windows", "iracing_windows").map { simulatorLogoImage(it) }
         }
 
-        assertEquals(listOf<Painter?>(null, null, null), logos)
+        assertEquals(listOf<Painter?>(null, null), logos)
+    }
+
+    @Test
+    fun `すべてのシミュレーターの縮小表示の背景画像を返す`() {
+        val simulatorIds = listOf("lmu_windows", "ace_windows", "acr_windows", "iracing_windows", "gt7_ps5")
+        var images: List<Painter?> = emptyList()
+        composeRule.setContent {
+            images = simulatorIds.map { simulatorCardBackgroundImage(it) }
+        }
+
+        images.forEachIndexed { index, image -> assertNotNull(image, "simulatorId: ${simulatorIds[index]}") }
     }
 
     @Test

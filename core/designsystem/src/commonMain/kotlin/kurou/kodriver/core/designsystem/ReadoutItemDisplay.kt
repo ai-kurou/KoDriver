@@ -26,6 +26,7 @@ import kurou.kodriver.core.designsystem.generated.resources.readout_item_iracing
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_my_best_lap
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_overheat
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_part_detached
+import kurou.kodriver.core.designsystem.generated.resources.readout_item_pit_limiter
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_pit_timing
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_red_flag
 import kurou.kodriver.core.designsystem.generated.resources.readout_item_remaining_distance
@@ -222,6 +223,10 @@ private fun aceWindowsStandaloneDisplayName(readoutItemKeyValue: String): String
         "iracing_windows_auto_ffb_clipping",
         -> {
             stringResource(Res.string.readout_item_ffb_clipping)
+        }
+
+        "iracing_windows_auto_pit_limiter" -> {
+            stringResource(Res.string.readout_item_pit_limiter)
         }
 
         else -> {

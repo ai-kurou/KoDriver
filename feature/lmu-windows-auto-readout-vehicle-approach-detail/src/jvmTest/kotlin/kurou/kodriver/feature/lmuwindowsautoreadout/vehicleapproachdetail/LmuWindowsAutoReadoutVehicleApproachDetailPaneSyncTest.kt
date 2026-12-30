@@ -26,8 +26,9 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneSyncTest {
             LmuWindowsAutoReadoutVehicleApproachDetailUiState(
                 startLeftText = "初期0",
                 startRightText = "初期1",
-                sustainedLeftText = "初期2",
-                sustainedRightText = "初期3",
+                threeWideText = "初期2",
+                sustainedLeftText = "初期3",
+                sustainedRightText = "初期4",
                 isTextToSpeechAvailable = true,
             ),
         )
@@ -45,6 +46,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneSyncTest {
             >(
                 { state, value -> state.copy(startLeftText = value) },
                 { state, value -> state.copy(startRightText = value) },
+                { state, value -> state.copy(threeWideText = value) },
                 { state, value -> state.copy(sustainedLeftText = value) },
                 { state, value -> state.copy(sustainedRightText = value) },
             )
@@ -73,8 +75,9 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneSyncTest {
             LmuWindowsAutoReadoutVehicleApproachDetailUiState(
                 startLeftText = "初期0",
                 startRightText = "初期1",
-                sustainedLeftText = "初期2",
-                sustainedRightText = "初期3",
+                threeWideText = "初期2",
+                sustainedLeftText = "初期3",
+                sustainedRightText = "初期4",
                 isTextToSpeechAvailable = true,
             ),
         )
@@ -92,6 +95,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneSyncTest {
             >(
                 { state, value -> state.copy(startLeftText = value) },
                 { state, value -> state.copy(startRightText = value) },
+                { state, value -> state.copy(threeWideText = value) },
                 { state, value -> state.copy(sustainedLeftText = value) },
                 { state, value -> state.copy(sustainedRightText = value) },
             )
@@ -123,8 +127,9 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneSyncTest {
             LmuWindowsAutoReadoutVehicleApproachDetailUiState(
                 startLeftText = "初期0",
                 startRightText = "初期1",
-                sustainedLeftText = "初期2",
-                sustainedRightText = "初期3",
+                threeWideText = "初期2",
+                sustainedLeftText = "初期3",
+                sustainedRightText = "初期4",
                 isTextToSpeechAvailable = true,
             ),
         )
@@ -142,6 +147,7 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneSyncTest {
             >(
                 { state, value -> state.copy(startLeftText = value) },
                 { state, value -> state.copy(startRightText = value) },
+                { state, value -> state.copy(threeWideText = value) },
                 { state, value -> state.copy(sustainedLeftText = value) },
                 { state, value -> state.copy(sustainedRightText = value) },
             )
@@ -149,10 +155,11 @@ class LmuWindowsAutoReadoutVehicleApproachDetailPaneSyncTest {
             listOf(
                 LmuWindowsAutoReadoutVehicleApproachDetailUiState().startLeftText,
                 LmuWindowsAutoReadoutVehicleApproachDetailUiState().startRightText,
+                LmuWindowsAutoReadoutVehicleApproachDetailUiState().threeWideText,
                 LmuWindowsAutoReadoutVehicleApproachDetailUiState().sustainedLeftText,
                 LmuWindowsAutoReadoutVehicleApproachDetailUiState().sustainedRightText,
             )
-        val resetIndices = listOf(2, 3, 4, 5)
+        val resetIndices = listOf(2, 3, 4, 5, 6)
         updates.forEachIndexed { index, update ->
             rule
                 .onNode(hasSetTextAction() and hasText("初期$index"))

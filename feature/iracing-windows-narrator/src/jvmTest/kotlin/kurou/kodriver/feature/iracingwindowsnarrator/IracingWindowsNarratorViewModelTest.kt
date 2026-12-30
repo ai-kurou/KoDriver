@@ -27,6 +27,7 @@ import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsPitLimiterSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelLapsSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
@@ -38,6 +39,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagReadoutTextK
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentCountData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsIncidentPointTarget
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsPitLimiterData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
@@ -49,6 +51,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFlagR
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsIncidentPointReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsManualReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsMyBestLapReadoutUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsPitLimiterReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelLapsReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsRemainingFuelReadoutUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsVehicleApproachReadoutUseCase
@@ -58,6 +61,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagEna
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentCountUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointTargetUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsPitLimiterUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsThresholdLapsUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelThresholdPercentUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
@@ -138,6 +142,9 @@ class IracingWindowsNarratorViewModelTest {
     private val incidentTarget = MutableStateFlow(IracingWindowsIncidentPointTarget.TEAM)
     private val observeIncidentTarget: ObserveIracingWindowsIncidentPointTargetUseCase = mockk()
 
+    private val pitLimiters = MutableSharedFlow<IracingWindowsPitLimiterData>()
+    private val observePitLimiter: ObserveIracingWindowsPitLimiterUseCase = mockk()
+
     private fun flagData(vararg types: IracingWindowsFlagType) = IracingWindowsFlagData(types.toSet())
 
     @BeforeTest
@@ -145,6 +152,7 @@ class IracingWindowsNarratorViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         registerIracingWindowsReadoutItemKeys()
         every { observeSelected() } returns selected
+        every { observePitLimiter() } returns pitLimiters
         every { observeRequests() } returns requests
         every { observeHotkeys() } returns hotkeyPresses
         every { observeFlag() } returns flags
@@ -211,6 +219,10 @@ class IracingWindowsNarratorViewModelTest {
                         DetermineIracingWindowsRemainingFuelLapsReadoutUseCase(),
                     ),
                     DetermineIracingWindowsFfbClippingReadoutUseCase(),
+                    IracingWindowsPitLimiterUseCases(
+                        observePitLimiter,
+                        DetermineIracingWindowsPitLimiterReadoutUseCase(),
+                    ),
                 ),
             readoutListUseCases =
                 IracingWindowsReadoutListUseCases(
@@ -347,6 +359,25 @@ class IracingWindowsNarratorViewModelTest {
             coVerify(exactly = 3) { processor.processMyBestLap(data, emptyList(), order, queue, 1234L) }
             coVerify(exactly = 3) { processor.processRemainingFuel(data, emptyList(), order, queue, 1234L) }
             coVerify(exactly = 2) { processor.processFfbClipping(data, events, order, queue, 1234L) }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `ピットリミッターの入れ忘れを処理へ渡し選択が外れると状態を破棄する`() =
+        runTest {
+            val data = IracingWindowsPitLimiterData(true, true, false, 5f)
+            val events = listOf(IracingWindowsPitLimiterSpeechEvent())
+            listStates.value = mapOf(IracingWindowsReadoutItemKey.PitLimiter.Root to true)
+            coEvery { processor.processPitLimiter(data, events, order, queue, 1234L) } just Runs
+            createViewModel()
+
+            pitLimiters.emit(data)
+            pitLimiters.emit(data)
+            selected.value = Simulator.LmuWindows
+            selected.value = Simulator.IracingWindows
+            pitLimiters.emit(data)
+
+            coVerify(exactly = 2) { processor.processPitLimiter(data, events, order, queue, 1234L) }
             confirmVerified(processor)
         }
 

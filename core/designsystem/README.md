@@ -61,6 +61,10 @@ list/detail 構成の画面の一覧ペインの初期幅は `KoDriverListPaneWi
 
 `PlaceholderReadoutTextField` は `ReadoutTextField` に保存待ちの入力状態（`rememberPendingText`）とプレースホルダー挿入チップ・説明文を組み合わせた部品。チップの下に説明文を全幅で縦に並べ、長い文言でも説明文が細く折り返されないようにする。保存値は `savedText`、挿入文字列は `placeholder`、チップと説明文は `insertLabel` / `placeholderHint` に渡す。複数のプレースホルダーを持つ場合は `leadingChips`（`PlaceholderInsertChip`）で `placeholder` のチップより前に並べる追加チップを渡す。TTS が利用可能で、現在の入力と挿入文字列の合計が `maxLength` 以下の場合だけチップを有効にする。
 
+`PendingReadoutTextField` は、プレースホルダー挿入がなく、保存待ちの入力状態（`rememberPendingText`）を持つラベル付きの読み上げ文言入力欄。`DetailPaneLabeledTextField` を使い、保存値は `savedText`、リセット時の表示は `defaultText` に渡す。リセットは `onReset` で通知し、省略時は `onTextChanged` に `defaultText` を通知する。
+
+`ReadoutCardTextField` は `DetailPaneCard` の `bottomContent` 内で使う、保存待ちの入力状態を持つ読み上げ文言入力欄。`DetailPaneCardTextField` を使い、`placeholder` を入力欄のプレースホルダーとして表示する。リセットは `onReset` で通知する。両者とも補足文は TTS 不可なら `unavailableText`、入力があれば非表示、それ以外は `supportingText` を表示する。
+
 文字列リソースは呼び出し側で解決する。`unknownPlaceholdersText` は現在の入力を受け取る Composable ラムダで、保存反映前の入力からも `stringResource` を使って警告文を生成できる。入力・挿入・リセットは保存待ちの表示を更新し、`onTextChanged` に通知する。
 
 ## 閾値スライダー

@@ -21,6 +21,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.window.core.layout.WindowSizeClass
 import kurou.kodriver.core.designsystem.KoDriverSpacing
 import org.junit.Rule
@@ -60,12 +62,17 @@ class SimulatorSelectionScreenTest {
             )
         }
 
-        assertTrue(rule.onNodeWithTag("simulatorHero_lmu_windows").getUnclippedBoundsInRoot().bottom <= 300.dp)
+        assertTrue(rule.onNodeWithTag("simulatorCard_lmu_windows").getUnclippedBoundsInRoot().bottom <= 300.dp)
         assertEquals(340.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().top)
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").performClick()
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").assertIsSelected()
+        assertTrue(rule.onNodeWithTag("simulatorCard_gt7_ps5").getUnclippedBoundsInRoot().bottom <= 300.dp)
     }
 
     @Test
-    fun `中央にない縦の折り目でも大きい画像と一覧を折り目の左右に分ける`() {
+    fun `中央にない縦の折り目にはどのカードも重ならない`() {
         rule.setContent {
             Box(modifier = Modifier.requiredSize(800.dp, 600.dp)) {
                 SimulatorSelectionScreen(
@@ -89,9 +96,62 @@ class SimulatorSelectionScreenTest {
             }
         }
 
-        assertEquals(500.dp, rule.onNodeWithTag("simulatorHero_lmu_windows").getUnclippedBoundsInRoot().right)
-        assertEquals(520.dp, rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot().left)
+        assertEquals(500.dp, rule.onNodeWithTag("simulatorCard_gt7_ps5").getUnclippedBoundsInRoot().right)
+        assertEquals(520.dp, rule.onNodeWithTag("simulatorCard_ace_windows").getUnclippedBoundsInRoot().left)
+        assertTrue(rule.onNodeWithTag("simulatorSelectionConfirm").getUnclippedBoundsInRoot().left >= 520.dp)
     }
+
+    @Test
+    fun `横に広い画面では選んだカードがその場で横に広がる`() {
+        rule.setContent {
+            Box(modifier = Modifier.requiredSize(800.dp, 360.dp)) {
+                SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
+            }
+        }
+        val expanded = cardBounds("lmu_windows")
+        val collapsed = cardBounds("gt7_ps5")
+        assertTrue(expanded.width > collapsed.width * 4)
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").performClick()
+
+        assertEquals(expanded.width, cardBounds("gt7_ps5").width)
+        assertEquals(collapsed.width, cardBounds("lmu_windows").width)
+    }
+
+    @Test
+    fun `縦向きの画面では選んだカードがその場で縦に広がる`() {
+        rule.setContent {
+            Box(modifier = Modifier.requiredSize(360.dp, 780.dp)) {
+                SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
+            }
+        }
+        val expanded = cardBounds("lmu_windows")
+        val collapsed = cardBounds("gt7_ps5")
+        assertTrue(expanded.height > collapsed.height)
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").performClick()
+
+        assertEquals(expanded.height, cardBounds("gt7_ps5").height)
+        assertEquals(collapsed.height, cardBounds("lmu_windows").height)
+    }
+
+    @Test
+    fun `低いウィンドウでは広がったカードが見える位置へ送る`() {
+        rule.setContent {
+            Box(modifier = Modifier.requiredSize(360.dp, 360.dp)) {
+                SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
+            }
+        }
+
+        rule.onNodeWithTag("simulatorCard_gt7_ps5").performClick()
+        rule.waitForIdle()
+
+        val grid = rule.onNodeWithTag("simulatorSelectionGrid").getUnclippedBoundsInRoot()
+        assertTrue(cardBounds("gt7_ps5").top >= grid.top)
+        assertTrue(cardBounds("gt7_ps5").bottom <= grid.bottom)
+    }
+
+    private fun cardBounds(id: String) = rule.onNodeWithTag("simulatorCard_$id").getUnclippedBoundsInRoot()
 
     @Test
     fun `未知のIDが渡されたときは先頭のシミュレーターを表示する`() {
@@ -116,8 +176,10 @@ class SimulatorSelectionScreenTest {
             "Assetto Corsa Rally（Windows版）",
             "iRacing",
         ).forEach { name ->
-            rule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(hasContentDescription(name))
-            rule.onNode(hasContentDescription(name)).assertExists()
+            // 選択中のカードは名前を文字で、ほかは contentDescription で読み上げる
+            val matcher = hasText(name) or hasContentDescription(name)
+            rule.onNodeWithTag("simulatorSelectionGrid").performScrollToNode(matcher)
+            rule.onNode(matcher).assertExists()
         }
     }
 
@@ -136,7 +198,7 @@ class SimulatorSelectionScreenTest {
     }
 
     @Test
-    fun `大きい画像に選択中のシミュレーターの対応OSを表示し切り替えに追従する`() {
+    fun `選択中のカードにシミュレーターの対応OSを表示し切り替えに追従する`() {
         rule.setContent {
             SimulatorSelectionScreen(selectedSimulatorId = "lmu_windows", onSimulatorSelected = {}, onDismiss = {})
         }
@@ -147,7 +209,6 @@ class SimulatorSelectionScreenTest {
         rule.onNodeWithTag("simulatorCard_gt7_ps5").performClick()
 
         rule.onNodeWithTag("simulatorCard_gt7_ps5").assertIsSelected()
-        rule.onNodeWithTag("simulatorHero_gt7_ps5").assertExists()
         rule.onAllNodes(hasText("PS5")).assertCountEquals(1)
         rule.onAllNodes(hasText("Windows")).assertCountEquals(0)
     }

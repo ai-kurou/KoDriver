@@ -8,6 +8,7 @@ import kurou.kodriver.domain.engine.IracingWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsIncidentPointSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsManualReadoutText
 import kurou.kodriver.domain.engine.IracingWindowsMyBestLapSpeechEvent
+import kurou.kodriver.domain.engine.IracingWindowsPitLimiterSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelLapsSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsRemainingFuelSpeechEvent
 import kurou.kodriver.domain.engine.IracingWindowsVehicleApproachSpeechEvent
@@ -22,6 +23,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFfbClip
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsFlagReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsIncidentPointReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsMyBestLapReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsPitLimiterReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemainingFuelReadoutTextUseCase
@@ -34,7 +36,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * 対象イベント: [IracingWindowsFlagSpeechEvent]（11種のフラッグ）・
  * [IracingWindowsVehicleApproachSpeechEvent]・[IracingWindowsMyBestLapSpeechEvent]・
  * [IracingWindowsRemainingFuelSpeechEvent]・[IracingWindowsRemainingFuelLapsSpeechEvent]・[IracingWindowsEngineWarningSpeechEvent]・
- * [IracingWindowsIncidentPointSpeechEvent]・[IracingWindowsFfbClippingSpeechEvent]・
+ * [IracingWindowsIncidentPointSpeechEvent]・[IracingWindowsFfbClippingSpeechEvent]・[IracingWindowsPitLimiterSpeechEvent]・
  * [IracingWindowsManualReadoutText]（手動読み上げ。本文は依頼時に確定している）・
  * [DebugReadoutText]（デバッグ読み上げ。入力した文言をそのまま読む）。
  */
@@ -49,6 +51,7 @@ internal class IracingWindowsReadoutTextSpeaker(
     private val observeRemainingFuelLapsText: ObserveIracingWindowsRemainingFuelLapsReadoutTextUseCase,
     private val observeRemainingFuelLapsEmptyText: ObserveIracingWindowsRemainingFuelLapsEmptyReadoutTextUseCase,
     private val observeFfbClippingText: ObserveIracingWindowsFfbClippingReadoutTextUseCase,
+    private val observePitLimiterText: ObserveIracingWindowsPitLimiterReadoutTextUseCase,
     private val checkTextToSpeechAvailable: CheckTextToSpeechAvailableUseCase,
     private val speakText: SpeakTextUseCase,
 ) {
@@ -105,6 +108,10 @@ internal class IracingWindowsReadoutTextSpeaker(
                     observeFfbClippingText().first()
                 }
 
+                is IracingWindowsPitLimiterSpeechEvent -> {
+                    observePitLimiterText().first()
+                }
+
                 is IracingWindowsManualReadoutText -> {
                     event.text
                 }
@@ -133,4 +140,5 @@ internal fun isIracingWindowsCustomSpeakEvent(event: SpeechEvent): Boolean =
         event is IracingWindowsEngineWarningSpeechEvent ||
         event is IracingWindowsIncidentPointSpeechEvent ||
         event is IracingWindowsFfbClippingSpeechEvent ||
+        event is IracingWindowsPitLimiterSpeechEvent ||
         event is IracingWindowsManualReadoutText

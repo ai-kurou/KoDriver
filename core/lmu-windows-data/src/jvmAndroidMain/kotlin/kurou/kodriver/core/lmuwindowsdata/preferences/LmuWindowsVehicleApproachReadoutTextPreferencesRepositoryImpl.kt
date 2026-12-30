@@ -21,6 +21,12 @@ internal class LmuWindowsVehicleApproachReadoutTextPreferencesRepositoryImpl(
         dataStore.saveProperty(text) { prefs, value -> prefs.copy(startRightReadoutText = value) }
     }
 
+    override fun observeThreeWideReadoutText(): Flow<String> = dataStore.observeProperty { it.threeWideReadoutText }
+
+    override suspend fun saveThreeWideReadoutText(text: String) {
+        dataStore.saveProperty(text) { prefs, value -> prefs.copy(threeWideReadoutText = value) }
+    }
+
     override fun observeSustainedLeftReadoutText(): Flow<String> =
         dataStore.observeProperty { it.sustainedLeftReadoutText }
 

@@ -9,10 +9,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
@@ -381,6 +384,12 @@ class AppTest {
             "FFB（フォースフィードバック）クリッピングは、ステアリングに伝える力の出力が上限に達して頭打ちになった状態です。" +
                 "出力が上限を超えた分は切り捨てられるため、力の強弱の差が潰れ、路面やタイヤの情報が手に伝わりにくくなります。",
         )
+        scrollToItem("ピットリミッター")
+        clickItemAndVerifyDescription(
+            "ピットリミッター",
+            "ピットリミッターは、ピットロードで車の速度を制限速度以下に抑える装置です。" +
+                "入れ忘れたままピットロードを走ると、速度違反のペナルティを受けることがあります。",
+        )
     }
 
     @Test
@@ -440,6 +449,13 @@ class AppTest {
 
         clickItem("その他")
         clickItem("ゲーム機・SimHubへ接続するIPアドレス")
+        // 設定が後続のテストへ影響しないよう、2回タップして元に戻す。
+        scrollToItem("シミュレーターの自動切り替え")
+        toggleSwitchTwice("シミュレーターの自動切り替え")
+        scrollToItem("共有メモリの読み出し間隔")
+        clickItem("共有メモリの読み出し間隔")
+        waitUntilDisplayed("シミュレーターの走行データを読み出す間隔です。", substring = true)
+        scrollToItem("読み上げ音声")
         clickItem("読み上げ音声")
         waitUntilDisplayed("テスト音声")
         clickItem("テスト音声")
@@ -475,6 +491,9 @@ class AppTest {
         scrollToItem("小さい音をカット")
         clickItem("小さい音をカット")
         waitUntilDisplayed("マイクが拾った小さい音を、ウェイクワードとして認識しないようにカットします。", substring = true)
+        scrollToItem("ウェイクワードホットキー")
+        clickItem("ウェイクワードホットキー")
+        waitUntilDisplayed("ホットキーを押すことで、ウェイクワードを話したときと同じように", substring = true)
         scrollToItem("Windowsの日本語音声を設定")
         clickItem("Windowsの日本語音声を設定")
         scrollToItem("PC起動時に自動起動")
@@ -496,6 +515,9 @@ class AppTest {
         waitUntilDisplayed("GT7 (PS5) 接続設定")
         scrollToItem("フィードバックを送信")
         clickItem("フィードバックを送信")
+        scrollToItem("開発を支援")
+        clickItem("開発を支援")
+        waitUntilDisplayed("KoDriver の開発を支援する")
         scrollToItem("ライセンス")
         clickItem("ライセンス")
     }
@@ -744,6 +766,18 @@ class AppTest {
         rule.waitUntil(timeoutMillis = 5_000L) {
             rule.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty()
         }
+    }
+
+    // 保存は非同期なので、反映を待たずに次をタップすると同じ値を保存して元に戻らない。
+    private fun toggleSwitchTwice(text: String) {
+        val switchOn = isToggleable() and isOn() and hasAnyAncestor(hasText(text))
+
+        fun isSwitchOn() = rule.onAllNodes(switchOn).fetchSemanticsNodes().isNotEmpty()
+        val initial = isSwitchOn()
+        clickItem(text)
+        rule.waitUntil(timeoutMillis = 5_000L) { isSwitchOn() != initial }
+        clickItem(text)
+        rule.waitUntil(timeoutMillis = 5_000L) { isSwitchOn() == initial }
     }
 
     private fun clickItem(text: String) {
