@@ -4,9 +4,12 @@ import android.os.Build
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
@@ -306,8 +309,8 @@ class MainActivityTest {
         clickItemAndNavigateBack("Windows版KoDriverへ接続するIPアドレス")
         clickItemAndNavigateBack("ゲーム機・SimHubへ接続するIPアドレス")
         // 設定が後続のテストへ影響しないよう、2回タップして元に戻す。
-        clickScrollableItem("シミュレーターの自動切り替え")
-        clickItem("シミュレーターの自動切り替え")
+        scrollToItem("シミュレーターの自動切り替え")
+        toggleSwitchTwice("シミュレーターの自動切り替え")
         clickItemAndNavigateBack("音量")
         clickItemAndNavigateBack("読み上げ音声")
         clickScrollableItem("読み上げ速度")
@@ -637,6 +640,18 @@ class MainActivityTest {
             }
         }
         composeTestRule.waitForIdle()
+    }
+
+    // 保存は非同期なので、反映を待たずに次をタップすると同じ値を保存して元に戻らない。
+    private fun toggleSwitchTwice(text: String) {
+        val switchOn = isToggleable() and isOn() and hasAnyAncestor(hasText(text))
+
+        fun isSwitchOn() = composeTestRule.onAllNodes(switchOn).fetchSemanticsNodes().isNotEmpty()
+        val initial = isSwitchOn()
+        clickItem(text)
+        composeTestRule.waitUntil(timeoutMillis = 8_000L) { isSwitchOn() != initial }
+        clickItem(text)
+        composeTestRule.waitUntil(timeoutMillis = 8_000L) { isSwitchOn() == initial }
     }
 
     private fun clickItem(text: String) {
