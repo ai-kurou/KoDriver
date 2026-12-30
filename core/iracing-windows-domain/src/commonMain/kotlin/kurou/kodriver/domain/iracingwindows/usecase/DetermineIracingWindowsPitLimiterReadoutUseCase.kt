@@ -31,7 +31,8 @@ public class DetermineIracingWindowsPitLimiterReadoutUseCase {
         }
         val shouldAnnounce =
             !state.isHandled && !data.isLimiterActive &&
-                enabledStates.readoutEnabled(IracingWindowsReadoutItemKey.PitLimiter.Root)
+                enabledStates.readoutEnabled(IracingWindowsReadoutItemKey.PitLimiter.Root) &&
+                enabledStates.readoutEnabled(IracingWindowsReadoutItemKey.PitLimiter.DetailEnabled)
         return IracingWindowsPitLimiterReadoutDecision(
             state = IracingWindowsPitLimiterState(isHandled = true),
             events = if (shouldAnnounce) listOf(IracingWindowsPitLimiterSpeechEvent()) else emptyList(),
