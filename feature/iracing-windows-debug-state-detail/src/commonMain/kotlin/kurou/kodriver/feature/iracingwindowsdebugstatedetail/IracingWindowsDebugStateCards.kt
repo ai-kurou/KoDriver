@@ -20,6 +20,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagType
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsStatusData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsTelemetryData
+import kurou.kodriver.domain.iracingwindows.model.isPitLimiterActive
 import kurou.kodriver.domain.iracingwindows.usecase.DetermineIracingWindowsFfbClippingReadoutUseCase
 import kurou.kodriver.domain.util.formatBestLapTimeMsOrNull
 import kurou.kodriver.domain.util.formatOneDecimal
@@ -72,6 +73,7 @@ import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_no
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_on_pit_road
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_on_track
+import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_pit_limiter
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_flags
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state
 import kurou.kodriver.feature.iracingwindowsdebugstatedetail.generated.resources.debug_state_session_state_checkered
@@ -245,6 +247,7 @@ internal fun TrackStateContent(status: IracingWindowsStatusData?) {
         NumericText(stringResource(Res.string.debug_state_on_track, yesNo(status.isOnTrack)))
         NumericText(stringResource(Res.string.debug_state_in_garage, yesNo(status.isInGarage)))
         NumericText(stringResource(Res.string.debug_state_on_pit_road, yesNo(status.onPitRoad)))
+        NumericText(stringResource(Res.string.debug_state_pit_limiter, yesNo(status.isPitLimiterActive)))
         NumericText(
             stringResource(
                 Res.string.debug_state_session_flags,
