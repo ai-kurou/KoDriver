@@ -48,6 +48,7 @@
     <string name="debug_state_on_track">コース上: %1$s</string>
     <string name="debug_state_in_garage">ガレージ: %1$s</string>
     <string name="debug_state_on_pit_road">ピットロード: %1$s</string>
+    <string name="debug_state_pit_limiter">ピットリミッター: %1$s</string>
     <string name="debug_state_session_flags">フラグ: 0x%1$s</string>
     <string name="debug_state_yes">はい</string>
     <string name="debug_state_no">いいえ</string>

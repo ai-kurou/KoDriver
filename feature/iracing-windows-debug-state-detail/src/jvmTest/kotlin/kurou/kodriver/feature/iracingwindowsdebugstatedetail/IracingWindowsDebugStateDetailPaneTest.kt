@@ -111,6 +111,7 @@ class IracingWindowsDebugStateDetailPaneTest {
             "コース上: はい",
             "ガレージ: いいえ",
             "ピットロード: いいえ",
+            "ピットリミッター: いいえ",
             "フラグ: 0xFFFFFFFF",
         ).forEach { rule.onNodeWithText(it).assertExists() }
 
@@ -121,7 +122,9 @@ class IracingWindowsDebugStateDetailPaneTest {
 
         state.value =
             filledUiState(
-                status = status(isConnected = false, isOnTrack = false, isInGarage = true, onPitRoad = true),
+                status =
+                    status(isConnected = false, isOnTrack = false, isInGarage = true, onPitRoad = true)
+                        .copy(engineWarnings = 0x0010),
                 telemetry = telemetry(lastLapTimeSeconds = -1f, bestLapTimeSeconds = 0f),
             )
         rule.onNodeWithText("未接続").assertExists()
@@ -129,6 +132,7 @@ class IracingWindowsDebugStateDetailPaneTest {
         rule.onNodeWithText("ベスト: -").assertExists()
         rule.onNodeWithText("ガレージ: はい").assertExists()
         rule.onNodeWithText("ピットロード: はい").assertExists()
+        rule.onNodeWithText("ピットリミッター: はい").assertExists()
 
         listOf(
             IracingWindowsSessionState.INVALID to "無効",
