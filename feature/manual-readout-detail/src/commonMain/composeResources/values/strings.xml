@@ -53,8 +53,8 @@
     <string name="manual_readout_points_insert">{points}を挿入</string>
     <string name="manual_readout_points_hint">{points} はチームのインシデントポイントの累計に置き換わります</string>
     <string name="manual_readout_ffb_output_hint">{percent} は現在のFFB出力（%）に置き換わります</string>
-    <string name="manual_readout_kpa_insert">{kpa}を挿入</string>
-    <string name="manual_readout_wheel_kpa_hint">{wheel} は最も空気圧が低い輪の名前（フロントレフトなど）、{kpa} はその空気圧（kPa）に置き換わります</string>
+    <string name="manual_readout_psi_insert">{psi}を挿入</string>
+    <string name="manual_readout_wheel_psi_hint">{wheel} は最も空気圧が低い輪の名前（フロントレフトなど）、{psi} はその空気圧（psi、小数第一位まで）に置き換わります</string>
     <string name="manual_readout_wheel_insert">{wheel}を挿入</string>
     <string name="manual_readout_wheel_celsius_hint">{wheel} は最も高温の輪の名前（フロントレフトなど）、{celsius} はその温度（℃）に置き換わります</string>
     <string name="manual_readout_wheel_percent_hint">{wheel} は最も摩耗した輪の名前（フロントレフトなど）、{percent} はその残量（%）に置き換わります</string>

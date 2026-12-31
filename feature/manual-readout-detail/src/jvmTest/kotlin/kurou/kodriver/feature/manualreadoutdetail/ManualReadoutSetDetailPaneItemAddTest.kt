@@ -161,7 +161,7 @@ class ManualReadoutSetDetailPaneItemAddTest {
     }
 
     @Test
-    fun `ACRのタイヤ空気圧を追加するとキロパスカルの挿入を表示する`() {
+    fun `ACRのタイヤ空気圧を追加するとpsiの挿入を表示する`() {
         val state =
             mutableStateOf(
                 ManualReadoutSetDetailUiState(
@@ -181,10 +181,10 @@ class ManualReadoutSetDetailPaneItemAddTest {
         }
         rule.onNodeWithText("＋ 項目を追加").performClick()
         rule.onNodeWithText("タイヤ空気圧").performScrollTo().performClick()
-        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("フロントレフトのタイヤ空気圧は190キロパスカル")
-        rule.onNodeWithText("{kpa}を挿入").assertExists()
+        rule.onNodeWithTag("manual_readout_preview_sentence").assertTextEquals("フロントレフトのタイヤ空気圧は27.5PSI")
+        rule.onNodeWithText("{psi}を挿入").assertExists()
         rule.onNodeWithText("{wheel}を挿入").assertExists()
-        rule.onNodeWithText("{wheel} は最も空気圧が低い輪の名前（フロントレフトなど）、{kpa} はその空気圧（kPa）に置き換わります").assertExists()
+        rule.onNodeWithText("{wheel} は最も空気圧が低い輪の名前（フロントレフトなど）、{psi} はその空気圧（psi、小数第一位まで）に置き換わります").assertExists()
     }
 
     @Test

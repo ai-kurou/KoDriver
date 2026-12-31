@@ -41,8 +41,8 @@ class AcrWindowsAutoReadoutTyrePressureDetailPaneTest {
                 AcrWindowsAutoReadoutTyrePressureDetailPaneContent(
                     uiState =
                         AcrWindowsAutoReadoutTyrePressureDetailUiState(
-                            low = TyrePressureWarningUiState(true, 150, "低下文言"),
-                            high = TyrePressureWarningUiState(true, 280, "上昇文言"),
+                            low = TyrePressureWarningUiState(true, 22f, "低下文言"),
+                            high = TyrePressureWarningUiState(true, 40f, "上昇文言"),
                             isTextToSpeechAvailable = true,
                         ),
                     lowActions = actions("low"),
@@ -52,8 +52,8 @@ class AcrWindowsAutoReadoutTyrePressureDetailPaneTest {
         }
 
         listOf(
-            Triple("低下", "low", ProgressBarRangeInfo(150f, 100f..200f, 99)),
-            Triple("上昇", "high", ProgressBarRangeInfo(280f, 210f..300f, 89)),
+            Triple("低下", "low", ProgressBarRangeInfo(22f, 15f..29f, 139)),
+            Triple("上昇", "high", ProgressBarRangeInfo(40f, 30f..44f, 139)),
         ).forEach { (label, side, range) ->
             rule.onNodeWithText("${label}警告").performScrollTo().performClick()
             rule
@@ -73,13 +73,13 @@ class AcrWindowsAutoReadoutTyrePressureDetailPaneTest {
             listOf(
                 "low enabled false",
                 "low text low 新",
-                "low preview low 新 150",
-                "low threshold 100",
+                "low preview low 新 22.0",
+                "low threshold 15.0",
                 "low reset",
                 "high enabled false",
                 "high text high 新",
-                "high preview high 新 280",
-                "high threshold 210",
+                "high preview high 新 40.0",
+                "high threshold 30.0",
                 "high reset",
             ),
             calls,
@@ -93,7 +93,7 @@ class AcrWindowsAutoReadoutTyrePressureDetailPaneTest {
                 AcrWindowsAutoReadoutTyrePressureDetailPaneContent(
                     uiState =
                         AcrWindowsAutoReadoutTyrePressureDetailUiState(
-                            low = TyrePressureWarningUiState(true, 180, "{kpa}{wheel}{x}"),
+                            low = TyrePressureWarningUiState(true, 26f, "{psi}{wheel}{x}"),
                             isTextToSpeechAvailable = true,
                         ),
                 )
@@ -101,9 +101,9 @@ class AcrWindowsAutoReadoutTyrePressureDetailPaneTest {
         }
 
         rule.onNodeWithText("未対応のプレースホルダー {x} はそのまま読み上げられます").assertExists()
-        rule.onNodeWithText("空気圧が180 kPa以下になると読み上げます。").assertExists()
-        rule.onNodeWithText("空気圧が240 kPa以上になると読み上げます。").assertExists()
-        rule.onAllNodesWithText("{kpa}を挿入").assertCountEquals(2)
+        rule.onNodeWithText("空気圧が26.0 psi以下になると読み上げます。").assertExists()
+        rule.onNodeWithText("空気圧が35.0 psi以上になると読み上げます。").assertExists()
+        rule.onAllNodesWithText("{psi}を挿入").assertCountEquals(2)
         rule.onAllNodesWithText("{wheel}を挿入").assertCountEquals(2)
     }
 }

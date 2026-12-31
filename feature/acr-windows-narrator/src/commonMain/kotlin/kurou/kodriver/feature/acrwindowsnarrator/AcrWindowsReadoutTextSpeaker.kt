@@ -61,7 +61,7 @@ internal class AcrWindowsReadoutTextSpeaker(
                     formatAcrWindowsTyrePressureWarningReadoutText(
                         observeTyrePressureLowText().first(),
                         event.wheel,
-                        event.kpa,
+                        event.pressure,
                     )
                 }
 
@@ -81,7 +81,7 @@ internal class AcrWindowsReadoutTextSpeaker(
                     formatAcrWindowsTyrePressureWarningReadoutText(
                         observeTyrePressureHighText().first(),
                         event.wheel,
-                        event.kpa,
+                        event.pressure,
                     )
                 }
             }

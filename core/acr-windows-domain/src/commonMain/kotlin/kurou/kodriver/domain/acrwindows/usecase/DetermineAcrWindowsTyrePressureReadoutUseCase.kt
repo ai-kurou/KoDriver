@@ -6,7 +6,6 @@ import kurou.kodriver.domain.engine.AcrWindowsTyrePressureLow
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.readoutEnabled
 import kurou.kodriver.domain.usecase.determineHysteresisState
-import kotlin.math.roundToInt
 
 private const val TYRE_PRESSURE_HYSTERESIS_KPA = 5f
 
@@ -48,11 +47,11 @@ public class DetermineAcrWindowsTyrePressureReadoutUseCase {
         val rootEnabled = settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.TyrePressure.Root)
         val events =
             listOfNotNull(
-                lowest?.let { AcrWindowsTyrePressureLow(it.second.roundToInt(), it.first) }?.takeIf {
+                lowest?.let { AcrWindowsTyrePressureLow(data.tyrePressures.getValue(it.first), it.first) }?.takeIf {
                     rootEnabled && !state.tyrePressureLow && nextLow &&
                         settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.TyrePressure.LowWarning)
                 },
-                highest?.let { AcrWindowsTyrePressureHigh(it.second.roundToInt(), it.first) }?.takeIf {
+                highest?.let { AcrWindowsTyrePressureHigh(data.tyrePressures.getValue(it.first), it.first) }?.takeIf {
                     rootEnabled && !state.tyrePressureHigh && nextHigh &&
                         settings.enabledStates.readoutEnabled(AcrWindowsReadoutItemKey.TyrePressure.HighWarning)
                 },

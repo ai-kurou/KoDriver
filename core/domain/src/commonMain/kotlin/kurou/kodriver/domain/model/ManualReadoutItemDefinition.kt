@@ -28,7 +28,7 @@ public enum class ManualReadoutValueKind {
     WHEEL_CELSIUS,
 
     /** 最も空気圧が低い輪の名前と空気圧（kPa）。 */
-    WHEEL_KPA,
+    WHEEL_PSI,
 
     /** ラップタイム。 */
     LAP_TIME,

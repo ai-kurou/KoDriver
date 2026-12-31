@@ -25,6 +25,8 @@ import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.WheelIndex
+import kurou.kodriver.domain.model.pressureKpaFromPsi
+import kurou.kodriver.domain.model.psi
 import kurou.kodriver.domain.preview.ReadoutTextPreviewHelper
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
@@ -34,6 +36,8 @@ import kotlin.math.roundToInt
 
 /** 試聴で `{wheel}` に置き換える輪。 */
 private val PREVIEW_WHEEL = WheelIndex.FRONT_LEFT
+
+private fun Float.roundToTenth(): Float = (this * 10).roundToInt() / 10f
 
 internal data class TyrePressureEnabledStateUseCases(
     val observe: ObserveAcrWindowsTyrePressureEnabledStatesUseCase,
@@ -107,7 +111,7 @@ internal class AcrWindowsAutoReadoutTyrePressureDetailViewModel(
         text: Flow<String>,
     ): Flow<TyrePressureWarningUiState> =
         combine(enabledStateUseCases.observe(), threshold, text) { states, pressure, readoutText ->
-            TyrePressureWarningUiState(states.getValue(key), pressure.value.roundToInt(), readoutText)
+            TyrePressureWarningUiState(states.getValue(key), pressure.psi.toFloat().roundToTenth(), readoutText)
         }
 
     /** ペインを離れるときに試聴を止める。 */
@@ -128,20 +132,29 @@ internal class AcrWindowsAutoReadoutTyrePressureDetailViewModel(
         viewModelScope.launchCapturingErrors { enabledStateUseCases.save(key, enabled) }
     }
 
-    fun onLowThresholdChanged(kpa: Int) {
-        viewModelScope.launchCapturingErrors { thresholdUseCases.saveLow(PressureKpa(kpa.toDouble())) }
+    fun onLowThresholdChanged(psi: Float) {
+        saveThreshold(psi, thresholdUseCases.saveLow::invoke)
     }
 
-    fun onHighThresholdChanged(kpa: Int) {
-        viewModelScope.launchCapturingErrors { thresholdUseCases.saveHigh(PressureKpa(kpa.toDouble())) }
+    fun onHighThresholdChanged(psi: Float) {
+        saveThreshold(psi, thresholdUseCases.saveHigh::invoke)
     }
 
     fun onLowThresholdReset() {
-        onLowThresholdChanged(ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT.value.roundToInt())
+        onLowThresholdChanged(ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT.psi.toFloat())
     }
 
     fun onHighThresholdReset() {
-        onHighThresholdChanged(ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT.value.roundToInt())
+        onHighThresholdChanged(ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT.psi.toFloat())
+    }
+
+    /** スライダーの浮動小数の誤差を除くため、小数第一位に丸めて保存する。 */
+    private fun saveThreshold(
+        psi: Float,
+        save: suspend (PressureKpa) -> Unit,
+    ) {
+        val rounded = (psi * 10).roundToInt() / 10.0
+        viewModelScope.launchCapturingErrors { save(pressureKpaFromPsi(rounded)) }
     }
 
     fun onLowReadoutTextChanged(text: String) {
@@ -155,10 +168,10 @@ internal class AcrWindowsAutoReadoutTyrePressureDetailViewModel(
     /** 保存反映待ちの旧値を避けるため、画面に表示中の閾値を呼び出し側から受け取る。 */
     fun onPreviewClicked(
         text: String,
-        kpa: Int,
+        psi: Float,
     ) {
         preview.onPreviewClicked(
-            formatAcrWindowsTyrePressureWarningReadoutText(text, PREVIEW_WHEEL, kpa),
+            formatAcrWindowsTyrePressureWarningReadoutText(text, PREVIEW_WHEEL, pressureKpaFromPsi(psi.toDouble())),
             AcrWindowsReadoutItemKey.TyrePressure.Root,
         )
     }
