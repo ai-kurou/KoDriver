@@ -125,7 +125,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
 
     private fun lapsItemTextEditCases(): List<ItemTextEditCase> {
         val lapsHintFuel =
-            "{laps}は残り燃料で走れる周回数に置き換わります。" +
+            "{laps} は残り燃料で走れる周回数に置き換わります。" +
                 "1周未満のときは「燃料は残り1周未満」と読み上げます。"
         val percentWarning = "未対応のプレースホルダー: {percent}（そのまま読み上げます）"
         val otherWarning = "未対応のプレースホルダー: {other}（そのまま読み上げます）"
@@ -141,7 +141,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemLabel = "バーチャルエネルギーの残り周回数",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(virtualEnergy),
                 hint =
-                    "{laps}は残りエネルギーで走れる周回数に置き換わります。" +
+                    "{laps} は残りエネルギーで走れる周回数に置き換わります。" +
                         "1周未満のときは「バーチャルエネルギーは残り1周未満」と読み上げます。",
                 placeholder = "{laps}",
                 invalidInput = "あと{percent}",
@@ -154,7 +154,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemLabel = "タイヤ摩耗の残り周回数",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(tyreWear),
                 hint =
-                    "{laps}は残りタイヤ摩耗で走れる周回数に置き換わります。" +
+                    "{laps} は残りタイヤ摩耗で走れる周回数に置き換わります。" +
                         "1周未満のときは「タイヤは残り1周未満」と読み上げます。",
                 placeholder = "{laps}",
                 invalidInput = "あと{percent}",
@@ -167,7 +167,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
                 itemLabel = "燃料残り周回数",
                 defaultText = lmuWindowsManualReadoutItemTextDefault(lmuFuelLaps),
                 hint =
-                    "{laps}は残り燃料で走れる周回数に置き換わります。" +
+                    "{laps} は残り燃料で走れる周回数に置き換わります。" +
                         "1周未満のときは「燃料は残り1周未満」と読み上げます。",
                 placeholder = "{laps}",
                 invalidInput = "あと{percent}",
@@ -362,7 +362,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         rule.onNodeWithText("クラス内前後車とのギャップ").performClick()
         rule.onNodeWithText(defaultText).assertExists()
         val classCarGapHint =
-            "{ahead}は前の車との差の秒数（例「1.5」）、{behind}は後ろの車との差の秒数（例「2.3」）に置き換わります。" +
+            "{ahead} は前の車との差の秒数（例「1.5」）、{behind} は後ろの車との差の秒数（例「2.3」）に置き換わります。" +
                 "前に車がいないときは前方の節ごと「クラス内先頭です」、" +
                 "後ろに車がいないときは後方の節ごと「クラス内最後尾です」と読み上げます。" +
                 "節を含まない文言では「なし」と読み上げます。"
@@ -427,7 +427,7 @@ class ManualReadoutSetDetailPaneTextEditTest {
         rule.onNodeWithText("前後車とのギャップ").performClick()
         rule.onNodeWithText(defaultText).assertExists()
         val carGapHint =
-            "{ahead}は前の車との差の秒数（例「1.5」）、{behind}は後ろの車との差の秒数（例「2.3」）に置き換わります。" +
+            "{ahead} は前の車との差の秒数（例「1.5」）、{behind} は後ろの車との差の秒数（例「2.3」）に置き換わります。" +
                 "差が0秒のときは「前方車なし」「後方車なし」と読み上げます。節を含まない文言では「なし」と読み上げます。"
         rule.onNodeWithText(carGapHint).assertExists()
         rule.onNode(hasSetTextAction()).performTextReplacement("")
