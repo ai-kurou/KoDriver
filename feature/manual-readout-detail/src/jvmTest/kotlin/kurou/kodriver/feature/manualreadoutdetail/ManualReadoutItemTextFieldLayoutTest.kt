@@ -39,7 +39,7 @@ class ManualReadoutItemTextFieldLayoutTest {
         }
 
         val chipBounds = rule.onNodeWithText("を挿入", substring = true).getBoundsInRoot()
-        val hintBounds = rule.onNodeWithText("{ahead}は前の車との差の秒数", substring = true).getBoundsInRoot()
+        val hintBounds = rule.onNodeWithText("{ahead} は前の車との差の秒数", substring = true).getBoundsInRoot()
         val rootBounds = rule.onRoot().getBoundsInRoot()
 
         assertTrue(hintBounds.top >= chipBounds.bottom)
