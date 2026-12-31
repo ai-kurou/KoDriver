@@ -1,5 +1,6 @@
 package kurou.kodriver.domain.lmuwindows.usecase
 
+import kurou.kodriver.domain.lmuwindows.model.FinishStatus
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_TYRE_WEAR_THRESHOLD_PERCENT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEnergySource
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsEngineData
@@ -59,6 +60,7 @@ internal val allEnabledStates: Map<ReadoutItemKey, Boolean> =
         LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
         LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
         LmuWindowsReadoutItemKey.Flag.RedFlag to true,
+        LmuWindowsReadoutItemKey.Flag.CheckeredFlag to true,
     )
 
 @Suppress("LongParameterList")
@@ -167,12 +169,14 @@ internal fun leftVehicleApproach(vehicleId: Int) =
 internal fun clearFlags(
     gamePhase: SessionPhase = SessionPhase.GREEN_FLAG,
     playerFlag: PrimaryFlag = PrimaryFlag.GREEN,
+    playerFinishStatus: FinishStatus = FinishStatus.NONE,
     sectorFlags: List<SectorFlagState> = listOf(SectorFlagState.CLEAR, SectorFlagState.CLEAR, SectorFlagState.CLEAR),
 ) = LmuWindowsRaceFlagsData(
     gamePhase = gamePhase,
     yellowFlagState = SessionYellowFlagState.NONE,
     sectorFlags = sectorFlags,
     playerFlag = playerFlag,
+    playerFinishStatus = playerFinishStatus,
     playerUnderYellow = false,
 )
 

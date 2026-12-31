@@ -14,7 +14,26 @@ public data class LmuWindowsRaceFlagsData(
     val playerFlag: PrimaryFlag,
     // プレイヤー車両がイエローフラッグ制御下にあるかどうか。
     val playerUnderYellow: Boolean,
+    // プレイヤー車両の完走状態。値を送らない旧バージョンのサーバーから受信した場合は NONE。
+    val playerFinishStatus: FinishStatus = FinishStatus.NONE,
 )
+
+// LMU shared memory の VehicleScoringInfo.mFinishStatus に対応する値。
+@Serializable
+public enum class FinishStatus(
+    public val rawValue: Int,
+) {
+    NONE(0),
+    FINISHED(1),
+    DNF(2),
+    DQ(3),
+    UNKNOWN(Int.MIN_VALUE),
+    ;
+
+    public companion object {
+        public fun fromRaw(value: Int): FinishStatus = entries.firstOrNull { it.rawValue == value } ?: UNKNOWN
+    }
+}
 
 // LMU shared memory の ScoringInfo.mGamePhase に対応する値。
 // pyLMUSharedMemory lmu_enum.py の LMUGamePhase に基づく（値 0〜9）。

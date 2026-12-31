@@ -131,6 +131,13 @@ class LmuWindowsObserveReadoutTextUseCasesTest {
             useCase = { ObserveLmuWindowsRedFlagReadoutTextUseCase(it)() },
         )
 
+        assertObserves<LmuWindowsFlagReadoutTextPreferencesRepository>(
+            useCaseName = "ObserveLmuWindowsCheckeredFlagReadoutTextUseCase",
+            expected = "チェッカー、完走",
+            observe = { observeCheckeredFlagText() },
+            useCase = { ObserveLmuWindowsCheckeredFlagReadoutTextUseCase(it)() },
+        )
+
         assertObserves<LmuWindowsRemainingFuelPreferencesRepository>(
             useCaseName = "ObserveLmuWindowsRemainingFuelReadoutTextUseCase",
             expected = "残量{percent}%",

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
+import kurou.kodriver.domain.lmuwindows.model.FinishStatus
 import kurou.kodriver.domain.lmuwindows.model.PrimaryFlag
 import kurou.kodriver.domain.lmuwindows.model.SectorFlagState
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
@@ -43,6 +44,7 @@ class LmuWindowsFlagRepositoryImplTest {
                             sectorFlags = listOf(0, 2, 0),
                             playerFlag = 6,
                             playerUnderYellow = true,
+                            finishStatus = 1,
                         ),
                     ),
                 )
@@ -58,6 +60,7 @@ class LmuWindowsFlagRepositoryImplTest {
             )
             assertEquals(PrimaryFlag.BLUE, result.playerFlag)
             assertTrue(result.playerUnderYellow)
+            assertEquals(FinishStatus.FINISHED, result.playerFinishStatus)
         }
 
     @Test
@@ -101,6 +104,7 @@ class LmuWindowsFlagRepositoryImplTest {
 
         if (config.hasPlayer) {
             val playerBase = 2_192 + 584
+            buffer.put(playerBase + 103, config.finishStatus.toByte())
             buffer.put(playerBase + 196, 1.toByte())
             buffer.put(playerBase + 504, config.playerFlag.toByte())
             buffer.put(playerBase + 505, if (config.playerUnderYellow) 1.toByte() else 0.toByte())
@@ -117,5 +121,6 @@ class LmuWindowsFlagRepositoryImplTest {
         val sectorFlags: List<Int> = listOf(0, 0, 0),
         val playerFlag: Int = 0,
         val playerUnderYellow: Boolean = false,
+        val finishStatus: Int = 0,
     )
 }

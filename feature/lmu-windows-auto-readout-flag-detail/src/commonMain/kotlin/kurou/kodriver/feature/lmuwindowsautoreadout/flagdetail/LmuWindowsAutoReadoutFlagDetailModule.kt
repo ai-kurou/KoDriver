@@ -1,11 +1,13 @@
 package kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail
 
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsCheckeredFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRedFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsSectorYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsBlueFlagReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsCheckeredFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsFlagEnabledStateUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRedFlagReadoutTextUseCase
@@ -51,7 +53,7 @@ public val lmuWindowsAutoReadoutFlagDetailModule: Module =
         factory { ObserveVoiceSpeedUseCase(get()) }
         factory { ObserveVoicePitchUseCase(get()) }
         factory { FlagSettingsUseCases(get(), get(), get()) }
-        factory { FlagReadoutTextUseCases(get(), get(), get(), get(), get(), get(), get(), get()) }
+        factory { FlagReadoutTextUseCases(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
         // ドメイン UseCase（:core:domain。get() は :core:data の Preferences Repository を解決）
         factory { ObserveLmuWindowsFlagEnabledStatesUseCase(get()) }
@@ -64,6 +66,8 @@ public val lmuWindowsAutoReadoutFlagDetailModule: Module =
         factory { SaveLmuWindowsFullCourseYellowFlagReadoutTextUseCase(get()) }
         factory { ObserveLmuWindowsRedFlagReadoutTextUseCase(get()) }
         factory { SaveLmuWindowsRedFlagReadoutTextUseCase(get()) }
+        factory { ObserveLmuWindowsCheckeredFlagReadoutTextUseCase(get()) }
+        factory { SaveLmuWindowsCheckeredFlagReadoutTextUseCase(get()) }
         factory { ObserveSoundVolumeUseCase(get()) }
         factory { SpeakTextUseCase(get(), get(), get(), get()) }
         factory { CheckTextToSpeechAvailableUseCase(get()) }

@@ -3,6 +3,7 @@ package kurou.kodriver.domain.engine
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BLUE_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_TEMPERATURE_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BRAKE_WEAR_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_CHECKERED_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_FFB_CLIPPING_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_FULL_COURSE_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MY_BEST_LAP_READOUT_TEXT_DEFAULT
@@ -36,7 +37,7 @@ import kurou.kodriver.domain.model.WheelIndex
 /** LMU 由来の読み上げイベントを識別する共通マーカー。自由文言経路で本文を扱うため [ReadoutTextEvent] の契約を持つ。 */
 public sealed interface LmuWindowsSpeechEvent : ReadoutTextEvent
 
-/** LMU の全4種類のフラッグ読み上げイベント。保存文言の解決を網羅的に扱う。 */
+/** LMU の全5種類のフラッグ読み上げイベント。保存文言の解決を網羅的に扱う。 */
 public sealed interface LmuWindowsFlagSpeechEvent : LmuWindowsSpeechEvent
 
 /** LMU の車両接近開始・継続の読み上げイベント。 */
@@ -122,6 +123,15 @@ public data class LmuWindowsRedFlag(
     override val narratedText: String = LMU_WINDOWS_RED_FLAG_READOUT_TEXT_DEFAULT
 
     override fun withResolvedText(text: String): LmuWindowsRedFlag = copy(resolvedText = text)
+}
+
+public data class LmuWindowsCheckeredFlag(
+    override val resolvedText: String? = null,
+) : LmuWindowsFlagSpeechEvent {
+    override val readoutItemKey: LmuWindowsReadoutItemKey.Flag.Root = LmuWindowsReadoutItemKey.Flag.Root
+    override val narratedText: String = LMU_WINDOWS_CHECKERED_FLAG_READOUT_TEXT_DEFAULT
+
+    override fun withResolvedText(text: String): LmuWindowsCheckeredFlag = copy(resolvedText = text)
 }
 
 public data class LmuWindowsOverheating(

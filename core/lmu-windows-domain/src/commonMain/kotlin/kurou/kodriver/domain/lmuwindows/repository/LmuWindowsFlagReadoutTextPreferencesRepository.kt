@@ -21,4 +21,8 @@ public interface LmuWindowsFlagReadoutTextPreferencesRepository {
     public fun observeRedFlagText(): Flow<String>
 
     public suspend fun saveRedFlagText(text: String)
+
+    public fun observeCheckeredFlagText(): Flow<String>
+
+    public suspend fun saveCheckeredFlagText(text: String)
 }

@@ -8,11 +8,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsCheckeredFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRedFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsSectorYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsBlueFlagReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsCheckeredFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsFlagEnabledStateUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRedFlagReadoutTextUseCase
@@ -36,10 +38,12 @@ internal data class FlagReadoutTextUseCases(
     val observeBlueFlag: ObserveLmuWindowsBlueFlagReadoutTextUseCase,
     val observeFullCourseYellow: ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase,
     val observeRedFlag: ObserveLmuWindowsRedFlagReadoutTextUseCase,
+    val observeCheckeredFlag: ObserveLmuWindowsCheckeredFlagReadoutTextUseCase,
     val saveSectorYellowFlag: SaveLmuWindowsSectorYellowFlagReadoutTextUseCase,
     val saveBlueFlag: SaveLmuWindowsBlueFlagReadoutTextUseCase,
     val saveFullCourseYellow: SaveLmuWindowsFullCourseYellowFlagReadoutTextUseCase,
     val saveRedFlag: SaveLmuWindowsRedFlagReadoutTextUseCase,
+    val saveCheckeredFlag: SaveLmuWindowsCheckeredFlagReadoutTextUseCase,
 ) {
     fun observe(item: FlagReadoutItem): Flow<String> =
         when (item) {
@@ -47,6 +51,7 @@ internal data class FlagReadoutTextUseCases(
             FlagReadoutItem.SectorYellowFlag -> observeSectorYellowFlag()
             FlagReadoutItem.FullCourseYellow -> observeFullCourseYellow()
             FlagReadoutItem.RedFlag -> observeRedFlag()
+            FlagReadoutItem.CheckeredFlag -> observeCheckeredFlag()
         }
 
     suspend fun save(
@@ -58,6 +63,7 @@ internal data class FlagReadoutTextUseCases(
             FlagReadoutItem.SectorYellowFlag -> saveSectorYellowFlag(text)
             FlagReadoutItem.FullCourseYellow -> saveFullCourseYellow(text)
             FlagReadoutItem.RedFlag -> saveRedFlag(text)
+            FlagReadoutItem.CheckeredFlag -> saveCheckeredFlag(text)
         }
     }
 }

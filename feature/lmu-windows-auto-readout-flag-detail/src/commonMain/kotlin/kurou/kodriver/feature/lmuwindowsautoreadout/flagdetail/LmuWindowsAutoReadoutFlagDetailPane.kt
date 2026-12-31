@@ -123,6 +123,7 @@ private fun LmuWindowsAutoReadoutFlagDetailPanePreview() {
                             LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
                             LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
                             LmuWindowsReadoutItemKey.Flag.RedFlag to true,
+                            LmuWindowsReadoutItemKey.Flag.CheckeredFlag to true,
                         ),
                 ),
             onFlagEnabledChanged = { _, _ -> },

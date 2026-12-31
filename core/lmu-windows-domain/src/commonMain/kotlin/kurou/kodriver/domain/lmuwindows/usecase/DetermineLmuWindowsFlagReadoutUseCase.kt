@@ -1,10 +1,12 @@
 package kurou.kodriver.domain.lmuwindows.usecase
 
 import kurou.kodriver.domain.engine.LmuWindowsBlueFlag
+import kurou.kodriver.domain.engine.LmuWindowsCheckeredFlag
 import kurou.kodriver.domain.engine.LmuWindowsFullCourseYellow
 import kurou.kodriver.domain.engine.LmuWindowsRedFlag
 import kurou.kodriver.domain.engine.LmuWindowsYellowFlag
 import kurou.kodriver.domain.engine.ReadoutTextEvent
+import kurou.kodriver.domain.lmuwindows.model.FinishStatus
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRaceFlagsData
 import kurou.kodriver.domain.lmuwindows.model.PrimaryFlag
 import kurou.kodriver.domain.lmuwindows.model.SectorFlagState
@@ -45,6 +47,7 @@ public class DetermineLmuWindowsFlagReadoutUseCase {
             determineYellowFlagEvent(previous, raceFlags, settings),
             determineFullCourseYellowEvent(previous, raceFlags, settings),
             determineRedFlagEvent(previous, raceFlags, settings),
+            determineCheckeredFlagEvent(previous, raceFlags, settings),
         )
 
     private fun determineYellowFlagEvent(
@@ -104,6 +107,21 @@ private fun determineBlueFlagEvent(
         raceFlags.playerFlag == PrimaryFlag.BLUE
     ) {
         LmuWindowsBlueFlag()
+    } else {
+        null
+    }
+
+private fun determineCheckeredFlagEvent(
+    previous: LmuWindowsRaceFlagsData,
+    raceFlags: LmuWindowsRaceFlagsData,
+    settings: LmuWindowsNarratorReadoutSettings,
+): ReadoutTextEvent? =
+    if (
+        settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.Flag.CheckeredFlag) &&
+        previous.playerFinishStatus != FinishStatus.FINISHED &&
+        raceFlags.playerFinishStatus == FinishStatus.FINISHED
+    ) {
+        LmuWindowsCheckeredFlag()
     } else {
         null
     }

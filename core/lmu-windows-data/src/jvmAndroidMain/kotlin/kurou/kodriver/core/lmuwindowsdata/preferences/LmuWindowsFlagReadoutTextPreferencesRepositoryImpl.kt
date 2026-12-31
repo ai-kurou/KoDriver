@@ -37,4 +37,10 @@ internal class LmuWindowsFlagReadoutTextPreferencesRepositoryImpl(
     override suspend fun saveRedFlagText(text: String) {
         dataStore.saveProperty(text) { prefs, value -> prefs.copy(redFlagText = value) }
     }
+
+    override fun observeCheckeredFlagText(): Flow<String> = dataStore.observeProperty { it.checkeredFlagText }
+
+    override suspend fun saveCheckeredFlagText(text: String) {
+        dataStore.saveProperty(text) { prefs, value -> prefs.copy(checkeredFlagText = value) }
+    }
 }

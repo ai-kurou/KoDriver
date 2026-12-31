@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import kurou.kodriver.domain.engine.LmuWindowsBlueFlag
+import kurou.kodriver.domain.engine.LmuWindowsCheckeredFlag
 import kurou.kodriver.domain.engine.LmuWindowsFullCourseYellow
 import kurou.kodriver.domain.engine.LmuWindowsRedFlag
 import kurou.kodriver.domain.engine.LmuWindowsYellowFlag
@@ -36,6 +37,7 @@ class LmuWindowsAutoReadoutFlagDetailPaneNarratedTextConsistencyTest {
             LmuWindowsYellowFlag().narratedText,
             LmuWindowsFullCourseYellow().narratedText,
             LmuWindowsRedFlag().narratedText,
+            LmuWindowsCheckeredFlag().narratedText,
         ).forEach { narratedText ->
             rule.onAllNodesWithText(narratedText)[0].assertTextContains(narratedText, substring = true)
         }

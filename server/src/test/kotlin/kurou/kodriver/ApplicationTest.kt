@@ -2737,11 +2737,11 @@ private val yellowFlagData =
 
 private const val GREEN_FLAG_JSON =
     """{"gamePhase":"GREEN_FLAG","yellowFlagState":"NONE","sectorFlags":["CLEAR","YELLOW","CLEAR"],""" +
-        """"playerFlag":"BLUE","playerUnderYellow":true}"""
+        """"playerFlag":"BLUE","playerUnderYellow":true,"playerFinishStatus":"NONE"}"""
 
 private const val YELLOW_FLAG_JSON =
     """{"gamePhase":"FULL_COURSE_YELLOW","yellowFlagState":"PENDING","sectorFlags":["YELLOW","YELLOW","YELLOW"],""" +
-        """"playerFlag":"UNKNOWN","playerUnderYellow":true}"""
+        """"playerFlag":"UNKNOWN","playerUnderYellow":true,"playerFinishStatus":"NONE"}"""
 
 private val vehicleApproachDataLeft =
     LmuWindowsNearbyVehiclesData(

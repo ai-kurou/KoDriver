@@ -22,11 +22,13 @@ import kurou.kodriver.domain.engine.TextToSpeechEngine
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsFlagReadoutTextPreferencesRepository
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsCheckeredFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFlagEnabledStatesUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsRedFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsSectorYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsBlueFlagReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsCheckeredFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsFlagEnabledStateUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.SaveLmuWindowsRedFlagReadoutTextUseCase
@@ -77,6 +79,7 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
         every { texts.observeBlueFlagText() } returns flowOf("青旗")
         every { texts.observeFullCourseYellowFlagText() } returns flowOf("減速")
         every { texts.observeRedFlagText() } returns flowOf("停止")
+        every { texts.observeCheckeredFlagText() } returns flowOf("完走")
     }
 
     private fun createViewModel(volume: Int = 42): LmuWindowsAutoReadoutFlagDetailViewModel {
@@ -90,10 +93,12 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
                     ObserveLmuWindowsBlueFlagReadoutTextUseCase(texts),
                     ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase(texts),
                     ObserveLmuWindowsRedFlagReadoutTextUseCase(texts),
+                    ObserveLmuWindowsCheckeredFlagReadoutTextUseCase(texts),
                     SaveLmuWindowsSectorYellowFlagReadoutTextUseCase(texts),
                     SaveLmuWindowsBlueFlagReadoutTextUseCase(texts),
                     SaveLmuWindowsFullCourseYellowFlagReadoutTextUseCase(texts),
                     SaveLmuWindowsRedFlagReadoutTextUseCase(texts),
+                    SaveLmuWindowsCheckeredFlagReadoutTextUseCase(texts),
                 ),
             ),
             SpeakTextUseCase(tts, observeVoice, observeVoiceSpeed, observeVoicePitch),
@@ -111,9 +116,10 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
             every { texts.observeBlueFlagText() } returns flowOf("青旗")
             every { texts.observeFullCourseYellowFlagText() } returns flowOf("減速")
             every { texts.observeRedFlagText() } returns flowOf("停止")
+            every { texts.observeCheckeredFlagText() } returns flowOf("完走")
             coEvery { tts.isAvailable() } returns true
             val state = createViewModel().uiState.first()
-            assertEquals(listOf("青旗", "黄旗", "減速", "停止"), FlagReadoutItem.entries.map(state::flagText))
+            assertEquals(listOf("青旗", "黄旗", "減速", "停止", "完走"), FlagReadoutItem.entries.map(state::flagText))
             assertTrue(state.isTextToSpeechAvailable)
         }
 
@@ -125,10 +131,12 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
             coEvery { texts.saveBlueFlagText("注意") } returns Unit
             coEvery { texts.saveFullCourseYellowFlagText("注意") } returns Unit
             coEvery { texts.saveRedFlagText("注意") } returns Unit
+            coEvery { texts.saveCheckeredFlagText("注意") } returns Unit
             coEvery { texts.saveSectorYellowFlagText("") } returns Unit
             coEvery { texts.saveBlueFlagText("") } returns Unit
             coEvery { texts.saveFullCourseYellowFlagText("") } returns Unit
             coEvery { texts.saveRedFlagText("") } returns Unit
+            coEvery { texts.saveCheckeredFlagText("") } returns Unit
             stubReadouts()
             val vm = createViewModel()
             FlagReadoutItem.entries.forEach {
@@ -139,25 +147,29 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
             coVerify(exactly = 1) { texts.saveBlueFlagText("注意") }
             coVerify(exactly = 1) { texts.saveFullCourseYellowFlagText("注意") }
             coVerify(exactly = 1) { texts.saveRedFlagText("注意") }
+            coVerify(exactly = 1) { texts.saveCheckeredFlagText("注意") }
             coVerify(exactly = 1) { texts.saveSectorYellowFlagText("") }
             coVerify(exactly = 1) { texts.saveBlueFlagText("") }
             coVerify(exactly = 1) { texts.saveFullCourseYellowFlagText("") }
             coVerify(exactly = 1) { texts.saveRedFlagText("") }
+            coVerify(exactly = 1) { texts.saveCheckeredFlagText("") }
             verify(exactly = 1) { texts.observeSectorYellowFlagText() }
             verify(exactly = 1) { texts.observeBlueFlagText() }
             verify(exactly = 1) { texts.observeFullCourseYellowFlagText() }
             verify(exactly = 1) { texts.observeRedFlagText() }
+            verify(exactly = 1) { texts.observeCheckeredFlagText() }
             confirmVerified(texts)
         }
 
     @Test
-    fun `リセットすると全4種それぞれの既定文言を保存する`() =
+    fun `リセットすると全5種それぞれの既定文言を保存する`() =
         runTest {
             coEvery { tts.isAvailable() } returns true
             coEvery { texts.saveBlueFlagText("ブルーフラッグ") } returns Unit
             coEvery { texts.saveSectorYellowFlagText("イエローフラッグ") } returns Unit
             coEvery { texts.saveFullCourseYellowFlagText("フルコースイエロー") } returns Unit
             coEvery { texts.saveRedFlagText("レッドフラッグ") } returns Unit
+            coEvery { texts.saveCheckeredFlagText("チェッカーフラッグ") } returns Unit
             stubReadouts()
             val vm = createViewModel()
 
@@ -167,10 +179,12 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
             coVerify(exactly = 1) { texts.saveSectorYellowFlagText("イエローフラッグ") }
             coVerify(exactly = 1) { texts.saveFullCourseYellowFlagText("フルコースイエロー") }
             coVerify(exactly = 1) { texts.saveRedFlagText("レッドフラッグ") }
+            coVerify(exactly = 1) { texts.saveCheckeredFlagText("チェッカーフラッグ") }
             verify(exactly = 1) { texts.observeBlueFlagText() }
             verify(exactly = 1) { texts.observeSectorYellowFlagText() }
             verify(exactly = 1) { texts.observeFullCourseYellowFlagText() }
             verify(exactly = 1) { texts.observeRedFlagText() }
+            verify(exactly = 1) { texts.observeCheckeredFlagText() }
             confirmVerified(texts)
         }
 
@@ -313,6 +327,7 @@ class LmuWindowsAutoReadoutFlagDetailViewModelTest {
                 verify(exactly = 1) { texts.observeBlueFlagText() }
                 verify(exactly = 1) { texts.observeFullCourseYellowFlagText() }
                 verify(exactly = 1) { texts.observeRedFlagText() }
+                verify(exactly = 1) { texts.observeCheckeredFlagText() }
                 coVerify(exactly = 1) { tts.isAvailable() }
                 verify(exactly = 1) { captureError(error) }
                 confirmVerified(errorCapture, texts, flags, tts)
