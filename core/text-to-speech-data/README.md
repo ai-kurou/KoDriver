@@ -19,7 +19,7 @@ OS標準の音声合成（TTS）で任意のテキストを読み上げるReposi
   （`say -v <音声> -r <wpm> -- <テキスト>`、速度は175wpm基準）。音量（`volume`）と声の高さ（`pitch`）はmacでは非対応で無視する。
   音声一覧は`say -v ?`の出力から日本語（`ja_JP`）のみを`parseMacVoiceList`で解析する。`textToSpeechDataModule`が
   OSに応じて`MacSpeechSynthesizer` / `SapiSpeechSynthesizer`を1つ選び、読み上げと音声一覧の両Repositoryへ渡す。
-- androidMain: `android.speech.tts.TextToSpeech`を使う`AndroidTextToSpeechRepository`。`TextToSpeech`の初期化は
+- androidMain: `android.speech.tts.TextToSpeech`を使う`AndroidTextToSpeechRepository`（声・速度・高さ・音声用途の適用は`AndroidSpeechSettingsApplier`、発話の登録・完了・停止判定は`AndroidUtteranceTracker`が担う）。`TextToSpeech`の初期化は
   非同期（`OnInitListener`）で完了するため、最初の読み上げ要求時に初期化の完了を待ち合わせる。初期化失敗時・
   読み上げ言語（既定は日本語）が利用できない場合はエンジンを破棄し、以降の読み上げを行わない。
   利用できない理由は`unavailableReason()`で`EngineMissing`（エンジン未導入・初期化失敗）と`LanguageDataMissing`
