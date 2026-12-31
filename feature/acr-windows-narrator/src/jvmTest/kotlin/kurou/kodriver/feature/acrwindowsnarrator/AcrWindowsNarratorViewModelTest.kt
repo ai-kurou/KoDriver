@@ -572,6 +572,7 @@ class AcrWindowsNarratorViewModelTest {
             simulator.value = Simulator.AcrWindows
             createViewModel()
 
+            vehicles.emit(vehicle(500f))
             stageProgresses.emit(AcrWindowsStageProgressData(0f, 5000f))
             // 残り1500mは既定の1000mでは読み上げないが、設定した2000m以下なので読み上げる。
             stageProgresses.emit(AcrWindowsStageProgressData(3500f, 5000f))
@@ -628,6 +629,7 @@ class AcrWindowsNarratorViewModelTest {
             simulator.value = Simulator.AcrWindows
             createViewModel()
 
+            vehicles.emit(vehicle(500f))
             stageProgresses.emit(AcrWindowsStageProgressData(0f, 6000f))
             // 3等分の2つ目の位置（4000m）を通過した。残り距離は既定の1000mより大きいので、区切りだけを読み上げる。
             stageProgresses.emit(AcrWindowsStageProgressData(4100f, 6000f))
@@ -684,6 +686,7 @@ class AcrWindowsNarratorViewModelTest {
             simulator.value = Simulator.AcrWindows
             createViewModel(readoutText = { "過熱" })
 
+            vehicles.emit(vehicle(500f))
             stageProgresses.emit(AcrWindowsStageProgressData(0f, 2000f))
             // 2000mのコースの半分（残り1000m）で、区切りと残り距離が同時に成立する。
             stageProgresses.emit(AcrWindowsStageProgressData(1000f, 2000f))
@@ -742,15 +745,78 @@ class AcrWindowsNarratorViewModelTest {
             }
             simulator.value = Simulator.AcrWindows
             createViewModel()
+            vehicles.emit(vehicle(500f))
             stageProgresses.emit(AcrWindowsStageProgressData(0f, 5000f))
             stageProgresses.emit(AcrWindowsStageProgressData(4000f, 5000f))
 
             simulator.value = Simulator.LmuWindows
             simulator.value = Simulator.AcrWindows
             // 戻った直後に既に設定値以下の位置から受信を再開しても読み上げない。
+            vehicles.emit(vehicle(500f))
             stageProgresses.emit(AcrWindowsStageProgressData(4500f, 5000f))
             runCurrent()
 
+            verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    NewTelemetryLog(
+                        createdAt = 1000L,
+                        simulator = Simulator.AcrWindows,
+                        readoutItemKey = root,
+                        narratedText = "過熱",
+                        narrationOutcome = NarrationOutcome.QUEUED,
+                        narrationSource = NarrationSource.AUTO,
+                        telemetryJson = jsons.single(),
+                    ),
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
+    @Test
+    fun `走行中でない間のステージ進捗は判定せず走行に戻ると直前の状態から判定する`() =
+        runTest {
+            val root = AcrWindowsReadoutItemKey.RemainingDistance.Root
+            val progressDetail = AcrWindowsReadoutItemKey.RemainingDistance.ProgressDetailEnabled
+            val event = AcrWindowsRemainingDistance(1000, resolvedText = "過熱")
+            val jsons = mutableListOf<String>()
+            stubPreferences()
+            every { autoReadoutRepository.observeAutoReadoutEnabledStates(Simulator.AcrWindows.id) } returns
+                flowOf(mapOf(root to true, progressDetail to false))
+            every { ttsEngine.speak(event, true, false, true) } returns Unit
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
+                )
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
+            simulator.value = Simulator.AcrWindows
+            createViewModel()
+
+            vehicles.emit(vehicle(500f))
+            stageProgresses.emit(AcrWindowsStageProgressData(0f, 5000f))
+            vehicles.emit(vehicle(500f).copy(isActive = false))
+            stageProgresses.emit(AcrWindowsStageProgressData(4500f, 5000f))
+            runCurrent()
+            verify(exactly = 0) { ttsEngine.speak(event, true, false, true) }
+
+            vehicles.emit(vehicle(500f))
+            stageProgresses.emit(AcrWindowsStageProgressData(4000f, 5000f))
+            runCurrent()
+
+            assertContains(jsons.single(), "previousDistanceTraveledMeters=0.0")
             verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
             coVerify(exactly = 1) {
                 telemetryLogRepository.saveTelemetryLog(

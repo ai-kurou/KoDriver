@@ -230,6 +230,9 @@ internal class AcrWindowsNarratorViewModel(
                     emptyFlow()
                 } else {
                     remainingDistanceUseCases.observeStageProgress().onEachCapturingErrors { progress ->
+                        latestStageProgress = progress to currentTimeMs()
+                        // メニュー・ポーズ中などの走行距離では判定せず、状態も変えない（走行に戻ると直前の状態から判定する）。
+                        if (latestVehicle?.first?.isActive != true) return@onEachCapturingErrors
                         val state = narratorState
                         val settings = currentSettings()
                         // 区切りの判定は前回の走行距離を使うため、それを更新する残り距離の判定より先に行う。
@@ -249,7 +252,6 @@ internal class AcrWindowsNarratorViewModel(
                         val decision =
                             AcrWindowsNarratorReadoutDecision(remaining.state, remaining.events + milestone.events)
                         narratorState = decision.state
-                        latestStageProgress = progress to currentTimeMs()
                         eventProcessor.processStageProgress(
                             progress = progress,
                             run = AcrWindowsReadoutRun(state, settings, decision, currentTimeMs()),
