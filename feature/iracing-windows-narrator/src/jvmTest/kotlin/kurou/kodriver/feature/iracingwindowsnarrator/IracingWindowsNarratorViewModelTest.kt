@@ -489,6 +489,32 @@ class IracingWindowsNarratorViewModelTest {
         }
 
     @Test
+    fun `1周目スキップが無効なら1周目でも車両接近を読み上げる`() =
+        runTest {
+            val right = IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CAR_RIGHT, true)
+            val start = IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.RIGHT)
+            val firstLap = IracingWindowsTelemetryData(0f, 0f, 0, 1, 0, 0f, -1f, 0f, 0f)
+            skipFirstLap.value = false
+            coEvery { processor.processMyBestLap(firstLap, emptyList(), order, queue, 1000L) } just Runs
+            coEvery { processor.processRemainingFuel(firstLap, emptyList(), order, queue, 1000L) } just Runs
+            coEvery { processor.processVehicleApproach(right, emptyList(), order, queue, 1000L) } just Runs
+            coEvery { processor.processVehicleApproach(right, listOf(start), order, queue, 1100L) } just Runs
+            createViewModel()
+
+            nowMs = 1000L
+            telemetry.emit(firstLap)
+            vehicleApproaches.emit(right)
+            nowMs = 1100L
+            vehicleApproaches.emit(right)
+
+            coVerify(exactly = 1) { processor.processMyBestLap(firstLap, emptyList(), order, queue, 1000L) }
+            coVerify(exactly = 1) { processor.processRemainingFuel(firstLap, emptyList(), order, queue, 1000L) }
+            coVerify(exactly = 1) { processor.processVehicleApproach(right, emptyList(), order, queue, 1000L) }
+            coVerify(exactly = 1) { processor.processVehicleApproach(right, listOf(start), order, queue, 1100L) }
+            confirmVerified(processor)
+        }
+
+    @Test
     fun `iRacingの選択が外れると車両接近の状態を破棄して再選択後は改めて読み上げる`() =
         runTest {
             val right = IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CAR_RIGHT, true)
