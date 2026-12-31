@@ -3,7 +3,6 @@ package kurou.kodriver.core.texttospeechdata.repository
 import android.media.AudioAttributes
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import io.sentry.Sentry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -104,11 +103,11 @@ internal class AndroidTextToSpeechRepository(
     private val failureReporter: (String) -> Unit = { message -> Sentry.captureMessage(message) },
 ) : TextToSpeechRepository {
     private val mutex = Mutex()
+
+    /** [voiceLock] 内でのみ読み書きする。発話ごとの声・速度・高さ・用途の適用は [speechSettingsApplier] が担う。 */
     private val voiceLock = Any()
-    private var appliedVoiceId: String? = null
-    private var appliedSpeed: Float? = null
-    private var appliedPitch: Float? = null
-    private var appliedAudioUsage: AndroidAudioUsage? = null
+    private val speechSettingsApplier = AndroidSpeechSettingsApplier(locale)
+    private val utteranceTracker = AndroidUtteranceTracker()
     private var defaultVoiceIdValue: String? = null
 
     /** 日本語の初期化で選ばれた音声ID。試聴や個別の音声指定では変えない。 */
@@ -128,16 +127,8 @@ internal class AndroidTextToSpeechRepository(
     @Volatile
     private var speechRejected = false
 
-    /**
-     * エンジンが受け付けてまだ再生を終えていない発話の上限時間。呼び出し側がキャンセルしても
-     * キューには残るため、[pendingUtterances] とは別に持つ。[utteranceLock] で保護する。
-     */
-    private val queuedTimeLimits = mutableMapOf<String, Duration>()
     private var unavailableReason: TextToSpeechUnavailableReason? = null
-    private val utteranceLock = Any()
-    private val pendingUtterances = mutableMapOf<String, PendingUtterance>()
     private val utteranceIdSequence = AtomicLong()
-    private var activeUtteranceId: String? = null
 
     override suspend fun isAvailable(): Boolean = ensureInitialized() != null
 
@@ -209,21 +200,18 @@ internal class AndroidTextToSpeechRepository(
                 if (textToSpeech !== engine) return false
                 // 停止判定がエンジンへ未投入の要求を pending と誤認しないよう、登録から
                 // engine.speak() の結果確定までをキャンセル時の停止判定と同じロックで保護する。
-                synchronized(utteranceLock) { pendingUtterances[utteranceId] = pending }
+                utteranceTracker.register(utteranceId, pending)
                 if (!request.queue) {
                     // QUEUE_FLUSHは現在再生中・キュー中の発話をすべて打ち切るため、それらに対応する
                     // speak()呼び出しがonStop通知を待ち続けないよう、ここで明示的に完了させる。
-                    completePendingUtterancesExcept(utteranceId)
+                    utteranceTracker.completePendingUtterancesExcept(utteranceId)
                 }
                 // QUEUE_ADDは前の発話の後に再生されるため、待ち時間として前の発話の上限も加える。
-                synchronized(utteranceLock) {
-                    queuedTimeLimits[utteranceId] = pending.timeLimit
-                    timeLimit = queuedTimeLimits.values.fold(Duration.ZERO, Duration::plus)
-                }
-                applyVoice(engine, options.voiceId)
-                applySpeed(engine, speed)
-                applyPitch(engine, options.pitch.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX))
-                applyAudioUsage(engine, request.audioUsage, request.audioAttributes)
+                timeLimit = utteranceTracker.addQueuedTimeLimit(utteranceId, pending.timeLimit)
+                speechSettingsApplier.applyVoice(engine, options.voiceId)
+                speechSettingsApplier.applySpeed(engine, speed)
+                speechSettingsApplier.applyPitch(engine, options.pitch.coerceIn(VOICE_PITCH_MIN, VOICE_PITCH_MAX))
+                speechSettingsApplier.applyAudioUsage(engine, request.audioUsage, request.audioAttributes)
                 val speakResult =
                     engine.speak(
                         request.text,
@@ -233,10 +221,7 @@ internal class AndroidTextToSpeechRepository(
                     )
                 if (speakResult != TextToSpeech.SUCCESS) {
                     // 失敗した要求をpendingに残すと、別の発話の停止判定を誤らせる。
-                    synchronized(utteranceLock) {
-                        pendingUtterances.remove(utteranceId)
-                        queuedTimeLimits.remove(utteranceId)
-                    }
+                    utteranceTracker.removeRejected(utteranceId)
                 }
                 speakResult
             }
@@ -252,7 +237,7 @@ internal class AndroidTextToSpeechRepository(
             stopEngineIfNoOtherUtterance(engine, utteranceId)
             throw e
         } finally {
-            synchronized(utteranceLock) { pendingUtterances.remove(utteranceId) }
+            utteranceTracker.remove(utteranceId)
         }
         return true
     }
@@ -266,8 +251,8 @@ internal class AndroidTextToSpeechRepository(
             if (textToSpeech !== broken) return@withLock
             textToSpeech = null
             synchronized(voiceLock) {
-                completePendingUtterancesExcept(null)
-                synchronized(utteranceLock) { activeUtteranceId = null }
+                utteranceTracker.completePendingUtterancesExcept(null)
+                utteranceTracker.clearActive()
                 broken.shutdown()
             }
         }
@@ -292,104 +277,20 @@ internal class AndroidTextToSpeechRepository(
         utteranceId: String,
     ) {
         synchronized(voiceLock) {
-            val shouldStop =
-                synchronized(utteranceLock) {
-                    activeUtteranceId == utteranceId || pendingUtterances.keys.all { it == utteranceId }
-                }
-            if (shouldStop) {
+            if (utteranceTracker.isSafeToStop(utteranceId)) {
                 engine.stop()
-                synchronized(utteranceLock) { queuedTimeLimits.clear() }
+                utteranceTracker.clearQueuedTimeLimits()
             }
         }
-    }
-
-    /**
-     * setVoiceはエンジン全体に残る設定のため最後に適用したIDを覚えて変更時のみ呼ぶ。
-     * QUEUE_ADDで待機中の発話にも新しい声が適用される可能性があるが、設定変更は稀なので許容する。
-     * 適用値とエンジンへの設定を排他し、発話完了を待つsuspendポイントではロックを保持しない。
-     */
-    private fun applyVoice(
-        engine: TextToSpeech,
-        voiceId: String,
-    ) {
-        if (appliedVoiceId == voiceId) return
-        if (voiceId.isNotEmpty()) {
-            val voice =
-                try {
-                    engine.voices?.firstOrNull { it.name == voiceId }
-                } catch (_: Exception) {
-                    null
-                }
-            if (voice == null || engine.setVoice(voice) != TextToSpeech.SUCCESS) {
-                // 後から音声が導入された場合に適用できるよう、フォールバックした要求は適用済みとして覚えない。
-                appliedVoiceId = null
-                engine.setLanguage(locale)
-                return
-            }
-        } else if (appliedVoiceId != null) {
-            engine.setLanguage(locale)
-        }
-        appliedVoiceId = voiceId
-    }
-
-    /** 速度は成功した値だけを保持し、変更時または失敗後に再適用する。 */
-    private fun applySpeed(
-        engine: TextToSpeech,
-        speed: Float,
-    ) {
-        if (appliedSpeed == speed) return
-        if (engine.setSpeechRate(speed) == TextToSpeech.SUCCESS) {
-            appliedSpeed = speed
-        }
-    }
-
-    /** 高さは成功した値だけを保持し、変更時または失敗後に再適用する。 */
-    private fun applyPitch(
-        engine: TextToSpeech,
-        pitch: Float,
-    ) {
-        if (appliedPitch == pitch) return
-        if (engine.setPitch(pitch) == TextToSpeech.SUCCESS) {
-            appliedPitch = pitch
-        }
-    }
-
-    private fun applyAudioUsage(
-        engine: TextToSpeech,
-        usage: AndroidAudioUsage,
-        attributes: AudioAttributes,
-    ) {
-        if (appliedAudioUsage == usage) return
-        if (engine.setAudioAttributes(attributes) == TextToSpeech.SUCCESS) appliedAudioUsage = usage
     }
 
     /** 再初期化したエンジンには前の声・速度・高さが引き継がれないため、適用済みの値を破棄する。 */
     private fun resetAppliedState() {
         synchronized(voiceLock) {
-            appliedVoiceId = null
-            appliedSpeed = null
-            appliedPitch = null
-            appliedAudioUsage = null
+            speechSettingsApplier.reset()
             defaultVoiceIdValue = null
         }
     }
-
-    private fun createUtteranceProgressListener(): UtteranceProgressListener =
-        object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {
-                synchronized(utteranceLock) { activeUtteranceId = utteranceId }
-            }
-
-            override fun onDone(utteranceId: String?) = completeUtterance(utteranceId)
-
-            override fun onStop(
-                utteranceId: String?,
-                interrupted: Boolean,
-            ) = completeUtterance(utteranceId)
-
-            @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) = completeUtterance(utteranceId)
-        }
 
     /**
      * 初回呼び出し時のみ [TextToSpeech] を生成し、初期化完了を待つ。
@@ -452,7 +353,7 @@ internal class AndroidTextToSpeechRepository(
                 else -> {
                     synchronized(voiceLock) { defaultVoiceIdValue = readDefaultVoiceId(engine) }
                     val listenerRegistered =
-                        engine.setOnUtteranceProgressListener(createUtteranceProgressListener()) ==
+                        engine.setOnUtteranceProgressListener(utteranceTracker.createUtteranceProgressListener()) ==
                             TextToSpeech.SUCCESS
                     if (listenerRegistered) null else TextToSpeechUnavailableReason.EngineMissing
                 }
@@ -461,44 +362,6 @@ internal class AndroidTextToSpeechRepository(
         unavailableReason = failure
         engine.shutdown()
         return null
-    }
-
-    /**
-     * [onDone] / [onError] / [onStop][UtteranceProgressListener.onStop] のコールバックスレッドから呼ばれ、
-     * 対応する [speak] 呼び出し側を再開させる。`stop()` や新しい発話要求（`QUEUE_FLUSH`）で
-     * 打ち切られた場合は `onDone`/`onError` ではなく `onStop` が呼ばれるため、これも完了扱いにしないと
-     * 打ち切られた側の `speak()` が再開しないまま残ってしまう。
-     */
-    private fun completeUtterance(utteranceId: String?) {
-        utteranceId?.let { id ->
-            synchronized(utteranceLock) {
-                queuedTimeLimits.remove(id)
-                pendingUtterances.remove(id)
-            }?.completed?.complete(Unit)
-        }
-    }
-
-    /**
-     * [exceptUtteranceId] 以外の残っているpendingな発話をすべて即座に完了させる。
-     * `QUEUE_FLUSH`（新しい発話要求）は、Androidが実際に `onStop` を
-     * 通知するかどうかに関わらず対象の発話をすべて打ち切るため、コールバックを待たずここで解決する。
-     */
-    private fun completePendingUtterancesExcept(exceptUtteranceId: String?) {
-        val completed =
-            synchronized(utteranceLock) {
-                // エンジンのキューも空になるため、待ち時間に数えていた分を捨てる。
-                queuedTimeLimits.clear()
-                pendingUtterances.keys
-                    .filter { it != exceptUtteranceId }
-                    .mapNotNull { id -> pendingUtterances.remove(id) }
-            }
-        completed.forEach { it.completed.complete(Unit) }
-    }
-
-    private class PendingUtterance(
-        val timeLimit: Duration,
-    ) {
-        val completed = CompletableDeferred<Unit>()
     }
 
     private class SpeechRequest(
