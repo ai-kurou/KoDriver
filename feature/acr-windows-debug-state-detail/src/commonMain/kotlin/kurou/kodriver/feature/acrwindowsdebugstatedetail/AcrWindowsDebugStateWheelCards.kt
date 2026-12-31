@@ -7,6 +7,7 @@ import kurou.kodriver.core.designsystem.DebugStateUnavailableContent
 import kurou.kodriver.core.designsystem.DebugStateWheelGrid
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.model.WheelIndex
+import kurou.kodriver.domain.model.formatPsi
 import kurou.kodriver.domain.util.formatCelsius
 import kurou.kodriver.domain.util.formatOneDecimal
 import kurou.kodriver.feature.acrwindowsdebugstatedetail.generated.resources.Res
@@ -26,7 +27,7 @@ internal fun BrakeTemperatureContent(vehicle: AcrWindowsVehicleData?) {
 @Composable
 internal fun TyrePressureContent(vehicle: AcrWindowsVehicleData?) {
     WheelGrid(
-        values = vehicle?.tyrePressures.orEmpty().mapValues { formatOneDecimal(it.value.value) },
+        values = vehicle?.tyrePressures.orEmpty().mapValues { it.value.formatPsi() },
         valueRes = Res.string.debug_state_tyre_pressure_value,
     )
 }

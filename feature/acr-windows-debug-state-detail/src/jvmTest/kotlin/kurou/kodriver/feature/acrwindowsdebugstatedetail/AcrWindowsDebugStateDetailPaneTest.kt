@@ -116,10 +116,10 @@ class AcrWindowsDebugStateDetailPaneTest {
             "FR 200.0℃",
             "RL 300.0℃",
             "RR -℃",
-            "FL 206.8 kPa",
-            "FR 213.7 kPa",
-            "RL 220.6 kPa",
-            "RR 227.5 kPa",
+            "FL 30.0 psi",
+            "FR 31.0 psi",
+            "RL 32.0 psi",
+            "RR 33.0 psi",
         ).forEach { rule.onNodeWithText(it).assertExists() }
     }
 

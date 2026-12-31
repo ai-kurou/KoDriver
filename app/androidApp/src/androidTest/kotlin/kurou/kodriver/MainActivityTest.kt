@@ -222,7 +222,7 @@ class MainActivityTest {
         clickItemAndVerifyDescription(
             "タイヤ空気圧",
             "いずれかのタイヤの空気圧が閾値に達すると読み上げます。" +
-                "一度読み上げると、すべてのタイヤが閾値から5 kPa以上戻るまで再び読み上げません。",
+                "一度読み上げると、すべてのタイヤが閾値から5 kPa（約0.7 psi）以上戻るまで再び読み上げません。",
         )
         clickItemAndVerifyDescription(
             "残り距離",

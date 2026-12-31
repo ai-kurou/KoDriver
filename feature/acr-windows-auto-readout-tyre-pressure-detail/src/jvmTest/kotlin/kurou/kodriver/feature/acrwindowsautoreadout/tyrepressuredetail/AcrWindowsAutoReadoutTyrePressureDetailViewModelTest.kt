@@ -31,6 +31,7 @@ import kurou.kodriver.domain.acrwindows.usecase.SaveAcrWindowsTyrePressureLowThr
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.pressureKpaFromPsi
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
@@ -50,8 +51,8 @@ class AcrWindowsAutoReadoutTyrePressureDetailViewModelTest {
     private val observeVolume: ObserveSoundVolumeUseCase = mockk()
 
     private val enabledStates = MutableStateFlow<Map<ReadoutItemKey, Boolean>>(emptyMap())
-    private val lowThreshold = MutableStateFlow(PressureKpa(180.0))
-    private val highThreshold = MutableStateFlow(PressureKpa(240.0))
+    private val lowThreshold = MutableStateFlow(pressureKpaFromPsi(26.0))
+    private val highThreshold = MutableStateFlow(pressureKpaFromPsi(35.0))
     private val lowText = MutableStateFlow("低下")
     private val highText = MutableStateFlow("上昇")
 
@@ -99,27 +100,27 @@ class AcrWindowsAutoReadoutTyrePressureDetailViewModelTest {
             val high = AcrWindowsReadoutItemKey.TyrePressure.HighWarning
             coEvery { repository.saveEnabledState(low, false) } answers { enabledStates.value = mapOf(low to false) }
             coEvery { repository.saveEnabledState(high, false) } returns Unit
-            coEvery { repository.saveLowThresholdKpa(PressureKpa(150.0)) } answers
-                { lowThreshold.value = PressureKpa(150.0) }
-            coEvery { repository.saveHighThresholdKpa(PressureKpa(280.0)) } answers
-                { highThreshold.value = PressureKpa(280.0) }
-            coEvery { repository.saveLowThresholdKpa(PressureKpa(180.0)) } returns Unit
-            coEvery { repository.saveHighThresholdKpa(PressureKpa(240.0)) } returns Unit
+            coEvery { repository.saveLowThresholdKpa(pressureKpaFromPsi(22.0)) } answers
+                { lowThreshold.value = pressureKpaFromPsi(22.0) }
+            coEvery { repository.saveHighThresholdKpa(pressureKpaFromPsi(40.0)) } answers
+                { highThreshold.value = pressureKpaFromPsi(40.0) }
+            coEvery { repository.saveLowThresholdKpa(pressureKpaFromPsi(26.0)) } returns Unit
+            coEvery { repository.saveHighThresholdKpa(pressureKpaFromPsi(35.0)) } returns Unit
             coEvery { textRepository.saveLowReadoutText("新低下") } answers { lowText.value = "新低下" }
             coEvery { textRepository.saveHighReadoutText("新上昇") } answers { highText.value = "新上昇" }
             val viewModel = createViewModel()
 
             viewModel.onLowWarningEnabledChanged(false)
             viewModel.onHighWarningEnabledChanged(false)
-            viewModel.onLowThresholdChanged(150)
-            viewModel.onHighThresholdChanged(280)
+            viewModel.onLowThresholdChanged(22.04f)
+            viewModel.onHighThresholdChanged(40f)
             viewModel.onLowReadoutTextChanged("新低下")
             viewModel.onHighReadoutTextChanged("新上昇")
 
             assertEquals(
                 AcrWindowsAutoReadoutTyrePressureDetailUiState(
-                    low = TyrePressureWarningUiState(false, 150, "新低下"),
-                    high = TyrePressureWarningUiState(true, 280, "新上昇"),
+                    low = TyrePressureWarningUiState(false, 22f, "新低下"),
+                    high = TyrePressureWarningUiState(true, 40f, "新上昇"),
                     isTextToSpeechAvailable = true,
                 ),
                 viewModel.uiState.first { it.isTextToSpeechAvailable },
@@ -129,10 +130,10 @@ class AcrWindowsAutoReadoutTyrePressureDetailViewModelTest {
 
             coVerify(exactly = 1) { repository.saveEnabledState(low, false) }
             coVerify(exactly = 1) { repository.saveEnabledState(high, false) }
-            coVerify(exactly = 1) { repository.saveLowThresholdKpa(PressureKpa(150.0)) }
-            coVerify(exactly = 1) { repository.saveHighThresholdKpa(PressureKpa(280.0)) }
-            coVerify(exactly = 1) { repository.saveLowThresholdKpa(PressureKpa(180.0)) }
-            coVerify(exactly = 1) { repository.saveHighThresholdKpa(PressureKpa(240.0)) }
+            coVerify(exactly = 1) { repository.saveLowThresholdKpa(pressureKpaFromPsi(22.0)) }
+            coVerify(exactly = 1) { repository.saveHighThresholdKpa(pressureKpaFromPsi(40.0)) }
+            coVerify(exactly = 1) { repository.saveLowThresholdKpa(pressureKpaFromPsi(26.0)) }
+            coVerify(exactly = 1) { repository.saveHighThresholdKpa(pressureKpaFromPsi(35.0)) }
             coVerify(exactly = 1) { textRepository.saveLowReadoutText("新低下") }
             coVerify(exactly = 1) { textRepository.saveHighReadoutText("新上昇") }
             // 低下と上昇の2系統がそれぞれ有効状態を購読する
@@ -150,19 +151,19 @@ class AcrWindowsAutoReadoutTyrePressureDetailViewModelTest {
             val root = AcrWindowsReadoutItemKey.TyrePressure.Root
             every { observeVolume() } returns flowOf(60)
             coEvery { playStartSound(root) } returns Unit
-            coEvery { speakText("注意フロントレフト150", volume = 60) } returns Unit
+            coEvery { speakText("注意フロントレフト22.0", volume = 60) } returns Unit
             val viewModel = createViewModel()
 
-            viewModel.onPreviewClicked("注意{wheel}{kpa}", 150)
+            viewModel.onPreviewClicked("注意{wheel}{psi}", 22f)
             val pendingStartSound = CompletableDeferred<Unit>()
             coEvery { playStartSound(root) } coAnswers { pendingStartSound.await() }
-            viewModel.onPreviewClicked("停止{kpa}", 150)
+            viewModel.onPreviewClicked("停止{psi}", 22f)
             viewModel.onPreviewStopped()
             pendingStartSound.complete(Unit)
 
             verify(exactly = 2) { observeVolume() }
             coVerify(exactly = 2) { playStartSound(root) }
-            coVerify(exactly = 1) { speakText("注意フロントレフト150", volume = 60) }
+            coVerify(exactly = 1) { speakText("注意フロントレフト22.0", volume = 60) }
             confirmVerified(observeVolume, playStartSound, speakText)
         }
 }

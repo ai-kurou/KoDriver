@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.ReadoutItemKey
+import kurou.kodriver.domain.model.pressureKpaFromPsi
 import kurou.kodriver.domain.model.registerAcrWindowsReadoutItemKeys
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -59,11 +60,11 @@ class AcrWindowsTyrePressurePreferencesRepositoryImplTest {
                 )
             val defaults =
                 listOf(
-                    PressureKpa(180.0),
-                    PressureKpa(240.0),
+                    pressureKpaFromPsi(26.0),
+                    pressureKpaFromPsi(35.0),
                     emptyMap<ReadoutItemKey, Boolean>(),
-                    "タイヤ空気圧低下 {wheel} {kpa}キロパスカル",
-                    "タイヤ空気圧上昇 {wheel} {kpa}キロパスカル",
+                    "タイヤ空気圧低下 {wheel} {psi}PSI",
+                    "タイヤ空気圧上昇 {wheel} {psi}PSI",
                 )
             assertEquals(defaults, values())
 
@@ -92,7 +93,7 @@ class AcrWindowsTyrePressurePreferencesRepositoryImplTest {
                     scope = dataStoreScope,
                 )
 
-            assertEquals(PressureKpa(180.0), repository.observeLowThresholdKpa().first())
+            assertEquals(pressureKpaFromPsi(26.0), repository.observeLowThresholdKpa().first())
         }
 
     @Test
