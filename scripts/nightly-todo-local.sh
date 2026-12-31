@@ -158,7 +158,7 @@ QIITA_FILE="${WORKTREE_DIR}/build/nightly-todo/qiita.tsv"
 mkdir -p "$(dirname "${QIITA_FILE}")"
 fetch_qiita "${QIITA_FILE}"
 
-allowed_tools="Read,Grep,Glob,WebSearch,WebFetch,Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh run list:*),Bash(gh api repos/*/actions/runs*)"
+allowed_tools="Read,Grep,Glob,WebSearch,WebFetch,Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gh pr view:*),Bash(gh run list:*),Bash(gh api repos/*/actions/runs*)"
 case "${JST_WEEKDAY}" in
   Wednesday) allowed_tools+=",Bash(./gradlew detekt:*),Bash(./gradlew ktlintCheck:*)" ;;
   Thursday) allowed_tools+=",Bash(gh api repos/*/security-advisories*)" ;;
@@ -206,6 +206,15 @@ claude -p "${prompt}" \
   --output-format json --json-schema "${schema}" \
   > "${DIAG_DIR}/response.json" 2> "${DIAG_DIR}/stderr.log" || exit_code=$?
 log "Claude Code CLI が終了しました（exit code: ${exit_code}）"
+
+# dontAsk では拒否されても調査が続くため、拒否内容を記録して許可ルールの見直しに使う（拒否だけでは失敗にしない）。
+if denials="$(jq -r '.permission_denials // [] | select(length > 0)
+  | "ツールの権限拒否: \(length)件", (.[] | "  \(.tool_name): \(.tool_input | tostring | .[0:500])")' \
+  "${DIAG_DIR}/response.json")"; then
+  [ -z "${denials}" ] || log "${denials}"
+else
+  log "ツールの権限拒否を確認できませんでした。"
+fi
 
 if [ "${exit_code}" -ne 0 ] || ! jq -e -s '
   length == 1 and (.[0] | type == "object" and .type == "result" and .subtype == "success" and .is_error == false
