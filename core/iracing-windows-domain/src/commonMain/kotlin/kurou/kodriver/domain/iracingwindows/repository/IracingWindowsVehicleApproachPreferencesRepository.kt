@@ -16,4 +16,8 @@ public interface IracingWindowsVehicleApproachPreferencesRepository {
     public fun observeSustainedDurationSeconds(): Flow<Int>
 
     public suspend fun saveSustainedDurationSeconds(seconds: Int)
+
+    public fun observeSkipFirstLap(): Flow<Boolean>
+
+    public suspend fun saveSkipFirstLap(skip: Boolean)
 }

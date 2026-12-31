@@ -8,9 +8,11 @@ import kotlinx.coroutines.flow.stateIn
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsVehicleApproachEnabledStateUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsVehicleApproachReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsVehicleApproachSkipFirstLapUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
@@ -20,12 +22,14 @@ import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.PlayStartSoundForKeyUseCase
 import kurou.kodriver.domain.usecase.SpeakTextUseCase
 
-/** 車両接近の有効状態と継続秒数の Observe / Save UseCase をまとめたもの。 */
+/** 車両接近の有効状態・継続秒数・1周目スキップの Observe / Save UseCase をまとめたもの。 */
 internal data class VehicleApproachSettingsUseCases(
     val observeEnabledStates: ObserveIracingWindowsVehicleApproachEnabledStatesUseCase,
     val saveEnabledState: SaveIracingWindowsVehicleApproachEnabledStateUseCase,
     val observeSustainedDuration: ObserveIracingWindowsVehicleApproachSustainedDurationUseCase,
     val saveSustainedDuration: SaveIracingWindowsVehicleApproachSustainedDurationUseCase,
+    val observeSkipFirstLap: ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase,
+    val saveSkipFirstLap: SaveIracingWindowsVehicleApproachSkipFirstLapUseCase,
 )
 
 /** 車両接近の読み上げ文言の Observe / Save UseCase をまとめたもの。 */
@@ -57,11 +61,16 @@ internal class IracingWindowsAutoReadoutVehicleApproachDetailViewModel(
             sustainedDurationSeconds = settings.observeSustainedDuration(),
             textFlows = VehicleApproachReadoutItem.entries.associateWith { readoutTexts.observeText(it.textKey) },
             isTextToSpeechAvailable = preview.textToSpeechAvailable,
+            skipFirstLap = settings.observeSkipFirstLap(),
         ).uiState.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
             IracingWindowsAutoReadoutVehicleApproachDetailUiState(),
         )
+
+    fun onSkipFirstLapChanged(skip: Boolean) {
+        viewModelScope.launchCapturingErrors { settings.saveSkipFirstLap(skip) }
+    }
 
     fun onStartReadoutEnabledChanged(enabled: Boolean) {
         viewModelScope.launchCapturingErrors {

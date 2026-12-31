@@ -304,5 +304,5 @@ internal class IracingWindowsNarratorEventProcessor(
         observedAtMs: Long,
     ): String =
         "{\"carLeftRight\":\"${current.carLeftRight.name}\",\"isOnTrack\":${current.isOnTrack}," +
-            "\"observedAtMs\":$observedAtMs}"
+            "\"sessionState\":\"${current.sessionState.name}\",\"observedAtMs\":$observedAtMs}"
 }

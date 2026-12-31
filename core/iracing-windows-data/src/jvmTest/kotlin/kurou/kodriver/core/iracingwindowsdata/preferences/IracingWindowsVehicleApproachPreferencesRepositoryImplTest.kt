@@ -35,23 +35,28 @@ class IracingWindowsVehicleApproachPreferencesRepositoryImplTest {
     }
 
     @Test
-    fun `有効状態と継続秒数を保存して既定値に戻せる`() =
+    fun `有効状態と継続秒数と1周目スキップを保存して既定値に戻せる`() =
         runTest {
             val repository = createIracingWindowsVehicleApproachPreferencesRepository(tempDir.absolutePath)
             val key: ReadoutItemKey = IracingWindowsReadoutItemKey.VehicleApproach.Sustained
             assertEquals(emptyMap(), repository.observeEnabledStates().first())
             assertEquals(7, repository.observeSustainedDurationSeconds().first())
 
+            assertEquals(true, repository.observeSkipFirstLap().first())
+
             repository.saveEnabledState(key, true)
+            repository.saveSkipFirstLap(false)
             repository.saveSustainedDurationSeconds(5)
 
             assertEquals(mapOf(key to true), repository.observeEnabledStates().first())
             assertEquals(5, repository.observeSustainedDurationSeconds().first())
+            assertEquals(false, repository.observeSkipFirstLap().first())
 
             repository.resetToDefault()
 
             assertEquals(emptyMap(), repository.observeEnabledStates().first())
             assertEquals(7, repository.observeSustainedDurationSeconds().first())
+            assertEquals(true, repository.observeSkipFirstLap().first())
         }
 
     @Test
