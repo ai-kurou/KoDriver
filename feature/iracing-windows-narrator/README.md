@@ -5,7 +5,7 @@ iRacing（Windows）向けの読み上げ判定とアナウンス制御。
 読み上げ対象はフラッグ・車両接近（左右の並走車）・自己ベストラップ更新・燃料残量・燃料の残り周回数・エンジン警告・インシデントポイント・FFB クリッピング・ピットリミッターの入れ忘れ。
 
 - `IracingWindowsNarratorViewModel`: iRacing が選択されている間だけ `ObserveIracingWindowsFlagUseCase` を購読し、`DetermineIracingWindowsFlagReadoutUseCase` が決めたイベントを `IracingWindowsNarratorEventProcessor` へ渡す。選択が外れたら前回のフラッグを破棄する（再選択直後に、すでに立っているフラッグを読み上げないため）。`IracingWindowsNarratorEffect` をアプリ共通の `AppNarratorEffects` で表示中に動かす。
-- 車両接近は `ObserveIracingWindowsVehicleApproachUseCase` を同様に購読し、`DetermineIracingWindowsVehicleApproachReadoutUseCase` が状態と継続秒数から読み上げを決める。選択が外れたら状態を破棄する。車両接近の読み上げ（接近・継続）は、キュー再生が無効なら再生中の車両接近の読み上げに割り込む（手動の読み上げには割り込まない）。
+- 車両接近は `ObserveIracingWindowsVehicleApproachUseCase` を同様に購読し、`DetermineIracingWindowsVehicleApproachReadoutUseCase` が状態と継続秒数から読み上げを決める。1周目スキップの設定が ON の場合は、フォーメーション中と周回番号（テレメトリの `Lap`）が1以下の間は読み上げない。選択が外れたら状態を破棄する。車両接近の読み上げ（接近・継続）は、キュー再生が無効なら再生中の車両接近の読み上げに割り込む（手動の読み上げには割り込まない）。
 - 自己ベストラップは `ObserveIracingWindowsTelemetryUseCase` を同様に購読し、`DetermineIracingWindowsMyBestLapReadoutUseCase` がベストラップの短縮を判定する。初回の受信は読み上げない。周回番号が戻った場合（セッション切り替え）と選択が外れた場合は状態を破棄する。有効状態は `MyBestLap.Root` と `MyBestLap.DetailEnabled`。
 - 燃料残量は同じテレメトリを `DetermineIracingWindowsRemainingFuelReadoutUseCase` に渡し、残量が閾値以下になった時点で1回だけ読み上げる（`{percent}` は判定時の残量）。閾値を上回ると再び警告できる。0以下などのデータなしは状態を変えず、選択が外れたら状態を破棄する。有効状態は `RemainingFuel.Root` と `RemainingFuel.DetailEnabled`。
 - 燃料の残り周回数は、テレメトリと最後に受信した状態データ（受信から5秒以内。超えた周は消費量に使わない）を `DetermineIracingWindowsRemainingFuelLapsReadoutUseCase` に渡して判定する。直近の有効な1周の消費量で残量を割り（端数切り捨て）、周の経過時間が「ベストラップ − 30秒」を過ぎた時点で1周に1回、閾値以下で前回と違う値なら読み上げる。給油・コーション・ピットロード・コース外を含む周、途中から観測した周、観測が5秒を超えて途切れた周は消費量に使わない。周回番号が戻った場合と選択が外れた場合は計測をやり直す。有効状態は `RemainingFuelLaps.Root` と `RemainingFuelLaps.DetailEnabled`。

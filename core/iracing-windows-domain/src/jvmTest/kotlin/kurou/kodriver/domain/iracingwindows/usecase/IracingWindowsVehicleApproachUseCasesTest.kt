@@ -43,7 +43,12 @@ class IracingWindowsVehicleApproachUseCasesTest {
                 )
             every { statusRepository.statusStream() } returns flowOf(status, status)
 
-            val expected = IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CAR_LEFT, isOnTrack = true)
+            val expected =
+                IracingWindowsVehicleApproachData(
+                    IracingWindowsCarLeftRight.CAR_LEFT,
+                    isOnTrack = true,
+                    sessionState = IracingWindowsSessionState.RACING,
+                )
             assertEquals(
                 listOf(expected, expected),
                 ObserveIracingWindowsVehicleApproachUseCase(statusRepository)().toList(),
@@ -59,6 +64,7 @@ class IracingWindowsVehicleApproachUseCasesTest {
             val sustained: ReadoutItemKey = IracingWindowsReadoutItemKey.VehicleApproach.Sustained
             every { repository.observeEnabledStates() } returns flowOf(mapOf(sustained to true))
             every { repository.observeSustainedDurationSeconds() } returns flowOf(5)
+            every { repository.observeSkipFirstLap() } returns flowOf(false)
             every { textRepository.observeText(IracingWindowsVehicleApproachReadoutTextKey.LEFT) } returns flowOf("左")
 
             assertEquals(
@@ -71,6 +77,7 @@ class IracingWindowsVehicleApproachUseCasesTest {
                 ObserveIracingWindowsVehicleApproachEnabledStatesUseCase(repository)().toList(),
             )
             assertEquals(listOf(5), ObserveIracingWindowsVehicleApproachSustainedDurationUseCase(repository)().toList())
+            assertEquals(listOf(false), ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase(repository)().toList())
             assertEquals(
                 listOf("左"),
                 ObserveIracingWindowsVehicleApproachReadoutTextUseCase(textRepository)(
@@ -80,6 +87,7 @@ class IracingWindowsVehicleApproachUseCasesTest {
 
             verify(exactly = 1) { repository.observeEnabledStates() }
             verify(exactly = 1) { repository.observeSustainedDurationSeconds() }
+            verify(exactly = 1) { repository.observeSkipFirstLap() }
             verify(exactly = 1) { textRepository.observeText(IracingWindowsVehicleApproachReadoutTextKey.LEFT) }
             confirmVerified(repository, textRepository)
         }
@@ -90,10 +98,12 @@ class IracingWindowsVehicleApproachUseCasesTest {
             val key = IracingWindowsReadoutItemKey.VehicleApproach.StartReadout
             coEvery { repository.saveEnabledState(key, false) } returns Unit
             coEvery { repository.saveSustainedDurationSeconds(8) } returns Unit
+            coEvery { repository.saveSkipFirstLap(false) } returns Unit
             coEvery { textRepository.saveText(IracingWindowsVehicleApproachReadoutTextKey.RIGHT, "右") } returns Unit
 
             SaveIracingWindowsVehicleApproachEnabledStateUseCase(repository)(key, false)
             SaveIracingWindowsVehicleApproachSustainedDurationUseCase(repository)(8)
+            SaveIracingWindowsVehicleApproachSkipFirstLapUseCase(repository)(false)
             SaveIracingWindowsVehicleApproachReadoutTextUseCase(textRepository)(
                 IracingWindowsVehicleApproachReadoutTextKey.RIGHT,
                 " 右 ",
@@ -101,6 +111,7 @@ class IracingWindowsVehicleApproachUseCasesTest {
 
             coVerify(exactly = 1) { repository.saveEnabledState(key, false) }
             coVerify(exactly = 1) { repository.saveSustainedDurationSeconds(8) }
+            coVerify(exactly = 1) { repository.saveSkipFirstLap(false) }
             coVerify(exactly = 1) { textRepository.saveText(IracingWindowsVehicleApproachReadoutTextKey.RIGHT, "右") }
             confirmVerified(repository, textRepository)
         }

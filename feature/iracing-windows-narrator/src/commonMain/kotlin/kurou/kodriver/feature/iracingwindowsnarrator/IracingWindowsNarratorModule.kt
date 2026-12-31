@@ -44,6 +44,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusU
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
 import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
@@ -105,7 +106,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         factory { IracingWindowsRemainingFuelLapsUseCases(get(), get(), get()) }
         factory { IracingWindowsIncidentPointUseCases(get(), get(), get()) }
         factory { IracingWindowsEngineWarningUseCases(get(), get(), get()) }
-        factory { IracingWindowsVehicleApproachUseCases(get(), get(), get(), get()) }
+        factory { IracingWindowsVehicleApproachUseCases(get(), get(), get(), get(), get()) }
         factory { IracingWindowsFlagUseCases(get(), get(), get()) }
         factory { IracingWindowsReadoutListUseCases(get(), get(), get(), get()) }
         factory {
@@ -133,6 +134,7 @@ public val iracingWindowsNarratorModule: org.koin.core.module.Module =
         factory { ObserveIracingWindowsVehicleApproachUseCase(get()) }
         factory { ObserveIracingWindowsVehicleApproachEnabledStatesUseCase(get()) }
         factory { ObserveIracingWindowsVehicleApproachSustainedDurationUseCase(get()) }
+        factory { ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase(get()) }
         factory { DetermineIracingWindowsMyBestLapReadoutUseCase() }
         factory { ObserveIracingWindowsTelemetryUseCase(get()) }
         factory { DetermineIracingWindowsRemainingFuelReadoutUseCase() }

@@ -12,6 +12,7 @@ internal class IracingWindowsAutoReadoutVehicleApproachDetailFlow(
     sustainedDurationSeconds: Flow<Int>,
     textFlows: Map<VehicleApproachReadoutItem, Flow<String>>,
     isTextToSpeechAvailable: Flow<Boolean>,
+    skipFirstLap: Flow<Boolean>,
 ) {
     private val texts: Flow<Map<VehicleApproachReadoutItem, String>> =
         combine(textFlows.map { (item, flow) -> flow.map { item to it } }) { it.toMap() }
@@ -22,13 +23,15 @@ internal class IracingWindowsAutoReadoutVehicleApproachDetailFlow(
             sustainedDurationSeconds,
             texts,
             isTextToSpeechAvailable,
-        ) { enabled, duration, texts, available ->
+            skipFirstLap,
+        ) { enabled, duration, texts, available, skip ->
             IracingWindowsAutoReadoutVehicleApproachDetailUiState(
                 startReadoutEnabled = enabled.getValue(IracingWindowsReadoutItemKey.VehicleApproach.StartReadout),
                 sustainedReadoutEnabled = enabled.getValue(IracingWindowsReadoutItemKey.VehicleApproach.Sustained),
                 sustainedDurationSeconds = duration,
                 texts = texts,
                 isTextToSpeechAvailable = available,
+                skipFirstLap = skip,
             )
         }
 }

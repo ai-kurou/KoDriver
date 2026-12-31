@@ -7,4 +7,5 @@ import kotlinx.serialization.Serializable
 public data class IracingWindowsVehicleApproachData(
     val carLeftRight: IracingWindowsCarLeftRight,
     val isOnTrack: Boolean,
+    val sessionState: IracingWindowsSessionState = IracingWindowsSessionState.UNKNOWN,
 )

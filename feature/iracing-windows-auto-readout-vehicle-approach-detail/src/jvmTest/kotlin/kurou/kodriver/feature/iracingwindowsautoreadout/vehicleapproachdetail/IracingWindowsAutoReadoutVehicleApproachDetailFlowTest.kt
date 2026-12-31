@@ -25,9 +25,10 @@ class IracingWindowsAutoReadoutVehicleApproachDetailFlowTest {
             val duration = MutableStateFlow(7)
             val texts = VehicleApproachReadoutItem.entries.associateWith { MutableStateFlow(it.defaultText) }
             val available = MutableStateFlow(false)
+            val skipFirstLap = MutableStateFlow(true)
             val states = mutableListOf<IracingWindowsAutoReadoutVehicleApproachDetailUiState>()
             backgroundScope.launch {
-                IracingWindowsAutoReadoutVehicleApproachDetailFlow(enabled, duration, texts, available)
+                IracingWindowsAutoReadoutVehicleApproachDetailFlow(enabled, duration, texts, available, skipFirstLap)
                     .uiState
                     .collect { states.add(it) }
             }
@@ -56,6 +57,11 @@ class IracingWindowsAutoReadoutVehicleApproachDetailFlowTest {
                 expected = expected.copy(texts = expected.texts + (item to item.name))
                 assertEquals(expected, states.last())
             }
+
+            skipFirstLap.value = false
+            runCurrent()
+            expected = expected.copy(skipFirstLap = false)
+            assertEquals(expected, states.last())
 
             available.value = true
             runCurrent()
