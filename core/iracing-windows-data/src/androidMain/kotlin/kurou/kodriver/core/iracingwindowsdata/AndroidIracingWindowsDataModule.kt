@@ -1,5 +1,8 @@
 package kurou.kodriver.core.iracingwindowsdata
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kurou.kodriver.core.iracingwindowsdata.websocket.WebSocketIracingWindowsStatusRepository
 import kurou.kodriver.core.iracingwindowsdata.websocket.WebSocketIracingWindowsTelemetryRepository
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsStatusRepository
@@ -13,7 +16,11 @@ import org.koin.dsl.module
 public val androidIracingWindowsDataModule: Module =
     module {
         single<IracingWindowsStatusRepository> {
-            WebSocketIracingWindowsStatusRepository(serverIpRepository = get(), client = get())
+            WebSocketIracingWindowsStatusRepository(
+                serverIpRepository = get(),
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                client = get(),
+            )
         }
         single<IracingWindowsTelemetryRepository> {
             WebSocketIracingWindowsTelemetryRepository(serverIpRepository = get(), client = get())
