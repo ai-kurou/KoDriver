@@ -34,14 +34,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class WebSocketIracingWindowsStatusRepositoryTest {
-    private lateinit var server: MockWebServer
-    private lateinit var fakeIpRepository: FakeIracingStatusServerIpPreferencesRepository
+    private val server = MockWebServer()
+    private val fakeIpRepository = FakeIracingStatusServerIpPreferencesRepository(null)
 
     @BeforeTest
     fun setUp() {
-        server = MockWebServer()
         server.start()
-        fakeIpRepository = FakeIracingStatusServerIpPreferencesRepository(null)
     }
 
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -181,7 +179,9 @@ class WebSocketIracingWindowsStatusRepositoryTest {
                     assertEquals(first, disconnectedSocketChannel.receive())
                     fakeIpRepository.setIp("localhost")
                     openedSocketChannel.receive()
-                    assertEquals(2, server.requestCount)
+                    // 同じサーバーに届くため、Host ヘッダーで接続先が切り替わったことを確認する。
+                    assertEquals("127.0.0.1:${server.port}", server.takeRequest().getHeader("Host"))
+                    assertEquals("localhost:${server.port}", server.takeRequest().getHeader("Host"))
                     job.cancelAndJoin()
                 }
             }
