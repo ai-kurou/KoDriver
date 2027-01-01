@@ -40,7 +40,7 @@ class SharedMemoryPollingSourceTest {
             val values = CopyOnWriteArrayList<Int>()
             val job = launch { makeSource(reader).sampledFlow(1L) { it.getInt(0) }.collect { values.add(it) } }
 
-            withTimeout(5_000) { while (reader.isOpenCount.get() < 20) delay(1) }
+            withTimeout(5_000) { while (reader.isOpenCount.get() < 100) delay(1) }
             assertTrue(values.isEmpty())
             assertTrue(!reader.isOpen())
             reader.value = 7
@@ -91,7 +91,7 @@ class SharedMemoryPollingSourceTest {
             var emitCount = 0
 
             val job = launch { source.bufferFlow.collect { emitCount++ } }
-            withTimeout(5_000) { while (reader.openCount.get() < 20) delay(1) }
+            withTimeout(5_000) { while (reader.openCount.get() < 100) delay(1) }
             job.cancelAndJoin()
 
             assertTrue(emitCount == 0)
