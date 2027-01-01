@@ -209,7 +209,7 @@ class IracingWindowsNarratorEventProcessorTest {
                     "左",
                     NarrationOutcome.SPOKEN,
                     NarrationSource.AUTO,
-                    """{"carLeftRight":"CAR_LEFT","isOnTrack":true,"observedAtMs":5}""",
+                    """{"carLeftRight":"CAR_LEFT","isOnTrack":true,"sessionState":"UNKNOWN","observedAtMs":5}""",
                 )
             coEvery { repository.saveTelemetryLog(log) } just Runs
 
@@ -249,7 +249,7 @@ class IracingWindowsNarratorEventProcessorTest {
                         text,
                         outcome,
                         NarrationSource.AUTO,
-                        """{"carLeftRight":"CAR_LEFT_RIGHT","isOnTrack":true,"observedAtMs":5}""",
+                        """{"carLeftRight":"CAR_LEFT_RIGHT","isOnTrack":true,"sessionState":"UNKNOWN","observedAtMs":5}""",
                     )
                 coEvery { repository.saveTelemetryLog(log) } just Runs
                 processor { text }.processVehicleApproach(

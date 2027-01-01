@@ -36,4 +36,10 @@ internal class IracingWindowsVehicleApproachPreferencesRepositoryImpl(
     override suspend fun saveSustainedDurationSeconds(seconds: Int) {
         dataStore.saveProperty(seconds) { prefs, value -> prefs.copy(sustainedDurationSeconds = value) }
     }
+
+    override fun observeSkipFirstLap(): Flow<Boolean> = dataStore.observeProperty { prefs -> prefs.skipFirstLap }
+
+    override suspend fun saveSkipFirstLap(skip: Boolean) {
+        dataStore.saveProperty(skip) { prefs, value -> prefs.copy(skipFirstLap = value) }
+    }
 }

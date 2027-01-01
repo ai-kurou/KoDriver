@@ -97,8 +97,7 @@ public class DetermineAcrWindowsManualReadoutUseCase {
             }
 
             else -> {
-                val kpa = lowest.value.value.roundToInt()
-                formatAcrWindowsTyrePressureWarningReadoutText(template, lowest.key, kpa)
+                formatAcrWindowsTyrePressureWarningReadoutText(template, lowest.key, lowest.value)
             }
         }
     }

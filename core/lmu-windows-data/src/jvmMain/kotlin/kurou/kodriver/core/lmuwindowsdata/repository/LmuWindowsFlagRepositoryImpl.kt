@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
 import kurou.kodriver.core.windowssharedmemory.datasource.convertOnDefaultDispatcher
+import kurou.kodriver.domain.lmuwindows.model.FinishStatus
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_MAX_SCORING_VEHICLES
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsRaceFlagsData
 import kurou.kodriver.domain.lmuwindows.model.PrimaryFlag
@@ -37,6 +38,7 @@ internal class LmuWindowsFlagRepositoryImpl(
                 ),
             playerFlag = PrimaryFlag.fromRaw(buffer[playerVehicleBase + OFF_PLAYER_FLAG].toInt() and 0xFF),
             playerUnderYellow = buffer[playerVehicleBase + OFF_PLAYER_UNDER_YELLOW].toInt() != 0,
+            playerFinishStatus = FinishStatus.fromRaw(buffer[playerVehicleBase + OFF_PLAYER_FINISH_STATUS].toInt()),
         )
     }
 
@@ -63,6 +65,7 @@ internal class LmuWindowsFlagRepositoryImpl(
         private const val OFF_YELLOW_FLAG_STATE = 109
         private const val OFF_SECTOR_FLAGS = 110
 
+        private const val OFF_PLAYER_FINISH_STATUS = 103
         private const val OFF_IS_PLAYER = 196
         private const val OFF_PLAYER_FLAG = 504
         private const val OFF_PLAYER_UNDER_YELLOW = 505

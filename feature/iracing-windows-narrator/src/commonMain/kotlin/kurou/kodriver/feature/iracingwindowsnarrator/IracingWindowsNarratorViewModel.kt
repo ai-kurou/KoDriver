@@ -13,6 +13,7 @@ import kurou.kodriver.domain.debug.usecase.ObserveDebugReadoutRequestUseCase
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_INCIDENT_POINT_TARGET_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_LAPS_THRESHOLD_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT
+import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SKIP_FIRST_LAP_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsEngineWarningData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsFlagData
@@ -47,6 +48,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemaini
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
 import kurou.kodriver.domain.manualreadout.usecase.NotifyManualReadoutItemSpokenUseCase
@@ -78,6 +80,7 @@ internal data class IracingWindowsVehicleApproachUseCases(
     val observeEnabledStates: ObserveIracingWindowsVehicleApproachEnabledStatesUseCase,
     val observeSustainedDuration: ObserveIracingWindowsVehicleApproachSustainedDurationUseCase,
     val determineVehicleApproach: DetermineIracingWindowsVehicleApproachReadoutUseCase,
+    val observeSkipFirstLap: ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase,
 )
 
 internal data class IracingWindowsEngineWarningUseCases(
@@ -187,6 +190,15 @@ internal class IracingWindowsNarratorViewModel(
                 IRACING_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT,
             )
 
+    private val skipFirstLap =
+        vehicleApproachUseCases
+            .observeSkipFirstLap()
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                IRACING_WINDOWS_VEHICLE_APPROACH_SKIP_FIRST_LAP_DEFAULT,
+            )
+
     private val remainingFuelThresholdPercent =
         drivingUseCases
             .observeRemainingFuelThreshold()
@@ -280,6 +292,12 @@ internal class IracingWindowsNarratorViewModel(
                         enabledStates = mergedEnabledStates.value,
                         sustainedDurationSeconds = sustainedDurationSeconds.value,
                         observedAtMs = observedAtMs,
+                        skipFirstLap = skipFirstLap.value,
+                        currentLap =
+                            latestTelemetry
+                                ?.takeIf {
+                                    observedAtMs - latestTelemetryReceivedAtMs <= NARRATOR_CURRENT_VALUE_MAX_AGE_MS
+                                }?.lap,
                     )
                 vehicleApproachState = decision.state
                 eventProcessor.processVehicleApproach(

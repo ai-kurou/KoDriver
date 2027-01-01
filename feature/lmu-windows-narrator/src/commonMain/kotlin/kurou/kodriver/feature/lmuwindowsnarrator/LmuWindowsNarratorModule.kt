@@ -27,6 +27,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatur
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearRemainingUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsCheckeredFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsClassCarGapUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingUseCase
@@ -263,6 +264,7 @@ public val lmuWindowsNarratorModule: Module =
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsBlueFlagReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsRedFlagReadoutTextUseCase(get()) }
+        factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsCheckeredFlagReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) {
             ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase(get())
@@ -299,6 +301,7 @@ public val lmuWindowsNarratorModule: Module =
                                 blue = get(named(Simulator.LmuWindows.id)),
                                 fullCourseYellow = get(named(Simulator.LmuWindows.id)),
                                 red = get(named(Simulator.LmuWindows.id)),
+                                checkered = get(named(Simulator.LmuWindows.id)),
                             ),
                         vehicleApproach =
                             LmuWindowsVehicleApproachReadoutTextUseCases(

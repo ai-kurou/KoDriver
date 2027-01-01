@@ -61,7 +61,6 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_engine_warnings_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_ffb_output_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_fuel_laps_hint
-import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_kpa_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laps_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laptime_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_laptime_insert
@@ -70,6 +69,7 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_percent_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_points_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_points_insert
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_psi_insert
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_set_missing
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_set_title
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_text_blank
@@ -81,8 +81,8 @@ import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_rea
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_virtual_energy_laps_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_celsius_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_insert
-import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_kpa_hint
 import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_percent_hint
+import kurou.kodriver.feature.manualreadoutdetail.generated.resources.manual_readout_wheel_psi_hint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -300,7 +300,7 @@ private fun ManualReadoutValueKind.readsWheel(): Boolean =
     when (this) {
         ManualReadoutValueKind.WHEEL_PERCENT,
         ManualReadoutValueKind.WHEEL_CELSIUS,
-        ManualReadoutValueKind.WHEEL_KPA,
+        ManualReadoutValueKind.WHEEL_PSI,
         -> true
 
         ManualReadoutValueKind.PERCENT,
@@ -326,7 +326,7 @@ private fun ManualReadoutValueKind.insertLabelResource(): StringResource =
 
         ManualReadoutValueKind.WHEEL_CELSIUS -> Res.string.manual_readout_celsius_insert
 
-        ManualReadoutValueKind.WHEEL_KPA -> Res.string.manual_readout_kpa_insert
+        ManualReadoutValueKind.WHEEL_PSI -> Res.string.manual_readout_psi_insert
 
         ManualReadoutValueKind.LAP_TIME -> Res.string.manual_readout_laptime_insert
 
@@ -352,7 +352,7 @@ private fun ManualReadoutValueKind.hintResource(): StringResource =
         ManualReadoutValueKind.PERCENT -> Res.string.manual_readout_percent_hint
         ManualReadoutValueKind.WHEEL_PERCENT -> Res.string.manual_readout_wheel_percent_hint
         ManualReadoutValueKind.WHEEL_CELSIUS -> Res.string.manual_readout_wheel_celsius_hint
-        ManualReadoutValueKind.WHEEL_KPA -> Res.string.manual_readout_wheel_kpa_hint
+        ManualReadoutValueKind.WHEEL_PSI -> Res.string.manual_readout_wheel_psi_hint
         ManualReadoutValueKind.LAP_TIME -> Res.string.manual_readout_laptime_hint
         ManualReadoutValueKind.LAPS_FUEL -> Res.string.manual_readout_fuel_laps_hint
         ManualReadoutValueKind.LAPS_VIRTUAL_ENERGY -> Res.string.manual_readout_virtual_energy_laps_hint

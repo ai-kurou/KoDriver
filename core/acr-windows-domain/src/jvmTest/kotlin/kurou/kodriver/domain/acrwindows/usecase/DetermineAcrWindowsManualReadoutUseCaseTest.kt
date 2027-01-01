@@ -32,7 +32,7 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
         val set = ManualReadoutSet(id = "set", itemKeys = listOf(key, pressureKey))
 
         assertEquals(
-            "フロントレフトのブレーキ温度は300℃、フロントライトのタイヤ空気圧は200キロパスカル",
+            "フロントレフトのブレーキ温度は300℃、フロントライトのタイヤ空気圧は28.9PSI",
             text(set, vehicle(300f, pressures = listOf(230.0, 199.6, Double.NaN))),
         )
         assertEquals(
@@ -40,9 +40,9 @@ class DetermineAcrWindowsManualReadoutUseCaseTest {
             text(set.copy(itemKeys = listOf(pressureKey)), vehicle(300f, pressures = listOf(Double.NaN))),
         )
         assertEquals(
-            "今はフロントレフト210kPa",
+            "今はフロントレフト30.5psi",
             text(
-                set.copy(itemKeys = listOf(pressureKey), itemTexts = mapOf(pressureKey to "今は{wheel}{kpa}kPa")),
+                set.copy(itemKeys = listOf(pressureKey), itemTexts = mapOf(pressureKey to "今は{wheel}{kpa}psi")),
                 vehicle(pressures = listOf(210.0)),
             ),
         )

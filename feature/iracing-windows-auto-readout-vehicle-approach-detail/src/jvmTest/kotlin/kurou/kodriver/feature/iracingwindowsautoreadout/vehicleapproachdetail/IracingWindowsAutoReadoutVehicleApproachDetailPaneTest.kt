@@ -40,6 +40,7 @@ class IracingWindowsAutoReadoutVehicleApproachDetailPaneTest {
             MaterialTheme {
                 IracingWindowsAutoReadoutVehicleApproachDetailPaneContent(
                     uiState = uiState,
+                    onSkipFirstLapChanged = { events += "skip $it" },
                     onStartReadoutEnabledChanged = { events += "start $it" },
                     onSustainedReadoutEnabledChanged = { events += "sustained $it" },
                     onSustainedDurationSecondsChanged = { events += "duration $it" },
@@ -67,6 +68,7 @@ class IracingWindowsAutoReadoutVehicleApproachDetailPaneTest {
         uiState = uiState.copy(sustainedDurationSeconds = 8)
         setContent()
 
+        rule.onNode(hasContentDescription("フォーメーションラップ・1周目スキップ")).performScrollTo().performClick()
         rule.onNode(hasText("接近開始時の読み上げ")).performScrollTo().performClick()
         rule.onNode(hasText("接近継続時の読み上げ")).performScrollTo().performClick()
         rule
@@ -75,7 +77,7 @@ class IracingWindowsAutoReadoutVehicleApproachDetailPaneTest {
             .performSemanticsAction(SemanticsActions.SetProgress) { it(5f) }
         rule.onAllNodesWithContentDescription("デフォルトに戻す")[5].performScrollTo().performClick()
 
-        assertEquals(listOf<Any>("start false", "sustained true", "duration 5", "duration reset"), events)
+        assertEquals(listOf<Any>("skip false", "start false", "sustained true", "duration 5", "duration reset"), events)
     }
 
     @Test

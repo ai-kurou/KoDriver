@@ -14,6 +14,7 @@ import kurou.kodriver.domain.engine.DebugReadoutText
 import kurou.kodriver.domain.engine.LmuWindowsBlueFlag
 import kurou.kodriver.domain.engine.LmuWindowsBrakeOverheat
 import kurou.kodriver.domain.engine.LmuWindowsBrakeWearLow
+import kurou.kodriver.domain.engine.LmuWindowsCheckeredFlag
 import kurou.kodriver.domain.engine.LmuWindowsFfbClipping
 import kurou.kodriver.domain.engine.LmuWindowsFullCourseYellow
 import kurou.kodriver.domain.engine.LmuWindowsManualReadoutText
@@ -34,6 +35,7 @@ import kurou.kodriver.domain.lmuwindows.model.PitTimingSource
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsCheckeredFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsMyBestLapReadoutTextUseCase
@@ -82,6 +84,7 @@ class LmuWindowsReadoutTextSpeakerTest {
     private val observeBlue: ObserveLmuWindowsBlueFlagReadoutTextUseCase = mockk()
     private val observeFullCourseYellow: ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase = mockk()
     private val observeRed: ObserveLmuWindowsRedFlagReadoutTextUseCase = mockk()
+    private val observeCheckered: ObserveLmuWindowsCheckeredFlagReadoutTextUseCase = mockk()
     private val observeLeft: ObserveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase = mockk()
     private val observeRight: ObserveLmuWindowsVehicleApproachStartRightReadoutTextUseCase = mockk()
     private val observeSustainedLeft: ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase = mockk()
@@ -121,6 +124,7 @@ class LmuWindowsReadoutTextSpeakerTest {
                             blue = observeBlue,
                             fullCourseYellow = observeFullCourseYellow,
                             red = observeRed,
+                            checkered = observeCheckered,
                         ),
                     vehicleApproach =
                         LmuWindowsVehicleApproachReadoutTextUseCases(
@@ -366,6 +370,7 @@ class LmuWindowsReadoutTextSpeakerTest {
             observeBlue,
             observeFullCourseYellow,
             observeRed,
+            observeCheckered,
             observeLeft,
             observeRight,
             observeSustainedLeft,
@@ -424,6 +429,13 @@ class LmuWindowsReadoutTextSpeakerTest {
                     expected = "赤旗、停止",
                     stub = { every { observeRed() } returns flowOf(it) },
                     verifyObserved = { verify(exactly = 2) { observeRed() } },
+                ),
+                SpeakCase(
+                    event = LmuWindowsCheckeredFlag(),
+                    template = "チェッカー、完走",
+                    expected = "チェッカー、完走",
+                    stub = { every { observeCheckered() } returns flowOf(it) },
+                    verifyObserved = { verify(exactly = 2) { observeCheckered() } },
                 ),
                 SpeakCase(
                     event = LmuWindowsOverheating(),

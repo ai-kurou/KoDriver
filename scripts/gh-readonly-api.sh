@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# 夜間調査から GitHub API を読み取るためのラッパー。
+# 許可ルールで `gh api` を直接許可すると -f / -X などで書き込みもできてしまうため、
+# 対象のエンドポイントと引数を限定し、常に GET で実行する。
+# 使い方: ./scripts/gh-readonly-api.sh <エンドポイント> [--paginate] [--jq <式>]
+set -euo pipefail
+
+reject() {
+  echo "gh-readonly-api: $*" >&2
+  exit 2
+}
+
+[ "$#" -ge 1 ] || reject "エンドポイントを指定してください。"
+endpoint="$1"
+shift
+
+pattern='^repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(actions/runs|security-advisories)(/[A-Za-z0-9_-]+)*([?][A-Za-z0-9_.=&-]*)?$'
+[[ "${endpoint}" =~ ${pattern} ]] || reject "許可していないエンドポイントです: ${endpoint}"
+[[ "${endpoint}" != *..* ]] || reject "許可していないエンドポイントです: ${endpoint}"
+
+args=(--method GET "${endpoint}")
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --paginate)
+      args+=(--paginate)
+      shift
+      ;;
+    --jq)
+      [ "$#" -ge 2 ] || reject "--jq の式がありません。"
+      # jq の env / $ENV は環境変数を読めるため拒否する。
+      [[ ! "$2" =~ (^|[^A-Za-z0-9_.])(env|ENV)($|[^A-Za-z0-9_]) ]] || reject "--jq で env は使えません。"
+      args+=(--jq "$2")
+      shift 2
+      ;;
+    *) reject "許可していない引数です: $1" ;;
+  esac
+done
+
+exec gh api "${args[@]}"

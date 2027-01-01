@@ -2,15 +2,22 @@ package kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kurou.kodriver.core.designsystem.DetailPaneBodyText
@@ -20,6 +27,7 @@ import kurou.kodriver.core.designsystem.DetailPaneSubtitle
 import kurou.kodriver.core.designsystem.HelpIconButton
 import kurou.kodriver.core.designsystem.KoDriverScrollableColumn
 import kurou.kodriver.core.designsystem.KoDriverSpacing
+import kurou.kodriver.core.designsystem.KoDriverSwitch
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.core.designsystem.PendingReadoutTextField
 import kurou.kodriver.core.designsystem.ThresholdSlider
@@ -37,6 +45,8 @@ import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.ge
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_left_label
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_left_right_label
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_right_label
+import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_skip_first_lap_subtitle
+import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_skip_first_lap_switch_content_description
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_start_readout_switch_label
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_sustained_duration_label
 import kurou.kodriver.feature.iracingwindowsautoreadout.vehicleapproachdetail.generated.resources.vehicle_approach_sustained_readout_switch_label
@@ -67,6 +77,7 @@ public fun IracingWindowsAutoReadoutVehicleApproachDetailPane(modifier: Modifier
     }
     IracingWindowsAutoReadoutVehicleApproachDetailPaneContent(
         uiState = uiState,
+        onSkipFirstLapChanged = viewModel::onSkipFirstLapChanged,
         onStartReadoutEnabledChanged = viewModel::onStartReadoutEnabledChanged,
         onSustainedReadoutEnabledChanged = viewModel::onSustainedReadoutEnabledChanged,
         onSustainedDurationSecondsChanged = viewModel::onSustainedDurationSecondsChanged,
@@ -82,6 +93,7 @@ public fun IracingWindowsAutoReadoutVehicleApproachDetailPane(modifier: Modifier
 internal fun IracingWindowsAutoReadoutVehicleApproachDetailPaneContent(
     uiState: IracingWindowsAutoReadoutVehicleApproachDetailUiState,
     modifier: Modifier = Modifier,
+    onSkipFirstLapChanged: (Boolean) -> Unit = {},
     onStartReadoutEnabledChanged: (Boolean) -> Unit = {},
     onSustainedReadoutEnabledChanged: (Boolean) -> Unit = {},
     onSustainedDurationSecondsChanged: (Int) -> Unit = {},
@@ -131,6 +143,29 @@ internal fun IracingWindowsAutoReadoutVehicleApproachDetailPaneContent(
                 )
             },
         )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+                Modifier.fillMaxWidth().padding(
+                    horizontal = KoDriverSpacing.large,
+                    vertical = KoDriverSpacing.extraSmall,
+                ),
+        ) {
+            Text(
+                text = stringResource(Res.string.vehicle_approach_skip_first_lap_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(KoDriverSpacing.large))
+            val skipFirstLapSwitchDescription =
+                stringResource(Res.string.vehicle_approach_skip_first_lap_switch_content_description)
+            KoDriverSwitch(
+                checked = uiState.skipFirstLap,
+                onCheckedChange = onSkipFirstLapChanged,
+                modifier = Modifier.semantics { contentDescription = skipFirstLapSwitchDescription },
+            )
+        }
         DetailPaneCard(
             title = stringResource(Res.string.vehicle_approach_start_readout_switch_label),
             checked = uiState.startReadoutEnabled,

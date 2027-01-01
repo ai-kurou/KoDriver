@@ -41,9 +41,9 @@ class DetermineAcrWindowsTyrePressureReadoutUseCaseTest {
                 Triple(decision.state.tyrePressureLow, decision.state.tyrePressureHigh, decision.events)
             }
 
-        val low = AcrWindowsTyrePressureLow(180, WheelIndex.FRONT_LEFT)
-        val lower = AcrWindowsTyrePressureLow(170, WheelIndex.FRONT_LEFT)
-        val high = AcrWindowsTyrePressureHigh(240, WheelIndex.FRONT_RIGHT)
+        val low = AcrWindowsTyrePressureLow(PressureKpa(180.0), WheelIndex.FRONT_LEFT)
+        val lower = AcrWindowsTyrePressureLow(PressureKpa(170.4), WheelIndex.FRONT_LEFT)
+        val high = AcrWindowsTyrePressureHigh(PressureKpa(240.0), WheelIndex.FRONT_RIGHT)
         assertEquals(
             listOf(
                 Triple(false, false, emptyList()),
@@ -57,10 +57,16 @@ class DetermineAcrWindowsTyrePressureReadoutUseCaseTest {
             ),
             results,
         )
-        assertEquals("タイヤ空気圧低下 フロントレフト 180キロパスカル", low.narratedText)
-        assertEquals("タイヤ空気圧上昇 フロントライト 240キロパスカル", high.narratedText)
-        assertEquals(AcrWindowsTyrePressureLow(180, WheelIndex.FRONT_LEFT, "低い"), low.withResolvedText("低い"))
-        assertEquals(AcrWindowsTyrePressureHigh(240, WheelIndex.FRONT_RIGHT, "高い"), high.withResolvedText("高い"))
+        assertEquals("タイヤ空気圧低下 フロントレフト 26.1PSI", low.narratedText)
+        assertEquals("タイヤ空気圧上昇 フロントライト 34.8PSI", high.narratedText)
+        assertEquals(
+            AcrWindowsTyrePressureLow(PressureKpa(180.0), WheelIndex.FRONT_LEFT, "低い"),
+            low.withResolvedText("低い"),
+        )
+        assertEquals(
+            AcrWindowsTyrePressureHigh(PressureKpa(240.0), WheelIndex.FRONT_RIGHT, "高い"),
+            high.withResolvedText("高い"),
+        )
     }
 
     @Test

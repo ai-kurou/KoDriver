@@ -25,14 +25,15 @@ import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_REA
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_MAX
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_MIN
-import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_KPA_PLACEHOLDER
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MAX
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MIN
+import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_PSI_PLACEHOLDER
 import kurou.kodriver.domain.acrwindows.model.ACR_WINDOWS_TYRE_PRESSURE_WHEEL_PLACEHOLDER
 import kurou.kodriver.domain.acrwindows.model.findUnknownAcrWindowsTyrePressureWarningReadoutPlaceholders
 import kurou.kodriver.domain.model.READOUT_CUSTOM_TEXT_MAX_LENGTH
+import kurou.kodriver.domain.model.psi
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.Res
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_description
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_high_card_title
@@ -42,8 +43,6 @@ import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_high_threshold_description
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_high_threshold_reset
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_high_threshold_subtitle
-import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_kpa_insert
-import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_kpa_placeholder_hint
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_low_card_title
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_low_text_label
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_low_text_preview
@@ -51,6 +50,8 @@ import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_low_threshold_description
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_low_threshold_reset
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_low_threshold_subtitle
+import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_psi_insert
+import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_psi_placeholder_hint
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_text_preview_unavailable
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_text_selected_icon
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_text_supporting
@@ -59,15 +60,14 @@ import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated
 import kurou.kodriver.feature.acrwindowsautoreadout.tyrepressuredetail.generated.resources.tyre_pressure_wheel_insert
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.math.roundToInt
 
 /** 低下警告・上昇警告の片方の操作。 */
 internal data class TyrePressureWarningActions(
     val onEnabledChanged: (Boolean) -> Unit = {},
-    val onThresholdChanged: (Int) -> Unit = {},
+    val onThresholdChanged: (Float) -> Unit = {},
     val onThresholdReset: () -> Unit = {},
     val onTextChanged: (String) -> Unit = {},
-    val onPreviewClicked: (String, Int) -> Unit = { _, _ -> },
+    val onPreviewClicked: (String, Float) -> Unit = { _, _ -> },
 )
 
 /** 低下警告・上昇警告で異なる表示内容と閾値の範囲。 */
@@ -138,9 +138,9 @@ internal fun AcrWindowsAutoReadoutTyrePressureDetailPaneContent(
                     thresholdSubtitle = stringResource(Res.string.tyre_pressure_low_threshold_subtitle),
                     thresholdDescription = stringResource(Res.string.tyre_pressure_low_threshold_description),
                     thresholdReset = stringResource(Res.string.tyre_pressure_low_threshold_reset),
-                    thresholdMin = ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MIN.value.toFloat(),
-                    thresholdMax = ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MAX.value.toFloat(),
-                    thresholdDefault = ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT.value.toFloat(),
+                    thresholdMin = ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MIN.psi.toFloat(),
+                    thresholdMax = ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_MAX.psi.toFloat(),
+                    thresholdDefault = ACR_WINDOWS_TYRE_PRESSURE_LOW_THRESHOLD_KPA_DEFAULT.psi.toFloat(),
                 ),
             isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
             actions = lowActions,
@@ -157,9 +157,9 @@ internal fun AcrWindowsAutoReadoutTyrePressureDetailPaneContent(
                     thresholdSubtitle = stringResource(Res.string.tyre_pressure_high_threshold_subtitle),
                     thresholdDescription = stringResource(Res.string.tyre_pressure_high_threshold_description),
                     thresholdReset = stringResource(Res.string.tyre_pressure_high_threshold_reset),
-                    thresholdMin = ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_MIN.value.toFloat(),
-                    thresholdMax = ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_MAX.value.toFloat(),
-                    thresholdDefault = ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT.value.toFloat(),
+                    thresholdMin = ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_MIN.psi.toFloat(),
+                    thresholdMax = ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_MAX.psi.toFloat(),
+                    thresholdDefault = ACR_WINDOWS_TYRE_PRESSURE_HIGH_THRESHOLD_KPA_DEFAULT.psi.toFloat(),
                 ),
             isTextToSpeechAvailable = uiState.isTextToSpeechAvailable,
             actions = highActions,
@@ -189,10 +189,10 @@ private fun TyrePressureWarningCard(
                     maxLength = READOUT_CUSTOM_TEXT_MAX_LENGTH,
                     isTextToSpeechAvailable = isTextToSpeechAvailable,
                     onTextChanged = actions.onTextChanged,
-                    onPreviewClick = { actions.onPreviewClicked(it, state.thresholdKpa) },
-                    placeholder = ACR_WINDOWS_TYRE_PRESSURE_KPA_PLACEHOLDER,
-                    insertLabel = stringResource(Res.string.tyre_pressure_kpa_insert),
-                    placeholderHint = stringResource(Res.string.tyre_pressure_kpa_placeholder_hint),
+                    onPreviewClick = { actions.onPreviewClicked(it, state.thresholdPsi) },
+                    placeholder = ACR_WINDOWS_TYRE_PRESSURE_PSI_PLACEHOLDER,
+                    insertLabel = stringResource(Res.string.tyre_pressure_psi_insert),
+                    placeholderHint = stringResource(Res.string.tyre_pressure_psi_placeholder_hint),
                     resetContentDescription = spec.textReset,
                     previewContentDescription = spec.textPreview,
                     selectedContentDescription = stringResource(Res.string.tyre_pressure_text_selected_icon),
@@ -214,13 +214,12 @@ private fun TyrePressureWarningCard(
                 )
                 HorizontalDivider(modifier = Modifier.padding(KoDriverSpacing.small))
                 DetailPaneSubtitle(text = spec.thresholdSubtitle)
-                DetailPaneBodyText(text = spec.thresholdDescription.formatSliderLabel(state.thresholdKpa))
+                DetailPaneBodyText(text = spec.thresholdDescription.formatSliderLabel(state.thresholdPsi))
                 ThresholdSlider(
-                    value = state.thresholdKpa.toFloat(),
+                    value = state.thresholdPsi,
                     valueRange = spec.thresholdMin..spec.thresholdMax,
-                    steps = (spec.thresholdMax - spec.thresholdMin).toInt() - 1,
-                    labelFormatter = { labelTemplate.formatSliderLabel(it.roundToInt()) },
-                    onValueChangeFinished = { actions.onThresholdChanged(it.roundToInt()) },
+                    labelFormatter = { labelTemplate.formatSliderLabel(it) },
+                    onValueChangeFinished = { actions.onThresholdChanged(it) },
                     defaultValue = spec.thresholdDefault,
                     onResetToDefault = actions.onThresholdReset,
                     resetContentDescription = spec.thresholdReset,

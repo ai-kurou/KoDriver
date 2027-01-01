@@ -21,9 +21,11 @@ import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleAppr
 import kurou.kodriver.domain.iracingwindows.repository.IracingWindowsVehicleApproachReadoutTextPreferencesRepository
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsVehicleApproachEnabledStateUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsVehicleApproachReadoutTextUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsVehicleApproachSkipFirstLapUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.SaveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.SpeechOptions
@@ -71,6 +73,8 @@ class IracingWindowsAutoReadoutVehicleApproachDetailViewModelTest {
                     SaveIracingWindowsVehicleApproachEnabledStateUseCase(repository),
                     ObserveIracingWindowsVehicleApproachSustainedDurationUseCase(repository),
                     SaveIracingWindowsVehicleApproachSustainedDurationUseCase(repository),
+                    ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase(repository),
+                    SaveIracingWindowsVehicleApproachSkipFirstLapUseCase(repository),
                 ),
             readoutTexts =
                 VehicleApproachReadoutTextUseCases(
@@ -86,6 +90,7 @@ class IracingWindowsAutoReadoutVehicleApproachDetailViewModelTest {
     private fun stubObservations() {
         every { repository.observeEnabledStates() } returns MutableStateFlow(emptyMap())
         every { repository.observeSustainedDurationSeconds() } returns flowOf(5)
+        every { repository.observeSkipFirstLap() } returns flowOf(false)
         VehicleApproachReadoutItem.entries.forEach {
             every { texts.observeText(it.textKey) } returns flowOf(it.name)
         }
@@ -95,6 +100,7 @@ class IracingWindowsAutoReadoutVehicleApproachDetailViewModelTest {
     private fun verifyObservations() {
         verify(exactly = 1) { repository.observeEnabledStates() }
         verify(exactly = 1) { repository.observeSustainedDurationSeconds() }
+        verify(exactly = 1) { repository.observeSkipFirstLap() }
         VehicleApproachReadoutItem.entries.forEach {
             verify(exactly = 1) { texts.observeText(it.textKey) }
         }
@@ -111,6 +117,7 @@ class IracingWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             assertEquals(
                 IracingWindowsAutoReadoutVehicleApproachDetailUiState(
                     sustainedDurationSeconds = 5,
+                    skipFirstLap = false,
                     texts = VehicleApproachReadoutItem.entries.associateWith { it.name },
                     isTextToSpeechAvailable = true,
                 ),
@@ -132,8 +139,10 @@ class IracingWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             } returns Unit
             coEvery { repository.saveSustainedDurationSeconds(9) } returns Unit
             coEvery { repository.saveSustainedDurationSeconds(7) } returns Unit
+            coEvery { repository.saveSkipFirstLap(true) } returns Unit
             val viewModel = createViewModel()
 
+            viewModel.onSkipFirstLapChanged(true)
             viewModel.onStartReadoutEnabledChanged(false)
             viewModel.onSustainedReadoutEnabledChanged(true)
             viewModel.onSustainedDurationSecondsChanged(9)
@@ -145,6 +154,7 @@ class IracingWindowsAutoReadoutVehicleApproachDetailViewModelTest {
             coVerify(exactly = 1) {
                 repository.saveEnabledState(IracingWindowsReadoutItemKey.VehicleApproach.Sustained, true)
             }
+            coVerify(exactly = 1) { repository.saveSkipFirstLap(true) }
             coVerify(exactly = 1) { repository.saveSustainedDurationSeconds(9) }
             coVerify(exactly = 1) { repository.saveSustainedDurationSeconds(7) }
             verifyObservations()

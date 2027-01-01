@@ -5,6 +5,7 @@ import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusData
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsStatusType
 import kurou.kodriver.domain.acrwindows.model.AcrWindowsVehicleData
 import kurou.kodriver.domain.model.CelsiusReading
+import kurou.kodriver.domain.model.KPA_PER_PSI
 import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.WheelIndex
 import java.nio.ByteBuffer
@@ -25,7 +26,6 @@ internal object AcrWindowsMapper {
     // ホイールごとの値は FL, FR, RL, RR の順に float が並ぶ（WheelIndex の宣言順と同じ）。
     private const val WHEEL_VALUE_STRIDE = 4
     private const val KELVIN_OFFSET = 273.15f
-    private const val KPA_PER_PSI = 6.894757
 
     // 生値は 0=R, 1=N, 2以上=前進ギア。
     private const val NEUTRAL_RAW_GEAR = 1

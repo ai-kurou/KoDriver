@@ -4,6 +4,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BLUE_FLAG_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_CHECKERED_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_FULL_COURSE_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_RED_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_SECTOR_YELLOW_FLAG_READOUT_TEXT_DEFAULT
@@ -16,4 +17,5 @@ internal data class FlagReadoutTextPreferences(
     @ProtoNumber(2) val blueFlagText: String = LMU_WINDOWS_BLUE_FLAG_READOUT_TEXT_DEFAULT,
     @ProtoNumber(3) val fullCourseYellowFlagText: String = LMU_WINDOWS_FULL_COURSE_YELLOW_FLAG_READOUT_TEXT_DEFAULT,
     @ProtoNumber(4) val redFlagText: String = LMU_WINDOWS_RED_FLAG_READOUT_TEXT_DEFAULT,
+    @ProtoNumber(9) val checkeredFlagText: String = LMU_WINDOWS_CHECKERED_FLAG_READOUT_TEXT_DEFAULT,
 )

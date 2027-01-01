@@ -67,6 +67,7 @@ import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsRemaini
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsStatusUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsTelemetryUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachEnabledStatesUseCase
+import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.iracingwindows.usecase.ObserveIracingWindowsVehicleApproachUseCase
 import kurou.kodriver.domain.manualreadout.model.ManualReadoutItemRequest
@@ -104,6 +105,8 @@ class IracingWindowsNarratorViewModelTest {
     private val observeVehicle: ObserveIracingWindowsVehicleApproachUseCase = mockk()
     private val observeVehicleStates: ObserveIracingWindowsVehicleApproachEnabledStatesUseCase = mockk()
     private val observeDuration: ObserveIracingWindowsVehicleApproachSustainedDurationUseCase = mockk()
+    private val observeSkipFirstLap: ObserveIracingWindowsVehicleApproachSkipFirstLapUseCase = mockk()
+    private val skipFirstLap = MutableStateFlow(true)
     private var nowMs = 1234L
     private val telemetry = MutableSharedFlow<IracingWindowsTelemetryData>()
     private val observeTelemetry: ObserveIracingWindowsTelemetryUseCase = mockk()
@@ -169,6 +172,7 @@ class IracingWindowsNarratorViewModelTest {
         every { observeVehicle() } returns vehicleApproaches
         every { observeVehicleStates() } returns vehicleStates
         every { observeDuration() } returns flowOf(4)
+        every { observeSkipFirstLap() } returns skipFirstLap
         every { observeListStates(Simulator.IracingWindows.id) } returns listStates
         every { observeListStates(Simulator.LmuWindows.id) } returns listStates
         every { observeOrder(Simulator.IracingWindows) } returns flowOf(order)
@@ -196,6 +200,7 @@ class IracingWindowsNarratorViewModelTest {
                     observeVehicleStates,
                     observeDuration,
                     DetermineIracingWindowsVehicleApproachReadoutUseCase(),
+                    observeSkipFirstLap,
                 ),
             drivingUseCases =
                 IracingWindowsDrivingUseCases(
@@ -443,6 +448,69 @@ class IracingWindowsNarratorViewModelTest {
             calls.forEach { (at, events) ->
                 coVerify(exactly = 1) { processor.processVehicleApproach(left, events, order, queue, at) }
             }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `1周目スキップは受信から5秒以内の周回番号で判定する`() =
+        runTest {
+            val right = IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CAR_RIGHT, true)
+            val none = IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CLEAR, true)
+            val start = IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.RIGHT)
+            val firstLap = IracingWindowsTelemetryData(0f, 0f, 0, 1, 0, 0f, -1f, 0f, 0f)
+            val calls = listOf(1000L to emptyList(), 1100L to emptyList(), 7000L to emptyList(), 7100L to listOf(start))
+            coEvery { processor.processMyBestLap(firstLap, emptyList(), order, queue, 500L) } just Runs
+            coEvery { processor.processRemainingFuel(firstLap, emptyList(), order, queue, 500L) } just Runs
+            coEvery { processor.processVehicleApproach(none, emptyList(), order, queue, 6900L) } just Runs
+            calls.forEach { (at, events) ->
+                coEvery { processor.processVehicleApproach(right, events, order, queue, at) } just Runs
+            }
+            createViewModel()
+
+            nowMs = 500L
+            telemetry.emit(firstLap)
+            calls.forEach { (at, _) ->
+                // テレメトリが5秒より古くなると周回番号が分からないので読み上げる。
+                if (at == 7000L) {
+                    nowMs = 6900L
+                    vehicleApproaches.emit(none)
+                }
+                nowMs = at
+                vehicleApproaches.emit(right)
+            }
+
+            coVerify(exactly = 1) { processor.processMyBestLap(firstLap, emptyList(), order, queue, 500L) }
+            coVerify(exactly = 1) { processor.processRemainingFuel(firstLap, emptyList(), order, queue, 500L) }
+            coVerify(exactly = 1) { processor.processVehicleApproach(none, emptyList(), order, queue, 6900L) }
+            calls.forEach { (at, events) ->
+                coVerify(exactly = 1) { processor.processVehicleApproach(right, events, order, queue, at) }
+            }
+            confirmVerified(processor)
+        }
+
+    @Test
+    fun `1周目スキップが無効なら1周目でも車両接近を読み上げる`() =
+        runTest {
+            val right = IracingWindowsVehicleApproachData(IracingWindowsCarLeftRight.CAR_RIGHT, true)
+            val start = IracingWindowsVehicleApproachSpeechEvent(IracingWindowsVehicleApproachReadoutTextKey.RIGHT)
+            val firstLap = IracingWindowsTelemetryData(0f, 0f, 0, 1, 0, 0f, -1f, 0f, 0f)
+            skipFirstLap.value = false
+            coEvery { processor.processMyBestLap(firstLap, emptyList(), order, queue, 1000L) } just Runs
+            coEvery { processor.processRemainingFuel(firstLap, emptyList(), order, queue, 1000L) } just Runs
+            coEvery { processor.processVehicleApproach(right, emptyList(), order, queue, 1000L) } just Runs
+            coEvery { processor.processVehicleApproach(right, listOf(start), order, queue, 1100L) } just Runs
+            createViewModel()
+
+            nowMs = 1000L
+            telemetry.emit(firstLap)
+            vehicleApproaches.emit(right)
+            nowMs = 1100L
+            vehicleApproaches.emit(right)
+
+            coVerify(exactly = 1) { processor.processMyBestLap(firstLap, emptyList(), order, queue, 1000L) }
+            coVerify(exactly = 1) { processor.processRemainingFuel(firstLap, emptyList(), order, queue, 1000L) }
+            coVerify(exactly = 1) { processor.processVehicleApproach(right, emptyList(), order, queue, 1000L) }
+            coVerify(exactly = 1) { processor.processVehicleApproach(right, listOf(start), order, queue, 1100L) }
             confirmVerified(processor)
         }
 

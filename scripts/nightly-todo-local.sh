@@ -158,10 +158,9 @@ QIITA_FILE="${WORKTREE_DIR}/build/nightly-todo/qiita.tsv"
 mkdir -p "$(dirname "${QIITA_FILE}")"
 fetch_qiita "${QIITA_FILE}"
 
-allowed_tools="Read,Grep,Glob,WebSearch,WebFetch,Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh run list:*),Bash(gh api repos/*/actions/runs*)"
+allowed_tools="Read,Grep,Glob,WebSearch,WebFetch,Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gh pr view:*),Bash(gh run list:*),Bash(./scripts/gh-readonly-api.sh:*)"
 case "${JST_WEEKDAY}" in
   Wednesday) allowed_tools+=",Bash(./gradlew detekt:*),Bash(./gradlew ktlintCheck:*)" ;;
-  Thursday) allowed_tools+=",Bash(gh api repos/*/security-advisories*)" ;;
 esac
 
 prompt="$(cat <<PROMPT
@@ -174,7 +173,8 @@ Qiitaの記事一覧は取得済みです。APIをWebFetchせず、${QIITA_FILE}
 Gradleの通常のビルド成果物・レポート生成は許可されていますが、ソースや設定の変更・自動整形は行いません。
 Gradleコマンドは run_in_background を使わずフォアグラウンドで実行し、Bashのtimeoutには上限の600000を指定してください。
 MonitorやoutputファイルのcatによるポーリングはdontAsk環境で拒否されるため行わないでください。
-Bashは許可されたghコマンドとGradleコマンドだけを使い、find・xargs・ls・cat・tail等やパイプ・リダイレクトは使いません。
+GitHub APIは gh api を直接使わず、./scripts/gh-readonly-api.sh <エンドポイント> [--paginate] [--jq <式>] を使ってください（Actionsの実行履歴とsecurity-advisoriesのみ取得できます）。
+Bashは許可されたghコマンドと ./scripts/gh-readonly-api.sh とGradleコマンドだけを使い、find・xargs・ls・cat・tail等やパイプ・リダイレクトは使いません。
 Bashでは セミコロン・アンパサンド2つ・縦線2つによる連結や、コマンド置換（ドル記号と丸括弧、またはバッククォート）を使いません。ghコマンドには --repo を付けず、1コマンドずつ単体で実行してください（リポジトリはチェックアウトから自動判定されます）。モジュール数の比較などファイル内容の確認はGrep・Read・Globで行い、Bashのgrep・cat・sedは使わないでください。
 Bashが拒否された場合は別のツールで代替し、調査を続けて、最後は必ず構造化出力を返してください。
 ファイルの探索・閲覧にはGlob・Grep・Readを使ってください。Gradleコマンドは指定どおり実行し、出力の加工（パイプ）はせず、必要なら--console=plainのみ付けてください。
@@ -206,6 +206,15 @@ claude -p "${prompt}" \
   --output-format json --json-schema "${schema}" \
   > "${DIAG_DIR}/response.json" 2> "${DIAG_DIR}/stderr.log" || exit_code=$?
 log "Claude Code CLI が終了しました（exit code: ${exit_code}）"
+
+# dontAsk では拒否されても調査が続くため、拒否内容を記録して許可ルールの見直しに使う（拒否だけでは失敗にしない）。
+if denials="$(jq -r '.permission_denials // [] | select(length > 0)
+  | "ツールの権限拒否: \(length)件", (.[] | "  \(.tool_name): \(.tool_input | tostring | .[0:500])")' \
+  "${DIAG_DIR}/response.json")"; then
+  [ -z "${denials}" ] || log "${denials}"
+else
+  log "ツールの権限拒否を確認できませんでした。"
+fi
 
 if [ "${exit_code}" -ne 0 ] || ! jq -e -s '
   length == 1 and (.[0] | type == "object" and .type == "result" and .subtype == "success" and .is_error == false

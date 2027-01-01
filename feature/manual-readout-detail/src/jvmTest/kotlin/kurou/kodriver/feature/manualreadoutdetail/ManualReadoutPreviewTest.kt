@@ -86,8 +86,8 @@ class ManualReadoutPreviewTest {
                 "ACRタイヤ空気圧",
                 Simulator.AcrWindows,
                 AcrWindowsReadoutItemKey.TyrePressure.Root.value,
-                "フロントレフトのタイヤ空気圧は190キロパスカル",
-                listOf("{wheel}空気圧{kpa} {other}" to "フロントレフト空気圧190 {other}"),
+                "フロントレフトのタイヤ空気圧は27.5PSI",
+                listOf("{wheel}空気圧{kpa} {other}" to "フロントレフト空気圧27.5 {other}"),
             ),
             PreviewCase(
                 "ACE前後車ギャップ",

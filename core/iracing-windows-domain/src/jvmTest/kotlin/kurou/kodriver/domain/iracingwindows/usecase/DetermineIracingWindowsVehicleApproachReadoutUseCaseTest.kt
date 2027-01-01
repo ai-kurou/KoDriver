@@ -9,6 +9,7 @@ import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight.OFF
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight.TWO_CARS_LEFT
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight.TWO_CARS_RIGHT
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsCarLeftRight.UNKNOWN
+import kurou.kodriver.domain.iracingwindows.model.IracingWindowsSessionState
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachData
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey
 import kurou.kodriver.domain.iracingwindows.model.IracingWindowsVehicleApproachReadoutTextKey.LEFT
@@ -40,6 +41,9 @@ class DetermineIracingWindowsVehicleApproachReadoutUseCaseTest {
         enabledStates: Map<ReadoutItemKey, Boolean> = allEnabled,
         offTrackAt: Long? = null,
         fill: Boolean = true,
+        skipFirstLap: Boolean = false,
+        currentLap: Int? = null,
+        sessionState: IracingWindowsSessionState = IracingWindowsSessionState.RACING,
     ): List<Pair<Long, IracingWindowsVehicleApproachReadoutTextKey>> {
         var state = IracingWindowsVehicleApproachState()
         val samples =
@@ -53,14 +57,31 @@ class DetermineIracingWindowsVehicleApproachReadoutUseCaseTest {
             val decision =
                 useCase.determineVehicleApproach(
                     state = state,
-                    vehicleApproach = IracingWindowsVehicleApproachData(value, isOnTrack = time != offTrackAt),
+                    vehicleApproach = IracingWindowsVehicleApproachData(value, time != offTrackAt, sessionState),
                     enabledStates = enabledStates,
                     sustainedDurationSeconds = 7,
                     observedAtMs = time,
+                    skipFirstLap = skipFirstLap,
+                    currentLap = currentLap,
                 )
             state = decision.state
             decision.events.map { time to it.situation }
         }
+    }
+
+    @Test
+    fun `1周目スキップが有効ならフォーメーション中と1周目の接近と継続を読まない`() {
+        val inputs = arrayOf(0L to CAR_LEFT, 8_000L to CAR_LEFT)
+        val read = listOf(500L to LEFT, 7_000L to SUSTAINED_LEFT)
+        val none = emptyList<Pair<Long, IracingWindowsVehicleApproachReadoutTextKey>>()
+        val parade = IracingWindowsSessionState.PARADE_LAPS
+
+        assertEquals(none, run(*inputs, skipFirstLap = true, currentLap = 1))
+        assertEquals(none, run(*inputs, skipFirstLap = true, currentLap = 2, sessionState = parade))
+        assertEquals(none, run(*inputs, skipFirstLap = true, sessionState = parade))
+        assertEquals(read, run(*inputs, skipFirstLap = true, currentLap = 2))
+        assertEquals(read, run(*inputs, skipFirstLap = true))
+        assertEquals(read, run(*inputs, currentLap = 1, sessionState = parade))
     }
 
     @Test

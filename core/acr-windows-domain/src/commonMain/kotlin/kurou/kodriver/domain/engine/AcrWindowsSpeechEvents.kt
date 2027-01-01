@@ -10,6 +10,7 @@ import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsRemainingDistanceR
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsStageProgressReadoutText
 import kurou.kodriver.domain.acrwindows.model.formatAcrWindowsTyrePressureWarningReadoutText
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
+import kurou.kodriver.domain.model.PressureKpa
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.WheelIndex
 
@@ -35,26 +36,34 @@ public data class AcrWindowsBrakeOverheat(
 
 /** 判定時点の最低空気圧とその輪、解決済み本文を保持するタイヤ空気圧低下イベント。 */
 public data class AcrWindowsTyrePressureLow(
-    val kpa: Int,
+    val pressure: PressureKpa,
     val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.TyrePressure.Root
     override val narratedText: String =
-        formatAcrWindowsTyrePressureWarningReadoutText(ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT, wheel, kpa)
+        formatAcrWindowsTyrePressureWarningReadoutText(
+            ACR_WINDOWS_TYRE_PRESSURE_LOW_READOUT_TEXT_DEFAULT,
+            wheel,
+            pressure,
+        )
 
     override fun withResolvedText(text: String): AcrWindowsTyrePressureLow = copy(resolvedText = text)
 }
 
 /** 判定時点の最高空気圧とその輪、解決済み本文を保持するタイヤ空気圧上昇イベント。 */
 public data class AcrWindowsTyrePressureHigh(
-    val kpa: Int,
+    val pressure: PressureKpa,
     val wheel: WheelIndex,
     override val resolvedText: String? = null,
 ) : AcrWindowsSpeechEvent {
     override val readoutItemKey: ReadoutItemKey = AcrWindowsReadoutItemKey.TyrePressure.Root
     override val narratedText: String =
-        formatAcrWindowsTyrePressureWarningReadoutText(ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT, wheel, kpa)
+        formatAcrWindowsTyrePressureWarningReadoutText(
+            ACR_WINDOWS_TYRE_PRESSURE_HIGH_READOUT_TEXT_DEFAULT,
+            wheel,
+            pressure,
+        )
 
     override fun withResolvedText(text: String): AcrWindowsTyrePressureHigh = copy(resolvedText = text)
 }
