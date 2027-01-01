@@ -672,13 +672,16 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/ace_windows/brake_temperature") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(AceWindowsBrakeTemperatureData(tyreCarcassTemperatureData1.wheels))
+                    val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(AceWindowsBrakeTemperatureData(tyreCarcassTemperatureData1.wheels))
+                    val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
 
-                    val message =
-                        withTimeout(1_000) {
-                            (incoming.receive() as Frame.Text).readText()
-                        }
-                    assertEquals(TYRE_CARCASS_TEMPERATURE_JSON_1, message)
+                    assertEquals(TYRE_CARCASS_TEMPERATURE_JSON_1, first)
+                    assertEquals(TYRE_CARCASS_TEMPERATURE_JSON_1, second)
                 }
         }
 
@@ -758,12 +761,14 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/ace_windows/tyre_carcass_temperature") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(AceWindowsTyreCarcassTemperatureData(tyreCarcassTemperatureData1.wheels))
-                    repository.emit(AceWindowsTyreCarcassTemperatureData(tyreCarcassTemperatureData1.wheels))
-                    repository.emit(AceWindowsTyreCarcassTemperatureData(tyreCarcassTemperatureData2.wheels))
-
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(AceWindowsTyreCarcassTemperatureData(tyreCarcassTemperatureData1.wheels))
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
+                    repository.emit(AceWindowsTyreCarcassTemperatureData(tyreCarcassTemperatureData2.wheels))
                     val third = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals(TYRE_CARCASS_TEMPERATURE_JSON_1, first)
@@ -1525,12 +1530,14 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/ace_windows/fuel") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(aceFuelData1)
-                    repository.emit(aceFuelData1)
-                    repository.emit(aceFuelData2)
-
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(aceFuelData1)
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
+                    repository.emit(aceFuelData2)
                     val third = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals(ACE_FUEL_JSON_1, first)
@@ -1697,12 +1704,14 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/ace_windows/status") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(aceStatusData1)
-                    repository.emit(aceStatusData1)
-                    repository.emit(aceStatusData2)
-
                     val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    repository.emit(aceStatusData1)
                     val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
+                    repository.emit(aceStatusData2)
                     val third = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
 
                     assertEquals(ACE_STATUS_JSON_1, first)
@@ -1949,14 +1958,16 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/ace_windows/remaining_fuel_laps") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(aceRemainingFuelLapsData)
+                    val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
                     repository.emit(aceRemainingFuelLapsData)
+                    val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
 
-                    val message = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
-                    val repeatedMessage = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
-
-                    assertEquals(ACE_REMAINING_FUEL_LAPS_JSON, message)
-                    assertEquals(ACE_REMAINING_FUEL_LAPS_JSON, repeatedMessage)
+                    assertEquals(ACE_REMAINING_FUEL_LAPS_JSON, first)
+                    assertEquals(ACE_REMAINING_FUEL_LAPS_JSON, second)
                 }
         }
 
@@ -2033,14 +2044,16 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/ace_windows/car_gap") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(aceCarGapData)
+                    val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
                     repository.emit(aceCarGapData)
+                    val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
 
-                    val message = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
-                    val repeatedMessage = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
-
-                    assertEquals(ACE_GAP_JSON, message)
-                    assertEquals(ACE_GAP_JSON, repeatedMessage)
+                    assertEquals(ACE_GAP_JSON, first)
+                    assertEquals(ACE_GAP_JSON, second)
                 }
         }
 
@@ -2117,14 +2130,16 @@ class ApplicationTest {
                 .config {
                     install(WebSockets)
                 }.webSocket("/ws/ace_windows/overall_position") {
+                    val sendStarted = TimeSource.Monotonic.markNow()
                     repository.emit(aceOverallPositionData)
+                    val first = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
                     repository.emit(aceOverallPositionData)
+                    val second = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
+                    // 送信間隔の下限がルートに設定されていることを、2件目が届くまでの経過時間の下限で確かめる。
+                    assertTrue(sendStarted.elapsedNow() >= 100.milliseconds)
 
-                    val message = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
-                    val repeatedMessage = withTimeout(1_000) { (incoming.receive() as Frame.Text).readText() }
-
-                    assertEquals(ACE_OVERALL_POSITION_JSON, message)
-                    assertEquals(ACE_OVERALL_POSITION_JSON, repeatedMessage)
+                    assertEquals(ACE_OVERALL_POSITION_JSON, first)
+                    assertEquals(ACE_OVERALL_POSITION_JSON, second)
                 }
         }
 
