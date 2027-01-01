@@ -164,7 +164,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
    - **古い形式**（`curBufTickCount`・`curBuf` と全バッファの `tickCountBegin` が 0）: コピー後に `tickCount` が変わっていないことだけを確かめる。`tickCount` は書き込み完了後に更新されるため、コピーの途中で同じスロットへの次の書き込みが始まり、コピーの終了時点で終わっていない場合は検出できない。ただし同じスロットが再利用されるのは 3 tick（60 Hz で約 50 ms）ごとで、1 行（数 KB）のコピーはそれより桁違いに短いため、実用上はまれである。
    - `IRSDK_VER` は変わっていないので、形式の違いはバージョンではなく、これらの値が 0 かどうかで見分ける。
    - pyirsdk はコピーを取らず、フリーズしていない場合は 2 番目に新しいバッファを読んで書きかけを避ける。
-   - KoDriver は `tickCount` が最大のバッファを選び、読み取りの前後で `tickCount` を比べる方式で、`curBuf`・`tickCountBegin` は使っていない。
+   - KoDriver は共有メモリ全体をヒープへコピーしてから、`tickCount` が最大のバッファを読む。`curBuf`・`tickCountBegin` は使わず、コピーが書き込みと重なったかの確認もしていない（パーサの `IracingWindowsFrame.read` は前後の `tickCount` を比べるが、現在の Mapper は呼んでいない）。
 7. 必要な変数を名前で引き、**ローカルコピーの先頭からの `offset`**（配列なら `offset + 要素番号 × 型のサイズ`）で値を取り出す。共有メモリの `bufOffset + offset` を直接読むとコピーした意味がなくなり、書き込みと重なった値を読みうる。
 8. `sessionInfoUpdate` が前回から変わっていれば、セッション情報 YAML を読み直す。YAML もコピーの前後で `sessionInfoUpdate` を比べ、変わっていたら書き換えと重なったものとしてコピーし直す。
 
