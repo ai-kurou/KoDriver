@@ -7,6 +7,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kurou.kodriver.core.lmuwindowsdata.awaitPolls
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
 import kurou.kodriver.domain.lmuwindows.model.FinishStatus
 import kurou.kodriver.domain.lmuwindows.model.PrimaryFlag
@@ -71,7 +73,7 @@ class LmuWindowsFlagRepositoryImplTest {
             val emitCount = AtomicInteger(0)
 
             val job = launch { repo.flagStream().collect { emitCount.incrementAndGet() } }
-            delay(50)
+            awaitPolls(reader.readCount)
             job.cancelAndJoin()
 
             assertEquals(0, emitCount.get())
@@ -84,10 +86,10 @@ class LmuWindowsFlagRepositoryImplTest {
             val repo = LmuWindowsFlagRepositoryImpl(source = makeSource(reader))
 
             val job = launch { repo.flagStream().collect { } }
-            delay(50)
+            awaitPolls(reader.readCount, 1)
             job.cancelAndJoin()
             // WhileSubscribed が IO スレッドへ cancellation を伝播するまで待機
-            delay(100)
+            withTimeout(5_000) { while (!reader.closeCalled) delay(1) }
 
             assertTrue(reader.closeCalled)
         }

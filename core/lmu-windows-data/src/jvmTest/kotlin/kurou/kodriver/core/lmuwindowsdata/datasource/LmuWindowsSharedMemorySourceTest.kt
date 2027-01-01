@@ -9,10 +9,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kurou.kodriver.core.lmuwindowsdata.awaitPolls
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -64,7 +66,7 @@ class LmuWindowsSharedMemorySourceTest {
             withTimeout(5_000) {
                 while (emitCount == 0) delay(1)
             }
-            delay(10)
+            awaitPolls(reader.readCount)
             assertEquals(1, emitCount)
 
             reader.currentEt = 2.0
@@ -90,7 +92,7 @@ class LmuWindowsSharedMemorySourceTest {
                 }
             withTimeout(5_000) { while (emitCount == 0) delay(1) }
             reader.currentEt = 2.0
-            delay(10)
+            awaitPolls(reader.readCount)
             assertEquals(1, emitCount)
             reader.telemetryElapsedTime = 1.0
             withTimeout(5_000) { secondEmission.await() }
@@ -114,7 +116,7 @@ class LmuWindowsSharedMemorySourceTest {
                 }
             withTimeout(5_000) { while (emitCount == 0) delay(1) }
             reader.telemetryElapsedTime = 1.0
-            delay(10)
+            awaitPolls(reader.readCount)
             assertEquals(1, emitCount)
             reader.currentEt = 2.0
             withTimeout(5_000) { secondEmission.await() }
@@ -139,7 +141,7 @@ class LmuWindowsSharedMemorySourceTest {
                     }
                 }
             withTimeout(5_000) { while (emitCount == 0) delay(1) }
-            delay(10)
+            awaitPolls(reader.readCount)
             assertEquals(1, emitCount)
             reader.telemetryElapsedTime = 1.0
             withTimeout(5_000) { secondEmission.await() }
@@ -157,7 +159,7 @@ class LmuWindowsSharedMemorySourceTest {
             var emitCount = 0
 
             val job = launch { source.bufferFlow.collect { emitCount++ } }
-            delay(50)
+            awaitPolls(reader.openCount)
             job.cancelAndJoin()
 
             assertTrue(emitCount == 0)
@@ -170,10 +172,10 @@ class LmuWindowsSharedMemorySourceTest {
             val source = makeSource(reader)
 
             val job = launch { source.bufferFlow.collect { } }
-            delay(50)
+            awaitPolls(reader.readCount, 1)
             job.cancelAndJoin()
             // WhileSubscribed が IO スレッドへ cancellation を伝播するまで待機
-            delay(100)
+            withTimeout(5_000) { while (!reader.closeCalled) delay(1) }
 
             assertTrue(reader.closeCalled)
         }
@@ -292,18 +294,25 @@ private class FakeSharedMemoryReader(
     @Volatile
     var currentEt: Double = 0.0,
 ) : SharedMemoryReader {
+    val readCount = AtomicInteger()
+    val openCount = AtomicInteger()
+
     @Volatile
     var telemetryElapsedTime: Double = 0.0
     private var opened = initialOpen
+
+    @Volatile
     var closeCalled = false
 
     override fun open(): Boolean {
+        openCount.incrementAndGet()
         opened = openResult
         return openResult
     }
 
-    override fun readBuffer(): ByteBuffer? =
-        if (opened && !returnNullBuffer) {
+    override fun readBuffer(): ByteBuffer? {
+        readCount.incrementAndGet()
+        return if (opened && !returnNullBuffer) {
             ByteBuffer.allocate(200_000).order(ByteOrder.LITTLE_ENDIAN).also { buf ->
                 buf.putDouble(1700, currentEt)
                 buf.put(128_464, 1)
@@ -314,6 +323,7 @@ private class FakeSharedMemoryReader(
         } else {
             null
         }
+    }
 
     override fun isOpen(): Boolean = opened
 

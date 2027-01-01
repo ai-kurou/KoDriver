@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kurou.kodriver.core.lmuwindowsdata.awaitPolls
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
 import kurou.kodriver.core.windowssharedmemory.datasource.FakeWindowsSharedMemoryReader
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTelemetryData
@@ -201,7 +202,7 @@ class LmuWindowsRepositoryImplTest {
             val emitCount = AtomicInteger(0)
 
             val job = launch { repo.telemetryStream().collect { emitCount.incrementAndGet() } }
-            delay(50)
+            awaitPolls(fake.readCount)
             job.cancelAndJoin()
 
             assertEquals(0, emitCount.get())
@@ -223,7 +224,7 @@ class LmuWindowsRepositoryImplTest {
             val emitCount = AtomicInteger(0)
 
             val job = launch { repo.telemetryStream().collect { emitCount.incrementAndGet() } }
-            delay(50)
+            awaitPolls(fake.readCount)
             job.cancelAndJoin()
 
             assertEquals(0, emitCount.get())
@@ -233,14 +234,15 @@ class LmuWindowsRepositoryImplTest {
     fun `readBuffer が null の間は emit せずキャンセル時に close する`() =
         runBlocking {
             val fake = FakeWindowsSharedMemoryReader(initialOpen = true, returnNullBuffer = true, bufferSize = 135_000)
-            val repo = LmuWindowsRepositoryImpl(source = makeSource(fake, pollingIntervalMs = 1))
+            val source = makeSource(fake, pollingIntervalMs = 1, reconnectIntervalMs = 1)
+            val repo = LmuWindowsRepositoryImpl(source = source)
             var emitCount = 0
 
             val job = launch { repo.telemetryStream().collect { emitCount++ } }
-            delay(50)
+            awaitPolls(fake.readCount)
             job.cancelAndJoin()
             // WhileSubscribed が IO スレッドへ cancellation を伝播するまで待機
-            delay(100)
+            withTimeout(5_000) { while (!fake.closeCalled) delay(1) }
 
             assertEquals(0, emitCount)
             assertTrue(fake.closeCalled)
@@ -253,10 +255,10 @@ class LmuWindowsRepositoryImplTest {
             val repo = LmuWindowsRepositoryImpl(source = makeSource(fake, pollingIntervalMs = 1))
 
             val job = launch { repo.telemetryStream().collect { } }
-            delay(50)
+            awaitPolls(fake.readCount, 1)
             job.cancelAndJoin()
             // WhileSubscribed が IO スレッドへ cancellation を伝播するまで待機
-            delay(100)
+            withTimeout(5_000) { while (!fake.closeCalled) delay(1) }
 
             assertTrue(fake.closeCalled)
         }

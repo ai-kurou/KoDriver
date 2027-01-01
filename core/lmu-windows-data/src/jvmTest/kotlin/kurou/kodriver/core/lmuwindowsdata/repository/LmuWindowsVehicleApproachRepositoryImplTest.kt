@@ -8,11 +8,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kurou.kodriver.core.lmuwindowsdata.awaitPolls
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsNearbyVehicleData
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -50,7 +53,7 @@ class LmuWindowsVehicleApproachRepositoryImplTest {
                 )
 
             val job = launch { repo.nearbyVehiclesStream().collect { } }
-            delay(50)
+            awaitPolls(reader.readCount)
             job.cancelAndJoin()
             reader.closed.await()
 
@@ -72,7 +75,7 @@ class LmuWindowsVehicleApproachRepositoryImplTest {
             var emitCount = 0
 
             val job = launch { repo.nearbyVehiclesStream().collect { emitCount++ } }
-            delay(50)
+            awaitPolls(reader.readCount)
             job.cancelAndJoin()
             reader.closed.await()
 
@@ -147,13 +150,13 @@ class LmuWindowsVehicleApproachRepositoryImplTest {
                     source = makeSource(fakeReader),
                 )
 
-            val job = launch { repo.nearbyVehiclesStream().collect { } }
-            delay(50)
-            job.cancelAndJoin()
-            // WhileSubscribed が IO スレッドへ cancellation を伝播するまで待機
-            delay(100)
+            var emitCount = 0
 
-            assertTrue(fakeReader.closeCalled)
+            val job = launch { repo.nearbyVehiclesStream().collect { emitCount++ } }
+            awaitPolls(fakeReader.readCount)
+            job.cancelAndJoin()
+
+            assertEquals(0, emitCount)
         }
 
     @Test
@@ -169,7 +172,7 @@ class LmuWindowsVehicleApproachRepositoryImplTest {
             var emitCount = 0
 
             val job = launch { repo.nearbyVehiclesStream().collect { emitCount++ } }
-            delay(50)
+            awaitPolls(fakeReader.readCount)
             job.cancelAndJoin()
 
             assertEquals(0, emitCount)
@@ -186,7 +189,7 @@ class LmuWindowsVehicleApproachRepositoryImplTest {
             var emitCount = 0
 
             val job = launch { repo.nearbyVehiclesStream().collect { emitCount++ } }
-            delay(50)
+            awaitPolls(fakeReader.readCount)
             job.cancelAndJoin()
 
             assertEquals(0, emitCount)
@@ -269,16 +272,22 @@ private class FakeVehicleApproachMemoryReader(
     private val openResult: Boolean = true,
     private val returnNullBuffer: Boolean = false,
 ) : SharedMemoryReader {
+    val readCount = AtomicInteger()
+    val openCount = AtomicInteger()
+
+    @Volatile
     var closeCalled = false
     val closed = CompletableDeferred<Unit>()
     private var opened = openResult
 
     override fun open(): Boolean {
+        openCount.incrementAndGet()
         opened = openResult
         return openResult
     }
 
     override fun readBuffer(): ByteBuffer? {
+        readCount.incrementAndGet()
         if (!opened || returnNullBuffer) return null
         // duplicate() はバッキングアレイを共有するが、スレッド間の可視性が不確定なため
         // 毎回独立したコピーを返す

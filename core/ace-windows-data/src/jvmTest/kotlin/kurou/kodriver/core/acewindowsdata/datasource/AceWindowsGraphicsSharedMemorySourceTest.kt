@@ -9,9 +9,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kurou.kodriver.core.acewindowsdata.awaitPolls
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -83,7 +85,7 @@ class AceWindowsGraphicsSharedMemorySourceTest {
             withTimeout(5_000) {
                 while (emitCount == 0) delay(1)
             }
-            delay(10)
+            awaitPolls(reader.readCount)
             assertEquals(1, emitCount)
 
             reader.packetId = 2
@@ -101,7 +103,7 @@ class AceWindowsGraphicsSharedMemorySourceTest {
             var emitCount = 0
 
             val job = launch { source.bufferFlow.collect { emitCount++ } }
-            delay(50)
+            awaitPolls(reader.openCount)
             job.cancelAndJoin()
 
             assertTrue(emitCount == 0)
@@ -114,10 +116,10 @@ class AceWindowsGraphicsSharedMemorySourceTest {
             val source = makeSource(reader)
 
             val job = launch { source.bufferFlow.collect { } }
-            delay(50)
+            awaitPolls(reader.readCount, 1)
             job.cancelAndJoin()
             // WhileSubscribed が IO スレッドへ cancellation を伝播するまで待機
-            delay(100)
+            withTimeout(5_000) { while (!reader.closeCalled) delay(1) }
 
             assertTrue(reader.closeCalled)
         }
@@ -195,22 +197,29 @@ private class FakeSharedMemoryReader(
     @Volatile
     var packetId: Int = 0,
 ) : SharedMemoryReader {
+    val readCount = AtomicInteger()
+    val openCount = AtomicInteger()
     private var opened = initialOpen
+
+    @Volatile
     var closeCalled = false
 
     override fun open(): Boolean {
+        openCount.incrementAndGet()
         opened = openResult
         return openResult
     }
 
-    override fun readBuffer(): ByteBuffer? =
-        if (opened && !returnNullBuffer) {
+    override fun readBuffer(): ByteBuffer? {
+        readCount.incrementAndGet()
+        return if (opened && !returnNullBuffer) {
             ByteBuffer.allocate(8_192).order(ByteOrder.LITTLE_ENDIAN).also { buf ->
                 buf.putInt(0, packetId)
             }
         } else {
             null
         }
+    }
 
     override fun isOpen(): Boolean = opened
 
