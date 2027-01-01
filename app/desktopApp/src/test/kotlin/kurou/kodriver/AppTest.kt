@@ -639,7 +639,7 @@ class AppTest {
 
     @Test
     fun `ACE選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Assetto Corsa EVO（Windows版）", "前後車とのギャップ")
+        assertSpeechRecognitionGuide("Assetto Corsa EVO（Windows版）", "タイヤ熱")
     }
 
     @Test
@@ -663,9 +663,14 @@ class AppTest {
         waitUntilDisplayed("音声")
         clickItem("音声")
         waitUntilDisplayed("まずはこう呼びかけます")
-        rule
-            .onNodeWithTag("speech_recognition_list_pane")
-            .performScrollToNode(hasText(simulatorSpecificText, substring = true))
+        // 一覧の項目は非同期に届くため、項目が現れてスクロールできるまで再試行する。
+        rule.waitUntil(timeoutMillis = 5_000L) {
+            runCatching {
+                rule
+                    .onNodeWithTag("speech_recognition_list_pane")
+                    .performScrollToNode(hasText(simulatorSpecificText, substring = true))
+            }.isSuccess
+        }
         waitUntilDisplayed(simulatorSpecificText, substring = true)
         // 遅延リストの未表示の項目も確認できるよう、一覧全体をスクロールして探して見つからないことを確認する。
         absentTexts.forEach { absentText ->
