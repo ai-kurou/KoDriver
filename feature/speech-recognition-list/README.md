@@ -14,3 +14,6 @@
 ![Module Graph](../../docs/graphs/feature-speech-recognition-list.svg)
 <!-- MODULE-GRAPH-END -->
 - 呼びかけの案内カードの下に、音声認識の状態カード（状態・音量・認識結果・入力デバイス選択）を置くスロット `recognitionCard` を持つ。feature 同士は依存しないため、中身は `app:shared` が `:feature:speech-recognition` の `SpeechRecognitionSlots.card` を渡す。
+
+- 案内に出すのは「コドライバー」だけにする。「このドライバー」などの表記ゆれは内部で反応するが、案内には出さない。
+- 語句の定義先は各シミュレーターのドメインモジュールの `*ManualReadoutItemPhrases` で、手動読み上げと音声認識の照合で共有する。`ManualReadoutSimulatorSpec.itemPhrases` に載せ、registry から引く（詳細は [`core/speech-recognition-data/README.md`](../../core/speech-recognition-data/README.md)）。

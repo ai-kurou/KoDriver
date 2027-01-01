@@ -41,7 +41,7 @@ SimHubの Gran Turismo 7 テレメトリ設定を以下のように構成する�
 | Console IP | PS5のIPアドレス（例: `192.168.1.26`） |
 | Game telemetry UDP port | `33740` |
 | Forward UDP packets | 有効にする |
-| Forward先ポート | `33741`（複数のForward先を追加する場合も全て同じポート） |
+| Forward先ポート | `33741`（複数のForward先を追加する場合もすべて同じポート） |
 | Forward先IPアドレス | KoDriverを実行している端末のIPアドレスを追加する（複数追加可） |
 
 Forward先IPアドレスは、使用するKoDriverの種類に合わせて設定する。
