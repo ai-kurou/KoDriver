@@ -27,7 +27,7 @@ JVM 側は共有メモリ読み取り、Android 側は KoDriver サーバーの 
 ## 共有メモリ読み取り（JVM）
 
 - `NoOpIracingWindowsStatusRepository` / `NoOpIracingWindowsTelemetryRepository`（jvmAndroidMain）: 何も流さず未接続を返す。Windows 以外の JVM で使う。
-- `WebSocketIracingWindowsStatusRepository` / `WebSocketIracingWindowsTelemetryRepository`（androidMain）: `/ws/iracing_windows/status`・`/telemetry` を `:core:websocket-client` で受信する（ACR と同じ構成）。サーバー IP が未設定の間は何も流さない。Android は共有メモリを読まないため `isConnected()` は常に false で、接続状態はバナーのサーバー疎通で判定する。
+- `WebSocketIracingWindowsStatusRepository` / `WebSocketIracingWindowsTelemetryRepository`（androidMain）: `/ws/iracing_windows/status`・`/telemetry` を `:core:websocket-client` で受信する。サーバー IP が未設定の間は何も流さない。`/status` は全購読で1本の接続を共有する（購読がなくなると切断し、後からの購読には過去の値を流さない。処理の遅い購読は古い値から捨てる）。`/telemetry` は購読ごとに接続する。Android は共有メモリを読まないため `isConnected()` は常に false で、接続状態はバナーのサーバー疎通で判定する。
 - `iracingWindowsDataModule`（Koin）: 状態・テレメトリの Repository を登録する。両者は同じ `IracingWindowsSharedMemorySource` を共有し、共有メモリの読み取りを重複させない。Desktop の `Main.kt` で登録する。
 
 - `IracingWindowsSharedMemorySource`: `Local\IRSDKMemMapFileName` を `SharedMemoryPollingSource` でポーリングし、最新バッファの `tickCount` が変わるたびにバッファを配信する（変化判定は `IracingWindowsHeaderReader.latestTickCount`）。コピーの前後で最新バッファの `tickCount` と `tickCountBegin` を比べ（`isLatestBufferComplete`）、書き込みと重なったコピーは配信せず次のポーリングで読み直す。`sharedMappedFlow` で、変換を購読の数によらず1回にまとめる。
