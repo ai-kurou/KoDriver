@@ -73,6 +73,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class AppTest {
     companion object {
@@ -633,7 +634,7 @@ class AppTest {
 
     @Test
     fun `GT7選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Gran Turismo 7（PS5）", "タイヤの温度", absentText = "タイヤ熱")
+        assertSpeechRecognitionGuide("Gran Turismo 7（PS5）", "タイヤの温度", absentTexts = listOf("タイヤ熱", "バーチャルエネルギー残量"))
     }
 
     @Test
@@ -655,7 +656,7 @@ class AppTest {
     private fun assertSpeechRecognitionGuide(
         simulatorDisplayName: String,
         simulatorSpecificText: String,
-        absentText: String? = null,
+        absentTexts: List<String> = emptyList(),
     ) {
         setContent()
         selectSimulator(simulatorDisplayName)
@@ -666,7 +667,14 @@ class AppTest {
             .onNodeWithTag("speech_recognition_list_pane")
             .performScrollToNode(hasText(simulatorSpecificText, substring = true))
         waitUntilDisplayed(simulatorSpecificText, substring = true)
-        absentText?.let { rule.onNodeWithText(it, substring = true).assertDoesNotExist() }
+        // 遅延リストの未表示の項目も確認できるよう、一覧全体をスクロールして探して見つからないことを確認する。
+        absentTexts.forEach { absentText ->
+            assertFailsWith<AssertionError> {
+                rule
+                    .onNodeWithTag("speech_recognition_list_pane")
+                    .performScrollToNode(hasText(absentText, substring = true))
+            }
+        }
     }
 
     private fun assertManualReadoutAddSet(

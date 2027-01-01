@@ -26,6 +26,7 @@ import kurou.kodriver.domain.model.TextToSpeechUnavailableReason
 import kurou.kodriver.feature.otherlist.fakeOtherListModule
 import kurou.kodriver.feature.otherlist.fakeTextToSpeechRepository
 import org.junit.After
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -474,7 +475,7 @@ class MainActivityTest {
 
     @Test
     fun `GT7選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Gran Turismo 7（PS5）", "タイヤの温度", absentText = "タイヤ熱")
+        assertSpeechRecognitionGuide("Gran Turismo 7（PS5）", "タイヤの温度", absentTexts = listOf("タイヤ熱", "バーチャルエネルギー残量"))
     }
 
     @Test
@@ -496,7 +497,7 @@ class MainActivityTest {
     private fun assertSpeechRecognitionGuide(
         simulatorDisplayName: String,
         simulatorSpecificText: String,
-        absentText: String? = null,
+        absentTexts: List<String> = emptyList(),
     ) {
         launchActivity()
         selectSimulator(simulatorDisplayName)
@@ -507,7 +508,14 @@ class MainActivityTest {
             .onNodeWithTag("speech_recognition_list_pane")
             .performScrollToNode(hasText(simulatorSpecificText, substring = true))
         waitUntilDisplayed(simulatorSpecificText, substring = true)
-        absentText?.let { composeTestRule.onNodeWithText(it, substring = true).assertDoesNotExist() }
+        // 遅延リストの未表示の項目も確認できるよう、一覧全体をスクロールして探して見つからないことを確認する。
+        absentTexts.forEach { absentText ->
+            assertThrows(AssertionError::class.java) {
+                composeTestRule
+                    .onNodeWithTag("speech_recognition_list_pane")
+                    .performScrollToNode(hasText(absentText, substring = true))
+            }
+        }
     }
 
     private fun assertManualReadoutAddSet(
