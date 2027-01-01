@@ -227,6 +227,43 @@ class ManualReadoutHotkeyMenuScreenshotTest {
         }
 }
 
+/** 下端が撮影ウィンドウに収まらない画面を、最下部までスクロールして撮影する。 */
+class ManualReadoutSetDetailPaneBottomScreenshotTest {
+    init {
+        registerAllManualReadoutSimulators()
+    }
+
+    @Test
+    fun `タイヤ温度の文言欄と連結プレビュー`() =
+        screenshot(
+            listOf(
+                LmuWindowsReadoutItemKey.TyreTemperature.Root.value,
+                LmuWindowsReadoutItemKey.BrakeWear.Root.value,
+                LmuWindowsReadoutItemKey.TyreWear.Root.value,
+            ),
+            selected = true,
+            scrollToBottom = true,
+        )
+
+    @Test
+    fun `ブレーキ温度の文言欄と連結プレビュー`() =
+        screenshot(
+            listOf(
+                LmuWindowsReadoutItemKey.BrakeTemperature.Root.value,
+                LmuWindowsReadoutItemKey.BrakeWear.Root.value,
+                LmuWindowsReadoutItemKey.TyreWear.Root.value,
+            ),
+            selected = true,
+            scrollToBottom = true,
+        )
+
+    @Test
+    fun `空欄の文言`() {
+        val keys = lmuWindowsManualReadoutItemKeys()
+        screenshot(keys, selected = true, itemTexts = keys.associateWith { "" }, scrollToBottom = true)
+    }
+}
+
 class ManualReadoutSetDetailPaneAceScreenshotTest {
     init {
         registerAllManualReadoutSimulators()
