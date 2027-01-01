@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.autoreadoutlist
 
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import org.junit.Test
@@ -46,4 +47,13 @@ class AutoReadoutDetailPaneTyreBrakeBackgroundScreenshotTest {
 
     @Test
     fun `LMU ブレーキ摩耗 ダークテーマ`() = captureDetailPane(LmuWindowsReadoutItemKey.BrakeWear.Root, dark = true)
+
+    @Test
+    fun `ACE ブレーキ温度`() = captureDetailPane(AceWindowsReadoutItemKey.BrakeTemperature.Root, dark = false)
+
+    @Test
+    fun `ACR ブレーキ温度`() = captureDetailPane(AcrWindowsReadoutItemKey.BrakeTemperature.Root, dark = false)
+
+    @Test
+    fun `ACR タイヤ空気圧`() = captureDetailPane(AcrWindowsReadoutItemKey.TyrePressure.Root, dark = false)
 }

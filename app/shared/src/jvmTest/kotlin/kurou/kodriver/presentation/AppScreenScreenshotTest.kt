@@ -121,6 +121,29 @@ class AppScreenScreenshotTest {
         }
 
     @Test
+    fun `NavigationRail 音声タブ`() =
+        composeScreenshotTest {
+            setAppContent {
+                val bannerMessage = stringResource(Res.string.banner_simulator_disconnected)
+                Box(modifier = Modifier.requiredSize(720.dp, 640.dp)) {
+                    AppScreenContent(
+                        layoutType = NavigationSuiteType.NavigationRail,
+                        bannerUiState =
+                            ConnectionBannerUiState(
+                                status = ConnectionBannerStatus.DISCONNECTED,
+                                message = bannerMessage,
+                            ),
+                        hasAppUpdate = true,
+                        speechRecognitionContent = { Text("音声画面") },
+                    )
+                }
+            }
+            onNodeWithText("音声").performClick()
+            waitForIdle()
+            onRoot().captureRoboImage()
+        }
+
+    @Test
     fun `NavigationRail 手動読み上げタブ ホットキー警告バッジ`() =
         composeScreenshotTest {
             setAppContent {
@@ -285,6 +308,29 @@ class AppScreenScreenshotTest {
                 }
             }
             onNodeWithText("手動").performClick()
+            waitForIdle()
+            onRoot().captureRoboImage()
+        }
+
+    @Test
+    fun `NavigationBar 音声タブ`() =
+        composeScreenshotTest {
+            setAppContent {
+                val bannerMessage = stringResource(Res.string.banner_simulator_disconnected)
+                Box(modifier = Modifier.requiredSize(360.dp, 640.dp)) {
+                    AppScreenContent(
+                        layoutType = NavigationSuiteType.NavigationBar,
+                        bannerUiState =
+                            ConnectionBannerUiState(
+                                status = ConnectionBannerStatus.DISCONNECTED,
+                                message = bannerMessage,
+                            ),
+                        hasAppUpdate = true,
+                        speechRecognitionContent = { Text("音声画面") },
+                    )
+                }
+            }
+            onNodeWithText("音声").performClick()
             waitForIdle()
             onRoot().captureRoboImage()
         }

@@ -2,6 +2,7 @@ package kurou.kodriver.feature.autoreadoutlist
 
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import org.junit.Test
 
@@ -40,4 +41,10 @@ class AutoReadoutDetailPaneFuelBackgroundScreenshotTest {
 
     @Test
     fun `ACE 燃料残り周回数 ダークテーマ`() = captureDetailPane(AceWindowsReadoutItemKey.RemainingFuelLaps.Root, dark = true)
+
+    @Test
+    fun `iRacing 燃料残量`() = captureDetailPane(IracingWindowsReadoutItemKey.RemainingFuel.Root, dark = false)
+
+    @Test
+    fun `iRacing 燃料残り周回数`() = captureDetailPane(IracingWindowsReadoutItemKey.RemainingFuelLaps.Root, dark = false)
 }
