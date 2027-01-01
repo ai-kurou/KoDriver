@@ -46,7 +46,7 @@ class ObserveLmuWindowsFlagEnabledStatesUseCaseTest {
     private val repository: LmuWindowsFlagPreferencesRepository = mockk()
 
     @Test
-    fun `初期値はフラッグ4種のデフォルトtrueを返す`() =
+    fun `初期値はフラッグ5種のデフォルトtrueを返す`() =
         runTest {
             val repo = createLmuWindowsFlagPreferencesRepository(repository)
             val useCase = ObserveLmuWindowsFlagEnabledStatesUseCase(repo)
@@ -57,6 +57,7 @@ class ObserveLmuWindowsFlagEnabledStatesUseCaseTest {
                     LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
                     LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
                     LmuWindowsReadoutItemKey.Flag.RedFlag to true,
+                    LmuWindowsReadoutItemKey.Flag.CheckeredFlag to true,
                 ),
                 useCase().first(),
             )
@@ -78,6 +79,7 @@ class ObserveLmuWindowsFlagEnabledStatesUseCaseTest {
                     LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
                     LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
                     LmuWindowsReadoutItemKey.Flag.RedFlag to false,
+                    LmuWindowsReadoutItemKey.Flag.CheckeredFlag to true,
                 ),
                 useCase().first(),
             )

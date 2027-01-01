@@ -9,6 +9,7 @@ import kurou.kodriver.domain.engine.LmuWindowsCarLeft
 import kurou.kodriver.domain.engine.LmuWindowsCarLeftSustained
 import kurou.kodriver.domain.engine.LmuWindowsCarRight
 import kurou.kodriver.domain.engine.LmuWindowsCarRightSustained
+import kurou.kodriver.domain.engine.LmuWindowsCheckeredFlag
 import kurou.kodriver.domain.engine.LmuWindowsFfbClipping
 import kurou.kodriver.domain.engine.LmuWindowsFlagSpeechEvent
 import kurou.kodriver.domain.engine.LmuWindowsFullCourseYellow
@@ -59,6 +60,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * - [LmuWindowsBlueFlag] : ブルー
  * - [LmuWindowsFullCourseYellow] : フルコースイエロー
  * - [LmuWindowsRedFlag] : レッド
+ * - [LmuWindowsCheckeredFlag] : チェッカー
  * - [LmuWindowsCarLeft] : 左車両接近開始
  * - [LmuWindowsCarRight] : 右車両接近開始
  * - [LmuWindowsCarLeftSustained] : 左車両接近継続
@@ -128,6 +130,10 @@ internal class LmuWindowsReadoutTextSpeaker(
 
             is LmuWindowsRedFlag -> {
                 readoutTexts.flag.red().first()
+            }
+
+            is LmuWindowsCheckeredFlag -> {
+                readoutTexts.flag.checkered().first()
             }
         }
 

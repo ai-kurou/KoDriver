@@ -19,6 +19,7 @@ import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeWearReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsCheckeredFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFfbClippingReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsMyBestLapReadoutTextUseCase
@@ -50,6 +51,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
     private val observeBlue: ObserveLmuWindowsBlueFlagReadoutTextUseCase = mockk()
     private val observeFullCourseYellow: ObserveLmuWindowsFullCourseYellowFlagReadoutTextUseCase = mockk()
     private val observeRed: ObserveLmuWindowsRedFlagReadoutTextUseCase = mockk()
+    private val observeCheckered: ObserveLmuWindowsCheckeredFlagReadoutTextUseCase = mockk()
     private val observeLeft: ObserveLmuWindowsVehicleApproachStartLeftReadoutTextUseCase = mockk()
     private val observeRight: ObserveLmuWindowsVehicleApproachStartRightReadoutTextUseCase = mockk()
     private val observeSustainedLeft: ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase = mockk()
@@ -88,6 +90,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
                             blue = observeBlue,
                             fullCourseYellow = observeFullCourseYellow,
                             red = observeRed,
+                            checkered = observeCheckered,
                         ),
                     vehicleApproach =
                         LmuWindowsVehicleApproachReadoutTextUseCases(
@@ -137,6 +140,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
             observeBlue,
             observeFullCourseYellow,
             observeRed,
+            observeCheckered,
             observeLeft,
             observeRight,
             observeSustainedLeft,

@@ -16,3 +16,6 @@ public const val LMU_WINDOWS_FULL_COURSE_YELLOW_FLAG_READOUT_TEXT_DEFAULT: Strin
 
 /** LMU のレッドフラッグ読み上げ文言の初期値。空白文言の場合は読み上げない。 */
 public const val LMU_WINDOWS_RED_FLAG_READOUT_TEXT_DEFAULT: String = "レッドフラッグ"
+
+/** LMU のチェッカーフラッグ読み上げ文言の初期値。空白文言の場合は読み上げない。 */
+public const val LMU_WINDOWS_CHECKERED_FLAG_READOUT_TEXT_DEFAULT: String = "チェッカーフラッグ"

@@ -42,6 +42,7 @@ class LmuWindowsFlagReadoutTextPreferencesRepositoryImplTest {
             assertEquals("ブルーフラッグ", repository.observeBlueFlagText().first())
             assertEquals("フルコースイエロー", repository.observeFullCourseYellowFlagText().first())
             assertEquals("レッドフラッグ", repository.observeRedFlagText().first())
+            assertEquals("チェッカーフラッグ", repository.observeCheckeredFlagText().first())
         }
 
     @Test
@@ -60,6 +61,7 @@ class LmuWindowsFlagReadoutTextPreferencesRepositoryImplTest {
                     "フルコースイエロー",
                 ),
                 Triple(repository::saveRedFlagText, repository::observeRedFlagText, "レッドフラッグ、セッション中断"),
+                Triple(repository::saveCheckeredFlagText, repository::observeCheckeredFlagText, "チェッカー、完走"),
             ).forEach { (save, observe, text) ->
                 save(text)
                 assertEquals(text, observe().first())
@@ -75,11 +77,13 @@ class LmuWindowsFlagReadoutTextPreferencesRepositoryImplTest {
             val defaultBlueFlagText = repository.observeBlueFlagText().first()
             val defaultFullCourseYellowFlagText = repository.observeFullCourseYellowFlagText().first()
             val defaultRedFlagText = repository.observeRedFlagText().first()
+            val defaultCheckeredFlagText = repository.observeCheckeredFlagText().first()
 
             repository.saveSectorYellowFlagText("変更した文言")
             repository.saveBlueFlagText("変更した文言")
             repository.saveFullCourseYellowFlagText("変更した文言")
             repository.saveRedFlagText("変更した文言")
+            repository.saveCheckeredFlagText("変更した文言")
 
             assertNotEquals(FlagReadoutTextPreferencesSerializer.defaultValue, dataStore.data.first())
             repository.resetToDefault()
@@ -89,5 +93,6 @@ class LmuWindowsFlagReadoutTextPreferencesRepositoryImplTest {
             assertEquals(defaultBlueFlagText, repository.observeBlueFlagText().first())
             assertEquals(defaultFullCourseYellowFlagText, repository.observeFullCourseYellowFlagText().first())
             assertEquals(defaultRedFlagText, repository.observeRedFlagText().first())
+            assertEquals(defaultCheckeredFlagText, repository.observeCheckeredFlagText().first())
         }
 }

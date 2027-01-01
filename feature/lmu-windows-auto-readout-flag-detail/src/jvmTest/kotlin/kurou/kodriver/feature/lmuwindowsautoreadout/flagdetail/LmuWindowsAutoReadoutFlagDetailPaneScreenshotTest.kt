@@ -25,6 +25,7 @@ class LmuWindowsAutoReadoutFlagDetailPaneScreenshotTest {
                         LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
                         LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
                         LmuWindowsReadoutItemKey.Flag.RedFlag to true,
+                        LmuWindowsReadoutItemKey.Flag.CheckeredFlag to true,
                     ),
             )
         }
@@ -39,6 +40,7 @@ class LmuWindowsAutoReadoutFlagDetailPaneScreenshotTest {
                         LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
                         LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
                         LmuWindowsReadoutItemKey.Flag.RedFlag to true,
+                        LmuWindowsReadoutItemKey.Flag.CheckeredFlag to true,
                     ),
                 // カスタム文言の入力欄を持つ全項目に文言を入力した状態にする。
                 flagTexts =
@@ -48,6 +50,7 @@ class LmuWindowsAutoReadoutFlagDetailPaneScreenshotTest {
                             FlagReadoutItem.SectorYellowFlag -> "イエロー、前方注意"
                             FlagReadoutItem.FullCourseYellow -> "フルコースイエロー、減速"
                             FlagReadoutItem.RedFlag -> "レッドフラッグ、走行を中止してください"
+                            FlagReadoutItem.CheckeredFlag -> "チェッカーフラッグ、お疲れさまでした"
                         }
                     },
                 isTextToSpeechAvailable = true,

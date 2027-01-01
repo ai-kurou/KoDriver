@@ -60,6 +60,10 @@ public sealed interface LmuWindowsReadoutItemKey : ReadoutItemKey {
         public data object RedFlag : Flag {
             override val value: String = "lmu_windows_auto_red_flag"
         }
+
+        public data object CheckeredFlag : Flag {
+            override val value: String = "lmu_windows_auto_checkered_flag"
+        }
     }
 
     public sealed interface VehicleDamage : LmuWindowsReadoutItemKey {

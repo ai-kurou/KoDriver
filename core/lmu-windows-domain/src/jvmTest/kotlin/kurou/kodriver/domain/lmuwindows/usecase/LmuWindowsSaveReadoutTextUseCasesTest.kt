@@ -147,6 +147,14 @@ class LmuWindowsSaveReadoutTextUseCasesTest {
             useCase = { repository, text -> SaveLmuWindowsRedFlagReadoutTextUseCase(repository)(text) },
         )
 
+        assertSaves<LmuWindowsFlagReadoutTextPreferencesRepository>(
+            useCaseName = "SaveLmuWindowsCheckeredFlagReadoutTextUseCase",
+            input = "  チェッカー、完走  ",
+            expected = "チェッカー、完走",
+            save = { saveCheckeredFlagText(it) },
+            useCase = { repository, text -> SaveLmuWindowsCheckeredFlagReadoutTextUseCase(repository)(text) },
+        )
+
         assertSaves<LmuWindowsRemainingFuelPreferencesRepository>(
             useCaseName = "SaveLmuWindowsRemainingFuelReadoutTextUseCase",
             input = "  燃料{percent}%  ",

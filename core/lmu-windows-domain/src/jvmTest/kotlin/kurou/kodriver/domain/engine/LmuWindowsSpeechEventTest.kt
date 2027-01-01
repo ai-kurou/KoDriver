@@ -35,6 +35,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsYellowFlag(),
                 LmuWindowsFullCourseYellow(),
                 LmuWindowsRedFlag(),
+                LmuWindowsCheckeredFlag(),
                 LmuWindowsOverheating(),
                 LmuWindowsPartDetached(),
                 LmuWindowsTyreDetached(),
@@ -74,6 +75,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsYellowFlag(),
                 LmuWindowsFullCourseYellow(),
                 LmuWindowsRedFlag(),
+                LmuWindowsCheckeredFlag(),
                 LmuWindowsOverheating(),
                 LmuWindowsPartDetached(),
                 LmuWindowsTyreDetached(),
@@ -98,6 +100,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsYellowFlag("判定時の本文"),
                 LmuWindowsFullCourseYellow("判定時の本文"),
                 LmuWindowsRedFlag("判定時の本文"),
+                LmuWindowsCheckeredFlag("判定時の本文"),
                 LmuWindowsOverheating("判定時の本文"),
                 LmuWindowsPartDetached("判定時の本文"),
                 LmuWindowsTyreDetached("判定時の本文"),
@@ -156,6 +159,8 @@ class LmuWindowsSpeechEventTest {
         assertEquals("フルコースイエロー", LmuWindowsFullCourseYellow().narratedText)
 
         assertEquals("レッドフラッグ", LmuWindowsRedFlag().narratedText)
+
+        assertEquals("チェッカーフラッグ", LmuWindowsCheckeredFlag().narratedText)
     }
 
     @Test

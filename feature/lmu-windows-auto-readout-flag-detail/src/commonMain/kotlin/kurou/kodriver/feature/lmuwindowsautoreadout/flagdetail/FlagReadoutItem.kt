@@ -1,6 +1,7 @@
 package kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail
 
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_BLUE_FLAG_READOUT_TEXT_DEFAULT
+import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_CHECKERED_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_FULL_COURSE_YELLOW_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_RED_FLAG_READOUT_TEXT_DEFAULT
 import kurou.kodriver.domain.lmuwindows.model.LMU_WINDOWS_SECTOR_YELLOW_FLAG_READOUT_TEXT_DEFAULT
@@ -8,6 +9,7 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail.generated.resources.Res
 import kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail.generated.resources.flag_blue
+import kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail.generated.resources.flag_checkered
 import kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail.generated.resources.flag_full_course_yellow
 import kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail.generated.resources.flag_red
 import kurou.kodriver.feature.lmuwindowsautoreadout.flagdetail.generated.resources.flag_yellow
@@ -38,5 +40,10 @@ internal enum class FlagReadoutItem(
         key = LmuWindowsReadoutItemKey.Flag.RedFlag,
         labelRes = Res.string.flag_red,
         defaultText = LMU_WINDOWS_RED_FLAG_READOUT_TEXT_DEFAULT,
+    ),
+    CheckeredFlag(
+        key = LmuWindowsReadoutItemKey.Flag.CheckeredFlag,
+        labelRes = Res.string.flag_checkered,
+        defaultText = LMU_WINDOWS_CHECKERED_FLAG_READOUT_TEXT_DEFAULT,
     ),
 }

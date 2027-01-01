@@ -14,6 +14,7 @@ private val flagEnabledStateDefaults: Map<ReadoutItemKey, Boolean> =
         LmuWindowsReadoutItemKey.Flag.SectorYellowFlag to true,
         LmuWindowsReadoutItemKey.Flag.FullCourseYellowFlag to true,
         LmuWindowsReadoutItemKey.Flag.RedFlag to true,
+        LmuWindowsReadoutItemKey.Flag.CheckeredFlag to true,
     )
 
 public class ObserveLmuWindowsFlagEnabledStatesUseCase(

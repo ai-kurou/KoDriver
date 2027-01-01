@@ -1,10 +1,12 @@
 package kurou.kodriver.domain.lmuwindows.usecase
 
 import kurou.kodriver.domain.engine.LmuWindowsBlueFlag
+import kurou.kodriver.domain.engine.LmuWindowsCheckeredFlag
 import kurou.kodriver.domain.engine.LmuWindowsFullCourseYellow
 import kurou.kodriver.domain.engine.LmuWindowsRedFlag
 import kurou.kodriver.domain.engine.LmuWindowsYellowFlag
 import kurou.kodriver.domain.engine.SpeechEvent
+import kurou.kodriver.domain.lmuwindows.model.FinishStatus
 import kurou.kodriver.domain.lmuwindows.model.PrimaryFlag
 import kurou.kodriver.domain.lmuwindows.model.SectorFlagState
 import kurou.kodriver.domain.lmuwindows.model.SessionPhase
@@ -86,6 +88,31 @@ class DetermineLmuWindowsFlagReadoutUseCaseTest {
     }
 
     @Test
+    fun `完走状態への変化をCheckeredFlagイベントに変換し無効なら読み上げない`() {
+        val disabled = allEnabledStates + mapOf(LmuWindowsReadoutItemKey.Flag.CheckeredFlag to false)
+        listOf(
+            allEnabledStates to listOf(LmuWindowsCheckeredFlag()),
+            disabled to emptyList(),
+        ).forEach { (enabledStates, expected) ->
+            val first =
+                raceFlagUseCase.determineRaceFlags(
+                    state = LmuWindowsNarratorState(),
+                    raceFlags = clearFlags(),
+                    settings = settings(enabledStates = enabledStates),
+                )
+
+            val second =
+                raceFlagUseCase.determineRaceFlags(
+                    state = first.state,
+                    raceFlags = clearFlags(playerFinishStatus = FinishStatus.FINISHED),
+                    settings = settings(enabledStates = enabledStates),
+                )
+
+            assertEquals(expected, second.events)
+        }
+    }
+
+    @Test
     fun `フラッグが継続しても再度読み上げない`() {
         listOf(
             "ブルーフラッグ" to { clearFlags(playerFlag = PrimaryFlag.BLUE) },
@@ -94,6 +121,7 @@ class DetermineLmuWindowsFlagReadoutUseCaseTest {
             },
             "フルコースイエロー" to { clearFlags(gamePhase = SessionPhase.FULL_COURSE_YELLOW) },
             "レッドフラッグ" to { clearFlags(gamePhase = SessionPhase.RED_FLAG) },
+            "チェッカーフラッグ" to { clearFlags(playerFinishStatus = FinishStatus.FINISHED) },
         ).forEach { (name, flags) ->
             val first =
                 raceFlagUseCase.determineRaceFlags(
