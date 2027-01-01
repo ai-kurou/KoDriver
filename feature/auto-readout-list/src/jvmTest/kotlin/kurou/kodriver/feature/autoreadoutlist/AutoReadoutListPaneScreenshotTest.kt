@@ -32,6 +32,8 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import org.junit.Test
 
+private const val SCROLL_TO_BOTTOM_SWIPE_COUNT = 3
+
 class AutoReadoutListPaneScreenshotTest {
     init {
         registerAllReadoutItemKeys()
@@ -270,7 +272,7 @@ class AutoReadoutListPaneScreenshotTest {
                 }
             }
             // 最後の項目は初めから一部が見えていて performScrollToNode では下端まで動かないため、スワイプで送る
-            onNode(hasScrollAction()).performTouchInput { swipeUp() }
+            onNode(hasScrollAction()).performTouchInput { repeat(SCROLL_TO_BOTTOM_SWIPE_COUNT) { swipeUp() } }
             waitForIdle()
             onNode(hasText(lastItemText)).assertIsDisplayed()
 
