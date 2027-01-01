@@ -2,19 +2,32 @@
 
 iRacing は公式の **iRacing SDK（irsdk）** として、Windows の名前付き共有メモリ **`Local\IRSDKMemMapFileName`** でテレメトリを公開している。LMU の `LMU_Data`（→ [`docs/lmu-windows-telemetry.md`](lmu-windows-telemetry.md)）や ACE の共有メモリ（→ [`docs/ace-windows-telemetry.md`](ace-windows-telemetry.md)）と違い、**変数の並びとオフセットは固定ではない**。共有メモリ内の「変数ヘッダ表」が変数名・型・オフセットを毎回宣言する自己記述型の形式で、読み手は名前で変数を引いてからオフセットを使う。
 
-構造体定義の正典は iRacing が配布する SDK 同梱の C++ ヘッダ `irsdk_defines.h` である。本調査ではヘッダの原本を取得できなかったため、本ドキュメントは次の移植・ダンプを照合して書いた。
+構造体定義の正典は iRacing が配布する SDK 同梱の C++ ヘッダ `irsdk_defines.h` である。配布元（iRacing のフォーラム）はログインが必要なため、SDK 1.20 のヘッダは有志リポジトリに同梱された写しで確認した。本ドキュメントは、その写しと次の移植・ダンプを照合して書いた。
 
-- [kutu/pyirsdk `irsdk.py`](https://github.com/kutu/pyirsdk/blob/master/irsdk.py)（Python 移植、VERSION 1.3.7）: 定数・ヘッダのオフセット・全 enum。
+- [Friss/iracing-sdk-js `irsdk_defines.h`](https://github.com/Friss/iracing-sdk-js/blob/main/src/cpp/irsdk/irsdk_defines.h)（SDK 1.20 のヘッダの写し）: 構造体・定数・enum とそのコメント。
+- [kutu/pyirsdk `irsdk.py`](https://github.com/kutu/pyirsdk/blob/master/irsdk.py)（Python 移植、VERSION 1.3.8）: 定数・ヘッダのオフセット・全 enum。
 - [mpapenbr/goirsdk `irsdk/types.go`](https://github.com/mpapenbr/goirsdk/blob/main/irsdk/types.go)（Go 移植）: 構造体のパディング。
 - [goirsdk `variables.md`](https://github.com/mpapenbr/goirsdk/blob/main/variables.md) と [pyirsdk `vars.txt`](https://github.com/kutu/pyirsdk/blob/master/vars.txt): 実機の変数ヘッダのダンプ。
 - [sajax/irsdkdocs](https://sajax.github.io/irsdkdocs/): 有志によるセッション情報 YAML のキー一覧。
 
-> **確認済みの対象バージョン**: iRacing 2026 Season 4 Patch 2（2026.11.02.01、2026-12-05 時点で確認できた最新ビルド）。共有メモリのヘッダ構造（`irsdk_header` / `irsdk_varHeader` / `irsdk_varBuf`）は長年変わっておらず、2026年のリリースノートでテレメトリに触れた項目は次のとおり。いずれも**変数やセッション情報の追加・修正であり、ヘッダのレイアウト変更ではない**。
+> **確認済みの対象バージョン**: iRacing 2027 Season 1 Patch 1（2026.12.16.02、2027-01-01 時点で確認できた最新ビルド）。共有メモリのヘッダ（`irsdk_header` / `irsdk_varHeader` / `irsdk_varBuf`）のサイズと既存フィールドの位置は変わっていない。ただし SDK 1.20 で、パディングだった領域に最新バッファの番号と書き込み開始時の tick が割り当てられた（`IRSDK_VER` は 2 のまま）。
 >
-> - 2026 Season 3 Patch 1（2026.06.12.02）: app.ini に `[Misc] irsdkLogAllCars=0` が追加された。1 にすると `CarIdx*` 配列がエントリ表の実サイズまで伸びる（既定は 64 台）。
+> **2027 Season 1（2026.12.08.01）は、既存の読み取りツールに影響しうる変更を含む**（[公式リリースノート](https://support.iracing.com/support/solutions/articles/31000180089-2027-season-1-initial-release-notes-2026-12-08-01-)）。
+>
+> - **`CarIdx*` 配列が既定で全車を含むようになった**（従来は 64 台）。従来の動作に戻す app.ini の設定は、リリースノートでは `[Misc] irsdkLogAllCar=0` と書かれている。
+> - **セッション情報が既定で UTF-8 になり、YAML の文字列が正しくクォートされるようになった**。従来の形式に戻すには app.ini で `[Misc] irsdkUTF8SessionString=0` とする。
+> - セッション情報に、選択中のロケールが追加された（`WeekendInfo:Locale`。例: `en-US`）。
+>
+> それ以前のリリースノートでテレメトリ・SDK に触れた主な項目は次のとおり。いずれも変数やセッション情報の追加・修正である。
+>
+> - 2025 Season 4（2025-09）: 変数 `PitRepairNeeded` / `PitOptRepairNeeded`（bool）が追加された。
+> - 2026 Season 1 Patch 2（2026-01）: セッション情報に `IncidentWarningInitialLimit` / `IncidentWarningSubsequentLimit` が追加された。
+> - 2026 Season 3 Patch 1（2026.06.12.02）: app.ini に `[Misc] irsdkLogAllCars=0` が追加された。1 にすると `CarIdx*` 配列がエントリ表の実サイズまで伸びる（当時の既定は 64 台。2027 Season 1 で既定が全車に変わった）。
+> - 2026 Season 3 Patch 2（2026.06.24.02）: ペースカーのテレメトリ収集の不具合を修正した。
 > - 2026 Season 3 Patch 3（2026.07.10.04）: ペースカー観戦中に `CamCarIdx` が誤る不具合を修正した。GT3 クラスでは、SDK が報告する TC 値が車載表示と食い違う不具合を修正した。
 > - 2026 Season 4（2026.09.09.01）: セッション情報に `WeekendInfo:AltAssetTag:` が追加された（空、`IMSA`, `NEC`, `NOTC`, `PMNA`, `INDY`, `NOABSTC`, `NOABS`, `ROOKIE`, `WSC2017`, `DTM` のいずれか）。
 > - 2026 Season 4 Patch 1（2026.10.01.01）: セッション情報の `TrackPaceSpeed` を kph 単位に修正した。
+> - 2027 Season 1 Patch 1（2026.12.16.02）: テレメトリの項目はゲーム内グラフのクラッシュ修正のみで、共有メモリの変更はない。コース外（オフトラック）の判定は、4 輪すべてが完全に外へ出たときに変わった（インシデント数の増え方に影響する）。
 >
 > アップデート後は、iRacing のリリースノート（[サポートサイト](https://support.iracing.com/) / [Steam のお知らせ](https://steamcommunity.com/app/266410/announcements/)）の「Telemetry」節を確認すること。
 
@@ -29,10 +42,10 @@ KoDriver は iRacing の状態とテレメトリの一部（最小限の変数�
 | 共有メモリ名 | `Local\IRSDKMemMapFileName`（1 セグメント） | `LMU_Data`（1 セグメント） / ACE は複数セグメント |
 | レイアウト | **自己記述型**。変数ヘッダ表に名前・型・オフセットが載る | 固定の C 構造体。オフセットはドキュメントの値で決まる |
 | 変数の有無 | 車種・セッションで増減する（例: ハイブリッド車のみの変数、`dc*` の車載調整） | 構造体は常に同じ。非対応の値は 0 などになる |
-| 書き込みの整合性 | **3 面のリングバッファ**。`tickCount` が最大のバッファを読む | 単一領域（LMU はイベントカウンタ、ACE は `packetId`） |
+| 書き込みの整合性 | **3 面のリングバッファ**（上限 4）。最新のバッファを読む | 単一領域（LMU はイベントカウンタ、ACE は `packetId`） |
 | 更新通知 | 名前付きイベント `Local\IRSDKDataValidEvent` | なし（ポーリング） |
 | 更新レート | 60 Hz（`tickRate`）。一部の変数は 360 Hz のサブサンプル配列 `_ST` を持つ | 構造体ごとにゲーム側の更新周期で書き換わる |
-| 他車の情報 | `CarIdx*` 配列（既定 64 要素）。車両の固定情報はセッション情報 YAML の `DriverInfo.Drivers[]` | 車両配列（LMU は最大 104 台） |
+| 他車の情報 | `CarIdx*` 配列（2027 Season 1 以降は既定で全車。長さは変数ヘッダの `count`）。車両の固定情報はセッション情報 YAML の `DriverInfo.Drivers[]` | 車両配列（LMU は最大 104 台） |
 | 準静的な情報 | **セッション情報 YAML 文字列**（トラック・天候設定・ドライバー一覧・リザルトなど） | 構造体のフィールド |
 | ゲームへのコマンド | `IRSDK_BROADCASTMSG` ウィンドウメッセージでカメラ・リプレイ・ピット指示を送れる | なし（LMU は REST API で一部可能） |
 
@@ -46,12 +59,12 @@ KoDriver は iRacing の状態とテレメトリの一部（最小限の変数�
 | マッピングサイズ | `1164 * 1024` = **1,191,936 bytes**（pyirsdk・goirsdk の `MEMMAPFILESIZE`） |
 | データ更新イベント | `Local\IRSDKDataValidEvent`（`OpenEventW` を `SYNCHRONIZE`=0x00100000 で開き、`WaitForSingleObject` で待つ。pyirsdk はタイムアウト 32 ms） |
 | ブロードキャストメッセージ名 | `IRSDK_BROADCASTMSG`（`RegisterWindowMessage` で ID を得る） |
-| 最大バッファ数 `IRSDK_MAX_BUFS` | 3 |
+| 最大バッファ数 `IRSDK_MAX_BUFS` | 4（実際に使うのは `numBuf` 個で、ヘッダのコメントでは現状 3） |
 | 変数名の最大長 `IRSDK_MAX_STRING` | 32 |
 | 説明文の最大長 `IRSDK_MAX_DESC` | 64 |
 | 接続状態の確認（HTTP） | `http://127.0.0.1:32034/get_sim_status?object=simStatus`（pyirsdk が iRacing の起動確認に使う） |
 
-すべてリトルエンディアン。ヘッダ部は int32 のみで構成され、パディングの問題は起きない。
+すべてリトルエンディアン。ヘッダ部は `curBuf`（1 byte）を除いて int32 で構成され、各構造体は 16 bytes 境界にそろえられている。
 
 メモリ内の配置は次のとおり。オフセットはすべてマッピング先頭からの値で、ヘッダが宣言する。
 
@@ -70,9 +83,9 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 | フィールド | 型 | オフセット | 説明 |
 |---|---|---|---|
-| `ver` | int32 | 0 | API バージョン（`IRSDK_VER`）。pyirsdk は `ver >= 1` かつバッファ 1 面以上で初期化済みとみなす |
+| `ver` | int32 | 0 | API バージョン（`IRSDK_VER`、現在 2。SDK 1.20 でも変わっていない）。pyirsdk は `ver >= 1` かつバッファ 1 面以上で初期化済みとみなす |
 | `status` | int32 | 4 | 状態ビットフィールド（`irsdk_StatusField`。bit0 `irsdk_stConnected`=1 のとき iRacing が接続中） |
-| `tickRate` | int32 | 8 | 更新レート（ticks/s、通常 60） |
+| `tickRate` | int32 | 8 | 更新レート（ticks/s、通常 60。ヘッダのコメントは「60 or 360 etc」） |
 | `sessionInfoUpdate` | int32 | 12 | セッション情報 YAML の更新カウンタ。値が変わったら YAML を読み直す |
 | `sessionInfoLen` | int32 | 16 | セッション情報 YAML の長さ（bytes） |
 | `sessionInfoOffset` | int32 | 20 | セッション情報 YAML の先頭オフセット |
@@ -80,7 +93,9 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | `varHeaderOffset` | int32 | 28 | 変数ヘッダ表の先頭オフセット |
 | `numBuf` | int32 | 32 | 有効なバッファ数（`IRSDK_MAX_BUFS` 以下、現状 3） |
 | `bufLen` | int32 | 36 | 1 バッファ（データ行）の長さ（bytes） |
-| `pad1[2]` | int32[2] | 40 | パディング（goirsdk の `Pad`）。pyirsdk はここを `cur_buf_tick_count`・`cur_buf` として読むが、ライブの読み取りでは使っていない |
+| `curBufTickCount` | int32 | 40 | 最後に書き込んだバッファの tick 番号。古い SDK の形式では未使用で 0（goirsdk は `Pad` として定義） |
+| `curBuf` | uint8 | 44 | 最後に書き込んだバッファの番号（`varBuf` の添字）。古い形式では 0 |
+| `pad1[3]` | char[3] | 45 | パディング |
 | `varBuf[4]` | irsdk_varBuf×4 | 48 | バッファ記述子（下表、stride 16 bytes。使うのは先頭 `numBuf` 個） |
 
 ### irsdk_varBuf（16 bytes）
@@ -91,7 +106,8 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 |---|---|---|---|
 | `tickCount` | int32 | +0 | このバッファに書かれたデータの tick 番号（書き込み完了後に更新） |
 | `bufOffset` | int32 | +4 | データ行の先頭オフセット（マッピング先頭から） |
-| `pad[2]` | int32[2] | +8 | パディング。pyirsdk は +8 を `tick_count_begin`（書き込み開始前に更新される値）として読むが、破損検出には使っていない |
+| `tickCountBegin` | int32 | +8 | このバッファへの**書き込み開始前**に更新される tick 番号。`tickCount` と食い違えば書き込み中。古い形式では 0 |
+| `pad[1]` | int32 | +12 | パディング |
 
 ### irsdk_varHeader（変数ヘッダ、144 bytes）
 
@@ -101,7 +117,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 |---|---|---|---|
 | `type` | int32 | +0 | 変数の型（`irsdk_VarType`、下表） |
 | `offset` | int32 | +4 | データ行の先頭からのオフセット |
-| `count` | int32 | +8 | 要素数（スカラーは 1、`CarIdx*` は 64、`_ST` は 6 など） |
+| `count` | int32 | +8 | 要素数（スカラーは 1、`_ST` は 6、`CarIdx*` は可変。2027 Season 1 のダンプでは 72） |
 | `countAsTime` | bool | +12 | ディスク記録用。`count` 個を時系列サンプルとして扱うか |
 | `pad[3]` | char[3] | +13 | パディング |
 | `name[32]` | char[32] | +16 | 変数名（NUL 終端） |
@@ -142,9 +158,13 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 2. `OpenEventW(SYNCHRONIZE, FALSE, "Local\\IRSDKDataValidEvent")` でイベントを開き、`WaitForSingleObject` で更新を待つ（ポーリングでも読める）。
 3. `status & irsdk_stConnected` が 0 なら未接続（メニュー画面など）として扱う。iRacing の終了後もマッピングが残る場合があるため、`status` で判定する。
 4. 変数ヘッダ表を読み、変数名 → (`type`, `offset`, `count`) の表を作る。**`numVars` と変数の顔ぶれは車種・セッションで変わる**ため、`sessionInfoUpdate` の変化時や再接続時に作り直す。
-5. `varBuf[0..numBuf-1]` のうち `tickCount` が最大のものを最新バッファとして選ぶ。
-6. 最新バッファの `bufLen` bytes をローカルにコピーし、コピー後に同じバッファの `tickCount` が変わっていないことを確かめる。変わっていれば書き込みと重なったので読み直す（公式 SDK のサンプルが採る方式として知られるが、本調査では原本を確認できていない）。pyirsdk はコピーを取らず、フリーズしていない場合は 2 番目に新しいバッファを読んで書きかけを避ける。
-   - この確認は完全ではない。`tickCount` は書き込み完了後に更新されるため、コピーの途中で同じスロットへの次の書き込みが始まり、コピーの終了時点でまだ書き込みが終わっていなければ、新旧の混ざった行でも `tickCount` が一致してしまう。ただし同じスロットが再利用されるのは 3 tick（60 Hz で約 50 ms）ごとで、1 行（数 KB）のコピーはそれより桁違いに短いため、実用上はまれである。より厳密にするには、pyirsdk が `tick_count_begin` として読む `varBuf` の +8（書き込み開始前に更新されるとされる値）もコピー前後で比べる方法が考えられるが、公式の仕様としては確認できていない。
+5. 最新バッファを選ぶ。どの版でも使えるのは、`varBuf[0..numBuf-1]` のうち `tickCount` が最大のものを選ぶ方法である。SDK 1.20 以降の形式では `curBuf` が最新バッファの番号を直接示す。
+6. 最新バッファの `bufLen` bytes をローカルにコピーし、書き込みと重なっていないことを確かめる。重なっていれば読み直す。iRacing は 16 ms ごとに 1 行を書き、3 面のバッファで読み手に最低 16 ms の猶予を与える設計のため、ヘッダのコメントも先にコピーしてから処理することを勧めている。
+   - **SDK 1.20 以降の形式**: コピー前に `tickCountBegin == tickCount` を確かめ、コピー後に両方の値が変わっていないことを確かめる。`tickCountBegin` は書き込みの最初の 1 byte より前に更新されるため、コピー中に始まった書き込みも検出できる（iracing-sdk-js の実装）。
+   - **古い形式**（`curBufTickCount`・`curBuf` と全バッファの `tickCountBegin` が 0）: コピー後に `tickCount` が変わっていないことだけを確かめる。`tickCount` は書き込み完了後に更新されるため、コピーの途中で同じスロットへの次の書き込みが始まり、コピーの終了時点で終わっていない場合は検出できない。ただし同じスロットが再利用されるのは 3 tick（60 Hz で約 50 ms）ごとで、1 行（数 KB）のコピーはそれより桁違いに短いため、実用上はまれである。
+   - `IRSDK_VER` は変わっていないので、形式の違いはバージョンではなく、これらの値が 0 かどうかで見分ける。
+   - pyirsdk はコピーを取らず、フリーズしていない場合は 2 番目に新しいバッファを読んで書きかけを避ける。
+   - KoDriver は `tickCount` が最大のバッファを選び、読み取りの前後で `tickCount` を比べる方式で、`curBuf`・`tickCountBegin` は使っていない。
 7. 必要な変数を名前で引き、**ローカルコピーの先頭からの `offset`**（配列なら `offset + 要素番号 × 型のサイズ`）で値を取り出す。共有メモリの `bufOffset + offset` を直接読むとコピーした意味がなくなり、書き込みと重なった値を読みうる。
 8. `sessionInfoUpdate` が前回から変わっていれば、セッション情報 YAML を読み直す。YAML もコピーの前後で `sessionInfoUpdate` を比べ、変わっていたら書き換えと重なったものとしてコピーし直す。
 
@@ -156,8 +176,9 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 ### 文字コードと解析上の注意
 
-- 先頭が `---\nWeekendInfo:\n Encoding: UTF8` で始まれば UTF-8。それ以外は **cp1252**。pyirsdk は cp1252 の未定義バイト 0x81, 0x8D, 0x8F, 0x90, 0x9D を空白に置き換えてから decode する。
-- iRacing の YAML は**厳密な YAML ではない**。ドライバー名・チーム名・セットアップ名（`UserName`, `TeamName`, `AbbrevName`, `Initials`, `DriverSetupName`）に `:` や `"` などの記号がエスケープなしで入るため、汎用パーサーではエラーになる。pyirsdk は値をクォートし直してから解析している。
+- **2027 Season 1 以降は既定で UTF-8** になり、文字列の値もクォートされる。app.ini で `[Misc] irsdkUTF8SessionString=0` を設定している環境では従来の形式のままなので、両方に備える。
+- 従来の形式は **cp1252** で、先頭が `---\nWeekendInfo:\n Encoding: UTF8` で始まる場合だけ UTF-8 とされてきた。cp1252 には未定義のバイト（0x81, 0x8D, 0x8F, 0x90, 0x9D）がある。実装ごとの対応は分かれている: pyirsdk は 1.3.8 で復号できないバイトを置換文字にするようになり、goirsdk は cp1252 の処理をやめて UTF-8 前提になった。iracing-sdk-js は UTF-8 で読めなければ Latin-1 として読む。
+- 従来の形式は**厳密な YAML ではない**。ドライバー名・チーム名・セットアップ名（`UserName`, `TeamName`, `AbbrevName`, `Initials`, `DriverSetupName`）に `:` や `"` などの記号がエスケープなしで入るため、汎用パーサーではエラーになる。pyirsdk は値をクォートし直してから解析している。新しい形式で自前のクォートを重ねると二重になりうる点に注意する。
 - 日付らしき値（`WeekendOptions.Date` など）は YAML パーサーの timestamp 解釈で型が変わるため、文字列のまま扱う（pyirsdk は timestamp の暗黙解決を外している）。
 - 末尾には `CarSetup` セクション（セットアップ値）も付く。セクションの区切りは空行（`\n\n`）。
 
@@ -188,12 +209,13 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | `TrackWeatherType` | 天候モデル（`Realistic`, `Static`, `Timeline`, `Classic Specified / Dynamic Sky` など） |
 | `TrackSkies` / `TrackSurfaceTemp` / `TrackAirTemp` / `TrackAirPressure` / `TrackRelativeHumidity` / `TrackFogLevel` / `TrackPrecipitation` / `TrackWindVel` / `TrackWindDir` | セッション開始時の天候 |
 | `TrackDynamicTrack` / `TrackCleanup` | ダイナミックトラック（ラバー）の有無・リセット |
-| `SeriesID` / `SeasonID` / `SessionID` / `SubSessionID` / `LeagueID` | イベント識別子 |
+| `SeriesID` / `SeasonID` / `SessionID` / `SubSessionID` / `LeagueID` / `LeagueSeasonID` | イベント識別子 |
 | `Official` / `RaceWeek` / `EventType` / `Category` / `SimMode` | 公式戦か・週番号・イベント種別（`Race`, `Practice` など）・カテゴリ（`Road` など）・モード |
 | `TeamRacing` / `MinDrivers` / `MaxDrivers` / `DCRuleSet` | チーム戦とドライバー交代のルール |
 | `QualifierMustStartRace` / `NumCarClasses` / `NumCarTypes` / `HeatRacing` | その他のイベント設定 |
 | `AltAssetTag` | 代替アセット（シリーズ別の塗装やロゴ）のタグ（2026 Season 4 で追加） |
-| `WeekendOptions.*` | `NumStarters`, `StartingGrid`, `QualifyScoring`, `CourseCautions`, `StandingStart`, `Restarts`, `WeatherType`, `Skies`, `WindDirection`, `WindSpeed`, `WeatherTemp`, `RelativeHumidity`, `FogLevel`, `TimeOfDay`, `Date`, `EarthRotationSpeedupFactor`, `Unofficial`, `CommercialMode`, `NightMode`, `IsFixedSetup`, `StrictLapsChecking`, `HasOpenRegistration`, `HardcoreLevel`, `NumJokerLaps`, `IncidentLimit`, `FastRepairsLimit`, `GreenWhiteCheckeredLimit` |
+| `Locale` | 選択中のロケール（例: `en-US`。2027 Season 1 で追加） |
+| `WeekendOptions.*` | `NumStarters`, `StartingGrid`, `QualifyScoring`, `CourseCautions`, `StandingStart`, `Restarts`, `WeatherType`, `Skies`, `WindDirection`, `WindSpeed`, `WeatherTemp`, `RelativeHumidity`, `FogLevel`, `TimeOfDay`, `Date`, `EarthRotationSpeedupFactor`, `Unofficial`, `CommercialMode`, `NightMode`, `IsFixedSetup`, `StrictLapsChecking`, `HasOpenRegistration`, `HardcoreLevel`, `NumJokerLaps`, `IncidentLimit`, `IncidentWarningInitialLimit`, `IncidentWarningSubsequentLimit`（この 2 つは 2026 Season 1 Patch 2 で追加。`unlimited` または数値）, `FastRepairsLimit`, `GreenWhiteCheckeredLimit` |
 | `TelemetryOptions.TelemetryDiskFile` | 記録中の .ibt ファイルパス |
 
 ### SessionInfo.Sessions[]
@@ -261,7 +283,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 ## テレメトリ変数（60 Hz）
 
-以下は 2026年時点のダンプ（goirsdk `variables.md`、pyirsdk `vars.txt`）にある変数の分類別一覧。型の `[n]` は配列長。**変数は車種・セッションによって存在しないことがある**ため、変数ヘッダ表に名前がなければ「非対応」として扱う。単位は変数ヘッダの `unit` 文字列のとおり。
+以下は 2026年12月時点のダンプ（goirsdk `variables.md`、pyirsdk `vars.txt`。いずれも 2027 Season 1 公開後の更新）にある変数の分類別一覧。型の `[n]` は配列長。**変数は車種・セッションによって存在しないことがある**ため、変数ヘッダ表に名前がなければ「非対応」として扱う。単位は変数ヘッダの `unit` 文字列のとおり。
 
 ### セッション・時間
 
@@ -283,6 +305,10 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | `SessionOnJokerLap` | bool | — | ジョーカーラップを走行中か |
 | `RaceLaps` | int | — | レースで完了した周回数 |
 | `PaceMode` | int | irsdk_PaceMode | ペーシング状態（下表） |
+| `PaceFormUp` | bool | — | ペーシング: 隊列を整える段階（2027 Season 1 のダンプで追加を確認） |
+| `PaceMaintainSpeed` | bool | — | ペーシング: 速度を維持する段階（同上） |
+| `PaceSpeedSlowDown` | bool | — | ペーシング: 減速の指示（同上） |
+| `PaceStartZoneEnabled` | bool | — | ペーシング: スタートゾーンが有効（同上） |
 | `DisplayUnits` | int | — | UI の単位設定（0=ヤード・ポンド法, 1=メートル法） |
 
 ### 自車の状態・位置
@@ -300,6 +326,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | `PlayerTrackSurface` | int | irsdk_TrkLoc | 自車の位置区分（下表） |
 | `PlayerTrackSurfaceMaterial` | int | irsdk_TrkSurf | 自車直下の路面材質（下表） |
 | `CarLeftRight` | int | irsdk_CarLeftRight | 左右の並走車（スポッター情報、下表） |
+| `CarDistAhead` / `CarDistBehind` | float | m | 自車の前・後ろで最も近い車までの距離 |
 | `PlayerCarPosition` / `PlayerCarClassPosition` | int | — | 総合順位・クラス順位 |
 | `PlayerCarClass` | int | — | 自車のクラス ID |
 | `PlayerCarTowTime` | float | s | 牽引中なら 0 より大きい（残り時間） |
@@ -349,6 +376,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | `SteeringWheelTorque` | float | N*m | ステアリングシャフトの出力トルク |
 | `SteeringWheelPctTorque` / `SteeringWheelPctTorqueSign` / `SteeringWheelPctTorqueSignStops` | float | % | FFB トルク（最大比） |
 | `SteeringWheelPctIntensity` / `SteeringWheelPctSmoothing` / `SteeringWheelPctDamper` / `SteeringWheelLimiter` / `SteeringWheelMaxForceNm` / `SteeringWheelPeakForceNm` / `SteeringWheelUseLinear` / `SteeringFFBEnabled` | — | — | FFB 設定 |
+| `Shifter` | int | — | シフターの操作入力の記録 |
 | `ShiftGrindRPM` / `ShiftPowerPct` | float | RPM / % | シフトのギア鳴り |
 | `ShiftIndicatorPct` | float | % | 非推奨（`PlayerCarSL*RPM` を使う） |
 | `PlayerCarSLFirstRPM` / `PlayerCarSLShiftRPM` / `PlayerCarSLLastRPM` / `PlayerCarSLBlinkRPM` | float | revs/min | シフトライト回転数 |
@@ -398,6 +426,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | `LFTiresUsed` / `LFTiresAvailable` など | int | — | 輪ごとの本数 |
 | `FastRepairUsed` / `FastRepairAvailable` / `PlayerFastRepairsUsed` | int | — | ファストリペアの使用・残り回数（255=無制限） |
 | `PitRepairLeft` / `PitOptRepairLeft` | float | s | 必須・任意修理の残り時間 |
+| `PitRepairNeeded` / `PitOptRepairNeeded` | bool | — | 必須・任意修理が必要か（2025 Season 4 のリリースノートで追加。pyirsdk・goirsdk のダンプには載っていない） |
 
 ### ピット
 
@@ -410,7 +439,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | `PitSvFuel` | float | l or kWh | 給油量 |
 | `PitSvLFP` / `PitSvRFP` / `PitSvLRP` / `PitSvRRP` | float | kPa | 交換後のタイヤ空気圧 |
 | `dpFuelFill` / `dpFuelAddKg` / `dpFuelAutoFillEnabled` / `dpFuelAutoFillActive` | float | — / kg | ピット給油設定 |
-| `dpTireChange` / `dpLFTireColdPress` など | float | — / Pa | タイヤ交換・空気圧設定 |
+| `dpTireChange` / `dpLFTireChange` / `dpLFTireColdPress` など | float | — / Pa | タイヤ交換（全輪・輪ごと）・空気圧設定 |
 | `dpFastRepair` / `dpWindshieldTearoff` / `dpWingFront` / `dpWingRear` | float | — | ピット作業設定 |
 
 ### インシデント・ドライバー交代
@@ -425,30 +454,30 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 ### 車載調整（`dc*`、車種依存）
 
-`dcBrakeBias`, `dcAntiRollFront`, `dcAntiRollRear`, `dcFuelMixture`, `dcWeightJackerRight`, `dcDashPage`, `dcPitSpeedLimiterToggle`, `dcPushToPass`, `dcStarter`, `dcToggleWindshieldWipers`, `dcTriggerWindshieldWipers` などがある。TC・ABS・エンジンブレーキ・MGU-K デプロイなどは車両に装備がある場合だけ `dcTractionControl`, `dcABS`, `dcEngineBraking` などの名前で現れる。値は車載ダイヤルの位置（float）で、物理量ではない。車種による違いが大きいため、名前の存在確認を前提に扱う。
+`dcBrakeBias`, `dcAntiRollFront`, `dcAntiRollRear`, `dcFuelMixture`, `dcWeightJackerRight`, `dcDashPage`, `dcPitSpeedLimiterToggle`, `dcPushToPass`, `dcStarter`, `dcToggleWindshieldWipers`, `dcTriggerWindshieldWipers` などがある。TC・ABS・エンジンブレーキ・MGU-K デプロイなどは車両に装備がある場合だけ `dcTractionControl`, `dcTractionControl2`, `dcTractionControlToggle`, `dcABS`, `dcEngineBraking`, `dcThrottleShape`, `dcPowerSteering`, `dcBoostLevel`, `dcLowFuelAccept`, `dcHeadlightFlash` などの名前で現れる。調整値は車載ダイヤルの位置（float）で、物理量ではない。`*Toggle` などの操作系は bool で、`dcPitSpeedLimiterToggle` の説明文は「ピットリミッターが有効か」である。車種による違いが大きいため、名前の存在確認を前提に扱う。
 
-### 他車（`CarIdx*`、既定 64 要素）
+### 他車（`CarIdx*`）
 
-添字はセッション情報 `DriverInfo.Drivers[].CarIdx`。エントリーのない添字やガレージにいる車両は、`CarIdxTrackSurface` が -1（`irsdk_NotInWorld`）になる。2026 Season 3 Patch 1 以降は app.ini の `irsdkLogAllCars=1` で 64 台を超えて伸びる。**下表の `[64]` は既定の長さで、実際の長さは変数ヘッダの `count` から読む**こと。
+添字はセッション情報 `DriverInfo.Drivers[].CarIdx`。エントリーのない添字やガレージにいる車両は、`CarIdxTrackSurface` が -1（`irsdk_NotInWorld`）になる。**配列の長さは固定ではない**。2027 Season 1 以降は既定で全車を含み（同版のダンプでは 72 要素）、それ以前の版や、app.ini で従来の動作に戻した環境では 64 要素になる。72 も上限ではない。**下表の `[n]` の長さは、必ず変数ヘッダの `count` から読む**こと。
 
 | 変数 | 型 | 単位 | 説明 |
 |---|---|---|---|
-| `CarIdxLap` / `CarIdxLapCompleted` | int[64] | — | 開始・完了したラップ数 |
-| `CarIdxLapDistPct` | float[64] | % | 周回位置（0.0–1.0） |
-| `CarIdxPosition` / `CarIdxClassPosition` | int[64] | — | 総合順位・クラス順位（レース中のみ有効。走行前は 0） |
-| `CarIdxClass` | int[64] | — | クラス ID |
-| `CarIdxOnPitRoad` | bool[64] | — | ピットロード上か |
-| `CarIdxTrackSurface` | int[64] | irsdk_TrkLoc | 位置区分 |
-| `CarIdxTrackSurfaceMaterial` | int[64] | irsdk_TrkSurf | 路面材質 |
-| `CarIdxEstTime` | float[64] | s | 現在位置までの推定所要時間（ラップ内） |
-| `CarIdxF2Time` | float[64] | s | レースではトップとの差、それ以外では最速ラップとの差 |
-| `CarIdxLastLapTime` / `CarIdxBestLapTime` / `CarIdxBestLapNum` | float[64] / int[64] | s / — | 前周・ベストラップ |
-| `CarIdxGear` / `CarIdxRPM` / `CarIdxSteer` | int[64] / float[64] | — / revs/min / rad | ギア・回転数・ステアリング角 |
-| `CarIdxSessionFlags` | bitfield[64] | irsdk_Flags | 各車へのフラッグ |
-| `CarIdxPaceLine` / `CarIdxPaceRow` / `CarIdxPaceFlags` | int[64] / bitfield[64] | — / irsdk_PaceFlags | ペーシングの列・行・フラグ（ペーシング外は -1） |
-| `CarIdxTireCompound` / `CarIdxQualTireCompound` / `CarIdxQualTireCompoundLocked` | int[64] / bool[64] | — | コンパウンド |
-| `CarIdxFastRepairsUsed` | int[64] | — | ファストリペア使用回数 |
-| `CarIdxP2P_Status` / `CarIdxP2P_Count` | bool[64] / int[64] | — | プッシュ・トゥ・パス |
+| `CarIdxLap` / `CarIdxLapCompleted` | int[n] | — | 開始・完了したラップ数 |
+| `CarIdxLapDistPct` | float[n] | % | 周回位置（0.0–1.0） |
+| `CarIdxPosition` / `CarIdxClassPosition` | int[n] | — | 総合順位・クラス順位（レース中のみ有効。走行前は 0） |
+| `CarIdxClass` | int[n] | — | クラス ID |
+| `CarIdxOnPitRoad` | bool[n] | — | ピットロード上か |
+| `CarIdxTrackSurface` | int[n] | irsdk_TrkLoc | 位置区分 |
+| `CarIdxTrackSurfaceMaterial` | int[n] | irsdk_TrkSurf | 路面材質 |
+| `CarIdxEstTime` | float[n] | s | 現在位置までの推定所要時間（ラップ内） |
+| `CarIdxF2Time` | float[n] | s | レースではトップとの差、それ以外では最速ラップとの差 |
+| `CarIdxLastLapTime` / `CarIdxBestLapTime` / `CarIdxBestLapNum` | float[n] / int[n] | s / — | 前周・ベストラップ |
+| `CarIdxGear` / `CarIdxRPM` / `CarIdxSteer` | int[n] / float[n] | — / revs/min / rad | ギア・回転数・ステアリング角 |
+| `CarIdxSessionFlags` | bitfield[n] | irsdk_Flags | 各車へのフラッグ |
+| `CarIdxPaceLine` / `CarIdxPaceRow` / `CarIdxPaceFlags` | int[n] / bitfield[n] | — / irsdk_PaceFlags | ペーシングの列・行・フラグ（ペーシング外は -1） |
+| `CarIdxTireCompound` / `CarIdxQualTireCompound` / `CarIdxQualTireCompoundLocked` | int[n] / bool[n] | — | コンパウンド |
+| `CarIdxFastRepairsUsed` | int[n] | — | ファストリペア使用回数 |
+| `CarIdxP2P_Status` / `CarIdxP2P_Count` | bool[n] / int[n] | — | プッシュ・トゥ・パス |
 
 ### 天候・路面
 
@@ -555,7 +584,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | -1 | NotInWorld（ワールドにいない：ガレージ・未エントリー） |
 | 0 | OffTrack（コース外） |
 | 1 | InPitStall（ピットストール内） |
-| 2 | AproachingPits（ピットロード上。綴りは原文どおり） |
+| 2 | AproachingPits（ピットロードへの進入路と、ピットロード自体。綴りは原文どおり。ピットロード上かどうかは `OnPitRoad` / `CarIdxOnPitRoad` で判定する） |
 | 3 | OnTrack（コース上） |
 
 ### irsdk_TrkSurf（`PlayerTrackSurfaceMaterial` / `CarIdxTrackSurfaceMaterial`）
@@ -645,19 +674,19 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 ### irsdk_IncidentFlags（`PlayerIncidents`）
 
-下位 8 ビットが報告種別、上位 8 ビットがペナルティ（インシデントポイント）。
+下位 8 ビットが報告種別、上位 8 ビットがペナルティ（インシデントポイント）。かっこ内の表示名は SDK 1.20 のヘッダのコメントによる。
 
 | 値 | 意味 |
 |---|---|
 | 0x0000 | 報告なし |
-| 0x0001 | コントロール喪失 |
-| 0x0002 | コースアウト |
-| 0x0003 | コースアウト（継続中） |
-| 0x0004 | 壁などとの接触 |
-| 0x0005 | 壁などとの衝突 |
-| 0x0006 | 壁などとの衝突（継続中） |
-| 0x0007 | 他車との接触 |
-| 0x0008 | 他車との衝突 |
+| 0x0001 | コントロール喪失（Loss of Control 2x） |
+| 0x0002 | コースアウト（Off Track 1x） |
+| 0x0003 | コースアウト（継続中）。現在は送られない |
+| 0x0004 | 壁などとの接触（Contact 0x） |
+| 0x0005 | 壁などとの衝突（Contact 2x） |
+| 0x0006 | 壁などとの衝突（継続中）。現在は送られない |
+| 0x0007 | 他車との接触（Car Contact 0x） |
+| 0x0008 | 他車との衝突（Car Contact 4x） |
 | 0x00FF | 報告種別のマスク |
 | 0x0100 | 0x（ペナルティなし） |
 | 0x0200 | 1x |
@@ -687,7 +716,7 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 
 | 値 | コマンド | 引数 |
 |---|---|---|
-| 0 | CamSwitchPos | 順位（`irsdk_csMode`: -1=注目の場面, -2=先頭, -3=インシデント も指定可）, カメラグループ, カメラ |
+| 0 | CamSwitchPos | 順位（`irsdk_csMode`: -1=注目の場面（`irsdk_csFocusAtExiting`）, -2=先頭, -3=インシデント も指定可）, カメラグループ, カメラ |
 | 1 | CamSwitchNum | ゼッケン（`CarNumberRaw`）, カメラグループ, カメラ |
 | 2 | CamSetState | `irsdk_CameraState` |
 | 3 | ReplaySetPlaySpeed | 速度, スローモーションか |
@@ -702,14 +731,14 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 | 12 | ReplaySearchSessionTime | セッション番号, セッション時刻（ms） |
 | 13 | VideoCapture | `irsdk_VideoCaptureMode`（0=スクリーンショット, 1=開始, 2=終了, 3=切り替え, 4=タイマー表示, 5=タイマー非表示） |
 
-`irsdk_PitCommandMode`: 0=全クリア, 1=ティアオフ, 2=給油（L、0 なら前回値）, 3–6=LF/RF/LR/RR 交換（kPa、0 なら前回値）, 7=タイヤ交換クリア, 8=ファストリペア, 9=ティアオフクリア, 10=ファストリペアクリア, 11=給油クリア, 12=`tc`（pyirsdk にのみある値で、用途の記述はない）。
+`irsdk_PitCommandMode`: 0=全クリア, 1=ティアオフ, 2=給油（L、0 なら前回値）, 3–6=LF/RF/LR/RR 交換（kPa、0 なら前回値）, 7=タイヤ交換クリア, 8=ファストリペア, 9=ティアオフクリア, 10=ファストリペアクリア, 11=給油クリア, 12=タイヤコンパウンドの変更（`irsdk_PitCommand_TC`）。
 
 ---
 
 ## 注意事項
 
 - **オフセットを固定値で持たない**。変数データのオフセットは iRacing のバージョン・車種・セッションで変わる。毎回変数ヘッダ表から名前で引く。存在しない変数は「非対応」として扱う。
-- **3 面バッファの最新を選ぶ**。`tickCount` が最大の `varBuf` を読む。コピー後に `tickCount` を再確認し、書き込み中に重なっていたら読み直す。値はコピーから読む。この確認で防げない重なりがある点は「読み取り手順」の 6 を参照。
+- **3 面バッファの最新を選ぶ**。`tickCount` が最大の `varBuf`（SDK 1.20 以降の形式なら `curBuf` でも可）を読む。コピー後に `tickCount` と `tickCountBegin` を再確認し、書き込みと重なっていたら読み直す。値はコピーから読む。版による違いは「読み取り手順」の 5・6 を参照。
 - **`status & irsdk_stConnected` で接続を判定する**。iRacing の終了後もマッピングが残ることがあり、マッピングが開けたことは接続中を意味しない。
 - **`IsOnTrack` が false のとき、自車のテレメトリは止まっている**か無効値になる（ガレージ・リプレイ・観戦中）。`IsReplayPlaying` 中の値はリプレイの車両のもの。
 - **割合は 0.0–1.0**。`%` 単位の変数（`Throttle`, `FuelLevelPct`, `LapDistPct`, `LFwearM` など）は 0–100 ではなく 0.0–1.0 である。
@@ -717,10 +746,12 @@ varBuf[2].bufOffset   変数データ行（bufLen bytes）
 - **タイヤのライブ温度はカーカス温度のみ**。`LFtempCL` などは変化の遅い値とされ、走行中のリアルタイムな表面温度はライブでは読めない。走行中の空気圧も同様。
 - **`CarIdx*` 配列の無効要素**。エントリーのない添字は `CarIdxTrackSurface` = -1、`CarIdxLapDistPct` = -1 などになる。順位（`CarIdxPosition`）はレースのグリーン後まで 0 のことがある。
 - **タイム系は無効時に 0 や負値**になる（未計測の `LapBestLapTime` = 0、`CarIdxLastLapTime` = -1 など）。正値のみを有効値として扱う。
-- **セッション情報 YAML は厳密な YAML ではない**。名前フィールドのエスケープ不足、cp1252 の混在、日付の型変換に注意する。`sessionInfoUpdate` が変わったときだけ解析し直す（解析は重い）。
-- **`SessionLapsRemain` は旧版**。`SessionLapsRemainEx` を使う。時間制レースでは周回数が `32767`（`IRSDK_UNLIMITED_LAPS`）、周回制レースでは残り時間が `604800`（`IRSDK_UNLIMITED_TIME`、7日）になる。この 2 つの値は公式ヘッダの定数で、本調査では原本との照合ができていない。
+- **セッション情報 YAML の形式は版と設定で変わる**。2027 Season 1 以降は既定で UTF-8・クォート済み、それ以前や `irsdkUTF8SessionString=0` では cp1252 で名前フィールドのエスケープが不足する。日付の型変換にも注意する。`sessionInfoUpdate` が変わったときだけ解析し直す（解析は重い）。
+- **`SessionLapsRemain` は旧版**。`SessionLapsRemainEx` を使う。時間制レースでは周回数が `32767`（`IRSDK_UNLIMITED_LAPS`）、周回制レースでは残り時間が `604800`（`IRSDK_UNLIMITED_TIME`、7日）になる。この 2 つの値は SDK 1.20 のヘッダの定数と一致する。
 - **ブロードキャストは iRacing のウィンドウがない環境では効かない**。また、レース中のピット操作の自動化はリーグ規約に触れうるため、読み上げ用途では使わない前提とする。
-- **app.ini の設定**。共有メモリの公開は既定で有効とされる（追加の設定なしで pyirsdk などが読める）。`[Misc] irsdkLogAllCars=1`（2026 Season 3 Patch 1 以降）で 64 台を超える `CarIdx*` 配列になるため、配列長は変数ヘッダの `count` から読む。
+- **app.ini の設定**。共有メモリの公開は既定で有効とされる（追加の設定なしで pyirsdk などが読める）。`[Misc]` の次の設定で内容が変わるため、読み手は両方の状態に備える。
+  - 全車の記録: 2027 Season 1 以降は既定で有効。無効にすると `CarIdx*` は 64 要素になる。キー名は 2026 Season 3 Patch 1 のノートで `irsdkLogAllCars`、2027 Season 1 のノートで `irsdkLogAllCar` と食い違っており、どちらが正しいかは未確認。
+  - `irsdkUTF8SessionString`: 2027 Season 1 以降は既定で有効。0 にすると従来の文字コードと YAML の形式になる。
 
 ---
 
@@ -743,7 +774,7 @@ LMU / ACE の既存機能に対応する変数の候補を挙げる（配信済�
 | フラッグ | `SessionFlags`（`irsdk_Flags`） | |
 | セッション状態 | `SessionState`、`PaceMode` | |
 | 車両クラス | `PlayerCarClass`、`DriverInfo.Drivers[].CarClassShortName` | |
-| 周辺車両の接近 | `CarLeftRight`（スポッター） | LMU のような座標計算は不要 |
+| 周辺車両の接近 | `CarLeftRight`（スポッター）、`CarDistAhead` / `CarDistBehind` | LMU のような座標計算は不要 |
 | 同クラスのギャップ | `CarIdxClass`、`CarIdxEstTime`、`CarIdxLapCompleted`、`CarIdxLapDistPct` | `CarIdxF2Time` はレース時のみトップ差 |
 | タイヤ摩耗 | `LFwearM` など（0.0–1.0、1.0=新品） | LMU の `mWear` と同じ向き |
 | タイヤ温度 | `LFtempCM` など（カーカス、摂氏） | 走行中のリアルタイム値ではない点に注意 |
@@ -757,7 +788,7 @@ LMU / ACE の既存機能に対応する変数の候補を挙げる（配信済�
 
 ## KoDriver が配信する値
 
-KoDriver サーバーは、共有メモリから次の2つを読み取って WebSocket で配信する（`/ws/iracing_windows/status`・`/ws/iracing_windows/telemetry`。接続ごとに送信間隔を100ms以上空け、同一値も継続して送る）。変数が共有メモリにない、または型が違う場合は、型ごとの初期値（false・0）になる。
+KoDriver サーバーは、共有メモリから次の2つを読み取って WebSocket で配信する（`/ws/iracing_windows/status`・`/ws/iracing_windows/telemetry`。接続ごとに送信間隔を100ms以上空け、同一値も継続して送る）。変数が共有メモリにない、または型が違う場合は、型ごとの初期値（false・0）になる。`CarIdx*` 配列とセッション情報は読まないため、2027 Season 1 の全車記録・UTF-8 化の影響は受けない（コードからの判断で、同版の実機では未確認）。
 
 ### status（`IracingWindowsStatusData`）
 
@@ -805,10 +836,11 @@ JSON の例（`/ws/iracing_windows/telemetry`）:
 | リポジトリ | 言語 | 概要 |
 |---|---|---|
 | iRacing SDK（`irsdk_defines.h` / `irsdk_utils.cpp`） | C++ | iRacing 公式配布の SDK。構造体・enum の正典。iRacing のフォーラムから入手する |
+| [Friss/iracing-sdk-js](https://github.com/Friss/iracing-sdk-js) | C++ / TypeScript | Node.js 用ラッパー。SDK 1.20 の `irsdk_defines.h` を同梱し、`src/cpp/IRSDKWrapper.cpp` に `curBuf` / `tickCountBegin` を使う読み取りと古い形式への対応がある。2027 Season 1 の実機で確認済みとしている |
 | [kutu/pyirsdk `irsdk.py`](https://github.com/kutu/pyirsdk/blob/master/irsdk.py) | Python | SDK の Python 移植。本ドキュメントの定数・ヘッダのオフセット・enum の主な照合元 |
-| [kutu/pyirsdk `vars.txt`](https://github.com/kutu/pyirsdk/blob/master/vars.txt) | — | ライブの変数ヘッダのダンプ（326 変数） |
+| [kutu/pyirsdk `vars.txt`](https://github.com/kutu/pyirsdk/blob/master/vars.txt) | — | ライブの変数ヘッダのダンプ（330 変数、2026-12-10 更新） |
 | [kutu/pyirsdk `tutorials/`](https://github.com/kutu/pyirsdk/tree/master/tutorials) | Python | 読み取り手順・`freeze_var_buffer_latest` によるバッファ固定・セッション情報の扱い |
-| [mpapenbr/goirsdk](https://github.com/mpapenbr/goirsdk) | Go | `irsdk/types.go` に構造体（パディング込み）、`variables.md` に変数一覧（型・単位） |
+| [mpapenbr/goirsdk](https://github.com/mpapenbr/goirsdk) | Go | `irsdk/types.go` に構造体（パディング込み）、`variables.md` に変数一覧（型・単位、2026-12-19 更新） |
 | [sajax/irsdkdocs](https://sajax.github.io/irsdkdocs/) | — | 有志のドキュメント。セッション情報 YAML のキー一覧と、一部変数の Disk Only の区別 |
 | [apihlaja/node-irsdk](https://github.com/apihlaja/node-irsdk) | JavaScript | Node.js 用ラッパー。ブロードキャストコマンドの引数 |
 | [SVappsLAB/iRacingTelemetrySDK](https://github.com/SVappsLAB/iRacingTelemetrySDK) | C# | .NET 用 SDK。ライブと .ibt で変数の有無が異なる点に触れている |

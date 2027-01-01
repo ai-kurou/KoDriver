@@ -2,7 +2,7 @@
 
 Le Mans Ultimate（LMU）は Studio 397 純正の共有メモリインターフェースを内蔵しており、共有メモリ名 **`LMU_Data`** で全データを単一セグメントとして公開する。構造体定義の正典はゲームインストールフォルダの `Support\SharedMemoryInterface` にあるヘッダファイル（`SharedMemoryInterface.hpp` / `InternalsPlugin.hpp`）であり、本ドキュメントはその Python 移植である [TinyPedal/pyLMUSharedMemory](https://github.com/TinyPedal/pyLMUSharedMemory) の `lmu_data.py` を基に、ctypes（`_pack_=4`）で算出した実オフセットを記載する。
 
-> **確認済みの対象バージョン**: LMU V1.3〜V1.5（2026-12-15 時点）。構造体に項目が追加されたのは V1.3（2026-03-31、「new telemetry parameters」）が最後で、本ドキュメントはその 1.3 仕様に基づく。以降のパッチノートで共有メモリに触れたのは V1.4.2（2026-09-22）の「Fixed some threading issues with shared memory」のみで、レイアウトの変更ではない。V1.5（2026-12-08、Garage 56 の Chevrolet Camaro ZL1 を追加）のパッチノートにも共有メモリへの言及はなく、pyLMUSharedMemory の対応（2026-12-11）は `lmu_enum.py` の `mVehicleClass` に `Innovative`（0x07）を追加しただけである。pyLMUSharedMemory の `lmu_data.py` も 1.3 対応以降はフィールドの名前・型・順序が変わっていない。公式ヘッダと照合した他実装（[irdashies](https://github.com/tariknz/irdashies) の `static_assert`、[SimMagicFix](https://github.com/SunNathan/SimMagicFix) の `docs/VALIDATION.md`、いずれも2026年10〜11月）の構造体サイズ・オフセットとも一致する。アップデート後は Steam ニュースのパッチノートと `lmu_data.py` の更新履歴を確認すること。
+> **確認済みの対象バージョン**: LMU V1.3〜V1.5.0.2（2027-01-01 時点で V1.5.0.2 が最新）。構造体に項目が追加されたのは V1.3（2026-03-31、「new telemetry parameters」）が最後で、本ドキュメントはその 1.3 仕様に基づく。以降のパッチノートで共有メモリに触れたのは V1.4.2（2026-09-22）の「Fixed some threading issues with shared memory」のみで、レイアウトの変更ではない。V1.5（2026-12-08、Garage 56 の Chevrolet Camaro ZL1 を追加）のパッチノートにも共有メモリへの言及はなく、pyLMUSharedMemory の対応（2026-12-11）は `lmu_enum.py` の `mVehicleClass` に `Innovative`（0x07）を追加しただけである。V1.5.0.2（2026-12-15、Update 5 Hotfix 2）は FFB の途切れ・ドライブスルーペナルティの処理・クラッシュの修正で、共有メモリへの言及はない。pyLMUSharedMemory の `lmu_data.py` も 1.3 対応以降はフィールドの名前・型・順序が変わっていない。公式ヘッダと照合した他実装（[irdashies](https://github.com/tariknz/irdashies) の `static_assert`、[SimMagicFix](https://github.com/SunNathan/SimMagicFix) の `docs/VALIDATION.md`、いずれも2026年10〜11月）の構造体サイズ・オフセットとも一致する。アップデート後は Steam ニュースのパッチノートと `lmu_data.py` の更新履歴を確認すること。
 
 `LMU_Data` に含まれない情報（天候予報、Virtual Energy 消費履歴、ピットメニューの状態等）については、LMU が内蔵するローカル REST API を調査した [`docs/lmu-windows-rest-api.md`](lmu-windows-rest-api.md) を参照。
 
@@ -49,7 +49,7 @@ rF2 プラグイン側にのみ存在する構造体（`rF2Rules`, `rF2MultiRule
 |---|---|---|---|
 | `events` | LMUEvent | 0 | イベントカウンタ群（uint32×16。SME_ENTER, SME_EXIT, SME_STARTUP, SME_SHUTDOWN, SME_LOAD, SME_UNLOAD, SME_START_SESSION, SME_END_SESSION, SME_ENTER_REALTIME, SME_EXIT_REALTIME, SME_UPDATE_SCORING, SME_UPDATE_TELEMETRY, SME_INIT_APPLICATION, SME_UNINIT_APPLICATION, SME_SET_ENVIRONMENT, SME_FFB） |
 | `gameVersion` | int32 | 64 | ゲームバージョン |
-| `FFBTorque` | float | 68 | FFB トルク |
+| `FFBTorque` | float | 68 | FFB トルク（単位・範囲は実機未確認。KoDriver は絶対値を FFB クリッピングの判定に使う） |
 | `appInfo` | LMUApplicationState | 72 | アプリケーション状態（下表） |
 
 ### LMUApplicationState（ApplicationStateV01、260 bytes）
@@ -86,9 +86,20 @@ rF2 プラグイン側にのみ存在する構造体（`rF2Rules`, `rF2MultiRule
 | フィールド | 型 | オフセット（絶対） | サイズ |
 |---|---|---|---|
 | `scoringInfo` | LMUScoringInfo | 1,632 | 548 bytes |
-| `scoringStreamSize` | uint8[12] | 2,180 | 12 bytes |
+| `scoringStreamSize` | uint8[12] | 2,180 | 12 bytes（`scoringStream` の有効な長さ） |
 | `vehScoringInfo[104]` | LMUVehicleScoring×104 | 2,192 | 584 bytes × 104 |
 | `scoringStream` | char[65536] | 62,928 | 65,536 bytes |
+
+`scoringStream` は、直近のスコアリング更新で**結果ログ**に追記された内容が、1 行 1 件の XML 風テキストで入る。構造体のフィールドにはない接触・ペナルティの種類を読める。次は [irdashies](https://github.com/tariknz/irdashies) の `contactReports.ts` と [TinyPedal](https://github.com/TinyPedal/TinyPedal) の `tinypedal/process/session.py`（いずれも 2026-12 時点）の解析処理から読み取った形式で、KoDriver では読んでおらず実機未確認である。
+
+| 行の先頭 | 内容 |
+|---|---|
+| `<Incident` | 接触。例: `<Incident et="83.5">ドライバー名(ID) reported contact (79.46) with another vehicle ドライバー名(ID)</Incident>`。壁などとの接触は `with Immovable`。数値は衝突の強さ（単位なし）、ID は車両のスロット ID（`mID`） |
+| `<TrackLimits` | トラックリミット。`Driver=`・`CurrentPoints=` の属性を持つ。不問の場合は `No Further Action` を含む |
+| `<Penalty` | ペナルティの付与と消化（`served`）。種類は `Drive Thru` / `Stop/Go` の文字列で区別する |
+
+- **更新のたびに内容が置き換わる**。1 回の更新の間しか残らないため、取りこぼさないようスコアリング更新（約 5 Hz）より短い間隔で読む必要がある。
+- 読み始める前の履歴は残っていないので、途中から読むと未消化のペナルティの種類は分からない。
 
 ### LMUScoringInfo（ScoringInfoV01、レース全体情報）
 
@@ -99,7 +110,7 @@ rF2 プラグイン側にのみ存在する構造体（`rF2Rules`, `rF2MultiRule
 | `mTrackName[64]` | char[64] | 1632+0 | — | サーキット名 |
 | `mSession` | int32 | 1632+64 | enum | セッション種別（下表参照） |
 | `mCurrentET` | double | 1632+68 | s | 現在のセッション経過時間 |
-| `mEndET` | double | 1632+76 | s | セッション終了時刻 |
+| `mEndET` | double | 1632+76 | s | セッション終了時刻。レースのグリーン前はレース終了時刻ではなく、負の大きな値（-2147483648）やスタート予定時刻が入る（irdashies のテストデータによる。下記注意事項参照） |
 | `mMaxLaps` | int32 | 1632+84 | — | 最大ラップ数 |
 | `mLapDist` | double | 1632+88 | m | サーキット1周の距離 |
 | `mResultsStreamPointer` | uint8[8] | 1632+96 | — | （ポインタ）結果ストリーム。共有メモリ経由では無意味 |
@@ -228,7 +239,7 @@ rF2 プラグイン側にのみ存在する構造体（`rF2Rules`, `rF2MultiRule
 | `mCurSector1` | double | +176 | s | 現在周のセクター1タイム（有効な場合） |
 | `mCurSector2` | double | +184 | s | 現在周のセクター2累積タイム（有効な場合） |
 | `mNumPitstops` | int16 | +192 | — | ピットストップ回数 |
-| `mNumPenalties` | int16 | +194 | — | 未消化ペナルティ数 |
+| `mNumPenalties` | int16 | +194 | — | 未消化ペナルティ数（種類は含まない。種類は `scoringStream` を参照） |
 | `mIsPlayer` | bool | +196 | — | プレイヤーの車両か |
 | `mControl` | int8 | +197 | — | -1=なし, 0=プレイヤー, 1=AI, 2=リモート, 3=リプレイ |
 | `mInPits` | bool | +198 | — | ピットレーン走行中（リモート車両は不正確な場合あり） |
@@ -289,7 +300,7 @@ n 台目の車両先頭（`vehicleBase`）= `128464 + 4 + n × 1888`。
 |---|---|---|---|---|
 | `mID` | int32 | +0 | — | スロット ID |
 | `mDeltaTime` | double | +4 | s | 前回更新からの経過時間 |
-| `mElapsedTime` | double | +12 | s | セッション開始からの経過時間 |
+| `mElapsedTime` | double | +12 | s | セッション開始からの経過時間。セッションが切り替わった直後は前のセッションの値が残ることがある（irdashies。`mCurrentET` との差が大きいときは `mCurrentET` を使う） |
 | `mLapNumber` | int32 | +20 | — | 現在のラップ番号 |
 | `mLapStartET` | double | +24 | s | 現在ラップ開始時のセッション時間 |
 | `mVehicleName[64]` | char[64] | +32 | — | 車両名 |
@@ -549,6 +560,8 @@ n 台目の車両先頭（`vehicleBase`）= `128464 + 4 + n × 1888`。
 - **タイム系フィールドは無効時に負値**（例: ラップ未計測時の `mBestLapTime` は -1.0）になるため、正値のみを有効値として扱う
 - **降雨強度・路面湿潤度は段階的にしか更新されない**（TinyPedal の調査）。`mRaining` は 0%・5%・15%・30% … のしきい値到達時のみ、`mMinPathWetness` / `mMaxPathWetness` / `mAvgPathWetness` は 0%・5%・12%・40%・60%・100% のしきい値到達時のみ値が変わる。`mMinPathWetness` は屋根・橋の下などで常に 0 になりうるため、3値の単純平均は避け、平均湿潤度には `mAvgPathWetness` を使う
 - **`mVehicleModel[30]` は長い車名が途中で切れる**（TinyPedal の補正表より。例: `Aston Martin Vantage AMR LMGT3` → `…AMR LMGT`、`Chevrolet Corvette Z06 LMGT3.R` → `…LMGT3.`）。車名の完全一致で判定する場合は切り詰め後の文字列を前提にする
+- **レースの総時間・残り時間はグリーンの前後で扱いが変わる**。グリーン前（`mGamePhase` < 5）は `mSessionTimeRemaining` にレースの長さが入り、`mEndET` はまだ使えない。グリーン後は `mEndET` がスタート時刻を含む終了時刻になるため、そのまま総時間とみなすとフォーメーションラップなどの分だけ長くなる（irdashies の `sessionLength.ts`。実機未確認）
+- **セッションを終えても共有メモリは消えず、最後の値が残る**。`mInRealtime` も true のままになりうるため、走行中かどうかは値の更新が続いているかも合わせて判定する。irdashies と TinyPedal は 2 秒間更新がなければ停止とみなす
 - ポインタ格納用フィールド（`mResultsStreamPointer`, `mVehiclePointer`）はゲームプロセス内部のアドレスであり、共有メモリの読み手には意味がない
 
 ---
@@ -568,9 +581,14 @@ n 台目の車両先頭（`vehicleBase`）= `128464 + 4 + n × 1888`。
 | クラッチ | `mUnfilteredClutch` | vehicleBase+412 |
 | 燃料残量 | `mFuel` | vehicleBase+524 |
 | 燃料タンク容量 | `mFuelCapacity` | vehicleBase+608 |
+| テレメトリ対象の車両数・自車インデックス・自車の有無 | `activeVehicles`/`playerVehicleIdx`/`playerHasVehicle` | 128464+0/+1/+2 |
+| FFB クリッピング | `FFBTorque` | 68 |
+| ステアリングシャフトトルク | `mSteeringShaftTorque` | vehicleBase+452 |
 | 現在ラップ | `mLapNumber` | vehicleBase+20 |
 | 最大ラップ | `mMaxLaps` | 1632+84 |
+| セッション種別 | `mSession` | 1632+64 |
 | セッション経過時間 | `mCurrentET` | 1632+68 |
+| 更新の検出（自車のテレメトリ） | `mElapsedTime` | vehicleBase+12 |
 | 車両数 | `mNumVehicles` | 1632+104 |
 | 位置 X/Y/Z | `mPos` | vehicleBase+160/168/176 |
 | ローカル速度 X/Y/Z | `mLocalVel` | vehicleBase+184/192/200 |
@@ -580,6 +598,7 @@ n 台目の車両先頭（`vehicleBase`）= `128464 + 4 + n × 1888`。
 | ベストラップ S1/S2 | `mBestLapSector1`/`mBestLapSector2` | scoringVehicleBase+528/532 |
 | プレイヤー判定 | `mIsPlayer` | scoringVehicleBase+196 |
 | ピットレーン走行中 | `mInPits` | scoringVehicleBase+198 |
+| 順位（同クラスギャップの前後判定） | `mPlace` | scoringVehicleBase+199 |
 | 車両クラス名 | `mVehicleClass[32]` | scoringVehicleBase+200 |
 | ピット状態 | `mPitState` | scoringVehicleBase+457 |
 | ラップ内推定経過時間（同クラスギャップ計算） | `mTimeIntoLap` | scoringVehicleBase+464 |
@@ -596,11 +615,14 @@ n 台目の車両先頭（`vehicleBase`）= `128464 + 4 + n × 1888`。
 | セクターフラッグ | `mSectorFlag[3]` | 1632+110 |
 | 提示フラッグ | `mFlag` | scoringVehicleBase+504 |
 | FCY 下判定 | `mUnderYellow` | scoringVehicleBase+505 |
+| 自車の完走状態（チェッカーフラッグの判定） | `mFinishStatus` | scoringVehicleBase+103 |
 | オーバーヒート | `mOverheating` | vehicleBase+541 |
 | パーツ脱落 | `mDetached` | vehicleBase+542 |
 | 最終衝突強度 | `mLastImpactMagnitude` | vehicleBase+560 |
 | 姿勢行列（第2行 X/Z） | `mOri[2]` | vehicleBase+280/296 |
 | バーチャルエネルギー残量 | `mVirtualEnergy` | vehicleBase+776 |
+| 前後の車両とのギャップ | `mTimeGapCarAhead`/`mTimeGapCarBehind` | vehicleBase+780/784 |
+| 前後の順位の車両とのギャップ | `mTimeGapPlaceAhead`/`mTimeGapPlaceBehind` | vehicleBase+788/792 |
 
 ---
 
@@ -615,5 +637,5 @@ n 台目の車両先頭（`vehicleBase`）= `128464 + 4 + n × 1888`。
 | [TinyPedal/TinyPedal](https://github.com/TinyPedal/TinyPedal) | Python | 最も活発な LMU 対応オーバーレイ。フィールド利用例が豊富 |
 | [tariknz/irdashies `src/app/lmu/native/lmu_struct.h`](https://github.com/tariknz/irdashies/blob/main/src/app/lmu/native/lmu_struct.h) | C++ | 全構造体のサイズと主要オフセットを `static_assert` で固定した C++ 定義。レイアウト照合に使える |
 | [SunNathan/SimMagicFix `docs/VALIDATION.md`](https://github.com/SunNathan/SimMagicFix/blob/master/docs/VALIDATION.md) | C++ | 公式ヘッダと照合した `TelemInfoV01` のサイズ・主要オフセットと `SharedMemoryObjectOut` の `sizeof` を記録 |
-| [Le Mans Ultimate の Steam ニュース一覧](https://steamcommunity.com/app/2399420/allnews/) | — | 各アップデートのパッチノート。共有メモリの変更は V1.2（ヘッダ同梱）・V1.3（項目追加）・V1.4.2（スレッド処理の修正）に記載された |
+| [Le Mans Ultimate の Steam ニュース一覧](https://steamcommunity.com/app/2399420/allnews/) | — | 各アップデートのパッチノート。共有メモリの変更は V1.2（ヘッダ同梱）・V1.3（項目追加）・V1.4.2（スレッド処理の修正）に記載された（V1.5〜V1.5.0.2 には記載なし） |
 | [TheIronWolfModding/rF2SharedMemoryMapPlugin](https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin) | C++/C# | rFactor 2 用共有メモリプラグイン。`LMU_Data` とは別物だが構造体の系譜が共通 |
