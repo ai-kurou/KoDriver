@@ -22,6 +22,9 @@ internal const val VAR_BUF_STRIDE = 16
 internal const val VAR_BUF_OFFSET_TICK_COUNT = 0
 internal const val VAR_BUF_OFFSET_BUF_OFFSET = 4
 
+// 書き込みの開始前に更新される tick 番号。SDK 1.20 より前の形式では 0。
+internal const val VAR_BUF_OFFSET_TICK_COUNT_BEGIN = 8
+
 /** `varBuf` の最大数。 */
 internal const val MAX_VAR_BUFS = 4
 

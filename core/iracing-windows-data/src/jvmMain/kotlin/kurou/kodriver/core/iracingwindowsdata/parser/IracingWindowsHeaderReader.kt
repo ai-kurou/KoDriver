@@ -18,6 +18,31 @@ internal object IracingWindowsHeaderReader {
         }
     }
 
+    /**
+     * [copy] の最新バッファが、書き込みと重ならずにコピーできた場合に true を返す。[native] はコピー直後の共有メモリ。
+     * 書き込みは `tickCountBegin`、値、`tickCount` の順に進むため、コピー前後で両方が同じ値なら重なっていない。
+     * `tickCountBegin` が 0 の古い形式では `tickCount` だけを比べる。
+     * ヘッダーが読めない場合は、パーサ側で除くため true を返す。
+     */
+    fun isLatestBufferComplete(
+        copy: ByteBuffer,
+        native: ByteBuffer,
+    ): Boolean {
+        val before = copy.readableHeader() ?: return true
+        val after = native.readableHeader() ?: return true
+        val numBuf = before.getInt(HEADER_OFFSET_NUM_BUF)
+        if (numBuf !in 1..MAX_VAR_BUFS) return true
+        val latest =
+            (0 until numBuf)
+                .map { HEADER_OFFSET_VAR_BUF + it * VAR_BUF_STRIDE }
+                .maxBy { before.getInt(it + VAR_BUF_OFFSET_TICK_COUNT) }
+        val tickCount = before.getInt(latest + VAR_BUF_OFFSET_TICK_COUNT)
+        val tickCountBegin = before.getInt(latest + VAR_BUF_OFFSET_TICK_COUNT_BEGIN)
+        return (tickCountBegin == 0 || tickCountBegin == tickCount) &&
+            after.getInt(latest + VAR_BUF_OFFSET_TICK_COUNT) == tickCount &&
+            after.getInt(latest + VAR_BUF_OFFSET_TICK_COUNT_BEGIN) == tickCountBegin
+    }
+
     fun isStatusConnected(buffer: ByteBuffer): Boolean {
         val header = buffer.readableHeader() ?: return false
         return header.getInt(HEADER_OFFSET_STATUS) and STATUS_CONNECTED != 0

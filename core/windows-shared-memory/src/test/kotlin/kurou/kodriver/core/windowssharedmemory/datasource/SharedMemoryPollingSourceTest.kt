@@ -75,6 +75,27 @@ class SharedMemoryPollingSourceTest {
         }
 
     @Test
+    fun `書き込みと重なったコピーは配信せず次のポーリングで読み直す`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val checkCount = AtomicInteger()
+            val source =
+                SharedMemoryPollingSource(
+                    reader = reader,
+                    pollingIntervalMs = { 1L },
+                    reconnectIntervalMs = 1L,
+                    changeKey = { it.getInt(0) },
+                    scope = CoroutineScope(SupervisorJob()),
+                    // 1回目のコピーだけ重なったことにする。
+                    isCopyConsistent = { _, _ -> checkCount.incrementAndGet() > 1 },
+                )
+
+            withTimeout(5_000) { source.bufferFlow.first() }
+
+            assertEquals(2, checkCount.get())
+        }
+
+    @Test
     fun `open 成功後に bufferFlow がバッファを emit する`() =
         runBlocking<Unit> {
             val reader = FakeSharedMemoryReader(initialOpen = true)

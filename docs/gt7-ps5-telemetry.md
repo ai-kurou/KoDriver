@@ -2,6 +2,8 @@
 
 Gran Turismo 7 は PS4/PS5 から **UDP** でテレメトリを送信する（Polyphony Digital の SimulatorInterface）。本ドキュメントは [Nenkai/PDTools](https://github.com/Nenkai/PDTools) の `SimulatorPacket.cs` / `SimulatorInterfaceClient.cs` と [MacManley/gt7-udp](https://github.com/MacManley/gt7-udp) の `GT7UDPParser.h` を基に照合済み。
 
+> **確認済みの対象バージョン**: GT7 Update 1.73（2026-12、2027-01-01 時点で確認できた最新の対応）。パケット形式の変更は、C パケットの追加（Update 1.68 前後）を最後に見つかっていない。1.73 に対応した [zetetos/gt-telemetry](https://github.com/zetetos/gt-telemetry) の更新（2026-12-11）は車両・コース一覧の追加だけで、パケット定義は変わっていない。PDTools・gt7-udp の 2026年11〜12月の更新にもフィールドの変更はない。ポリフォニー・デジタルは形式を公表していないため、アップデート後はこれらの実装の更新履歴を確認すること。
+
 ## パケット概要
 
 パケット種別はハートビートとして送る 1 文字で選択する。Update 1.42 で B / ~ が、Update 1.68 前後で C が追加された。
@@ -265,7 +267,6 @@ GT7 Update 1.68 前後で追加。ハートビート `'C'` で取得できる。
 | 燃料残量 | gasLevel | 0x44 |
 | 燃料タンク容量 | gasCapacity | 0x48 |
 | 現在周回数 | lapCount | 0x74 |
-| レース総周回数 | lapsInRace | 0x76 |
 | ベストラップタイム | bestLapTime | 0x78 |
 | タイヤ温度（FL / FR / RL / RR） | tireTemp_FL / tireTemp_FR / tireTemp_RL / tireTemp_RR | 0x60 / 0x64 / 0x68 / 0x6C |
 | 車両カテゴリ | carCategory | 0x16C |
