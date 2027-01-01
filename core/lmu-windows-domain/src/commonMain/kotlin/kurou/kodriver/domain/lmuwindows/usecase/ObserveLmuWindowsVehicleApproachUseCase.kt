@@ -18,7 +18,8 @@ private const val SIDE_BY_SIDE_MINIMUM_SEPARATION_METERS = 1.5
 /**
  * 周辺車両の位置に、この端末に保存された距離閾値を適用して並走状態とスリーワイドを購読する。
  *
- * スリーワイドで自車が端の場合、外側の車両は内側の車両から左右の閾値以内であればよい（自車からの距離は閾値を超えてよい）。
+ * スリーワイドで自車が中央の場合は、左右の車両どうしの前後の差も前後の閾値未満であることを条件にする。
+ * 自車が端の場合、外側の車両は内側の車両から左右の閾値以内であればよい（自車からの距離は閾値を超えてよい）。
  */
 public class ObserveLmuWindowsVehicleApproachUseCase(
     private val repository: LmuWindowsVehicleApproachRepository,
@@ -46,7 +47,7 @@ public class ObserveLmuWindowsVehicleApproachUseCase(
         val right = overlappingRight.filter { abs(it.lateralMeters) in lateralRange }
         val threeWidePosition =
             when {
-                left.isNotEmpty() && right.isNotEmpty() -> {
+                isSandwiched(left, right, longitudinalThresholdMeters) -> {
                     LmuWindowsThreeWidePosition.CENTER
                 }
 
@@ -70,6 +71,16 @@ public class ObserveLmuWindowsVehicleApproachUseCase(
             threeWidePosition = threeWidePosition,
         )
     }
+
+    /** 左右の並走車両に、互いも前後で重なっている組があるかを返す。 */
+    private fun isSandwiched(
+        left: List<LmuWindowsNearbyVehicleData>,
+        right: List<LmuWindowsNearbyVehicleData>,
+        longitudinalThresholdMeters: Double,
+    ): Boolean =
+        left.any { leftVehicle ->
+            right.any { abs(it.longitudinalMeters - leftVehicle.longitudinalMeters) < longitudinalThresholdMeters }
+        }
 
     /** [inner]（自車と並走中の車両）の外側に、もう1台が横並びになっているかを返す。 */
     private fun hasTwoAbreast(

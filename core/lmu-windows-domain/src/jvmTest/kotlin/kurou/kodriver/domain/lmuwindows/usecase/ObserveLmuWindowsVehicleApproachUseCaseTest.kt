@@ -164,6 +164,8 @@ class ObserveLmuWindowsVehicleApproachUseCaseTest {
                     listOf(2.0 to 0.0, 7.1 to 0.0),
                     // 内側の車がなく、2台とも閾値より遠い
                     listOf(5.5 to 0.0, 7.5 to 0.0),
+                    // 左右の車がどちらも自車とは重なるが、互いには前後にずれている
+                    listOf(-2.0 to 4.0, 2.0 to -4.0),
                     // 片方の車が前後方向で重なっていない
                     listOf(-2.0 to 0.0, 2.0 to 4.5),
                     // 片方の車が横方向の最小値未満

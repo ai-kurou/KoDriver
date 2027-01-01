@@ -23,6 +23,7 @@ LMU（Le Mans Ultimate）固有のドメイン層（モデル・Repository イ�
 ## スリーワイド
 
 `ObserveLmuWindowsVehicleApproachUseCase` は、周辺車両の位置と距離閾値から、左右の並走状態とあわせて自車の位置を `LmuWindowsThreeWidePosition`（`NONE` / `CENTER` / `LEFTMOST` / `RIGHTMOST`）で返す。
+中央の判定は、左右それぞれに並走車がいて、その左右の車どうしも前後方向で重なる（前後の差が前後の閾値未満）場合とする。
 端の判定は、同じ側の2台が前後方向で自車とも互いにも重なり（前後距離・前後の差が前後の閾値未満）、左右距離の差が 1.5m 以上かつ左右の閾値以下の場合とする。内側の車は閾値内である必要があるが、外側の車は自車から閾値より遠くてよい（周辺車両データの上限 8m まで）。
 
 `DetermineLmuWindowsVehicleReadoutUseCase` は、スリーワイドが50ms以上続いたら `LmuWindowsThreeWide` を1回返す。自車の位置が変わっても読み直さず、50ms以上解消した後は読み直す。
