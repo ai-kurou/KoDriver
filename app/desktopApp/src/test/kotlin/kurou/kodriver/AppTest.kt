@@ -373,6 +373,12 @@ class AppTest {
                 "読み上げる文言は下の欄で設定できます。",
         )
         scrollToItem("燃料残り周回数")
+        clickItemAndVerifyDescription(
+            "燃料残り周回数",
+            "直近の1周の燃料消費量から残り周回数を計算し、設定した周回数以下になると音声でお知らせします。" +
+                "給油・コーション・ピットロードを含む周などは計算に使いません。\n" +
+                "読み上げる文言は下の欄で設定できます。",
+        )
         scrollToItem("自己ベストラップ")
         clickItemAndVerifyDescription(
             "自己ベストラップ",
@@ -449,6 +455,7 @@ class AppTest {
 
         clickItem("その他")
         clickItem("ゲーム機・SimHubへ接続するIPアドレス")
+        waitUntilDisplayed("を実行しているPCのIPアドレスを入力してください。", substring = true)
         // 設定が後続のテストへ影響しないよう、2回タップして元に戻す。
         scrollToItem("シミュレーターの自動切り替え")
         toggleSwitchTwice("シミュレーターの自動切り替え")
@@ -474,12 +481,14 @@ class AppTest {
         clickItem("キャンセル")
         scrollToItem("音量")
         clickItem("音量")
+        waitUntilDisplayed("読み上げ音声の音量を設定します。")
         // 「テレメトリ受信中は画面をスリープさせない」は Desktop では表示されないため、AppTest では対象外。
         scrollToItem("テーマ")
         clickItem("テーマ")
         clickItem("キャンセル")
         scrollToItem("オーバーレイを表示")
-        clickItem("オーバーレイを表示")
+        // 設定が後続のテストへ影響しないよう、2回タップして元に戻す。
+        toggleSwitchTwice("オーバーレイを表示")
         scrollToItem("文字サイズ")
         clickItem("文字サイズ")
         clickItem("キャンセル")
@@ -488,6 +497,7 @@ class AppTest {
         clickItem("キャンセル")
         scrollToItem("背景の透明度")
         clickItem("背景の透明度")
+        waitUntilDisplayed("読み上げオーバーレイの背景の透明度を設定します。", substring = true)
         scrollToItem("小さい音をカット")
         clickItem("小さい音をカット")
         waitUntilDisplayed("マイクが拾った小さい音を、ウェイクワードとして認識しないようにカットします。", substring = true)
@@ -495,9 +505,14 @@ class AppTest {
         clickItem("ウェイクワードホットキー")
         waitUntilDisplayed("ホットキーを押すことで、ウェイクワードを話したときと同じように", substring = true)
         scrollToItem("Windowsの日本語音声を設定")
+        val openSpeechSettingsCallCount = fakeSpeechSettingsSenderRepository.openWindowsSpeechSettingsCallCount
         clickItem("Windowsの日本語音声を設定")
+        assertEquals(
+            openSpeechSettingsCallCount + 1,
+            fakeSpeechSettingsSenderRepository.openWindowsSpeechSettingsCallCount,
+        )
         scrollToItem("PC起動時に自動起動")
-        clickItem("PC起動時に自動起動")
+        toggleSwitchTwice("PC起動時に自動起動")
         scrollToItem("ログを表示")
         clickItem("ログを表示")
         waitUntilDisplayed("ログはまだありません", substring = true)
@@ -515,11 +530,14 @@ class AppTest {
         waitUntilDisplayed("GT7 (PS5) 接続設定")
         scrollToItem("フィードバックを送信")
         clickItem("フィードバックを送信")
+        waitUntilDisplayed("不具合、改善要望、質問などを送信できます。", substring = true)
         scrollToItem("開発を支援")
         clickItem("開発を支援")
         waitUntilDisplayed("KoDriver の開発を支援する")
         scrollToItem("ライセンス")
         clickItem("ライセンス")
+        // 見出しは一覧の項目名と同じため、読み込まれたライブラリのライセンス名で確認する。
+        waitUntilDisplayed("Apache", substring = true)
     }
 
     @Test
@@ -560,12 +578,7 @@ class AppTest {
 
     @Test
     fun `LMUの手動タブにセットがない場合は空状態を表示する`() {
-        setContent()
-        selectSimulator("Le Mans Ultimate（Windows版）")
-
-        clickItem("手動")
-        waitUntilDisplayed("LMU (Win)の手動読み上げセットはまだありません")
-        waitUntilDisplayed("手動読み上げについて")
+        assertManualReadoutEmptyState("Le Mans Ultimate（Windows版）", "LMU (Win)")
     }
 
     @Test
@@ -609,36 +622,51 @@ class AppTest {
     }
 
     @Test
+    fun `iRacingの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("iRacing", "iRacing", "燃料残量")
+    }
+
+    @Test
     fun `LMU選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Le Mans Ultimate（Windows版）")
+        assertSpeechRecognitionGuide("Le Mans Ultimate（Windows版）", "バーチャルエネルギー残量")
     }
 
     @Test
     fun `GT7選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Gran Turismo 7（PS5）")
+        assertSpeechRecognitionGuide("Gran Turismo 7（PS5）", "タイヤの温度", absentText = "タイヤ熱")
     }
 
     @Test
     fun `ACE選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Assetto Corsa EVO（Windows版）")
+        assertSpeechRecognitionGuide("Assetto Corsa EVO（Windows版）", "前後車とのギャップ")
     }
 
     @Test
     fun `ACR選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Assetto Corsa Rally（Windows版）")
+        assertSpeechRecognitionGuide("Assetto Corsa Rally（Windows版）", "タイヤ空気圧")
     }
 
     @Test
     fun `iRacing選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("iRacing")
+        assertSpeechRecognitionGuide("iRacing", "インシデントポイント")
     }
 
-    private fun assertSpeechRecognitionGuide(simulatorDisplayName: String) {
+    // 呼びかけの案内は全シミュレーター共通のため、選択中のシミュレーターの項目・語句まで確認する。
+    private fun assertSpeechRecognitionGuide(
+        simulatorDisplayName: String,
+        simulatorSpecificText: String,
+        absentText: String? = null,
+    ) {
         setContent()
         selectSimulator(simulatorDisplayName)
         waitUntilDisplayed("音声")
         clickItem("音声")
         waitUntilDisplayed("まずはこう呼びかけます")
+        rule
+            .onNodeWithTag("speech_recognition_list_pane")
+            .performScrollToNode(hasText(simulatorSpecificText, substring = true))
+        waitUntilDisplayed(simulatorSpecificText, substring = true)
+        absentText?.let { rule.onNodeWithText(it, substring = true).assertDoesNotExist() }
     }
 
     private fun assertManualReadoutAddSet(

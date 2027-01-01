@@ -258,6 +258,12 @@ class MainActivityTest {
                 "読み上げる文言は下の欄で設定できます。",
         )
         scrollToItem("燃料残り周回数")
+        clickItemAndVerifyDescription(
+            "燃料残り周回数",
+            "直近の1周の燃料消費量から残り周回数を計算し、設定した周回数以下になると音声でお知らせします。" +
+                "給油・コーション・ピットロードを含む周などは計算に使いません。\n" +
+                "読み上げる文言は下の欄で設定できます。",
+        )
         scrollToItem("自己ベストラップ")
         clickItemAndVerifyDescription(
             "自己ベストラップ",
@@ -312,13 +318,13 @@ class MainActivityTest {
             scrollToItem("ローカルネットワークへのアクセス許可")
             composeTestRule.onNodeWithText("ローカルネットワークへのアクセス許可").assertExists()
         }
-        clickItemAndNavigateBack("Windows版KoDriverへ接続するIPアドレス")
-        clickItemAndNavigateBack("ゲーム機・SimHubへ接続するIPアドレス")
+        clickItemVerifyAndNavigateBack("Windows版KoDriverへ接続するIPアドレス", "が動作しているPCのIPアドレスを入力してください。")
+        clickItemVerifyAndNavigateBack("ゲーム機・SimHubへ接続するIPアドレス", "を実行しているPCのIPアドレスを入力してください。")
         // 設定が後続のテストへ影響しないよう、2回タップして元に戻す。
         scrollToItem("シミュレーターの自動切り替え")
         toggleSwitchTwice("シミュレーターの自動切り替え")
-        clickItemAndNavigateBack("音量")
-        clickItemAndNavigateBack("読み上げ音声")
+        clickItemVerifyAndNavigateBack("音量", "読み上げ音声の音量を設定します。")
+        clickItemVerifyAndNavigateBack("読み上げ音声", "インストールされた日本語の読み上げ音声を選択します。")
         clickScrollableItem("読み上げ速度")
         waitUntilDisplayed("読み上げの速さを設定します。")
         navigateBack()
@@ -333,14 +339,17 @@ class MainActivityTest {
         clickScrollableItem("小さい音をカット")
         waitUntilDisplayed("マイクが拾った小さい音を、ウェイクワードとして認識しないようにカットします。", substring = true)
         navigateBack()
-        clickScrollableItem("テレメトリ受信中は画面をスリープさせない")
+        scrollToItem("テレメトリ受信中は画面をスリープさせない")
+        toggleSwitchTwice("テレメトリ受信中は画面をスリープさせない")
         clickScrollableItem("テーマ")
         clickItem("キャンセル")
         // ダイナミックカラーは Android 12（API 31）以上でのみ一覧に表示される。
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            clickScrollableItem("ダイナミックカラー")
+            scrollToItem("ダイナミックカラー")
+            toggleSwitchTwice("ダイナミックカラー")
         }
-        clickScrollableItem("ハプティックフィードバック")
+        scrollToItem("ハプティックフィードバック")
+        toggleSwitchTwice("ハプティックフィードバック")
         clickScrollableItem("ログを表示")
         waitUntilDisplayed("ログはまだありません", substring = true)
         navigateBack()
@@ -353,11 +362,12 @@ class MainActivityTest {
         clickScrollableItem("設定方法・ヘルプ")
         waitUntilDisplayed("GT7 (PS5) 接続設定")
         navigateBack()
-        clickItemAndNavigateBack("フィードバックを送信")
+        clickItemVerifyAndNavigateBack("フィードバックを送信", "不具合、改善要望、質問などを送信できます。")
         clickScrollableItem("開発を支援")
         waitUntilDisplayed("KoDriver の開発を支援する")
         navigateBack()
-        clickItemAndNavigateBack("ライセンス")
+        // 見出しは一覧の項目名と同じため、読み込まれたライブラリのライセンス名で確認する。
+        clickItemVerifyAndNavigateBack("ライセンス", "Apache")
     }
 
     @Test
@@ -414,12 +424,7 @@ class MainActivityTest {
 
     @Test
     fun `LMUの手動タブにセットがない場合は空状態を表示する`() {
-        launchActivity()
-        selectSimulator("Le Mans Ultimate（Windows版）")
-
-        clickItem("手動")
-        waitUntilDisplayed("LMU (Win)の手動読み上げセットはまだありません")
-        waitUntilDisplayed("手動読み上げについて")
+        assertManualReadoutEmptyState("Le Mans Ultimate（Windows版）", "LMU (Win)")
     }
 
     @Test
@@ -458,36 +463,51 @@ class MainActivityTest {
     }
 
     @Test
+    fun `iRacingの手動タブでセットを追加するとセットが一覧に表示される`() {
+        assertManualReadoutAddSet("iRacing", "iRacing", "燃料残量")
+    }
+
+    @Test
     fun `LMU選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Le Mans Ultimate（Windows版）")
+        assertSpeechRecognitionGuide("Le Mans Ultimate（Windows版）", "バーチャルエネルギー残量")
     }
 
     @Test
     fun `GT7選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Gran Turismo 7（PS5）")
+        assertSpeechRecognitionGuide("Gran Turismo 7（PS5）", "タイヤの温度", absentText = "タイヤ熱")
     }
 
     @Test
     fun `ACE選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Assetto Corsa EVO（Windows版）")
+        assertSpeechRecognitionGuide("Assetto Corsa EVO（Windows版）", "前後車とのギャップ")
     }
 
     @Test
     fun `ACR選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("Assetto Corsa Rally（Windows版）")
+        assertSpeechRecognitionGuide("Assetto Corsa Rally（Windows版）", "タイヤ空気圧")
     }
 
     @Test
     fun `iRacing選択時に音声タブを開くと呼びかけの案内を表示する`() {
-        assertSpeechRecognitionGuide("iRacing")
+        assertSpeechRecognitionGuide("iRacing", "インシデントポイント")
     }
 
-    private fun assertSpeechRecognitionGuide(simulatorDisplayName: String) {
+    // 呼びかけの案内は全シミュレーター共通のため、選択中のシミュレーターの項目・語句まで確認する。
+    private fun assertSpeechRecognitionGuide(
+        simulatorDisplayName: String,
+        simulatorSpecificText: String,
+        absentText: String? = null,
+    ) {
         launchActivity()
         selectSimulator(simulatorDisplayName)
         waitUntilDisplayed("音声")
         clickItem("音声")
         waitUntilDisplayed("まずはこう呼びかけます")
+        composeTestRule
+            .onNodeWithTag("speech_recognition_list_pane")
+            .performScrollToNode(hasText(simulatorSpecificText, substring = true))
+        waitUntilDisplayed(simulatorSpecificText, substring = true)
+        absentText?.let { composeTestRule.onNodeWithText(it, substring = true).assertDoesNotExist() }
     }
 
     private fun assertManualReadoutAddSet(
@@ -611,9 +631,14 @@ class MainActivityTest {
         }
     }
 
-    private fun clickItemAndNavigateBack(text: String) {
-        scrollToItem(text)
-        clickItem(text)
+    // 一覧の項目名ではなく、詳細画面にしかない文言で画面が開いたことを確認する。
+    private fun clickItemVerifyAndNavigateBack(
+        itemText: String,
+        detailText: String,
+    ) {
+        scrollToItem(itemText)
+        clickItem(itemText)
+        waitUntilDisplayed(detailText, substring = true)
         navigateBack()
     }
 
