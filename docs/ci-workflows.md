@@ -39,7 +39,8 @@
   | `android-test` / `android-test-min-sdk` | Android 計装テスト（API 36 と `minSdk` と同じ API 28） | `_android-test.yml` |
   | `android-maestro-e2e` | Maestro E2E（PR の head ref を対象にする） | `_e2e-android-maestro.yml` |
   | `desktop-startup-check` | デスクトップ版の起動確認 | `_desktop-startup-check.yml` |
-  | `update-module-graph` | モジュール図を生成し、差分があれば PR ブランチへコミット・プッシュする | なし（`module-graph-assert` の後に実行） |
+  | `generate-module-graph` | モジュール図を生成し、差分をパッチとしてアップロードする | なし（`module-graph-assert` の後に実行） |
+  | `update-module-graph` | パッチを適用し、差分があれば PR ブランチへコミット・プッシュする | なし（`generate-module-graph` の後に実行） |
   | `codeql-analyze` | CodeQL 解析（`.github/actions/codeql-analyze`） | なし（`security-events: write`） |
 
   - 静的解析: detekt と ktlint（コードスタイル）は `detekt-ktlint` ジョブでまとめて検証する。モジュールグラフと `docs/architecture.md` のモジュール一覧は `module-graph-assert` ジョブで検証する。
@@ -49,7 +50,7 @@
   - `_unit-test.yml` は所要時間を短縮するためテストの実行を3台で分担する。各台は全モジュールをコンパイル・レポート対象にし、`scripts/unit-test-shard-excludes.sh` が出力する担当外モジュールのテストタスクを `-x` で外す（スクリプトの対象パターンに合わない名前のテストタスクは全台で実行される）。Codecov が3台分を合算するため、`codecov.yml` の `after_n_builds` は台数と合わせる。チェック名は `unit-test / run (0)` のように担当番号が付く。
   - `desktop-screenshot-test-verify` / `android-screenshot-test-verify` は、まず verify を実行し、失敗した場合のみ golden 画像を再記録してコミット・プッシュしたうえでジョブを失敗させる。verify / record の `./gradlew` はワーカー数・ヒープをセットアップ Action の設定に任せる（`gradle.properties` の `workers.max=2` はローカルのメモリ節約用で、CI では上書きされる）。`on-main-merge.yml` のスクリーンショット verify も同様。
   - 日本語フォント（`fonts-noto-cjk`）は、Ubuntu のミラーが遅いとダウンロードだけでジョブがタイムアウトするため、`setup-screenshot` が deb を版ごとのキーでキャッシュする（キャッシュが無い場合だけダウンロードする）。
-  - PR のコードで Gradle を実行するジョブ（`update-module-graph`・スクリーンショット verify）は `permissions: contents: read` とし、`checkout` は `persist-credentials: false` にして、`GH_PAT` は画像・モジュール図をコミットして push する手順だけに `GH_TOKEN` として渡す（Gradle 実行中に PAT を `.git/config` から読めないようにするため）。`record-golden-images.yml` もワークフロー全体は `contents: read` で、push は `commit` ジョブの `GH_PAT` だけで行う。
+  - PR のコードで Gradle を実行するジョブ（`generate-module-graph`・スクリーンショット verify・`record-golden-images.yml` の record）には `GH_PAT` を渡さない。同じランナーでは git hooks や git の設定を書き換えて後続の手順から PAT を読めるため、`GH_PAT` で push する処理は別ジョブ（`update-module-graph`・verify ワークフローの `commit`・`record-golden-images.yml` の `commit`）に分ける。差分はパッチ（artifact）で受け渡し、`git apply --include` で適用先をモジュール図・`README.md`・golden 画像に限る。両ジョブはワークフロー開始時の SHA をチェックアウトし、コミット後に `pull --rebase` してから push する（途中でブランチが進んでも、コミットジョブを再実行しても失敗しないようにするため）。
 - `record-golden-images.yml`: スクリーンショットテストのゴールデン画像を手動で記録するワークフロー。`workflow_dispatch` での手動実行、または PR に `record-golden-images` ラベルを付けたときに起動し、Desktop（`recordRoborazziJvmTests`）と Android（`recordRoborazziAndroidHostTests`）の画像を記録する。記録に失敗したモジュールがあっても、記録できたモジュール分の画像はアップロード・コミットする
 - `on-main-merge.yml`: main へのマージ時に実行。detekt・ktlint・Android lint（`:app:androidApp:lintDebug` と、ライブラリモジュールの `lintAndroidMain`。`on-pull-request.yml` も同じ）・モジュールグラフ検証・モジュール一覧と `docs/architecture.md` の一致確認（`module-graph-assert` ジョブ）・ユニットテスト（Codecov へアップロード）・Desktop と Android のスクリーンショット verify・Android デバッグビルド・Windows 上のデスクトップアプリ JAR ビルド・デスクトップ版の起動確認（`_desktop-startup-check.yml`）を実行する。
   - detekt と ktlint（コードスタイル）は `detekt-ktlint` ジョブ（`./gradlew detekt ktlintCheck --continue`）でまとめて検証する。

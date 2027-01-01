@@ -19,17 +19,21 @@ on:
         required: true
 
 jobs:
+  # PR のコードを実行するジョブには GH_PAT を渡さない。同じランナーでは git hooks や git の設定を
+  # 書き換えて後続の手順から PAT を読めるため、記録（verify）と push（commit）を分け、差分はパッチで受け渡す。
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeoutMinutes }}
     permissions:
       contents: read
+    outputs:
+      stale: ${{ steps.verify.outcome == 'failure' }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.head_ref }}
-          # PR のコードで Gradle を実行するため、PAT を .git/config に残さない。push する手順だけに渡す
+          # 記録と適用の基準を揃え、途中でブランチが進んでも再実行してもパッチを適用できるようにする
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - uses: ./.github/actions/setup-screenshot
@@ -67,20 +71,66 @@ jobs:
             ./gradlew "${tasks[@]}" --continue
           fi
 
-      - name: Commit updated golden images
+      - name: Create golden images patch
         if: steps.verify.outcome == 'failure'
+        env:
+          SNAPSHOT_PATH_GLOB: ${{ inputs.snapshotPathGlob }}
+        run: |
+          find . -path "$SNAPSHOT_PATH_GLOB" -not -path "*/build/*" -print0 | xargs -0 -r git add
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/golden.patch"
+
+      - name: Upload golden images patch
+        if: steps.verify.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-patch-${{ inputs.taskSuffix }}
+          path: ${{ runner.temp }}/golden.patch
+          overwrite: true
+          retention-days: 1
+
+      - name: Fail when golden images were stale
+        if: steps.verify.outcome == 'failure'
+        run: exit 1
+
+  commit:
+    needs: verify
+    # verify は golden 画像が古いと失敗するため、成否ではなく stale の出力で判定する
+    if: ${{ !cancelled() && needs.verify.outputs.stale == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 記録と適用の基準を揃え、途中でブランチが進んでも再実行してもパッチを適用できるようにする
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Download golden images patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: golden-patch-${{ inputs.taskSuffix }}
+          path: ${{ runner.temp }}/patch
+
+      - name: Commit updated golden images
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           TARGET_REF: ${{ github.head_ref }}
           SNAPSHOT_PATH_GLOB: ${{ inputs.snapshotPathGlob }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          auth="Authorization: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          find . -path "$SNAPSHOT_PATH_GLOB" -not -path "*/build/*" -print0 | xargs -0 -r git add
+          patch="$RUNNER_TEMP/patch/golden.patch"
+          # パッチは PR のコードが生成したものなので、適用先を golden 画像に限る
+          if [ -s "$patch" ]; then
+            git apply --index --include="$SNAPSHOT_PATH_GLOB" "$patch"
+          fi
           if git diff --staged --quiet; then
             echo "No golden image changes to commit"
           else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            auth="Authorization: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
             git commit -m "chore: update golden images"
             for attempt in 1 2 3; do
               git -c "http.https://github.com/.extraheader=$auth" pull --rebase origin "$TARGET_REF"
@@ -91,7 +141,3 @@ jobs:
               sleep 5
             done
           fi
-
-      - name: Fail when golden images were stale
-        if: steps.verify.outcome == 'failure'
-        run: exit 1
