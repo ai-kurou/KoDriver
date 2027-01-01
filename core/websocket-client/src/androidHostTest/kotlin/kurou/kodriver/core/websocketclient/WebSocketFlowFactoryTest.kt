@@ -40,11 +40,10 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class WebSocketFlowFactoryTest {
-    private lateinit var server: MockWebServer
+    private var server = MockWebServer()
 
     @BeforeTest
     fun setUp() {
-        server = MockWebServer()
         server.start()
     }
 
