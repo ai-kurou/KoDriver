@@ -6,8 +6,10 @@ import kurou.kodriver.domain.engine.LmuWindowsCarRight
 import kurou.kodriver.domain.engine.LmuWindowsCarRightSustained
 import kurou.kodriver.domain.engine.LmuWindowsOverheating
 import kurou.kodriver.domain.engine.LmuWindowsPartDetached
+import kurou.kodriver.domain.engine.LmuWindowsThreeWide
 import kurou.kodriver.domain.engine.LmuWindowsTyreDetached
 import kurou.kodriver.domain.engine.SpeechEvent
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsThreeWidePosition
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreDetachedData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleApproachData
 import kurou.kodriver.domain.model.LateralDistanceMeters
@@ -111,6 +113,67 @@ class DetermineLmuWindowsVehicleReadoutUseCaseTest {
             )
 
         assertEquals(emptyList<SpeechEvent>(), second.events)
+    }
+
+    @Test
+    fun `スリーワイドは50ms継続で左右の接近開始より優先して1回だけ返し解消後は読み直す`() {
+        val center = leftAndRightVehicleApproach().copy(threeWidePosition = LmuWindowsThreeWidePosition.CENTER)
+        val leftmost =
+            rightVehicleApproach(vehicleId = 2).copy(threeWidePosition = LmuWindowsThreeWidePosition.LEFTMOST)
+        val clear = rightVehicleApproach(vehicleId = 2)
+
+        assertThreeWideEvents(
+            0L to center to emptyList(),
+            50L to center to listOf(LmuWindowsThreeWide()),
+            // 自車の位置が変わっても、50ms未満の解消を挟んでも読み直さない
+            100L to leftmost to emptyList(),
+            200L to leftmost to listOf(),
+            210L to clear to emptyList(),
+            250L to leftmost to emptyList(),
+            350L to leftmost to emptyList(),
+            // 50ms以上解消すれば読み直す
+            400L to clear to emptyList(),
+            450L to clear to emptyList(),
+            500L to leftmost to emptyList(),
+            550L to leftmost to listOf(LmuWindowsThreeWide()),
+        )
+    }
+
+    @Test
+    fun `接近開始の項目が無効か1周目スキップ中はスリーワイドを返さず状態だけ進める`() {
+        val center = leftAndRightVehicleApproach().copy(threeWidePosition = LmuWindowsThreeWidePosition.CENTER)
+        val disabled =
+            listOf(
+                settings(
+                    enabledStates = allEnabledStates + (LmuWindowsReadoutItemKey.VehicleApproach.Root to false),
+                ),
+                settings(
+                    enabledStates = allEnabledStates + (LmuWindowsReadoutItemKey.VehicleApproach.StartReadout to false),
+                ),
+                settings(skipFirstLap = true, currentLap = 0),
+            )
+
+        disabled.forEach { settings ->
+            var state = LmuWindowsNarratorState()
+            listOf(0L, 50L).forEach { observedAtMs ->
+                val decision = vehicleUseCase.determineVehicleApproach(state, center, settings, observedAtMs)
+                state = decision.state
+                assertEquals(emptyList<SpeechEvent>(), decision.events)
+            }
+            assertEquals(true, state.vehicleApproachState.threeWide)
+        }
+    }
+
+    private fun assertThreeWideEvents(
+        vararg samples: Pair<Pair<Long, LmuWindowsVehicleApproachData>, List<SpeechEvent>>,
+    ) {
+        var state = LmuWindowsNarratorState()
+        samples.forEach { (sample, expected) ->
+            val (observedAtMs, data) = sample
+            val decision = vehicleUseCase.determineVehicleApproach(state, data, settings(), observedAtMs)
+            state = decision.state
+            assertEquals(expected, decision.events, "observedAtMs=$observedAtMs")
+        }
     }
 
     @Test

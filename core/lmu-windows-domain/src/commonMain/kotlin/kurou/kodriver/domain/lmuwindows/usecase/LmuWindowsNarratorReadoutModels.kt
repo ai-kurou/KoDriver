@@ -90,6 +90,11 @@ public data class LmuWindowsPitTimingTrackingState(
 public data class LmuWindowsVehicleApproachState(
     val left: Map<Int, LmuWindowsApproachState> = emptyMap(),
     val right: Map<Int, LmuWindowsApproachState> = emptyMap(),
+    /** 確定済みのスリーワイド状態。true の間は読み直さない。 */
+    val threeWide: Boolean = false,
+    /** 直近のサンプルがスリーワイドだったかと、その状況になった時刻。 */
+    val threeWideCandidate: Boolean = false,
+    val threeWideCandidateSinceMs: Long = 0L,
 )
 
 /** 1 台の周辺車両に対する接近開始時刻と読み上げ済み状態。 */

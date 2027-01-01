@@ -6,8 +6,10 @@ import kurou.kodriver.domain.engine.LmuWindowsCarRight
 import kurou.kodriver.domain.engine.LmuWindowsCarRightSustained
 import kurou.kodriver.domain.engine.LmuWindowsOverheating
 import kurou.kodriver.domain.engine.LmuWindowsPartDetached
+import kurou.kodriver.domain.engine.LmuWindowsThreeWide
 import kurou.kodriver.domain.engine.LmuWindowsTyreDetached
 import kurou.kodriver.domain.engine.ReadoutTextEvent
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsThreeWidePosition
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsTyreDetachedData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleApproachData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleDamageData
@@ -18,6 +20,12 @@ private const val APPROACH_DEBOUNCE_MS = 50L
 private const val MILLIS_PER_SECOND = 1_000L
 
 public class DetermineLmuWindowsVehicleReadoutUseCase {
+    /**
+     * 左右の接近開始・継続と、スリーワイドの読み上げを判定する。
+     *
+     * スリーワイドは状況が50ms以上続いてから1回だけ読み上げ、50ms以上解消するまで読み直さない（自車の位置が変わっても同じ）。
+     * 左右の接近開始と同時に成立した場合はスリーワイドだけを返す。無効な場合も状態は有効な場合と同じように進める。
+     */
     public fun determineVehicleApproach(
         state: LmuWindowsNarratorState,
         vehicleApproach: LmuWindowsVehicleApproachData,
@@ -40,15 +48,37 @@ public class DetermineLmuWindowsVehicleReadoutUseCase {
                 observedAtMs = observedAtMs,
                 sustainedThresholdMs = sustainedThresholdMs,
             )
+        val isThreeWide = vehicleApproach.threeWidePosition != LmuWindowsThreeWidePosition.NONE
+        val threeWideSinceMs =
+            if (isThreeWide == previousApproachState.threeWideCandidate) {
+                previousApproachState.threeWideCandidateSinceMs
+            } else {
+                observedAtMs
+            }
+        val threeWide =
+            if (observedAtMs - threeWideSinceMs >= APPROACH_DEBOUNCE_MS) {
+                isThreeWide
+            } else {
+                previousApproachState.threeWide
+            }
         val nextState =
             state.copy(
                 vehicleApproachState =
                     LmuWindowsVehicleApproachState(
                         left = left.states,
                         right = right.states,
+                        threeWide = threeWide,
+                        threeWideCandidate = isThreeWide,
+                        threeWideCandidateSinceMs = threeWideSinceMs,
                     ),
             )
-        val event = determineVehicleApproachEvent(left.announce, right.announce, settings)
+        val event =
+            determineVehicleApproachEvent(
+                leftAnnounce = left.announce,
+                rightAnnounce = right.announce,
+                threeWideAnnounce = threeWide && !previousApproachState.threeWide,
+                settings = settings,
+            )
         val sustainedEvent =
             determineVehicleApproachSustainedEvent(
                 leftSustainedAnnounce = left.sustainedAnnounce,
@@ -159,6 +189,7 @@ public class DetermineLmuWindowsVehicleReadoutUseCase {
     private fun determineVehicleApproachEvent(
         leftAnnounce: Boolean,
         rightAnnounce: Boolean,
+        threeWideAnnounce: Boolean,
         settings: LmuWindowsNarratorReadoutSettings,
     ): ReadoutTextEvent? {
         if (!settings.enabledStates.readoutEnabled(LmuWindowsReadoutItemKey.VehicleApproach.Root)) return null
@@ -166,6 +197,7 @@ public class DetermineLmuWindowsVehicleReadoutUseCase {
         // mLapNumber は 0 スタート（最初の計測周 = 0、フォーメーションラップは負値の可能性あり）
         if (settings.skipFirstLap && settings.currentLap <= 0) return null
         return when {
+            threeWideAnnounce -> LmuWindowsThreeWide()
             leftAnnounce && !rightAnnounce -> ApproachSide.LEFT.toSpeechEvent()
             rightAnnounce && !leftAnnounce -> ApproachSide.RIGHT.toSpeechEvent()
             else -> null

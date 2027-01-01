@@ -24,6 +24,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproach
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachStartRightReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamageOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamagePartDetachedReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase
@@ -41,6 +42,7 @@ internal data class LmuWindowsVehicleApproachReadoutTextUseCases(
     val startRight: ObserveLmuWindowsVehicleApproachStartRightReadoutTextUseCase,
     val sustainedLeft: ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase,
     val sustainedRight: ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase,
+    val threeWide: ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase,
 )
 
 internal data class LmuWindowsPitTimingReadoutTextUseCases(

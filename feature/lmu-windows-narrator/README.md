@@ -1,6 +1,6 @@
 # lmu-windows-narrator
 
-LMUの5種類のフラッグ本文と車両接近開始時・継続時の左右文言とバーチャルエネルギー/燃料残量警告とタイヤ摩耗警告とブレーキ過熱警告と車両故障警告とタイヤ過熱警告とバーチャルエネルギー・タイヤ摩耗・燃料由来のピットタイミング警告は、保存した自由文字列をOS標準TTSで読み上げる。エネルギー源は車両クラスで判定し、VEクラスはVE警告、燃料クラスは燃料警告を使う。
+LMUの5種類のフラッグ本文と車両接近開始時・継続時の左右文言とスリーワイド文言とバーチャルエネルギー/燃料残量警告とタイヤ摩耗警告とブレーキ過熱警告と車両故障警告とタイヤ過熱警告とバーチャルエネルギー・タイヤ摩耗・燃料由来のピットタイミング警告は、保存した自由文字列をOS標準TTSで読み上げる。エネルギー源は車両クラスで判定し、VEクラスはVE警告、燃料クラスは燃料警告を使う。
 
 プレイヤー車両が一時的に見つからないときの空の車両クラスは無視して、直前のクラスを保つ（名前のある未知のクラスは無視しない）。車両クラスを受信するまでと、LMU の選択を解除して選び直した直後は、燃料・VE の残量警告、燃料・VE のピットタイミング警告、タイヤ過熱警告を保留する。タイヤ摩耗のピットタイミング警告は保留せず、ブレーキの閾値は「Unknown」クラスの既定値を使う。
 空白文言またはTTS利用不可時は本文を読み上げず、収録WAVへのフォールバックは行わない。
@@ -12,6 +12,7 @@ LMUの5種類のフラッグ本文と車両接近開始時・継続時の左右�
 | --- | --- | --- | --- | --- | --- |
 | フラッグ（5種） | `Flag.Root` / `Flag.BlueFlag` ほか | `LMU_WINDOWS_BLUE_FLAG_READOUT_TEXT_DEFAULT`（「ブルーフラッグ」）ほか4種 | なし | なし | 種別の有効状態。チェッカーは自車の完走状態が完走に変わったとき |
 | 車両接近 開始時（左右） | `VehicleApproach.Root` / `StartReadout` | `LMU_WINDOWS_VEHICLE_APPROACH_START_LEFT_READOUT_TEXT_DEFAULT`（「カーレフト」）、`..._START_RIGHT_...`（「カーライト」） | なし | `LMU_WINDOWS_VEHICLE_APPROACH_LONGITUDINAL_THRESHOLD_METERS_DEFAULT`（5.0m）、`..._LATERAL_THRESHOLD_METERS_DEFAULT`（5.0m）、`..._LATERAL_MINIMUM_METERS_DEFAULT`（1.0m）、`..._SKIP_FIRST_LAP_DEFAULT`（true） | 接近判定の距離条件 |
+| 車両接近 スリーワイド | `VehicleApproach.Root` / `StartReadout` | `LMU_WINDOWS_VEHICLE_APPROACH_THREE_WIDE_READOUT_TEXT_DEFAULT`（「スリーワイド」） | なし | 開始時と同じ距離閾値・1周目の抑止 | 開始時の左右より優先 |
 | 車両接近 継続時（左右） | `VehicleApproach.Root` / `Sustained` | `LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_LEFT_READOUT_TEXT_DEFAULT`（「キープライト」）、`..._SUSTAINED_RIGHT_...`（「キープレフト」） | なし | `LMU_WINDOWS_VEHICLE_APPROACH_SUSTAINED_DURATION_SECONDS_DEFAULT`（7秒） | 左側車両は左文言、右側車両は右文言 |
 | バーチャルエネルギー残量 | `RemainingVirtualEnergy.Root` / `WarningReadout` | `LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_READOUT_TEXT_DEFAULT`（「バーチャルエネルギーは残り{percent}%以下」） | `{percent}`（判定時の設定閾値に置換） | `LMU_WINDOWS_REMAINING_VIRTUAL_ENERGY_THRESHOLD_PERCENT_DEFAULT`（30） | VEクラスのみ判定 |
 | 燃料残量 | `RemainingFuel.Root` / `WarningReadout` | `LMU_WINDOWS_REMAINING_FUEL_READOUT_TEXT_DEFAULT`（「燃料は残り{percent}%」） | `{percent}`（判定時の設定閾値に置換） | `LMU_WINDOWS_REMAINING_FUEL_THRESHOLD_PERCENT_DEFAULT`（30） | 燃料クラスのみ判定 |

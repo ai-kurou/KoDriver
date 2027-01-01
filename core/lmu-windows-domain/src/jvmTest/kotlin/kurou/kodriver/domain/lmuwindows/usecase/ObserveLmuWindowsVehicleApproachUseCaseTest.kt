@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsNearbyVehicleData
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsNearbyVehiclesData
+import kurou.kodriver.domain.lmuwindows.model.LmuWindowsThreeWidePosition
 import kurou.kodriver.domain.lmuwindows.model.LmuWindowsVehicleApproachData
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleApproachRepository
 import kurou.kodriver.domain.lmuwindows.repository.LmuWindowsVehicleApproachThresholdsPreferencesRepository
@@ -32,11 +33,13 @@ private fun approach(
     right: Set<Int> = emptySet(),
     leftDistance: Double = Double.MAX_VALUE,
     rightDistance: Double = Double.MAX_VALUE,
+    threeWide: LmuWindowsThreeWidePosition = LmuWindowsThreeWidePosition.NONE,
 ) = LmuWindowsVehicleApproachData(
     sideBySideLeftVehicleIds = left,
     sideBySideRightVehicleIds = right,
     lateralDistanceLeftMeters = LateralDistanceMeters(leftDistance),
     lateralDistanceRightMeters = LateralDistanceMeters(rightDistance),
+    threeWidePosition = threeWide,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -64,7 +67,16 @@ class ObserveLmuWindowsVehicleApproachUseCaseTest {
         runTest {
             val result = judge(vehicle(1, -5.0), vehicle(2, -3.0), vehicle(3, 2.0), vehicle(4, 4.0))
 
-            assertEquals(approach(setOf(1, 2), setOf(3, 4), leftDistance = 3.0, rightDistance = 2.0), result)
+            assertEquals(
+                approach(
+                    left = setOf(1, 2),
+                    right = setOf(3, 4),
+                    leftDistance = 3.0,
+                    rightDistance = 2.0,
+                    threeWide = LmuWindowsThreeWidePosition.CENTER,
+                ),
+                result,
+            )
             verifyStreams()
         }
 
@@ -82,7 +94,16 @@ class ObserveLmuWindowsVehicleApproachUseCaseTest {
         runTest {
             val result = judge(vehicle(1, -0.9), vehicle(2, 5.1), vehicle(3, -1.0), vehicle(4, 5.0))
 
-            assertEquals(approach(setOf(3), setOf(4), leftDistance = 1.0, rightDistance = 5.0), result)
+            assertEquals(
+                approach(
+                    left = setOf(3),
+                    right = setOf(4),
+                    leftDistance = 1.0,
+                    rightDistance = 5.0,
+                    threeWide = LmuWindowsThreeWidePosition.CENTER,
+                ),
+                result,
+            )
             verifyStreams()
         }
 
@@ -91,6 +112,63 @@ class ObserveLmuWindowsVehicleApproachUseCaseTest {
         runTest {
             assertEquals(approach(), judge())
             verifyStreams()
+        }
+
+    private suspend fun assertThreeWide(
+        expected: LmuWindowsThreeWidePosition,
+        vararg positions: Pair<Double, Double>,
+    ) {
+        val vehicles =
+            positions.mapIndexed { id, (lateral, longitudinal) -> vehicle(id, lateral, longitudinal) }
+
+        val result = judge(*vehicles.toTypedArray())
+
+        assertEquals(expected, result.threeWidePosition, positions.joinToString())
+    }
+
+    private fun verifyStreams(count: Int) {
+        verify(exactly = count) { repository.nearbyVehiclesStream() }
+        verify(exactly = count) { thresholdsRepository.observeLongitudinalThresholdMeters() }
+        verify(exactly = count) { thresholdsRepository.observeLateralThresholdMeters() }
+        confirmVerified(repository, thresholdsRepository)
+    }
+
+    @Test
+    fun `左右の両側に並走車がいればスリーワイドの中央になる`() =
+        runTest {
+            assertThreeWide(LmuWindowsThreeWidePosition.CENTER, -1.0 to 0.0, 5.0 to 4.4)
+            verifyStreams(1)
+        }
+
+    @Test
+    fun `片側の2台が横に並んでいればスリーワイドの端になり外側の車は閾値より遠くてもよい`() =
+        runTest {
+            assertThreeWide(LmuWindowsThreeWidePosition.LEFTMOST, 2.0 to 0.0, 3.5 to 1.0)
+            assertThreeWide(LmuWindowsThreeWidePosition.RIGHTMOST, -3.0 to 0.0, -8.0 to -1.0)
+            verifyStreams(2)
+        }
+
+    @Test
+    fun `条件を満たさない配置はスリーワイドにしない`() =
+        runTest {
+            val cases =
+                listOf(
+                    // 同じ側の2台が縦列
+                    listOf(2.0 to 3.0, 3.4 to -3.0),
+                    // 2台とも自車とは重なるが、互いには前後にずれている
+                    listOf(2.0 to 4.0, 4.0 to -4.0),
+                    // 外側の車が内側の車から離れすぎ
+                    listOf(2.0 to 0.0, 7.1 to 0.0),
+                    // 内側の車がなく、2台とも閾値より遠い
+                    listOf(5.5 to 0.0, 7.5 to 0.0),
+                    // 片方の車が前後方向で重なっていない
+                    listOf(-2.0 to 0.0, 2.0 to 4.5),
+                    // 片方の車が横方向の最小値未満
+                    listOf(-0.9 to 0.0, 2.0 to 0.0),
+                )
+
+            cases.forEach { assertThreeWide(LmuWindowsThreeWidePosition.NONE, *it.toTypedArray()) }
+            verifyStreams(cases.size)
         }
 
     @Test
