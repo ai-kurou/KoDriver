@@ -71,7 +71,7 @@ class DetermineAceWindowsFlagReadoutUseCaseTest {
     }
 
     @Test
-    fun `個別のフラッグ項目が無効ならそのフラッグを読み上げない`() {
+    fun `個別のフラッグ項目が無効ならそのフラッグだけを読み上げない`() {
         val cases =
             mapOf(
                 AceWindowsFlagType.WHITE_FLAG to AceWindowsReadoutItemKey.Flag.WhiteFlag,
@@ -89,15 +89,22 @@ class DetermineAceWindowsFlagReadoutUseCaseTest {
             AceWindowsFlagType.entries.toSet() - AceWindowsFlagType.NO_FLAG - AceWindowsFlagType.UNKNOWN,
             cases.keys,
         )
-        cases.forEach { (flagType, itemKey) ->
-            val decision =
-                useCase.determineFlag(
-                    state = AceWindowsNarratorState(previousFlag = AceWindowsFlagType.NO_FLAG),
-                    data = flag(flagType),
-                    settings = flagSettings(enabledOverrides = mapOf(itemKey to false)),
-                )
+        cases.forEach { (disabledFlag, itemKey) ->
+            val settings = flagSettings(enabledOverrides = mapOf(itemKey to false))
+            cases.keys.forEach { flagType ->
+                val decision =
+                    useCase.determineFlag(
+                        state = AceWindowsNarratorState(previousFlag = AceWindowsFlagType.NO_FLAG),
+                        data = flag(flagType),
+                        settings = settings,
+                    )
 
-            assertEquals(emptyList<SpeechEvent>(), decision.events, flagType.name)
+                assertEquals(
+                    if (flagType == disabledFlag) 0 else 1,
+                    decision.events.size,
+                    "disabled=${disabledFlag.name} current=${flagType.name}",
+                )
+            }
         }
     }
 

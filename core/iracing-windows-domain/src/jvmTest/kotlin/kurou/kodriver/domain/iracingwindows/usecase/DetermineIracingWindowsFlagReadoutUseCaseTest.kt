@@ -72,7 +72,7 @@ class DetermineIracingWindowsFlagReadoutUseCaseTest {
 
     @Test
     fun `個別のスイッチを無効にするとそのフラッグだけを読み上げない`() {
-        val current = flags(*IracingWindowsFlagType.entries.toTypedArray())
+        val current = IracingWindowsFlagData(IracingWindowsFlagType.entries.toSet())
         val cases =
             mapOf(
                 IracingWindowsReadoutItemKey.Flag.CheckeredFlag to
