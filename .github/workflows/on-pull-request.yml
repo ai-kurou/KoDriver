@@ -47,7 +47,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.head_ref }}
+          # 生成と適用の基準を揃え、途中でブランチが進んでも再実行してもパッチを適用できるようにする
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - uses: ./.github/actions/setup
@@ -83,7 +84,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.head_ref }}
+          # 生成と適用の基準を揃え、途中でブランチが進んでも再実行してもパッチを適用できるようにする
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Download patch
@@ -100,7 +102,7 @@ jobs:
           patch="$RUNNER_TEMP/patch/module-graph.patch"
           # パッチは PR のコードが生成したものなので、適用先をモジュール図と README.md に限る
           if [ -s "$patch" ]; then
-            git apply --index --include="docs/graphs/*.svg" --include="README.md" --include="*/README.md" "$patch"
+            git apply --index --include="docs/graphs/*.svg" --include="docs/graphs/*.gv" --include="README.md" --include="*/README.md" "$patch"
           fi
           if git diff --cached --quiet; then
             echo "No changes to commit"
@@ -108,7 +110,15 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git commit -m "chore: update module graph images"
-            git -c "http.https://github.com/.extraheader=Authorization: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin "HEAD:$TARGET_REF"
+            auth="Authorization: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            for attempt in 1 2 3; do
+              git -c "http.https://github.com/.extraheader=$auth" pull --rebase origin "$TARGET_REF"
+              git -c "http.https://github.com/.extraheader=$auth" push origin "HEAD:$TARGET_REF" && break
+              if [ "$attempt" = "3" ]; then
+                exit 1
+              fi
+              sleep 5
+            done
           fi
 
   detekt-ktlint:

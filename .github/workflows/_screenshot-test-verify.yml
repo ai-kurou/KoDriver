@@ -32,7 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.head_ref }}
+          # 記録と適用の基準を揃え、途中でブランチが進んでも再実行してもパッチを適用できるようにする
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - uses: ./.github/actions/setup-screenshot
@@ -103,7 +104,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.head_ref }}
+          # 記録と適用の基準を揃え、途中でブランチが進んでも再実行してもパッチを適用できるようにする
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Download golden images patch
