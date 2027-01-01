@@ -26,6 +26,7 @@ private const val INTERVAL_MS = 3_000L
 private const val LMU = "le mans ultimate.exe"
 private const val ACE = "assettocorsaevo.exe"
 private const val ACR = "assettocorsarally.exe"
+private const val IRACING = "iracingsim64dx11.exe"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class JvmSimulatorProcessRepositoryTest {
@@ -63,6 +64,18 @@ class JvmSimulatorProcessRepositoryTest {
             nextPoll(setOf(ACE, LMU))
 
             assertEquals(listOf(Simulator.AceWindows, Simulator.AcrWindows, Simulator.LmuWindows), launched)
+        }
+
+    @Test
+    fun `1回の取得で全シミュレーターの起動を検出しても取りこぼさない`() =
+        runTest {
+            val launched = mutableListOf<Simulator>()
+            backgroundScope.launch { repository(backgroundScope).observeLaunchedSimulators().toList(launched) }
+            runCurrent()
+
+            nextPoll(setOf(LMU, ACE, ACR, IRACING))
+
+            assertEquals(JvmSimulatorProcessRepository.SIMULATOR_PROCESS_NAMES.keys.toList(), launched)
         }
 
     @Test
@@ -124,7 +137,7 @@ class JvmSimulatorProcessRepositoryTest {
         }
 
     @Test
-    fun `プロセス一覧の取得に失敗した回は記録して読み飛ばす`() =
+    fun `プロセス一覧の取得に失敗した回は読み飛ばし、続けて失敗しても1回だけ記録する`() =
         runTest {
             val error = SecurityException("denied")
             val errorCapture = Class.forName("kurou.kodriver.domain.ErrorCaptureKt").kotlin
@@ -138,9 +151,11 @@ class JvmSimulatorProcessRepositoryTest {
                 runCurrent()
 
                 // 最初に取得できた回は比較の基準にする
+                nextPoll(emptySet())
                 failing = false
                 nextPoll(setOf(LMU))
                 failing = true
+                nextPoll(setOf(LMU, ACE))
                 nextPoll(setOf(LMU, ACE))
                 failing = false
                 nextPoll(setOf(LMU, ACE))

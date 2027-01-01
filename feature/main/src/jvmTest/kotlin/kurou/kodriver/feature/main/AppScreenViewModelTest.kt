@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -546,21 +547,43 @@ class AppScreenViewModelTest {
             advanceUntilIdle()
             assertEquals(0, launched.subscriptionCount.value)
 
-            enabled.value = true
+            enabled.update { true }
             advanceUntilIdle()
             assertEquals(1, launched.subscriptionCount.value)
             launched.emit(Simulator.AceWindows)
             advanceUntilIdle()
 
-            enabled.value = false
+            enabled.update { false }
             advanceUntilIdle()
             assertEquals(0, launched.subscriptionCount.value)
 
             coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
             verify(exactly = 3) { simulatorRepository.selectedSimulator() }
             verify(exactly = 1) { simulatorProcessRepository.observeLaunchedSimulators() }
-            verify(exactly = 1) { autoSwitchSimulatorEnabledRepository.observeAutoSwitchSimulatorEnabled() }
+            verify(exactly = 2) { autoSwitchSimulatorEnabledRepository.observeAutoSwitchSimulatorEnabled() }
             confirmVerified(simulatorRepository, simulatorProcessRepository, autoSwitchSimulatorEnabledRepository)
+        }
+
+    @Test
+    fun `保存を待つ間に届いた起動は、自動切り替えをOFFにした後は切り替えない`() =
+        runTest {
+            val saved = CompletableDeferred<Unit>()
+            coEvery { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) } coAnswers { saved.await() }
+            val enabled = MutableStateFlow(true)
+            val launched = MutableSharedFlow<Simulator>()
+            createViewModel(launchedSimulators = launched, autoSwitchSimulatorEnabled = enabled)
+            advanceUntilIdle()
+            launched.emit(Simulator.AceWindows)
+            launched.emit(Simulator.AcrWindows)
+
+            enabled.update { false }
+            advanceUntilIdle()
+            saved.complete(Unit)
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
+            verify(exactly = 3) { simulatorRepository.selectedSimulator() }
+            confirmVerified(simulatorRepository)
         }
 
     private companion object {

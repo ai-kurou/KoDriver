@@ -90,9 +90,12 @@ public class AppScreenViewModel internal constructor(
             .flatMapLatest { enabled ->
                 if (enabled) settingsUseCases.observeLaunchedSimulator() else emptyFlow()
             }.onEachCapturingErrors { simulator ->
-                val changed = settingsUseCases.observeSelectedSimulator().first() != simulator
-                settingsUseCases.saveSelectedSimulator(simulator)
-                if (changed) _autoSwitchedSimulatorId.send(simulator.id)
+                // 前の起動の処理中に届いた分は、設定を OFF にしても残るため、切り替える直前にも確認する。
+                if (settingsUseCases.observeAutoSwitchSimulatorEnabled().first()) {
+                    val changed = settingsUseCases.observeSelectedSimulator().first() != simulator
+                    settingsUseCases.saveSelectedSimulator(simulator)
+                    if (changed) _autoSwitchedSimulatorId.send(simulator.id)
+                }
             }.launchIn(viewModelScope)
     }
 
