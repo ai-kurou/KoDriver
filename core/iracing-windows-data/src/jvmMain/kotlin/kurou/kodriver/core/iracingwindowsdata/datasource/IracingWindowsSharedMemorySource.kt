@@ -19,7 +19,7 @@ import java.nio.ByteBuffer
 
 /**
  * iRacing の共有メモリ（`Local\IRSDKMemMapFileName`）をポーリングし、最新バッファの `tickCount` が変わるたびに
- * ByteBuffer として配信する。バッファは可変レイアウトのため、値の読み取りはパーサが行う。
+ * ByteBuffer として配信する。書き込みと重なったコピーは配信しない。バッファは可変レイアウトのため、値の読み取りはパーサが行う。
  */
 internal class IracingWindowsSharedMemorySource(
     scope: CoroutineScope,
@@ -43,6 +43,7 @@ internal class IracingWindowsSharedMemorySource(
             reconnectIntervalMs = reconnectIntervalMs,
             changeKey = IracingWindowsHeaderReader::latestTickCount,
             scope = scope,
+            isCopyConsistent = IracingWindowsHeaderReader::isLatestBufferComplete,
         )
 
     // 接続判定の1回の読み取りで見た接続ビット。readKey の中で更新し、同じ呼び出しの中でだけ使う。

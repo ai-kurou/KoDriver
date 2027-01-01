@@ -22,6 +22,8 @@ import java.nio.ByteBuffer
  * ポーリング間隔は読み取りのたびに [pollingIntervalMs] から取得するため、変更は次の待機から反映される。
  * [changeKey] が返す値が前回コピーしたバッファと同じ間は、コピーも配信もしない。
  * [changeKey] には共有メモリを直接指すバッファも渡すため、position を変えない位置指定の読み取りだけを行うこと。
+ * 書き込みと重なったコピーを見分けられる場合は [isCopyConsistent] を渡す。コピー直後に、コピーと共有メモリを直接指す
+ * バッファの両方を渡し、false を返したコピーは配信せずに次のポーリングで読み直す。
  * open/close の排他制御用に単一の [Mutex] を保持しており、[withReaderLock] を通じて
  * 呼び出し元固有の追加処理（接続判定など）を同じ排他制御の下で安全に行える。
  */
@@ -31,6 +33,7 @@ public class SharedMemoryPollingSource(
     private val reconnectIntervalMs: Long,
     private val changeKey: (ByteBuffer) -> Any,
     private val scope: CoroutineScope,
+    private val isCopyConsistent: (copy: ByteBuffer, native: ByteBuffer) -> Boolean = { _, _ -> true },
 ) {
     private val readerMutex = Mutex()
 
@@ -47,9 +50,11 @@ public class SharedMemoryPollingSource(
                             val native = readNativeBuffer() ?: return@withLock false
                             if (changeKey(native) != copiedKey) {
                                 val copy = native.copyToHeap()
-                                // 確認からコピーまでの間に書き換わることがあるため、実際にコピーした内容を記録する。
-                                copiedKey = changeKey(copy)
-                                changed = copy
+                                if (isCopyConsistent(copy, native)) {
+                                    // 確認からコピーまでの間に書き換わることがあるため、実際にコピーした内容を記録する。
+                                    copiedKey = changeKey(copy)
+                                    changed = copy
+                                }
                             }
                             true
                         }
