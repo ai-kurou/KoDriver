@@ -71,17 +71,34 @@ class DetermineAceWindowsFlagReadoutUseCaseTest {
     }
 
     @Test
-    fun `個別のフラッグ項目が無効なら読み上げない`() {
-        val state = AceWindowsNarratorState(previousFlag = AceWindowsFlagType.NO_FLAG)
-
-        val decision =
-            useCase.determineFlag(
-                state = state,
-                data = flag(AceWindowsFlagType.BLUE_FLAG),
-                settings = flagSettings(enabledOverrides = mapOf(AceWindowsReadoutItemKey.Flag.BlueFlag to false)),
+    fun `個別のフラッグ項目が無効ならそのフラッグを読み上げない`() {
+        val cases =
+            mapOf(
+                AceWindowsFlagType.WHITE_FLAG to AceWindowsReadoutItemKey.Flag.WhiteFlag,
+                AceWindowsFlagType.GREEN_FLAG to AceWindowsReadoutItemKey.Flag.GreenFlag,
+                AceWindowsFlagType.RED_FLAG to AceWindowsReadoutItemKey.Flag.RedFlag,
+                AceWindowsFlagType.BLUE_FLAG to AceWindowsReadoutItemKey.Flag.BlueFlag,
+                AceWindowsFlagType.YELLOW_FLAG to AceWindowsReadoutItemKey.Flag.YellowFlag,
+                AceWindowsFlagType.BLACK_FLAG to AceWindowsReadoutItemKey.Flag.BlackFlag,
+                AceWindowsFlagType.BLACK_WHITE_FLAG to AceWindowsReadoutItemKey.Flag.BlackWhiteFlag,
+                AceWindowsFlagType.CHECKERED_FLAG to AceWindowsReadoutItemKey.Flag.CheckeredFlag,
+                AceWindowsFlagType.ORANGE_CIRCLE_FLAG to AceWindowsReadoutItemKey.Flag.OrangeCircleFlag,
+                AceWindowsFlagType.RED_YELLOW_STRIPES_FLAG to AceWindowsReadoutItemKey.Flag.RedYellowStripesFlag,
             )
+        assertEquals(
+            AceWindowsFlagType.entries.toSet() - AceWindowsFlagType.NO_FLAG - AceWindowsFlagType.UNKNOWN,
+            cases.keys,
+        )
+        cases.forEach { (flagType, itemKey) ->
+            val decision =
+                useCase.determineFlag(
+                    state = AceWindowsNarratorState(previousFlag = AceWindowsFlagType.NO_FLAG),
+                    data = flag(flagType),
+                    settings = flagSettings(enabledOverrides = mapOf(itemKey to false)),
+                )
 
-        assertEquals(emptyList<SpeechEvent>(), decision.events)
+            assertEquals(emptyList<SpeechEvent>(), decision.events, flagType.name)
+        }
     }
 
     @Test

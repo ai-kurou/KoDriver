@@ -63,15 +63,49 @@ class DetermineIracingWindowsFlagReadoutUseCaseTest {
     }
 
     @Test
-    fun `フラッグ項目全体と個別のスイッチを無効にすると読み上げない`() {
+    fun `フラッグ項目全体を無効にすると読み上げない`() {
         val current = flags(IracingWindowsFlagType.GREEN, IracingWindowsFlagType.BLUE)
         assertTrue(
             determine(flags(), current, mapOf(IracingWindowsReadoutItemKey.Flag.Root to false)).isEmpty(),
         )
-        assertEquals(
-            listOf(IracingWindowsFlagReadoutTextKey.BLUE),
-            determine(flags(), current, mapOf(IracingWindowsReadoutItemKey.Flag.GreenFlag to false)),
-        )
+    }
+
+    @Test
+    fun `個別のスイッチを無効にするとそのフラッグだけを読み上げない`() {
+        val current = flags(*IracingWindowsFlagType.entries.toTypedArray())
+        val cases =
+            mapOf(
+                IracingWindowsReadoutItemKey.Flag.CheckeredFlag to
+                    IracingWindowsFlagReadoutTextKey.CHECKERED,
+                IracingWindowsReadoutItemKey.Flag.WhiteFlag to
+                    IracingWindowsFlagReadoutTextKey.WHITE,
+                IracingWindowsReadoutItemKey.Flag.GreenFlag to
+                    IracingWindowsFlagReadoutTextKey.GREEN,
+                IracingWindowsReadoutItemKey.Flag.YellowFlag to
+                    IracingWindowsFlagReadoutTextKey.YELLOW,
+                IracingWindowsReadoutItemKey.Flag.RedFlag to
+                    IracingWindowsFlagReadoutTextKey.RED,
+                IracingWindowsReadoutItemKey.Flag.BlueFlag to
+                    IracingWindowsFlagReadoutTextKey.BLUE,
+                IracingWindowsReadoutItemKey.Flag.DebrisFlag to
+                    IracingWindowsFlagReadoutTextKey.DEBRIS,
+                IracingWindowsReadoutItemKey.Flag.CautionFlag to
+                    IracingWindowsFlagReadoutTextKey.CAUTION,
+                IracingWindowsReadoutItemKey.Flag.BlackFlag to
+                    IracingWindowsFlagReadoutTextKey.BLACK,
+                IracingWindowsReadoutItemKey.Flag.DisqualifyFlag to
+                    IracingWindowsFlagReadoutTextKey.DISQUALIFY,
+                IracingWindowsReadoutItemKey.Flag.RepairFlag to
+                    IracingWindowsFlagReadoutTextKey.REPAIR,
+            )
+        assertEquals(IracingWindowsFlagReadoutTextKey.entries.toSet(), cases.values.toSet())
+        cases.forEach { (itemKey, textKey) ->
+            assertEquals(
+                IracingWindowsFlagReadoutTextKey.entries - textKey,
+                determine(flags(), current, mapOf(itemKey to false)),
+                textKey.name,
+            )
+        }
     }
 
     @Test
