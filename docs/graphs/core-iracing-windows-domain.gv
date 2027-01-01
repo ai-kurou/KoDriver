@@ -21,6 +21,7 @@ digraph G {
   ":feature:manual-readout-detail" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:manual-readout-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":feature:speech-recognition" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
+  ":feature:speech-recognition-list" [fillcolor="#C8E6C9", color="#43A047", penwidth=1]
   ":server" [fillcolor="#F8BBD0", color="#D81B60", penwidth=1]
   ":server" -> ":core:domain"
   ":server" -> ":core:iracing-windows-domain"
@@ -61,4 +62,6 @@ digraph G {
   ":feature:manual-readout-list" -> ":core:iracing-windows-domain"
   ":feature:speech-recognition" -> ":core:domain"
   ":feature:speech-recognition" -> ":core:iracing-windows-domain"
+  ":feature:speech-recognition-list" -> ":core:domain"
+  ":feature:speech-recognition-list" -> ":core:iracing-windows-domain"
 }
