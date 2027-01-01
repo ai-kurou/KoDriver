@@ -67,7 +67,7 @@ Android の `WebSocketLmuWindowsRepository` は `/ws/lmu_windows/telemetry` か�
 | --- | --- | --- |
 | `/ws/launched_simulator` | `ObserveLaunchedSimulatorUseCase`（`SimulatorProcessRepository`） | `Simulator.id` の JSON 文字列（例: `"acr_windows"`）。接続後に起動を検出するたびに1件送る。接続時点で既に起動中のシミュレーターは送らない |
 
-シミュレーターに属さないため、パスは `KODRIVER_SERVER_LAUNCHED_SIMULATOR_PATH` で共有する。Android はこの通知で、設定が有効なときにシミュレーターを自動で切り替える。接続ごとに Windows のプロセス一覧を独立して調べる。
+シミュレーターに属さないため、パスは `KODRIVER_SERVER_LAUNCHED_SIMULATOR_PATH` で共有する。Android はこの通知で、設定が有効なときにシミュレーターを自動で切り替える。Windows のプロセス一覧の取得は、接続数やデスクトップアプリの購読によらず1つを共有する。
 
 `/ws/lmu_windows/car_gap` は既存の配信モデルに全体ギャップ `overallGapAheadSeconds` / `overallGapBehindSeconds` を含める。Scoring の位置関係から自前計算し、対象車両なし・推定ラップタイム無効・Scoring 自車未取得時は null。既存4項目の Telemetry 生 float は実機確認の参考用として残す。Android も同じモデルを復元する。
 

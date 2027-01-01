@@ -100,6 +100,8 @@ Android の `ManualReadoutHotkeyRepository` は `UnsupportedManualReadoutHotkeyR
 `AUTO_SWITCH_SIMULATOR_ENABLED_DEFAULT` を参照する。Android・Desktop の DataModule に登録する。
 
 手動読み上げの開始音の有効状態は `ManualReadoutStartSoundEnabledPreferencesRepository` が `manual_readout_start_sound_preferences.pb` に手動タブ全体で1つ保存し、既定値は domain の `MANUAL_READOUT_START_SOUND_ENABLED_DEFAULT`（false）を参照する。Android・Desktop の DataModule に登録し、`CoreManualReadoutSettingsResetter` の設定リセット対象に含める。読み上げ側の開始音判定には各 narrator の Koin モジュールが `NarratorEngine` の `manualStartSoundEnabledFlow` として渡す。画面のトグルは別 PR で行う。
+Desktop 実装 `JvmSimulatorProcessRepository` は、実行中プロセスの一覧を3秒間隔で調べる。ポーリングは全購読（デスクトップアプリとサーバーの接続）で1つを共有し、購読がない間は止める。取得に失敗した回は読み飛ばし、記録するのは連続した失敗の最初の1回だけ。
+
 Android は他アプリのプロセスを検出できないため、`SimulatorProcessRepository` の Android 実装 `WebSocketSimulatorProcessRepository` が、サーバーの `/ws/launched_simulator` から起動したシミュレーターの ID（JSON の文字列）を受け取り `Simulator` に変換して流す（未知の ID は無視、サーバーの IP が未設定の間は何も流さない）。再接続付きの `webSocketFlow` は `:core:websocket-client` を使う。
 
 音量低下警告の有効状態は `LowVolumeWarningEnabledPreferencesRepository` が
