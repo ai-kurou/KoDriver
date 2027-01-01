@@ -3,10 +3,10 @@ package kurou.kodriver.core.lmuwindowsdata.repository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kurou.kodriver.core.lmuwindowsdata.awaitPolls
 import kurou.kodriver.core.lmuwindowsdata.datasource.LmuWindowsSharedMemorySource
 import kurou.kodriver.core.windowssharedmemory.datasource.SharedMemoryReader
 import kurou.kodriver.domain.model.WheelIndex
@@ -86,7 +86,7 @@ class LmuWindowsTyreCarcassTemperatureRepositoryImplTest {
             val emitCount = AtomicInteger(0)
 
             val job = launch { repo.tyreCarcassTemperatureStream().collect { emitCount.incrementAndGet() } }
-            delay(50)
+            awaitPolls(reader.readCount)
             job.cancelAndJoin()
 
             assertEquals(0, emitCount.get())
@@ -133,14 +133,18 @@ private class FakeTyreCarcassTemperatureMemoryReader(
     private val buffer: ByteBuffer,
     private val openResult: Boolean = true,
 ) : SharedMemoryReader {
+    val readCount = AtomicInteger()
+    val openCount = AtomicInteger()
     private var opened = openResult
 
     override fun open(): Boolean {
+        openCount.incrementAndGet()
         opened = openResult
         return openResult
     }
 
     override fun readBuffer(): ByteBuffer? {
+        readCount.incrementAndGet()
         if (!opened) return null
         return ByteBuffer.wrap(buffer.array().copyOf()).order(ByteOrder.LITTLE_ENDIAN)
     }

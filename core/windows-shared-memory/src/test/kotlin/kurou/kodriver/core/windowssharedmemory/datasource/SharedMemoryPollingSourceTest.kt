@@ -40,7 +40,7 @@ class SharedMemoryPollingSourceTest {
             val values = CopyOnWriteArrayList<Int>()
             val job = launch { makeSource(reader).sampledFlow(1L) { it.getInt(0) }.collect { values.add(it) } }
 
-            delay(50)
+            withTimeout(5_000) { while (reader.isOpenCount.get() < 100) delay(1) }
             assertTrue(values.isEmpty())
             assertTrue(!reader.isOpen())
             reader.value = 7
@@ -112,7 +112,7 @@ class SharedMemoryPollingSourceTest {
             var emitCount = 0
 
             val job = launch { source.bufferFlow.collect { emitCount++ } }
-            delay(50)
+            withTimeout(5_000) { while (reader.openCount.get() < 100) delay(1) }
             job.cancelAndJoin()
 
             assertTrue(emitCount == 0)
@@ -125,10 +125,10 @@ class SharedMemoryPollingSourceTest {
             val source = makeSource(reader)
 
             val job = launch { source.bufferFlow.collect { } }
-            delay(50)
+            awaitReads(reader, 1)
             job.cancelAndJoin()
             // WhileSubscribed が IO スレッドへ cancellation を伝播するまで待機
-            delay(100)
+            withTimeout(5_000) { while (!reader.closeCalled) delay(1) }
 
             assertTrue(reader.closeCalled)
         }
@@ -435,7 +435,11 @@ private class FakeSharedMemoryReader(
     var readCount = 0
         private set
 
+    val openCount = AtomicInteger()
+    val isOpenCount = AtomicInteger()
+
     override fun open(): Boolean {
+        openCount.incrementAndGet()
         opened = openResult
         return openResult
     }
@@ -449,7 +453,10 @@ private class FakeSharedMemoryReader(
         }
     }
 
-    override fun isOpen(): Boolean = opened
+    override fun isOpen(): Boolean {
+        isOpenCount.incrementAndGet()
+        return opened
+    }
 
     override fun close() {
         closeCalled = true
