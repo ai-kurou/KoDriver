@@ -12,6 +12,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
@@ -133,7 +134,7 @@ class AppScreenViewModelTest {
         hapticFeedbackEnabled: Boolean = true,
         selectedSimulator: Simulator = Simulator.LmuWindows,
         launchedSimulators: Flow<Simulator> = emptyFlow(),
-        autoSwitchSimulatorEnabled: Boolean = true,
+        autoSwitchSimulatorEnabled: Flow<Boolean> = flowOf(true),
         accessLocalNetworkPermissionGranted: Boolean = true,
         wakeWordHotkeyState: HotkeyRegistrationState = HotkeyRegistrationState.Registered,
     ): AppScreenViewModel {
@@ -145,7 +146,7 @@ class AppScreenViewModelTest {
         every { simulatorRepository.selectedSimulator() } returns MutableStateFlow(selectedSimulator)
         every { simulatorProcessRepository.observeLaunchedSimulators() } returns launchedSimulators
         every { autoSwitchSimulatorEnabledRepository.observeAutoSwitchSimulatorEnabled() } returns
-            flowOf(autoSwitchSimulatorEnabled)
+            autoSwitchSimulatorEnabled
         every {
             accessLocalNetworkPermissionRepository.isGranted()
         } returns accessLocalNetworkPermissionGranted
@@ -536,18 +537,30 @@ class AppScreenViewModelTest {
         }
 
     @Test
-    fun `自動切り替えが無効の場合、シミュレーターの起動を検出しても切り替えない`() =
+    fun `自動切り替えが有効な間だけ起動検知を購読する`() =
         runTest {
-            createViewModel(
-                launchedSimulators = flowOf(Simulator.AceWindows),
-                autoSwitchSimulatorEnabled = false,
-            )
+            coEvery { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) } returns Unit
+            val enabled = MutableStateFlow(false)
+            val launched = MutableSharedFlow<Simulator>()
+            createViewModel(launchedSimulators = launched, autoSwitchSimulatorEnabled = enabled)
+            advanceUntilIdle()
+            assertEquals(0, launched.subscriptionCount.value)
+
+            enabled.value = true
+            advanceUntilIdle()
+            assertEquals(1, launched.subscriptionCount.value)
+            launched.emit(Simulator.AceWindows)
             advanceUntilIdle()
 
-            coVerify(exactly = 0) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
-            verify(exactly = 2) { simulatorRepository.selectedSimulator() }
+            enabled.value = false
+            advanceUntilIdle()
+            assertEquals(0, launched.subscriptionCount.value)
+
+            coVerify(exactly = 1) { simulatorRepository.saveSelectedSimulator(Simulator.AceWindows) }
+            verify(exactly = 3) { simulatorRepository.selectedSimulator() }
+            verify(exactly = 1) { simulatorProcessRepository.observeLaunchedSimulators() }
             verify(exactly = 1) { autoSwitchSimulatorEnabledRepository.observeAutoSwitchSimulatorEnabled() }
-            confirmVerified(simulatorRepository, autoSwitchSimulatorEnabledRepository)
+            confirmVerified(simulatorRepository, simulatorProcessRepository, autoSwitchSimulatorEnabledRepository)
         }
 
     private companion object {
