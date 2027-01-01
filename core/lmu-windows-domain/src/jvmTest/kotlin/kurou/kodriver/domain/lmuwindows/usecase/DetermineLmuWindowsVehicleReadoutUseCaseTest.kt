@@ -136,6 +136,10 @@ class DetermineLmuWindowsVehicleReadoutUseCaseTest {
             450L to clear to emptyList(),
             500L to leftmost to emptyList(),
             550L to leftmost to listOf(LmuWindowsThreeWide()),
+            // 変化のないデータが届かない経路では、解消のサンプルが1件だけでも50ms以上経てば解消とみなす
+            600L to clear to emptyList(),
+            5_000L to leftmost to emptyList(),
+            5_050L to leftmost to listOf(LmuWindowsThreeWide()),
         )
     }
 

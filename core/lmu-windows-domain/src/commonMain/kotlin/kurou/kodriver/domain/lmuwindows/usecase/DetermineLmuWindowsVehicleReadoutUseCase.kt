@@ -49,6 +49,11 @@ public class DetermineLmuWindowsVehicleReadoutUseCase {
                 sustainedThresholdMs = sustainedThresholdMs,
             )
         val isThreeWide = vehicleApproach.threeWidePosition != LmuWindowsThreeWidePosition.NONE
+        // サーバーは変化のないデータを送らないため、解消が続いたかは次のサンプルを受けた時点の経過時間で判定する。
+        val threeWideCleared =
+            !previousApproachState.threeWideCandidate &&
+                observedAtMs - previousApproachState.threeWideCandidateSinceMs >= APPROACH_DEBOUNCE_MS
+        val previousThreeWide = previousApproachState.threeWide && !threeWideCleared
         val threeWideSinceMs =
             if (isThreeWide == previousApproachState.threeWideCandidate) {
                 previousApproachState.threeWideCandidateSinceMs
@@ -59,7 +64,7 @@ public class DetermineLmuWindowsVehicleReadoutUseCase {
             if (observedAtMs - threeWideSinceMs >= APPROACH_DEBOUNCE_MS) {
                 isThreeWide
             } else {
-                previousApproachState.threeWide
+                previousThreeWide
             }
         val nextState =
             state.copy(
@@ -76,7 +81,7 @@ public class DetermineLmuWindowsVehicleReadoutUseCase {
             determineVehicleApproachEvent(
                 leftAnnounce = left.announce,
                 rightAnnounce = right.announce,
-                threeWideAnnounce = threeWide && !previousApproachState.threeWide,
+                threeWideAnnounce = threeWide && !previousThreeWide,
                 settings = settings,
             )
         val sustainedEvent =
