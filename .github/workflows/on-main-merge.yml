@@ -129,6 +129,21 @@ jobs:
 
       - run: ./gradlew :app:desktopApp:jar
 
+  # PR の解析結果と比較できるように、main の解析結果を登録する。
+  codeql-analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/codeql-analyze
+
   desktop-startup-check:
     uses: ./.github/workflows/_desktop-startup-check.yml
 
