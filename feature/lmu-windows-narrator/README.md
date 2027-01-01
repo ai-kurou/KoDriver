@@ -37,7 +37,7 @@ LMU車両故障のオーバーヒート・部品脱落・タイヤ脱落は、�
 Koinモジュールは`ObserveVoiceSpeedUseCase`・`ObserveVoicePitchUseCase`を提供し、`:core:data`の`VoiceSpeedPreferencesRepository`・`VoicePitchPreferencesRepository`を消費する。
 `SpeakTextUseCase`は試聴・本文の読み上げに保存済み速度・声の高さ（ともに0.5〜2.0、既定1.0）を使用する。
 
-燃料の消費量を追跡し `pitTimingFuel.trackingState` に蓄積する。手動の燃料残り周回数に接続済み（自動は未接続）。
+燃料の消費量を追跡し `pitTimingFuel.trackingState` に蓄積する。手動の燃料残り周回数と、自動のピットタイミング（燃料）警告で使う。
 
 手動の「燃料残り周回数」の仕様は [`core/lmu-windows-domain/README.md`](../../core/lmu-windows-domain/README.md) を参照。
 
@@ -72,9 +72,9 @@ LMUタイヤ過熱警告は保存した自由文言の `{wheel}` を、警告を
 
 LMU自己ベストラップ更新は自由文言のOS標準TTSを使う。既定文言は「自己ベストラップ更新 {laptime}」。`{laptime}` は更新後の `telemetry.timing.bestLapTimeMs`（Long）を「1分23秒456」形式に置換し、1分未満では分を省略、ミリ秒は3桁固定、60分以上も分で表す。判定時に本文を `resolvedText` へ保持して発話とログを一致させる。空白・TTS利用不可では開始音も本文も要求せず、ログに空文字と `SKIPPED` を記録する。更新判定と一覧の `MyBestLap.Root`・詳細の `MyBestLap.DetailEnabled` のスイッチ配線は維持し、開始音・優先度・キュー・試聴は `MyBestLap.Root` を使う。詳細画面で文言編集・`{laptime}` 挿入・未知プレースホルダー警告・リセット・サンプルタイム83456msでの試聴を提供する。LMUの口調設定は移行せず参照しない。自己ベスト用WAVは廃止し、WAVへのフォールバックは行わない。
 
-LMUの全20種類の自由文字列イベントは `ReadoutTextEvent` を継承する sealed interface `LmuWindowsSpeechEvent` を実装する。
+LMUの自由文字列イベントは `ReadoutTextEvent` を継承する sealed interface `LmuWindowsSpeechEvent` を実装する。
 フラッグ・車両接近・車両故障・閾値警告は、それぞれ下位の sealed interface にまとめる。
-現在のバーチャルエネルギー残量・自己ベストラップ・ピットタイミングは `LmuWindowsSpeechEvent` を直接実装する。
+FFBクリッピング・自己ベストラップ・ピットタイミング・手動読み上げは `LmuWindowsSpeechEvent` を直接実装する。
 `LmuWindowsNarratorEventProcessor` の共通 `processEvents` が判定時の本文を `withResolvedText` で保持し、同じ本文をログに保存する。
 自己ベストラップの処理名は `processMyBestLap`。空白本文は共通処理でスキップする。
 `LmuWindowsReadoutTextSpeaker` は解決済み本文を優先し、未解決の場合だけ設定を参照する。
@@ -106,7 +106,7 @@ JVM テストで未受信・項目無効の要求の発話とログ保存、別�
 依頼の `simulatorId` が `Simulator.LmuWindows.id` で、選択中のシミュレーターも LMU の場合だけ処理する。
 同じ UseCase 群の `ObserveManualReadoutSetsUseCase` は `named(Simulator.LmuWindows.id)` の Repository を参照する。
 依頼ごとに保存済みセットを取得し、`setId` に対応するセットの `itemKeys` に
-`RemainingVirtualEnergy.Root.value`・`RemainingFuel.Root.value`・`TyreWear.Root.value`・`BrakeWear.Root.value`・`BrakeTemperature.Root.value`・`TyreTemperature.Root.value`・`MyBestLap.Root.value`・`PitTiming.VirtualEnergy.value`・`PitTiming.TyreWear.value`・`RemainingFuel.Laps.value`・`ClassCarGap.Root.value` を保存順に走査し、各項目の現在値の文を「、」で連結し、1依頼につき1イベントで読み上げる。
+`RemainingVirtualEnergy.Root.value`・`RemainingFuel.Root.value`・`TyreWear.Root.value`・`BrakeWear.Root.value`・`BrakeTemperature.Root.value`・`TyreTemperature.Root.value`・`MyBestLap.Root.value`・`PitTiming.VirtualEnergy.value`・`PitTiming.TyreWear.value`・`RemainingFuel.Laps.value`・`ClassCarGap.Root.value`・`FfbClipping.Root.value` を保存順に走査し、各項目の現在値の文を「、」で連結し、1依頼につき1イベントで読み上げる。
 セットが見つからない場合は何もしない。いずれの対応項目も含まれない場合は `determineManualReadout` で項目なし文言を読み上げる。
 対象セットの `itemTexts` から文言テンプレートを取得し、未保存なら
 `manualReadoutItemTextDefault` の項目ごとの既定値を使う。
@@ -124,7 +124,7 @@ Android でも WebSocket で受信した値を使う。未受信・鮮度切れ�
 JVM テストで連続依頼・警告状態の維持・未受信・鮮度の境界・宛先と選択中シミュレーターの照合・
 未受信・鮮度切れそれぞれのタブ依頼とセットホットキー押下のデータ無し発話（queue=true）・ログ保存・切り替え後の古い値の破棄・セット別文言・空白文言・タブの操作とセットホットキー押下のキューとログ、Koin の UseCase 群の解決を確認する。
 
-LMU の手動依頼（一覧の ▶・セットホットキー）で、対象セットにバーチャルエネルギー残量・燃料残量・タイヤ摩耗・ブレーキ残量・ブレーキ温度・タイヤ温度・自己ベストラップ・バーチャルエネルギーの残り周回数・タイヤ摩耗の残り周回数のいずれのキーも含まれない場合は、データの有無に関係なく「読み上げる項目がありません」を開始音付きで読み上げる。文言は編集不可の `MANUAL_READOUT_NO_ITEMS_TEXT` を使い、データ無しと同じ経路で手動優先で読み上げ、ログを保存する。存在しないセット ID は読み上げない。
+LMU の手動依頼（一覧の ▶・セットホットキー）で、対象セットにバーチャルエネルギー残量・燃料残量・タイヤ摩耗・ブレーキ残量・ブレーキ温度・タイヤ温度・自己ベストラップ・バーチャルエネルギーの残り周回数・タイヤ摩耗の残り周回数・燃料残り周回数・クラス内前後車とのギャップ・FFB出力のいずれのキーも含まれない場合は、データの有無に関係なく「読み上げる項目がありません」を開始音付きで読み上げる。文言は編集不可の `MANUAL_READOUT_NO_ITEMS_TEXT` を使い、データ無しと同じ経路で手動優先で読み上げ、ログを保存する。存在しないセット ID は読み上げない。
 
 タイヤ摩耗は共有前の Flow で最新値と受信時刻を保持し、シミュレーター切り替え時に破棄する。受信から5秒以内なら残存率が最小の輪とその残存率を domain に渡し（`LmuWindowsManualReadoutValue.WheelRatio`）、UseCase で整数%に丸めて他の項目と同じ連結用イベントで処理する。既定文言は「{wheel}のタイヤは残り{percent}%」（`{wheel}` は輪名）。未受信・鮮度切れ・空の wheels はデータ無しとして扱う。自動警告の前回値・警告済み状態は変更しない。
 
@@ -156,7 +156,7 @@ LMUピットタイミングの燃料は `LmuWindowsReadoutItemKey.PitTiming.Fuel
 ProtoNumber 8〜10を追加する。既存フィールド1〜7は維持し、旧データでは燃料の既定値を使う。
 `ObserveLmuWindowsPitTimingEnabledStatesUseCase` の既定値は有効で、Narratorのマージ済み有効状態と
 `determinePitTimingFuel` が `PitTiming.Root`／`PitTiming.Fuel` を判定する。
-燃料警告は `energySource == LmuWindowsEnergySource.Fuel`（P2/P2Elms/P3/GTE/Unknown）でのみ発火し、
+燃料警告は `energySource == LmuWindowsEnergySource.Fuel`（P2/P2Elms/P3/GTE/Innovative/Unknown）でのみ発火し、
 VEクラス・無効設定でも燃料消費の追跡と評価周の更新を続ける。詳細の燃料設定はクラスに関わらず表示し、listPaneは変更しない。
 `pitTimingJob` が `exactPercent / 100.0` を一度だけ追跡し、手動の燃料残り周回数と `pitTimingFuel.trackingState` を共有する。
 `LmuWindowsPitTimingDecider` がVE・タイヤ・燃料の候補の最小周回数を選び、共通の `PitTimingLapGate` を通った候補だけ読み上げ履歴へ記録する。
