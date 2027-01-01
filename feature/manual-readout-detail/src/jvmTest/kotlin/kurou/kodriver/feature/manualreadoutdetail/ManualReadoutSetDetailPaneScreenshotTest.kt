@@ -28,9 +28,11 @@ import kurou.kodriver.domain.lmuwindows.model.lmuWindowsManualReadoutItemKeys
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
 import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.HotkeyRegistrationState
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.MANUAL_READOUT_SET_ITEM_MAX
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
+import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.model.Simulator
 import org.junit.Test
 
@@ -284,7 +286,7 @@ class ManualReadoutSetDetailPaneAcrScreenshotTest {
                     Surface {
                         Column(modifier = Modifier.requiredSize(480.dp, 1080.dp)) {
                             ManualReadoutItemPickerSheetContent(
-                                itemKeys = listOf(AcrWindowsReadoutItemKey.BrakeTemperature.Root.value),
+                                itemKeys = manualReadoutItemKeysOf(Simulator.AcrWindows),
                                 selectedCount = 0,
                                 onSelect = {},
                             )
@@ -292,7 +294,43 @@ class ManualReadoutSetDetailPaneAcrScreenshotTest {
                     }
                 }
             }
-            onNodeWithText("ブレーキ温度").assertIsDisplayed()
+            onNodeWithText("残り距離").assertIsDisplayed()
+            onRoot().captureRoboImage()
+        }
+}
+
+class ManualReadoutSetDetailPaneIracingScreenshotTest {
+    init {
+        registerAllManualReadoutSimulators()
+    }
+
+    @Test
+    fun `iRacingのエンジン警告とインシデントポイントの文言欄と連結プレビュー`() =
+        screenshot(
+            listOf(
+                IracingWindowsReadoutItemKey.EngineWarning.Root.value,
+                IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
+            ),
+            selected = true,
+        )
+
+    @Test
+    fun `iRacingの項目追加シート`() =
+        composeScreenshotTest {
+            setContent {
+                KoDriverTheme {
+                    Surface {
+                        Column(modifier = Modifier.requiredSize(480.dp, 1080.dp)) {
+                            ManualReadoutItemPickerSheetContent(
+                                itemKeys = manualReadoutItemKeysOf(Simulator.IracingWindows),
+                                selectedCount = 0,
+                                onSelect = {},
+                            )
+                        }
+                    }
+                }
+            }
+            onNodeWithText("FFB出力").assertIsDisplayed()
             onRoot().captureRoboImage()
         }
 }
@@ -349,11 +387,15 @@ private fun SemanticsNodeInteractionsProvider.scrollToBottomIf(enabled: Boolean)
     ).onFirst().performTouchInput { repeat(SCROLL_TO_BOTTOM_SWIPE_COUNT) { swipeUp() } }
 }
 
+private fun manualReadoutItemKeysOf(simulator: Simulator): List<String> =
+    checkNotNull(ReadoutItemKeyRegistry.manualReadoutSpecOf(simulator.id)).itemDefinitions.keys.toList()
+
 private fun simulatorForKeys(keys: List<String>): Simulator =
     when {
         keys.any { it in gt7Ps5ManualReadoutItemDefinitions.keys.toList() } -> Simulator.Gt7Ps5
         keys.any { it in aceWindowsManualReadoutItemDefinitions.keys.toList() } -> Simulator.AceWindows
-        AcrWindowsReadoutItemKey.BrakeTemperature.Root.value in keys -> Simulator.AcrWindows
+        keys.any { it in manualReadoutItemKeysOf(Simulator.AcrWindows) } -> Simulator.AcrWindows
+        keys.any { it in manualReadoutItemKeysOf(Simulator.IracingWindows) } -> Simulator.IracingWindows
         else -> Simulator.LmuWindows
     }
 

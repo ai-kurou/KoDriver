@@ -1,11 +1,12 @@
 package kurou.kodriver.feature.autoreadoutlist
 
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import org.junit.Test
 
-/** バーチャルエネルギー・車両接近・ピットタイミング・車両故障の項目の詳細ペイン上部バーを、本番と同じタイトル・背景画像で撮影する。 */
+/** タイヤ・ブレーキ・燃料・自己ベストラップ・フラッグ以外の項目の詳細ペイン上部バーを、本番と同じタイトル・背景画像で撮影する。 */
 class AutoReadoutDetailPaneOtherBackgroundScreenshotTest {
     init {
         registerAllReadoutItemKeys()
@@ -47,4 +48,25 @@ class AutoReadoutDetailPaneOtherBackgroundScreenshotTest {
 
     @Test
     fun `LMU 車両故障 ダークテーマ`() = captureDetailPane(LmuWindowsReadoutItemKey.VehicleDamage.Root, dark = true)
+
+    @Test
+    fun `LMU FFBクリッピング`() = captureDetailPane(LmuWindowsReadoutItemKey.FfbClipping.Root, dark = false)
+
+    @Test
+    fun `ACE FFBクリッピング`() = captureDetailPane(AceWindowsReadoutItemKey.FfbClipping.Root, dark = false)
+
+    @Test
+    fun `ACR 残り距離`() = captureDetailPane(AcrWindowsReadoutItemKey.RemainingDistance.Root, dark = false)
+
+    @Test
+    fun `iRacing エンジン警告`() = captureDetailPane(IracingWindowsReadoutItemKey.EngineWarning.Root, dark = false)
+
+    @Test
+    fun `iRacing インシデントポイント`() = captureDetailPane(IracingWindowsReadoutItemKey.IncidentPoint.Root, dark = false)
+
+    @Test
+    fun `iRacing FFBクリッピング`() = captureDetailPane(IracingWindowsReadoutItemKey.FfbClipping.Root, dark = false)
+
+    @Test
+    fun `iRacing ピットリミッター`() = captureDetailPane(IracingWindowsReadoutItemKey.PitLimiter.Root, dark = false)
 }
