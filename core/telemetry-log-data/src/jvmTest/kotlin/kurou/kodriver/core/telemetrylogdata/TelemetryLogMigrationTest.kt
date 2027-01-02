@@ -282,6 +282,16 @@ class TelemetryLogMigrationTest {
             } finally {
                 statement.close()
             }
+
+            val row = connection.prepare("SELECT id, createdAt, simulatorId FROM telemetry_logs")
+            try {
+                assertTrue(row.step())
+                assertEquals(1L, row.getLong(0))
+                assertEquals(1000L, row.getLong(1))
+                assertEquals("lmu_windows", row.getText(2))
+            } finally {
+                row.close()
+            }
         } finally {
             connection.close()
         }

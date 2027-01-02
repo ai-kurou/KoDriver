@@ -25,9 +25,11 @@ internal class OtherLogListFlow(
             pendingDeleteLogId,
             selectedSimulator,
         ) { logs, selectedLogId, deleteState, pendingDeleteLogId, selectedSimulator ->
+            // 切り替え直後は新しい検索結果が届くまで前のシミュレーターのログが残るため、表示・選択の対象から外す。
+            val visibleLogs = logs.filter { it.simulator == selectedSimulator }
             OtherLogListUiState(
-                logs = logs,
-                selectedLogId = selectedLogId?.takeIf { selectedId -> logs.any { it.id == selectedId } },
+                logs = visibleLogs,
+                selectedLogId = selectedLogId?.takeIf { selectedId -> visibleLogs.any { it.id == selectedId } },
                 selectedSimulator = selectedSimulator,
                 pendingDeleteLogId = pendingDeleteLogId,
                 deleteStatus = deleteState.status,

@@ -52,6 +52,10 @@ class OtherLogListFlowTest {
             val updated = flow.uiState.first { it.deleteStatus == TelemetryLogDeleteStatus.Succeeded }
             assertEquals(1L, updated.pendingDeleteLogId)
             assertEquals(Simulator.AceWindows, updated.selectedSimulator)
+            // 新しい検索結果が届くまでの前のシミュレーターのログは、表示も選択もしない。
+            assertEquals(emptyList(), updated.logs)
+            assertNull(updated.selectedLogId)
+            selectedSimulator.update { Simulator.LmuWindows }
 
             selectedLogId.update { 99L }
             assertNull(flow.uiState.first { it.selectedLogId == null }.selectedLogId)

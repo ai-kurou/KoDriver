@@ -44,6 +44,8 @@ class ObserveSelectedSimulatorTelemetryLogsUseCaseTest {
 
             lmuLogs.update { listOf(createTelemetryLog(id = 1)) }
             selectedSimulator.update { Simulator.AceWindows }
+            // 切り替え前の購読が止まっていることを確認する。
+            lmuLogs.update { listOf(createTelemetryLog(id = 3)) }
 
             assertEquals(listOf(emptyList(), listOf(createTelemetryLog(id = 1)), listOf(aceLog)), results)
             verify(exactly = 1) { simulatorRepository.selectedSimulator() }

@@ -64,6 +64,22 @@ class TelemetryLogEntityTest {
     }
 
     @Test
+    fun `一覧の行のtoDomainは未知のsimulatorIdにnullを返す`() {
+        val row =
+            TelemetryLogSummaryRow(
+                id = 1L,
+                createdAt = 1000L,
+                simulatorId = "unknown",
+                readoutItemKey = Gt7Ps5ReadoutItemKey.RemainingFuelLaps.Root.value,
+                narratedText = "燃料は残り約1周",
+                narrationOutcome = NarrationOutcome.QUEUED.id,
+                narrationSource = NarrationSource.AUTO.id,
+            )
+
+        assertNull(row.toDomain())
+    }
+
+    @Test
     fun `toDomainは未知のreadoutItemKeyにnullを返す`() {
         val entity =
             TelemetryLogEntity(
