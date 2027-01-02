@@ -35,7 +35,10 @@ abstract class GenerateAppVersionSourceTask : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        val directory = outputDir.get().asFile.resolve(packageName.get().replace('.', '/'))
+        val root = outputDir.get().asFile
+        // 生成先やファイル名を変えたとき、以前の生成ファイルが残って二重定義にならないようにする
+        check(!root.exists() || root.deleteRecursively()) { "以前の生成ファイルを削除できませんでした: $root" }
+        val directory = root.resolve(packageName.get().replace('.', '/'))
         directory.mkdirs()
         directory.resolve(fileName.get()).writeText(
             renderAppVersionSource(
