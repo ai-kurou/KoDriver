@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.composeCompiler) apply false
     alias(libs.plugins.detekt)
     alias(libs.plugins.dokka)
-    alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.ktlint)
     alias(libs.plugins.kotlinJvm) apply false
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.kover)
@@ -20,18 +20,32 @@ plugins {
     id("module-graph")
 }
 
+// ルートの build.gradle.kts と settings.gradle.kts を検査する。サブプロジェクトには下の subprojects で適用する
+ktlint {
+    version.set(libs.versions.ktlintCore.get())
+}
+
 data class RoborazziAggregateTask(
     val aggregateTaskName: String,
     val childTaskName: String,
     val requiredTaskName: String,
 )
 
-val roborazziAggregateTasks = listOf(
-    RoborazziAggregateTask("recordRoborazziJvmTests", "recordRoborazziJvmTest", "jvmTest"),
-    RoborazziAggregateTask("verifyRoborazziJvmTests", "verifyRoborazziJvmTest", "jvmTest"),
-    RoborazziAggregateTask("recordRoborazziAndroidHostTests", "recordRoborazziAndroidHostTest", "testAndroidHostTest"),
-    RoborazziAggregateTask("verifyRoborazziAndroidHostTests", "verifyRoborazziAndroidHostTest", "testAndroidHostTest"),
-)
+val roborazziAggregateTasks =
+    listOf(
+        RoborazziAggregateTask("recordRoborazziJvmTests", "recordRoborazziJvmTest", "jvmTest"),
+        RoborazziAggregateTask("verifyRoborazziJvmTests", "verifyRoborazziJvmTest", "jvmTest"),
+        RoborazziAggregateTask(
+            "recordRoborazziAndroidHostTests",
+            "recordRoborazziAndroidHostTest",
+            "testAndroidHostTest",
+        ),
+        RoborazziAggregateTask(
+            "verifyRoborazziAndroidHostTests",
+            "verifyRoborazziAndroidHostTest",
+            "testAndroidHostTest",
+        ),
+    )
 
 // カバレッジ集計から除く対象。各モジュールのレポートとルートの統合レポートで共通に使う
 fun kotlinx.kover.gradle.plugin.dsl.KoverReportFilter.excludeCommonCoverageTargets() {
@@ -95,20 +109,32 @@ subprojects {
     }
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
-        version.set(rootProject.libs.versions.ktlintCore.get())
+        version.set(
+            rootProject.libs.versions.ktlintCore
+                .get(),
+        )
     }
     tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach {
-        exclude { it.file.path.replace(File.separatorChar, '/').contains("/build/generated/") }
+        exclude {
+            it.file.path
+                .replace(File.separatorChar, '/')
+                .contains("/build/generated/")
+        }
     }
     tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
         ignoreFailures = false
-        exclude { it.file.absolutePath.replace(File.separatorChar, '/').contains("/build/generated/") }
+        exclude {
+            it.file.absolutePath
+                .replace(File.separatorChar, '/')
+                .contains("/build/generated/")
+        }
     }
     // KMP では commonMain のソースセットは detektMetadataCommonMain タスクで解析される。
     // detekt タスクがこれを依存に含めないと commonMain が未検査になるため明示的に追加する。
     afterEvaluate {
         tasks.findByName("detekt")?.dependsOn(
-            tasks.withType<io.gitlab.arturbosch.detekt.Detekt>()
+            tasks
+                .withType<io.gitlab.arturbosch.detekt.Detekt>()
                 .matching { it.name != "detekt" },
         )
     }
@@ -132,90 +158,93 @@ subprojects {
 
 moduleGraphAssert {
     maxHeight = 4
-    configurations = setOf(
-        // JVM・Android プロジェクトの標準依存関係
-        "api",
-        "implementation",
-        "testImplementation",
-        "testFixturesApi",
-        "testFixturesImplementation",
-        // Kotlin Multiplatform の本番 source set
-        "commonMainApi",
-        "commonMainImplementation",
-        "androidMainApi",
-        "androidMainImplementation",
-        "jvmMainApi",
-        "jvmMainImplementation",
-        "nonAndroidMainApi",
-        "nonAndroidMainImplementation",
-        "jvmAndroidMainApi",
-        "jvmAndroidMainImplementation",
-        // Kotlin Multiplatform のテスト source set
-        "commonTestApi",
-        "commonTestImplementation",
-        "androidHostTestApi",
-        "androidHostTestImplementation",
-        "androidUnitTestApi",
-        "androidUnitTestImplementation",
-        "jvmTestApi",
-        "jvmTestImplementation",
-        "nonAndroidTestApi",
-        "nonAndroidTestImplementation",
-        "jvmAndroidTestApi",
-        "jvmAndroidTestImplementation",
-    )
-    allowed = arrayOf(
-        // app エントリーポイント → app:shared
-        ":app:.*App -> :app:shared",
-        // app エントリーポイント → core:data 系（composition root で DI バインドするための参照）
-        // .*data にマッチ: core:data, core:*-data。core:domain / core:designsystem は除外される
-        ":app:.*App -> :core:.*data",
-        // Desktop app → server（同一プロセスで Ktor サーバーを起動するため）
-        ":app:desktopApp -> :server",
-        // app:shared → feature
-        ":app:shared -> :feature:.*",
-        // feature → core:domain
-        ":feature:.* -> :core:domain",
-        // feature → core:designsystem（共通 UI コンポーネントの利用）
-        ":feature:.* -> :core:designsystem",
-        // core:data 系 → core:domain（.*data にマッチ: core:data, core:*-data。core:designsystem は除外される）
-        ":core:.*data -> :core:domain",
-        // KoDriver サーバーの WebSocket へ接続する data モジュール → core:websocket-client（再接続付きクライアントの共通基盤）
-        ":core:(lmu-windows-|ace-windows-|acr-windows-|iracing-windows-)?data -> :core:websocket-client",
-        // data モジュール → core:datastore（Proto DataStore の共通実装。プロジェクト内のどのモジュールにも依存しない葉）
-        ":core:(lmu-windows-|ace-windows-|acr-windows-|iracing-windows-|gt7-ps5-)?data -> :core:datastore",
-        // LMU / ACE / ACR / iRacing の Windows 共有メモリ系データモジュール → core:windows-shared-memory（Windows共有メモリI/Oの共通基盤）
-        ":core:(lmu|ace|acr|iracing)-windows-data -> :core:windows-shared-memory",
-        // narrator系featureモジュール → core:narrator（開始音のWAV再生・TTS読み上げ制御・SoundPlayer・NarratorEngineの共通基盤。
-        // core:narrator自体はcore:domainに依存させず、SpeechEvent等はfeature側が型パラメータとして渡す）
-        ":feature:.*narrator -> :core:narrator",
-        ":server -> :core:domain",
-        // シミュレーター固有ドメイン → core:domain（共有型 ReadoutItemKey / SpeechEvent 等を参照するため）
-        ":core:.+-domain -> :core:domain",
-        // シミュレーター固有ドメインを参照できるモジュール（他シミュレーターのドメインへの依存は restricted で禁止）
-        ":feature:.* -> :core:.+-domain",
-        ":core:.*data -> :core:.+-domain",
-        // server は WebSocket 配信対象の LMU / ACE / ACR / iRacing のみ（GT7 は参照しない）
-        ":server -> :core:(lmu|ace|acr|iracing)-windows-domain",
-    )
+    configurations =
+        setOf(
+            // JVM・Android プロジェクトの標準依存関係
+            "api",
+            "implementation",
+            "testImplementation",
+            "testFixturesApi",
+            "testFixturesImplementation",
+            // Kotlin Multiplatform の本番 source set
+            "commonMainApi",
+            "commonMainImplementation",
+            "androidMainApi",
+            "androidMainImplementation",
+            "jvmMainApi",
+            "jvmMainImplementation",
+            "nonAndroidMainApi",
+            "nonAndroidMainImplementation",
+            "jvmAndroidMainApi",
+            "jvmAndroidMainImplementation",
+            // Kotlin Multiplatform のテスト source set
+            "commonTestApi",
+            "commonTestImplementation",
+            "androidHostTestApi",
+            "androidHostTestImplementation",
+            "androidUnitTestApi",
+            "androidUnitTestImplementation",
+            "jvmTestApi",
+            "jvmTestImplementation",
+            "nonAndroidTestApi",
+            "nonAndroidTestImplementation",
+            "jvmAndroidTestApi",
+            "jvmAndroidTestImplementation",
+        )
+    allowed =
+        arrayOf(
+            // app エントリーポイント → app:shared
+            ":app:.*App -> :app:shared",
+            // app エントリーポイント → core:data 系（composition root で DI バインドするための参照）
+            // .*data にマッチ: core:data, core:*-data。core:domain / core:designsystem は除外される
+            ":app:.*App -> :core:.*data",
+            // Desktop app → server（同一プロセスで Ktor サーバーを起動するため）
+            ":app:desktopApp -> :server",
+            // app:shared → feature
+            ":app:shared -> :feature:.*",
+            // feature → core:domain
+            ":feature:.* -> :core:domain",
+            // feature → core:designsystem（共通 UI コンポーネントの利用）
+            ":feature:.* -> :core:designsystem",
+            // core:data 系 → core:domain（.*data にマッチ: core:data, core:*-data。core:designsystem は除外される）
+            ":core:.*data -> :core:domain",
+            // KoDriver サーバーの WebSocket へ接続する data モジュール → core:websocket-client（再接続付きクライアントの共通基盤）
+            ":core:(lmu-windows-|ace-windows-|acr-windows-|iracing-windows-)?data -> :core:websocket-client",
+            // data モジュール → core:datastore（Proto DataStore の共通実装。プロジェクト内のどのモジュールにも依存しない葉）
+            ":core:(lmu-windows-|ace-windows-|acr-windows-|iracing-windows-|gt7-ps5-)?data -> :core:datastore",
+            // LMU / ACE / ACR / iRacing の Windows 共有メモリ系データモジュール → core:windows-shared-memory（Windows共有メモリI/Oの共通基盤）
+            ":core:(lmu|ace|acr|iracing)-windows-data -> :core:windows-shared-memory",
+            // narrator系featureモジュール → core:narrator（開始音のWAV再生・TTS読み上げ制御・SoundPlayer・NarratorEngineの共通基盤。
+            // core:narrator自体はcore:domainに依存させず、SpeechEvent等はfeature側が型パラメータとして渡す）
+            ":feature:.*narrator -> :core:narrator",
+            ":server -> :core:domain",
+            // シミュレーター固有ドメイン → core:domain（共有型 ReadoutItemKey / SpeechEvent 等を参照するため）
+            ":core:.+-domain -> :core:domain",
+            // シミュレーター固有ドメインを参照できるモジュール（他シミュレーターのドメインへの依存は restricted で禁止）
+            ":feature:.* -> :core:.+-domain",
+            ":core:.*data -> :core:.+-domain",
+            // server は WebSocket 配信対象の LMU / ACE / ACR / iRacing のみ（GT7 は参照しない）
+            ":server -> :core:(lmu|ace|acr|iracing)-windows-domain",
+        )
     // restricted は allowed に含まれない依存を禁止するための補助ルール。
     // allowed がホワイトリストで、上記以外の依存は allowed に合致せず失敗する。
     // restricted は allowed の `.+-domain` が広いため、シミュレーター間の参照（cross-sim）だけを追加で禁止する。
-    restricted = arrayOf(
-        // シミュレーター固有の data は、他シミュレーターのドメインに依存しない
-        ":core:lmu-windows-.*data -X> :core:(ace-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
-        ":core:ace-windows-.*data -X> :core:(lmu-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
-        ":core:acr-windows-.*data -X> :core:(lmu-windows|ace-windows|iracing-windows|gt7-ps5)-domain",
-        ":core:iracing-windows-.*data -X> :core:(lmu-windows|ace-windows|acr-windows|gt7-ps5)-domain",
-        ":core:gt7-ps5-.*data -X> :core:(lmu-windows|ace-windows|acr-windows|iracing-windows)-domain",
-        // シミュレーター固有の feature は、他シミュレーターのドメインに依存しない
-        // （feature:main や feature:other-* のように複数シミュレーターを扱うモジュールは対象外）
-        ":feature:lmu-windows-.* -X> :core:(ace-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
-        ":feature:ace-windows-.* -X> :core:(lmu-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
-        ":feature:acr-windows-.* -X> :core:(lmu-windows|ace-windows|iracing-windows|gt7-ps5)-domain",
-        ":feature:iracing-windows-.* -X> :core:(lmu-windows|ace-windows|acr-windows|gt7-ps5)-domain",
-        ":feature:gt7-ps5-.* -X> :core:(lmu-windows|ace-windows|acr-windows|iracing-windows)-domain",
-    )
+    restricted =
+        arrayOf(
+            // シミュレーター固有の data は、他シミュレーターのドメインに依存しない
+            ":core:lmu-windows-.*data -X> :core:(ace-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
+            ":core:ace-windows-.*data -X> :core:(lmu-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
+            ":core:acr-windows-.*data -X> :core:(lmu-windows|ace-windows|iracing-windows|gt7-ps5)-domain",
+            ":core:iracing-windows-.*data -X> :core:(lmu-windows|ace-windows|acr-windows|gt7-ps5)-domain",
+            ":core:gt7-ps5-.*data -X> :core:(lmu-windows|ace-windows|acr-windows|iracing-windows)-domain",
+            // シミュレーター固有の feature は、他シミュレーターのドメインに依存しない
+            // （feature:main や feature:other-* のように複数シミュレーターを扱うモジュールは対象外）
+            ":feature:lmu-windows-.* -X> :core:(ace-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
+            ":feature:ace-windows-.* -X> :core:(lmu-windows|acr-windows|iracing-windows|gt7-ps5)-domain",
+            ":feature:acr-windows-.* -X> :core:(lmu-windows|ace-windows|iracing-windows|gt7-ps5)-domain",
+            ":feature:iracing-windows-.* -X> :core:(lmu-windows|ace-windows|acr-windows|gt7-ps5)-domain",
+            ":feature:gt7-ps5-.* -X> :core:(lmu-windows|ace-windows|acr-windows|iracing-windows)-domain",
+        )
 }
 
 // docs/architecture.md のモジュール一覧表への記載漏れ（#911 で発生した CLAUDE.md 側の漏れを機械的に検出する
@@ -231,15 +260,17 @@ tasks.register("assertArchitectureDocModuleList") {
     inputs.file(architectureDocFile)
 
     doLast {
-        val settingsModules = settingsFile
-            .readLines()
-            .mapNotNull { line -> Regex("""include\("([^"]+)"\)""").find(line)?.groupValues?.get(1) }
-            .toSet()
+        val settingsModules =
+            settingsFile
+                .readLines()
+                .mapNotNull { line -> Regex("""include\("([^"]+)"\)""").find(line)?.groupValues?.get(1) }
+                .toSet()
 
-        val documentedModules = architectureDocFile
-            .readLines()
-            .mapNotNull { line -> Regex("""^\| `(:[^`]+)`""").find(line)?.groupValues?.get(1) }
-            .toSet()
+        val documentedModules =
+            architectureDocFile
+                .readLines()
+                .mapNotNull { line -> Regex("""^\| `(:[^`]+)`""").find(line)?.groupValues?.get(1) }
+                .toSet()
 
         val missingFromDoc = settingsModules - documentedModules
         val staleInDoc = documentedModules - settingsModules
@@ -258,10 +289,11 @@ tasks.register("assertArchitectureDocModuleList") {
 }
 
 roborazziAggregateTasks.forEach { roborazziTask ->
-    val aggregateTask = tasks.register(roborazziTask.aggregateTaskName) {
-        group = "roborazzi"
-        description = "Runs ${roborazziTask.childTaskName} for all projects that define it."
-    }
+    val aggregateTask =
+        tasks.register(roborazziTask.aggregateTaskName) {
+            group = "roborazzi"
+            description = "Runs ${roborazziTask.childTaskName} for all projects that define it."
+        }
 
     gradle.projectsEvaluated {
         aggregateTask.configure {
@@ -280,21 +312,22 @@ roborazziAggregateTasks.forEach { roborazziTask ->
 // CLAUDE.md「コード変更時の必須確認」に対応: 全モジュールの detekt・ktlint、
 // モジュールグラフ検証、全ユニットテスト（Kover カバレッジ付き）、
 // Android lint、Android 実機テスト（androidTest）のコンパイル、Android / デスクトップアプリのビルド、デスクトップアプリの統合テスト。
-val preSubmitChecks = tasks.register("preSubmitChecks") {
-    group = "verification"
-    description = "Runs all mandatory pre-merge checks (detekt, ktlint, Android lint, Android test compilation, " +
-        "module graph, tests with coverage, app builds)."
-    dependsOn(
-        ":assertModuleGraph",
-        ":assertArchitectureDocModuleList",
-        ":koverXmlReport",
-        ":app:androidApp:lintDebug",
-        ":app:androidApp:compileDebugAndroidTestKotlin",
-        ":app:androidApp:assembleDebug",
-        ":app:desktopApp:jar",
-        ":app:desktopApp:test",
-    )
-}
+val preSubmitChecks =
+    tasks.register("preSubmitChecks") {
+        group = "verification"
+        description = "Runs all mandatory pre-merge checks (detekt, ktlint, Android lint, Android test compilation, " +
+            "module graph, tests with coverage, app builds)."
+        dependsOn(
+            ":assertModuleGraph",
+            ":assertArchitectureDocModuleList",
+            ":koverXmlReport",
+            ":app:androidApp:lintDebug",
+            ":app:androidApp:compileDebugAndroidTestKotlin",
+            ":app:androidApp:assembleDebug",
+            ":app:desktopApp:jar",
+            ":app:desktopApp:test",
+        )
+    }
 
 gradle.projectsEvaluated {
     preSubmitChecks.configure {
