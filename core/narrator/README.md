@@ -104,9 +104,8 @@ LMU と ACE の `XxxNarratorEventProcessor` が利用します。本文の解決
 `TelemetryLogJson`（`TelemetryLogJson.kt`）は、LMU・GT7・ACE・ACR の narrator feature が読み上げイベントをテレメトリログとして
 保存する際に使う kotlinx.serialization の共通設定（`encodeDefaults` / `explicitNulls`）です。UDP/共有メモリ由来の
 Float/Double フィールドが NaN/Infinity を取りうる GT7/ACE/ACR では、
-`TelemetryLogJsonAllowingSpecialFloatingPoint` を利用します。同ファイルの `String.toJsonStringLiteral()` は、
-ログ JSON の値として埋め込む文字列をエスケープします。`Any.toRawTelemetryLogJson()` は、状態や設定の
-`toString()` をエスケープし、`{"raw":"..."}` 形式の JSON を生成します。
+`TelemetryLogJsonAllowingSpecialFloatingPoint` を利用します。同ファイルの `Any.toRawTelemetryLogJson()` は、状態や設定の
+`toString()` を kotlinx.serialization の `JsonPrimitive` でエスケープし、`{"raw":"..."}` 形式の JSON を生成します。
 
 <!-- MODULE-GRAPH-START -->
 ## Module Dependencies

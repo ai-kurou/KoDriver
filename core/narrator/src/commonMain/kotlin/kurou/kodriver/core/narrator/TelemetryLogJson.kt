@@ -1,6 +1,7 @@
 package kurou.kodriver.core.narrator
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * テレメトリログ用の kotlinx.serialization 共通設定。
@@ -31,30 +32,7 @@ public val TelemetryLogJsonAllowingSpecialFloatingPoint: Json =
 /**
  * 状態や設定の `toString()` をエスケープし、`raw` フィールドを持つテレメトリログ JSON へ変換する。
  */
-public fun Any.toRawTelemetryLogJson(): String = """{"raw":${toString().toJsonStringLiteral()}}"""
-
-/**
- * テレメトリログ JSON の値として埋め込めるよう、文字列を JSON 文字列リテラルへ変換する。
- *
- * `toString()` した状態オブジェクトなど、kotlinx.serialization を通さずそのままログ JSON の値として
- * 埋め込みたい文字列に対して使用する。
- */
-internal fun String.toJsonStringLiteral(): String =
-    buildString {
-        append('"')
-        this@toJsonStringLiteral.forEach { char ->
-            when {
-                char == '\\' -> append("\\\\")
-                char == '"' -> append("\\\"")
-                char == '\n' -> append("\\n")
-                char == '\r' -> append("\\r")
-                char == '\t' -> append("\\t")
-                char < CONTROL_CHARACTER_BOUNDARY -> appendUnicodeEscape(char)
-                else -> append(char)
-            }
-        }
-        append('"')
-    }
+public fun Any.toRawTelemetryLogJson(): String = """{"raw":${JsonPrimitive(toString())}}"""
 
 /**
  * [buildTelemetryLogJson] の `previous<X>` フィールド1つ分（JSON キー名と、既に JSON 文字列化された値）を
@@ -99,17 +77,3 @@ public fun buildTelemetryLogJson(
         """"observedAtMs":$observedAtMs,""" +
         """"finalState":$finalStateJson""" +
         "}"
-
-/** JSON 仕様でエスケープが必須な制御文字の境界値 (U+0020)。これ未満の文字は全て `\uXXXX` でエスケープする。 */
-private const val CONTROL_CHARACTER_BOUNDARY = ' '
-
-private const val HEX_DIGITS = "0123456789abcdef"
-private const val UNICODE_ESCAPE_HEX_DIGIT_COUNT = 4
-
-private fun StringBuilder.appendUnicodeEscape(char: Char) {
-    append("\\u")
-    for (shift in (UNICODE_ESCAPE_HEX_DIGIT_COUNT - 1) downTo 0) {
-        val nibble = (char.code shr (shift * 4)) and 0xF
-        append(HEX_DIGITS[nibble])
-    }
-}
