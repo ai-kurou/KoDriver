@@ -2,6 +2,8 @@ package kurou.kodriver.feature.lmuwindowsnarrator
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.domain.engine.LmuWindowsFfbClipping
 import kurou.kodriver.domain.engine.SpeechEvent
@@ -35,6 +37,38 @@ internal class LmuWindowsNarratorViewModelFfbClippingTest : LmuWindowsNarratorVi
 
             assertEquals(
                 listOf<SpeechEvent>(LmuWindowsFfbClipping("FFBクリッピング")),
+                spokenTexts,
+            )
+        }
+
+    @Test
+    fun `LMU以外へ切り替えて戻ると自動読み上げの判定状態を取り直す`() =
+        runTest(testDispatcher) {
+            val selected = MutableStateFlow<Simulator>(Simulator.LmuWindows)
+            val ffbClippingChannel = Channel<LmuWindowsFfbClippingData>(Channel.UNLIMITED)
+            val spokenTexts = mutableListOf<SpeechEvent>()
+            val tts = mockTts(spokenTexts)
+            createViewModel(
+                selectedSimulatorFlow = selected,
+                ffbClippingChannel = ffbClippingChannel,
+                ttsEngine = tts,
+                enabledOverrides = mapOf(LmuWindowsReadoutItemKey.FfbClipping.Root to true),
+                orderOverride = listOf(LmuWindowsReadoutItemKey.FfbClipping.Root),
+            )
+
+            ffbClippingChannel.send(LmuWindowsFfbClippingData(1.0f))
+            selected.value = Simulator.Gt7Ps5
+            runCurrent()
+            selected.value = Simulator.LmuWindows
+            runCurrent()
+            ffbClippingChannel.send(LmuWindowsFfbClippingData(1.0f))
+            runCurrent()
+
+            assertEquals(
+                listOf<SpeechEvent>(
+                    LmuWindowsFfbClipping("FFBクリッピング"),
+                    LmuWindowsFfbClipping("FFBクリッピング"),
+                ),
                 spokenTexts,
             )
         }

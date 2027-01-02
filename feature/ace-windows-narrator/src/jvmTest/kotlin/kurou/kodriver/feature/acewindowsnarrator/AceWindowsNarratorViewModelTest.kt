@@ -1835,6 +1835,81 @@ class AceWindowsNarratorViewModelTest {
         }
 
     @Test
+    fun `ACE以外へ切り替えて戻ると自動読み上げの判定状態を取り直す`() =
+        runTest(testDispatcher) {
+            val selected = MutableStateFlow<Simulator>(Simulator.AceWindows)
+            val ffbClippingChannel = Channel<AceWindowsFfbClippingData>(Channel.UNLIMITED)
+            val spokenTexts = mutableListOf<SpeechEvent>()
+            val ttsEngine = mockTts(spokenTexts)
+            stubReadoutDefaults(
+                thresholdPercent = 30,
+                enabledOverrides = mapOf(AceWindowsReadoutItemKey.FfbClipping.Root to true),
+                queueEnabledOverrides = mapOf(AceWindowsReadoutItemKey.FfbClipping.Root to true),
+            )
+            every { simulatorPreferencesRepository.selectedSimulator() } returns selected
+            every {
+                autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.LmuWindows.id)
+            } returns MutableStateFlow(emptyMap())
+            every {
+                autoReadoutPreferencesRepository.observeAutoReadoutOrder(Simulator.LmuWindows.id)
+            } returns MutableStateFlow(emptyList())
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.FfbClipping.Root,
+                                "FFBクリッピング",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
+                )
+            } just Runs
+            createViewModel(
+                fuelChannel = Channel(Channel.UNLIMITED),
+                ttsEngine = ttsEngine,
+                ffbClippingChannel = ffbClippingChannel,
+            )
+
+            ffbClippingChannel.send(ffbClipping(1.0f))
+            selected.value = Simulator.LmuWindows
+            runCurrent()
+            selected.value = Simulator.AceWindows
+            runCurrent()
+            ffbClippingChannel.send(ffbClipping(1.0f))
+            runCurrent()
+
+            assertEquals(
+                listOf<SpeechEvent>(
+                    AceWindowsFfbClipping("FFBクリッピング"),
+                    AceWindowsFfbClipping("FFBクリッピング"),
+                ),
+                spokenTexts,
+            )
+            coVerify(exactly = 2) {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.FfbClipping.Root,
+                                "FFBクリッピング",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
+                )
+            }
+            confirmVerified(telemetryLogRepository)
+        }
+
+    @Test
     fun `FFBクリッピングの一覧スイッチが無効のときは読み上げない`() =
         runTest(testDispatcher) {
             val ffbClippingChannel = Channel<AceWindowsFfbClippingData>(Channel.UNLIMITED)

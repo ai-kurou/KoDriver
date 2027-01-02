@@ -8,6 +8,10 @@
 
 新しいシミュレーター向けのNarratorViewModelを実装する際は、既存の類似ViewModel（`CLAUDE.md` の「実装前の類似コード確認」を参照）の構成をそのままコピーして書いてよい。
 
+## シミュレーターの選択解除では判定状態をすべて初期値に戻す
+
+各 NarratorViewModel は、自分のシミュレーターの選択が外れたら自動読み上げの判定状態（警告済みフラグ、前回値、自己ベストなど）をすべて初期値に戻し、離れる前の状態を次の判定に持ち越さない。状態クラスを持つ場合は、項目ごとの `copy` ではなく丸ごと作り直す（項目を追加したときの戻し忘れを防ぐため）。
+
 ## NarratorEventProcessor のAPI形状はテレメトリソースの型構造に従う
 
 `Gt7Ps5NarratorEventProcessor` は `process(sourceKey, telemetry, events, ...)` という汎用1メソッドで全項目を処理する一方、`AceWindowsNarratorEventProcessor`・`LmuWindowsNarratorEventProcessor` は `processMyBestLap` / `processTyreWear` のような項目別メソッドを持つ。この違いは恣意的な設計差ではなく、各シミュレーターのテレメトリ取得方式の違いに起因する。

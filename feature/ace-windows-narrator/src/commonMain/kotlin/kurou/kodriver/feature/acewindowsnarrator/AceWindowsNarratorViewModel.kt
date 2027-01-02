@@ -208,6 +208,8 @@ internal class AceWindowsNarratorViewModel(
             }.launchIn(viewModelScope)
 
     private fun resetLatestTelemetry() {
+        // ACE の選択解除で自動読み上げの判定状態を破棄して別セッションへ持ち越さない。
+        narratorState = AceWindowsNarratorState()
         latestBestLap = null
         latestGap = AceWindowsReceivedValue()
         latestFuel = AceWindowsReceivedValue()
