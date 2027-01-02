@@ -24,7 +24,7 @@ import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import org.junit.Rule
 import org.junit.Test
 
@@ -55,7 +55,7 @@ class OtherLogListContentTest {
                     OtherLogListUiState(
                         logs =
                             listOf(
-                                TelemetryLog(
+                                TelemetryLogSummary(
                                     id = 1,
                                     createdAt = 1_800_000,
                                     simulator = Simulator.AceWindows,
@@ -63,7 +63,6 @@ class OtherLogListContentTest {
                                     narratedText = "",
                                     narrationOutcome = NarrationOutcome.INTERRUPTED,
                                     narrationSource = NarrationSource.AUTO,
-                                    telemetryJson = """{"flag":"green"}""",
                                 ),
                             ),
                     ),
@@ -161,7 +160,7 @@ class OtherLogListContentTest {
     }
 }
 
-private fun createTelemetryLogs(): List<TelemetryLog> =
+private fun createTelemetryLogs(): List<TelemetryLogSummary> =
     (30 downTo 1).map { id ->
         createTelemetryLog(
             id = id.toLong(),
@@ -183,7 +182,7 @@ internal fun createTelemetryLog(
     narratedText: String = "イエローフラッグ",
     narrationOutcome: NarrationOutcome = NarrationOutcome.INTERRUPTED,
     narrationSource: NarrationSource = NarrationSource.AUTO,
-) = TelemetryLog(
+) = TelemetryLogSummary(
     id = id,
     createdAt = id,
     simulator = simulator,
@@ -191,5 +190,4 @@ internal fun createTelemetryLog(
     narratedText = narratedText,
     narrationOutcome = narrationOutcome,
     narrationSource = narrationSource,
-    telemetryJson = """{"id":$id}""",
 )

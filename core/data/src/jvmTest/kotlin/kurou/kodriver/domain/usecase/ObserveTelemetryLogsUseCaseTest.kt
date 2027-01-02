@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.data.registerReadoutItemKeys
@@ -18,18 +19,25 @@ import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.ObserveTelemetryLogsUseCase
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+private fun TelemetryLog.toSummary() =
+    TelemetryLogSummary(id, createdAt, simulator, readoutItemKey, narratedText, narrationOutcome, narrationSource)
+
 private fun createTelemetryLogRepository(
     repository: TelemetryLogRepository,
     initialLogs: List<TelemetryLog> = emptyList(),
 ): TelemetryLogRepository {
     val logs = MutableStateFlow(initialLogs)
-    every { repository.observeTelemetryLogs() } returns logs
+    Simulator.entries.forEach { simulator ->
+        every { repository.observeTelemetryLogs(simulator) } returns
+            logs.map { current -> current.filter { it.simulator == simulator }.map { it.toSummary() } }
+    }
     listOf(
         TelemetryLog(
             id = 0L,
@@ -91,7 +99,7 @@ class ObserveTelemetryLogsUseCaseTest {
             val repository = createTelemetryLogRepository(repository)
             val useCase = ObserveTelemetryLogsUseCase(repository)
 
-            assertEquals(emptyList(), useCase().first())
+            assertEquals(emptyList(), useCase(Simulator.LmuWindows).first())
 
             repository.saveTelemetryLog(
                 NewTelemetryLog(
@@ -106,7 +114,7 @@ class ObserveTelemetryLogsUseCaseTest {
             )
             assertEquals(
                 listOf(
-                    TelemetryLog(
+                    TelemetryLogSummary(
                         id = 1L,
                         createdAt = 2000L,
                         simulator = Simulator.LmuWindows,
@@ -114,12 +122,11 @@ class ObserveTelemetryLogsUseCaseTest {
                         narratedText = "イエローフラッグ",
                         narrationOutcome = NarrationOutcome.QUEUED,
                         narrationSource = NarrationSource.AUTO,
-                        telemetryJson = """{"currentLap":2}""",
                     ),
                 ),
-                useCase().first(),
+                useCase(Simulator.LmuWindows).first(),
             )
-            verify(exactly = 2) { repository.observeTelemetryLogs() }
+            verify(exactly = 2) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             coVerify(exactly = 1) {
                 repository.saveTelemetryLog(
                     NewTelemetryLog(

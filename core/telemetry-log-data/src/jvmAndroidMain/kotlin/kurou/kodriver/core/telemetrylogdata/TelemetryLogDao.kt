@@ -7,8 +7,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 internal interface TelemetryLogDao {
-    @Query("SELECT * FROM telemetry_logs ORDER BY createdAt DESC, id DESC")
-    fun observeTelemetryLogs(): Flow<List<TelemetryLogEntity>>
+    @Query(
+        """
+        SELECT id, createdAt, simulatorId, readoutItemKey, narratedText, narrationOutcome, narrationSource
+        FROM telemetry_logs
+        WHERE simulatorId = :simulatorId
+        ORDER BY createdAt DESC, id DESC
+        """,
+    )
+    fun observeTelemetryLogs(simulatorId: String): Flow<List<TelemetryLogSummaryRow>>
 
     @Query("SELECT * FROM telemetry_logs WHERE id = :id")
     fun observeTelemetryLog(id: Long): Flow<TelemetryLogEntity?>

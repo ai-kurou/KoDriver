@@ -5,9 +5,11 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLogDetail
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 
 public interface TelemetryLogRepository {
-    public fun observeTelemetryLogs(): Flow<List<TelemetryLog>>
+    /** [simulator] のログを、作成時刻の降順（同時刻は id の降順）で観測する。 */
+    public fun observeTelemetryLogs(simulator: Simulator): Flow<List<TelemetryLogSummary>>
 
     public fun observeTelemetryLogDetail(id: Long): Flow<TelemetryLogDetail?>
 

@@ -9,7 +9,7 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -52,6 +52,10 @@ class OtherLogListFlowTest {
             val updated = flow.uiState.first { it.deleteStatus == TelemetryLogDeleteStatus.Succeeded }
             assertEquals(1L, updated.pendingDeleteLogId)
             assertEquals(Simulator.AceWindows, updated.selectedSimulator)
+            // 新しい検索結果が届くまでの前のシミュレーターのログは、表示も選択もしない。
+            assertEquals(emptyList(), updated.logs)
+            assertNull(updated.selectedLogId)
+            selectedSimulator.update { Simulator.LmuWindows }
 
             selectedLogId.update { 99L }
             assertNull(flow.uiState.first { it.selectedLogId == null }.selectedLogId)
@@ -62,7 +66,7 @@ class OtherLogListFlowTest {
         }
 
     private fun createFlow(
-        logs: MutableStateFlow<List<TelemetryLog>>,
+        logs: MutableStateFlow<List<TelemetryLogSummary>>,
         selectedLogId: MutableStateFlow<Long?>,
         deleteState: MutableStateFlow<OtherLogListDeleteState>,
         pendingDeleteLogId: MutableStateFlow<Long?>,
@@ -71,7 +75,7 @@ class OtherLogListFlowTest {
 }
 
 private fun createTelemetryLog(id: Long) =
-    TelemetryLog(
+    TelemetryLogSummary(
         id = id,
         createdAt = id,
         simulator = Simulator.LmuWindows,
@@ -79,5 +83,4 @@ private fun createTelemetryLog(id: Long) =
         narratedText = "イエローフラッグ",
         narrationOutcome = NarrationOutcome.INTERRUPTED,
         narrationSource = NarrationSource.AUTO,
-        telemetryJson = "{}",
     )

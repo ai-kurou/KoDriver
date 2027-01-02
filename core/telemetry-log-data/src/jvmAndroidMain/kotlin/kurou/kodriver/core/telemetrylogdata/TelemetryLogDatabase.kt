@@ -8,7 +8,7 @@ import androidx.sqlite.execSQL
 
 @Database(
     entities = [TelemetryLogEntity::class],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 internal abstract class TelemetryLogDatabase : RoomDatabase() {
@@ -121,5 +121,21 @@ internal val TELEMETRY_LOG_MIGRATION_5_6 =
     object : Migration(5, 6) {
         override fun migrate(connection: SQLiteConnection) {
             connection.execSQL("ALTER TABLE telemetry_logs ADD COLUMN narrationSource TEXT NOT NULL DEFAULT 'auto'")
+        }
+    }
+
+/**
+ * 最新1件と一覧の検索を速くする索引の追加。索引名は Room がスキーマ検証で期待する名前に合わせる。
+ */
+internal val TELEMETRY_LOG_MIGRATION_6_7 =
+    object : Migration(6, 7) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_telemetry_logs_createdAt ON telemetry_logs (createdAt)",
+            )
+            connection.execSQL(
+                "CREATE INDEX IF NOT EXISTS index_telemetry_logs_simulatorId_createdAt " +
+                    "ON telemetry_logs (simulatorId, createdAt)",
+            )
         }
     }

@@ -11,7 +11,7 @@
 - `OtherLogListPaneHost.kt` の `OtherLogListPaneHost`: 一覧だけを `DetailPaneScaffold` に載せる、その他タブの詳細ペイン用の Composable。ログをタップすると `ModalBottomSheet` に呼び出し側から渡された `detailContent(logId)` でログ詳細を表示する（`app:shared` が `:feature:other-log-detail` の `OtherLogDetailContent` を渡す）。項目の長押しは使わず、フィードバック送信・削除は右端のメニューボタンから行う。個別削除の確認ダイアログと結果スナックバーも持つ。「フィードバック送信」は `onFeedbackClick(logId)` で呼び出し側へ通知する（`app:shared` が `OtherListViewModel.selectFeedbackItem` へ接続する）。`:feature:other-list` の「ログを表示」から `app:shared` 経由で表示する。
 - `OtherLogListViewModel.kt`: ログ一覧・選択中ログ・削除確認ダイアログ表示状態などを `StateFlow` で公開する。
 - `OtherLogListFlow.kt`: ログ一覧と画面内状態を合成する冷たい `Flow<OtherLogListUiState>` を提供する。
-- `ObserveSortedTelemetryLogsUseCase.kt`: `:core:telemetry-log-domain` の `ObserveTelemetryLogsUseCase` を作成日時の降順にソートして提供する、この feature 固有のUseCase。
+- `ObserveSelectedSimulatorTelemetryLogsUseCase.kt`: 選択中のシミュレーターを `:core:telemetry-log-domain` の `ObserveTelemetryLogsUseCase` に渡し、切り替えに追従する、この feature 固有のUseCase。絞り込みと作成日時の降順の並べ替えはDB側で行う。
 - `OtherLogListModule.kt`: この feature の Koin モジュール定義。
 - `TelemetryLogDeleteConfirmDialog.kt`: 個別ログ削除時の確認ダイアログ。
 - `ReadoutItemDisplayName.kt`: ログに紐づく `ReadoutItemKey` の表示名変換。
