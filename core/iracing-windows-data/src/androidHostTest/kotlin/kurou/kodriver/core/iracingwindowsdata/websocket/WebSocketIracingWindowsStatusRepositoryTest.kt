@@ -6,7 +6,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
@@ -128,13 +127,16 @@ class WebSocketIracingWindowsStatusRepositoryTest {
         }
 
     @Test
-    fun `処理が止まった購読があっても他の購読は受信を続ける`() =
+    fun `処理が止まった購読があっても他の購読は受信を続け止まった購読も直近の値を取りこぼさない`() =
         runTest {
             server.enqueue(socketCapturingResponse())
             fakeIpRepository.setIp("127.0.0.1")
             val repository = buildRepository()
             val stalledStarted = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val stalledReceived = Channel<Int>(Channel.UNLIMITED)
             val activeLatest = MutableStateFlow(0)
+            val values = (1..32).map { 1000 + it }
 
             withContext(Dispatchers.IO) {
                 withTimeout(10_000) {
@@ -142,21 +144,29 @@ class WebSocketIracingWindowsStatusRepositoryTest {
                         launch {
                             repository.statusStream().collect {
                                 stalledStarted.complete(Unit)
-                                awaitCancellation()
+                                release.await()
+                                stalledReceived.send(it.tickCount)
                             }
                         }
                     val active =
                         launch {
-                            repository.statusStream().collect { status -> activeLatest.update { status.tickCount } }
+                            repository.statusStream().collect { value -> activeLatest.update { value.tickCount } }
                         }
                     val socket = openedSocketChannel.receive()
                     while (!stalledStarted.isCompleted || activeLatest.value == 0) {
                         socket.send(FRAME_JSON)
                         delay(50)
                     }
-                    repeat(500) { socket.send(FRAME_JSON) }
-                    socket.send(FRAME_JSON.replace("42", "99"))
-                    activeLatest.first { it == 99 }
+                    values.forEach { socket.send(FRAME_JSON.replace("42", "$it")) }
+                    activeLatest.first { it == values.last() }
+                    release.complete(Unit)
+                    val resumed =
+                        buildList {
+                            while (lastOrNull() != values.last()) {
+                                add(stalledReceived.receive())
+                            }
+                        }
+                    assertEquals(values, resumed.filter { it in values })
                     stalled.cancelAndJoin()
                     active.cancelAndJoin()
                 }
