@@ -13,6 +13,8 @@ import kotlinx.coroutines.sync.withLock
 import kurou.kodriver.domain.launchCapturingErrors
 import kurou.kodriver.domain.manualreadout.usecase.ObserveManualReadoutSetsUseCase
 import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
+import kurou.kodriver.domain.model.displayNumberAt
+import kurou.kodriver.domain.model.hasHotkey
 import kurou.kodriver.domain.model.isHotkeyVirtualKeyCode
 import kurou.kodriver.domain.speechrecognition.model.WakeWordHotkey
 import kurou.kodriver.domain.speechrecognition.usecase.ObserveSpeechRecognitionEnabledUseCase
@@ -94,14 +96,11 @@ internal class OtherWakeWordHotkeyDetailViewModel(
     ): OtherWakeWordHotkeyConflict? {
         observeManualReadoutSets.forEach { (simulatorId, observeSets) ->
             val sets = observeSets().first()
-            val index =
-                sets.indexOfFirst {
-                    it.hotkeyVirtualKeyCode == virtualKeyCode && it.hotkeyModifiers == modifiers
-                }
+            val index = sets.indexOfFirst { it.hasHotkey(virtualKeyCode, modifiers) }
             if (index >= 0) {
                 return OtherWakeWordHotkeyConflict(
                     simulatorId,
-                    sets[index].number.takeIf { it > 0 } ?: (index + 1),
+                    sets.displayNumberAt(index),
                     sets[index].name,
                 )
             }

@@ -6,6 +6,7 @@ import kurou.kodriver.domain.model.HotkeyRegistrationState
 import kurou.kodriver.domain.model.MANUAL_READOUT_HOTKEY_MODIFIERS_DEFAULT
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.displayNumberAt
 
 /** 手動読み上げセット詳細と画面内状態を合成する冷たい Flow。 */
 @Suppress("LongParameterList")
@@ -36,7 +37,7 @@ internal class ManualReadoutSetDetailFlow(
             val modifiers = set?.hotkeyModifiers ?: MANUAL_READOUT_HOTKEY_MODIFIERS_DEFAULT
             ManualReadoutSetDetailUiState(
                 simulator = simulator,
-                setNumber = if (index >= 0) sets[index].number.takeIf { it > 0 } ?: (index + 1) else null,
+                setNumber = if (index >= 0) sets.displayNumberAt(index) else null,
                 name = set?.name.orEmpty(),
                 availableItemKeys = availableItemKeys,
                 selectedItemKeys = set?.itemKeys.orEmpty(),
