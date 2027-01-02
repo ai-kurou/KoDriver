@@ -25,6 +25,7 @@
 
 `ReadoutPreviewGuard` は、空白文言・TTS利用不可・音量0以下の再生抑止とTTS利用可否の取得を共通化する。
 `ReadoutTextPreviewHelper` はこの判定を使用し、項目の開始音完了後にTTSを再生する。
+`PreviewJobController` は、試聴の開始・再押しでの停止・試聴中の状態を共通化する。`ReadoutTextPreviewHelper` と、開始音を鳴らさないその他タブの音声系5画面が使う。
 GT7の燃料残り周回数・燃料残量・タイヤ温度・自己ベストラップ、LMUのタイヤ温度・バーチャルエネルギー残量・車両接近・ピットタイミング・自己ベストラップ・フラッグ、ACEのフラッグ・自己ベストラップの詳細ViewModelで使用する。
 文言のプレースホルダー置換とサンプル値は各ViewModelが決め、解決済み文言と項目キーを渡す。
 利用可否はViewModelのスコープで一度取得し、初期値falseで保持する。試聴はsuspend関数を同じスコープから呼び出し、キャンセル・例外は呼び出し元へ伝播する。`ReadoutTextPreviewHelper.onPreviewClicked` が開始する試聴は、失敗を `captureError` で記録して画面の操作を続ける。

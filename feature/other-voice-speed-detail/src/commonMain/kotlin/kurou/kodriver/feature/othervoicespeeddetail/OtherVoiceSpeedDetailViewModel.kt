@@ -2,17 +2,13 @@ package kurou.kodriver.feature.othervoicespeeddetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.launchCapturingErrors
+import kurou.kodriver.domain.preview.PreviewJobController
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
 import kurou.kodriver.domain.usecase.ObserveVoiceSpeedUseCase
 import kurou.kodriver.domain.usecase.SaveVoiceSpeedUseCase
@@ -25,15 +21,13 @@ internal class OtherVoiceSpeedDetailViewModel(
     private val speakText: SpeakTextUseCase,
     private val observeSoundVolume: ObserveSoundVolumeUseCase,
 ) : ViewModel() {
-    private val isPreviewing = MutableStateFlow(false)
-    private var previewJob: Job? = null
+    private val previewController = PreviewJobController(viewModelScope, idle = false)
     private var saveJob: Job? = null
-    private var previewRequest = 0
 
     val uiState: StateFlow<OtherVoiceSpeedDetailUiState> =
         OtherVoiceSpeedDetailFlow(
             speed = observeVoiceSpeed(),
-            isPreviewing = isPreviewing,
+            isPreviewing = previewController.state,
         ).uiState.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
@@ -46,35 +40,18 @@ internal class OtherVoiceSpeedDetailViewModel(
 
     /** ペインを離れたときに、再生中の試聴を止める。 */
     fun onPreviewStopped() {
-        previewRequest++
-        previewJob?.cancel()
-        isPreviewing.update { false }
+        previewController.stop()
     }
 
     /** 試聴中に呼ぶと停止し、停止中に呼ぶと保存済みの速度とボイスで [text] を読み上げる。 */
     fun onPreviewClicked(text: String) {
-        val stopPreview = isPreviewing.value
-        val request = ++previewRequest
-        previewJob?.cancel()
-        isPreviewing.update { false }
-        if (stopPreview) return
-        previewJob =
-            viewModelScope.launch {
-                try {
-                    // 保存済みの速度を読み直すため、直前のスライダー操作の保存が終わってから読み上げる。
-                    saveJob?.join()
-                    val volume = observeSoundVolume().first()
-                    if (volume <= 0) return@launch
-                    isPreviewing.update { true }
-                    speakText(text, volume = volume)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    captureError(e)
-                    // 試聴に失敗しても画面の操作を続けられるようにする。
-                } finally {
-                    if (previewRequest == request) isPreviewing.update { false }
-                }
-            }
+        previewController.toggle(active = true) { activate ->
+            // 保存済みの速度を読み直すため、直前のスライダー操作の保存が終わってから読み上げる。
+            saveJob?.join()
+            val volume = observeSoundVolume().first()
+            if (volume <= 0) return@toggle
+            activate()
+            speakText(text, volume = volume)
+        }
     }
 }

@@ -9,12 +9,10 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -26,7 +24,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withContext
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.repository.VoiceSpeedPreferencesRepository
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
@@ -225,70 +222,6 @@ class OtherVoiceSpeedDetailViewModelTest {
                 subscription.cancel()
                 unmockkStatic(errorCapture)
             }
-        }
-
-    @Test
-    fun `試聴のキャンセルは通常の失敗として扱わない`() =
-        runTest {
-            every { repository.voiceSpeed() } returns speedFlow
-            every { observeSoundVolume() } returns flowOf(42)
-            val cancellation = CancellationException("キャンセル")
-            var completionCause: Throwable? = null
-            coEvery { speakText("試聴", volume = 42) } coAnswers {
-                currentCoroutineContext()[Job]!!.invokeOnCompletion { completionCause = it }
-                throw cancellation
-            }
-            val viewModel = createViewModel()
-
-            viewModel.onPreviewClicked("試聴")
-            runCurrent()
-
-            assertEquals(cancellation, completionCause)
-            verify(exactly = 1) { repository.voiceSpeed() }
-            verify(exactly = 1) { observeSoundVolume() }
-            coVerify(exactly = 1) { speakText("試聴", volume = 42) }
-            confirmVerified(repository, observeSoundVolume, speakText)
-        }
-
-    @Test
-    fun `停止した古い試聴が遅れて終了しても新しい試聴状態を消さない`() =
-        runTest {
-            every { repository.voiceSpeed() } returns speedFlow
-            every { observeSoundVolume() } returns flowOf(42)
-            val oldFinish = CompletableDeferred<Unit>()
-            val newFinish = CompletableDeferred<Unit>()
-            var calls = 0
-            coEvery { speakText("試聴", volume = 42) } coAnswers {
-                if (++calls == 1) {
-                    // キャンセルに協調しない外部処理が、停止と再開の後に終了する状況を再現する。
-                    withContext(NonCancellable) { oldFinish.await() }
-                } else {
-                    newFinish.await()
-                }
-            }
-            val viewModel = createViewModel()
-            val subscription = viewModel.uiState.launchIn(backgroundScope)
-            runCurrent()
-
-            viewModel.onPreviewClicked("試聴")
-            runCurrent()
-            viewModel.onPreviewClicked("試聴")
-            runCurrent()
-            viewModel.onPreviewClicked("試聴")
-            runCurrent()
-            assertTrue(viewModel.uiState.value.isPreviewing)
-            oldFinish.complete(Unit)
-            runCurrent()
-            assertTrue(viewModel.uiState.value.isPreviewing)
-            newFinish.complete(Unit)
-            runCurrent()
-            assertFalse(viewModel.uiState.value.isPreviewing)
-
-            subscription.cancel()
-            verify(exactly = 1) { repository.voiceSpeed() }
-            verify(exactly = 2) { observeSoundVolume() }
-            coVerify(exactly = 2) { speakText("試聴", volume = 42) }
-            confirmVerified(repository, observeSoundVolume, speakText)
         }
 
     @Test

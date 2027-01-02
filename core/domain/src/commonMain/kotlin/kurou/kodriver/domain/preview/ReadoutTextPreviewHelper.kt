@@ -1,13 +1,7 @@
 package kurou.kodriver.domain.preview
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.usecase.CheckTextToSpeechAvailableUseCase
 import kurou.kodriver.domain.usecase.ObserveSoundVolumeUseCase
@@ -29,16 +23,12 @@ public class ReadoutTextPreviewHelper(
 ) {
     private val guard = ReadoutPreviewGuard(scope, checkTextToSpeechAvailable, observeSoundVolume)
     public val textToSpeechAvailable: StateFlow<Boolean> = guard.textToSpeechAvailable
-    private val _isPreviewing = MutableStateFlow(false)
-    public val isPreviewing: StateFlow<Boolean> = _isPreviewing
-    private var previewJob: Job? = null
-    private var previewRequest = 0
+    private val previewController = PreviewJobController(scope, idle = false)
+    public val isPreviewing: StateFlow<Boolean> = previewController.state
 
     /** 再生中または開始待ちの試聴を止める。 */
     public fun stop() {
-        previewRequest++
-        previewJob?.cancel()
-        _isPreviewing.update { false }
+        previewController.stop()
     }
 
     /** 試聴中に呼ぶと停止し、停止中に呼ぶと開始音の後に [text] を読み上げる。 */
@@ -46,27 +36,12 @@ public class ReadoutTextPreviewHelper(
         text: String,
         key: ReadoutItemKey,
     ) {
-        val stopPreview = isPreviewing.value
-        val request = ++previewRequest
-        previewJob?.cancel()
-        _isPreviewing.update { false }
-        if (stopPreview) return
-        previewJob =
-            scope.launch {
-                try {
-                    val volume = guard.volumeForPreview(text) ?: return@launch
-                    _isPreviewing.update { true }
-                    playStartSoundForKey(key)
-                    speakText(text, volume = volume)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // 試聴に失敗しても画面の操作を続けられるようにする。
-                    captureError(e)
-                } finally {
-                    if (previewRequest == request) _isPreviewing.update { false }
-                }
-            }
+        previewController.toggle(active = true) { activate ->
+            val volume = guard.volumeForPreview(text) ?: return@toggle
+            activate()
+            playStartSoundForKey(key)
+            speakText(text, volume = volume)
+        }
     }
 
     /** 空白文言・TTS利用不可・音量0以下では開始音も本文も再生しない。 */
