@@ -23,7 +23,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.DeleteTelemetryLogUseCase
 import kurou.kodriver.domain.telemetrylog.usecase.ObserveTelemetryLogsUseCase
@@ -42,7 +42,7 @@ class OtherLogListViewModelTest {
     private val simulatorRepository: SimulatorPreferencesRepository = mockk()
     private val selectedSimulator = MutableStateFlow<Simulator>(Simulator.LmuWindows)
 
-    private val logsFlow = MutableStateFlow(emptyList<TelemetryLog>())
+    private val logsFlow = MutableStateFlow(emptyList<TelemetryLogSummary>())
 
     @BeforeTest
     fun setUp() {
@@ -56,8 +56,8 @@ class OtherLogListViewModelTest {
 
     private fun createViewModel() =
         OtherLogListViewModel(
-            observeSortedTelemetryLogs =
-                ObserveSortedTelemetryLogsUseCase(
+            observeSelectedSimulatorTelemetryLogs =
+                ObserveSelectedSimulatorTelemetryLogsUseCase(
                     ObserveTelemetryLogsUseCase(repository),
                     ObserveSelectedSimulatorUseCase(simulatorRepository),
                 ),
@@ -68,7 +68,7 @@ class OtherLogListViewModelTest {
     @Test
     fun `ログの更新を観測する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             val viewModel = createViewModel()
 
@@ -83,8 +83,8 @@ class OtherLogListViewModelTest {
 
             logsFlow.update {
                 listOf(
-                    telemetryLog(id = 1, createdAt = 100),
                     telemetryLog(id = 2, createdAt = 300),
+                    telemetryLog(id = 1, createdAt = 100),
                 )
             }
             assertEquals(
@@ -94,14 +94,14 @@ class OtherLogListViewModelTest {
                     .logs
                     .map { it.id },
             )
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             confirmVerified(repository)
         }
 
     @Test
     fun `選択中のace_windowsとそのログを観測する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.AceWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             selectedSimulator.update { Simulator.AceWindows }
             val viewModel = createViewModel()
@@ -118,14 +118,14 @@ class OtherLogListViewModelTest {
                     .map { it.simulator },
             )
             assertEquals(Simulator.AceWindows, viewModel.uiState.first().selectedSimulator)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.AceWindows) }
             confirmVerified(repository)
         }
 
     @Test
     fun `selectLogで未選択のログIDを選択する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             val viewModel = createViewModel()
 
@@ -133,14 +133,14 @@ class OtherLogListViewModelTest {
             viewModel.selectLog(1)
 
             assertEquals(1L, viewModel.uiState.first { it.selectedLogId == 1L }.selectedLogId)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             confirmVerified(repository)
         }
 
     @Test
     fun `selectLogで選択済みのログIDを再選択すると選択状態を解除する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             val viewModel = createViewModel()
 
@@ -150,14 +150,14 @@ class OtherLogListViewModelTest {
             viewModel.selectLog(1)
 
             assertNull(viewModel.uiState.first { it.selectedLogId == null }.selectedLogId)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             confirmVerified(repository)
         }
 
     @Test
     fun `clearSelectedLogで選択状態を解除する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             val viewModel = createViewModel()
 
@@ -167,14 +167,14 @@ class OtherLogListViewModelTest {
             viewModel.clearSelectedLog()
 
             assertNull(viewModel.uiState.first { it.selectedLogId == null }.selectedLogId)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             confirmVerified(repository)
         }
 
     @Test
     fun `選択中のログが一覧から消えた場合は選択状態を解除する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             val viewModel = createViewModel()
 
@@ -184,21 +184,18 @@ class OtherLogListViewModelTest {
             logsFlow.update { emptyList() }
 
             assertNull(viewModel.uiState.first { it.logs.isEmpty() }.selectedLogId)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             confirmVerified(repository)
         }
 
     @Test
     fun `シミュレーターを切り替えると一覧と選択中シミュレーターが更新されログ選択を解除する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
-            logsFlow.update {
-                listOf(
-                    telemetryLog(id = 1, createdAt = 100),
-                    telemetryLog(id = 2, createdAt = 300, simulator = Simulator.AceWindows),
-                )
-            }
+            every { repository.observeTelemetryLogs(Simulator.AceWindows) } returns
+                MutableStateFlow(listOf(telemetryLog(id = 2, createdAt = 300, simulator = Simulator.AceWindows)))
+            logsFlow.update { listOf(telemetryLog(id = 1, createdAt = 100)) }
             val viewModel = createViewModel()
             viewModel.selectLog(1)
             val initial = viewModel.uiState.first { it.selectedLogId == 1L }
@@ -222,7 +219,8 @@ class OtherLogListViewModelTest {
                     it.selectedSimulator == Simulator.LmuWindows && it.logs.firstOrNull()?.id == 1L
                 }
             assertNull(restored.selectedLogId)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 2) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.AceWindows) }
             verify(exactly = 2) { simulatorRepository.selectedSimulator() }
             confirmVerified(repository, simulatorRepository)
         }
@@ -230,7 +228,7 @@ class OtherLogListViewModelTest {
     @Test
     fun `初回購読と同じシミュレーターでの再購読ではログ選択を維持する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             logsFlow.update { listOf(telemetryLog(id = 1, createdAt = 100)) }
             val viewModel = createViewModel()
@@ -244,7 +242,7 @@ class OtherLogListViewModelTest {
             runCurrent()
 
             assertEquals(1L, viewModel.uiState.first().selectedLogId)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 2) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             verify(exactly = 2) { simulatorRepository.selectedSimulator() }
             confirmVerified(repository, simulatorRepository)
         }
@@ -254,7 +252,7 @@ private fun telemetryLog(
     id: Long,
     createdAt: Long,
     simulator: Simulator = Simulator.LmuWindows,
-) = TelemetryLog(
+) = TelemetryLogSummary(
     id = id,
     createdAt = createdAt,
     simulator = simulator,
@@ -267,5 +265,4 @@ private fun telemetryLog(
     narratedText = "イエローフラッグ",
     narrationOutcome = NarrationOutcome.INTERRUPTED,
     narrationSource = NarrationSource.AUTO,
-    telemetryJson = "{}",
 )

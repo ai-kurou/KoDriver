@@ -26,7 +26,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.repository.SimulatorPreferencesRepository
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.DeleteTelemetryLogUseCase
 import kurou.kodriver.domain.telemetrylog.usecase.ObserveTelemetryLogsUseCase
@@ -50,7 +50,7 @@ class OtherLogListViewModelDeleteTest {
     private val simulatorRepository: SimulatorPreferencesRepository = mockk()
     private val selectedSimulator = MutableStateFlow<Simulator>(Simulator.LmuWindows)
 
-    private val logsFlow = MutableStateFlow(emptyList<TelemetryLog>())
+    private val logsFlow = MutableStateFlow(emptyList<TelemetryLogSummary>())
 
     @BeforeTest
     fun setUp() {
@@ -64,8 +64,8 @@ class OtherLogListViewModelDeleteTest {
 
     private fun createViewModel() =
         OtherLogListViewModel(
-            observeSortedTelemetryLogs =
-                ObserveSortedTelemetryLogsUseCase(
+            observeSelectedSimulatorTelemetryLogs =
+                ObserveSelectedSimulatorTelemetryLogsUseCase(
                     ObserveTelemetryLogsUseCase(repository),
                     ObserveSelectedSimulatorUseCase(simulatorRepository),
                 ),
@@ -76,21 +76,21 @@ class OtherLogListViewModelDeleteTest {
     @Test
     fun `onDeleteClickで削除対象のログIDを保持する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             val viewModel = createViewModel()
 
             viewModel.onDeleteClick(1L)
 
             assertEquals(1L, viewModel.uiState.first { it.pendingDeleteLogId == 1L }.pendingDeleteLogId)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             confirmVerified(repository)
         }
 
     @Test
     fun `onDeleteDismissで削除対象のログIDを解除する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             val viewModel = createViewModel()
 
@@ -99,14 +99,14 @@ class OtherLogListViewModelDeleteTest {
             viewModel.onDeleteDismiss()
 
             assertNull(viewModel.uiState.first { it.pendingDeleteLogId == null }.pendingDeleteLogId)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             confirmVerified(repository)
         }
 
     @Test
     fun `onDeleteConfirmで削除対象のログIDを解除してdeleteTelemetryLogを実行する`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             coEvery { repository.deleteTelemetryLog(1L) } answers { logsFlow.update { emptyList() } }
             val viewModel = createViewModel()
@@ -125,7 +125,7 @@ class OtherLogListViewModelDeleteTest {
                 }
             assertNull(state.pendingDeleteLogId)
             assertEquals(TelemetryLogDeleteStatus.Succeeded, state.deleteStatus)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             coVerify(exactly = 1) { repository.deleteTelemetryLog(1L) }
             confirmVerified(repository)
         }
@@ -133,7 +133,7 @@ class OtherLogListViewModelDeleteTest {
     @Test
     fun `ace_windowsのログもonDeleteConfirmで削除できる`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.AceWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             coEvery { repository.deleteTelemetryLog(1L) } answers { logsFlow.update { emptyList() } }
             selectedSimulator.update { Simulator.AceWindows }
@@ -155,7 +155,7 @@ class OtherLogListViewModelDeleteTest {
                 }
             assertNull(state.pendingDeleteLogId)
             assertEquals(TelemetryLogDeleteStatus.Succeeded, state.deleteStatus)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.AceWindows) }
             coVerify(exactly = 1) { repository.deleteTelemetryLog(1L) }
             confirmVerified(repository)
         }
@@ -168,7 +168,7 @@ class OtherLogListViewModelDeleteTest {
             mockkStatic(errorCapture)
             every { captureError(error) } returns Unit
             try {
-                every { repository.observeTelemetryLogs() } returns logsFlow
+                every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
                 every { simulatorRepository.selectedSimulator() } returns selectedSimulator
                 coEvery { repository.deleteTelemetryLog(1L) } throws error
                 val viewModel = createViewModel()
@@ -189,7 +189,7 @@ class OtherLogListViewModelDeleteTest {
             } finally {
                 unmockkStatic(errorCapture)
             }
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             coVerify(exactly = 1) { repository.deleteTelemetryLog(1L) }
             confirmVerified(repository)
         }
@@ -201,7 +201,7 @@ class OtherLogListViewModelDeleteTest {
             val cancellation = CancellationException("キャンセル")
             mockkStatic(errorCapture)
             try {
-                every { repository.observeTelemetryLogs() } returns logsFlow
+                every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
                 every { simulatorRepository.selectedSimulator() } returns selectedSimulator
                 coEvery { repository.deleteTelemetryLog(1L) } throws cancellation
                 val viewModel = createViewModel()
@@ -218,7 +218,7 @@ class OtherLogListViewModelDeleteTest {
             } finally {
                 unmockkStatic(errorCapture)
             }
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             coVerify(exactly = 1) { repository.deleteTelemetryLog(1L) }
             confirmVerified(repository)
         }
@@ -226,21 +226,21 @@ class OtherLogListViewModelDeleteTest {
     @Test
     fun `pendingDeleteLogIdがnullの状態でonDeleteConfirmを呼んでもdeleteTelemetryLogは実行されない`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             val viewModel = createViewModel()
 
             viewModel.onDeleteConfirm()
 
-            assertNull(viewModel.uiState.first().pendingDeleteLogId)
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            assertNull(viewModel.uiState.first { it.selectedSimulator != null }.pendingDeleteLogId)
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             confirmVerified(repository)
         }
 
     @Test
     fun `consumeDeleteResultでdeleteStatusをnullに戻す`() =
         runTest(dispatcher) {
-            every { repository.observeTelemetryLogs() } returns logsFlow
+            every { repository.observeTelemetryLogs(Simulator.LmuWindows) } returns logsFlow
             every { simulatorRepository.selectedSimulator() } returns selectedSimulator
             coEvery { repository.deleteTelemetryLog(1L) } answers { logsFlow.update { emptyList() } }
             val viewModel = createViewModel()
@@ -262,7 +262,7 @@ class OtherLogListViewModelDeleteTest {
                             TelemetryLogDeleteStatus.Idle
                     }.deleteStatus,
             )
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             coVerify(exactly = 1) { repository.deleteTelemetryLog(1L) }
             confirmVerified(repository)
         }
@@ -272,7 +272,7 @@ private fun telemetryLog(
     id: Long,
     createdAt: Long,
     simulator: Simulator = Simulator.LmuWindows,
-) = TelemetryLog(
+) = TelemetryLogSummary(
     id = id,
     createdAt = createdAt,
     simulator = simulator,
@@ -285,5 +285,4 @@ private fun telemetryLog(
     narratedText = "イエローフラッグ",
     narrationOutcome = NarrationOutcome.INTERRUPTED,
     narrationSource = NarrationSource.AUTO,
-    telemetryJson = "{}",
 )

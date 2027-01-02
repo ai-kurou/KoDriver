@@ -8,6 +8,7 @@ import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLogDetail
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import org.koin.dsl.module
 
@@ -22,10 +23,27 @@ val fakeOtherLogListModule =
 
 val fakeTelemetryLogRepository = FakeTelemetryLogRepository()
 
+private fun TelemetryLog.toSummary() =
+    TelemetryLogSummary(
+        id = id,
+        createdAt = createdAt,
+        simulator = simulator,
+        readoutItemKey = readoutItemKey,
+        narratedText = narratedText,
+        narrationOutcome = narrationOutcome,
+        narrationSource = narrationSource,
+    )
+
 class FakeTelemetryLogRepository : TelemetryLogRepository {
     private val logs = MutableStateFlow(emptyList<TelemetryLog>())
 
-    override fun observeTelemetryLogs() = logs
+    override fun observeTelemetryLogs(simulator: Simulator) =
+        logs.map { logs ->
+            logs
+                .filter { it.simulator == simulator }
+                .sortedWith(compareByDescending<TelemetryLog> { it.createdAt }.thenByDescending { it.id })
+                .map { it.toSummary() }
+        }
 
     override fun observeLatestNarratedTelemetryLog() =
         logs.map { logs ->

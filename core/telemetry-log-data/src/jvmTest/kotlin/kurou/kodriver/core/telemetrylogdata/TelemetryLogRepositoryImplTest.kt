@@ -16,6 +16,7 @@ import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLogDetail
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -171,7 +172,7 @@ class TelemetryLogRepositoryImplTest {
 
                 assertEquals(
                     listOf(
-                        TelemetryLog(
+                        TelemetryLogSummary(
                             id = 1L,
                             createdAt = 2000L,
                             simulator = case.simulator,
@@ -179,13 +180,34 @@ class TelemetryLogRepositoryImplTest {
                             narratedText = case.text,
                             narrationOutcome = NarrationOutcome.QUEUED,
                             narrationSource = NarrationSource.AUTO,
-                            telemetryJson = case.json,
                         ),
                     ),
-                    repository.observeTelemetryLogs().first(),
+                    repository.observeTelemetryLogs(case.simulator).first(),
                     "simulator=${case.simulator}",
                 )
             }
+        }
+
+    @Test
+    fun `observeTelemetryLogsは復元できない行を一覧に含めない`() =
+        runTest {
+            val valid = telemetryLogEntity(id = 1L, createdAt = 1000L)
+            val dao =
+                FakeTelemetryLogDao(
+                    initialLogs =
+                        listOf(
+                            valid,
+                            valid.copy(id = 2L, readoutItemKey = "unknown"),
+                            valid.copy(id = 3L, narrationOutcome = "unknown"),
+                            valid.copy(id = 4L, narrationSource = "unknown"),
+                        ),
+                )
+            val repository = TelemetryLogRepositoryImpl(dao)
+
+            assertEquals(
+                listOf(1L),
+                repository.observeTelemetryLogs(valid.toDomainLog().simulator).first().map { it.id },
+            )
         }
 
     @Test
@@ -331,7 +353,20 @@ private class FakeTelemetryLogDao(
 ) : TelemetryLogDao {
     val logs = MutableStateFlow(initialLogs)
 
-    override fun observeTelemetryLogs(): Flow<List<TelemetryLogEntity>> = logs
+    override fun observeTelemetryLogs(simulatorId: String): Flow<List<TelemetryLogSummaryRow>> =
+        logs.map { logs ->
+            logs.filter { it.simulatorId == simulatorId }.map {
+                TelemetryLogSummaryRow(
+                    id = it.id,
+                    createdAt = it.createdAt,
+                    simulatorId = it.simulatorId,
+                    readoutItemKey = it.readoutItemKey,
+                    narratedText = it.narratedText,
+                    narrationOutcome = it.narrationOutcome,
+                    narrationSource = it.narrationSource,
+                )
+            }
+        }
 
     override fun observeTelemetryLog(id: Long): Flow<TelemetryLogEntity?> =
         logs.map { logs ->

@@ -3,7 +3,7 @@ package kurou.kodriver.feature.otherloglist
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kurou.kodriver.domain.model.Simulator
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 
 internal data class OtherLogListDeleteState(
     val status: TelemetryLogDeleteStatus = TelemetryLogDeleteStatus.Idle,
@@ -11,7 +11,7 @@ internal data class OtherLogListDeleteState(
 
 /** テレメトリログ一覧と画面内状態を合成する冷たい Flow。 */
 internal class OtherLogListFlow(
-    logs: Flow<List<TelemetryLog>>,
+    logs: Flow<List<TelemetryLogSummary>>,
     selectedLogId: Flow<Long?>,
     deleteState: Flow<OtherLogListDeleteState>,
     pendingDeleteLogId: Flow<Long?>,

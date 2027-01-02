@@ -24,5 +24,5 @@ public val otherLogListModule: Module =
         factory { DeleteTelemetryLogUseCase(get()) }
 
         // 一覧表示用 UseCase
-        factory { ObserveSortedTelemetryLogsUseCase(get(), get()) }
+        factory { ObserveSelectedSimulatorTelemetryLogsUseCase(get(), get()) }
     }

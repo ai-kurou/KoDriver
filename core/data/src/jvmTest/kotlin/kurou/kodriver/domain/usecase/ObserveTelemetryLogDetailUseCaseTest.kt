@@ -31,7 +31,6 @@ private fun createTelemetryLogRepository(
     initialLogs: List<TelemetryLog> = emptyList(),
 ): TelemetryLogRepository {
     val logs = MutableStateFlow(initialLogs)
-    every { repository.observeTelemetryLogs() } returns logs
     listOf(1L, 2L, 999L).forEach { id ->
         every { repository.observeTelemetryLogDetail(id) } answers {
             logs.map { currentLogs ->

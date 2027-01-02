@@ -25,7 +25,7 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import org.junit.Test
 
 class TelemetryLogListPaneScreenshotTest {
@@ -166,7 +166,7 @@ private const val SCROLL_TARGET_INDEX = 15
 private val manyTelemetryLogs =
     (30 downTo 1).map { index ->
         if (index == 10) {
-            TelemetryLog(
+            TelemetryLogSummary(
                 id = index.toLong(),
                 createdAt = 1_800_000L + index * 1_000L,
                 simulator = Simulator.AceWindows,
@@ -174,10 +174,9 @@ private val manyTelemetryLogs =
                 narratedText = "イエローフラッグ",
                 narrationOutcome = NarrationOutcome.INTERRUPTED,
                 narrationSource = NarrationSource.AUTO,
-                telemetryJson = """{"flag":"green"}""",
             )
         } else {
-            TelemetryLog(
+            TelemetryLogSummary(
                 id = index.toLong(),
                 createdAt = 1_800_000L + index * 1_000L,
                 simulator = Simulator.LmuWindows,
@@ -185,14 +184,13 @@ private val manyTelemetryLogs =
                 narratedText = "イエローフラッグ",
                 narrationOutcome = NarrationOutcome.INTERRUPTED,
                 narrationSource = NarrationSource.AUTO,
-                telemetryJson = """{"flag":"green","sector1":"clear","sector2":"clear","sector3":"clear"}""",
             )
         }
     }
 
 private val narrationSourceTelemetryLogs =
     listOf(NarrationSource.VOICE, NarrationSource.MANUAL, NarrationSource.AUTO).mapIndexed { index, source ->
-        TelemetryLog(
+        TelemetryLogSummary(
             id = (index + 1).toLong(),
             createdAt = 1_800_000L - index * 1_000L,
             simulator = Simulator.LmuWindows,
@@ -200,6 +198,5 @@ private val narrationSourceTelemetryLogs =
             narratedText = "イエローフラッグ",
             narrationOutcome = NarrationOutcome.SPOKEN,
             narrationSource = source,
-            telemetryJson = """{"flag":"yellow"}""",
         )
     }

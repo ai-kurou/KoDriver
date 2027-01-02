@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import kurou.kodriver.data.registerReadoutItemKeys
@@ -18,6 +19,7 @@ import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 import kurou.kodriver.domain.telemetrylog.usecase.ObserveTelemetryLogsUseCase
 import kurou.kodriver.domain.telemetrylog.usecase.ResetTelemetryLogDatabaseUseCase
@@ -25,12 +27,18 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+private fun TelemetryLog.toSummary() =
+    TelemetryLogSummary(id, createdAt, simulator, readoutItemKey, narratedText, narrationOutcome, narrationSource)
+
 private fun createTelemetryLogRepository(
     repository: TelemetryLogRepository,
     initialLogs: List<TelemetryLog> = emptyList(),
 ): TelemetryLogRepository {
     val logs = MutableStateFlow(initialLogs)
-    every { repository.observeTelemetryLogs() } returns logs
+    Simulator.entries.forEach { simulator ->
+        every { repository.observeTelemetryLogs(simulator) } returns
+            logs.map { current -> current.filter { it.simulator == simulator }.map { it.toSummary() } }
+    }
     listOf(
         TelemetryLog(
             id = 0L,
@@ -123,11 +131,11 @@ class ResetTelemetryLogDatabaseUseCaseTest {
 
             resetUseCase()
 
-            assertEquals(emptyList(), observeUseCase().first())
+            assertEquals(emptyList(), observeUseCase(Simulator.LmuWindows).first())
             Simulator.entries.forEach { simulator ->
                 coVerify(exactly = 1) { repository.deleteTelemetryLogsBySimulator(simulator) }
             }
-            verify(exactly = 1) { repository.observeTelemetryLogs() }
+            verify(exactly = 1) { repository.observeTelemetryLogs(Simulator.LmuWindows) }
             confirmVerified(repository)
         }
 }
