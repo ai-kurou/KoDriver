@@ -15,7 +15,9 @@ endpoint="$1"
 shift
 
 pattern='^repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(actions/runs|security-advisories)(/[A-Za-z0-9_-]+)*([?][A-Za-z0-9_.=&-]*)?$'
-[[ "${endpoint}" =~ ${pattern} ]] || reject "許可していないエンドポイントです: ${endpoint}"
+# 失敗テスト名を読むため、ジョブ（check-run）の annotation だけは追加で許可する。ジョブログは許可しない。
+annotations_pattern='^repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/check-runs/[0-9]+/annotations([?][A-Za-z0-9_.=&-]*)?$'
+[[ "${endpoint}" =~ ${pattern} || "${endpoint}" =~ ${annotations_pattern} ]] || reject "許可していないエンドポイントです: ${endpoint}"
 [[ "${endpoint}" != *..* ]] || reject "許可していないエンドポイントです: ${endpoint}"
 
 args=(--method GET "${endpoint}")
