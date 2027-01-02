@@ -31,6 +31,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsCarRight(),
                 LmuWindowsCarLeftSustained(),
                 LmuWindowsCarRightSustained(),
+                LmuWindowsThreeWide(),
                 LmuWindowsBlueFlag(),
                 LmuWindowsYellowFlag(),
                 LmuWindowsFullCourseYellow(),
@@ -71,6 +72,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsCarRight(),
                 LmuWindowsCarLeftSustained(),
                 LmuWindowsCarRightSustained(),
+                LmuWindowsThreeWide(),
                 LmuWindowsBlueFlag(),
                 LmuWindowsYellowFlag(),
                 LmuWindowsFullCourseYellow(),
@@ -96,6 +98,7 @@ class LmuWindowsSpeechEventTest {
                 LmuWindowsCarRight("判定時の本文"),
                 LmuWindowsCarLeftSustained("判定時の本文"),
                 LmuWindowsCarRightSustained("判定時の本文"),
+                LmuWindowsThreeWide("判定時の本文"),
                 LmuWindowsBlueFlag("判定時の本文"),
                 LmuWindowsYellowFlag("判定時の本文"),
                 LmuWindowsFullCourseYellow("判定時の本文"),
@@ -148,6 +151,8 @@ class LmuWindowsSpeechEventTest {
         assertEquals("キープレフト", LmuWindowsCarRightSustained().narratedText)
 
         assertEquals("キープライト", LmuWindowsCarLeftSustained().narratedText)
+
+        assertEquals("スリーワイド", LmuWindowsThreeWide().narratedText)
     }
 
     @Test

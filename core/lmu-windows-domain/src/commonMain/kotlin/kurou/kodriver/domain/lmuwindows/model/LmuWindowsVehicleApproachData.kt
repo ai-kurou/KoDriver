@@ -19,6 +19,8 @@ public data class LmuWindowsVehicleApproachData(
     val lateralDistanceLeftMeters: LateralDistanceMeters,
     /** 右側の最短横方向距離。並走していない場合は [Double.MAX_VALUE]。 */
     val lateralDistanceRightMeters: LateralDistanceMeters,
+    /** スリーワイドのときの自車の位置。スリーワイドでない場合は [LmuWindowsThreeWidePosition.NONE]。 */
+    val threeWidePosition: LmuWindowsThreeWidePosition = LmuWindowsThreeWidePosition.NONE,
 ) {
     /** 左側に並走車両が存在するかどうか。 */
     val isSideBySideLeft: Boolean get() = sideBySideLeftVehicleIds.isNotEmpty()

@@ -22,6 +22,7 @@ import kurou.kodriver.domain.engine.LmuWindowsRedFlag
 import kurou.kodriver.domain.engine.LmuWindowsRemainingFuelWarning
 import kurou.kodriver.domain.engine.LmuWindowsRemainingVirtualEnergyWarning
 import kurou.kodriver.domain.engine.LmuWindowsSpeechEvent
+import kurou.kodriver.domain.engine.LmuWindowsThreeWide
 import kurou.kodriver.domain.engine.LmuWindowsThresholdWarningSpeechEvent
 import kurou.kodriver.domain.engine.LmuWindowsTyreDetached
 import kurou.kodriver.domain.engine.LmuWindowsTyreLow
@@ -65,6 +66,7 @@ import kurou.kodriver.domain.usecase.SpeakTextUseCase
  * - [LmuWindowsCarRight] : 右車両接近開始
  * - [LmuWindowsCarLeftSustained] : 左車両接近継続
  * - [LmuWindowsCarRightSustained] : 右車両接近継続
+ * - [LmuWindowsThreeWide] : スリーワイド
  * - [LmuWindowsRemainingVirtualEnergyWarning] : 設定した残量閾値の警告
  * - [LmuWindowsOverheating] : オーバーヒート
  * - [LmuWindowsPartDetached] : 部品脱落
@@ -153,6 +155,10 @@ internal class LmuWindowsReadoutTextSpeaker(
 
             is LmuWindowsCarRightSustained -> {
                 readoutTexts.vehicleApproach.sustainedRight().first()
+            }
+
+            is LmuWindowsThreeWide -> {
+                readoutTexts.vehicleApproach.threeWide().first()
             }
         }
 
