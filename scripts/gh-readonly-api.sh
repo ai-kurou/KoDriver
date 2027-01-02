@@ -18,6 +18,8 @@ pattern='^repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(actions/runs|security-advisorie
 # 失敗テスト名を読むため、ジョブ（check-run）の annotation だけは追加で許可する。ジョブログは許可しない。
 annotations_pattern='^repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/check-runs/[0-9]+/annotations([?][A-Za-z0-9_.=&-]*)?$'
 [[ "${endpoint}" =~ ${pattern} || "${endpoint}" =~ ${annotations_pattern} ]] || reject "許可していないエンドポイントです: ${endpoint}"
+# actions/runs 配下にもログ取得（.../logs）があるため、ログは明示的に拒否する。
+[[ ! "${endpoint}" =~ /logs([/?]|$) ]] || reject "ログの取得は許可していません: ${endpoint}"
 [[ "${endpoint}" != *..* ]] || reject "許可していないエンドポイントです: ${endpoint}"
 
 args=(--method GET "${endpoint}")
