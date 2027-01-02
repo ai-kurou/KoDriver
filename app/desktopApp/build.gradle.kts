@@ -63,26 +63,16 @@ val prepareVoskModel =
     }
 
 val generateAppVersion =
-    tasks.register("generateAppVersion") {
-        val version = providers.gradleProperty("appVersion")
-        val outputDir = layout.buildDirectory.dir("generated/appVersion/kotlin")
-        inputs.property("appVersion", version)
-        outputs.dir(outputDir)
-        doLast {
-            val dir = outputDir.get().asFile
-            dir.mkdirs()
-            File(dir, "AppVersion.kt").writeText(
-                """
-                package kurou.kodriver
-
-                internal const val APP_VERSION = "${version.get()}"
-                """.trimIndent(),
-            )
-        }
+    tasks.register<GenerateAppVersionSourceTask>("generateAppVersion") {
+        appVersion.set(providers.gradleProperty("appVersion"))
+        packageName.set("kurou.kodriver")
+        fileName.set("AppVersion.kt")
+        constantName.set("APP_VERSION")
+        outputDir.set(layout.buildDirectory.dir("generated/appVersion/kotlin"))
     }
 
 kotlin.sourceSets.main {
-    kotlin.srcDirs(generateAppVersion)
+    kotlin.srcDir(generateAppVersion.flatMap { it.outputDir })
 }
 
 tasks.withType<Test>().configureEach {

@@ -11,28 +11,17 @@ application {
 }
 
 val generateBuildConfig =
-    tasks.register("generateBuildConfig") {
-        val appVersion = providers.gradleProperty("appVersion")
-        val outputDir = layout.buildDirectory.dir("generated/buildConfig")
-        inputs.property("appVersion", appVersion)
-        outputs.dir(outputDir)
-        doLast {
-            val dir = outputDir.get().asFile.resolve("kurou/kodriver")
-            dir.mkdirs()
-            dir.resolve("BuildConfig.kt").writeText(
-                """
-                package kurou.kodriver
-
-                internal object BuildConfig {
-                    const val APP_VERSION = "${appVersion.get()}"
-                }
-                """.trimIndent(),
-            )
-        }
+    tasks.register<GenerateAppVersionSourceTask>("generateBuildConfig") {
+        appVersion.set(providers.gradleProperty("appVersion"))
+        packageName.set("kurou.kodriver")
+        fileName.set("BuildConfig.kt")
+        constantName.set("APP_VERSION")
+        objectName.set("BuildConfig")
+        outputDir.set(layout.buildDirectory.dir("generated/buildConfig"))
     }
 
 kotlin.sourceSets.main {
-    kotlin.srcDir(generateBuildConfig.map { layout.buildDirectory.dir("generated/buildConfig") })
+    kotlin.srcDir(generateBuildConfig.flatMap { it.outputDir })
 }
 
 dependencies {
