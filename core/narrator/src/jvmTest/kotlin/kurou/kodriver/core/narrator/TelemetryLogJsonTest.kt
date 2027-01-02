@@ -2,6 +2,9 @@ package kurou.kodriver.core.narrator
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -47,17 +50,12 @@ class TelemetryLogJsonTest {
     }
 
     @Test
-    fun `文字列リテラルは特殊文字と制御文字をエスケープし通常の文字はそのまま引用符で囲む`() {
-        assertEquals("\"plain\"", "plain".toJsonStringLiteral())
-        assertEquals("\"a\\\\b\\\"c\\nd\\re\\tf\"", "a\\b\"c\nd\re\tf".toJsonStringLiteral())
-        assertEquals("\"a\\u0008b\\u000cc\"", "a\u0008b\u000cc".toJsonStringLiteral())
-    }
+    fun `rawフィールドは特殊文字と制御文字と日本語を含んでもパースすると元の文字列に戻る`() {
+        val original = "a\\b\"c\nd\re\tf\bg\u000ch\u0000i\u001fj日本語"
 
-    @Test
-    fun `rawフィールドの特殊文字をエスケープする`() {
-        val json = "a\\b\"c\nd\re\tf".toRawTelemetryLogJson()
+        val raw = Json.parseToJsonElement(original.toRawTelemetryLogJson()).jsonObject.getValue("raw")
 
-        assertEquals("""{"raw":"a\\b\"c\nd\re\tf"}""", json)
+        assertEquals(original, raw.jsonPrimitive.content)
     }
 
     @Test

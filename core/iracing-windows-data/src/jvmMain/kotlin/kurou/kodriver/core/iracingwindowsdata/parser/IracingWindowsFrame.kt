@@ -13,16 +13,6 @@ internal class IracingWindowsFrame(
     val header: IracingWindowsHeader,
     private val variables: Map<String, IracingWindowsVariable>,
 ) {
-    /**
-     * [block] で値を読む前後で最新バッファの `tickCount` が変わっていたら、書き換えの途中で読んだ可能性があるため
-     * 結果を捨てて null を返す。
-     */
-    fun <T : Any> read(block: IracingWindowsFrame.() -> T?): T? {
-        val before = currentTickCount()
-        val result = block()
-        return result.takeIf { currentTickCount() == before }
-    }
-
     fun getInt(
         name: String,
         index: Int = 0,
@@ -47,9 +37,6 @@ internal class IracingWindowsFrame(
         name: String,
         index: Int = 0,
     ): Boolean? = value(name, IracingWindowsVariableType.BOOL, index) { position -> get(position) != 0.toByte() }
-
-    private fun currentTickCount(): Int =
-        buffer.getInt(HEADER_OFFSET_VAR_BUF + header.latestIndex * VAR_BUF_STRIDE + VAR_BUF_OFFSET_TICK_COUNT)
 
     private inline fun <T> value(
         name: String,

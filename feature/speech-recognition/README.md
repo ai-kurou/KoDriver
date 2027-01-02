@@ -30,3 +30,9 @@
 ## 入力デバイスの選択（デスクトップ）
 
 音声認識カードのドロップダウンで入力デバイスを選ぶ。デバイスの一覧と選択は `AudioInputDeviceSelector` が扱い（`GetAudioInputDevicesUseCase` で一覧を取得し、`ObserveSelectedAudioInputDeviceNameUseCase` / `SaveSelectedAudioInputDeviceNameUseCase` で選択を読み書きする）、`SpeechRecognitionViewModel` が `devices` / `deviceName` として保持する。一覧はカードを出すときとドロップダウンを開いたときに取得し直す。保存済みのデバイスが一覧にない場合や未選択の場合は先頭を選択中として表示し、保存値は書き換えない（そのデバイスが接続されれば次の取得で選ばれる）。音声認識側（`JvmSpeechRecognitionRepository`）も同じ規則で開くデバイスを決めるため、表示と実際の入力が一致する。聞き取り中に選び直すと、選択を保存してから聞き取りをやり直す。聞き取り中に選択中のデバイスが一覧から消えた場合も、先頭に切り替えて聞き取りをやり直す。デバイス関連の Repository を登録していない Android では `AudioInputDeviceSelector` を渡さず、ドロップダウンは表示しない。
+
+## チップとカードの決定事項
+
+- チップの位置は右下に固定する（TopAppBar の有無や上部バナーに依存しない）。実機で使いにくければ見直す。
+- 音量リングは滑らかなバーにせず `VOLUME_RING_STEPS`（5段階）で表示し、再コンポーズの負荷を抑える。段階が変わる弧の動きと状態による色の変化は補間する（伸びるときは速く、縮むときはゆっくり）。
+- 認識した瞬間のトースト表示は出さない。認識結果はチップには出さず、音声タブの状態カードで新しい順に見せる。

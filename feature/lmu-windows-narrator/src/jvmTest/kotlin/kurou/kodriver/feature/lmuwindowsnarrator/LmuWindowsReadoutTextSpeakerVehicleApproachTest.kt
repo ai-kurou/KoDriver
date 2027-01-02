@@ -15,6 +15,7 @@ import kurou.kodriver.domain.engine.LmuWindowsCarLeft
 import kurou.kodriver.domain.engine.LmuWindowsCarLeftSustained
 import kurou.kodriver.domain.engine.LmuWindowsCarRight
 import kurou.kodriver.domain.engine.LmuWindowsCarRightSustained
+import kurou.kodriver.domain.engine.LmuWindowsThreeWide
 import kurou.kodriver.domain.engine.SpeechEvent
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBlueFlagReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsBrakeTemperatureReadoutTextUseCase
@@ -39,6 +40,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproach
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachStartRightReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamageOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamagePartDetachedReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase
@@ -56,6 +58,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
     private val observeRight: ObserveLmuWindowsVehicleApproachStartRightReadoutTextUseCase = mockk()
     private val observeSustainedLeft: ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase = mockk()
     private val observeSustainedRight: ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase = mockk()
+    private val observeThreeWide: ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase = mockk()
     private val observePitTimingVirtualEnergyReadoutText: ObserveLmuWindowsPitTimingVirtualEnergyReadoutTextUseCase =
         mockk()
     private val observePitTimingVirtualEnergyImminentReadoutText:
@@ -98,6 +101,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
                             startRight = observeRight,
                             sustainedLeft = observeSustainedLeft,
                             sustainedRight = observeSustainedRight,
+                            threeWide = observeThreeWide,
                         ),
                     pitTiming =
                         LmuWindowsPitTimingReadoutTextUseCases(
@@ -145,6 +149,7 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
             observeRight,
             observeSustainedLeft,
             observeSustainedRight,
+            observeThreeWide,
             observePitTimingVirtualEnergyReadoutText,
             observePitTimingVirtualEnergyImminentReadoutText,
             observePitTimingTyreWearReadoutText,
@@ -199,6 +204,13 @@ class LmuWindowsReadoutTextSpeakerVehicleApproachTest {
                 "右注意",
                 { every { observeSustainedRight() } returns flowOf(it) },
                 { verify(exactly = 1) { observeSustainedRight() } },
+            ),
+            DirectionCase(
+                "ThreeWide",
+                LmuWindowsThreeWide(),
+                "3台並び",
+                { every { observeThreeWide() } returns flowOf(it) },
+                { verify(exactly = 1) { observeThreeWide() } },
             ),
         )
 

@@ -148,22 +148,6 @@ class IracingWindowsLayoutParserTest {
     }
 
     @Test
-    fun `読み取り中にtickCountが変わったら結果を捨てる`() {
-        val memory = iracingMemory(variables, tickCounts = listOf(1, 2, 3, 4))
-        val frame = assertNotNull(IracingWindowsLayoutParser().parse(memory))
-        val tickCountOffset = HEADER_OFFSET_VAR_BUF + 3 * VAR_BUF_STRIDE + VAR_BUF_OFFSET_TICK_COUNT
-
-        assertEquals(0, frame.read { getInt("Lap") })
-        assertNull(frame.read<Int> { null })
-        assertNull(
-            frame.read {
-                memory.putInt(tickCountOffset, 5)
-                getInt("Lap")
-            },
-        )
-    }
-
-    @Test
     fun `ヘッダーや変数ヘッダーが範囲外の共有メモリはnullになる`() {
         val parser = IracingWindowsLayoutParser()
         val valid = iracingMemory(variables)

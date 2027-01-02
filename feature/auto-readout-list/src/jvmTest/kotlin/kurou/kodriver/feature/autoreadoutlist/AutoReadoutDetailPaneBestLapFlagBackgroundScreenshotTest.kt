@@ -47,4 +47,7 @@ class AutoReadoutDetailPaneBestLapFlagBackgroundScreenshotTest {
 
     @Test
     fun `iRacing フラッグ ダークテーマ`() = captureDetailPane(IracingWindowsReadoutItemKey.Flag.Root, dark = true)
+
+    @Test
+    fun `iRacing 自己ベストラップ`() = captureDetailPane(IracingWindowsReadoutItemKey.MyBestLap.Root, dark = false)
 }

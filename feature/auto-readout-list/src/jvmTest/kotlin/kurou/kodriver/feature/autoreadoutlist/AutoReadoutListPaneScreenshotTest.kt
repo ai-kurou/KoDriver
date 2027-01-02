@@ -12,6 +12,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import io.mockk.confirmVerified
 import io.mockk.every
@@ -29,6 +31,8 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import org.junit.Test
+
+private const val SCROLL_TO_BOTTOM_SWIPE_COUNT = 3
 
 class AutoReadoutListPaneScreenshotTest {
     init {
@@ -237,6 +241,41 @@ class AutoReadoutListPaneScreenshotTest {
                     }
                 }
             }
+            onRoot().captureRoboImage()
+        }
+
+    @Test
+    fun `iracing_windowsを末尾までスクロールして最後の項目を表示する`() =
+        composeScreenshotTest {
+            val items = AutoReadoutListItemType.defaultOrder(Simulator.IracingWindows)
+            var lastItemText = ""
+
+            setContent {
+                lastItemText = autoReadoutItemDisplayName(items.last())
+                KoDriverTheme {
+                    Surface {
+                        Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
+                            AutoReadoutListPane(
+                                uiState =
+                                    AutoReadoutListUiState(
+                                        selectedSimulator = Simulator.IracingWindows,
+                                        items = items,
+                                    ),
+                                onMove = { _, _ -> },
+                                onReadoutEnabledChanged = { _, _ -> },
+                                onQueueEnabledChanged = { _, _ -> },
+                                onStartSoundEnabledChanged = { _, _ -> },
+                                onItemClick = { _ -> },
+                            )
+                        }
+                    }
+                }
+            }
+            // 最後の項目は初めから一部が見えていて performScrollToNode では下端まで動かないため、スワイプで送る
+            onNode(hasScrollAction()).performTouchInput { repeat(SCROLL_TO_BOTTOM_SWIPE_COUNT) { swipeUp() } }
+            waitForIdle()
+            onNode(hasText(lastItemText)).assertIsDisplayed()
+
             onRoot().captureRoboImage()
         }
 

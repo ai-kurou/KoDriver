@@ -247,4 +247,53 @@ class TelemetryLogMigrationTest {
             connection.close()
         }
     }
+
+    @Test
+    fun `バージョン6から7への移行で既存行を残して索引を追加する`() {
+        val path = Files.createTempFile("telemetry_log_migration_test", ".db").toString()
+        val connection = BundledSQLiteDriver().open(path)
+        try {
+            connection.execSQL(
+                "CREATE TABLE telemetry_logs (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "createdAt INTEGER NOT NULL, simulatorId TEXT NOT NULL)",
+            )
+            connection.execSQL("INSERT INTO telemetry_logs (createdAt, simulatorId) VALUES (1000, 'lmu_windows')")
+
+            TELEMETRY_LOG_MIGRATION_6_7.migrate(connection)
+
+            val statement =
+                connection.prepare(
+                    "SELECT (SELECT COUNT(*) FROM telemetry_logs), name FROM sqlite_master " +
+                        "WHERE type = 'index' AND tbl_name = 'telemetry_logs' ORDER BY name",
+                )
+            try {
+                val indices = mutableListOf<String>()
+                while (statement.step()) {
+                    assertEquals(1L, statement.getLong(0))
+                    indices += statement.getText(1)
+                }
+                assertEquals(
+                    listOf(
+                        "index_telemetry_logs_createdAt",
+                        "index_telemetry_logs_simulatorId_createdAt",
+                    ),
+                    indices,
+                )
+            } finally {
+                statement.close()
+            }
+
+            val row = connection.prepare("SELECT id, createdAt, simulatorId FROM telemetry_logs")
+            try {
+                assertTrue(row.step())
+                assertEquals(1L, row.getLong(0))
+                assertEquals(1000L, row.getLong(1))
+                assertEquals("lmu_windows", row.getText(2))
+            } finally {
+                row.close()
+            }
+        } finally {
+            connection.close()
+        }
+    }
 }

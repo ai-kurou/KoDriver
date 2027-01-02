@@ -56,6 +56,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproach
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachStartRightReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamageOverheatReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamagePartDetachedReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleDamageTyreDetachedReadoutTextUseCase
@@ -89,6 +90,7 @@ class LmuWindowsReadoutTextSpeakerTest {
     private val observeRight: ObserveLmuWindowsVehicleApproachStartRightReadoutTextUseCase = mockk()
     private val observeSustainedLeft: ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase = mockk()
     private val observeSustainedRight: ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase = mockk()
+    private val observeThreeWide: ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase = mockk()
     private val observePitTimingVirtualEnergyReadoutText: ObserveLmuWindowsPitTimingVirtualEnergyReadoutTextUseCase =
         mockk()
     private val observePitTimingVirtualEnergyImminentReadoutText:
@@ -132,6 +134,7 @@ class LmuWindowsReadoutTextSpeakerTest {
                             startRight = observeRight,
                             sustainedLeft = observeSustainedLeft,
                             sustainedRight = observeSustainedRight,
+                            threeWide = observeThreeWide,
                         ),
                     pitTiming =
                         LmuWindowsPitTimingReadoutTextUseCases(
@@ -375,6 +378,7 @@ class LmuWindowsReadoutTextSpeakerTest {
             observeRight,
             observeSustainedLeft,
             observeSustainedRight,
+            observeThreeWide,
             observePitTimingVirtualEnergyReadoutText,
             observePitTimingVirtualEnergyImminentReadoutText,
             observePitTimingTyreWearReadoutText,

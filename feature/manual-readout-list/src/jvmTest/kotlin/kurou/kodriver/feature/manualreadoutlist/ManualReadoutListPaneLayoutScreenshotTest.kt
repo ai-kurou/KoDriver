@@ -18,14 +18,17 @@ import kurou.kodriver.buildlogic.screenshottest.captureRoboImage
 import kurou.kodriver.buildlogic.screenshottest.composeScreenshotTest
 import kurou.kodriver.core.designsystem.KoDriverTheme
 import kurou.kodriver.domain.model.AceWindowsReadoutItemKey
+import kurou.kodriver.domain.model.AcrWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Gt7Ps5ReadoutItemKey
+import kurou.kodriver.domain.model.IracingWindowsReadoutItemKey
 import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.ManualReadoutSet
 import org.junit.Test
 import kurou.kodriver.domain.model.Simulator as DomainSimulator
 
 /**
- * 手動読み上げ一覧を、シミュレーター3種 × セットなし/あり × 標準表示/再生ボタン表示の12通りで撮影する。
+ * 手動読み上げ一覧を、シミュレーターごとに セットなし/あり × 標準表示/再生ボタン表示 の4通りで撮影する。
+ * 1クラスの関数の数を抑えるため、ACR と iRacing は別のクラスに分ける。
  * 再生ボタン表示は、見出し右上の切り替えボタンを押した後の状態を撮る。
  */
 class ManualReadoutListPaneLayoutScreenshotTest {
@@ -157,56 +160,126 @@ class ManualReadoutListPaneLayoutScreenshotTest {
             ManualReadoutSet(id = "set-2"),
             ManualReadoutSet(id = "set-3", itemKeys = listOf(AceWindowsReadoutItemKey.MyBestLap.Root.value)),
         )
+}
 
-    @OptIn(ExperimentalTestApi::class)
-    private fun captureListPane(
-        simulator: Simulator,
-        sets: List<ManualReadoutSet>,
-        switchToPlayButtons: Boolean,
-    ) = composeScreenshotTest {
-        showListPane(simulator, sets)
-        if (switchToPlayButtons) {
-            onNodeWithContentDescription("再生ボタン表示").performClick()
-        }
-        onRoot().captureRoboImage()
+class ManualReadoutListPaneAcrLayoutScreenshotTest {
+    init {
+        registerAllManualReadoutSimulators()
     }
 
-    @OptIn(ExperimentalTestApi::class)
-    private fun DesktopComposeUiTest.showListPane(
-        simulator: Simulator,
-        sets: List<ManualReadoutSet>,
-    ) {
-        setContent {
-            var playButtonLayoutEnabled by remember { mutableStateOf(false) }
-            KoDriverTheme {
-                Surface {
-                    Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
-                        ManualReadoutListPaneContent(
-                            uiState =
-                                ManualReadoutListUiState(
-                                    playButtonLayoutEnabled = playButtonLayoutEnabled,
-                                    canReadSets = true,
-                                    sets = sets,
-                                ),
-                            simulator = simulator.domain,
-                            simulatorName = simulator.displayName,
-                            onAddSet = {},
-                            onReadSet = {},
-                            onTogglePlayButtonLayout = { playButtonLayoutEnabled = !playButtonLayoutEnabled },
-                            showHotkeyChip = true,
-                        )
-                    }
+    @Test
+    fun `ACRのセットなし標準表示`() = captureListPane(Simulator.ACR, emptyList(), switchToPlayButtons = false)
+
+    @Test
+    fun `ACRのセットあり標準表示`() = captureListPane(Simulator.ACR, acrSets(), switchToPlayButtons = false)
+
+    @Test
+    fun `ACRのセットなし再生ボタン表示`() = captureListPane(Simulator.ACR, emptyList(), switchToPlayButtons = true)
+
+    @Test
+    fun `ACRのセットあり再生ボタン表示`() = captureListPane(Simulator.ACR, acrSets(), switchToPlayButtons = true)
+
+    private fun acrSets() =
+        listOf(
+            ManualReadoutSet(
+                id = "set-1",
+                name = "ブレーキとタイヤ",
+                itemKeys =
+                    listOf(
+                        AcrWindowsReadoutItemKey.BrakeTemperature.Root.value,
+                        AcrWindowsReadoutItemKey.TyrePressure.Root.value,
+                    ),
+                hotkeyVirtualKeyCode = 0x41,
+            ),
+            ManualReadoutSet(id = "set-2"),
+            ManualReadoutSet(id = "set-3", itemKeys = listOf(AcrWindowsReadoutItemKey.RemainingDistance.Root.value)),
+        )
+}
+
+class ManualReadoutListPaneIracingLayoutScreenshotTest {
+    init {
+        registerAllManualReadoutSimulators()
+    }
+
+    @Test
+    fun `iRacingのセットなし標準表示`() = captureListPane(Simulator.IRACING, emptyList(), switchToPlayButtons = false)
+
+    @Test
+    fun `iRacingのセットあり標準表示`() = captureListPane(Simulator.IRACING, iracingSets(), switchToPlayButtons = false)
+
+    @Test
+    fun `iRacingのセットなし再生ボタン表示`() = captureListPane(Simulator.IRACING, emptyList(), switchToPlayButtons = true)
+
+    @Test
+    fun `iRacingのセットあり再生ボタン表示`() = captureListPane(Simulator.IRACING, iracingSets(), switchToPlayButtons = true)
+
+    private fun iracingSets() =
+        listOf(
+            ManualReadoutSet(
+                id = "set-1",
+                name = "警告とインシデント",
+                itemKeys =
+                    listOf(
+                        IracingWindowsReadoutItemKey.EngineWarning.Root.value,
+                        IracingWindowsReadoutItemKey.IncidentPoint.Root.value,
+                    ),
+                hotkeyVirtualKeyCode = 0x41,
+            ),
+            ManualReadoutSet(id = "set-2"),
+            ManualReadoutSet(id = "set-3", itemKeys = listOf(IracingWindowsReadoutItemKey.FfbClipping.Root.value)),
+        )
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun captureListPane(
+    simulator: Simulator,
+    sets: List<ManualReadoutSet>,
+    switchToPlayButtons: Boolean,
+) = composeScreenshotTest {
+    showListPane(simulator, sets)
+    if (switchToPlayButtons) {
+        onNodeWithContentDescription("再生ボタン表示").performClick()
+    }
+    onRoot().captureRoboImage()
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun DesktopComposeUiTest.showListPane(
+    simulator: Simulator,
+    sets: List<ManualReadoutSet>,
+) {
+    setContent {
+        var playButtonLayoutEnabled by remember { mutableStateOf(false) }
+        KoDriverTheme {
+            Surface {
+                Box(modifier = Modifier.requiredSize(360.dp, 1080.dp)) {
+                    ManualReadoutListPaneContent(
+                        uiState =
+                            ManualReadoutListUiState(
+                                playButtonLayoutEnabled = playButtonLayoutEnabled,
+                                canReadSets = true,
+                                sets = sets,
+                            ),
+                        simulator = simulator.domain,
+                        simulatorName = simulator.displayName,
+                        onAddSet = {},
+                        onReadSet = {},
+                        onTogglePlayButtonLayout = { playButtonLayoutEnabled = !playButtonLayoutEnabled },
+                        showHotkeyChip = true,
+                    )
                 }
             }
         }
     }
+}
 
-    private enum class Simulator(
-        val domain: DomainSimulator,
-        val displayName: String,
-    ) {
-        LMU(DomainSimulator.LmuWindows, "LMU"),
-        GT7(DomainSimulator.Gt7Ps5, "GT7"),
-        ACE(DomainSimulator.AceWindows, "ACE"),
-    }
+private enum class Simulator(
+    val domain: DomainSimulator,
+    val displayName: String,
+) {
+    LMU(DomainSimulator.LmuWindows, "LMU"),
+    GT7(DomainSimulator.Gt7Ps5, "GT7"),
+    ACE(DomainSimulator.AceWindows, "ACE"),
+    ACR(DomainSimulator.AcrWindows, "ACR"),
+    IRACING(DomainSimulator.IracingWindows, "iRacing"),
 }

@@ -10,7 +10,7 @@ import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
 import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import java.nio.file.Files
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -78,7 +78,7 @@ class TelemetryLogRepositoryFactoryTest {
 
             assertEquals(
                 listOf(
-                    TelemetryLog(
+                    TelemetryLogSummary(
                         id = 1L,
                         createdAt = 123L,
                         simulator = Simulator.Gt7Ps5,
@@ -86,12 +86,40 @@ class TelemetryLogRepositoryFactoryTest {
                         narratedText = "自己ベストラップ更新",
                         narrationOutcome = NarrationOutcome.QUEUED,
                         narrationSource = NarrationSource.AUTO,
-                        telemetryJson = """{"current":{}}""",
                     ),
                 ),
-                repository.observeTelemetryLogs().first(),
+                repository.observeTelemetryLogs(Simulator.Gt7Ps5).first(),
             )
             assertTrue(directory.resolve("telemetry_logs.db").exists())
+        }
+
+    @Test
+    fun `一覧は指定シミュレーターのログを作成時刻とidの降順で返し追加と削除を反映する`() =
+        runTest {
+            val directory = Files.createTempDirectory("kodriver_telemetry_log_test").toFile()
+            val repository = createTelemetryLogRepository(directory.absolutePath)
+            val log =
+                NewTelemetryLog(
+                    createdAt = 100L,
+                    simulator = Simulator.Gt7Ps5,
+                    readoutItemKey = Gt7Ps5ReadoutItemKey.MyBestLap.Root,
+                    narratedText = "自己ベストラップ更新",
+                    narrationOutcome = NarrationOutcome.QUEUED,
+                    narrationSource = NarrationSource.AUTO,
+                    telemetryJson = "{}",
+                )
+            listOf(
+                log.copy(createdAt = 200L),
+                log,
+                log.copy(createdAt = 200L),
+                log.copy(simulator = Simulator.LmuWindows, readoutItemKey = LmuWindowsReadoutItemKey.Flag.Root),
+            ).forEach { repository.saveTelemetryLog(it) }
+
+            assertEquals(listOf(3L, 1L, 2L), repository.observeTelemetryLogs(Simulator.Gt7Ps5).first().map { it.id })
+
+            repository.deleteTelemetryLog(3L)
+
+            assertEquals(listOf(1L, 2L), repository.observeTelemetryLogs(Simulator.Gt7Ps5).first().map { it.id })
         }
 
     @Test
@@ -122,7 +150,7 @@ class TelemetryLogRepositoryFactoryTest {
 
             assertEquals(
                 listOf(
-                    TelemetryLog(
+                    TelemetryLogSummary(
                         id = 1L,
                         createdAt = 2000L,
                         simulator = Simulator.LmuWindows,
@@ -130,10 +158,9 @@ class TelemetryLogRepositoryFactoryTest {
                         narratedText = "",
                         narrationOutcome = NarrationOutcome.SPOKEN,
                         narrationSource = NarrationSource.AUTO,
-                        telemetryJson = "{}",
                     ),
                 ),
-                repository.observeTelemetryLogs().first(),
+                repository.observeTelemetryLogs(Simulator.LmuWindows).first(),
             )
         }
 }

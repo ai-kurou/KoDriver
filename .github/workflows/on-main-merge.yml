@@ -34,7 +34,7 @@ jobs:
 
       - name: Static analysis
         timeout-minutes: 25
-        run: ./gradlew detekt ktlintCheck :app:androidApp:lintDebug lintAndroidMain assertModuleGraph assertArchitectureDocModuleList --continue
+        run: ./gradlew detekt ktlintCheck :build-logic:ktlintCheck :app:androidApp:lintDebug lintAndroidMain assertModuleGraph assertArchitectureDocModuleList --continue
 
       - name: Unit tests
         timeout-minutes: 35
@@ -55,7 +55,7 @@ jobs:
     uses: ./.github/workflows/_gradle-check.yml
     with:
       # --continue: 片方が失敗しても、もう片方の結果を確認できるようにする
-      command: "./gradlew detekt ktlintCheck --continue"
+      command: "./gradlew detekt ktlintCheck :build-logic:ktlintCheck --continue"
       timeoutMinutes: 20
 
   android-lint:
@@ -128,6 +128,21 @@ jobs:
           cache-read-only: 'false'
 
       - run: ./gradlew :app:desktopApp:jar
+
+  # PR の解析結果と比較できるように、main の解析結果を登録する。
+  codeql-analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/codeql-analyze
 
   desktop-startup-check:
     uses: ./.github/workflows/_desktop-startup-check.yml

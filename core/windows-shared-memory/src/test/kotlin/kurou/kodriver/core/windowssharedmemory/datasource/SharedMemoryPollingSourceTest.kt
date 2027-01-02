@@ -40,7 +40,7 @@ class SharedMemoryPollingSourceTest {
             val values = CopyOnWriteArrayList<Int>()
             val job = launch { makeSource(reader).sampledFlow(1L) { it.getInt(0) }.collect { values.add(it) } }
 
-            delay(50)
+            withTimeout(5_000) { while (reader.isOpenCount.get() < 100) delay(1) }
             assertTrue(values.isEmpty())
             assertTrue(!reader.isOpen())
             reader.value = 7
@@ -75,6 +75,27 @@ class SharedMemoryPollingSourceTest {
         }
 
     @Test
+    fun `書き込みと重なったコピーは配信せず次のポーリングで読み直す`() =
+        runBlocking {
+            val reader = FakeSharedMemoryReader(initialOpen = true)
+            val checkCount = AtomicInteger()
+            val source =
+                SharedMemoryPollingSource(
+                    reader = reader,
+                    pollingIntervalMs = { 1L },
+                    reconnectIntervalMs = 1L,
+                    changeKey = { it.getInt(0) },
+                    scope = CoroutineScope(SupervisorJob()),
+                    // 1回目のコピーだけ重なったことにする。
+                    isCopyConsistent = { _, _ -> checkCount.incrementAndGet() > 1 },
+                )
+
+            withTimeout(5_000) { source.bufferFlow.first() }
+
+            assertEquals(2, checkCount.get())
+        }
+
+    @Test
     fun `open 成功後に bufferFlow がバッファを emit する`() =
         runBlocking<Unit> {
             val reader = FakeSharedMemoryReader(initialOpen = true)
@@ -91,7 +112,7 @@ class SharedMemoryPollingSourceTest {
             var emitCount = 0
 
             val job = launch { source.bufferFlow.collect { emitCount++ } }
-            delay(50)
+            withTimeout(5_000) { while (reader.openCount.get() < 100) delay(1) }
             job.cancelAndJoin()
 
             assertTrue(emitCount == 0)
@@ -104,10 +125,10 @@ class SharedMemoryPollingSourceTest {
             val source = makeSource(reader)
 
             val job = launch { source.bufferFlow.collect { } }
-            delay(50)
+            awaitReads(reader, 1)
             job.cancelAndJoin()
             // WhileSubscribed が IO スレッドへ cancellation を伝播するまで待機
-            delay(100)
+            withTimeout(5_000) { while (!reader.closeCalled) delay(1) }
 
             assertTrue(reader.closeCalled)
         }
@@ -414,7 +435,11 @@ private class FakeSharedMemoryReader(
     var readCount = 0
         private set
 
+    val openCount = AtomicInteger()
+    val isOpenCount = AtomicInteger()
+
     override fun open(): Boolean {
+        openCount.incrementAndGet()
         opened = openResult
         return openResult
     }
@@ -428,7 +453,10 @@ private class FakeSharedMemoryReader(
         }
     }
 
-    override fun isOpen(): Boolean = opened
+    override fun isOpen(): Boolean {
+        isOpenCount.incrementAndGet()
+        return opened
+    }
 
     override fun close() {
         closeCalled = true

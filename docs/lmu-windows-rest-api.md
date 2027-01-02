@@ -47,7 +47,7 @@ KoDriver の現行実装は `OpenFileMappingA` / `MapViewOfFile` で `LMU_Data` 
 - **認証**: なし（ローカルの非暗号化 HTTP API）。
 - **HTTP メソッド**: GET/POST/PUT/DELETE が混在するフル REST API。ゲーム内 UI の操作（セットアップ変更・ピットメニュー設定・リプレイ操作等）に使う書き込み系エンドポイントが大半を占める。
 - **API 仕様書**: LMU 実行中に `http://localhost:6397/swagger-schema.json` で OpenAPI 2.0 形式の定義を取得できる（`swagger/index.html` に Swagger UI もある）。**実機（`swagger: "2.0"`）で実測**したところ、全 179 パス中 GET が 79、非 GET（書き込み系）を含むパスが 107 と、[snipem/go-lmu-api](https://github.com/snipem/go-lmu-api) の報告（全 179 パス、非 GET 107）と一致することを確認した。
-- **プッシュ型 API**: 存在しない。WebSocket 等は提供されておらず、すべてステートレスな HTTP ポーリングで取得する。
+- **プッシュ型 API**: REST API（ポート 6397）にはなく、HTTP ポーリングで取得する。これとは別に、ゲーム内 UI 用の WebSocket `ws://127.0.0.1:6398/websocket/ui` があり、[irdashies](https://github.com/tariknz/irdashies) の `src/app/lmu/liveStandings/` が利用している（2026-10-30 追加）。`{"messageType":"SUB","topic":"LiveStandings"}` を送ると全車の情報が届き、共有メモリにはないペナルティの種類（ドライブスルー・ストップ&ゴー・タイム加算）を含む。KoDriver では未使用で、実機未確認。
 - **公式ドキュメント**: Studio 397 による一般公開の公式リファレンスは確認できていない。上記の `swagger-schema.json` が事実上の一次情報源。
 - **レスポンスの `Content-Type`**: 実測した GET エンドポイント（`/rest/sessions/weather` / `/rest/watch/standings` / `/rest/strategy/usage` / `/rest/garage/UIScreen/RepairAndRefuel` / `/rest/sessions/GetGameState` 等）はいずれも `Content-Type: text/plain`（**`charset` パラメータなし**）でレスポンスを返す。ボディの実バイト列は UTF-8 だが `charset` 指定がないため、クライアント側で明示的に UTF-8 としてデコードしないと文字化けする（→ [既知の注意点・落とし穴](#既知の注意点落とし穴)）。
 
@@ -340,6 +340,17 @@ KoDriver の現行実装は `OpenFileMappingA` / `MapViewOfFile` で `LMU_Data` 
 }
 ```
 
+`MultiStintState` の値は、[irdashies](https://github.com/tariknz/irdashies) の `gameState.ts`（2026-12 時点）で次のとおり整理されている（上の実測例の `DRIVING` 以外は実機未確認）。共有メモリの `mInRealtime` はセッション終了後も true のまま残りうるため、同実装は運転中かどうかをこの値で判定している。
+
+| 応答 | 意味 |
+|---|---|
+| `DRIVING` | 運転中 |
+| `END_OF_RACE_GRACE` | チェッカー後、まだ運転中 |
+| `PAUSED` | 乗車したままメニューを開いている |
+| `MONITOR_MENU` | セッション中だが、車両ではなくモニター画面にいる |
+| `{"status":"unavailable", ...}` | LMU は起動しているが、セッション中ではない |
+| HTTP 404 | ゲームに入っていない |
+
 ### `/rest/watch/sessionInfo`
 
 セッション全体のメタ情報。`/rest/watch/standings` の各車両レコードとは異なり、**セッション単位で 1 件のみ**返す。`currentEventTime`/`endEventTime`/`startEventTime`/`maxTime` は `timeOfDay`（時刻）とは別系統の「セッション開始からの経過時間・残り時間」を表す値と推測される（実測値は `currentEventTime: 323.4`, `startEventTime: 5.0`, `maxTime: 8100.0` で、いずれも数百〜数千秒オーダーの小さい値であり、`timeOfDay`（約 29115 秒 = 1 日の時刻相当）とスケールが異なる）。`sectorFlag` は 3 要素（セクターごとのフラッグ状態、実測は全て `"UNKNOWN"`）。
@@ -390,7 +401,7 @@ KoDriver の現行実装は `OpenFileMappingA` / `MapViewOfFile` で `LMU_Data` 
 
 ### `/rest/strategy/overall` / `/rest/garage/PitMenu/receivePitMenu`
 
-`/rest/strategy/overall` は実測（1 台のみ出走のプラクティスセッション）では **空ボディ（`Content-Length: 0`）** が返り、構造を確認できなかった。複数台出走時や特定のセッションフェーズでのみデータを返す可能性がある。`/rest/garage/PitMenu/receivePitMenu` は `RepairAndRefuel.pitMenu.pitMenu` と同様、ピットメニュー全項目（選択肢一覧込み）を返す構造で、情報量が大きいため詳細な構造把握は見送った。
+`/rest/strategy/overall` は実測（1 台のみ出走のプラクティスセッション）では **空ボディ（`Content-Length: 0`）** が返り、構造を確認できなかった。複数台出走時や特定のセッションフェーズでのみデータを返す可能性がある。`/rest/garage/PitMenu/receivePitMenu` は `RepairAndRefuel.pitMenu.pitMenu` と同様、ピットメニュー全項目（選択肢一覧込み）を返す構造で、情報量が大きいため詳細な構造把握は見送った。TinyPedal の実装では、`RepairAndRefuel` と違い**トップレベルがそのまま項目の配列**になっている。
 
 ### `/rest/garage/tireinfo`
 
@@ -446,6 +457,7 @@ GET エンドポイントの全数実測結果と、非 GET（書き込み系）
 - **書き込み系は使わない方針が無難**: CrewChief はピットメニュー設定（燃料/リペア選択）に POST 系エンドポイントを使っているとの言及があるが、KoDriver は読み取り専用アプリであるため、意図せずゲーム状態を変更しないよう **GET 専用の利用に限定すべき**。
 - **書き込み系エンドポイントの実機呼び出し試行時に LMU がクラッシュした事例あり**: 本調査で非 GET 系エンドポイント（[一覧](lmu-windows-rest-api-endpoint-survey.md#非-get書き込み系エンドポイント一覧)参照）をブラウザの `fetch` で呼び出そうとしたところ、CORS 制約によりリクエストの大半が `TypeError: Failed to fetch` でブロックされたにもかかわらず、その直後に LMU 本体がクラッシュする事象が発生した。リクエストが実際に LMU へ到達していたかどうかは確認できておらず、書き込み系の実行との因果関係は特定できていないが、**書き込み系エンドポイントを不用意に呼び出すことに対しては、通常のリバースエンジニアリング一般のリスクに加えてアプリケーションクラッシュの実例が伴った**という事実として記録しておく。KoDriver の実装で書き込み系エンドポイントを利用することは想定していないが、追加調査を行う場合は保存中のデータがない状態で行う、事前にセーブする等の対策を推奨する。
 - **ポーリング頻度**: 1〜5Hz 程度でキャッシュしながらポーリングすることが推奨されている（ゲーム側・API サーバーへの負荷軽減のため）。共有メモリ（100ms/約10回/秒相当）と比べてはるかに低頻度が前提。
+- **`RepairAndRefuel` の代替エンドポイント**: [TinyPedal](https://github.com/TinyPedal/TinyPedal) は 2026-12-23 の変更（`da591ff`、2.54.0 より後）で、車両ダメージ・ブレーキ摩耗・VE 上限の取得先を `RepairAndRefuel` から `/rest/garage/UIScreen/DriverHandOffStintEnd`（`wearables`・`fuelInfo` を同じキーで参照）へ、給油設定を `/rest/garage/PitMenu/receivePitMenu` へ切り替えた。変更理由は書かれていないが、同プロジェクトの過去の変更履歴には「`RepairAndRefuel` を高い頻度で読むと、ゲーム内 MFD のピットメニューがちらつくことがある」とある。KoDriver はブレーキ摩耗に `RepairAndRefuel` を使っている。`DriverHandOffStintEnd` は本調査の[全数実測](lmu-windows-rest-api-endpoint-survey.md)の一覧になく、実機未確認。
 - **バージョン依存**: 公式ドキュメントがなく非公式リバースエンジニアリングに頼っているため、LMU のアップデートでエンドポイントやレスポンス構造が変わる可能性がある（v1.3.3 前後で挙動が変化したという報告あり）。
 
 ---
@@ -487,5 +499,7 @@ GET エンドポイントの全数実測結果と、非 GET（書き込み系）
 |---|---|
 | [snipem/go-lmu-api](https://github.com/snipem/go-lmu-api) | `swagger-schema.json` から Go 構造体を推論生成するサードパーティツール。全エンドポイント一覧の把握に利用 |
 | [Alexander-Gro/race-engineer `docs/03-LMU-INTEGRATION.md`](https://github.com/Alexander-Gro/race-engineer/blob/main/docs/03-LMU-INTEGRATION.md) | 共有メモリと REST API の使い分け・落とし穴に関する実運用知見 |
+| [TinyPedal/TinyPedal `tinypedal/adapter/lmu_restapi.py`](https://github.com/TinyPedal/TinyPedal/blob/master/tinypedal/adapter/lmu_restapi.py) | 使用エンドポイント・キー・取得間隔の実例 |
+| [tariknz/irdashies `src/app/lmu/`](https://github.com/tariknz/irdashies/tree/main/src/app/lmu) | `GetGameState` の値の整理と、UI 用 WebSocket の利用例 |
 | [thecrewchief.org フォーラム](https://thecrewchief.org/archive/index.php/t-38.html) | CrewChief における LMU REST API 利用に関する言及 |
 | [news.racecontrol.gg の関連記事](https://news.racecontrol.gg/general-tips/le-mans-ultimate-working-with-crew-chief/) | CrewChief × LMU 連携の解説記事 |

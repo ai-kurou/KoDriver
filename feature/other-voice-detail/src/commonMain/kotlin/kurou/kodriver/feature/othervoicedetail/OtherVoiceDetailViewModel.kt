@@ -2,8 +2,6 @@ package kurou.kodriver.feature.othervoicedetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -11,8 +9,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.TextToSpeechVoice
+import kurou.kodriver.domain.preview.PreviewJobController
 import kurou.kodriver.domain.runCapturingErrors
 import kurou.kodriver.domain.runCapturingErrorsOrNull
 import kurou.kodriver.domain.usecase.GetAvailableVoicesUseCase
@@ -28,9 +26,7 @@ internal class OtherVoiceDetailViewModel(
     private val speakText: SpeakTextUseCase,
     private val observeSoundVolume: ObserveSoundVolumeUseCase,
 ) : ViewModel() {
-    private val previewingVoiceId = MutableStateFlow<String?>(null)
-    private var previewJob: Job? = null
-    private var previewRequest = 0
+    private val previewController = PreviewJobController<String?>(viewModelScope, idle = null)
     private val refreshTrigger = MutableStateFlow(0)
 
     val uiState: StateFlow<OtherVoiceDetailUiState> =
@@ -38,7 +34,7 @@ internal class OtherVoiceDetailViewModel(
             refreshTrigger = refreshTrigger,
             loadVoices = ::loadVoices,
             savedVoiceId = observeVoice(),
-            previewingVoiceId = previewingVoiceId,
+            previewingVoiceId = previewController.state,
         ).uiState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OtherVoiceDetailUiState())
 
     /** 取得に失敗しても取得完了（空の一覧）として扱い、「再読み込み」から再試行できるようにする。 */
@@ -55,34 +51,17 @@ internal class OtherVoiceDetailViewModel(
         voiceId: String,
         text: String,
     ) {
-        val stopPreview = previewingVoiceId.value == voiceId
-        val request = ++previewRequest
-        previewJob?.cancel()
-        previewingVoiceId.update { null }
-        if (stopPreview) return
-        previewJob =
-            viewModelScope.launch {
-                try {
-                    val volume = observeSoundVolume().first()
-                    if (volume <= 0) return@launch
-                    previewingVoiceId.update { voiceId }
-                    speakText(text, volume = volume, voiceId = voiceId)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    captureError(e)
-                    // 試聴に失敗しても画面の操作を続けられるようにする。
-                } finally {
-                    if (previewRequest == request) previewingVoiceId.update { null }
-                }
-            }
+        previewController.toggle(active = voiceId) { activate ->
+            val volume = observeSoundVolume().first()
+            if (volume <= 0) return@toggle
+            activate()
+            speakText(text, volume = volume, voiceId = voiceId)
+        }
     }
 
     /** 再生中または開始待ちの試聴を止める。 */
     fun onPreviewStopped() {
-        previewRequest++
-        previewJob?.cancel()
-        previewingVoiceId.update { null }
+        previewController.stop()
     }
 
     fun onRetryClicked() {

@@ -29,7 +29,7 @@ class DetermineIracingWindowsEngineWarningReadoutUseCaseTest {
     }
 
     @Test
-    fun `項目全体や個別の警告が無効なら返さない`() {
+    fun `項目全体が無効なら返さない`() {
         assertEquals(
             emptyList(),
             useCase.determineEngineWarning(
@@ -38,15 +38,28 @@ class DetermineIracingWindowsEngineWarningReadoutUseCaseTest {
                 mapOf(IracingWindowsReadoutItemKey.EngineWarning.Root to false),
             ),
         )
-        val disabled: Map<ReadoutItemKey, Boolean> =
-            rootEnabled +
-                mapOf(
-                    IracingWindowsReadoutItemKey.EngineWarning.WaterTemperature to false,
-                    IracingWindowsReadoutItemKey.EngineWarning.OilTemperature to false,
-                )
-        assertEquals(
-            listOf(IracingWindowsEngineWarningType.FUEL_PRESSURE, IracingWindowsEngineWarningType.OIL_PRESSURE),
-            useCase.determineEngineWarning(none, all, disabled).map { it.warning },
-        )
+    }
+
+    @Test
+    fun `個別のスイッチを無効にするとその警告だけを返さない`() {
+        val cases =
+            mapOf(
+                IracingWindowsReadoutItemKey.EngineWarning.WaterTemperature to
+                    IracingWindowsEngineWarningType.WATER_TEMPERATURE,
+                IracingWindowsReadoutItemKey.EngineWarning.FuelPressure to
+                    IracingWindowsEngineWarningType.FUEL_PRESSURE,
+                IracingWindowsReadoutItemKey.EngineWarning.OilPressure to
+                    IracingWindowsEngineWarningType.OIL_PRESSURE,
+                IracingWindowsReadoutItemKey.EngineWarning.OilTemperature to
+                    IracingWindowsEngineWarningType.OIL_TEMPERATURE,
+            )
+        assertEquals(IracingWindowsEngineWarningType.entries.toSet(), cases.values.toSet())
+        cases.forEach { (itemKey, type) ->
+            assertEquals(
+                IracingWindowsEngineWarningType.entries - type,
+                useCase.determineEngineWarning(none, all, rootEnabled + (itemKey to false)).map { it.warning },
+                type.name,
+            )
+        }
     }
 }

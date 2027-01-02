@@ -2,7 +2,6 @@ package kurou.kodriver.feature.othervolumedetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,10 +13,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.engine.LmuWindowsMyBestLap
 import kurou.kodriver.domain.launchCapturingErrors
+import kurou.kodriver.domain.preview.PreviewJobController
 import kurou.kodriver.domain.runCapturingErrors
 import kurou.kodriver.domain.usecase.GetDeviceVolumeUseCase
 import kurou.kodriver.domain.usecase.ObserveLowVolumeWarningEnabledUseCase
@@ -48,10 +46,8 @@ internal class OtherVolumeDetailViewModel(
     private val lowVolumeWarningEnabledUseCases: LowVolumeWarningEnabledUseCases,
     private val speakText: SpeakTextUseCase,
 ) : ViewModel() {
-    private val isPreviewing = MutableStateFlow(false)
-    private var previewJob: Job? = null
+    private val previewController = PreviewJobController(viewModelScope, idle = false)
     private var saveJob: Job? = null
-    private var previewRequest = 0
 
     private val deviceVolumeRefreshTrigger = MutableStateFlow(0)
 
@@ -67,7 +63,7 @@ internal class OtherVolumeDetailViewModel(
             soundVolume = soundVolumeUseCases.observeSoundVolume(),
             deviceVolumeRefreshTrigger = deviceVolumeRefreshTrigger,
             getDeviceVolume = { deviceVolumeUseCases.getDeviceVolume() },
-            isPreviewing = isPreviewing,
+            isPreviewing = previewController.state,
             lowVolumeWarningEnabled = lowVolumeWarningEnabledUseCases.observeLowVolumeWarningEnabled(),
         ).uiState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OtherVolumeDetailUiState())
 
@@ -93,44 +89,21 @@ internal class OtherVolumeDetailViewModel(
 
     /** ペインを離れたときに、再生中の試聴を止める。 */
     fun onPreviewStopped() {
-        previewRequest++
-        previewJob?.cancel()
-        isPreviewing.update { false }
+        previewController.stop()
     }
 
     /** 試聴中は停止し、停止中は保存済みの音量・音声・速度で既定文言を読み上げる。 */
     fun onPreviewClicked() {
-        val stopPreview = isPreviewing.value
-        val request = ++previewRequest
-        previewJob?.cancel()
-        isPreviewing.update { false }
-        if (stopPreview) return
         // 保存・音量取得待ちも停止できるよう、要求した時点から試聴中として扱う。
-        isPreviewing.update { true }
-        previewJob =
-            viewModelScope.launch {
-                try {
-                    // 直前のスライダー操作の保存が終わってから、最新の音量で試聴する。
-                    saveJob?.join()
-                    val volume = soundVolumeUseCases.observeSoundVolume().first()
-                    if (volume <= 0) return@launch
-                    // 自己ベスト文言が空欄でも、従来の既定文言で音量を確認できるようにする。
-                    val sample = LmuWindowsMyBestLap(lapTimeMs = PREVIEW_LAP_TIME_MS)
-                    speakText(sample.narratedText, volume = volume)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    captureError(e)
-                    // 試聴に失敗しても画面の操作を続けられるようにする。
-                } finally {
-                    finishPreview(request)
-                }
-            }
-    }
-
-    // 古い試聴の終了で新しい試聴状態を解除しない。
-    private fun finishPreview(request: Int) {
-        if (previewRequest == request) isPreviewing.update { false }
+        previewController.toggle(active = true, activateOnRequest = true) {
+            // 直前のスライダー操作の保存が終わってから、最新の音量で試聴する。
+            saveJob?.join()
+            val volume = soundVolumeUseCases.observeSoundVolume().first()
+            if (volume <= 0) return@toggle
+            // 自己ベスト文言が空欄でも、従来の既定文言で音量を確認できるようにする。
+            val sample = LmuWindowsMyBestLap(lapTimeMs = PREVIEW_LAP_TIME_MS)
+            speakText(sample.narratedText, volume = volume)
+        }
     }
 
     fun onDeviceVolumeChanged(volume: Int) {

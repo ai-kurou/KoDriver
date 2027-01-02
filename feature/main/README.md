@@ -4,7 +4,7 @@ AppScreen の設定・接続状態に加え、端末または KoDriver の音量
 
 音量警告の状態生成は `LowVolumeWarningFlow` が cold Flow として担当し、警告解消時の dismissal リセットと表示状態の合成を行います。`LowVolumeWarningViewModel` は閉じた状態と操作、`viewModelScope`・`SharingStarted.WhileSubscribed(5_000)`・初期値による `stateIn` を管理します。
 
-接続バナーの状態生成は `ConnectionBannerFlow` が担当します。選択中のシミュレーターに応じた LMU / ACE のステータス購読、GT7 のコンソール IP 設定監視と周期的な接続確認を cold Flow として構成します。`ConnectionBannerViewModel` は入力の配線と、`viewModelScope`・`SharingStarted.WhileSubscribed()`・既定の `ConnectionBannerVmUiState` による `stateIn` を担当します。
+接続バナーの状態生成は `ConnectionBannerFlow` が担当します。選択中のシミュレーターに応じた LMU / ACE / ACR / iRacing のステータス購読、GT7 のコンソール IP 設定監視と周期的な接続確認を cold Flow として構成します。`ConnectionBannerViewModel` は入力の配線と、`viewModelScope`・`SharingStarted.WhileSubscribed()`・既定の `ConnectionBannerVmUiState` による `stateIn` を担当します。
 AppScreen の UI 状態の合成は `AppScreenFlow` が cold Flow として担います。共有・初期値・`viewModelScope` での実行は `AppScreenViewModel` が管理します。
 
 手動読み上げのホットキー登録に問題（競合・失敗。`HotkeyRegistrationState.isProblem`）があるセットが、選択中のシミュレーターにあるかは `ManualReadoutHotkeyProblemFlow` が集計し、`AppScreenUiState.manualReadoutHotkeyProblem` として app:shared へ渡します（手動タブのナビ項目に警告バッジを出すため）。手動タブの一覧と対象をそろえるため選択中のシミュレーターだけを見ます。ホットキーも選択中のシミュレーター分だけが OS に登録されるため、他のシミュレーターの競合はそのシミュレーターを選ぶまで分かりません。手動読み上げ非対応のシミュレーターでは出しません。

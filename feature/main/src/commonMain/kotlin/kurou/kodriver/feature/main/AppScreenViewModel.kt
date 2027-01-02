@@ -2,13 +2,16 @@ package kurou.kodriver.feature.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -78,10 +81,16 @@ public class AppScreenViewModel internal constructor(
     public val autoSwitchedSimulatorId: Flow<String> = _autoSwitchedSimulatorId.receiveAsFlow()
 
     init {
-        // シミュレーターのプロセスが起動したら、設定が有効な場合にそのシミュレーターへ自動で切り替える（Windows デスクトップ版のみ起動を検出する）。
+        // シミュレーターのプロセスが起動したら、そのシミュレーターへ自動で切り替える（Windows デスクトップ版のみ起動を検出する）。
+        // 設定が無効な間は起動検知を購読しない。
+        @OptIn(ExperimentalCoroutinesApi::class)
         settingsUseCases
-            .observeLaunchedSimulator()
-            .onEachCapturingErrors { simulator ->
+            .observeAutoSwitchSimulatorEnabled()
+            .distinctUntilChanged()
+            .flatMapLatest { enabled ->
+                if (enabled) settingsUseCases.observeLaunchedSimulator() else emptyFlow()
+            }.onEachCapturingErrors { simulator ->
+                // 前の起動の処理中に届いた分は、設定を OFF にしても残るため、切り替える直前にも確認する。
                 if (settingsUseCases.observeAutoSwitchSimulatorEnabled().first()) {
                     val changed = settingsUseCases.observeSelectedSimulator().first() != simulator
                     settingsUseCases.saveSelectedSimulator(simulator)

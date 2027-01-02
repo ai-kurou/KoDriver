@@ -40,7 +40,7 @@ import kurou.kodriver.core.designsystem.listRowSelectionAnimationSpec
 import kurou.kodriver.core.designsystem.simulatorIcon
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import kurou.kodriver.feature.otherloglist.generated.resources.Res
 import kurou.kodriver.feature.otherloglist.generated.resources.telemetry_log_delete_menu_item
 import kurou.kodriver.feature.otherloglist.generated.resources.telemetry_log_feedback_menu_item
@@ -56,7 +56,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun OtherLogListItem(
-    log: TelemetryLog,
+    log: TelemetryLogSummary,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},

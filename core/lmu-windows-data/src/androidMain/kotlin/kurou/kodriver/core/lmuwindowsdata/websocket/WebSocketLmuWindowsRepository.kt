@@ -4,7 +4,6 @@ import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,6 +26,9 @@ import kurou.kodriver.domain.serverconnection.repository.ServerIpPreferencesRepo
 
 private val emptyFuel =
     LmuWindowsFuelData(currentLiters = LmuWindowsFuelUnit(0.0), capacityLiters = LmuWindowsFuelUnit(0.0))
+
+// 処理が一時的に遅れた購読が値を取りこぼさないために残す件数。
+private const val SUBSCRIBER_BACKLOG_CAPACITY = 64
 
 internal class WebSocketLmuWindowsRepository(
     private val serverIpRepository: ServerIpPreferencesRepository,
@@ -61,8 +63,9 @@ internal class WebSocketLmuWindowsRepository(
             }.shareIn(scope, SharingStarted.WhileSubscribed(), replay = 0)
 
     // 遅い購読が他の購読や燃料の失効を止めないよう、購読ごとのバッファがあふれた場合は古い値から捨てる。
+    // BUFFERED と DROP_OLDEST の組み合わせは容量1になるため、件数を明示する。
     override fun telemetryStream(): Flow<LmuWindowsTelemetryData> =
-        sharedTelemetry.buffer(Channel.BUFFERED, BufferOverflow.DROP_OLDEST)
+        sharedTelemetry.buffer(SUBSCRIBER_BACKLOG_CAPACITY, BufferOverflow.DROP_OLDEST)
 
     override suspend fun isConnected(): Boolean = false
 

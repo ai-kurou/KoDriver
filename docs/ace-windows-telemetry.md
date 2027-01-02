@@ -4,7 +4,7 @@ Assetto Corsa EVO（ACE、Kunos Simulazioni）は、初代 Assetto Corsa / Asset
 
 本ドキュメントは、公式 Steam ガイド（#3707421508）を正典とする 2 つの OSS 実装 — [albertowd/live-telemetry-evo](https://github.com/albertowd/live-telemetry-evo) の `docs/SHARED_MEMORY.md`（実測検証付き）と [dSyncro/acevo-shared-memory](https://github.com/dSyncro/acevo-shared-memory) の `wrapper.hpp`（公式ヘッダの C++ 転記、`static_assert` によるサイズ検証付き）— を突き合わせて作成した。
 
-> **注意（早期アクセス）**: ACE は早期アクセス中であり、共有メモリのレイアウト・フィールド・列挙値は更新で変更される可能性がある。物理ブロックの先頭部（0〜415バイト）は初代 AC の `SPageFilePhysics` と互換だが、それ以降の領域や Graphics ブロックは ACE 独自。Static ブロックの `sm_version` でフォーマットバージョンを検証すること。確認済みの対象バージョン: ACE 0.6.3〜0.10.1（2026-12-15 時点で 0.10.1 が最新。0.10 は 2026-12-09、0.10.1 は 2026-12-11 に公開。0.7 以降のパッチノートに共有メモリ構造の変更なし。0.10 の「SDK」欄は MOD 用 SDK エディタの更新で、共有メモリとは無関係。構造体の最後の変更は 0.6.3 の `car_ids` 追加で、acevo-shared-memory・Simulator-Controller など他実装の定義も同じ）。公式 Steam ガイドの最終更新: 2026-04-17（2026-12-15 時点でも変わっていない）。
+> **注意（早期アクセス）**: ACE は早期アクセス中であり、共有メモリのレイアウト・フィールド・列挙値は更新で変更される可能性がある。物理ブロックの先頭部（0〜415バイト）は初代 AC の `SPageFilePhysics` と互換だが、それ以降の領域や Graphics ブロックは ACE 独自。Static ブロックの `sm_version` でフォーマットバージョンを検証すること。確認済みの対象バージョン: ACE 0.6.3〜0.10.2（2027-01-01 時点で 0.10.2 が最新。0.10 は 2026-12-09、0.10.1 は 2026-12-11、0.10.2 は 2026-12-17 に公開。0.7 以降のパッチノートに共有メモリ構造の変更なし。0.10 の「SDK」欄は MOD 用 SDK エディタの更新で、共有メモリとは無関係。構造体の最後の変更は 0.6.3 の `car_ids` 追加で、acevo-shared-memory・Simulator-Controller など他実装の定義も同じ）。公式 Steam ガイドの最終更新: 2026-04-17（2027-01-01 時点でも変わっていない）。
 
 ---
 
@@ -75,7 +75,7 @@ ACE は `Local\` 名前空間に3つの名前付きファイルマッピング�
 | 256 | float | `kersCharge` | 0–1（充電状態） |
 | 260 | float | `kersInput` | 0–1（ドライバー要求） |
 | 264 | int32 | `autoShifterOn` | 0/1 |
-| 268 | float[2] | `rideHeight` | `[前, 後]`。**単位は車種依存**（m または mm）。`|h| ≥ 1.0` なら mm とみなす自動判定が実用的 |
+| 268 | float[2] | `rideHeight` | `[前, 後]`。**単位は車種依存**（m または mm）。`\|h\| ≥ 1.0` なら mm とみなす自動判定が実用的 |
 | 276 | float | `turboBoost` | bar（相対） |
 | 280 | float | `ballast` | kg |
 | 284 | float | `airDensity` | kg/m³ |
@@ -663,6 +663,7 @@ acevo-shared-memory（公式ヘッダ転記）の定義。早期アクセスの�
 
 - **Windows 専用**: 共有メモリは Windows の `OpenFileMappingA` / `MapViewOfFile` で `Local\acevo_pmf_*` を開く。ゲームと同一マシン上でのみ読み取れる。KoDriver の LMU 共有メモリ読み取り（`:core:lmu-windows-data`）と同じ制約が当てはまる。
 - **マッピング存在確認の罠**: `CreateFileMapping` 系 API（Python の `mmap.mmap(-1, size, tagname=...)` を含む）は、名前が存在しないと**新規作成してしまい**、ゼロ埋めの空マッピングを読み続けることになる。「ゲームが起動済みか」の判定には `OpenFileMapping`（存在しなければ NULL / `ERROR_FILE_NOT_FOUND`）を使うこと。
+- **ポーズ中・セットアップ画面の値**: 0.5（2026-02-12）のパッチノートに「ゲームのポーズ中は共有メモリの値をブレンドする」「セットアップ画面の表示中は共有メモリの出力を止める」とある。ポーズの前後では値が実際の走行状態と一致しない可能性があり、セットアップ画面では `packetId` が進まない可能性がある（影響は実機未確認）。走行中かどうかは `graphics.status` で判定する。
 - **torn read**: 書き込み側と同期しないため、フィールド単位でなくブロック全体をスナップショットしてから読む。順序が重要な用途では `packetId` の連続性を確認する。
 - **AC1 互換プレフィックス**: Physics ブロック先頭 0〜415 バイトは初代 AC の `SPageFilePhysics` と一致するため、既存の AC 用ライブラリで基本的な走行データ（速度・RPM・ギア・入力・タイヤ温度など）を取得できる。
 - **タイヤ温度の単位は ℃**（LMU の Kelvin と異なる）。
@@ -683,4 +684,4 @@ acevo-shared-memory（公式ヘッダ転記）の定義。早期アクセスの�
 | [live-telemetry-evo `sources/ac_evo.py`](https://github.com/albertowd/live-telemetry-evo/blob/develop/src/live_telemetry_evo/sources/ac_evo.py) | Python | 上記リポジトリ内の ctypes 構造体定義（`_pack_=4`）。`docs/SHARED_MEMORY.md` より更新が新しく、オフセットを実行時に算出したい場合はこちらが実質の正 |
 | [dSyncro/acevo-shared-memory](https://github.com/dSyncro/acevo-shared-memory)（[crate](https://lib.rs/crates/acevo-shared-memory)） | OSS (Rust) | 公式ヘッダの C++ 転記（`src/bindings/source/wrapper.hpp`）。全サブ構造体・列挙値の定義と `static_assert` によるサイズ検証を含む |
 | [Live Telemetry Evo（OverTake.gg）](https://www.overtake.gg/downloads/live-telemetry-evo.84121/) | 配布 | 上記オーバーレイの配布ページ |
-| [ACE の Steam ニュース一覧](https://store.steampowered.com/news/app/3058630/) | 公式 | 各アップデートのパッチノート。共有メモリの変更は 0.6 / 0.6.2 / 0.6.3 のノートに記載された（0.7〜0.10.1 には記載なし）。早期アクセス中のため、仕様変更の有無はまずここで確認する |
+| [ACE の Steam ニュース一覧](https://store.steampowered.com/news/app/3058630/) | 公式 | 各アップデートのパッチノート。共有メモリの変更は 0.5 / 0.6 / 0.6.2 / 0.6.3 のノートに記載された（0.7〜0.10.2 には記載なし）。早期アクセス中のため、仕様変更の有無はまずここで確認する |

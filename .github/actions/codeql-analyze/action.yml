@@ -28,4 +28,7 @@ runs:
         pkill -f KotlinCompileDaemon || true
         free -m
 
+    # 未指定だとカテゴリがワークフロー名から作られ、PR と main の解析結果が比較されないため固定する。
     - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      with:
+        category: /language:java-kotlin

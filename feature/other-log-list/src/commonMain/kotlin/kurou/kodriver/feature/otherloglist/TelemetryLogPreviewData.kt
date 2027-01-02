@@ -6,11 +6,11 @@ import kurou.kodriver.domain.model.LmuWindowsReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
 import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NarrationSource
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 
-private val previewAceWindowsTelemetryLogs: List<TelemetryLog> =
+private val previewAceWindowsTelemetryLogs: List<TelemetryLogSummary> =
     listOf(
-        TelemetryLog(
+        TelemetryLogSummary(
             id = 3,
             createdAt = 1_840_000,
             simulator = Simulator.AceWindows,
@@ -18,13 +18,12 @@ private val previewAceWindowsTelemetryLogs: List<TelemetryLog> =
             narratedText = "燃料残量警告",
             narrationOutcome = NarrationOutcome.QUEUED,
             narrationSource = NarrationSource.MANUAL,
-            telemetryJson = """{"remainingFuelLiters":8.2}""",
         ),
     )
 
-private val previewLmuWindowsTelemetryLogs: List<TelemetryLog> =
+private val previewLmuWindowsTelemetryLogs: List<TelemetryLogSummary> =
     listOf(
-        TelemetryLog(
+        TelemetryLogSummary(
             id = 2,
             createdAt = 1_820_000,
             simulator = Simulator.LmuWindows,
@@ -32,9 +31,8 @@ private val previewLmuWindowsTelemetryLogs: List<TelemetryLog> =
             narratedText = "イエローフラッグ",
             narrationOutcome = NarrationOutcome.INTERRUPTED,
             narrationSource = NarrationSource.AUTO,
-            telemetryJson = """{"flag":"green","sector1":"clear","sector2":"clear","sector3":"clear"}""",
         ),
-        TelemetryLog(
+        TelemetryLogSummary(
             id = 4,
             createdAt = 1_810_000,
             simulator = Simulator.LmuWindows,
@@ -42,13 +40,12 @@ private val previewLmuWindowsTelemetryLogs: List<TelemetryLog> =
             narratedText = "カーレフト",
             narrationOutcome = NarrationOutcome.SKIPPED,
             narrationSource = NarrationSource.AUTO,
-            telemetryJson = """{"left":true,"right":false}""",
         ),
     )
 
-private val previewGt7Ps5TelemetryLogs: List<TelemetryLog> =
+private val previewGt7Ps5TelemetryLogs: List<TelemetryLogSummary> =
     listOf(
-        TelemetryLog(
+        TelemetryLogSummary(
             id = 1,
             createdAt = 1_800_000,
             simulator = Simulator.Gt7Ps5,
@@ -56,7 +53,6 @@ private val previewGt7Ps5TelemetryLogs: List<TelemetryLog> =
             narratedText = "燃料は残り約3周",
             narrationOutcome = NarrationOutcome.SPOKEN,
             narrationSource = NarrationSource.AUTO,
-            telemetryJson = """{"remainingFuelLaps":3.6,"fuelPercent":18.2}""",
         ),
     )
 

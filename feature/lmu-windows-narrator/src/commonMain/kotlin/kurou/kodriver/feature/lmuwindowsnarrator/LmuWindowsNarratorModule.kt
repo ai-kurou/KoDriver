@@ -68,6 +68,7 @@ import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproach
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedDurationUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedLeftReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase
+import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleApproachUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleClassBrakeTemperatureHighThresholdUseCase
 import kurou.kodriver.domain.lmuwindows.usecase.ObserveLmuWindowsVehicleClassBrakeWearLowThresholdUseCase
@@ -273,6 +274,7 @@ public val lmuWindowsNarratorModule: Module =
         factory(named(Simulator.LmuWindows.id)) {
             ObserveLmuWindowsVehicleApproachSustainedRightReadoutTextUseCase(get())
         }
+        factory { ObserveLmuWindowsVehicleApproachThreeWideReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsPitTimingTyreWearReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsPitTimingFuelReadoutTextUseCase(get()) }
         factory(named(Simulator.LmuWindows.id)) { ObserveLmuWindowsPitTimingFuelImminentReadoutTextUseCase(get()) }
@@ -309,6 +311,7 @@ public val lmuWindowsNarratorModule: Module =
                                 startRight = get(named(Simulator.LmuWindows.id)),
                                 sustainedLeft = get(named(Simulator.LmuWindows.id)),
                                 sustainedRight = get(named(Simulator.LmuWindows.id)),
+                                threeWide = get(),
                             ),
                         pitTiming =
                             LmuWindowsPitTimingReadoutTextUseCases(

@@ -41,6 +41,11 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: build/reports/kover/report.xml
 
+      # 失敗テスト名を annotation に出す（夜間調査はジョブログを読まず、annotation から不安定テストを特定する）
+      - name: Annotate failed tests
+        if: failure()
+        run: python3 -I scripts/unit-test-failure-annotations.py
+
       # テストが失敗した場合のみ、失敗詳細を含む JUnit XML を成果物として残す（flaky テストの原因調査用）
       - name: Upload test results on failure
         if: failure()

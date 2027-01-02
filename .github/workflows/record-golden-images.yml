@@ -21,7 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          # 記録と適用の基準を揃え、途中でブランチが進んでもパッチを適用できるようにする
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - uses: ./.github/actions/setup-screenshot
@@ -32,12 +33,20 @@ jobs:
         continue-on-error: true
         run: ./gradlew recordRoborazziJvmTests --continue
 
-      - name: Upload JVM snapshots
+      - name: Create JVM snapshots patch
+        if: always()
+        run: |
+          find . -path "*/jvmTest/snapshots/*.png" -not -path "*/build/*" -print0 | xargs -0 -r git add
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/jvm.patch"
+
+      - name: Upload JVM snapshots patch
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: jvm-snapshots
-          path: "**/jvmTest/snapshots/*.png"
+          name: golden-patch-jvm
+          path: ${{ runner.temp }}/jvm.patch
+          overwrite: true
+          retention-days: 1
           if-no-files-found: ignore
 
   record-android:
@@ -48,7 +57,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          # 記録と適用の基準を揃え、途中でブランチが進んでもパッチを適用できるようにする
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - uses: ./.github/actions/setup-screenshot
@@ -59,12 +69,20 @@ jobs:
         continue-on-error: true
         run: ./gradlew recordRoborazziAndroidHostTests --continue
 
-      - name: Upload Android snapshots
+      - name: Create Android snapshots patch
+        if: always()
+        run: |
+          find . -path "*/androidHostTest/snapshots/*.png" -not -path "*/build/*" -print0 | xargs -0 -r git add
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/android.patch"
+
+      - name: Upload Android snapshots patch
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-snapshots
-          path: "**/androidHostTest/snapshots/*.png"
+          name: golden-patch-android
+          path: ${{ runner.temp }}/android.patch
+          overwrite: true
+          retention-days: 1
           if-no-files-found: ignore
 
   commit:
@@ -78,27 +96,44 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          token: ${{ secrets.GH_PAT }}
+          # 記録と適用の基準を揃え、途中でブランチが進んでもパッチを適用できるようにする
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
 
-      - name: Download JVM snapshots
+      # パッチは PR のコードを実行したジョブが生成したものなので、ワークスペース外に展開する
+      - name: Download snapshot patches
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: jvm-snapshots
-
-      - name: Download Android snapshots
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: android-snapshots
+          pattern: golden-patch-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/patches
 
       - name: Commit updated golden images
         env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
           TARGET_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
+          shopt -s nullglob
+          for patch in "$RUNNER_TEMP"/patches/*.patch; do
+            # 適用先を golden 画像に限る
+            if [ -s "$patch" ]; then
+              git apply --index --include="*/jvmTest/snapshots/*.png" --include="*/androidHostTest/snapshots/*.png" "$patch"
+            fi
+          done
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          find . \( -path "*/jvmTest/snapshots/*.png" -o -path "*/androidHostTest/snapshots/*.png" \) \
-            -not -path "*/build/*" -print0 | xargs -0 -r git add
-          git diff --staged --quiet || git commit -m "chore: update golden images"
-          git pull --rebase origin "$TARGET_REF"
-          git push origin "HEAD:$TARGET_REF"
+          auth="Authorization: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          if git diff --staged --quiet; then
+            echo "No golden image changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: update golden images"
+          # 記録中に同じ画像が更新されていた場合は、今回記録した画像を優先する
+          for attempt in 1 2 3; do
+            git -c "http.https://github.com/.extraheader=$auth" pull --rebase -X theirs origin "$TARGET_REF"
+            git -c "http.https://github.com/.extraheader=$auth" push origin "HEAD:$TARGET_REF" && break
+            if [ "$attempt" = "3" ]; then
+              exit 1
+            fi
+            sleep 5
+          done

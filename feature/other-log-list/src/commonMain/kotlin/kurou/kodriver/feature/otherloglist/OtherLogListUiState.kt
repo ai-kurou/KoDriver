@@ -1,13 +1,13 @@
 package kurou.kodriver.feature.otherloglist
 
 import kurou.kodriver.domain.model.Simulator
-import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 
 /**
  * TelemetryLogList 画面の表示状態。
  */
 internal data class OtherLogListUiState(
-    val logs: List<TelemetryLog> = emptyList(),
+    val logs: List<TelemetryLogSummary> = emptyList(),
     val selectedLogId: Long? = null,
     val selectedSimulator: Simulator? = null,
     val pendingDeleteLogId: Long? = null,

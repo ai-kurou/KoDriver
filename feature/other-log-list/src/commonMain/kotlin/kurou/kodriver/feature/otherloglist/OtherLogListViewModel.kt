@@ -19,7 +19,7 @@ import kurou.kodriver.domain.usecase.ObserveSelectedSimulatorUseCase
  * TelemetryLogList 画面の状態管理とユーザー操作を扱う ViewModel。
  */
 internal class OtherLogListViewModel internal constructor(
-    observeSortedTelemetryLogs: ObserveSortedTelemetryLogsUseCase,
+    observeSelectedSimulatorTelemetryLogs: ObserveSelectedSimulatorTelemetryLogsUseCase,
     observeSelectedSimulator: ObserveSelectedSimulatorUseCase,
     private val deleteTelemetryLog: DeleteTelemetryLogUseCase,
 ) : ViewModel() {
@@ -38,7 +38,7 @@ internal class OtherLogListViewModel internal constructor(
 
     val uiState: StateFlow<OtherLogListUiState> =
         OtherLogListFlow(
-            logs = observeSortedTelemetryLogs(),
+            logs = observeSelectedSimulatorTelemetryLogs(),
             selectedLogId = _selectedLogId,
             deleteState = _deleteState,
             pendingDeleteLogId = _pendingDeleteLogId,

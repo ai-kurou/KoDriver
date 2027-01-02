@@ -10,13 +10,14 @@ import kurou.kodriver.domain.telemetrylog.model.NarrationOutcome
 import kurou.kodriver.domain.telemetrylog.model.NewTelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLog
 import kurou.kodriver.domain.telemetrylog.model.TelemetryLogDetail
+import kurou.kodriver.domain.telemetrylog.model.TelemetryLogSummary
 import kurou.kodriver.domain.telemetrylog.repository.TelemetryLogRepository
 
 internal class TelemetryLogRepositoryImpl(
     private val dao: TelemetryLogDao,
 ) : TelemetryLogRepository {
-    override fun observeTelemetryLogs(): Flow<List<TelemetryLog>> =
-        dao.observeTelemetryLogs().map { logs -> logs.mapNotNull { it.toDomain() } }
+    override fun observeTelemetryLogs(simulator: Simulator): Flow<List<TelemetryLogSummary>> =
+        dao.observeTelemetryLogs(simulator.id).map { logs -> logs.mapNotNull { it.toDomain() } }
 
     override fun observeLatestNarratedTelemetryLog(): Flow<TelemetryLog?> =
         dao.observeLatestNarratedTelemetryLog(NarrationOutcome.SKIPPED.id).map { it?.toDomain() }

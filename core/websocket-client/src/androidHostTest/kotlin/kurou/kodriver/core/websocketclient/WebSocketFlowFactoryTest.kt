@@ -2,16 +2,20 @@
 
 package kurou.kodriver.core.websocketclient
 
+import io.ktor.client.plugins.HttpSend
+import io.ktor.client.plugins.plugin
 import io.ktor.client.plugins.websocket.webSocket
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.SerializationException
 import okhttp3.Response
 import okhttp3.WebSocket
@@ -36,11 +40,10 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class WebSocketFlowFactoryTest {
-    private lateinit var server: MockWebServer
+    private var server = MockWebServer()
 
     @BeforeTest
     fun setUp() {
-        server = MockWebServer()
         server.start()
     }
 
@@ -422,11 +425,16 @@ class WebSocketFlowFactoryTest {
         }
 
     @Test
-    fun `接続自体が例外を投げてもクラッシュせずリトライを継続する`() =
+    fun `接続を拒否されてもクラッシュせずリトライを継続する`() =
         runTest {
             val unusedPort = server.port
             server.shutdown()
             val client = createWebSocketHttpClient()
+            val attempts = MutableStateFlow(0)
+            client.plugin(HttpSend).intercept { request ->
+                attempts.update { it + 1 }
+                execute(request)
+            }
             var emitted = false
             val capturedExceptions = mutableListOf<Throwable>()
 
@@ -442,7 +450,9 @@ class WebSocketFlowFactoryTest {
                             captureException = { capturedExceptions += it },
                         ).collect { emitted = true }
                 }
-            withContext(Dispatchers.Default) { delay(300) }
+            withContext(Dispatchers.Default) {
+                withTimeout(5_000) { attempts.first { it >= 3 } }
+            }
             job.cancel()
             job.join()
 
