@@ -1,12 +1,12 @@
 // unit-test と screenshot verify の二重実行を避けるための除外プロパティ
 val excludeScreenshotTests = providers.gradleProperty("excludeScreenshotTests").orNull == "true"
 
-// record / verify の判定は、実行が決まったタスクをもとに行う
+// record / verify の判定は、実行が決まったタスクをもとに行う。他のプロジェクトにモードが及ばないよう、このプロジェクトのタスクだけを見る
 gradle.taskGraph.whenReady {
-    val scheduledTaskNames = allTasks.mapTo(mutableSetOf()) { it.name }
-    allTasks
+    val projectTasks = allTasks.filter { it.project == project }
+    val scheduledTaskNames = projectTasks.mapTo(mutableSetOf()) { it.name }
+    projectTasks
         .filterIsInstance<Test>()
-        .filter { it.project == project }
         .forEach { it.configureRoborazzi(scheduledTaskNames, excludeScreenshotTests) }
 }
 
