@@ -75,6 +75,7 @@ import kurou.kodriver.core.designsystem.shouldShowGt7Ps5PcAudioHint
 import kurou.kodriver.domain.manualreadout.util.isManualReadoutHotkeySupported
 import kurou.kodriver.domain.model.ReadoutItemKeyRegistry
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.displayNumberAt
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.Res
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_add_set
 import kurou.kodriver.feature.manualreadoutlist.generated.resources.manual_readout_list_empty_title
@@ -193,7 +194,7 @@ internal fun ManualReadoutListPaneContent(
                         ) {
                             item(key = HEADER_KEY, span = { GridItemSpan(maxLineSpan) }) { header(Modifier) }
                             itemsIndexed(uiState.sets, key = { _, set -> set.id }) { index, set ->
-                                val setNumber = set.number.takeIf { it > 0 } ?: (index + 1)
+                                val setNumber = uiState.sets.displayNumberAt(index)
                                 ManualReadoutSetEntry(
                                     animate = additionBaseline?.let { set.id !in it } == true,
                                     setId = set.id,
@@ -322,7 +323,7 @@ internal fun ManualReadoutListPaneContent(
                                                 ),
                                     ) {
                                         ManualReadoutSetRow(
-                                            setNumber = set.number.takeIf { it > 0 } ?: (index + 1),
+                                            setNumber = sets.displayNumberAt(index),
                                             simulator = simulator,
                                             set = set,
                                             isSelected = set.id == uiState.selectedSetId,

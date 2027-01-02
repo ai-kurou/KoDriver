@@ -20,6 +20,8 @@ import kurou.kodriver.domain.model.ManualReadoutHotkeyModifiers
 import kurou.kodriver.domain.model.ManualReadoutSet
 import kurou.kodriver.domain.model.ReadoutItemKey
 import kurou.kodriver.domain.model.Simulator
+import kurou.kodriver.domain.model.displayNumberAt
+import kurou.kodriver.domain.model.hasHotkey
 import kurou.kodriver.domain.model.isHotkeyVirtualKeyCode
 import kurou.kodriver.domain.model.normalizeReadoutCustomText
 import kurou.kodriver.domain.model.takeManualReadoutSetName
@@ -118,24 +120,14 @@ internal class ManualReadoutSetDetailViewModel(
     }
 
     private fun mutateItems(transform: (List<String>) -> List<String>) {
-        viewModelScope.launchCapturingErrors {
-            mutationMutex.withLock {
-                if (deleted.value) return@withLock
-                val set = observeSets().first().find { it.id == setId } ?: return@withLock
-                val keys = transform(set.itemKeys)
-                if (keys != set.itemKeys) updateSet(set.copy(itemKeys = keys))
-            }
+        mutateSet { _, set ->
+            val keys = transform(set.itemKeys)
+            if (keys != set.itemKeys) updateSet(set.copy(itemKeys = keys))
         }
     }
 
     fun updateName(name: String) {
-        viewModelScope.launchCapturingErrors {
-            mutationMutex.withLock {
-                if (deleted.value) return@withLock
-                val set = observeSets().first().find { it.id == setId } ?: return@withLock
-                updateSet(set.copy(name = name.trim().takeManualReadoutSetName()))
-            }
-        }
+        mutateSet { _, set -> updateSet(set.copy(name = name.trim().takeManualReadoutSetName())) }
     }
 
     fun updateItemText(
@@ -143,49 +135,35 @@ internal class ManualReadoutSetDetailViewModel(
         text: String,
     ) {
         if (itemKey !in availableItemKeys) return
-        viewModelScope.launchCapturingErrors {
-            mutationMutex.withLock {
-                if (deleted.value) return@withLock
-                val set = observeSets().first().find { it.id == setId } ?: return@withLock
-                val normalizedText = text.normalizeReadoutCustomText()
-                updateSet(set.copy(itemTexts = set.itemTexts + (itemKey to normalizedText)))
-            }
+        mutateSet { _, set ->
+            val normalizedText = text.normalizeReadoutCustomText()
+            updateSet(set.copy(itemTexts = set.itemTexts + (itemKey to normalizedText)))
         }
     }
 
     fun assignHotkey(virtualKeyCode: Int) {
         if (!isHotkeyVirtualKeyCode(virtualKeyCode)) return
-        viewModelScope.launchCapturingErrors {
-            mutationMutex.withLock {
-                if (deleted.value) return@withLock
-                val sets = observeSets().first()
-                val set = sets.find { it.id == setId } ?: return@withLock
-                if (set.hotkeyVirtualKeyCode == virtualKeyCode) {
-                    hotkeyConflict.update { null }
-                    return@withLock
-                }
-                val conflict = findConflict(sets, virtualKeyCode, set.hotkeyModifiers)
-                if (conflict == null) updateSet(set.copy(hotkeyVirtualKeyCode = virtualKeyCode))
-                hotkeyConflict.update { conflict }
+        mutateSet { sets, set ->
+            if (set.hotkeyVirtualKeyCode == virtualKeyCode) {
+                hotkeyConflict.update { null }
+                return@mutateSet
             }
+            val conflict = findConflict(sets, virtualKeyCode, set.hotkeyModifiers)
+            if (conflict == null) updateSet(set.copy(hotkeyVirtualKeyCode = virtualKeyCode))
+            hotkeyConflict.update { conflict }
         }
     }
 
     fun selectHotkeyModifiers(modifiers: ManualReadoutHotkeyModifiers) {
-        viewModelScope.launchCapturingErrors {
-            mutationMutex.withLock {
-                if (deleted.value) return@withLock
-                val sets = observeSets().first()
-                val set = sets.find { it.id == setId } ?: return@withLock
-                if (set.hotkeyModifiers == modifiers) {
-                    hotkeyConflict.update { null }
-                    return@withLock
-                }
-                val key = set.hotkeyVirtualKeyCode
-                val conflict = key?.let { findConflict(sets, it, modifiers) }
-                if (conflict == null) updateSet(set.copy(hotkeyModifiers = modifiers))
-                hotkeyConflict.update { conflict }
+        mutateSet { sets, set ->
+            if (set.hotkeyModifiers == modifiers) {
+                hotkeyConflict.update { null }
+                return@mutateSet
             }
+            val key = set.hotkeyVirtualKeyCode
+            val conflict = key?.let { findConflict(sets, it, modifiers) }
+            if (conflict == null) updateSet(set.copy(hotkeyModifiers = modifiers))
+            hotkeyConflict.update { conflict }
         }
     }
 
@@ -199,18 +177,11 @@ internal class ManualReadoutSetDetailViewModel(
         if (wakeWord.virtualKeyCode == virtualKeyCode && wakeWord.modifiers == modifiers) {
             return ManualReadoutHotkeyConflict.WakeWord
         }
-        val index =
-            sets.indexOfFirst {
-                it.id != setId && it.hotkeyVirtualKeyCode == virtualKeyCode && it.hotkeyModifiers == modifiers
-            }
+        val index = sets.indexOfFirst { it.id != setId && it.hasHotkey(virtualKeyCode, modifiers) }
         return if (index < 0) {
             null
         } else {
-            ManualReadoutHotkeyConflict.OtherSet(
-                simulator,
-                sets[index].number.takeIf { it > 0 } ?: (index + 1),
-                sets[index].name,
-            )
+            ManualReadoutHotkeyConflict.OtherSet(simulator, sets.displayNumberAt(index), sets[index].name)
         }
     }
 
@@ -219,12 +190,20 @@ internal class ManualReadoutSetDetailViewModel(
     }
 
     fun clearHotkey() {
+        mutateSet { _, set ->
+            updateSet(set.copy(hotkeyVirtualKeyCode = null))
+            hotkeyConflict.update { null }
+        }
+    }
+
+    // 削除後や対象のセットがない場合は何もしない。[transform] にはロック内で読んだ全セットと対象セットを渡す。
+    private fun mutateSet(transform: suspend (sets: List<ManualReadoutSet>, set: ManualReadoutSet) -> Unit) {
         viewModelScope.launchCapturingErrors {
             mutationMutex.withLock {
                 if (deleted.value) return@withLock
-                val set = observeSets().first().find { it.id == setId } ?: return@withLock
-                updateSet(set.copy(hotkeyVirtualKeyCode = null))
-                hotkeyConflict.update { null }
+                val sets = observeSets().first()
+                val set = sets.find { it.id == setId } ?: return@withLock
+                transform(sets, set)
             }
         }
     }
