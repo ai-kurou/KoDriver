@@ -68,7 +68,7 @@
 - 夜間調査バッチ（旧 `nightly-todo.yml`）: ローカル Mac の launchd が `scripts/nightly-todo-local.sh` を毎日 JST 4:03 に実行する（手動実行は `launchctl kickstart gui/$(id -u)/local.kodriver.nightly-todo` または `./scripts/nightly-todo-local.sh`）。
   - 実行の流れ: `origin/main` の専用ワークツリー（`.claude/worktrees/nightly-todo-run`、終了時に削除）で、`docs/nightly-todo-list.md` の毎晩の全項目と当日の曜日ローテーションの調査を Claude Code CLI に依頼し、必要な Issue をラベルなしで起票する。
   - CLI の権限: `--permission-mode dontAsk`。`--setting-sources project` と `--strict-mcp-config` で、実行 Mac のユーザー設定・ローカル設定（`.claude/settings.local.json`）と claude.ai コネクタを読み込まない。Edit/Write/RemoteTrigger/CronCreate/SendMessage は禁止。
-  - 許可する Bash: `gh issue list/view`、`gh pr list/view`、`gh run list`、`scripts/gh-readonly-api.sh`（Actions の実行履歴と security-advisories を GET で取得するラッパー。`gh api` は書き込みもできるため直接は許可しない）。水曜のみ `./gradlew detekt` と `./gradlew ktlintCheck` を追加で許可する。
+  - 許可する Bash: `gh issue list/view`、`gh pr list/view`、`gh run list`、`scripts/gh-readonly-api.sh`（Actions の実行履歴・check-runs の annotation・security-advisories を GET で取得するラッパー。ジョブログは取得できない。`unit-test / run` ジョブの失敗テスト名は `_unit-test.yml` が `scripts/unit-test-failure-annotations.py` で annotation に出す。`gh api` は書き込みもできるため直接は許可しない）。水曜のみ `./gradlew detekt` と `./gradlew ktlintCheck` を追加で許可する。
   - 火曜は Claude 呼び出しの前に `./gradlew koverXmlReport` を実行し、Claude は `build/reports/kover/report.xml` を読むだけにする。
   - Qiita の記事一覧は Claude 呼び出しの前にスクリプトが `curl` と `jq` で取得し、`build/nightly-todo/qiita.tsv` として渡す（取得に失敗したキーワードはファイルに「取得不可」と記録して続行する）。
   - Issue 起票: Claude に `gh issue create` を実行させない。`--output-format json --json-schema` で得た構造化出力の `issues` をもとにスクリプトが1件ずつ起票する。CLI 終了コード・エラー・結果欠落・blocked を検出した場合や、調査中にファイルが変更された場合は起票しない。外部サイト・フィードの取得失敗は「取得不可」として記録し、残りの調査が完了すれば completed として扱う。

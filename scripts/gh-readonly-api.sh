@@ -15,7 +15,15 @@ endpoint="$1"
 shift
 
 pattern='^repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(actions/runs|security-advisories)(/[A-Za-z0-9_-]+)*([?][A-Za-z0-9_.=&-]*)?$'
-[[ "${endpoint}" =~ ${pattern} ]] || reject "許可していないエンドポイントです: ${endpoint}"
+# 失敗テスト名を読むため、ジョブ（check-run）の annotation だけは追加で許可する。ジョブログは許可しない。
+annotations_pattern='^repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/check-runs/[0-9]+/annotations([?][A-Za-z0-9_.=&-]*)?$'
+printf '%s' "${endpoint}" | grep -Eq -e "${pattern}" -e "${annotations_pattern}" || reject "許可していないエンドポイントです: ${endpoint}"
+# grep は行単位で判定するため、改行を含む値は先に拒否する。
+[[ "${endpoint}" != *$'\n'* ]] || reject "許可していないエンドポイントです。"
+# actions/runs 配下にもログ取得（.../logs）があるため、ログは明示的に拒否する。
+case "${endpoint}" in
+  */logs | */logs/* | */logs\?*) reject "ログの取得は許可していません: ${endpoint}" ;;
+esac
 [[ "${endpoint}" != *..* ]] || reject "許可していないエンドポイントです: ${endpoint}"
 
 args=(--method GET "${endpoint}")
