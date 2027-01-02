@@ -6,7 +6,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
@@ -41,8 +40,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class WebSocketLmuWindowsRepositoryTest {
-    private lateinit var server: MockWebServer
-    private lateinit var fakeIpRepository: FakeServerIpPreferencesRepositoryForTelemetry
+    private val server = MockWebServer()
+    private val fakeIpRepository = FakeServerIpPreferencesRepositoryForTelemetry(null)
 
     private val telemetryResponses = LinkedBlockingQueue<MockResponse>()
     private val openedSockets = CopyOnWriteArrayList<WebSocket>()
@@ -53,7 +52,6 @@ class WebSocketLmuWindowsRepositoryTest {
 
     @BeforeTest
     fun setUp() {
-        server = MockWebServer()
         server.dispatcher =
             object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse =
@@ -68,7 +66,6 @@ class WebSocketLmuWindowsRepositoryTest {
                     }
             }
         server.start()
-        fakeIpRepository = FakeServerIpPreferencesRepositoryForTelemetry(null)
     }
 
     @AfterTest
@@ -261,13 +258,16 @@ class WebSocketLmuWindowsRepositoryTest {
         }
 
     @Test
-    fun `処理が止まった購読があっても他の購読は受信を続ける`() =
+    fun `処理が止まった購読があっても他の購読は受信を続け止まった購読も直近の値を取りこぼさない`() =
         runTest {
             telemetryResponses.add(socketCapturingResponse())
             fakeIpRepository.setIp("127.0.0.1")
             val repository = buildRepository()
             val stalledStarted = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val stalledReceived = Channel<Long>(Channel.UNLIMITED)
             val activeLatest = MutableStateFlow(0L)
+            val values = (1..32).map { 1000L + it }
 
             withContext(Dispatchers.IO) {
                 withTimeout(10_000) {
@@ -275,23 +275,33 @@ class WebSocketLmuWindowsRepositoryTest {
                         launch {
                             repository.telemetryStream().collect {
                                 stalledStarted.complete(Unit)
-                                awaitCancellation()
+                                release.await()
+                                stalledReceived.send(it.timestampMs)
                             }
                         }
                     val active =
                         launch {
-                            repository.telemetryStream().collect { telemetry ->
-                                activeLatest.update { telemetry.timestampMs }
-                            }
+                            repository.telemetryStream().collect { value -> activeLatest.update { value.timestampMs } }
                         }
                     val socket = openedSocketChannel.receive()
                     while (!stalledStarted.isCompleted || activeLatest.value == 0L) {
                         socket.send(TELEMETRY_JSON)
                         delay(50)
                     }
+                    // 止まった購読のバッファがあふれる量を流しても、他の購読は受信を続ける。
                     repeat(500) { socket.send(TELEMETRY_JSON) }
-                    socket.send(TELEMETRY_JSON.replace("123456", "999999"))
-                    activeLatest.first { it == 999999L }
+                    socket.send(TELEMETRY_JSON.replace("123456", "999"))
+                    activeLatest.first { it == 999L }
+                    values.forEach { socket.send(TELEMETRY_JSON.replace("123456", "$it")) }
+                    activeLatest.first { it == values.last() }
+                    release.complete(Unit)
+                    val resumed =
+                        buildList {
+                            while (lastOrNull() != values.last()) {
+                                add(stalledReceived.receive())
+                            }
+                        }
+                    assertEquals(values, resumed.filter { it in values })
                     stalled.cancelAndJoin()
                     active.cancelAndJoin()
                 }
