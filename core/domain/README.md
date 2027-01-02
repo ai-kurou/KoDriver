@@ -32,6 +32,8 @@ GT7の燃料残り周回数・燃料残量・タイヤ温度・自己ベスト�
 `ReadoutSpeechEventPreviewHelper` は同じ判定を使用し、LMUのタイヤ摩耗・ブレーキ温度・車両損傷の詳細ViewModelから受け取ったイベントを `PlaySpeechEventUseCase` へ渡す。
 文言の置換とイベント生成は各ViewModelが担当し、イベント経由の開始音・TTS再生を維持する。
 
+`PreviewJobController` は、試聴の開始・再押しでの停止・試聴中の状態を共通化する。`ReadoutTextPreviewHelper` と、開始音を鳴らさないその他タブの音声系5画面が使う。
+
 ## ACEフラッグの読み上げ文言設定
 
 `AceWindowsFlagReadoutTextPreferencesRepository` は `AceWindowsFlagReadoutTextKey` を指定する

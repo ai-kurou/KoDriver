@@ -8,14 +8,10 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +25,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withContext
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.repository.DeviceVolumeRepository
 import kurou.kodriver.domain.repository.LowVolumeWarningEnabledPreferencesRepository
@@ -442,84 +437,6 @@ class OtherVolumeDetailViewModelTest {
             verify(exactly = 2) { soundVolumeRepository.volume() }
             coVerify(exactly = 0) { speakText("自己ベストラップ更新 1分23秒456", volume = 80) }
             confirmVerified(soundVolumeRepository, speakText)
-        }
-
-    @Test
-    fun `停止した古い試聴の遅延失敗が新しい試聴状態を解除しない`() =
-        runTest {
-            every { soundVolumeRepository.volume() } returns volumeFlow
-            every { warningEnabledRepository.observeLowVolumeWarningEnabled() } returns MutableStateFlow(true)
-            coEvery { deviceVolumeRepository.getVolume() } returns 60
-            val oldFinished = CompletableDeferred<Unit>()
-            var count = 0
-            coEvery { speakText("自己ベストラップ更新 1分23秒456", volume = 80) } coAnswers {
-                if (++count == 1) {
-                    withContext(NonCancellable) { oldFinished.await() }
-                    throw IOException("遅延した失敗")
-                } else {
-                    awaitCancellation()
-                }
-            }
-            val viewModel = createViewModel()
-            viewModel.uiState.launchIn(backgroundScope)
-            viewModel.onPreviewClicked()
-            viewModel.onPreviewClicked()
-            viewModel.onPreviewClicked()
-            oldFinished.complete(Unit)
-            runCurrent()
-            assertTrue(viewModel.uiState.first().isPreviewing)
-            viewModel.onPreviewStopped()
-            coVerify(exactly = 2) { speakText("自己ベストラップ更新 1分23秒456", volume = 80) }
-            confirmVerified(speakText)
-        }
-
-    @Test
-    fun `試聴のキャンセル例外を再スローして停止状態へ戻る`() =
-        runTest {
-            every { soundVolumeRepository.volume() } returns volumeFlow
-            every { warningEnabledRepository.observeLowVolumeWarningEnabled() } returns MutableStateFlow(true)
-            coEvery { deviceVolumeRepository.getVolume() } returns 60
-            val cancelled = CancellationException("キャンセル")
-            var completion: Throwable? = null
-            coEvery { speakText("自己ベストラップ更新 1分23秒456", volume = 80) } coAnswers {
-                currentCoroutineContext()[Job]!!.invokeOnCompletion { completion = it }
-                throw cancelled
-            }
-            val viewModel = createViewModel()
-            viewModel.onPreviewClicked()
-            assertEquals(cancelled, completion)
-            assertFalse(viewModel.uiState.first().isPreviewing)
-            coVerify(exactly = 1) { speakText("自己ベストラップ更新 1分23秒456", volume = 80) }
-            confirmVerified(speakText)
-        }
-
-    @Test
-    fun `古い試聴の終了が新しい試聴の状態を解除しない`() =
-        runTest {
-            every { soundVolumeRepository.volume() } returns volumeFlow
-            every { warningEnabledRepository.observeLowVolumeWarningEnabled() } returns MutableStateFlow(true)
-            coEvery { deviceVolumeRepository.getVolume() } returns 60
-            val oldFinished = CompletableDeferred<Unit>()
-            var count = 0
-            coEvery { speakText("自己ベストラップ更新 1分23秒456", volume = 80) } coAnswers {
-                if (++count == 1) {
-                    // 外部処理がキャンセルに協調せず、停止後に正常終了する状況を再現する。
-                    withContext(NonCancellable) { oldFinished.await() }
-                } else {
-                    awaitCancellation()
-                }
-            }
-            val viewModel = createViewModel()
-            viewModel.uiState.launchIn(backgroundScope)
-            viewModel.onPreviewClicked()
-            viewModel.onPreviewStopped()
-            viewModel.onPreviewClicked()
-            oldFinished.complete(Unit)
-            runCurrent()
-            assertTrue(viewModel.uiState.first().isPreviewing)
-            viewModel.onPreviewStopped()
-            coVerify(exactly = 2) { speakText("自己ベストラップ更新 1分23秒456", volume = 80) }
-            confirmVerified(speakText)
         }
 
     @Test

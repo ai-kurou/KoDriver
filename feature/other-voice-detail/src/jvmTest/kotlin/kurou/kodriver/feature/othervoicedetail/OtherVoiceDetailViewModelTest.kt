@@ -44,7 +44,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -244,29 +243,6 @@ class OtherVoiceDetailViewModelTest {
             } finally {
                 unmockkStatic(errorCapture)
             }
-        }
-
-    @Test
-    fun `試聴のキャンセルは通常の失敗として扱わない`() =
-        runTest {
-            every { voicePreferencesRepository.voiceId() } returns flowOf(VOICE_ID_UNSPECIFIED)
-            every { observeSoundVolume() } returns flowOf(42)
-            val cancellation = CancellationException("キャンセル")
-            var completionCause: Throwable? = null
-            coEvery { speakText("試聴", volume = 42, voiceId = voice.id) } coAnswers {
-                currentCoroutineContext()[Job]!!.invokeOnCompletion { completionCause = it }
-                throw cancellation
-            }
-            val viewModel = createViewModel()
-
-            viewModel.onPreviewClicked(voice.id, "試聴")
-            runCurrent()
-
-            assertSame(cancellation, completionCause)
-            verify(exactly = 1) { voicePreferencesRepository.voiceId() }
-            verify(exactly = 1) { observeSoundVolume() }
-            coVerify(exactly = 1) { speakText("試聴", volume = 42, voiceId = voice.id) }
-            confirmVerified(voicePreferencesRepository, observeSoundVolume, speakText)
         }
 
     @Test

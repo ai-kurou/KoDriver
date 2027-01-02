@@ -9,10 +9,8 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import io.mockk.verify
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +21,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withContext
 import kurou.kodriver.domain.captureError
 import kurou.kodriver.domain.model.AndroidAudioUsage
 import kurou.kodriver.domain.repository.AndroidAudioUsagePreferencesRepository
@@ -184,41 +181,6 @@ class OtherAndroidAudioUsageDetailViewModelTest {
                 verify(exactly = 2) { observeSoundVolume() }
                 coVerify(exactly = 1) { speakText("試聴文", volume = 80, audioUsage = AndroidAudioUsage.ALARM) }
                 coVerify(exactly = 1) { speakText("試聴文", volume = 80, audioUsage = AndroidAudioUsage.MEDIA) }
-                verify(exactly = 1) { repository.observeAndroidAudioUsage() }
-                confirmVerified(repository, speakText, observeSoundVolume)
-            } finally {
-                viewModel.viewModelScope.cancel()
-            }
-        }
-
-    @Test
-    fun `古い再生の遅延終了で新しい用途の状態を消さない`() =
-        runTest {
-            every { repository.observeAndroidAudioUsage() } returns usageFlow
-            val oldFinish = CompletableDeferred<Unit>()
-            val newFinish = CompletableDeferred<Unit>()
-            every { observeSoundVolume() } returns MutableStateFlow(80)
-            coEvery { speakText("古い", volume = 80, audioUsage = AndroidAudioUsage.ALARM) } coAnswers {
-                withContext(NonCancellable) { oldFinish.await() }
-            }
-            coEvery { speakText("新しい", volume = 80, audioUsage = AndroidAudioUsage.MEDIA) } coAnswers
-                { newFinish.await() }
-            val viewModel = createViewModel()
-            viewModel.uiState.launchIn(backgroundScope)
-            try {
-                viewModel.onPreviewClicked(AndroidAudioUsage.ALARM, "古い")
-                runCurrent()
-                viewModel.onPreviewClicked(AndroidAudioUsage.MEDIA, "新しい")
-                runCurrent()
-                oldFinish.complete(Unit)
-                runCurrent()
-                assertEquals(AndroidAudioUsage.MEDIA, viewModel.uiState.value.previewingUsage)
-                newFinish.complete(Unit)
-                runCurrent()
-                assertEquals(null, viewModel.uiState.value.previewingUsage)
-                verify(exactly = 2) { observeSoundVolume() }
-                coVerify(exactly = 1) { speakText("古い", volume = 80, audioUsage = AndroidAudioUsage.ALARM) }
-                coVerify(exactly = 1) { speakText("新しい", volume = 80, audioUsage = AndroidAudioUsage.MEDIA) }
                 verify(exactly = 1) { repository.observeAndroidAudioUsage() }
                 confirmVerified(repository, speakText, observeSoundVolume)
             } finally {
