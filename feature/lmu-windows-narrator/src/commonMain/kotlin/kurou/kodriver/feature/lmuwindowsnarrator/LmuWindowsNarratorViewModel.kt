@@ -14,8 +14,6 @@ import kurou.kodriver.domain.engine.ReadoutTextEvent
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorReadoutDecision
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorReadoutSettings
 import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsNarratorState
-import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingItemState
-import kurou.kodriver.domain.lmuwindows.usecase.LmuWindowsPitTimingLapGateState
 import kurou.kodriver.domain.lmuwindows.usecase.TyreTemperatureReadoutInput
 import kurou.kodriver.domain.manualreadout.usecase.mergeManualReadoutRequests
 import kurou.kodriver.domain.model.ManualReadoutSet
@@ -351,14 +349,8 @@ internal class LmuWindowsNarratorViewModel(
 
     private fun resetLatestTelemetry() {
         latestTelemetry.reset()
-        // LMU の選択解除で消費量と自動警告の評価状態を破棄して別セッションへ持ち越さない。
-        narratorState =
-            narratorState.copy(
-                pitTimingVirtualEnergy = LmuWindowsPitTimingItemState(),
-                pitTimingTyreWear = LmuWindowsPitTimingItemState(),
-                pitTimingFuel = LmuWindowsPitTimingItemState(),
-                pitTimingLapGate = LmuWindowsPitTimingLapGateState(),
-            )
+        // LMU の選択解除で自動読み上げの判定状態を破棄して別セッションへ持ち越さない。
+        narratorState = LmuWindowsNarratorState()
     }
 
     private val virtualEnergyFlow =

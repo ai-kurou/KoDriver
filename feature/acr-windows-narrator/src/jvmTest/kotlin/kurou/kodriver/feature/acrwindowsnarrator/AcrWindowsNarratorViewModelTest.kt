@@ -834,6 +834,47 @@ class AcrWindowsNarratorViewModelTest {
             confirmVerified(ttsEngine, telemetryLogRepository)
         }
 
+    @Test
+    fun `ACR以外へ切り替えて戻ると過熱の判定状態を取り直す`() =
+        runTest {
+            val event = AcrWindowsBrakeOverheat(700, WheelIndex.entries.first(), resolvedText = "過熱")
+            stubPreferences()
+            every { ttsEngine.speak(event, true, false, true) } returns Unit
+            val jsons = mutableListOf<String>()
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
+                )
+            } answers {
+                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
+            }
+            simulator.value = Simulator.AcrWindows
+            createViewModel(readoutText = { "過熱" })
+
+            vehicles.emit(vehicle(700f))
+            simulator.value = Simulator.LmuWindows
+            runCurrent()
+            simulator.value = Simulator.AcrWindows
+            runCurrent()
+            vehicles.emit(vehicle(700f))
+            runCurrent()
+
+            verify(exactly = 2) { ttsEngine.speak(event, true, false, true) }
+            assertEquals(2, jsons.size)
+            confirmVerified(ttsEngine)
+        }
+
     private fun stubPreferences() {
         val root = AcrWindowsReadoutItemKey.BrakeTemperature.Root
         val acrId = Simulator.AcrWindows.id

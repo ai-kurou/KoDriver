@@ -1263,6 +1263,52 @@ class Gt7Ps5NarratorViewModelTest {
         }
 
     @Test
+    fun `GT7以外へ切り替えて戻るとタイヤ過熱の判定状態を取り直す`() =
+        runTest(testDispatcher) {
+            val selected = MutableStateFlow<Simulator>(Simulator.Gt7Ps5)
+            val spokenTexts = mutableListOf<SpeechEvent>()
+            val ttsEngine = mockTts(spokenTexts)
+            stubReadoutDefaults(orderOverride = listOf(Gt7Ps5ReadoutItemKey.TyreTemperature.Root))
+            every { simulatorPreferencesRepository.selectedSimulator() } returns selected
+            every {
+                autoReadoutPreferencesRepository.observeAutoReadoutEnabledStates(Simulator.LmuWindows.id)
+            } returns MutableStateFlow(emptyMap())
+            every {
+                autoReadoutPreferencesRepository.observeAutoReadoutOrder(Simulator.LmuWindows.id)
+            } returns MutableStateFlow(emptyList())
+            val channel = Channel<Gt7Ps5TelemetryData>(Channel.UNLIMITED)
+            val viewModel = createViewModel(channel, ttsEngine)
+            val hot =
+                gt7Telemetry(
+                    tyreTemperature =
+                        Gt7Ps5TyreTemperatureData(
+                            CelsiusReading(0f),
+                            CelsiusReading(95f),
+                            CelsiusReading(107.5f),
+                            CelsiusReading(98f),
+                        ),
+                )
+            try {
+                runCurrent()
+                channel.send(hot)
+                runCurrent()
+                selected.value = Simulator.LmuWindows
+                runCurrent()
+                selected.value = Simulator.Gt7Ps5
+                runCurrent()
+                channel.send(hot)
+                runCurrent()
+
+                val event = Gt7Ps5TyreOverheat(108, WheelIndex.REAR_LEFT, "タイヤ過熱")
+                assertEquals(2, spokenTexts.size, spokenTexts.toString())
+                assertEquals(event.celsius, (spokenTexts.last() as Gt7Ps5TyreOverheat).celsius)
+            } finally {
+                viewModel.viewModelScope.cancel()
+                channel.close()
+            }
+        }
+
+    @Test
     fun `燃料残り周回数が無効のときは読み上げない`() =
         runTest(testDispatcher) {
             val channel = Channel<Gt7Ps5TelemetryData>(Channel.UNLIMITED)

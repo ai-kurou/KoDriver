@@ -187,7 +187,13 @@ internal class AcrWindowsNarratorViewModel(
         selectedSimulator
             .flatMapLatest { simulator ->
                 latestVehicle = null
-                if (simulator != Simulator.AcrWindows) emptyFlow() else brakeTemperatureUseCases.observeVehicle()
+                // ACR の選択解除で自動読み上げの判定状態を破棄して別セッションへ持ち越さない。
+                if (simulator != Simulator.AcrWindows) {
+                    narratorState = AcrWindowsNarratorState()
+                    emptyFlow()
+                } else {
+                    brakeTemperatureUseCases.observeVehicle()
+                }
             }.onEachCapturingErrors { vehicle ->
                 val state = narratorState
                 val settings = currentSettings()
@@ -218,12 +224,6 @@ internal class AcrWindowsNarratorViewModel(
         selectedSimulator
             .flatMapLatest { simulator ->
                 // 再び ACR を選んだとき、離れる前の進捗を基準にしない。
-                narratorState =
-                    narratorState.copy(
-                        remainingDistanceAnnounced = false,
-                        previousDistanceTraveledMeters = null,
-                        announcedStageProgressFraction = 0f,
-                    )
                 eventProcessor.resetStageProgress()
                 latestStageProgress = null
                 if (simulator != Simulator.AcrWindows) {
