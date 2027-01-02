@@ -29,7 +29,7 @@
 
   | ジョブ | 内容 | 呼び出し先 |
   | --- | --- | --- |
-  | `detekt-ktlint` | `./gradlew detekt ktlintCheck --continue`（detekt と ktlint） | `_gradle-check.yml` |
+  | `detekt-ktlint` | `./gradlew detekt ktlintCheck :build-logic:ktlintCheck --continue`（detekt と ktlint。`build-logic` は `includeBuild` のため ktlint を別途指定する） | `_gradle-check.yml` |
   | `module-graph-assert` | `./gradlew assertModuleGraph assertArchitectureDocModuleList`（モジュールグラフと `docs/architecture.md` のモジュール一覧） | `_gradle-check.yml` |
   | `android-lint` | `./gradlew :app:androidApp:lintDebug lintAndroidMain --continue` | `_gradle-check.yml` |
   | `build-logic-test` | `./gradlew :build-logic:test`（`build-logic` のユニットテスト） | `_gradle-check.yml` |
@@ -53,7 +53,7 @@
   - PR のコードで Gradle を実行するジョブ（`generate-module-graph`・スクリーンショット verify・`record-golden-images.yml` の record）には `GH_PAT` を渡さない。同じランナーでは git hooks や git の設定を書き換えて後続の手順から PAT を読めるため、`GH_PAT` で push する処理は別ジョブ（`update-module-graph`・verify ワークフローの `commit`・`record-golden-images.yml` の `commit`）に分ける。差分はパッチ（artifact）で受け渡し、`git apply --include` で適用先をモジュール図・`README.md`・golden 画像に限る。両ジョブはワークフロー開始時の SHA をチェックアウトし、コミット後に `pull --rebase` してから push する（途中でブランチが進んでも、コミットジョブを再実行しても失敗しないようにするため）。
 - `record-golden-images.yml`: スクリーンショットテストのゴールデン画像を手動で記録するワークフロー。`workflow_dispatch` での手動実行、または PR に `record-golden-images` ラベルを付けたときに起動し、Desktop（`recordRoborazziJvmTests`）と Android（`recordRoborazziAndroidHostTests`）の画像を記録する。記録に失敗したモジュールがあっても、記録できたモジュール分の画像はアップロード・コミットする
 - `on-main-merge.yml`: main へのマージ時に実行。detekt・ktlint・Android lint（`:app:androidApp:lintDebug` と、ライブラリモジュールの `lintAndroidMain`。`on-pull-request.yml` も同じ）・モジュールグラフ検証・モジュール一覧と `docs/architecture.md` の一致確認（`module-graph-assert` ジョブ）・ユニットテスト（Codecov へアップロード）・Desktop と Android のスクリーンショット verify・Android デバッグビルド・Windows 上のデスクトップアプリ JAR ビルド・デスクトップ版の起動確認（`_desktop-startup-check.yml`）を実行する。
-  - detekt と ktlint（コードスタイル）は `detekt-ktlint` ジョブ（`./gradlew detekt ktlintCheck --continue`）でまとめて検証する。
+  - detekt と ktlint（コードスタイル）は `detekt-ktlint` ジョブ（`./gradlew detekt ktlintCheck :build-logic:ktlintCheck --continue`）でまとめて検証する。
   - `cache-warmup` ジョブは Linux の Gradle キャッシュを保存する専用ジョブ（`timeout-minutes: 130`。超過するとキャッシュが保存されないため、各ステップにも上限を付ける）で、静的解析・ユニットテスト・スクリーンショット verify・Android のデバッグ・リリースビルドと計装テストのビルド・デスクトップ JAR・Dokka をまとめて実行する。ここで実行しない処理の依存とビルドキャッシュは再利用されないため、CI の Linux ジョブで実行する処理を追加したら、このジョブにも追加する。
   - `codeql-analyze` ジョブは、PR の解析結果と比較できるように `main` の解析結果を登録する（PR と同じ `.github/actions/codeql-analyze` を使い、Gradle キャッシュは復元のみ）。比較できるように、解析カテゴリは同アクションで `/language:java-kotlin` に固定している。
   - `dokka-pages` ジョブは Dokka（`./gradlew :dokkaGenerate`）で API ドキュメントを生成し、GitHub Pages（`github-pages` environment）へ自動デプロイする。ドキュメント本体（`docs/api/`）はコミットせず、CI 実行のたびに再生成する。
