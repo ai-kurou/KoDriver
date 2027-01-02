@@ -1853,7 +1853,6 @@ class AceWindowsNarratorViewModelTest {
             every {
                 autoReadoutPreferencesRepository.observeAutoReadoutOrder(Simulator.LmuWindows.id)
             } returns MutableStateFlow(emptyList())
-            val jsons = mutableListOf<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     match {
@@ -1869,9 +1868,7 @@ class AceWindowsNarratorViewModelTest {
                             )
                     },
                 )
-            } answers {
-                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
-            }
+            } just Runs
             createViewModel(
                 fuelChannel = Channel(Channel.UNLIMITED),
                 ttsEngine = ttsEngine,
@@ -1893,7 +1890,23 @@ class AceWindowsNarratorViewModelTest {
                 ),
                 spokenTexts,
             )
-            assertEquals(2, jsons.size)
+            coVerify(exactly = 2) {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                0L,
+                                Simulator.AceWindows,
+                                AceWindowsReadoutItemKey.FfbClipping.Root,
+                                "FFBクリッピング",
+                                NarrationOutcome.QUEUED,
+                                NarrationSource.AUTO,
+                                it.telemetryJson,
+                            )
+                    },
+                )
+            }
+            confirmVerified(telemetryLogRepository)
         }
 
     @Test

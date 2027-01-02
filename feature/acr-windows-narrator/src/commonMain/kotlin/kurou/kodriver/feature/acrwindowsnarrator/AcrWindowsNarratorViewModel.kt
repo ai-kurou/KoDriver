@@ -181,40 +181,42 @@ internal class AcrWindowsNarratorViewModel(
     // 手動読み上げの残り距離に使う最新のステージ進捗と受信時刻。ACR を離れたら破棄する。
     private var latestStageProgress: Pair<AcrWindowsStageProgressData, Long>? = null
 
+    // シミュレーターの切り替えで処理中・処理待ちの車両データも取り消せるよう、判定と読み上げは flatMapLatest の内側で行う。
     // 参照しないが、初期化時に購読を開始するために保持している。ACR 非選択時はテレメトリを購読しない。
     @Suppress("UnusedPrivateProperty")
     private val vehicleJob =
         selectedSimulator
             .flatMapLatest { simulator ->
                 latestVehicle = null
-                // ACR の選択解除で自動読み上げの判定状態を破棄して別セッションへ持ち越さない。
                 if (simulator != Simulator.AcrWindows) {
+                    // ACR の選択解除で自動読み上げの判定状態を破棄して別セッションへ持ち越さない。
                     narratorState = AcrWindowsNarratorState()
                     emptyFlow()
                 } else {
-                    brakeTemperatureUseCases.observeVehicle()
+                    brakeTemperatureUseCases.observeVehicle().onEachCapturingErrors { vehicle ->
+                        val state = narratorState
+                        val settings = currentSettings()
+                        val brakeDecision =
+                            brakeTemperatureUseCases.determineReadout.determineBrakeTemperatureOverheat(
+                                state,
+                                vehicle,
+                                settings,
+                            )
+                        val tyreDecision =
+                            tyrePressureUseCases.determineReadout
+                                .determineTyrePressure(brakeDecision.state, vehicle, settings)
+                        val decision = tyreDecision.copy(events = brakeDecision.events + tyreDecision.events)
+                        narratorState = decision.state
+                        val observedAtMs = currentTimeMs()
+                        latestVehicle = vehicle to observedAtMs
+                        eventProcessor.processVehicle(
+                            vehicle = vehicle,
+                            run = AcrWindowsReadoutRun(state, settings, decision, observedAtMs),
+                            autoReadoutOrder = autoReadoutOrder.value,
+                            queueEnabledStates = queueEnabledStates.value,
+                        )
+                    }
                 }
-            }.onEachCapturingErrors { vehicle ->
-                val state = narratorState
-                val settings = currentSettings()
-                val brakeDecision =
-                    brakeTemperatureUseCases.determineReadout.determineBrakeTemperatureOverheat(
-                        state,
-                        vehicle,
-                        settings,
-                    )
-                val tyreDecision =
-                    tyrePressureUseCases.determineReadout.determineTyrePressure(brakeDecision.state, vehicle, settings)
-                val decision = tyreDecision.copy(events = brakeDecision.events + tyreDecision.events)
-                narratorState = decision.state
-                val observedAtMs = currentTimeMs()
-                latestVehicle = vehicle to observedAtMs
-                eventProcessor.processVehicle(
-                    vehicle = vehicle,
-                    run = AcrWindowsReadoutRun(state, settings, decision, observedAtMs),
-                    autoReadoutOrder = autoReadoutOrder.value,
-                    queueEnabledStates = queueEnabledStates.value,
-                )
             }.launchIn(viewModelScope)
 
     // ステージ進捗は車両データとは別のストリームで届くため、残り距離はここで判定する。ACR 非選択時は購読しない。

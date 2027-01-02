@@ -7,11 +7,13 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifySequence
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -840,7 +842,6 @@ class AcrWindowsNarratorViewModelTest {
             val event = AcrWindowsBrakeOverheat(700, WheelIndex.entries.first(), resolvedText = "過熱")
             stubPreferences()
             every { ttsEngine.speak(event, true, false, true) } returns Unit
-            val jsons = mutableListOf<String>()
             coEvery {
                 telemetryLogRepository.saveTelemetryLog(
                     match {
@@ -856,9 +857,7 @@ class AcrWindowsNarratorViewModelTest {
                             )
                     },
                 )
-            } answers {
-                jsons.add(firstArg<NewTelemetryLog>().telemetryJson)
-            }
+            } returns Unit
             simulator.value = Simulator.AcrWindows
             createViewModel(readoutText = { "過熱" })
 
@@ -871,8 +870,91 @@ class AcrWindowsNarratorViewModelTest {
             runCurrent()
 
             verify(exactly = 2) { ttsEngine.speak(event, true, false, true) }
-            assertEquals(2, jsons.size)
-            confirmVerified(ttsEngine)
+            coVerify(exactly = 2) {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
+        }
+
+    @Test
+    fun `ACRの選択を外すと処理待ちの車両データは判定しない`() =
+        runTest {
+            val event = AcrWindowsBrakeOverheat(700, WheelIndex.entries.first(), resolvedText = "過熱")
+            stubPreferences()
+            val spokenWhileSelected = mutableListOf<Simulator>()
+            every { ttsEngine.speak(event, true, false, true) } answers {
+                spokenWhileSelected += simulator.value
+            }
+            coEvery {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
+                )
+            } returns Unit
+            val gate = CompletableDeferred<Unit>()
+            simulator.value = Simulator.AcrWindows
+            createViewModel(readoutText = {
+                gate.await()
+                "過熱"
+            })
+
+            // 1件目の本文解決を止めている間に、次の車両データを処理待ちにして ACR の選択を外す。
+            vehicles.emit(vehicle(700f))
+            val queued = launch { vehicles.emit(vehicle(700f)) }
+            runCurrent()
+            simulator.value = Simulator.LmuWindows
+            runCurrent()
+            gate.complete(Unit)
+            runCurrent()
+            queued.join()
+            simulator.value = Simulator.AcrWindows
+            runCurrent()
+            vehicles.emit(vehicle(700f))
+            runCurrent()
+
+            // 戻った後の車両データだけを読み上げる。
+            assertEquals(listOf<Simulator>(Simulator.AcrWindows), spokenWhileSelected)
+            verify(exactly = 1) { ttsEngine.speak(event, true, false, true) }
+            coVerify(exactly = 1) {
+                telemetryLogRepository.saveTelemetryLog(
+                    match {
+                        it ==
+                            NewTelemetryLog(
+                                createdAt = 1000L,
+                                simulator = Simulator.AcrWindows,
+                                readoutItemKey = AcrWindowsReadoutItemKey.BrakeTemperature.Root,
+                                narratedText = "過熱",
+                                narrationOutcome = NarrationOutcome.QUEUED,
+                                narrationSource = NarrationSource.AUTO,
+                                telemetryJson = it.telemetryJson,
+                            )
+                    },
+                )
+            }
+            confirmVerified(ttsEngine, telemetryLogRepository)
         }
 
     private fun stubPreferences() {
