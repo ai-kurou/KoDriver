@@ -40,8 +40,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class WebSocketLmuWindowsRepositoryTest {
-    private lateinit var server: MockWebServer
-    private lateinit var fakeIpRepository: FakeServerIpPreferencesRepositoryForTelemetry
+    private val server = MockWebServer()
+    private val fakeIpRepository = FakeServerIpPreferencesRepositoryForTelemetry(null)
 
     private val telemetryResponses = LinkedBlockingQueue<MockResponse>()
     private val openedSockets = CopyOnWriteArrayList<WebSocket>()
@@ -52,7 +52,6 @@ class WebSocketLmuWindowsRepositoryTest {
 
     @BeforeTest
     fun setUp() {
-        server = MockWebServer()
         server.dispatcher =
             object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse =
@@ -67,7 +66,6 @@ class WebSocketLmuWindowsRepositoryTest {
                     }
             }
         server.start()
-        fakeIpRepository = FakeServerIpPreferencesRepositoryForTelemetry(null)
     }
 
     @AfterTest
@@ -290,6 +288,10 @@ class WebSocketLmuWindowsRepositoryTest {
                         socket.send(TELEMETRY_JSON)
                         delay(50)
                     }
+                    // 止まった購読のバッファがあふれる量を流しても、他の購読は受信を続ける。
+                    repeat(500) { socket.send(TELEMETRY_JSON) }
+                    socket.send(TELEMETRY_JSON.replace("123456", "999"))
+                    activeLatest.first { it == 999L }
                     values.forEach { socket.send(TELEMETRY_JSON.replace("123456", "$it")) }
                     activeLatest.first { it == values.last() }
                     release.complete(Unit)

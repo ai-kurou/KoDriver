@@ -157,6 +157,10 @@ class WebSocketIracingWindowsStatusRepositoryTest {
                         socket.send(FRAME_JSON)
                         delay(50)
                     }
+                    // 止まった購読のバッファがあふれる量を流しても、他の購読は受信を続ける。
+                    repeat(500) { socket.send(FRAME_JSON) }
+                    socket.send(FRAME_JSON.replace("42", "999"))
+                    activeLatest.first { it == 999 }
                     values.forEach { socket.send(FRAME_JSON.replace("42", "$it")) }
                     activeLatest.first { it == values.last() }
                     release.complete(Unit)
